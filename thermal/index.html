@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heat transfer in buildings explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical design-office guide; calm, exact, no hype.
+   IDEA: build a wall or roof layer by layer and watch heat move through it: R-value and U-value to QCVN 04-3:2026, sol-air temperature, time lag, a room heat balance and a psychrometric chart with condensation check.
+   PICTURE: live layered section with temperature profile; colour bars for sol-air; stacked heat-balance bar; interactive psychrometric chart; mode-of-transfer diagrams.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red, construction blue, amber cautions, green passes; Arial 23px, same family as the series.
+   LAYOUT: full width; wall and roof builder first; tabs for sol-air, heat balance, modes, psychrometrics, tips, PDF check, documents, quiz. */
+
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}h3{font-size:25px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 21px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+@media(max-width:600px){#fig{height:360px}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:21px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:88px;font:21px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:21px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.btn{font:bold 20px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(51px,5vw,74px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:21px}
+.fact b{display:block;font-size:17px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:21px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:23px;margin-bottom:6px}.term p{font-size:21px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+td[data-r]{cursor:pointer;font-weight:bold;font-size:25px;white-space:nowrap}
+td[data-r]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+td.v0{color:var(--ok)}td.v3,td.v4{color:var(--amber);background:var(--amberbg)}td.v6{color:var(--red);background:var(--redbg)}
+td.hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fact.w{border-color:var(--red);background:var(--redbg)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:21px}.cmp thead th:first-child{width:22%}
+.bars{display:grid;gap:10px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:34px;line-height:34px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--blue)}.bar span.x{background:var(--amber)}
+.tl{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl li{position:relative;padding:22px 16px 0 0}.tl li::before{content:"";position:absolute;top:-13px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}.tl li.now::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block;font-size:21px}.tl span{font-size:20px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 200px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:20px;background:var(--bg)}
+.flow.house li{border-top-color:var(--red)}.flow.plan li{border-top-color:var(--ok)}
+.flow li b{display:block;font-size:21px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.check{list-style:none;padding:0;margin:10px 0}.check li{border-bottom:1px solid var(--line)}.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:21px}.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.tag{font-size:15px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+.codes td,.codes th{text-align:left;font-size:20px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:30px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}.lay h3{margin-bottom:4px}.lay .fig{height:400px;margin:10px 0}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:20px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:20px;margin:10px 0 0}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:23px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}.lk li:last-child{border:0}
+.tpls{display:grid;gap:12px}.tpls details{border:1px solid var(--line);border-radius:10px;padding:0 16px}.tpls summary{cursor:pointer;font-weight:bold;padding:14px 0;min-height:44px}
+.tpls pre{white-space:pre-wrap;font:20px/1.6 Arial,sans-serif;background:var(--paper);padding:14px;border-radius:8px;margin:0 0 10px}.tpls .btn{margin-bottom:14px}
+.mini table{font-size:18px}.mini th,.mini td{padding:6px 8px}.mini td[data-r]{font-size:21px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:16px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.zones{display:grid;gap:14px}
+.zone{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.zone h3{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.key{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:21px}
+.k1{background:var(--red)}.k2{background:var(--amber)}.k3{background:var(--blue)}.k4{background:var(--ink);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:20px 0 0;border-left:4px solid var(--line)}
+.steps li{position:relative;padding:0 0 26px 28px}
+.steps li::before{content:"";position:absolute;left:-13px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.quiz{max-width:900px}
+.q{font-size:28px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:23px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:20px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){body{font-size:21px}.big{font-size:51px}th,td{padding:8px}td[data-r]{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+
+[hidden]{display:none!important}
+.ctl label.tog{justify-content:flex-start;font-weight:normal;margin:0}
+@media(min-width:1101px){.fa{position:sticky;top:76px}}
+.bar div span,.pair .tr span{color:light-dark(#fff,#0b0f14)!important}
+.gauge{display:grid;gap:8px;margin:12px 0}.gauge .bar{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+.bar span.r{background:var(--red)}.bar span.g{background:var(--ok)}.bar span.k{background:var(--mute)}
+.formula{font-size:clamp(23px,2.4vw,32px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.formula sub{font-size:.65em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+.work{font-size:21px;background:var(--bg);border-left:6px solid var(--blue);padding:12px 16px;margin:10px 0;border-radius:4px}
+.work code{font:21px Arial,sans-serif;font-weight:bold}
+td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.heat td[data-t]{cursor:pointer;font-size:22px}.heat td[data-t]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+.heat td[data-t]:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tblpick{margin:0 0 14px}
+.st{font-size:16px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:21px}.src td:last-child{white-space:nowrap}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:16px}
+.cnt ul{list-style:none;padding:0;margin:0}.cnt li{padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative;font-size:21px}
+.cnt li::before{position:absolute;left:4px;top:8px;font-weight:bold;font-size:25px}
+.cnt .yes li::before{content:"✓";color:var(--red)}.cnt .no li::before{content:"✕";color:var(--ok)}
+.pair{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px;margin:8px 0}
+.pair .tr{display:grid;gap:3px}.pair .tr div{background:var(--paper);border-radius:4px;overflow:hidden}
+.pair .tr span{display:block;height:24px;line-height:24px;padding:0 8px;color:#fff;font-weight:bold;font-size:17px;white-space:nowrap}
+.sel{font:21px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.why{font-size:18px;color:var(--mute)}
+.fact b:not(.ft){display:inline;font-size:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stk th,.stk td{padding:6px 8px;font-size:18px}.stk td input{width:100%;min-width:80px}.stk .sel{min-width:170px}.stk .btn{padding:6px 12px}
+.gfat td,.gfat th{font-size:20px}
+.btn:disabled{opacity:.45;cursor:default}
+
+
+.sib{font-size:20px;margin:14px 0 0}
+#fcA .ctl,#fcX .ctl,#fcM .ctl{margin-bottom:10px}
+#fcA input,#fcX input,#fcM input{height:36px}
+.gauge .bar>span:first-child{font-size:18px}
+
+
+/* ---- this page ---- */
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:20px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.chk li i{font-style:normal;font-weight:bold;font-size:23px;line-height:1.2}
+.chk li.ok{border-color:var(--ok)}.chk li.ok i{color:var(--ok)}
+.chk li.bad{border-color:var(--red);background:var(--redbg)}.chk li.bad i{color:var(--red)}
+.chk li.ref{border-color:var(--amber)}.chk li.ref i{color:var(--amber)}
+.chk li.inf{border-color:var(--blue)}.chk li.inf i{color:var(--blue)}
+.chk small{display:block;color:var(--mute);font-size:16px}
+.sel2{font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dims{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:20px;color:var(--mute);margin:6px 0 12px}.dims b{color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-bottom:8px}.card ul{font-size:21px;margin:0}.card p{font-size:21px}
+.card .fix{border-left:4px solid var(--red);padding:6px 10px;background:var(--redbg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:20px;border-radius:4px;margin-top:10px}
+.cnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:10px 0 16px}
+.cn{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper)}
+.cn b{display:block;font-size:clamp(34px,3.4vw,48px);line-height:1.05;color:var(--blue)}.cn span{font-size:17px;color:var(--mute)}
+.cn.acc b{color:var(--red)}
+.hrow td:first-child{text-align:left;font-weight:bold}.hrow td{font-size:20px}.hrow td:nth-child(2){white-space:nowrap;font-weight:bold}.hrow td:nth-child(3),.hrow td:nth-child(4){text-align:left}
+.hrow tr.on td{background:var(--bluebg)}
+#elev,#pl{touch-action:pan-y}
+.fig.short{height:clamp(340px,50vh,540px)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}
+.unit{white-space:nowrap}
+.ctl>input[type=range]{width:100%;display:block}
+.bar>.bl{font-style:normal;font-size:18px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:normal}.stack td:empty{display:none}}
+
+.cnum{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.cn b{font-size:clamp(28px,2.6vw,37px)}
+#lay button{flex:0 1 auto}
+.chk li span{min-width:0}
+.check .tag{margin-left:4px}
+#sBars .bar,#stBars .bar{grid-template-columns:minmax(0,230px) minmax(0,1fr)}
+#sBars .bar em b{font-size:17px}
+
+/* tabs: all visible, wrapping, no scroll bar */
+nav.tabs{flex-wrap:wrap;overflow-x:visible;gap:0 2px;padding-top:4px;padding-bottom:2px}
+nav.tabs button{padding:10px 12px 8px;font-size:19px}
+
+/* ---- shared ---- */
+.big.sm{font-size:clamp(40px,4vw,60px)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:20px;margin:10px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:bold;text-align:right;white-space:nowrap}
+.tbln td,.tbln th{font-size:20px}.tbln td:first-child,.tbln th:first-child{text-align:left}
+.svgfoot{font-size:18px;color:var(--mute);margin-top:6px}
+.inline-num{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+.sfig{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:10px;margin:14px 0}
+.sfig svg{display:block;width:100%;height:auto}
+.sfig figcaption{font-size:18px;color:var(--mute);margin:8px 4px 2px}
+.kv{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.kv dd{white-space:normal}
+.big.sm{font-size:clamp(34px,3vw,48px);white-space:normal}
+
+
+/* ---- this page ---- */
+.fig.tall{height:clamp(520px,74vh,820px)}
+@media(max-width:600px){.fig.tall{height:540px}}
+.lyr{width:100%}.lyr td,.lyr th{padding:6px 8px;font-size:18px;text-align:left}.lyr select,.lyr input{font:18px Arial,sans-serif;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:40px}
+.lyr select{width:100%;min-width:160px}.lyr input{width:80px;text-align:right}.lyr .btn{padding:4px 10px;min-height:40px}
+.stackbar{display:flex;height:46px;border-radius:6px;overflow:hidden;margin:10px 0;border:1px solid var(--line)}
+.stackbar span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:bold;white-space:nowrap;overflow:hidden}
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;margin-top:14px}
+.modes .card svg{display:block;width:100%;height:200px;background:var(--paper);border-radius:6px;margin-bottom:8px}
+.sw{display:inline-block;width:18px;height:18px;border-radius:3px;vertical-align:-3px;margin-right:8px;border:1px solid var(--line)}
+#aBars .bar{grid-template-columns:minmax(0,260px) minmax(0,1fr)}
+
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Heat transfer in buildings explorer</h1>
+  <p>See how heat moves through a building and how the envelope slows it. Build a wall or roof layer by layer: the page computes its thermal resistance and U-value with the coefficients of QCVN 04-3:2026, checks the minimums, draws the temperature through the section and estimates the time lag. Then work out sol-air temperatures for different colours, balance the heat gains of a room, see the three modes of transfer, and read air on an interactive psychrometric chart with a condensation check for the humid nồm season. Every rule cited is the one in force on 6 Dec 2026.</p>
+  <div class="chips"><span class="chip">QCVN 04-3:2026/BXD energy efficiency (from 1 Feb 2027): walls R0 ≥ 0.56, roofs R0 ≥ 1.00 m²K/W</span><span class="chip">QCVN 09:2017/BXD until then</span><span class="chip">QCVN 02:2022/BXD climate data</span><span class="chip">TCVN 9258:2012 heat protection of dwellings</span><span class="chip">TCVN 5687:2024 ventilation and air conditioning</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Sister pages: <a href="../materials/" target="_blank" rel="noopener noreferrer">Architectural Materials</a>, <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation and Orientation</a>, <a href="../facades/" target="_blank" rel="noopener noreferrer">Facade Design</a>, <a href="../overhang/" target="_blank" rel="noopener noreferrer">Door and Window Overhangs</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="build" aria-selected="true">Wall and roof builder</button>
+ <button role="tab" data-tab="solair" aria-selected="false">Sol-air temperature</button>
+ <button role="tab" data-tab="balance" aria-selected="false">Room heat balance</button>
+ <button role="tab" data-tab="modes" aria-selected="false">Conduction, convection, radiation</button>
+ <button role="tab" data-tab="psy" aria-selected="false">Psychrometric chart</button>
+ <button role="tab" data-tab="tips" aria-selected="false">Tips and facts</button>
+ <button role="tab" data-tab="check" aria-selected="false">PDF check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Standards and documents</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ BUILDER ============ -->
+<section class="tab on" id="build" role="tabpanel">
+ <p class="lead">Start from a preset or build your own section, outside first. R0 adds the outside surface resistance, each layer's thickness ÷ conductivity, any still air layer, and the inside surface resistance, exactly as Appendix A of QCVN 04-3:2026. The drawing shows the steady temperature through the section on a hot afternoon; the time lag is an estimate from the layers' thermal mass.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig tall" id="figB"><svg id="svB" role="img" aria-label="Layered section to scale with temperature profile"></svg></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>Element</label><div class="seg" id="bEl"></div></div>
+   <div class="presets" id="bPre"></div>
+   <div class="ctl"><label for="bTo">Outdoor air <span id="bToT"></span></label><input type="range" id="bTo" min="20" max="40" step="0.5" value="35"></div>
+   <div class="ctl"><label for="bI">Sun on the outer surface <span id="bIT"></span></label><input type="range" id="bI" min="0" max="1000" step="25" value="500"></div>
+   <div class="ctl"><label for="bA">Outer surface absorptance α <span id="bAT"></span></label><input type="range" id="bA" min="0.2" max="0.95" step="0.01" value="0.6"></div>
+   <div class="ctl"><label for="bTi">Indoor air (air-conditioned) <span id="bTiT"></span></label><input type="range" id="bTi" min="22" max="30" step="0.5" value="26"></div>
+   <div class="result"><div class="why">Total thermal resistance R0</div><div class="big" id="bBig"></div><div class="verdict" id="bVer"></div></div>
+  </div>
+  <div class="ta">
+   <div class="scroll"><table class="lyr" id="bTab"></table></div>
+   <div class="presets" style="margin-top:8px"><button class="btn" id="bAdd">Add a layer</button><button class="btn" id="bAir">Add an air gap</button></div>
+   <ul class="chk" id="bChk"></ul>
+  </div>
+ </div>
+ <div class="terms">
+  <div class="term"><h3>Conductivity λ (k)</h3><p>A material property, W/m·K: heat flow through 1 m of it per 1 K difference. Low λ means a good insulator.</p></div>
+  <div class="term"><h3>Resistance R</h3><p>Of a layer: thickness ÷ λ, m²K/W. Of an element: the sum of all layers plus the two surface resistances. Higher is better.</p></div>
+  <div class="term"><h3>U-value</h3><p>1 ÷ R0, W/m²K: the heat flow through 1 m² for each 1 K of temperature difference. Lower is better.</p></div>
+  <div class="term"><h3>Time lag and decrement</h3><p>Heavy layers store heat and release it hours later and weaker. A 220 mm brick wall delays the afternoon peak by about 6 to 8 hours.</p></div>
+ </div>
+</section>
+
+<!-- ============ SOL-AIR ============ -->
+<section class="tab" id="solair" role="tabpanel">
+ <p class="lead">Sol-air temperature combines the outdoor air with the sun on a surface: T<sub>sa</sub> = T<sub>o</sub> + α·I ÷ h<sub>o</sub> − ε·ΔR ÷ h<sub>o</sub>. It is the temperature that would drive the same heat into the surface with no sun. Colour is the cheapest insulation there is: compare the surfaces below.</p>
+ <div class="split">
+  <div class="panel">
+   <div class="ctl"><label>Surface</label><div class="seg" id="aSurf"></div></div>
+   <div class="ctl"><label for="aTo">Outdoor air T<sub>o</sub> <span id="aToT"></span></label><input type="range" id="aTo" min="20" max="40" step="0.5" value="34"></div>
+   <div class="ctl"><label for="aI">Solar radiation I <span id="aIT"></span></label><input type="range" id="aI" min="0" max="1000" step="25" value="850"></div>
+   <div class="ctl"><label for="aH">Outside surface coefficient h<sub>o</sub> <span id="aHT"></span></label><input type="range" id="aH" min="10" max="35" step="1" value="25"></div>
+   <div class="ctl"><label for="aR">Roof's U-value <span id="aRT"></span></label><input type="range" id="aR" min="0.3" max="4" step="0.05" value="2.5"></div>
+   <div class="formula" id="aF"></div>
+   <p class="svgfoot">h<sub>o</sub> = 25 W/m²K is the value in QCVN 04-3:2026 Appendix C. The long-wave term (ε·ΔR ÷ h<sub>o</sub>) is about 2.5 K for a roof that sees the sky and taken as zero for walls.</p>
+  </div>
+  <div>
+   <div class="gauge" id="aBars"></div>
+   <p class="svgfoot">Absorptance α from QCVN 04-3:2026 Appendix Đ where listed; others typical. Heat flow into a room at 26 °C through the roof U-value set on the left.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ============ BALANCE ============ -->
+<section class="tab" id="balance" role="tabpanel">
+ <p class="lead">The PDF's heat balance: Q<sub>i</sub> + Q<sub>s</sub> ± Q<sub>c</sub> ± Q<sub>v</sub> ± Q<sub>m</sub> − Q<sub>e</sub> = 0. Describe a room on a hot afternoon; every term is computed and stacked, and Q<sub>m</sub> is what the air-conditioner must remove to hold the indoor temperature.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig mid" id="figQ"><svg id="svQ" role="img" aria-label="Room section with heat flows"></svg></div>
+   <div class="stackbar" id="qBar"></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="qA">Floor area <span id="qAT"></span></label><input type="range" id="qA" min="10" max="100" step="1" value="30"></div>
+   <div class="ctl"><label for="qP">People <span id="qPT"></span></label><input type="range" id="qP" min="0" max="20" step="1" value="3"></div>
+   <div class="ctl"><label for="qL">Lights and equipment <span id="qLT"></span></label><input type="range" id="qL" min="0" max="40" step="1" value="15"></div>
+   <div class="ctl"><label for="qG">Window area <span id="qGT"></span></label><input type="range" id="qG" min="0" max="20" step="0.5" value="6"></div>
+   <div class="ctl"><label for="qS">Glass SHGC × shade <span id="qST"></span></label><input type="range" id="qS" min="0.1" max="0.85" step="0.01" value="0.5"></div>
+   <div class="ctl"><label for="qU">Wall U-value <span id="qUT"></span></label><input type="range" id="qU" min="0.3" max="3" step="0.05" value="1.9"></div>
+   <div class="ctl"><label for="qAC">Outdoor air change <span id="qACT"></span></label><input type="range" id="qAC" min="0" max="10" step="0.25" value="1"></div>
+   <label class="tog"><input type="checkbox" id="qRoof" checked> Room is under the roof (U = 2.5)</label>
+   <div class="result"><div class="why">Cooling to remove, Q<sub>m</sub></div><div class="big" id="qBig"></div><div class="verdict" id="qVer"></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ MODES ============ -->
+<section class="tab" id="modes" role="tabpanel">
+ <p class="lead">Heat crosses an external wall by all three modes. Pick a wall: the arrows show which mode carries the heat at each step and what each layer adds to R0. Short-wave sunlight becomes long-wave heat at the surface, which is why glass traps it (the greenhouse effect) and foil in a cavity can block it.</p>
+ <div class="ctl"><div class="seg" id="mW"></div></div>
+ <div class="split">
+  <div><div class="fig mid" id="figM"><svg id="svM" role="img" aria-label="Wall section with heat transfer arrows"></svg></div></div>
+  <div class="cards" style="margin-top:0" id="mCards"></div>
+ </div>
+</section>
+
+<!-- ============ PSYCHROMETRIC ============ -->
+<section class="tab" id="psy" role="tabpanel">
+ <p class="lead">Pick a state of the air by dry-bulb temperature and relative humidity, or a city month. The chart plots it with its dew point, wet-bulb temperature, moisture content and enthalpy. Enter a surface temperature to see whether water will condense on it: the cause of wet floors and walls in the northern nồm season.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig tall" id="figP"><svg id="svP" role="img" aria-label="Psychrometric chart with the chosen point"></svg></div>
+  <div class="legend"><span><b style="background:var(--okbg);border:1px solid var(--ok)"></b>Comfort zone, still air (indicative)</span><span><b style="background:var(--red)"></b>Your air</span><span><i style="color:var(--blue)"></i>Dew point</span></div></div>
+  <div class="pa panel">
+   <div class="presets" id="pPre"></div>
+   <div class="ctl"><label for="pT">Dry-bulb temperature <span id="pTT"></span></label><input type="range" id="pT" min="5" max="45" step="0.5" value="30"></div>
+   <div class="ctl"><label for="pRH">Relative humidity <span id="pRHT"></span></label><input type="range" id="pRH" min="5" max="100" step="1" value="75"></div>
+   <div class="ctl"><label for="pS">A surface at <span id="pST"></span></label><input type="range" id="pS" min="5" max="40" step="0.5" value="24"></div>
+   <div class="result"><div class="why">Dew point</div><div class="big" id="pBig"></div><div class="verdict" id="pVer"></div></div>
+   <dl class="kv" id="pKv"></dl>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TIPS ============ -->
+<section class="tab" id="tips" role="tabpanel">
+ <p class="lead">Tips, facts and myths about heat in tropical buildings. Tap a card to turn it.</p>
+ <div class="seg" id="tFil"></div>
+ <div class="flip" id="tCards"></div>
+ <h2 class="sub">Envelope checklist</h2>
+ <ul class="check" id="tChk"></ul><p class="why" id="tChkN"></p>
+</section>
+
+<!-- ============ CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <p class="lead">Each claim in the source PDF "Thermal Transfer Design" checked. <span class="st ok">Correct</span> agrees; <span class="st fix">Corrected</span> wrong or misleading; <span class="st up">Added</span> missing; <span class="st ver">Verify</span> not confirmed against an official text.</p>
+ <div class="scroll"><table class="src stack"><thead><tr><th>PDF says</th><th>Correct statement</th><th>Status</th></tr></thead><tbody id="srcBody"></tbody></table></div>
+</section>
+
+<!-- ============ DOCS ============ -->
+<section class="tab" id="docs" role="tabpanel">
+ <p class="lead">Vietnamese rules and standards on heat through the envelope.</p>
+ <div class="scroll"><table class="codes stack"><thead><tr><th>Document</th><th>What it controls</th><th>Status on 6 Dec 2026</th></tr></thead><tbody>
+  <tr><td>QCVN 04-3:2026/BXD</td><td>Buildings of 2,500 m² floor area or more, air-conditioned spaces: external opaque walls R0 ≥ 0.56 m²K/W; roofs under 15° R0 ≥ 1.00 m²K/W (× 0.80 for a reflective roof, × 0.85 for a roof of 15° or more, exempt if over 90 % shaded by a ventilated layer at least 0.3 m above); or OTTV ≤ 60 W/m² for walls and ≤ 25 W/m² for roofs. Appendices A to E give the R0 formula, conductivities, surface coefficients, air layers and absorptances.</td><td>Issued by Circular 61/2026/TT-BXD; in force 1 Feb 2027.</td></tr>
+  <tr><td>QCVN 09:2017/BXD</td><td>The previous energy code with the same structure.</td><td>In force until 31 Jan 2027; appraised projects may keep it.</td></tr>
+  <tr><td>QCVN 02:2022/BXD</td><td>Climate data for design: temperatures, humidity, solar radiation, wind by station.</td><td>In force.</td></tr>
+  <tr><td>TCVN 9258:2012</td><td>Heat protection of dwellings: design guide for walls and roofs.</td><td>In force.</td></tr>
+  <tr><td>TCVN 5687:2024</td><td>Ventilation and air conditioning: indoor design conditions and outdoor air.</td><td>In force.</td></tr>
+  <tr><td>ISO 6946:2017</td><td>International method for R and U of building components (same structure as Appendix A).</td><td>Reference.</td></tr>
+ </tbody></table></div>
+ <div class="links">
+  <div class="lk"><h3>Regulations</h3><ul>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/61-bxd-kem.pdf" target="_blank" rel="noopener noreferrer">QCVN 04-3:2026/BXD full text</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/61-bxd.signed.pdf" target="_blank" rel="noopener noreferrer">Circular 61/2026/TT-BXD</a></li>
+   <li><a href="https://moc.gov.vn/vn/tin-tuc/1196/96031/ban-hanh-quy-chuan-ky-thuat-quoc-gia-ve-cong-trinh-dan-dung--phan-3-cong-trinh-xay-dung-su-dung-nang-luong-hieu-qua.aspx" target="_blank" rel="noopener noreferrer">Ministry of Construction announcement</a></li>
+  </ul></div>
+  <div class="lk"><h3>Sister pages</h3><ul>
+   <li><a href="../materials/" target="_blank" rel="noopener noreferrer">Architectural Materials: walls and carbon</a></li>
+   <li><a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation and Orientation</a></li>
+   <li><a href="../facades/" target="_blank" rel="noopener noreferrer">Facade Design: WWR and SHGC</a></li>
+  </ul></div>
+ </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz"><div class="why" id="qN"></div><div class="progress"><div id="qP"></div></div><div class="q" id="qQ"></div><div id="qO"></div><div id="qF"></div><button class="btn dark" id="qNext" hidden>Next question</button></div>
+</section>
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> Source PDF "Thermal Transfer Design"; QCVN 04-3:2026/BXD with Appendices A to Đ (Circular 61/2026/TT-BXD); QCVN 09:2017/BXD; QCVN 02:2022/BXD; TCVN 9258:2012; TCVN 5687:2024; ISO 6946:2017; ASHRAE Handbook Fundamentals (psychrometrics, sol-air); Stull (2011) wet-bulb formula.</p>
+ <p style="margin:0">Checked on 6 Dec 2026. This page is a learning aid, not an energy calculation. Steady-state values; time lag is an estimate. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const f1=v=>(Math.round(v*10)/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=v=>(Math.round(v*100)/100).toFixed(2);
+const VER='<span class="flag">Verify</span>',PRA='<span class="tag typ">Practice</span>',REQ=t=>`<span class="tag req">${t}</span>`;
+const DRAW={},INIT=[];
+/* svg helpers: S(w,h) returns builder; dimension line with ticks */
+const NS='http://www.w3.org/2000/svg';
+const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o}>${t}</text>`;
+const dimH=(x1,x2,y,t,c='var(--red)')=>`<g stroke="${c}" stroke-width="2"><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/><line x1="${x1}" y1="${y-7}" x2="${x1}" y2="${y+7}"/><line x1="${x2}" y1="${y-7}" x2="${x2}" y2="${y+7}"/></g><text x="${(x1+x2)/2}" y="${y-8}" text-anchor="middle" font-size="17" font-weight="bold" fill="${c}" class="halo">${t}</text>`;
+const dimV=(x,y1,y2,t,c='var(--red)',side=1)=>`<g stroke="${c}" stroke-width="2"><line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/><line x1="${x-7}" y1="${y1}" x2="${x+7}" y2="${y1}"/><line x1="${x-7}" y1="${y2}" x2="${x+7}" y2="${y2}"/></g><text x="${x+side*10}" y="${(y1+y2)/2+6}" text-anchor="${side>0?'start':'end'}" font-size="17" font-weight="bold" fill="${c}" class="halo">${t}</text>`;
+const seg=(id,opts,val,cb)=>{const el=$(id);el.setAttribute('role','radiogroup');el.innerHTML=opts.map(o=>`<button role="radio" data-v="${o[0]}" aria-checked="${o[0]==val}">${o[1]}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(q=>q.setAttribute('aria-checked',q===b));cb(b.dataset.v)})};
+const rng=(id,cb)=>{const r=$(id),n=$(id+'n');const go=v=>{r.value=v;if(n)n.value=v;cb(+v)};r.addEventListener('input',()=>go(r.value));if(n)n.addEventListener('change',()=>go(clamp(+n.value,+r.min,+r.max)));};
+const li=(c,t,r)=>`<li class="${c}"><i>${c==='ok'?'✓':c==='bad'?'✕':c==='ref'?'!':'i'}</i><span>${t}${r?`<small>${r}</small>`:''}</span></li>`;
+/* ================= MATERIALS (λ W/mK, ρ kg/m³, c J/kgK, colour, source q=QCVN 04-3 App. B, t=typical) ================= */
+const MAT={
+ plas:['Cement mortar or plaster',0.93,1800,840,'#d8d2c6','q'],
+ brick16:['Solid clay brick, 1600 kg/m³',0.70,1600,880,'#b5553a','q'],
+ brick20:['Solid clay brick, 2000 kg/m³',0.93,2000,880,'#9c4630','q'],
+ hollow:['Hollow clay brick',0.58,1350,880,'#c8693f','q'],
+ aac:['AAC block (non-fired)',0.13,600,1000,'#e4e2dc','q'],
+ conc:['Heavy concrete, 2200 kg/m³',1.20,2200,880,'#a7a9a6','q'],
+ lwc:['Lightweight concrete, 1200 kg/m³',0.52,1200,880,'#bfc1bd','q'],
+ eps:['EPS insulation',0.04,20,1450,'#f1e08d','q'],
+ xps:['XPS insulation board',0.034,35,1450,'#9ec9e8','t'],
+ wool:['Mineral (rock) wool',0.04,100,840,'#e8c66a','t'],
+ pu:['PU or PIR foam',0.025,35,1400,'#f3e6b5','t'],
+ gyp:['Gypsum board',0.25,800,1000,'#f2f2f0','t'],
+ wood:['Timber',0.13,500,1600,'#b07c48','t'],
+ tile:['Ceramic tile',1.05,2300,840,'#e3ddd3','t'],
+ roofT:['Clay roof tile',0.84,1900,800,'#a9452a','t'],
+ stone:['Granite',2.8,2600,790,'#b9b4aa','t'],
+ steel:['Steel sheet',50,7800,450,'#5a8bb1','t'],
+ soil:['Soil on a green roof (moist)',1.0,1600,1500,'#7a5c3e','t']};
+const AIRV=[[0,0],[5,.11],[7,.13],[10,.15],[15,.17],[25,.18],[50,.18],[100,.18],[300,.18]],AIRD=[[0,0],[5,.11],[7,.13],[10,.15],[15,.17],[25,.19],[50,.21],[100,.22],[300,.23]];
+const airR=(mm,t)=>{let r=0;t.forEach(x=>{if(mm>=x[0])r=x[1]});return r};
+const PRE={wall:{
+  'Brick 220, plastered':[['plas',15],['brick16',220],['plas',15]],
+  'Brick 110, plastered':[['plas',15],['brick16',110],['plas',15]],
+  'AAC 200, plastered':[['plas',10],['aac',200],['plas',10]],
+  'Double brick with 50 cavity':[['plas',15],['brick16',110],['air',50],['brick16',110],['plas',15]],
+  'Concrete 200 + 50 rock wool + board':[['conc',200],['wool',50],['gyp',12]]},
+ roof:{
+  'Concrete slab, tiles, no insulation':[['tile',10],['plas',30],['conc',120],['plas',15]],
+  'Slab + 50 XPS (inverted)':[['tile',10],['plas',30],['xps',50],['conc',120],['plas',15]],
+  'Steel sheet + 50 PU sandwich':[['steel',0.5],['pu',50],['steel',0.5]],
+  'Clay tiles on slab, 100 air':[['roofT',15],['air',100],['conc',100],['plas',15]],
+  'Green roof 150 soil on slab':[['soil',150],['xps',30],['conc',120],['plas',15]]}};
+const B={el:'wall',L:PRE.wall['Brick 220, plastered'].map(x=>x.slice()),to:35,I:500,a:0.6,ti:26};
+const rsi=()=>B.el==='wall'?0.13:0.17;
+function calc(){let R=0.04;const rows=B.L.map(([m,t])=>{if(m==='air'){const r=airR(t,B.el==='wall'?AIRV:AIRD);return{m,t,r,k:null}}const M=MAT[m],r=t/1000/M[1];return{m,t,r,k:M[1]}});rows.forEach(r=>R+=r.r);R+=rsi();
+ // time lag: sum of L*sqrt(ω/2a) radians -> hours
+ const w=2*Math.PI/86400;let ph=0;rows.forEach(r=>{if(r.m==='air')return;const M=MAT[r.m],a=M[1]/(M[2]*M[3]);ph+=r.t/1000*Math.sqrt(w/(2*a))});
+ return{rows,R,U:1/R,lag:ph*24/(2*Math.PI),dec:Math.exp(-ph)}}
+function build(){const svg=$('svB'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const c=calc();
+ const tsa=B.to+B.a*B.I/25-(B.el==='roof'?2.5:0),q=(tsa-B.ti)/c.R;
+ const tot=B.L.reduce((s,l)=>s+l[1],0),x0=150,x1=W-150,k=(x1-x0)/Math.max(tot,1),top=70,bot=H-70;
+ // temps at interfaces
+ let T=tsa,pts=[];const tSurfO=tsa-q*0.04;let x=x0;pts.push([x0-80,tsa]);pts.push([x0,tSurfO]);T=tSurfO;
+ let o='';c.rows.forEach((r,i)=>{const w=r.t*k,M=r.m==='air'?null:MAT[r.m];o+=`<rect x="${x}" y="${top}" width="${Math.max(w,1.5)}" height="${bot-top}" fill="${M?M[4]:'var(--bg)'}" stroke="var(--ink)" stroke-width="1"${r.m==='air'?' stroke-dasharray="4 4"':''}/>`;
+  if(w>40)o+=`<text x="${x+w/2}" y="${bot+20}" text-anchor="middle" font-size="14" fill="var(--ink)">${f0(r.t)}</text>`;
+  T-=q*r.r;x+=w;pts.push([x,T])});
+ const Tsi=T;pts.push([x1+80,B.ti]);
+ const tmin=Math.min(B.ti,...pts.map(p=>p[1]))-2,tmax=Math.max(tsa,...pts.map(p=>p[1]))+2,Y=t=>bot-(t-tmin)/(tmax-tmin)*(bot-top);
+ o+=`<polyline points="${pts.map(p=>p[0]+','+Y(p[1])).join(' ')}" fill="none" stroke="var(--red)" stroke-width="3"/>`+pts.map((p,i)=>`<circle cx="${p[0]}" cy="${Y(p[1])}" r="4" fill="var(--red)"/>`).join('');
+ o+=`<text x="${x0-80}" y="${Y(tsa)-10}" font-size="16" fill="var(--red)" class="halo">sol-air ${f1(tsa)} °C</text><text x="${x0+4}" y="${Y(tSurfO)-10}" font-size="15" fill="var(--red)" class="halo">${f1(tSurfO)}</text><text x="${x1-4}" y="${Y(Tsi)-10}" text-anchor="end" font-size="15" fill="var(--red)" class="halo">${f1(Tsi)} °C</text><text x="${x1+78}" y="${Y(B.ti)-10}" text-anchor="end" font-size="16" fill="var(--blue)" class="halo">room ${f1(B.ti)}</text>`;
+ o+=`<text x="20" y="40" font-size="17" font-weight="bold" fill="var(--ink)">Outside</text><text x="${W-20}" y="40" text-anchor="end" font-size="17" font-weight="bold" fill="var(--ink)">Inside</text>`;
+ o+=dimH(x0,x1,top-14,`${f0(tot)} mm`,'var(--ink)');
+ o+=`<text x="${W/2}" y="${bot+46}" text-anchor="middle" font-size="16" fill="var(--mute)">q = ${f1(q)} W/m² flowing ${q>=0?'inwards':'outwards'} · surface temperatures in °C, steady state</text>`;
+ svg.innerHTML=o;
+ const lim=B.el==='wall'?0.56:1.00,pass=c.R>=lim-1e-9;$('bBig').textContent=f2(c.R)+' m²K/W';$('bBig').className='big sm'+(pass?' zero':'');
+ $('bVer').innerHTML=`U = <b>${f2(c.U)} W/m²K</b>. Time lag about <b>${f1(c.lag)} h</b>, peak cut to about ${f0(c.dec*100)} % ${VER}. Heat into the room ${f1(Math.max(0,q))} W per m².`;
+ const ch=[li(pass?'ok':'bad',`R0 ${f2(c.R)} against the minimum ${f2(lim)} m²K/W for ${B.el==='wall'?'an external wall':'a roof under 15°'}${pass?'':`: add about ${f0((lim-c.R)*40)} mm of EPS or rock wool, or use AAC`}`,'QCVN 04-3:2026, cl. 2.1.2a (buildings ≥ 2,500 m², air-conditioned spaces)')];
+ if(B.el==='roof')ch.push(li('inf',`A reflective roof (ρ = 1 − α about 0.70 to 0.75) may use 0.80 × 1.00 = 0.80; a roof of 15° or more 0.85; a roof over 90 % shaded by a ventilated layer 0.3 m above is exempt`,'QCVN 04-3:2026, cl. 2.1.2a, Notes 1 to 3'));
+ ch.push(li('inf',`Surface resistances used: outside 0.04, inside ${f2(rsi())} m²K/W (${B.el==='wall'?'horizontal flow':'heat flowing down, the summer case'})`,'QCVN 04-3:2026, Appendix C'));
+ if(Tsi-B.ti>2)ch.push(li('ref',`Inner surface ${f1(Tsi)} °C, ${f1(Tsi-B.ti)} K above the room: radiant discomfort near this ${B.el}`,'Practice'));
+ if(c.lag<4&&B.el==='roof')ch.push(li('ref','Light roof with little thermal mass: heat arrives within hours. Insulate well and ventilate the space below','Practice'));
+ $('bChk').innerHTML=ch.join('');
+ $('bTab').innerHTML='<thead><tr><th>#</th><th>Layer (outside first)</th><th>mm</th><th>λ</th><th>R</th><th></th></tr></thead><tbody>'+c.rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.m==='air'?'Still air layer':`<select data-i="${i}" aria-label="Material">${Object.entries(MAT).map(([k,v])=>`<option value="${k}"${k===r.m?' selected':''}>${v[0]}${v[5]==='q'?' (QCVN)':''}</option>`).join('')}</select>`}</td><td><input type="number" data-t="${i}" value="${r.t}" min="0.5" max="500" step="${r.t<5?0.5:5}" aria-label="Thickness mm"></td><td>${r.k===null?'–':r.k}</td><td>${f2(r.r)}</td><td><button class="btn" data-x="${i}" aria-label="Remove layer">✕</button></td></tr>`).join('')+`<tr><td></td><td>Surfaces, outside + inside</td><td></td><td></td><td>${f2(0.04+rsi())}</td><td></td></tr></tbody>`}
+function buildUI(){const pre=()=>{$('bPre').innerHTML=Object.keys(PRE[B.el]).map(k=>`<button class="btn" data-p="${esc(k)}">${esc(k)}</button>`).join('')};
+ seg('bEl',[['wall','External wall'],['roof','Roof']],B.el,v=>{B.el=v;B.L=Object.values(PRE[v])[0].map(x=>x.slice());B.I=v==='roof'?850:500;$('bI').value=B.I;$('bIT').textContent=B.I+' W/m²';pre();build()});pre();
+ $('bPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;B.L=PRE[B.el][b.dataset.p].map(x=>x.slice());build()});
+ $('bTab').addEventListener('change',e=>{const t=e.target;if(t.dataset.i!==undefined)B.L[+t.dataset.i][0]=t.value;if(t.dataset.t!==undefined)B.L[+t.dataset.t][1]=clamp(+t.value||1,0.5,500);build()});
+ $('bTab').addEventListener('click',e=>{const b=e.target.closest('button[data-x]');if(!b)return;if(B.L.length>1)B.L.splice(+b.dataset.x,1);build()});
+ $('bAdd').addEventListener('click',()=>{B.L.splice(B.L.length-1,0,['eps',50]);build()});$('bAir').addEventListener('click',()=>{B.L.splice(1,0,['air',25]);build()});
+ const b=(id,k,fm)=>{const r=$(id);const go=()=>{B[k]=+r.value;$(id+'T').textContent=fm(B[k]);build()};r.addEventListener('input',go);$(id+'T').textContent=fm(B[k])};
+ b('bTo','to',v=>f1(v)+' °C');b('bI','I',v=>v+' W/m²');b('bA','a',v=>f2(v));b('bTi','ti',v=>f1(v)+' °C')}
+DRAW.build=build;INIT.push(buildUI);
+
+/* ================= SOL-AIR ================= */
+const SA={surf:'roof',to:34,I:850,h:25,U:2.5};
+const SURF=[['White ceramic tile',0.26,'#f4f2ee'],['Light coated metal sheet',0.26,'#dfe6ea'],['Cement-white paint',0.32,'#ecebe6'],['White painted plaster',0.40,'#e9e6df'],['Yellow-white plaster',0.42,'#efe3bf'],['Light facing tile',0.45,'#e3ddd3'],['Bare concrete',0.65,'#a7a9a6'],['Red clay tile',0.70,'#a9452a'],['Dark painted plaster',0.73,'#5b4a3a'],['Black metal sheet',0.86,'#2a2d31']];
+function solair(){const lw=SA.surf==='roof'?2.5:0,mx=SA.to+0.86*SA.I/SA.h;
+ $('aF').innerHTML=`T<sub>sa</sub> = ${f1(SA.to)} + α × ${SA.I} ÷ ${SA.h}${lw?` − ${f1(lw)}`:''}`;
+ $('aBars').innerHTML=SURF.map(s=>{const t=SA.to+s[1]*SA.I/SA.h-lw,q=SA.U*(t-26);return`<div class="bar"><em class="bl"><span class="sw" style="background:${s[2]}"></span>${s[0]} (α ${f2(s[1])})</em><div><span class="${t>55?'r':t<40?'g':''}" style="width:${Math.max(8,clamp((t-20)/(mx-20+5),0,1)*100)}%">${f1(t)} °C · ${f0(q)} W/m²</span></div></div>`}).join('')}
+function solairUI(){seg('aSurf',[['roof','Flat roof'],['wall','Wall']],SA.surf,v=>{SA.surf=v;SA.I=v==='roof'?850:500;$('aI').value=SA.I;$('aIT').textContent=SA.I+' W/m²';solair()});
+ const b=(id,k,fm)=>{const r=$(id);const go=()=>{SA[k]=+r.value;$(id+'T').textContent=fm(SA[k]);solair()};r.addEventListener('input',go);$(id+'T').textContent=fm(SA[k])};
+ b('aTo','to',v=>f1(v)+' °C');b('aI','I',v=>v+' W/m²');b('aH','h',v=>v+' W/m²K');b('aR','U',v=>f2(v)+' W/m²K');solair()}
+INIT.push(solairUI);
+
+/* ================= BALANCE ================= */
+const Q={A:30,P:3,L:15,G:6,S:0.5,U:1.9,AC:1,roof:true};
+function balance(){const svg=$('svQ'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+ const to=34,ti=26,dT=to-ti,h=3.2,V=Q.A*h,side=Math.sqrt(Q.A),wallA=Math.max(0,side*h-Q.G);
+ const Qi=Q.P*75+Q.L*Q.A,Qs=Q.G*Q.S*500,Qcw=Q.U*wallA*(dT+4),Qcg=5.8*Q.G*dT,Qcr=Q.roof?2.5*Q.A*(to+0.7*850/25-2.5-ti):0,Qv=0.33*Q.AC*V*dT,Qe=0;
+ const parts=[['Qi people, lights, equipment',Qi,'#c8191e'],['Qs sun through glass',Qs,'#b45f06'],['Qc wall',Qcw,'#0469a8'],['Qc glass',Qcg,'#4fb3f0'],['Qc roof',Qcr,'#56606d'],['Qv outdoor air',Qv,'#1d6b3f']];
+ const tot=parts.reduce((s,p)=>s+p[1],0);$('qBig').textContent=f1(tot/1000)+' kW';$('qBig').className='big';
+ $('qVer').innerHTML=`About <b>${f0(tot/Q.A)} W/m²</b> of floor, or ${f1(tot/3517)} RT (${f0(tot*3.412/1000)},000 BTU/h${''}). Assumes 34 °C outside, 26 °C inside, 500 W/m² on the glass and a sunlit roof. Sensible heat only; people and outdoor air also bring moisture (latent heat) that adds 20 to 40 % in Vietnam.`;
+ $('qBar').innerHTML=parts.filter(p=>p[1]>0).map(p=>`<span style="flex:${p[1]};background:${p[2]}" title="${p[0]}: ${f0(p[1])} W">${p[1]/tot>0.09?p[0].split(' ')[0]+' '+f0(p[1]/tot*100)+'%':''}</span>`).join('');
+ const x0=60,y0=60,rw=W-160,rh=H-130;let o=`<rect x="${x0}" y="${y0}" width="${rw}" height="${rh}" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>`;
+ o+=`<rect x="${x0+rw-6}" y="${y0+rh*0.25}" width="12" height="${rh*0.45*Math.min(1,Q.G/8+0.2)}" fill="#9cc7df" stroke="var(--ink)"/>`;
+ const arr=(x1,y1,x2,y2,c,t,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${clamp(w,2,14)}" marker-end="url(#ah)"/><text x="${(x1+x2)/2}" y="${(y1+y2)/2-10}" text-anchor="middle" font-size="15" fill="${c}" class="halo">${t}</text>`;
+ o=`<defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>`+o;
+ const sc=v=>v/150;o+=arr(W-20,y0+rh*0.2,x0+rw-30,y0+rh*0.35,'#b45f06',`Qs ${f0(Qs)} W`,sc(Qs));o+=arr(W-20,y0+rh*0.8,x0+rw+2,y0+rh*0.8,'#0469a8',`Qc ${f0(Qcw+Qcg)} W`,sc(Qcw+Qcg));
+ if(Q.roof)o+=arr(x0+rw/2,10,x0+rw/2,y0+20,'#56606d',`Qc roof ${f0(Qcr)} W`,sc(Qcr));
+ o+=arr(10,y0+rh*0.5,x0+40,y0+rh*0.5,'#1d6b3f',`Qv ${f0(Qv)} W`,sc(Qv));
+ for(let i=0;i<Math.min(Q.P,8);i++)o+=`<circle cx="${x0+rw*0.25+i*26}" cy="${y0+rh-50}" r="9" fill="#c8191e"/><rect x="${x0+rw*0.25+i*26-7}" y="${y0+rh-40}" width="14" height="38" rx="5" fill="#c8191e"/>`;
+ o+=`<rect x="${x0+20}" y="${y0+16}" width="90" height="30" fill="var(--paper)" stroke="var(--ink)"/><text x="${x0+65}" y="${y0+36}" text-anchor="middle" font-size="14" fill="var(--ink)">AC: Qm</text>`;
+ o+=arr(x0+rw*0.45,y0+rh*0.4,x0+115,y0+31,'var(--ink)',`Qm −${f1(tot/1000)} kW`,4);
+ svg.innerHTML=o}
+function balanceUI(){const b=(id,k,fm)=>{const r=$(id);const go=()=>{Q[k]=+r.value;$(id+'T').textContent=fm(Q[k]);balance()};r.addEventListener('input',go);$(id+'T').textContent=fm(Q[k])};
+ b('qA','A',v=>v+' m²');b('qP','P',v=>v);b('qL','L',v=>v+' W/m²');b('qG','G',v=>f1(v)+' m²');b('qS','S',v=>f2(v));b('qU','U',v=>f2(v)+' W/m²K');b('qAC','AC',v=>f2(v)+' per hour');$('qRoof').addEventListener('change',e=>{Q.roof=e.target.checked;balance()})}
+DRAW.balance=balance;INIT.push(balanceUI);
+
+/* ================= MODES ================= */
+const MW={solid:['Solid wall',[['Sun (short-wave) hits the outer face; part is reflected by colour','rad'],['Conduction through the solid, from warm to cool molecules','cond'],['Inner face warms the room air (convection) and you (long-wave radiation)','conv']],'R0 = 0.04 + layers + 0.13'],
+ gap:['Wall with an air gap',[['Outer leaf conducts heat to the cavity','cond'],['Across the gap: radiation from the hot leaf to the cool one carries about two thirds, convection the rest','rad'],['Still air adds 0.18 m²K/W for 25 mm or more; a ventilated gap carries heat away instead','conv']],'Still air layer: QCVN 04-3 Appendix D'],
+ foil:['Air gap with reflective foil',[['Foil facing the gap has low emissivity: it radiates little','rad'],['Radiation across the gap is cut sharply; convection and conduction remain','conv'],['Only works with an air space next to it; foil sandwiched between solid layers adds almost nothing','cond']],'Foil in a 25 mm gap can raise the gap\'s R to about 0.5 m²K/W '+VER],
+ ins:['Insulated wall',[['Insulation traps tiny pockets of still air: conduction and convection both drop','cond'],['Put it outside the thermal mass to keep the mass cool, inside it for quick cooling of rooms used briefly','conv'],['Watch bridges: columns and beams bypass the insulation','rad']],'50 mm EPS adds 1.25 m²K/W']};
+let mSel='gap';
+function modes(){const svg=$('svM'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const m=MW[mSel];const cx=W/2;let o=`<defs><marker id="am" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>`;
+ o+=`<circle cx="50" cy="50" r="24" fill="#f0a53a"/>`;const L=(x,w,f)=>`<rect x="${x}" y="40" width="${w}" height="${H-80}" fill="${f}" stroke="var(--ink)"/>`;
+ if(mSel==='solid')o+=L(cx-50,100,'#b5553a');
+ else{o+=L(cx-110,70,'#b5553a')+L(cx+40,70,'#b5553a');if(mSel==='foil')o+=`<rect x="${cx-40}" y="40" width="5" height="${H-80}" fill="#cfd8dc" stroke="var(--mute)"/>`;if(mSel==='ins')o+=`<rect x="${cx-40}" y="40" width="80" height="${H-80}" fill="#f1e08d"/>`}
+ const wav=(x1,y,x2,c)=>{let d=`M${x1} ${y}`;for(let x=x1;x<x2;x+=16)d+=` q4 -8 8 0 q4 8 8 0`;return`<path d="${d}" fill="none" stroke="${c}" stroke-width="3" marker-end="url(#am)"/>`};
+ o+=wav(70,70,cx-(mSel==='solid'?54:114),'#f0a53a')+`<text x="80" y="100" font-size="14" fill="var(--amber)">short-wave sun</text>`;
+ o+=`<line x1="${cx-(mSel==='solid'?40:100)}" y1="${H/2}" x2="${cx+(mSel==='solid'?40:100)}" y2="${H/2}" stroke="var(--red)" stroke-width="5" marker-end="url(#am)"/><text x="${cx}" y="${H/2-12}" text-anchor="middle" font-size="14" fill="var(--red)" class="halo">conduction</text>`;
+ if(mSel==='gap'||mSel==='foil'){o+=wav(cx-38,H/2+50,cx+38,mSel==='foil'?'var(--line)':'var(--amber)')+`<text x="${cx}" y="${H/2+86}" text-anchor="middle" font-size="13" fill="var(--amber)" class="halo">long-wave radiation${mSel==='foil'?' (cut)':''}</text>`;
+  o+=`<path d="M${cx-30} ${H-60} C${cx-30} 120 ${cx+30} 120 ${cx+30} ${H-60}" fill="none" stroke="var(--blue)" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#am)"/>`}
+ const ox=cx+(mSel==='solid'?50:110);o+=`<path d="M${ox+10} ${H-70} C${ox+60} ${H-90} ${ox+30} 100 ${ox+80} 80" fill="none" stroke="var(--blue)" stroke-width="3" marker-end="url(#am)"/><text x="${ox+60}" y="${H-40}" font-size="14" fill="var(--blue)">convection</text>`;
+ o+=`<text x="20" y="${H-12}" font-size="15" fill="var(--ink)">Outside</text><text x="${W-20}" y="${H-12}" text-anchor="end" font-size="15" fill="var(--ink)">Inside</text>`;
+ svg.innerHTML=o;$('mCards').innerHTML=`<div class="card"><h3>${m[0]}</h3><ol style="font-size:20px">${m[1].map(s=>`<li>${s[0]}</li>`).join('')}</ol><div class="vn">${m[2]}</div></div>`}
+function modesUI(){seg('mW',Object.entries(MW).map(([k,v])=>[k,v[0]]),mSel,v=>{mSel=v;modes()})}
+DRAW.modes=modes;INIT.push(modesUI);
+
+/* ================= PSYCHROMETRICS ================= */
+const PS={T:30,RH:75,S:24};const Pa=101.325;
+const psat=T=>0.61078*Math.exp(17.27*T/(T+237.3));const Wof=(T,rh)=>{const pv=psat(T)*rh/100;return 622*pv/(Pa-pv)};
+const dew=(T,rh)=>{const g=Math.log(rh/100)+17.27*T/(T+237.3);return 237.3*g/(17.27-g)};
+const wetb=(T,RH)=>T*Math.atan(0.151977*Math.sqrt(RH+8.313659))+Math.atan(T+RH)-Math.atan(RH-1.676331)+0.00391838*Math.pow(RH,1.5)*Math.atan(0.023101*RH)-4.686035;
+const CLIM=[['Hanoi, Jan (nồm)',17,88,15],['Hanoi, Jul',30,80,26],['HCMC, Apr',29.5,72,24],['HCMC, Sep',27.5,84,24],['Da Nang, Jun',30,74,24],['Office, AC',25,55,20]];
+function psy(){const svg=$('svP'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const x0=60,x1=W-70,y0=30,y1=H-60,Tm=5,TM=45,Wm=0,WM=32;
+ const X=t=>x0+(t-Tm)/(TM-Tm)*(x1-x0),Y=w=>y1-(w-Wm)/(WM-Wm)*(y1-y0);let o='';
+ for(let t=5;t<=45;t+=5)o+=`<line x1="${X(t)}" y1="${y1}" x2="${X(t)}" y2="${Y(Math.min(WM,Wof(t,100)))}" stroke="var(--line)"/><text x="${X(t)}" y="${y1+20}" text-anchor="middle" font-size="14" fill="var(--mute)">${t}</text>`;
+ for(let w=0;w<=WM;w+=4)o+=`<line x1="${x1}" y1="${Y(w)}" x2="${x1+6}" y2="${Y(w)}" stroke="var(--mute)"/><text x="${x1+10}" y="${Y(w)+5}" font-size="14" fill="var(--mute)">${w}</text>`;
+ o+=`<text x="${(x0+x1)/2}" y="${H-14}" text-anchor="middle" font-size="15" fill="var(--mute)">Dry-bulb temperature, °C</text><text x="${x1+40}" y="${y0-8}" text-anchor="end" font-size="14" fill="var(--mute)">g/kg dry air</text>`;
+ // comfort zone (indicative)
+ const cz=[[24,30],[28,30],[28,70],[24,70]];const cp=[];for(let t=24;t<=28;t+=0.5)cp.push([t,30]);for(let t=28;t>=24;t-=0.5)cp.push([t,70]);
+ o+=`<polygon points="${cp.map(p=>X(p[0])+','+Y(Wof(p[0],p[1]))).join(' ')}" fill="var(--okbg)" stroke="var(--ok)" stroke-width="2"/>`;
+ for(let rh=10;rh<=100;rh+=10){let d='';for(let t=Tm;t<=TM;t+=0.5){const w=Wof(t,rh);if(w>WM)break;d+=(d?' L':'M')+X(t)+' '+Y(w)}o+=`<path d="${d}" fill="none" stroke="${rh===100?'var(--ink)':'var(--blue)'}" stroke-width="${rh===100?2.5:1}" opacity="${rh===100?1:.5}"/>`;
+  let tl=TM;while(Wof(tl,rh)>WM*0.97)tl-=0.5;if(rh%20===0||rh===100)o+=`<text x="${X(tl)-4}" y="${Y(Wof(tl,rh))-4}" text-anchor="end" font-size="13" fill="var(--blue)" class="halo">${rh}%</text>`}
+ const w=Wof(PS.T,PS.RH),td=dew(PS.T,PS.RH),tw=wetb(PS.T,PS.RH),h=1.006*PS.T+w/1000*(2501+1.86*PS.T);
+ o+=`<line x1="${X(PS.T)}" y1="${Y(w)}" x2="${X(Math.max(Tm,td))}" y2="${Y(w)}" stroke="var(--blue)" stroke-width="2" stroke-dasharray="6 4"/><circle cx="${X(Math.max(Tm,td))}" cy="${Y(w)}" r="6" fill="var(--blue)"/><text x="${X(Math.max(Tm,td))-8}" y="${Y(w)-10}" text-anchor="end" font-size="14" fill="var(--blue)" class="halo">dew ${f1(td)} °C</text>`;
+ o+=`<line x1="${X(PS.S)}" y1="${y1}" x2="${X(PS.S)}" y2="${y0}" stroke="${PS.S<=td?'var(--red)':'var(--amber)'}" stroke-width="2" stroke-dasharray="3 5"/><text x="${X(PS.S)+6}" y="${y0+14}" font-size="14" fill="var(--amber)" class="halo">surface ${f1(PS.S)}</text>`;
+ o+=`<circle cx="${X(PS.T)}" cy="${Y(w)}" r="9" fill="var(--red)" stroke="var(--bg)" stroke-width="3"/>`;svg.innerHTML=o;
+ const cond=PS.S<=td;$('pBig').textContent=f1(td)+' °C';$('pBig').className='big'+(cond?'':' zero');
+ $('pVer').innerHTML=cond?`<b>Condensation:</b> a surface at ${f1(PS.S)} °C is at or below the dew point. Close windows on humid days, dehumidify, or raise the surface temperature (insulation, carpets, wood).`:`A surface at ${f1(PS.S)} °C stays dry: it is ${f1(PS.S-td)} K above the dew point.`;
+ $('pKv').innerHTML=[['Moisture content',f1(w)+' g/kg'],['Wet-bulb',f1(tw)+' °C'],['Enthalpy',f1(h)+' kJ/kg'],['Vapour pressure',f2(psat(PS.T)*PS.RH/100)+' kPa'],['Comfort zone (indicative)',PS.T>=24&&PS.T<=28&&PS.RH>=30&&PS.RH<=70?'inside':'outside']].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}
+function psyUI(){const b=(id,k,fm)=>{const r=$(id);const go=()=>{PS[k]=+r.value;$(id+'T').textContent=fm(PS[k]);psy()};r.addEventListener('input',go);$(id+'T').textContent=fm(PS[k])};
+ b('pT','T',v=>f1(v)+' °C');b('pRH','RH',v=>v+' %');b('pS','S',v=>f1(v)+' °C');
+ $('pPre').innerHTML=CLIM.map((c,i)=>`<button class="btn" data-i="${i}">${c[0]}</button>`).join('');
+ $('pPre').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const c=CLIM[+t.dataset.i];PS.T=c[1];PS.RH=c[2];PS.S=c[3];[['pT','T',v=>f1(v)+' °C'],['pRH','RH',v=>v+' %'],['pS','S',v=>f1(v)+' °C']].forEach(([id,k,fm])=>{$(id).value=PS[k];$(id+'T').textContent=fm(PS[k])});psy()})}
+DRAW.psy=psy;INIT.push(psyUI);
+
+/* ================= DATA ================= */
+const TIPS=[
+ ['f','A 220 mm brick wall alone fails the code','Plaster, 220 mm clay brick and plaster give R0 about 0.52 m²K/W, just under the 0.56 that QCVN 04-3 asks of air-conditioned buildings of 2,500 m² or more. AAC blocks pass easily.','Walls'],
+ ['f','The roof is the biggest heat source in a low building','A dark flat roof in the sun reaches a sol-air temperature over 60 °C; the room below gets more heat through it than through all the walls together.','Roofs'],
+ ['t','White roofs pay back in a summer','A high-reflectance coating can drop the roof surface by 20 °C or more and lets QCVN 04-3 accept 80 % of the usual roof resistance.','Roofs'],
+ ['t','Shade and ventilate the roof','A ventilated second roof at least 0.3 m above the slab, shading over 90 % of it, is exempt from the roof R0 rule: the traditional Vietnamese double roof is code-compliant.','Roofs'],
+ ['m','Thermal mass always helps','Mass delays heat by hours. In a bedroom used at night in a hot climate, a heavy wall releases the afternoon heat just when you want to sleep, unless it is cooled by night ventilation.','Mass'],
+ ['m','Reflective foil works anywhere','Foil needs an air space next to it; glued between two solid layers it adds almost nothing.','Insulation'],
+ ['f','Nồm is condensation','In late winter in the north, warm humid air meets floors and walls still cold from the winter; when the surface is below the dew point, water forms on it.','Humidity'],
+ ['t','Close windows in nồm weather','Opening windows on a humid day brings in moist air that condenses on cold surfaces. Close them, run a dehumidifier, and open again when the air dries.','Humidity'],
+ ['f','Glass traps heat','Glass lets short-wave sunlight in but blocks the long-wave heat that warmed surfaces give off: the greenhouse effect. Low SHGC glass and outside shades stop it at the source.','Glass'],
+ ['t','Insulate the columns too','Concrete columns and beams in an AAC wall are thermal bridges with a third of the wall\'s R; wrap them or accept the loss.','Walls']];
+const SPEC=['Wall R0 ≥ 0.56 m²K/W for air-conditioned spaces (QCVN 04-3)','Roof R0 ≥ 1.00 m²K/W, or reduced for reflective or sloped roofs','Glass SHGC within Table 1 for the WWR, with shading credit','Light, reflective roof and west-wall colours','Roof shaded or ventilated where possible','Thermal bridges at columns, beams and slab edges considered','Condensation risk checked for cold surfaces in humid air','Vapour and moisture: no impermeable layer on the warm humid side of cold insulation','Night ventilation planned for heavy buildings','Calculation method and values from QCVN 04-3 appendices'];
+const SRC=[
+ ['Conduction, convection and radiation definitions.','Correct.','ok'],
+ ['Daytime heat flows in, night-time heat flows out.','Broadly correct for most Vietnamese days; in the hot season in the south, night air may stay above an air-conditioned interior, so heat flows in all day.','up'],
+ ['Short-wave solar radiation becomes long-wave radiation inside.','Correct: this is why glass traps heat (greenhouse effect).','ok'],
+ ['Heat balance Qi + Qs ± Qc ± Qv ± Qm − Qe = 0.','Correct (after Szokolay). The PDF calls the positive case "hot" and the negative "cooling": the building is overheating or cooling down, respectively.','ok'],
+ ['SHGC is the fraction of incident solar radiation admitted through a window, 0 to 1.','Correct; it includes the part absorbed and re-radiated inwards. QCVN 04-3:2026 limits it by WWR and direction.','up'],
+ ['Sol-air temperature Ts = To + a·I / fo.','Correct but incomplete: subtract the long-wave loss to the sky (about 2 to 4 K for a roof, ε·ΔR/ho). QCVN 04-3 uses ho = 25 W/m²K.','up'],
+ ['Thermal conductance: "conductivity per unit area for a specified thickness".','Conductance is conductivity divided by thickness, C = λ/L, in W/m²K. It is not "per unit area".','fix'],
+ ['R value = 1/U; R measured in hours needed for 1 Btu to flow…','R of a layer = L/λ (m²K/W). U = 1/R0, where R0 includes all layers and both surface resistances. The "hours" description is wrong: R is not a time.','fix'],
+ ['Thermal lag can be 8 or 9 hours for double brick or rammed earth.','About right for thick rammed earth; 220 mm brick gives about 6 to 8 hours.','ok'],
+ ['"Psychometric" charts.','The word is psychrometric. Psychometrics is the measurement of the mind.','fix'],
+ ['High temperature = Low/High levels of water vapour.','Warmer air can hold more water vapour; whether it does depends on the source of moisture. In Vietnam it usually does: 20 g/kg or more in summer.','fix'],
+ ['Dew point is represented by straight lines.','Dew point is read horizontally: lines of constant moisture content are horizontal on the usual chart.','up'],
+ ['(Not in the PDF) Vietnamese minimums.','Added: QCVN 04-3:2026 requires walls R0 ≥ 0.56 and roofs R0 ≥ 1.00 m²K/W in air-conditioned spaces of buildings ≥ 2,500 m², or OTTV ≤ 60 (walls) and ≤ 25 W/m² (roofs).','up']];
+const QZ=[
+ ['What is the minimum R0 of an external wall of an air-conditioned space under QCVN 04-3:2026?',['0.25 m²K/W','0.56 m²K/W','1.00 m²K/W','2.50 m²K/W'],1,'Clause 2.1.2a.'],
+ ['And for a flat roof?',['0.56','0.80','1.00','1.50'],2,'1.00 m²K/W, × 0.80 if reflective.'],
+ ['U-value equals…',['R0','1 / R0','λ × L','L / λ'],1,'U = 1/R0, including both surface resistances.'],
+ ['R of a 50 mm EPS layer with λ = 0.04 W/mK?',['0.20','0.80','1.25','2.00'],2,'0.05 / 0.04 = 1.25 m²K/W.'],
+ ['The outside surface coefficient in QCVN 04-3 Appendix C is…',['7.7 W/m²K','10 W/m²K','25 W/m²K','100 W/m²K'],2,'hN = 25, so Rse = 0.04 m²K/W.'],
+ ['Which surface has the lowest sol-air temperature in the sun?',['Black metal sheet','Red clay tile','White ceramic tile','Bare concrete'],2,'Absorptance 0.26.'],
+ ['Water forms on a floor when its temperature is…',['Above the dry-bulb','Below the dew point','Above the wet-bulb','Equal to the room'],1,'That is the nồm effect.'],
+ ['Which mode carries most heat across a cavity between two hot and cool leaves?',['Conduction','Radiation','Convection','Evaporation'],1,'About two thirds; low-emissivity foil cuts it.'],
+ ['Thermal lag is…',['The delay between outside and inside peak temperatures','The U-value','The SHGC','The dew point'],0,'Measured in hours.'],
+ ['What is wrong with "psychometric chart"?',['Nothing','It should be psychrometric','It should be thermometric','It should be hygrometer'],1,'Psychrometry is the study of moist air.']];
+
+/* ================= CHECK, QUIZ, TABS (shared) ================= */
+const SST={ok:['ok','Correct'],fix:['fix','Corrected'],up:['up','Added'],ver:['ver','Verify']};
+$('srcBody').innerHTML=SRC.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td><span class="st ${SST[r[2]][0]}">${SST[r[2]][1]}</span></td></tr>`).join('');
+let qi=0,qs=0;
+function quiz(){const q=QZ[qi];$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;$('qP').style.width=(100*qi/QZ.length)+'%';$('qQ').textContent=q[0];$('qF').innerHTML='';$('qNext').hidden=true;
+ const ord=q[1].map((t,i)=>i).sort(()=>Math.random()-0.5);$('qO').innerHTML=ord.map(i=>`<button class="opt" data-i="${i}">${esc(q[1][i])}</button>`).join('')}
+$('qO').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=QZ[qi],ok=+b.dataset.i===q[2];if(ok)qs++;$('qO').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.classList.add('right')});if(!ok)b.classList.add('wrong');$('qF').innerHTML=`<div class="fb"><b>${ok?'Correct.':'Not quite.'}</b> ${esc(q[3])}</div>`;$('qNext').hidden=false;$('qNext').textContent=qi===QZ.length-1?'See result':'Next question'});
+$('qNext').addEventListener('click',()=>{qi++;if(qi>=QZ.length){$('qP').style.width='100%';$('qN').textContent='Finished';$('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;$('qO').innerHTML='';$('qF').innerHTML='';$('qNext').hidden=false;$('qNext').textContent='Start again';qi=-1;qs=0;return}quiz()});
+function tipsUI(){if(!$('tCards'))return;
+ $('tFil').innerHTML=[['all','All'],['t','Tips'],['f','Facts'],['m','Myths']].map((f,i)=>`<button role="radio" data-v="${f[0]}" aria-checked="${i===0}">${f[1]}</button>`).join('');
+ const draw=f=>{$('tCards').innerHTML=TIPS.filter(t=>f==='all'||t[0]===f).map(t=>`<button class="fl${t[0]==='m'?' myth':t[0]==='f'?' fct':''}" aria-pressed="false"><span class="fi"><span class="fa2"><small>${t[0]==='t'?'Tip':t[0]==='m'?'Myth':'Fact'} · ${esc(t[3])}</small><b>${esc(t[1])}</b><small>Tap to turn</small></span><span class="fb2"><small>${t[0]==='m'?'The truth':'Why'}</small>${esc(t[2])}</span></span></button>`).join('')};draw('all');
+ $('tFil').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('tFil').querySelectorAll('button').forEach(q=>q.setAttribute('aria-checked',q===b));draw(b.dataset.v)});
+ $('tCards').addEventListener('click',e=>{const b=e.target.closest('.fl');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+ if($('tChk')){$('tChk').innerHTML=SPEC.map((s,i)=>`<li><label><input type="checkbox" data-i="${i}"> ${esc(s)}</label></li>`).join('');
+ const cnt=()=>{const n=$('tChk').querySelectorAll('input:checked').length;$('tChkN').textContent=`${n} of ${SPEC.length} checked${n===SPEC.length?': all done.':''}`};$('tChk').addEventListener('change',cnt);cnt()}
+}
+const NAMES=[...document.querySelectorAll('nav.tabs button')].map(b=>b.dataset.tab);
+const redraw=()=>{const on=document.querySelector('section.tab.on')?.id;if(DRAW[on])DRAW[on]()};
+function show(id){if(!NAMES.includes(id))id=NAMES[0];document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);requestAnimationFrame(redraw)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+let rt;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rt);rt=requestAnimationFrame(redraw)});document.querySelectorAll('.fig').forEach(f=>ro.observe(f));ro.observe(document.body);
+INIT.forEach(f=>f());tipsUI();quiz();show(location.hash.slice(1)||NAMES[0]);
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>
