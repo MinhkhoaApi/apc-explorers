@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sustainable design explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical design-office guide; calm, exact, no hype.
+   IDEA: make sustainability measurable for a Vietnamese project: toggle measures and see energy, water and material savings against the 20 % EDGE line with payback; size rooftop solar and rainwater; compare ratings; check the PDF examples.
+   PICTURE: three savings gauges with the certification line; payback bars; roof plan with PV and tank; month-by-month rain and solar bars; ratings table.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red, construction blue, amber cautions, green passes; Arial 23px, same family as the series.
+   LAYOUT: full width; savings planner first; tabs for solar PV, rainwater, ratings, strategies and examples, challenges, tips, PDF check, documents, quiz. */
+
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}h3{font-size:25px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 21px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+@media(max-width:600px){#fig{height:360px}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:21px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:88px;font:21px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:21px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.btn{font:bold 20px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(51px,5vw,74px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:21px}
+.fact b{display:block;font-size:17px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:21px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:23px;margin-bottom:6px}.term p{font-size:21px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+td[data-r]{cursor:pointer;font-weight:bold;font-size:25px;white-space:nowrap}
+td[data-r]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+td.v0{color:var(--ok)}td.v3,td.v4{color:var(--amber);background:var(--amberbg)}td.v6{color:var(--red);background:var(--redbg)}
+td.hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fact.w{border-color:var(--red);background:var(--redbg)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:21px}.cmp thead th:first-child{width:22%}
+.bars{display:grid;gap:10px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:34px;line-height:34px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--blue)}.bar span.x{background:var(--amber)}
+.tl{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl li{position:relative;padding:22px 16px 0 0}.tl li::before{content:"";position:absolute;top:-13px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}.tl li.now::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block;font-size:21px}.tl span{font-size:20px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 200px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:20px;background:var(--bg)}
+.flow.house li{border-top-color:var(--red)}.flow.plan li{border-top-color:var(--ok)}
+.flow li b{display:block;font-size:21px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.check{list-style:none;padding:0;margin:10px 0}.check li{border-bottom:1px solid var(--line)}.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:21px}.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.tag{font-size:15px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+.codes td,.codes th{text-align:left;font-size:20px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:30px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}.lay h3{margin-bottom:4px}.lay .fig{height:400px;margin:10px 0}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:20px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:20px;margin:10px 0 0}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:23px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}.lk li:last-child{border:0}
+.tpls{display:grid;gap:12px}.tpls details{border:1px solid var(--line);border-radius:10px;padding:0 16px}.tpls summary{cursor:pointer;font-weight:bold;padding:14px 0;min-height:44px}
+.tpls pre{white-space:pre-wrap;font:20px/1.6 Arial,sans-serif;background:var(--paper);padding:14px;border-radius:8px;margin:0 0 10px}.tpls .btn{margin-bottom:14px}
+.mini table{font-size:18px}.mini th,.mini td{padding:6px 8px}.mini td[data-r]{font-size:21px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:16px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.zones{display:grid;gap:14px}
+.zone{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.zone h3{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.key{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:21px}
+.k1{background:var(--red)}.k2{background:var(--amber)}.k3{background:var(--blue)}.k4{background:var(--ink);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:20px 0 0;border-left:4px solid var(--line)}
+.steps li{position:relative;padding:0 0 26px 28px}
+.steps li::before{content:"";position:absolute;left:-13px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.quiz{max-width:900px}
+.q{font-size:28px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:23px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:20px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){body{font-size:21px}.big{font-size:51px}th,td{padding:8px}td[data-r]{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+
+[hidden]{display:none!important}
+.ctl label.tog{justify-content:flex-start;font-weight:normal;margin:0}
+@media(min-width:1101px){.fa{position:sticky;top:76px}}
+.bar div span,.pair .tr span{color:light-dark(#fff,#0b0f14)!important}
+.gauge{display:grid;gap:8px;margin:12px 0}.gauge .bar{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+.bar span.r{background:var(--red)}.bar span.g{background:var(--ok)}.bar span.k{background:var(--mute)}
+.formula{font-size:clamp(23px,2.4vw,32px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.formula sub{font-size:.65em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+.work{font-size:21px;background:var(--bg);border-left:6px solid var(--blue);padding:12px 16px;margin:10px 0;border-radius:4px}
+.work code{font:21px Arial,sans-serif;font-weight:bold}
+td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.heat td[data-t]{cursor:pointer;font-size:22px}.heat td[data-t]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+.heat td[data-t]:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tblpick{margin:0 0 14px}
+.st{font-size:16px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:21px}.src td:last-child{white-space:nowrap}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:16px}
+.cnt ul{list-style:none;padding:0;margin:0}.cnt li{padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative;font-size:21px}
+.cnt li::before{position:absolute;left:4px;top:8px;font-weight:bold;font-size:25px}
+.cnt .yes li::before{content:"✓";color:var(--red)}.cnt .no li::before{content:"✕";color:var(--ok)}
+.pair{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px;margin:8px 0}
+.pair .tr{display:grid;gap:3px}.pair .tr div{background:var(--paper);border-radius:4px;overflow:hidden}
+.pair .tr span{display:block;height:24px;line-height:24px;padding:0 8px;color:#fff;font-weight:bold;font-size:17px;white-space:nowrap}
+.sel{font:21px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.why{font-size:18px;color:var(--mute)}
+.fact b:not(.ft){display:inline;font-size:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stk th,.stk td{padding:6px 8px;font-size:18px}.stk td input{width:100%;min-width:80px}.stk .sel{min-width:170px}.stk .btn{padding:6px 12px}
+.gfat td,.gfat th{font-size:20px}
+.btn:disabled{opacity:.45;cursor:default}
+
+
+.sib{font-size:20px;margin:14px 0 0}
+#fcA .ctl,#fcX .ctl,#fcM .ctl{margin-bottom:10px}
+#fcA input,#fcX input,#fcM input{height:36px}
+.gauge .bar>span:first-child{font-size:18px}
+
+
+/* ---- this page ---- */
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:20px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.chk li i{font-style:normal;font-weight:bold;font-size:23px;line-height:1.2}
+.chk li.ok{border-color:var(--ok)}.chk li.ok i{color:var(--ok)}
+.chk li.bad{border-color:var(--red);background:var(--redbg)}.chk li.bad i{color:var(--red)}
+.chk li.ref{border-color:var(--amber)}.chk li.ref i{color:var(--amber)}
+.chk li.inf{border-color:var(--blue)}.chk li.inf i{color:var(--blue)}
+.chk small{display:block;color:var(--mute);font-size:16px}
+.sel2{font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dims{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:20px;color:var(--mute);margin:6px 0 12px}.dims b{color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-bottom:8px}.card ul{font-size:21px;margin:0}.card p{font-size:21px}
+.card .fix{border-left:4px solid var(--red);padding:6px 10px;background:var(--redbg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:20px;border-radius:4px;margin-top:10px}
+.cnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:10px 0 16px}
+.cn{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper)}
+.cn b{display:block;font-size:clamp(34px,3.4vw,48px);line-height:1.05;color:var(--blue)}.cn span{font-size:17px;color:var(--mute)}
+.cn.acc b{color:var(--red)}
+.hrow td:first-child{text-align:left;font-weight:bold}.hrow td{font-size:20px}.hrow td:nth-child(2){white-space:nowrap;font-weight:bold}.hrow td:nth-child(3),.hrow td:nth-child(4){text-align:left}
+.hrow tr.on td{background:var(--bluebg)}
+#elev,#pl{touch-action:pan-y}
+.fig.short{height:clamp(340px,50vh,540px)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}
+.unit{white-space:nowrap}
+.ctl>input[type=range]{width:100%;display:block}
+.bar>.bl{font-style:normal;font-size:18px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:normal}.stack td:empty{display:none}}
+
+.cnum{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.cn b{font-size:clamp(28px,2.6vw,37px)}
+#lay button{flex:0 1 auto}
+.chk li span{min-width:0}
+.check .tag{margin-left:4px}
+#sBars .bar,#stBars .bar{grid-template-columns:minmax(0,230px) minmax(0,1fr)}
+#sBars .bar em b{font-size:17px}
+
+/* tabs: all visible, wrapping, no scroll bar */
+nav.tabs{flex-wrap:wrap;overflow-x:visible;gap:0 2px;padding-top:4px;padding-bottom:2px}
+nav.tabs button{padding:10px 12px 8px;font-size:19px}
+
+/* ---- shared ---- */
+.big.sm{font-size:clamp(40px,4vw,60px)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:20px;margin:10px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:bold;text-align:right;white-space:nowrap}
+.tbln td,.tbln th{font-size:20px}.tbln td:first-child,.tbln th:first-child{text-align:left}
+.svgfoot{font-size:18px;color:var(--mute);margin-top:6px}
+.inline-num{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+.sfig{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:10px;margin:14px 0}
+.sfig svg{display:block;width:100%;height:auto}
+.sfig figcaption{font-size:18px;color:var(--mute);margin:8px 4px 2px}
+.kv{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.kv dd{white-space:normal}
+.big.sm{font-size:clamp(34px,3vw,48px);white-space:normal}
+
+
+/* ---- this page ---- */
+.fig.tall{height:clamp(520px,74vh,820px)}
+.meas{display:grid;gap:6px}.meas .tog{font-size:19px;min-height:38px;align-items:flex-start}.meas .tog small{display:block;color:var(--mute);font-size:15px}
+.mgrp{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:10px}.mgrp>b{display:block;font-size:20px;margin-bottom:4px}
+.gauge3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:700px){.gauge3{grid-template-columns:minmax(0,1fr)}}
+.g3{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg);text-align:center}.g3 svg{width:100%;height:auto;max-width:220px}
+.g3 b{display:block;font-size:22px}
+.mbars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:170px;margin:10px 0 2px}
+.mbars div{display:flex;flex-direction:column;justify-content:flex-end;height:100%}.mbars span{display:block;border-radius:3px 3px 0 0}
+.mlab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;font-size:14px;color:var(--mute);text-align:center}
+
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Sustainable design explorer</h1>
+  <p>Turn sustainable design from good intentions into numbers for a Vietnamese project. Pick the building and switch measures on and off: the page estimates the savings in energy, water and the embodied energy of materials against the 20 % line that EDGE certification asks, with the extra cost and payback. Then size rooftop solar and a rainwater tank for your city, compare the green ratings used in Vietnam, and read the source PDF's examples with their facts checked. Every rule cited is the one in force on 6 Dec 2026.</p>
+  <div class="chips"><span class="chip">QCVN 04-3:2026/BXD energy efficiency (from 1 Feb 2027)</span><span class="chip">Net zero by 2050 (Vietnam's COP26 pledge)</span><span class="chip">LOTUS, EDGE, LEED v5 ratings</span><span class="chip">Decision 2171/QĐ-TTg non-fired materials</span><span class="chip">Rooftop solar under the Electricity Law 2024</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Sister pages: <a href="../materials/" target="_blank" rel="noopener noreferrer">Architectural Materials</a>, <a href="../thermal/" target="_blank" rel="noopener noreferrer">Heat Transfer</a>, <a href="../microclimate/" target="_blank" rel="noopener noreferrer">Microclimate Design</a>, <a href="../windows/" target="_blank" rel="noopener noreferrer">Window Design</a>, <a href="../lighting/" target="_blank" rel="noopener noreferrer">Architectural Lighting</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="plan" aria-selected="true">Savings planner</button>
+ <button role="tab" data-tab="pv" aria-selected="false">Rooftop solar</button>
+ <button role="tab" data-tab="rain" aria-selected="false">Rainwater</button>
+ <button role="tab" data-tab="rate" aria-selected="false">Green ratings</button>
+ <button role="tab" data-tab="ex" aria-selected="false">Strategies and examples</button>
+ <button role="tab" data-tab="chal" aria-selected="false">Challenges and future</button>
+ <button role="tab" data-tab="tips" aria-selected="false">Tips and facts</button>
+ <button role="tab" data-tab="check" aria-selected="false">PDF check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Standards and documents</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ PLAN ============ -->
+<section class="tab on" id="plan" role="tabpanel">
+ <p class="lead">Choose the building and its size, then tick the measures. Each measure carries a typical saving against a conventional Vietnamese building and a typical extra cost; savings combine multiplicatively, so two measures never add to more than 100 %. The gauges show where you stand against the 20 % that EDGE certification needs in each of energy, water and materials. Figures are indicative for early design, not an EDGE or LOTUS calculation.</p>
+ <div class="split">
+  <div>
+   <div class="panel" style="margin-bottom:14px">
+    <div class="ctl"><label>Building</label><div class="seg" id="pB"></div></div>
+    <div class="ctl"><label for="pA">Gross floor area <span id="pAT"></span></label><input type="range" id="pA" min="500" max="50000" step="500" value="10000"></div>
+    <div class="ctl"><label for="pE">Electricity price <span id="pET"></span></label><input type="range" id="pE" min="1500" max="4500" step="50" value="2700"></div>
+   </div>
+   <div class="meas" id="pM"></div>
+  </div>
+  <div>
+   <div class="gauge3" id="pG"></div>
+   <div class="panel" style="margin-top:14px"><div class="why">EDGE level reached</div><div class="big sm" id="pBig"></div><div class="verdict" id="pVer"></div><dl class="kv" id="pKv"></dl></div>
+   <div class="gauge" id="pPay"></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ PV ============ -->
+<section class="tab" id="pv" role="tabpanel">
+ <p class="lead">Size a rooftop solar array. Set the roof and the share free of tanks, plant and shade; the plan lays out panels and the panel estimates the output for your city, the share of the building's use it covers and the simple payback.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig mid" id="figV"><svg id="svV" role="img" aria-label="Roof plan with PV panels"></svg></div>
+  <h3>Month by month, kWh</h3><div class="mbars" id="vBars"></div><div class="mlab" id="vLab"></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>City</label><div class="seg" id="vCity"></div></div>
+   <div class="ctl"><label for="vRW">Roof width <span id="vRWT"></span></label><input type="range" id="vRW" min="5" max="100" step="1" value="30"></div>
+   <div class="ctl"><label for="vRL">Roof length <span id="vRLT"></span></label><input type="range" id="vRL" min="5" max="100" step="1" value="40"></div>
+   <div class="ctl"><label for="vF">Usable share of the roof <span id="vFT"></span></label><input type="range" id="vF" min="20" max="90" step="5" value="60"></div>
+   <div class="ctl"><label for="vC">Installed cost <span id="vCT"></span></label><input type="range" id="vC" min="8" max="25" step="0.5" value="13"></div>
+   <div class="result"><div class="why">Annual output</div><div class="big" id="vBig"></div><div class="verdict" id="vVer"></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ RAIN ============ -->
+<section class="tab" id="rain" role="tabpanel">
+ <p class="lead">Size a rainwater tank for toilet flushing, irrigation and cleaning. The monthly bars compare what the roof collects with what you use; the tank carries water from the wet months into the dry ones as far as its size allows.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig mid" id="figR"><svg id="svR" role="img" aria-label="Monthly rainfall, demand and tank level"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>City</label><div class="seg" id="rCity"></div></div>
+   <div class="ctl"><label for="rA">Roof catchment area <span id="rAT"></span></label><input type="range" id="rA" min="50" max="5000" step="50" value="800"></div>
+   <div class="ctl"><label for="rD">Non-potable demand <span id="rDT"></span></label><input type="range" id="rD" min="0.5" max="50" step="0.5" value="6"></div>
+   <div class="ctl"><label for="rT">Tank size <span id="rTT"></span></label><input type="range" id="rT" min="5" max="500" step="5" value="60"></div>
+   <div class="result"><div class="why">Demand met by rainwater</div><div class="big" id="rBig"></div><div class="verdict" id="rVer"></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ RATINGS ============ -->
+<section class="tab" id="rate" role="tabpanel">
+ <p class="lead">The PDF names BREEAM. In Vietnam four systems are in use; pick what matters to see which fits.</p>
+ <div class="ctl"><label>What matters most</label><div class="seg" id="raF"></div></div>
+ <div class="scroll"><table class="cmp stack" id="raTab"></table></div>
+</section>
+
+<!-- ============ EXAMPLES ============ -->
+<section class="tab" id="ex" role="tabpanel">
+ <p class="lead">The PDF's strategies with its examples, facts checked, and what each looks like in a Vietnamese project.</p>
+ <div class="cards" id="exCards"></div>
+</section>
+
+<!-- ============ CHALLENGES ============ -->
+<section class="tab" id="chal" role="tabpanel">
+ <p class="lead">The PDF lists four challenges (budget, knowledge, regulation, client resistance) and five trends. Here is how each plays out in Vietnam in 2026, with the answer that works.</p>
+ <div class="cards" id="chCards"></div>
+</section>
+
+<!-- ============ TIPS ============ -->
+<section class="tab" id="tips" role="tabpanel">
+ <p class="lead">Tips, facts and myths. Tap a card to turn it.</p>
+ <div class="seg" id="tFil"></div>
+ <div class="flip" id="tCards"></div>
+ <h2 class="sub">Sustainability brief checklist</h2>
+ <ul class="check" id="tChk"></ul><p class="why" id="tChkN"></p>
+</section>
+
+<!-- ============ CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <p class="lead">Each claim in the source PDF "Sustainable Design" checked. <span class="st ok">Correct</span> agrees; <span class="st fix">Corrected</span> wrong or misleading; <span class="st up">Added</span> missing; <span class="st ver">Verify</span> not confirmed against an official text.</p>
+ <div class="scroll"><table class="src stack"><thead><tr><th>PDF says</th><th>Correct statement</th><th>Status</th></tr></thead><tbody id="srcBody"></tbody></table></div>
+</section>
+
+<!-- ============ DOCS ============ -->
+<section class="tab" id="docs" role="tabpanel">
+ <p class="lead">Rules, policies and ratings for sustainable buildings in Vietnam.</p>
+ <div class="scroll"><table class="codes stack"><thead><tr><th>Document</th><th>What it does</th><th>Status on 6 Dec 2026</th></tr></thead><tbody>
+  <tr><td>QCVN 04-3:2026/BXD</td><td>Mandatory energy efficiency for buildings of 2,500 m² or more: envelope (R0, SHGC), openable area, lighting power, air-conditioning efficiency, hot water.</td><td>In force 1 Feb 2027 (Circular 61/2026/TT-BXD); QCVN 09:2017/BXD until then.</td></tr>
+  <tr><td>Law on Economical and Efficient Use of Energy</td><td>Energy-saving duties of building owners; key energy users report and audit.</td><td>Amended in 2025, in force 1 Jan 2026 <span class="flag">Verify</span></td></tr>
+  <tr><td>Electricity Law 2024 and its decrees</td><td>Self-produced, self-consumed rooftop solar; limits on selling surplus to the grid.</td><td>Law in force 1 Feb 2025; check the current rooftop-solar decree <span class="flag">Verify</span></td></tr>
+  <tr><td>Decision 2171/QĐ-TTg</td><td>Programme for non-fired building materials to 2030.</td><td>In force.</td></tr>
+  <tr><td>QCVN 16:2023/BXD</td><td>Conformity of building materials.</td><td>In force; consolidated 138/VBHN-BXD (2026).</td></tr>
+  <tr><td>Net zero 2050</td><td>Vietnam's COP26 pledge; national climate strategy to 2050 (Decision 896/QĐ-TTg, 2022).</td><td>Policy.</td></tr>
+  <tr><td>LOTUS (VGBC), EDGE (IFC), LEED v5 (USGBC), BREEAM</td><td>Voluntary ratings. Vietnam had over 828 certified green projects (about 20.8 million m²) by mid-2026.</td><td>Voluntary.</td></tr>
+ </tbody></table></div>
+ <div class="links">
+  <div class="lk"><h3>Regulations and policy</h3><ul>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/61-bxd-kem.pdf" target="_blank" rel="noopener noreferrer">QCVN 04-3:2026/BXD full text</a></li>
+   <li><a href="https://vietnamnews.vn/economy/1785565/green-construction-drive-stepped-up-to-support-net-zero-goal.html" target="_blank" rel="noopener noreferrer">Green construction drive, 2026 (Viet Nam News)</a></li>
+  </ul></div>
+  <div class="lk"><h3>Ratings</h3><ul>
+   <li><a href="https://vgbc.vn/en/lotus-en/" target="_blank" rel="noopener noreferrer">LOTUS (VGBC)</a></li>
+   <li><a href="https://edgebuildings.com/" target="_blank" rel="noopener noreferrer">EDGE (IFC)</a></li>
+   <li><a href="https://www.usgbc.org/leed/v5" target="_blank" rel="noopener noreferrer">LEED v5</a></li>
+  </ul></div>
+  <div class="lk"><h3>Sister pages</h3><ul>
+   <li><a href="../materials/" target="_blank" rel="noopener noreferrer">Architectural Materials: low carbon</a></li>
+   <li><a href="../thermal/" target="_blank" rel="noopener noreferrer">Heat Transfer: R-values</a></li>
+   <li><a href="../microclimate/" target="_blank" rel="noopener noreferrer">Microclimate Design</a></li>
+  </ul></div>
+ </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz"><div class="why" id="qN"></div><div class="progress"><div id="qP"></div></div><div class="q" id="qQ"></div><div id="qO"></div><div id="qF"></div><button class="btn dark" id="qNext" hidden>Next question</button></div>
+</section>
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> Source PDF "Sustainable Design"; QCVN 04-3:2026/BXD; IFC EDGE methodology (20 % thresholds); VGBC LOTUS; USGBC LEED v5; climate normals for Hanoi, Da Nang and Ho Chi Minh City; Global Solar Atlas typical yields; Viet Nam News (July 2026) for green building counts.</p>
+ <p style="margin:0">Checked on 6 Dec 2026. Savings, costs and yields are typical values for early design. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const f1=v=>(Math.round(v*10)/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=v=>(Math.round(v*100)/100).toFixed(2);
+const VER='<span class="flag">Verify</span>',PRA='<span class="tag typ">Practice</span>',REQ=t=>`<span class="tag req">${t}</span>`;
+const DRAW={},INIT=[];
+/* svg helpers: S(w,h) returns builder; dimension line with ticks */
+const NS='http://www.w3.org/2000/svg';
+const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o}>${t}</text>`;
+const dimH=(x1,x2,y,t,c='var(--red)')=>`<g stroke="${c}" stroke-width="2"><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/><line x1="${x1}" y1="${y-7}" x2="${x1}" y2="${y+7}"/><line x1="${x2}" y1="${y-7}" x2="${x2}" y2="${y+7}"/></g><text x="${(x1+x2)/2}" y="${y-8}" text-anchor="middle" font-size="17" font-weight="bold" fill="${c}" class="halo">${t}</text>`;
+const dimV=(x,y1,y2,t,c='var(--red)',side=1)=>`<g stroke="${c}" stroke-width="2"><line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/><line x1="${x-7}" y1="${y1}" x2="${x+7}" y2="${y1}"/><line x1="${x-7}" y1="${y2}" x2="${x+7}" y2="${y2}"/></g><text x="${x+side*10}" y="${(y1+y2)/2+6}" text-anchor="${side>0?'start':'end'}" font-size="17" font-weight="bold" fill="${c}" class="halo">${t}</text>`;
+const seg=(id,opts,val,cb)=>{const el=$(id);el.setAttribute('role','radiogroup');el.innerHTML=opts.map(o=>`<button role="radio" data-v="${o[0]}" aria-checked="${o[0]==val}">${o[1]}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(q=>q.setAttribute('aria-checked',q===b));cb(b.dataset.v)})};
+const rng=(id,cb)=>{const r=$(id),n=$(id+'n');const go=v=>{r.value=v;if(n)n.value=v;cb(+v)};r.addEventListener('input',()=>go(r.value));if(n)n.addEventListener('change',()=>go(clamp(+n.value,+r.min,+r.max)));};
+const R=Math.PI/180;
+const li=(c,t,r)=>`<li class="${c}"><i>${c==='ok'?'✓':c==='bad'?'✕':c==='ref'?'!':'i'}</i><span>${t}${r?`<small>${r}</small>`:''}</span></li>`;
+const MON=['J','F','M','A','M','J','J','A','S','O','N','D'];
+/* ================= PLANNER ================= */
+const BT={apt:['Apartment',70,1.5],office:['Office',160,0.6],hotel:['Hotel',230,2.5],school:['School',50,0.4],retail:['Retail',200,0.5]};
+/* id, group, name, energy, water, materials, cost VND per m² GFA, note, for (blank = all) */
+const ME=[
+ ['shade','e','External shading on east and west',.06,0,0,150000,'Fins, louvres or screens'],
+ ['lowe','e','Low-E glass, SHGC 0.30 or less',.05,0,0,250000,'Solar-control coating'],
+ ['roof','e','Roof insulation and reflective finish',.04,0,0,70000,'R0 ≥ 1.0 m²K/W'],
+ ['aac','e','AAC walls (also lowers embodied energy)',.03,0,.12,30000,'R0 about 1.7 m²K/W'],
+ ['ac','e','High-efficiency inverter or VRF air-conditioning',.12,0,0,300000,'Seasonal COP well above code'],
+ ['led','e','LED lighting with controls',.08,0,0,80000,'Occupancy and daylight sensors'],
+ ['hw','e','Heat-pump water heating',.06,0,0,100000,'','apt hotel'],
+ ['pv','e','Rooftop solar covering about 10 % of use',.10,0,0,350000,'See the Rooftop solar tab'],
+ ['bms','e','Sub-metering and building management',.03,0,0,50000,'Find and fix waste'],
+ ['tap','w','Low-flow taps, 6 L/min or less',0,.15,0,15000,''],
+ ['wc','w','Dual-flush WCs, 4.5/3 L',0,.15,0,20000,''],
+ ['shw','w','Low-flow showers, 8 L/min',0,.12,0,15000,'','apt hotel school'],
+ ['rw','w','Rainwater for flushing and irrigation',0,.10,0,60000,'See the Rainwater tab'],
+ ['gw','w','Greywater recycling',0,.15,0,120000,'','apt hotel'],
+ ['irr','w','Native planting and drip irrigation',0,.05,0,10000,''],
+ ['cem','m','Blended cement (fly ash or slag) in concrete',0,0,.10,0,'PCB with 30 % or more replacement'],
+ ['rebar','m','Recycled-content steel',0,0,.06,0,'Electric-arc furnace rebar'],
+ ['slab','m','Efficient slabs: post-tensioned or voided',0,0,.10,50000,'Less concrete and steel'],
+ ['fin','m','Low-carbon finishes: bamboo, timber, terrazzo',0,0,.04,30000,'']];
+const PL={b:'office',A:10000,E:2700,on:new Set(['shade','led','tap','wc','aac','cem'])};
+const comb=k=>1-ME.filter(m=>PL.on.has(m[0])&&ok(m)).reduce((p,m)=>p*(1-m[k]),1);
+const ok=m=>!m[8]||m[8].split(' ').includes(PL.b);
+function planner(){const b=BT[PL.b],e=comb(3),w=comb(4),mt=comb(5);
+ const g=(n,v,c)=>{const a=Math.min(v,0.8)/0.8*270,r=60,cx=80,cy=80,st=135;const p=(ang)=>[cx+r*Math.cos(ang*R),cy+r*Math.sin(ang*R)];const[a1,b1]=p(st),[a2,b2]=p(st+a),[l1,l2]=p(st+0.25*270);
+  return`<div class="g3"><svg viewBox="0 0 160 140"><path d="M${p(st)[0]} ${p(st)[1]} A${r} ${r} 0 1 1 ${p(st+270)[0]} ${p(st+270)[1]}" fill="none" stroke="var(--paper)" stroke-width="16"/>${a>0?`<path d="M${a1} ${b1} A${r} ${r} 0 ${a>180?1:0} 1 ${a2} ${b2}" fill="none" stroke="${v>=0.2?'var(--ok)':'var(--amber)'}" stroke-width="16"/>`:''}<line x1="${cx+(r-12)*Math.cos((st+67.5)*R)}" y1="${cy+(r-12)*Math.sin((st+67.5)*R)}" x2="${cx+(r+12)*Math.cos((st+67.5)*R)}" y2="${cy+(r+12)*Math.sin((st+67.5)*R)}" stroke="var(--red)" stroke-width="3"/><text x="${cx}" y="${cy+10}" text-anchor="middle" font-size="28" font-weight="bold" fill="var(--ink)">${f0(v*100)}%</text></svg><b>${n}</b><span class="why">20 % line in red</span></div>`};
+ $('pG').innerHTML=g('Energy',e)+g('Water',w)+g('Materials',mt);
+ let lvl;if(e>=0.2&&w>=0.2&&mt>=0.2)lvl=e>=0.4?'EDGE Advanced':'EDGE Certified';else lvl='Not yet';$('pBig').textContent=lvl;$('pBig').className='big sm'+(lvl==='Not yet'?'':' zero');
+ const miss=[['energy',e],['water',w],['materials',mt]].filter(x=>x[1]<0.2).map(x=>x[0]);
+ $('pVer').innerHTML=miss.length?`Below 20 % in <b>${miss.join(', ')}</b>.`:e>=0.4?'Over 40 % energy saving: Advanced. Zero Carbon then needs the rest covered by renewables, on or off site.':'All three over 20 %. Reach 40 % energy savings for EDGE Advanced.';
+ const cost=ME.filter(m=>PL.on.has(m[0])&&ok(m)).reduce((s,m)=>s+m[6],0)*PL.A,kwh=b[1]*PL.A*e,wat=b[2]*PL.A*w,money=kwh*PL.E+wat*18000;
+ $('pKv').innerHTML=[['Energy saved',f0(kwh/1000)+' MWh/yr'],['Water saved',f0(wat)+' m³/yr'],['CO₂ avoided (grid 0.68 t/MWh)',f0(kwh/1000*0.68)+' t/yr'],['Extra cost',f1(cost/1e9)+' billion VND'],['Bills saved',f0(money/1e6)+' million VND/yr'],['Simple payback',money>0?f1(cost/money)+' years':'–']].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+ const rows=ME.filter(m=>PL.on.has(m[0])&&ok(m)&&m[3]>0).map(m=>[m[2],m[6]>0?m[6]/(b[1]*m[3]*PL.E):0]).sort((a,b)=>a[1]-b[1]);const mx=Math.max(10,...rows.map(r=>r[1]));
+ $('pPay').innerHTML='<div class="why">Payback of each energy measure on its own, years</div>'+rows.map(r=>`<div class="bar"><em class="bl">${esc(r[0])}</em><div><span class="${r[1]<=5?'g':r[1]>12?'r':''}" style="width:${Math.max(6,r[1]/mx*100)}%">${f1(r[1])}</span></div></div>`).join('')}
+function plannerUI(){seg('pB',Object.entries(BT).map(([k,v])=>[k,v[0]]),PL.b,v=>{PL.b=v;draw();planner()});
+ const draw=()=>{$('pM').innerHTML=[['e','Energy'],['w','Water'],['m','Materials']].map(([g,n])=>`<div class="mgrp"><b>${n}</b>${ME.filter(m=>m[1]===g&&ok(m)).map(m=>`<label class="tog"><input type="checkbox" data-id="${m[0]}"${PL.on.has(m[0])?' checked':''}><span>${m[2]}<small>${[m[3]?`energy −${f0(m[3]*100)} %`:'',m[4]?`water −${f0(m[4]*100)} %`:'',m[5]?`materials −${f0(m[5]*100)} %`:'',m[6]?`+${f0(m[6]/1000)}k VND/m²`:'no extra cost',m[7]].filter(Boolean).join(' · ')}</small></span></label>`).join('')}</div>`).join('')};draw();
+ $('pM').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;e.target.checked?PL.on.add(id):PL.on.delete(id);planner()});
+ const b=(id,k,fm)=>{const r=$(id);const go=()=>{PL[k]=+r.value;$(id+'T').textContent=fm(PL[k]);planner()};r.addEventListener('input',go);$(id+'T').textContent=fm(PL[k])};b('pA','A',v=>f0(v)+' m²');b('pE','E',v=>f0(v)+' VND/kWh');planner()}
+INIT.push(plannerUI);
+
+/* ================= PV ================= */
+const PVC={hcm:['Ho Chi Minh City',1350,[.09,.09,.10,.095,.085,.075,.075,.075,.07,.075,.08,.085]],dn:['Da Nang',1320,[.06,.07,.09,.10,.11,.10,.10,.095,.08,.07,.06,.065]],hn:['Hanoi',1050,[.05,.045,.055,.08,.11,.11,.115,.11,.10,.09,.075,.07]]};
+const PV={city:'hcm',W:30,L:40,f:60,c:13};
+function pv(){const svg=$('svV'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const c=PVC[PV.city],area=PV.W*PV.L*PV.f/100,kwp=area*0.18,yr=kwp*c[1],cost=kwp*PV.c*1e6,use=BT[PL.b][1]*PL.A,price=PL.E;
+ $('vBig').textContent=f0(yr/1000)+' MWh';$('vBig').className='big zero';
+ $('vVer').innerHTML=`<b>${f0(kwp)} kWp</b> on ${f0(area)} m² (about 0.18 kWp per m² with walkways). Yield about ${f0(c[1])} kWh per kWp a year in ${c[0]}. Covers about <b>${f0(Math.min(100,yr/use*100))} %</b> of the ${BT[PL.b][0].toLowerCase()} in the Savings planner (${f0(use/1000)} MWh/yr). Cost about ${f1(cost/1e9)} billion VND; payback about <b>${f1(cost/(yr*price))} years</b> if all is used on site. Selling surplus to the grid is limited under the rooftop-solar rules ${VER}.`;
+ const k=Math.min((W-90)/PV.W,(H-80)/PV.L),x0=(W-PV.W*k)/2-10,y0=(H-PV.L*k)/2+12;let o=`<rect x="${x0}" y="${y0}" width="${PV.W*k}" height="${PV.L*k}" fill="var(--bldg)" stroke="var(--ink)" stroke-width="2"/>`;
+ const pw=1.13,pl=2.28,gap=0.6;const n=Math.floor(kwp/0.55);let cnt=0;const used=1-PV.f/100;const ox=x0+PV.W*k*0.05,oy=y0+PV.L*k*used*0.6+6;
+ for(let y=oy;y+pl*k<y0+PV.L*k-6&&cnt<n;y+=(pl+gap)*k)for(let x=ox;x+pw*k<x0+PV.W*k-6&&cnt<n;x+=(pw+0.05)*k){o+=`<rect x="${x}" y="${y}" width="${pw*k}" height="${pl*k}" fill="#1f3b5c" stroke="#7fa7cf" stroke-width=".5"/>`;cnt++}
+ o+=`<rect x="${x0+PV.W*k*0.05}" y="${y0+6}" width="${PV.W*k*0.3}" height="${PV.L*k*used*0.5}" fill="var(--paper)" stroke="var(--mute)" stroke-dasharray="4 3"/><text x="${x0+PV.W*k*0.2}" y="${y0+PV.L*k*used*0.25+10}" text-anchor="middle" font-size="13" fill="var(--mute)">plant, tanks</text>`;
+ o+=dimH(x0,x0+PV.W*k,y0-12,PV.W+' m','var(--ink)')+dimV(x0+PV.W*k+14,y0,y0+PV.L*k,PV.L+' m','var(--ink)',1);svg.innerHTML=o;
+ const mx=Math.max(...c[2]);$('vBars').innerHTML=c[2].map(v=>`<div title="${f0(yr*v)} kWh"><span style="height:${v/mx*100}%;background:var(--amber)"></span></div>`).join('');$('vLab').innerHTML=MON.map(m=>`<span>${m}</span>`).join('')}
+function pvUI(){seg('vCity',Object.entries(PVC).map(([k,v])=>[k,v[0]]),PV.city,v=>{PV.city=v;pv()});const b=(id,k,fm)=>{const r=$(id);const go=()=>{PV[k]=+r.value;$(id+'T').textContent=fm(PV[k]);pv()};r.addEventListener('input',go);$(id+'T').textContent=fm(PV[k])};
+ b('vRW','W',v=>v+' m');b('vRL','L',v=>v+' m');b('vF','f',v=>v+' %');b('vC','c',v=>f1(v)+' million VND/kWp')}
+DRAW.pv=pv;INIT.push(pvUI);
+
+/* ================= RAIN ================= */
+const RNC={hcm:['Ho Chi Minh City',[14,4,12,42,220,311,293,270,327,267,116,48]],dn:['Da Nang',[96,33,22,27,62,87,85,103,350,613,366,199]],hn:['Hanoi',[19,26,44,90,188,240,288,318,265,131,43,23]]};
+const RN={city:'hcm',A:800,D:6,T:60};const DAYS=[31,28,31,30,31,30,31,31,30,31,30,31];
+function rainSim(){const m=RNC[RN.city][1];let s=RN.T/2,sup=0,dem=0;const lv=[],inn=[],need=[];for(let y=0;y<2;y++)for(let i=0;i<12;i++){const q=RN.A*m[i]/1000*0.8,d=RN.D*DAYS[i];s+=q;const use=Math.min(d,s);s-=use;s=Math.min(s,RN.T);if(y===1){sup+=use;dem+=d;lv.push(s);inn.push(q);need.push(d)}}return{sup,dem,lv,inn,need}}
+function rain(){const svg=$('svR'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const r=rainSim(),pct=r.sup/r.dem*100;
+ $('rBig').textContent=f0(pct)+' %';$('rBig').className='big'+(pct>=50?' zero':'');const tot=RNC[RN.city][1].reduce((a,b)=>a+b,0);
+ $('rVer').innerHTML=`${RNC[RN.city][0]}: about ${f0(tot)} mm of rain a year gives about <b>${f0(RN.A*tot/1000*0.8)} m³</b> from this roof (80 % after losses and first flush). Demand ${f0(r.dem)} m³ a year; rainwater supplies ${f0(r.sup)} m³. ${pct<40?'The dry months empty the tank: a bigger tank helps only up to the point where the wet-season surplus can be carried over.':''} Rainwater for flushing and irrigation needs a separate, labelled pipe system and a first-flush diverter.`;
+ const x0=60,x1=W-20,y0=30,y1=H-50,mx=Math.max(...r.inn,...r.need,RN.T)*1.1,bw=(x1-x0)/12,Y=v=>y1-v/mx*(y1-y0);let o='';const st=mx>400?100:mx>150?50:20;for(let v=0;v<=mx;v+=st)o+=`<line x1="${x0}" y1="${Y(v)}" x2="${x1}" y2="${Y(v)}" stroke="var(--line)"/><text x="${x0-8}" y="${Y(v)+5}" text-anchor="end" font-size="13" fill="var(--mute)">${v}</text>`;
+ for(let i=0;i<12;i++){const x=x0+i*bw;o+=`<rect x="${x+bw*0.12}" y="${Y(r.inn[i])}" width="${bw*0.36}" height="${y1-Y(r.inn[i])}" fill="var(--blue)"/><rect x="${x+bw*0.52}" y="${Y(r.need[i])}" width="${bw*0.36}" height="${y1-Y(r.need[i])}" fill="var(--amber)"/><text x="${x+bw/2}" y="${y1+20}" text-anchor="middle" font-size="14" fill="var(--mute)">${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][i]}</text>`}
+ o+=`<polyline points="${r.lv.map((v,i)=>(x0+(i+0.5)*bw)+','+Y(v)).join(' ')}" fill="none" stroke="var(--ok)" stroke-width="3"/>`+r.lv.map((v,i)=>`<circle cx="${x0+(i+0.5)*bw}" cy="${Y(v)}" r="4" fill="var(--ok)"/>`).join('');
+ o+=`<line x1="${x0}" y1="${Y(RN.T)}" x2="${x1}" y2="${Y(RN.T)}" stroke="var(--ok)" stroke-dasharray="6 4"/><text x="${x1}" y="${Y(RN.T)-6}" text-anchor="end" font-size="14" fill="var(--ok)" class="halo">tank ${RN.T} m³</text>`;
+ o+=`<text x="${x0}" y="20" font-size="14" fill="var(--blue)">■ collected</text><text x="${x0+110}" y="20" font-size="14" fill="var(--amber)">■ demand</text><text x="${x0+210}" y="20" font-size="14" fill="var(--ok)">● tank at month end</text><text x="${x0-8}" y="20" text-anchor="end" font-size="13" fill="var(--mute)">m³</text>`;svg.innerHTML=o}
+function rainUI(){seg('rCity',Object.entries(RNC).map(([k,v])=>[k,v[0]]),RN.city,v=>{RN.city=v;rain()});const b=(id,k,fm)=>{const r=$(id);const go=()=>{RN[k]=+r.value;$(id+'T').textContent=fm(RN[k]);rain()};r.addEventListener('input',go);$(id+'T').textContent=fm(RN[k])};
+ b('rA','A',v=>f0(v)+' m²');b('rD','D',v=>f1(v)+' m³/day');b('rT','T',v=>v+' m³')}
+DRAW.rain=rain;INIT.push(rainUI);
+
+/* ================= RATINGS ================= */
+const RA=[['LOTUS','Vietnam Green Building Council (VGBC)','Built for Vietnam\'s climate and rules; energy, water, materials, ecology, health, community',['Certified','Silver','Gold','Platinum'],'Low to medium','Local',[3,2,3,2]],
+ ['EDGE','IFC (World Bank Group)','20 % less energy, water and embodied energy in materials than a local baseline; free online app',['Certified','Advanced (40 % energy)','Zero Carbon'],'Low; fast','International, simple',[3,3,2,1]],
+ ['LEED v5','US Green Building Council','Decarbonisation, quality of life, ecological conservation; many credits and prerequisites',['Certified','Silver','Gold','Platinum'],'High; slow','International brand',[1,1,3,3]],
+ ['BREEAM','BRE (UK)','Broad environmental assessment; the PDF\'s example. Few projects in Vietnam',['Pass','Good','Very Good','Excellent','Outstanding'],'High','International',[1,1,3,3]],
+ ['Green Mark','Singapore BCA','Tropical-climate rating; used by some Singaporean developers in Vietnam',['Certified','Gold','GoldPLUS','Platinum'],'Medium','Regional',[2,2,3,2]]];
+const RAF=['Low cost','Speed','Depth','Brand value'];let raF=0;
+function rateUI(){seg('raF',RAF.map((n,i)=>[i,n]),0,v=>{raF=+v;dr()});const dr=()=>{const s=RA.slice().sort((a,b)=>b[6][raF]-a[6][raF]);$('raTab').innerHTML='<thead><tr><th>System</th><th>Run by</th><th>Focus</th><th>Levels</th><th>Cost and time</th><th>'+RAF[raF]+'</th></tr></thead><tbody>'+s.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td><td>${r[3].join(', ')}</td><td>${r[4]}</td><td style="text-align:center"><b>${'●'.repeat(r[6][raF])}</b>${'○'.repeat(3-r[6][raF])}</td></tr>`).join('')+'</tbody>'};dr()}
+INIT.push(rateUI);
+
+/* ================= EXAMPLES ================= */
+const EX=[['Green materials','Bamboo, straw bale, recycled steel.','In Vietnam: AAC and other non-fired blocks (Decision 2171/QĐ-TTg), blended cements, recycled-content rebar, treated bamboo and plantation timber. Straw bale is impractical in humid heat.','The Edge, Amsterdam (2014): the PDF says it has a wooden facade. It does not: it has a glass atrium, PV panels on the south facade and roof, aquifer thermal storage and a dense sensor network; BREEAM Outstanding at 98.4 %.'],
+ ['Reducing energy','Efficient lighting, heating and cooling; daylight and ventilation.','In Vietnam: shade the glass, insulate the roof, efficient inverter air-conditioning and LED lighting give the biggest savings; heating matters only in the north.','Pearl River Tower, Guangzhou (2011): designed as a net-zero tower with wind turbines in the facade and PV; the delivered building dropped some systems and saves far less than first claimed '+VER+'.'],
+ ['Collecting and reusing water','Rainwater collection and treatment.','In Vietnam: rainfall is heavy but seasonal; size tanks for flushing and irrigation, and use the dry-season months as the test.','Bullitt Center, Seattle (2013): aims to meet all water needs from rain, with composting toilets; its potable rainwater system took years to win approval.'],
+ ['Longevity and adaptability','Durable, adaptable buildings.','In Vietnam: column grids and floor heights that allow apartments to become offices, and townhouses whose ground floor can become a shop.','BedZED, Hackbridge, south London (2002): passive design, solar and a biomass combined heat and power plant that never worked reliably and was replaced; a lesson in keeping technology simple.'],
+ ['Living roofs and natural ventilation','The PDF\'s California Academy of Sciences (2008): a 1 ha living roof of native plants, PV canopy, natural ventilation.','In Vietnam: green roofs need waterproofing with root barriers and a structure for 100 to 300 kg/m² extra; they cool the floor below and hold storm water.','Correct as described.'],
+ ['Carbon-neutral offices','The PDF\'s Pixel Building, Melbourne (2010): wind turbines, PV, recycled materials.','In Vietnam: Deutsches Haus in Ho Chi Minh City (2017) reached LEED Platinum with a double facade, efficient systems and controls.','Pixel\'s small wind turbines produced little; most of its credit came from efficiency and PV.']];
+function exUI(){$('exCards').innerHTML=EX.map(e=>`<div class="card"><h3>${e[0]}</h3><p>${e[1]}</p><div class="vn">${e[2]}</div><div class="fix">${e[3]}</div></div>`).join('')}
+INIT.push(exUI);
+const CH=[['Budget','Green features can cost more up front.','Most energy measures for Vietnamese buildings cost 1 to 3 % of construction and pay back in 3 to 8 years; EDGE is cheap to certify; green loans and bonds from Vietnamese banks reward certified buildings.'],
+ ['Knowledge','Teams may lack skills.','Use the free EDGE app early; train on QCVN 04-3:2026 before it takes force on 1 Feb 2027; bring the energy engineer in at concept.'],
+ ['Regulation','Codes may not support green features.','The code now pushes them: QCVN 04-3:2026 sets envelope, lighting and AC efficiency; rooftop solar is legal for self-consumption. Rainwater systems still need careful approval of separate pipes.'],
+ ['Client resistance','Clients may not see the benefit.','Show bills saved and payback (Savings planner), rental and sale premiums, and green finance access.'],
+ ['Smart buildings','Automated lighting and cooling.','Sub-meter first: you cannot manage what you do not measure.'],
+ ['Sustainable materials','CLT, engineered wood, bioplastics.','In Vietnam: non-fired blocks, blended cement, local stone and bamboo are the realistic low-carbon choices; CLT is imported and rare.'],
+ ['Net zero buildings','Produce as much as they use.','Feasible for low-rise buildings with large roofs; towers need efficiency plus off-site renewables. Vietnam targets net zero by 2050.'],
+ ['Circular economy','Design for disassembly.','Bolted steel, modular partitions and raised floors let a building be refitted without waste.']];
+INIT.push(()=>{$('chCards').innerHTML=CH.map(c=>`<div class="card"><h3>${c[0]}</h3><p>${c[1]}</p><div class="vn">${c[2]}</div></div>`).join('')});
+
+/* ================= DATA ================= */
+const TIPS=[['f','The cheapest energy is the energy not used','Shading and roof insulation cut the cooling load before any equipment is bought; equipment then can be smaller.','Energy'],
+ ['t','Use the free EDGE app at concept','It models your building against a Vietnamese baseline in minutes and shows which measures pay.','Process'],
+ ['m','Green buildings always cost much more','Typical premiums are 0 to 3 % for EDGE-level savings in Vietnam; payback is often under 7 years.','Cost'],
+ ['m','Solar panels make a building green','PV on a wasteful building only offsets part of the waste; efficiency first, renewables second.','Energy'],
+ ['f','Concrete and steel are most of embodied carbon','In a typical Vietnamese tower, the frame dominates the materials footprint; slab design and cement type matter most.','Materials'],
+ ['t','Sub-meter by use','Separate meters for AC, lighting, lifts and tenants find waste in the first year.','Operation'],
+ ['f','Rain is seasonal','Ho Chi Minh City gets almost no rain from January to March: a rainwater system must be judged on the dry months.','Water'],
+ ['t','Design for the second life','Generous floor-to-floor heights and regular grids let buildings change use instead of being demolished.','Longevity']];
+const SPEC=['Targets set for energy, water and materials (for example EDGE 20 %)','QCVN 04-3:2026 compliance route chosen','Energy model or EDGE run at concept','Shading and roof strategy fixed before glass is chosen','Air-conditioning efficiency specified','Lighting power and controls specified','Water fixtures and rainwater or greywater plan','Low-carbon concrete and masonry specified','Rooftop solar zone reserved','Metering and commissioning plan','Rating system and assessor appointed','Operations handover and training'];
+const SRC=[['Benefits: lower energy, resources, indoor air, carbon; lower running costs, value, productivity.','Correct in general.','ok'],
+ ['Bullitt Center uses PV, rainwater and non-toxic materials.','Correct; see Strategies and examples for detail.','ok'],
+ ['California Academy of Sciences: living roof, PV, natural ventilation.','Correct.','ok'],
+ ['Pixel Building generates its own energy through wind turbines and solar panels.','It was designed as carbon neutral; its small wind turbines contribute little; efficiency and PV do most.','fix'],
+ ['Green materials: bamboo, straw bale, recycled steel.','Bamboo and recycled steel suit Vietnam; straw bale does not suit the humid tropics. Add non-fired blocks and blended cement.','fix'],
+ ['The Edge, Amsterdam: wooden facade from sustainable timber.','Wrong. The Edge has a glass atrium, PV on the south facade and roof, and aquifer thermal storage; BREEAM Outstanding (98.4 %).','fix'],
+ ['Pearl River Tower reduces energy use by 30 %.','Figures for the delivered building vary; the original net-zero design was scaled back.','ver'],
+ ['Bullitt Center rainwater provides 100 % of its water.','That is its design target; approval for drinking-water use came years after opening.','fix'],
+ ['BedZED designed to last 100 years, with a communal heating system.','BedZED\'s biomass combined heat and power plant failed and was replaced; its passive design and density worked well.','fix'],
+ ['BREEAM is becoming more widely used.','Few BREEAM projects exist in Vietnam; EDGE, LOTUS and LEED dominate.','up'],
+ ['(Not in the PDF) Vietnamese rules.','Added: QCVN 04-3:2026/BXD (from 1 Feb 2027), net zero 2050, non-fired materials programme, rooftop solar for self-consumption.','up']];
+const QZ=[['What saving does EDGE certification require?',['10 % energy only','20 % in energy, water and embodied energy in materials','50 % energy','100 % renewables'],1,'All three, against a local baseline.'],
+ ['EDGE Advanced requires at least…',['20 % energy','40 % energy savings','60 % water','Net zero'],1,'Plus the 20 % water and materials.'],
+ ['Which Vietnamese regulation sets mandatory energy efficiency from 1 Feb 2027?',['QCVN 01:2026','QCVN 04-3:2026/BXD','QCVN 06:2022','TCVN 9258'],1,'Replaces QCVN 09:2017.'],
+ ['Which rating was created by the Vietnam Green Building Council?',['LEED','EDGE','LOTUS','BREEAM'],2,'LOTUS.'],
+ ['Which is a poor green material for Vietnam\'s humid climate?',['AAC blocks','Treated bamboo','Straw bale','Blended cement'],2,'Moisture and rot.'],
+ ['What does The Edge in Amsterdam actually have?',['A timber facade','A glass atrium, PV facade and aquifer thermal storage','No insulation','Wind turbines only'],1,'The PDF is wrong about timber.'],
+ ['Roughly how much PV fits per m² of usable flat roof?',['0.02 kWp','0.18 kWp','1 kWp','5 kWp'],1,'With walkways and spacing.'],
+ ['Vietnam\'s net zero target year?',['2030','2040','2050','2070'],2,'COP26 pledge.']];
+
+/* ================= CHECK, QUIZ, TABS (shared) ================= */
+const SST={ok:['ok','Correct'],fix:['fix','Corrected'],up:['up','Added'],ver:['ver','Verify']};
+$('srcBody').innerHTML=SRC.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td><span class="st ${SST[r[2]][0]}">${SST[r[2]][1]}</span></td></tr>`).join('');
+let qi=0,qs=0;
+function quiz(){const q=QZ[qi];$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;$('qP').style.width=(100*qi/QZ.length)+'%';$('qQ').textContent=q[0];$('qF').innerHTML='';$('qNext').hidden=true;
+ const ord=q[1].map((t,i)=>i).sort(()=>Math.random()-0.5);$('qO').innerHTML=ord.map(i=>`<button class="opt" data-i="${i}">${esc(q[1][i])}</button>`).join('')}
+$('qO').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=QZ[qi],ok=+b.dataset.i===q[2];if(ok)qs++;$('qO').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.classList.add('right')});if(!ok)b.classList.add('wrong');$('qF').innerHTML=`<div class="fb"><b>${ok?'Correct.':'Not quite.'}</b> ${esc(q[3])}</div>`;$('qNext').hidden=false;$('qNext').textContent=qi===QZ.length-1?'See result':'Next question'});
+$('qNext').addEventListener('click',()=>{qi++;if(qi>=QZ.length){$('qP').style.width='100%';$('qN').textContent='Finished';$('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;$('qO').innerHTML='';$('qF').innerHTML='';$('qNext').hidden=false;$('qNext').textContent='Start again';qi=-1;qs=0;return}quiz()});
+function tipsUI(){if(!$('tCards'))return;
+ $('tFil').innerHTML=[['all','All'],['t','Tips'],['f','Facts'],['m','Myths']].map((f,i)=>`<button role="radio" data-v="${f[0]}" aria-checked="${i===0}">${f[1]}</button>`).join('');
+ const draw=f=>{$('tCards').innerHTML=TIPS.filter(t=>f==='all'||t[0]===f).map(t=>`<button class="fl${t[0]==='m'?' myth':t[0]==='f'?' fct':''}" aria-pressed="false"><span class="fi"><span class="fa2"><small>${t[0]==='t'?'Tip':t[0]==='m'?'Myth':'Fact'} · ${esc(t[3])}</small><b>${esc(t[1])}</b><small>Tap to turn</small></span><span class="fb2"><small>${t[0]==='m'?'The truth':'Why'}</small>${esc(t[2])}</span></span></button>`).join('')};draw('all');
+ $('tFil').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('tFil').querySelectorAll('button').forEach(q=>q.setAttribute('aria-checked',q===b));draw(b.dataset.v)});
+ $('tCards').addEventListener('click',e=>{const b=e.target.closest('.fl');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+ if($('tChk')){$('tChk').innerHTML=SPEC.map((s,i)=>`<li><label><input type="checkbox" data-i="${i}"> ${esc(s)}</label></li>`).join('');
+ const cnt=()=>{const n=$('tChk').querySelectorAll('input:checked').length;$('tChkN').textContent=`${n} of ${SPEC.length} checked${n===SPEC.length?': all done.':''}`};$('tChk').addEventListener('change',cnt);cnt()}
+}
+const NAMES=[...document.querySelectorAll('nav.tabs button')].map(b=>b.dataset.tab);
+const redraw=()=>{const on=document.querySelector('section.tab.on')?.id;if(DRAW[on])DRAW[on]()};
+function show(id){if(!NAMES.includes(id))id=NAMES[0];document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);requestAnimationFrame(redraw)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+let rt;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rt);rt=requestAnimationFrame(redraw)});document.querySelectorAll('.fig').forEach(f=>ro.observe(f));ro.observe(document.body);
+INIT.forEach(f=>f());tipsUI();quiz();show(location.hash.slice(1)||NAMES[0]);
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>
