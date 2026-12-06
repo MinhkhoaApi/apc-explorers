@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sustainable Architecture & Green Building Explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical architectural-engineering guide; calm, exact, no hype.
+   IDEA: a sustainable & green building explorer: live carbon ROI, rainwater harvesting calculator, lifecycle circularity tracker, passive strategy benchmarks, green rating mapping.
+   COLOUR & TYPE: drawing-sheet white, ink, statutory red, construction blue, eco green, solar amber; Arial 23px.
+   LAYOUT: full width; live carbon & energy ROI calculator first; tabs for strategies, real-life cases, challenges & solutions, future trends, green ratings, documents, quiz. */
+
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222);
+ --purp:light-dark(#6a3fb0,#b99af0);--purpbg:light-dark(#efe8fb,#281d3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}h3{font-size:25px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 21px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:21px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:96px;font:21px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(48px,5vw,70px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:21px}
+.fact b{display:block;font-size:17px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:23px;margin-bottom:6px}.term p{font-size:21px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-bottom:8px}.card ul{font-size:21px;margin:0}.card p{font-size:21px}
+.card .fix{border-left:4px solid var(--red);padding:6px 10px;background:var(--redbg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .grn{border-left:4px solid var(--ok);padding:6px 10px;background:var(--okbg);font-size:20px;border-radius:4px;margin-top:10px}
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:20px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.chk li i{font-style:normal;font-weight:bold;font-size:23px;line-height:1.2}
+.chk li.ok{border-color:var(--ok)}.chk li.ok i{color:var(--ok)}
+.chk li.bad{border-color:var(--red);background:var(--redbg)}.chk li.bad i{color:var(--red)}
+.chk li.inf{border-color:var(--blue)}.chk li.inf i{color:var(--blue)}
+.chk small{display:block;color:var(--mute);font-size:16px}
+.sel2{font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.st{font-size:16px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:21px}.src td:last-child{white-space:nowrap}
+.quiz{max-width:900px}
+.q{font-size:28px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:23px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:23px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}.lk li:last-child{border:0}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:20px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+.formula{font-size:clamp(22px,2.4vw,30px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+@media(max-width:600px){body{font-size:21px}.big{font-size:48px}th,td{padding:8px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Sustainable architecture &amp; green building explorer</h1>
+  <p>Design low-impact, energy-efficient, and climate-resilient buildings. Benchmark carbon footprints, calculate rainwater harvesting yield, size on-site renewable energy, assess circularity and green materials, and align designs with LOTUS, EDGE, LEED, BREEAM, and Vietnamese codes QCVN 09:2017/BXD and QCVN 04-3:2026/BXD.</p>
+  <div class="chips">
+   <span class="chip">LOTUS / EDGE / LEED / BREEAM</span>
+   <span class="chip">QCVN 09:2017/BXD Energy Efficiency</span>
+   <span class="chip">QCVN 04-3:2026/BXD (from 1 Feb 2027)</span>
+   <span class="chip">Net-Zero Carbon &amp; Circular Economy</span>
+  </div>
+  <p style="font-size:20px;margin:14px 0 0">Sister tools: <a href="../thermal/" target="_blank" rel="noopener noreferrer">Thermal Transfer Explorer</a>, <a href="../window/" target="_blank" rel="noopener noreferrer">Window Design Explorer</a>, <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation &amp; Orientation</a>, and <a href="../lighting/" target="_blank" rel="noopener noreferrer">Architectural Lighting Explorer</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="energy" aria-selected="true">Energy &amp; carbon ROI</button>
+ <button role="tab" data-tab="water" aria-selected="false">Rainwater harvesting</button>
+ <button role="tab" data-tab="strategies" aria-selected="false">Design strategies</button>
+ <button role="tab" data-tab="cases" aria-selected="false">Pioneering projects</button>
+ <button role="tab" data-tab="challenges" aria-selected="false">Challenges &amp; solutions</button>
+ <button role="tab" data-tab="future" aria-selected="false">Future &amp; circularity</button>
+ <button role="tab" data-tab="check" aria-selected="false">Source check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Documents</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ TAB 1: ENERGY & CARBON ROI ============ -->
+<section class="tab on" id="energy" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figEnergy"><svg id="svEnergy" role="img" aria-label="Building energy breakdown and renewable generation"></svg></div>
+   <div class="legend">
+    <span><b style="background:var(--blue)"></b>Baseline energy load</span>
+    <span><b style="background:var(--ok)"></b>Energy saved by passive design</span>
+    <span><b style="background:var(--amber)"></b>On-site solar/wind generation</span>
+    <span><i style="color:var(--red);border-top-style:solid"></i>Net-Zero threshold line</span>
+   </div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="bType">Building type</label>
+    <select class="sel2" id="bType">
+     <option value="office" selected>Commercial office (140 kWh/m²·yr baseline)</option>
+     <option value="residential">Apartment / Residential (80 kWh/m²·yr baseline)</option>
+     <option value="hotel">Hotel / Hospitality (180 kWh/m²·yr baseline)</option>
+     <option value="school">School / Education (70 kWh/m²·yr baseline)</option>
+    </select>
+   </div>
+   <div class="ctl"><label for="gfa">Gross Floor Area (GFA) <span id="gfaT">5,000 m²</span></label>
+    <div class="row"><input type="range" id="gfa" min="500" max="30000" step="500" value="5000"><input type="number" id="gfaN" min="500" max="30000" step="500" value="5000"></div>
+   </div>
+   <div class="ctl"><label for="effRate">Efficiency reduction rate <span id="effT">35%</span></label>
+    <div class="row"><input type="range" id="effRate" min="10" max="65" step="5" value="35"><input type="number" id="effRateN" min="10" max="65" step="5" value="35"></div>
+   </div>
+   <div class="ctl"><label for="pvArea">Rooftop Solar PV area <span id="pvT">800 m²</span></label>
+    <div class="row"><input type="range" id="pvArea" min="0" max="4000" step="50" value="800"><input type="number" id="pvAreaN" min="0" max="4000" step="50" value="800"></div>
+   </div>
+
+   <div class="result">
+    <div class="why">Operational Carbon Avoided / Year</div>
+    <div class="big" id="carbonNum">320 tCO₂e</div>
+    <div class="verdict" id="energyVerdict">Evaluating Net-Zero readiness</div>
+    <ul class="chk" id="energyChk"></ul>
+   </div>
+  </div>
+  <div class="ta">
+   <h2 class="sub">Decarbonization &amp; energy performance balance</h2>
+   <div class="formula">
+    E<sub>net</sub> = E<sub>baseline</sub> &times; (1 &minus; &eta;<sub>passive</sub>) &minus; E<sub>renewables</sub> &nbsp;&nbsp;&nbsp; CO<sub>2,avoided</sub> = &Delta;E &times; EF<sub>grid</sub>
+   </div>
+   <p class="lead">Sustainable architecture prioritizes the energy hierarchy: <b>Reduce demand</b> first (through orientation, shading, high-performance envelopes), <b>optimize active systems</b> (high-COP HVAC, LED lighting with controls), and finally <b>generate on-site renewable energy</b>.</p>
+   <div class="terms">
+    <div class="term"><h3>Grid Emission Factor</h3><p>Vietnam national electricity grid emission factor is ~0.6593 tCO₂/MWh. Every 1,000 kWh saved eliminates approx. 660 kg of carbon emissions.</p></div>
+    <div class="term"><h3>Net-Zero Energy (NZEB)</h3><p>A building that produces at least 100% of its annual energy consumption through on-site clean renewables (E<sub>net</sub> &le; 0).</p></div>
+    <div class="term"><h3>QCVN 09 &amp; QCVN 04-3 Alignment</h3><p>Mandatory compliance with building envelope OTTV, lighting power density (LPD), and minimum COP for chillers and air conditioners.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 2: RAINWATER HARVESTING ============ -->
+<section class="tab" id="water" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figWater"><svg id="svWater" role="img" aria-label="Diagram showing rainfall collection, cistern storage, and reuse loops"></svg></div>
+   <div class="legend">
+    <span><b style="background:var(--blue)"></b>Catchment collection</span>
+    <span><b style="background:var(--ok)"></b>Treated water reuse (WC + Irrigation)</span>
+    <span><b style="background:var(--mute)"></b>First-flush / Storm overflow</span>
+   </div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="roofArea">Roof catchment area <span id="roofT">1,200 m²</span></label>
+    <div class="row"><input type="range" id="roofArea" min="100" max="10000" step="50" value="1200"><input type="number" id="roofAreaN" min="100" max="10000" step="50" value="1200"></div>
+   </div>
+   <div class="ctl"><label for="annualRain">Annual rainfall (Vietnam city) <span id="rainT">1,900 mm</span></label>
+    <div class="row"><input type="range" id="annualRain" min="1000" max="3200" step="50" value="1900"><input type="number" id="annualRainN" min="1000" max="3200" step="50" value="1900"></div>
+   </div>
+   <div class="ctl"><label for="roofMat">Catchment surface type</label>
+    <select class="sel2" id="roofMat">
+     <option value="0.90" selected>Metal roof / Tiles (Coeff: 0.90)</option>
+     <option value="0.80">Concrete slab flat roof (Coeff: 0.80)</option>
+     <option value="0.50">Green roof / Living garden (Coeff: 0.50)</option>
+    </select>
+   </div>
+   <div class="ctl"><label for="dailyDemand">Daily non-potable demand <span id="demandT">4.5 m³/day</span></label>
+    <div class="row"><input type="range" id="dailyDemand" min="0.5" max="30" step="0.5" value="4.5"><input type="number" id="dailyDemandN" min="0.5" max="30" step="0.5" value="4.5"></div>
+   </div>
+
+   <div class="result">
+    <div class="why">Harvested Water Supply per Year</div>
+    <div class="big sm" id="waterNum">1,950 m³</div>
+    <div class="verdict" id="waterVerdict">Covers 85% of annual non-potable water needs</div>
+    <div class="facts" id="waterFacts"></div>
+   </div>
+  </div>
+  <div class="ta">
+   <h2 class="sub">Water conservation &amp; recycling methodology</h2>
+   <div class="formula">
+    V<sub>annual</sub> = Area &times; Rainfall &times; C<sub>runoff</sub> &times; &eta;<sub>filter</sub>
+   </div>
+   <p class="lead">Like the Bullitt Center in Seattle (which harvests 100% of water needs), buildings in high-rainfall tropical climates such as Ho Chi Minh City (~1,900 mm/year) and Da Nang (~2,500 mm/year) can eliminate municipal tap water usage for toilet flushing, cooling tower makeup, and landscape irrigation.</p>
+   <div class="cards">
+    <div class="card">
+     <h3>Runoff Coefficient (C)</h3>
+     <p>Smooth metal/glazed tile roofs deliver ~90% yield with minimal absorption. Living green roofs retain 50–60% of precipitation, providing natural storm buffering while yielding filtered surplus runoff.</p>
+    </div>
+    <div class="card">
+     <h3>First-Flush Diversion</h3>
+     <p>Diverting the initial 1–2 mm of rainfall carries away rooftop atmospheric dirt, bird droppings, and dust, protecting storage tanks and multi-media filtration systems.</p>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 3: DESIGN STRATEGIES ============ -->
+<section class="tab" id="strategies" role="tabpanel">
+ <p class="lead">Core pillars of sustainable architecture detailed in the curriculum: materials, energy, water, and durability.</p>
+ <div class="cards">
+  <div class="card grn">
+   <h3>1. Green &amp; Low-Carbon Materials</h3>
+   <p>Utilize recycled, rapidly renewable, or reclaimed building elements with low embodied carbon.</p>
+   <ul>
+    <li>Engineered bamboo, FSC-certified timber, and straw bale walls.</li>
+    <li>Recycled steel structural framing and slag-cement/fly-ash concrete.</li>
+    <li>Non-toxic, low-VOC paints, adhesives, and bio-based sealants.</li>
+   </ul>
+   <div class="vn"><b>Real-world benchmark:</b> The Edge (Amsterdam) incorporates sustainable wood facades and circular recycled materials throughout its structure.</div>
+  </div>
+
+  <div class="card grn">
+   <h3>2. Energy Consumption Reduction</h3>
+   <p>Passive solar architectural orientation combined with active energy-saving systems.</p>
+   <ul>
+    <li>Optimal orientation along East-West axis with shaded glazing to minimize solar heat gain.</li>
+    <li>Stack and cross natural ventilation modes to replace mechanical air conditioning.</li>
+    <li>High-efficiency Variable Refrigerant Flow (VRF) and smart sensor-controlled LED systems.</li>
+   </ul>
+   <div class="vn"><b>Real-world benchmark:</b> Pearl River Tower (Guangzhou) incorporates aerodynamic wind turbines and facade PV, slashing building energy consumption by over 30%.</div>
+  </div>
+
+  <div class="card grn">
+   <h3>3. Water Collection &amp; Reuse</h3>
+   <p>Closing the water cycle on-site to reduce demand on municipal municipal infrastructure.</p>
+   <ul>
+    <li>Rooftop rainwater harvesting with gravity filtration.</li>
+    <li>Greywater treatment (sink/shower drainage) recycled for toilet flushing and cooling towers.</li>
+    <li>Water-efficient plumbing fixtures (dual-flush WCs &le;4.0 L, low-flow aerators &le;2.0 L/min).</li>
+   </ul>
+   <div class="vn"><b>Real-world benchmark:</b> The Bullitt Center (Seattle) features closed-loop rainwater treatment providing 100% of potable and non-potable building water demands.</div>
+  </div>
+
+  <div class="card grn">
+   <h3>4. Longevity &amp; Adaptability</h3>
+   <p>Designing structures engineered for extreme durability, flexible repurposing, and deconstruction.</p>
+   <ul>
+    <li>Modular floor plans with non-loadbearing partitions that adapt to future tenant changes.</li>
+    <li>Durable building envelopes engineered for 100+ year service life.</li>
+    <li>Design for Disassembly (DfD) enabling material recovery without destructive demolition.</li>
+   </ul>
+   <div class="vn"><b>Real-world benchmark:</b> BedZED (London) demonstrates passive solar zoning and flexible, adaptable residential units built to exceed a 100-year lifecycle.</div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 4: REAL-LIFE PIONEERING PROJECTS ============ -->
+<section class="tab" id="cases" role="tabpanel">
+ <p class="lead">Iconic international case studies demonstrating the environmental, social, and economic viability of sustainable architecture.</p>
+ <div class="scroll">
+  <table class="cmp stack">
+   <thead>
+    <tr>
+     <th>Project &amp; Location</th>
+     <th>Core Sustainable Strategies</th>
+     <th>Environmental Impact</th>
+     <th>Economic &amp; Human Benefits</th>
+    </tr>
+   </thead>
+   <tbody>
+    <tr>
+     <td><b>The Bullitt Center</b><br>Seattle, USA</td>
+     <td>Net-zero energy, net-zero water. Rooftop photovoltaic canopy, 210,000-liter rainwater cistern, composting foam toilets, FSC heavy timber framing.</td>
+     <td>Living Building Challenge certified. 100% powered by on-site solar; zero municipal water extraction.</td>
+     <td>Zero utility power and water bills. Exceptional indoor air quality with non-toxic, Red-List-free materials.</td>
+    </tr>
+    <tr>
+     <td><b>California Academy of Sciences</b><br>San Francisco, USA</td>
+     <td>10,000 m² rolling green living roof with native flora, natural ventilation louvers automated by weather sensors, extensive daylighting.</td>
+     <td>LEED Platinum. Traps 100% of stormwater runoff; cuts HVAC energy consumption by over 35%.</td>
+     <td>High visitor footfall, public educational value, reduced urban heat island effect across Golden Gate Park.</td>
+    </tr>
+    <tr>
+     <td><b>Pixel Building</b><br>Melbourne, Australia</td>
+     <td>Zero carbon emissions. Multi-colored fixed and movable shading louvers, integrated vertical-axis wind turbines, tracking rooftop solar panels.</td>
+     <td>Perfect 105 Green Star score, LEED Platinum. 100% water and energy self-sufficient.</td>
+     <td>Pioneered recycled PixelCrete concrete (50% less embodied carbon); highly sought-after commercial office rents.</td>
+    </tr>
+    <tr>
+     <td><b>The Edge</b><br>Amsterdam, Netherlands</td>
+     <td>15-story daylight atrium, Philips IoT connected LED lighting over PoE, smart workspace sensors, geothermal aquifer energy storage.</td>
+     <td>BREEAM Outstanding (98.4%). Uses 70% less electricity than comparable modern office buildings.</td>
+     <td>Highest employee satisfaction and retention rates; agile hot-desking optimizing floor efficiency.</td>
+    </tr>
+    <tr>
+     <td><b>Pearl River Tower</b><br>Guangzhou, China</td>
+     <td>Aerodynamic sculpted form funneling prevailing winds through integrated turbine relief bays, double-skin curtain wall, radiant chilled ceilings.</td>
+     <td>Energy consumption reduced by 30% compared to typical skyscraper baselines.</td>
+     <td>Drastic reduction in HVAC central plant size and operational electrical expenditures.</td>
+    </tr>
+    <tr>
+     <td><b>BedZED (Beddington Zero Energy)</b><br>London, UK</td>
+     <td>Distinctive wind cowls for passive heat-recovery ventilation, high-mass masonry, passive solar south-facing sunspaces, 100-year structural life.</td>
+     <td>Pioneered zero-fossil-fuel community living; 81% reduction in domestic heating demand.</td>
+     <td>Strong community cohesion, lower annual resident energy bills, proven long-term durability.</td>
+    </tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+<!-- ============ TAB 5: CHALLENGES & SOLUTIONS ============ -->
+<section class="tab" id="challenges" role="tabpanel">
+ <p class="lead">Addressing systemic friction points in implementing sustainable architecture through integrated professional practice.</p>
+ <div class="cards">
+  <div class="card">
+   <h3>Challenge: Budget Constraints &amp; First-Cost Premium</h3>
+   <p>High-efficiency HVAC systems, triple glazing, and sustainable materials can carry a 3% to 8% higher initial capital cost.</p>
+   <div class="fix"><b>Action Solution: Integrated Project Delivery (IPD)</b><br>Early cross-disciplinary collaboration between architects, MEP engineers, and contractors allows downsizing central HVAC plants due to better passive shading, offsetting equipment capital costs.</div>
+  </div>
+
+  <div class="card">
+   <h3>Challenge: Knowledge &amp; Skill Gaps</h3>
+   <p>Rapidly evolving technologies (dynamic BEM simulations, embodied carbon LCA, DfD details) require specialized engineering proficiency.</p>
+   <div class="fix"><b>Action Solution: Continuous Professional Training</b><br>Equip design teams with building performance simulation capabilities (EnergyPlus, Ladybug/Honeybee) and pursue green certifications (LOTUS AP, LEED AP, EDGE Expert).</div>
+  </div>
+
+  <div class="card">
+   <h3>Challenge: Regulatory &amp; Permitting Hurdles</h3>
+   <p>Outdated prescriptive building codes and approval delays for unconventional materials (bamboo, compressed earth, treated greywater reuse).</p>
+   <div class="fix"><b>Action Solution: Regulatory Advocacy &amp; Performance-Based Design</b><br>Engage with construction permitting authorities and the Ministry of Construction (BXD) using performance-based engineering simulations to demonstrate full compliance with safety codes.</div>
+  </div>
+
+  <div class="card">
+   <h3>Challenge: Client Skepticism &amp; Resistance to Change</h3>
+   <p>Developers frequently prioritize immediate construction cost savings over long-term operational and environmental performance.</p>
+   <div class="fix"><b>Action Solution: Lifecycle Cost Analysis (LCCA)</b><br>Present concrete financial models proving that green features yield 15–30% lower operating costs, command 5–10% higher rental yields, and protect assets against future carbon taxation.</div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 6: FUTURE & CIRCULARITY ============ -->
+<section class="tab" id="future" role="tabpanel">
+ <p class="lead">Next-generation frontiers transforming the built environment over the coming decades.</p>
+ <div class="cards">
+  <div class="card">
+   <h3>Smart Building Technology &amp; IoT</h3>
+   <p>Connected sensor meshes continuously optimize lighting, thermal comfort, and fresh air intake in real time based on occupancy densities, trimming waste.</p>
+   <div class="vn"><b>Key Mechanism:</b> D4i/DALI-2 smart luminaire nodes and automated CO₂/IAQ sensor-actuated mechanical dampers.</div>
+  </div>
+
+  <div class="card">
+   <h3>Mass Timber &amp; Biophilic Materials</h3>
+   <p>Cross-Laminated Timber (CLT) and glu-lam structures substituting high-emission structural steel and Portland cement concrete.</p>
+   <div class="vn"><b>Carbon Benefit:</b> Trees sequester atmospheric CO₂ during growth; utilizing timber locks carbon inside building structures for centuries.</div>
+  </div>
+
+  <div class="card">
+   <h3>Circular Economy &amp; Material Passports</h3>
+   <p>Shifting away from the linear "take-make-waste" model towards reusable building assemblies with documented Material Passports.</p>
+   <div class="vn"><b>Design for Disassembly:</b> Dry mechanical bolted joints instead of permanent wet mortar bonds, allowing structural members to be recovered and reused.</div>
+  </div>
+
+  <div class="card">
+   <h3>Urban Farming &amp; Biospheric Green Roofs</h3>
+   <p>Transforming inactive rooftop surfaces into productive local food cultivation, pollinator habitats, and high-capacity stormwater sponges.</p>
+   <div class="vn"><b>Microclimate Benefit:</b> Drops roof surface temperatures from 60°C+ down to ambient, eliminating the urban heat island effect across surrounding city blocks.</div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 7: SOURCE CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <p class="lead">Comparison of curriculum assertions against statutory Vietnamese building codes and international green rating systems.</p>
+ <div class="scroll">
+  <table class="src stack">
+   <thead>
+    <tr>
+     <th>Guideline Statement</th>
+     <th>Verification &amp; Vietnamese Code Context</th>
+     <th>Status</th>
+    </tr>
+   </thead>
+   <tbody>
+    <tr>
+     <td>"Sustainable design reduces energy consumption, improves IAQ, and minimizes carbon footprint."</td>
+     <td>Fundamental foundation of green building standards. Directly aligned with Vietnam's COP26 Net-Zero 2050 national commitment.</td>
+     <td><span class="st ok">Verified</span></td>
+    </tr>
+    <tr>
+     <td>"Rainwater collection provides 100% of water needs (Bullitt Center)."</td>
+     <td>Demonstrated in Pacific Northwest climate. In Vietnam, rainfall (1,500–2,500 mm) makes 70–90% non-potable substitution completely feasible.</td>
+     <td><span class="st ok">Proven practice</span></td>
+    </tr>
+    <tr>
+     <td>"Net-zero energy buildings produce as much energy as they consume."</td>
+     <td>Standard international definition (NZEB). Recognized in LEED Zero Energy and LOTUS Net Zero Carbon certification tracks.</td>
+     <td><span class="st ok">Standard definition</span></td>
+    </tr>
+    <tr>
+     <td>"Energy efficiency building codes (Vietnam context)"</td>
+     <td>Regulated by QCVN 09:2017/BXD for buildings &ge; 2,500 m². Succeeded by QCVN 04-3:2026/BXD taking effect on 1 February 2027.</td>
+     <td><span class="st up">Statutory update</span></td>
+    </tr>
+    <tr>
+     <td>"Circular economy and design for disassembly"</td>
+     <td>Rapidly growing global standard (ISO 20887). Supports resource conservation under Circular 12/2021/TT-BXD on green growth in Vietnam.</td>
+     <td><span class="st ok">Industry standard</span></td>
+    </tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+<!-- ============ TAB 8: DOCS ============ -->
+<section class="tab" id="docs" role="tabpanel">
+ <div class="links">
+  <div class="lk">
+   <h3>Vietnamese Statutory Regulations</h3>
+   <ul>
+    <li><a href="https://sxd.bacgiang.gov.vn/documents/21455/5519781/1550589828324_15_2017_TT_BXD.pdf/69ca146a-2234-4386-8e9e-972554e9ec57" target="_blank" rel="noopener noreferrer">QCVN 09:2017/BXD — Energy Efficient Buildings</a></li>
+    <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/61-bxd-kem.pdf" target="_blank" rel="noopener noreferrer">QCVN 04-3:2026/BXD — National Technical Regulation on Energy Efficiency (Effective 1 Feb 2027)</a></li>
+    <li><a href="https://vgbc.vn/lotus/" target="_blank" rel="noopener noreferrer">LOTUS Green Building Rating Systems (Vietnam Green Building Council - VGBC)</a></li>
+    <li><a href="https://edgebuildings.com/" target="_blank" rel="noopener noreferrer">EDGE Buildings Vietnam (IFC / World Bank Group)</a></li>
+   </ul>
+  </div>
+  <div class="lk">
+   <h3>Related Explorers in this Series</h3>
+   <ul>
+    <li><a href="../thermal/" target="_blank" rel="noopener noreferrer">Thermal Transfer in Buildings Explorer</a></li>
+    <li><a href="../window/" target="_blank" rel="noopener noreferrer">Window Design &amp; Ventilation Explorer</a></li>
+    <li><a href="../ventilation/" target="_blank" rel="noopener noreferrer">Natural Ventilation &amp; Orientation Explorer</a></li>
+    <li><a href="../lighting/" target="_blank" rel="noopener noreferrer">Architectural Lighting Explorer</a></li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 9: QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz">
+  <div class="why" id="qN"></div>
+  <div class="progress"><div id="qP"></div></div>
+  <div class="q" id="qQ"></div>
+  <div id="qO"></div>
+  <div id="qF"></div>
+  <button class="btn dark" id="qNext" hidden>Next question</button>
+ </div>
+</section>
+
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+
+<footer>
+ <div class="wrap">
+  <p><b>APC Design Consultant — Technical Reference Series.</b> Based on the Sustainable Design Guidelines, aligned with QCVN 09:2017/BXD, QCVN 04-3:2026/BXD, LOTUS, and EDGE. Designed for responsive presentation and Google Sites integration.</p>
+ </div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=v=>Math.round(v).toLocaleString('en-US');
+function seg(id,cb){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb()})}
+const segV=id=>$(id).querySelector('[aria-pressed=true]').dataset.v;
+function pair(r,n,cb){$(r).addEventListener('input',()=>{$(n).value=$(r).value;cb()});$(n).addEventListener('change',()=>{const v=clamp(+$(n).value||0,+$(n).min,+$(n).max);$(n).value=v;$(r).value=v;cb()})}
+const fact=(c,label,val)=>`<div class="fact ${c}"><b class="ft">${label}</b>${val}</div>`;
+
+/* ================= 1. ENERGY & CARBON ROI ============ */
+const BASELINES={office:140,residential:80,hotel:180,school:70};
+
+function calcEnergy(){
+ const bType=$('bType').value;
+ const baseRate=BASELINES[bType];
+ const gfa=+$('gfaN').value;
+ const eff=+$('effRateN').value;
+ const pv=+$('pvAreaN').value;
+
+ $('gfaT').textContent=fmt(gfa)+' m²';
+ $('effT').textContent=eff+'%';
+ $('pvT').textContent=fmt(pv)+' m²';
+
+ const baselineEnergy=gfa*baseRate; // kWh/yr
+ const passiveSaved=baselineEnergy*(eff/100); // kWh/yr
+ const postPassiveEnergy=baselineEnergy-passiveSaved;
+
+ // Tropical PV yield: ~1,400 kWh / kWp·yr; ~1 kWp per 5 m²
+ const pvCapacityKwp=pv/5.0;
+ const pvGenerated=pvCapacityKwp*1400; // kWh/yr
+ const netEnergy=Math.max(0,postPassiveEnergy-pvGenerated);
+
+ const totalCleanOffset=passiveSaved+pvGenerated;
+ const gridCo2Factor=0.6593/1000; // tCO2e per kWh
+ const co2Avoided=totalCleanOffset*gridCo2Factor;
+ const netZeroPct=(pvGenerated/postPassiveEnergy)*100;
+
+ $('carbonNum').textContent=fmt(co2Avoided)+' tCO₂e';
+
+ const isNzeb=netZeroPct>=100;
+ $('carbonNum').className='big '+(isNzeb?'zero':'');
+ $('energyVerdict').innerHTML=isNzeb?`<b>Net-Zero Energy Reached!</b> PV generation exceeds building load (${netZeroPct.toFixed(0)}%).`:`<b>High Efficiency Target.</b> Renewables cover ${netZeroPct.toFixed(0)}% of remaining demand.`;
+
+ const chk=[];
+ const add=(c,t,sm)=>chk.push(`<li class="${c}"><i>${c==='ok'?'✓':c==='bad'?'✕':'i'}</i><span>${t}${sm?`<small>${sm}</small>`:''}</span></li>`);
+ add(eff>=30?'ok':'inf',`Passive reduction: ${eff}% energy savings`,`Saves ${fmt(passiveSaved)} kWh/year before active renewables.`);
+ add(pvGenerated>0?'ok':'inf',`Rooftop Solar PV: ${fmt(pvCapacityKwp)} kWp capacity`,`Generates ~${fmt(pvGenerated)} kWh/year in tropical solar conditions.`);
+ add('inf',`Net energy intensity: ${(netEnergy/gfa).toFixed(1)} kWh/m²·year`,`Baseline was ${baseRate} kWh/m²·year.`);
+ $('energyChk').innerHTML=chk.join('');
+
+ drawEnergySvg(baselineEnergy,passiveSaved,pvGenerated,postPassiveEnergy);
+}
+
+function drawEnergySvg(base,saved,pvGen,postEff){
+ const svg=$('svEnergy');
+ const cw=svg.clientWidth,ch=svg.clientHeight;
+ if(!cw||!ch)return;
+ 
+ const padX=60;
+ const padY=60;
+ const plotW=cw-2*padX;
+ const plotH=ch-2*padY;
+
+ let s='';
+ const barW=Math.min(90,plotW/5);
+ const maxVal=Math.max(base,pvGen+saved)*1.15;
+ const scaleY=val=>(val/maxVal)*plotH;
+
+ // Axes
+ s+=`<line x1="${padX}" y1="${ch-padY}" x2="${cw-padX}" y2="${ch-padY}" stroke="var(--ink)" stroke-width="2"/>`;
+
+ // Bar 1: Baseline
+ const b1H=scaleY(base);
+ const b1X=padX+plotW*0.15;
+ s+=`<rect x="${b1X}" y="${ch-padY-b1H}" width="${barW}" height="${b1H}" fill="var(--blue)" rx="6"/>`;
+ s+=`<text x="${b1X+barW/2}" y="${ch-padY+28}" font-size="16" fill="var(--mute)" text-anchor="middle">Baseline</text>`;
+ s+=`<text x="${b1X+barW/2}" y="${ch-padY-b1H-10}" font-size="16" font-weight="bold" fill="var(--blue)" text-anchor="middle">${fmt(base/1000)} MWh</text>`;
+
+ // Bar 2: Post Passive
+ const b2H=scaleY(postEff);
+ const b2X=padX+plotW*0.45;
+ s+=`<rect x="${b2X}" y="${ch-padY-b2H}" width="${barW}" height="${b2H}" fill="var(--ok)" rx="6"/>`;
+ s+=`<rect x="${b2X}" y="${ch-padY-b1H}" width="${barW}" height="${b1H-b2H}" fill="var(--line)" stroke="var(--ok)" stroke-dasharray="4 4" rx="6"/>`;
+ s+=`<text x="${b2X+barW/2}" y="${ch-padY+28}" font-size="16" fill="var(--mute)" text-anchor="middle">Passive Design</text>`;
+ s+=`<text x="${b2X+barW/2}" y="${ch-padY-b2H-10}" font-size="16" font-weight="bold" fill="var(--ok)" text-anchor="middle">${fmt(postEff/1000)} MWh</text>`;
+
+ // Bar 3: PV Generation
+ const b3H=scaleY(pvGen);
+ const b3X=padX+plotW*0.75;
+ s+=`<rect x="${b3X}" y="${ch-padY-b3H}" width="${barW}" height="${b3H}" fill="var(--amber)" rx="6"/>`;
+ s+=`<text x="${b3X+barW/2}" y="${ch-padY+28}" font-size="16" fill="var(--mute)" text-anchor="middle">Solar PV</text>`;
+ s+=`<text x="${b3X+barW/2}" y="${ch-padY-b3H-10}" font-size="16" font-weight="bold" fill="var(--amber)" text-anchor="middle">${fmt(pvGen/1000)} MWh</text>`;
+
+ // Net-zero dashed reference
+ if(pvGen>=postEff){
+  const nzY=ch-padY-b2H;
+  s+=`<line x1="${padX}" y1="${nzY}" x2="${cw-padX}" y2="${nzY}" stroke="var(--ok)" stroke-width="2.5" stroke-dasharray="8 6"/>`;
+  s+=`<text x="${cw-padX}" y="${nzY-8}" font-size="16" font-weight="bold" fill="var(--ok)" text-anchor="end">100% Net-Zero Level</text>`;
+ }
+
+ svg.innerHTML=s;
+}
+
+$('bType').addEventListener('change',calcEnergy);
+pair('gfa','gfaN',calcEnergy);
+pair('effRate','effRateN',calcEnergy);
+pair('pvArea','pvAreaN',calcEnergy);
+
+/* ================= 2. RAINWATER HARVESTING ============ */
+function calcWater(){
+ const area=+$('roofAreaN').value;
+ const rain=+$('annualRainN').value;
+ const cCoeff=+$('roofMat').value;
+ const demand=+$('dailyDemandN').value;
+
+ $('roofT').textContent=fmt(area)+' m²';
+ $('rainT').textContent=fmt(rain)+' mm';
+ $('demandT').textContent=demand.toFixed(1)+' m³/day';
+
+ const filterEff=0.85; // first flush loss + filtration
+ const harvestedM3=(area*(rain/1000)*cCoeff*filterEff);
+ const annualDemand=demand*365;
+ const coveragePct=Math.min(100,(harvestedM3/annualDemand)*100);
+
+ $('waterNum').textContent=fmt(harvestedM3)+' m³';
+ $('waterVerdict').innerHTML=`Harvested rain supplies <b>${coveragePct.toFixed(0)}%</b> of annual demand (${fmt(annualDemand)} m³/yr)`;
+
+ $('waterFacts').innerHTML=
+  fact('b','Runoff Collection Efficiency',`${(cCoeff*100).toFixed(0)}% runoff factor &times; 85% filtration yield`)+
+  fact('g','Equivalent Water Bill Offset',`Avoids extraction of ~${fmt(harvestedM3*1000)} liters of municipal treated water`)+
+  fact('a','Recommended Cistern Capacity',`~${fmt(harvestedM3*0.10)} m³ storage tank (10% of annual capture) to buffer dry season`);
+
+ drawWaterSvg(area,harvestedM3,annualDemand,coveragePct);
+}
+
+function drawWaterSvg(area,harvested,demand,coverage){
+ const svg=$('svWater');
+ const cw=svg.clientWidth,ch=svg.clientHeight;
+ if(!cw||!ch)return;
+ let s='';
+
+ const midX=cw*0.45;
+ const roofY=80;
+
+ // Sloped Roof catchment
+ s+=`<polygon points="${midX-160},${roofY+40} ${midX},${roofY} ${midX+160},${roofY+40}" fill="var(--bldg)" stroke="var(--ink)" stroke-width="3"/>`;
+ s+=`<text x="${midX}" y="${roofY-15}" font-size="18" font-weight="bold" fill="var(--ink)" text-anchor="middle">Catchment: ${fmt(area)} m²</text>`;
+
+ // Raindrops
+ for(let i=-3;i<=3;i++){
+  const rx=midX+i*40;
+  s+=`<line x1="${rx}" y1="${roofY-50}" x2="${rx-10}" y2="${roofY-25}" stroke="var(--blue)" stroke-width="2.5" stroke-dasharray="4 4"/>`;
+ }
+
+ // Downpipe to tank
+ s+=`<polyline points="${midX+160},${roofY+40} ${midX+170},${roofY+40} ${midX+170},${ch-130} ${midX+220},${ch-130}" fill="none" stroke="var(--blue)" stroke-width="4"/>`;
+
+ // Cistern Tank
+ const tankX=midX+220;
+ const tankY=ch-180;
+ const tankW=130;
+ const tankH=100;
+ const waterLevel=tankH*(coverage/100);
+
+ s+=`<rect x="${tankX}" y="${tankY}" width="${tankW}" height="${tankH}" rx="8" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>`;
+ s+=`<rect x="${tankX+2}" y="${tankY+tankH-waterLevel}" width="${tankW-4}" height="${waterLevel-2}" rx="6" fill="var(--blue)" opacity="0.6"/>`;
+ s+=`<text x="${tankX+tankW/2}" y="${tankY-10}" font-size="16" font-weight="bold" fill="var(--blue)" text-anchor="middle">Cistern Storage</text>`;
+ s+=`<text x="${tankX+tankW/2}" y="${tankY+tankH/2+8}" font-size="20" font-weight="bold" fill="#fff" text-anchor="middle">${coverage.toFixed(0)}%</text>`;
+
+ // Reuse arrows
+ s+=`<path d="M${tankX+tankW} ${tankY+tankH/2} L${cw-30} ${tankY+tankH/2}" stroke="var(--ok)" stroke-width="3.5" marker-end="url(#ar)"/>`;
+ s+=`<text x="${cw-30}" y="${tankY+tankH/2-15}" font-size="16" font-weight="bold" fill="var(--ok)" text-anchor="end">To WC Flushing &amp; Irrigation</text>`;
+
+ svg.innerHTML=s;
+}
+
+pair('roofArea','roofAreaN',calcWater);
+pair('annualRain','annualRainN',calcWater);
+$('roofMat').addEventListener('change',calcWater);
+pair('dailyDemand','dailyDemandN',calcWater);
+
+/* ================= QUIZ ENGINE ================= */
+const QZ=[
+ ['Which iconic building collects and treats rainwater to meet 100% of its water needs?',['The Bullitt Center (Seattle)','Pixel Building (Melbourne)','The Edge (Amsterdam)','Pearl River Tower (Guangzhou)'],0,'The Bullitt Center is engineered to meet all potable and non-potable water needs via rooftop rainwater harvesting.'],
+ ['What aerodynamic feature allows Pearl River Tower to reduce building energy consumption by 30%?',['Wind turbines sculpted into relief vent bays','A completely solid opaque exterior wall','Absence of any air conditioning equipment','Underground geothermal lava tunnels'],0,'Pearl River Tower funnels prevailing breezes through aerodynamic structural openings housing vertical wind turbines.'],
+ ['What is a core environmental advantage of Cross-Laminated Timber (CLT)?',['It sequesters carbon captured during tree growth','It has zero weight and needs no foundations','It is immune to any fire combustion','It requires no structural engineering joints'],0,'Timber sequesters atmospheric CO2 during growth and locks it inside building structures, creating negative embodied carbon.'],
+ ['What is the primary objective of "Design for Disassembly" (DfD) in circular architecture?',['Allowing components to be reused or recycled without destructive demolition','Making buildings collapse quickly at end of life','Eliminating building windows and doors','Preventing tenants from moving interior furniture'],0,'DfD employs dry mechanical joints and modular components so materials can be reclaimed and repurposed in a circular economy.'],
+ ['Which green rating system was created specifically for the climate and construction context of Vietnam?',['LOTUS (by VGBC)','BREEAM','LEED','Green Star'],0,'LOTUS was established by the Vietnam Green Building Council (VGBC) tailored to Vietnam statutory and climatic conditions.'],
+ ['How does an integrated green living roof contribute to urban resilience?',['Reduces heat island effect, retains stormwater, and lowers roof surface temp','Permanently replaces the need for building foundations','Guarantees 100% solar electricity generation','Increases building structural dead weight by 10x'],0,'Green roofs insulate the envelope, buffer tropical stormwater surges, and eliminate the urban heat island effect.']
+];
+
+let qi=0,qs=0;
+function quiz(){
+ const q=QZ[qi];
+ $('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;
+ $('qP').style.width=(100*qi/QZ.length)+'%';
+ $('qQ').textContent=q[0];
+ $('qF').innerHTML='';
+ $('qNext').hidden=true;
+ const ord=q[1].map((t,i)=>i).sort(()=>Math.random()-0.5);
+ $('qO').innerHTML=ord.map(i=>`<button class="opt" data-i="${i}">${q[1][i]}</button>`).join('');
+}
+$('qO').addEventListener('click',e=>{
+ const b=e.target.closest('.opt');if(!b||b.disabled)return;
+ const q=QZ[qi],ok=+b.dataset.i===q[2];
+ if(ok)qs++;
+ $('qO').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.classList.add('right')});
+ if(!ok)b.classList.add('wrong');
+ $('qF').innerHTML=`<div class="fb"><b>${ok?'Correct.':'Not quite.'}</b> ${q[3]}</div>`;
+ $('qNext').hidden=false;
+ $('qNext').textContent=qi===QZ.length-1?'See result':'Next question';
+});
+$('qNext').addEventListener('click',()=>{
+ qi++;
+ if(qi>=QZ.length){
+  $('qP').style.width='100%';
+  $('qN').textContent='Finished';
+  $('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;
+  $('qO').innerHTML='';
+  $('qF').innerHTML='';
+  $('qNext').hidden=false;
+  $('qNext').textContent='Start again';
+  qi=-1;qs=0;return;
+ }
+ quiz();
+});
+
+/* ================= TAB MANAGEMENT ================= */
+const TABS=['energy','water','strategies','cases','challenges','future','check','docs','quiz'];
+function showTab(id){
+ if(!TABS.includes(id))id='energy';
+ document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));
+ document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));
+ if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+ if(id==='energy')requestAnimationFrame(calcEnergy);
+ if(id==='water')requestAnimationFrame(calcWater);
+}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{
+ showTab(b.dataset.tab);
+ window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)});
+}));
+window.addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
+const tt=$('toTop');
+window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});
+tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+window.addEventListener('resize',()=>{calcEnergy();calcWater();});
+
+quiz();
+calcEnergy();
+calcWater();
+showTab(location.hash.slice(1)||'energy');
+}
+</script>
+</body>
+</html>
