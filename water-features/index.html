@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Water features explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: practical design-office guide. IDEA: a water feature drawing set with sizing tools.
+   LAYOUT: full width; selector first; wrapped tabs; Arial 23px like the series. */
+
+
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}h3{font-size:25px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 21px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+@media(max-width:600px){#fig{height:360px}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:21px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:88px;font:21px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:21px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.btn{font:bold 20px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(51px,5vw,74px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:21px}
+.fact b{display:block;font-size:17px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:21px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:23px;margin-bottom:6px}.term p{font-size:21px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+td[data-r]{cursor:pointer;font-weight:bold;font-size:25px;white-space:nowrap}
+td[data-r]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+td.v0{color:var(--ok)}td.v3,td.v4{color:var(--amber);background:var(--amberbg)}td.v6{color:var(--red);background:var(--redbg)}
+td.hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fact.w{border-color:var(--red);background:var(--redbg)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:21px}.cmp thead th:first-child{width:22%}
+.bars{display:grid;gap:10px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:34px;line-height:34px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--blue)}.bar span.x{background:var(--amber)}
+.tl{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl li{position:relative;padding:22px 16px 0 0}.tl li::before{content:"";position:absolute;top:-13px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}.tl li.now::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block;font-size:21px}.tl span{font-size:20px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 200px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:20px;background:var(--bg)}
+.flow.house li{border-top-color:var(--red)}.flow.plan li{border-top-color:var(--ok)}
+.flow li b{display:block;font-size:21px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.check{list-style:none;padding:0;margin:10px 0}.check li{border-bottom:1px solid var(--line)}.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:21px}.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.tag{font-size:15px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+.codes td,.codes th{text-align:left;font-size:20px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:30px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}.lay h3{margin-bottom:4px}.lay .fig{height:400px;margin:10px 0}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:20px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:20px;margin:10px 0 0}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:23px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}.lk li:last-child{border:0}
+.tpls{display:grid;gap:12px}.tpls details{border:1px solid var(--line);border-radius:10px;padding:0 16px}.tpls summary{cursor:pointer;font-weight:bold;padding:14px 0;min-height:44px}
+.tpls pre{white-space:pre-wrap;font:20px/1.6 Arial,sans-serif;background:var(--paper);padding:14px;border-radius:8px;margin:0 0 10px}.tpls .btn{margin-bottom:14px}
+.mini table{font-size:18px}.mini th,.mini td{padding:6px 8px}.mini td[data-r]{font-size:21px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:16px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.zones{display:grid;gap:14px}
+.zone{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.zone h3{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.key{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:21px}
+.k1{background:var(--red)}.k2{background:var(--amber)}.k3{background:var(--blue)}.k4{background:var(--ink);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:20px 0 0;border-left:4px solid var(--line)}
+.steps li{position:relative;padding:0 0 26px 28px}
+.steps li::before{content:"";position:absolute;left:-13px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.quiz{max-width:900px}
+.q{font-size:28px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:23px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:20px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){body{font-size:21px}.big{font-size:51px}th,td{padding:8px}td[data-r]{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+
+[hidden]{display:none!important}
+.ctl label.tog{justify-content:flex-start;font-weight:normal;margin:0}
+@media(min-width:1101px){.fa{position:sticky;top:76px}}
+.bar div span,.pair .tr span{color:light-dark(#fff,#0b0f14)!important}
+.gauge{display:grid;gap:8px;margin:12px 0}.gauge .bar{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+.bar span.r{background:var(--red)}.bar span.g{background:var(--ok)}.bar span.k{background:var(--mute)}
+.formula{font-size:clamp(23px,2.4vw,32px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.formula sub{font-size:.65em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+.work{font-size:21px;background:var(--bg);border-left:6px solid var(--blue);padding:12px 16px;margin:10px 0;border-radius:4px}
+.work code{font:21px Arial,sans-serif;font-weight:bold}
+td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.heat td[data-t]{cursor:pointer;font-size:22px}.heat td[data-t]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+.heat td[data-t]:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tblpick{margin:0 0 14px}
+.st{font-size:16px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:21px}.src td:last-child{white-space:nowrap}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:16px}
+.cnt ul{list-style:none;padding:0;margin:0}.cnt li{padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative;font-size:21px}
+.cnt li::before{position:absolute;left:4px;top:8px;font-weight:bold;font-size:25px}
+.cnt .yes li::before{content:"✓";color:var(--red)}.cnt .no li::before{content:"✕";color:var(--ok)}
+.pair{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px;margin:8px 0}
+.pair .tr{display:grid;gap:3px}.pair .tr div{background:var(--paper);border-radius:4px;overflow:hidden}
+.pair .tr span{display:block;height:24px;line-height:24px;padding:0 8px;color:#fff;font-weight:bold;font-size:17px;white-space:nowrap}
+.sel{font:21px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.why{font-size:18px;color:var(--mute)}
+.fact b:not(.ft){display:inline;font-size:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stk th,.stk td{padding:6px 8px;font-size:18px}.stk td input{width:100%;min-width:80px}.stk .sel{min-width:170px}.stk .btn{padding:6px 12px}
+.gfat td,.gfat th{font-size:20px}
+.btn:disabled{opacity:.45;cursor:default}
+
+
+.sib{font-size:20px;margin:14px 0 0}
+#fcA .ctl,#fcX .ctl,#fcM .ctl{margin-bottom:10px}
+#fcA input,#fcX input,#fcM input{height:36px}
+.gauge .bar>span:first-child{font-size:18px}
+
+
+/* ---- this page ---- */
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:20px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.chk li i{font-style:normal;font-weight:bold;font-size:23px;line-height:1.2}
+.chk li.ok{border-color:var(--ok)}.chk li.ok i{color:var(--ok)}
+.chk li.bad{border-color:var(--red);background:var(--redbg)}.chk li.bad i{color:var(--red)}
+.chk li.ref{border-color:var(--amber)}.chk li.ref i{color:var(--amber)}
+.chk li.inf{border-color:var(--blue)}.chk li.inf i{color:var(--blue)}
+.chk small{display:block;color:var(--mute);font-size:16px}
+.sel2{font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dims{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:20px;color:var(--mute);margin:6px 0 12px}.dims b{color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-bottom:8px}.card ul{font-size:21px;margin:0}.card p{font-size:21px}
+.card .fix{border-left:4px solid var(--red);padding:6px 10px;background:var(--redbg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:20px;border-radius:4px;margin-top:10px}
+.cnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:10px 0 16px}
+.cn{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper)}
+.cn b{display:block;font-size:clamp(34px,3.4vw,48px);line-height:1.05;color:var(--blue)}.cn span{font-size:17px;color:var(--mute)}
+.cn.acc b{color:var(--red)}
+.hrow td:first-child{text-align:left;font-weight:bold}.hrow td{font-size:20px}.hrow td:nth-child(2){white-space:nowrap;font-weight:bold}.hrow td:nth-child(3),.hrow td:nth-child(4){text-align:left}
+.hrow tr.on td{background:var(--bluebg)}
+#elev,#pl{touch-action:pan-y}
+.fig.short{height:clamp(340px,50vh,540px)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}
+.unit{white-space:nowrap}
+.ctl>input[type=range]{width:100%;display:block}
+.bar>.bl{font-style:normal;font-size:18px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:normal}.stack td:empty{display:none}}
+
+.cnum{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.cn b{font-size:clamp(28px,2.6vw,37px)}
+#lay button{flex:0 1 auto}
+.chk li span{min-width:0}
+.check .tag{margin-left:4px}
+#sBars .bar,#stBars .bar{grid-template-columns:minmax(0,230px) minmax(0,1fr)}
+#sBars .bar em b{font-size:17px}
+
+/* tabs: all visible, wrapping, no scroll bar */
+nav.tabs{flex-wrap:wrap;overflow-x:visible;gap:0 2px;padding-top:4px;padding-bottom:2px}
+nav.tabs button{padding:10px 12px 8px;font-size:19px}
+
+
+/* ---- amenities page ---- */
+:root{--water:light-dark(#8fd0ee,#2b6f93);--waterd:light-dark(#3f97c4,#5fb6e0);--grass:light-dark(#cfe7b9,#2b4f30);--grassd:light-dark(#86c46f,#3f7d46);
+ --tree:light-dark(#79b86f,#2f7a3e);--treed:light-dark(#3f8a45,#7cc47a);--deck:light-dark(#ecdcbf,#5e4b33);--wood:light-dark(#a8794a,#c4956a);
+ --stone:light-dark(#dedad2,#47505b);--conc:light-dark(#e9ebee,#363f4a);--glass:light-dark(#d6ecf8,#21445a);--rubber:light-dark(#f4bda6,#7b402d);
+ --rubber2:light-dark(#b9dcf3,#2b5574);--rubber3:light-dark(#f7dc8c,#6f5a1c);--court:light-dark(#5f9fd0,#2d5f86);--court2:light-dark(#86c491,#2f6b45);
+ --dark:light-dark(#3b434d,#9aa6b4);--light:light-dark(#ffd36b,#f0b43a)}
+.tag.pdf{background:var(--amberbg);color:var(--amber)}
+.ills{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:22px;margin-top:18px}
+.ill{margin:0;border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+.ill h3{margin:0}.ill .cap{font-size:20px;margin:0}.ill .cap+.cap{margin-top:-4px}
+.sv{overflow-x:auto;border-radius:8px;background:var(--paper)}
+.sv svg{display:block;width:100%;height:auto;max-height:560px;min-width:520px}
+.sv.tall svg{max-height:680px}
+ol.co{list-style:none;counter-reset:c;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:4px 16px}
+ol.co li{counter-increment:c;position:relative;padding-left:38px;font-size:19px;margin:2px 0;line-height:1.4}
+ol.co li::before{content:counter(c);position:absolute;left:0;top:0;width:27px;height:27px;border:2px solid var(--red);border-radius:50%;color:var(--red);font-weight:bold;font-size:15px;text-align:center;line-height:24px;background:var(--bg)}
+.spec{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0}.spec span{font-size:17px;border:1px solid var(--line);border-radius:6px;padding:2px 8px;background:var(--paper)}.spec span b{color:var(--blue)}
+.tcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:20px;margin-top:18px}
+.tcards .ill .sv svg{min-width:400px}
+.badge{display:inline-block;font-size:15px;font-weight:bold;border-radius:999px;padding:2px 10px;background:var(--okbg);color:var(--ok);margin-right:6px}
+.badge.hot{background:var(--redbg);color:var(--red)}.badge.new{background:var(--bluebg);color:var(--blue)}
+.sv svg text{font-family:Arial,Helvetica,sans-serif}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:14px}
+.pc{border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:20px}.pc h3{font-size:22px;margin-bottom:4px}.pc p{margin:0;color:var(--mute);font-size:19px}
+.pc.ext{border-left-color:var(--amber)}
+#progT td,#progT th{font-size:20px;text-align:left;vertical-align:top}#progT td:nth-child(2){white-space:nowrap;font-weight:bold}
+.figw{border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow-x:auto}
+.figw svg{display:block;width:100%;height:auto;min-width:520px;max-height:620px}
+.hl{font-size:20px;color:var(--mute);margin-top:8px}
+.split .ill{height:100%}
+
+#svP{min-width:900px}
+.pa input[type=number]{width:110px}
+.big.sm{font-size:clamp(40px,4vw,60px)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:20px;margin:10px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:bold;text-align:right;white-space:nowrap}
+.kv dd .flag,.kv dt .flag{font-size:13px}
+
+/* ---- water features page ---- */
+.ln{fill:none;stroke:var(--ink);stroke-width:2}.thin{fill:none;stroke:var(--ink);stroke-width:1}
+.ld{stroke:var(--red);stroke-width:1.4}.ldd{fill:var(--red)}
+.cog circle{fill:var(--bg);stroke:var(--red);stroke-width:2}.cog text{fill:var(--red);font-weight:bold;font-size:15px}
+.dl{stroke:var(--mute);stroke-width:1.2}
+.tx{font-size:17px;fill:var(--ink)}.td{font-size:16px;fill:var(--mute)}.tr{fill:var(--red);font-weight:bold}.tb{fill:var(--blue);font-weight:bold}.tok{fill:var(--ok);font-weight:bold}.tam{fill:var(--amber);font-weight:bold}.tsm{font-size:15px}.tbig{font-size:24px;font-weight:bold}
+text.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+.wat{fill:var(--water);opacity:.85}.ws{stroke:var(--waterd);stroke-width:2.5;fill:none}.wl{fill:var(--waterd)}
+.wflow{fill:none;stroke:var(--waterd);stroke-width:3.5;opacity:.9;stroke-linecap:round}
+.conc{fill:url(#hC);stroke:var(--ink);stroke-width:1.6}.conc2{fill:none;stroke:var(--mute);stroke-width:8;opacity:.5}
+.soil{fill:url(#hS)}.grav{fill:url(#hG);stroke:var(--ink);stroke-width:1}
+.stone{fill:var(--stone);stroke:var(--ink);stroke-width:1.6}.paving{fill:var(--conc);stroke:var(--ink);stroke-width:1.2}
+.dark{fill:var(--ink);opacity:.8}.tile{fill:var(--glass);stroke:var(--ink);stroke-width:.8}.screed{fill:var(--paper);stroke:var(--mute);stroke-width:.8}.blind{fill:var(--mute);opacity:.35;stroke:var(--ink);stroke-width:1}
+.mem{fill:none;stroke:var(--amber);stroke-width:4}.mem2{fill:var(--amber)}.memf{fill:var(--ink)}.geo{fill:var(--light);opacity:.6}.sandb{fill:var(--deck)}.sand{fill:none;stroke:var(--deck);stroke-width:12}.drain{fill:url(#hG)}
+.ws2{fill:var(--red)}.seal{stroke:var(--ink);stroke-width:4}
+.pipe{fill:none;stroke:var(--blue);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.pipe2{fill:none;stroke:var(--blue);stroke-width:3.5;stroke-dasharray:10 6;stroke-linejoin:round}
+.pump{fill:var(--bg);stroke:var(--blue);stroke-width:2.5}.pumpt{fill:var(--blue)}
+.eq{fill:var(--bg);stroke:var(--ink);stroke-width:2}.metal{fill:var(--mute);stroke:var(--ink);stroke-width:1}
+.grate{fill:var(--mute);stroke:var(--ink);stroke-width:1}.glass{fill:var(--glass);stroke:var(--blue);stroke-width:1.5}
+.trunk{stroke:var(--wood);stroke-width:6}.crown{fill:var(--tree);opacity:.85;stroke:var(--treed);stroke-width:1.5}
+.crownp{fill:var(--tree);opacity:.75;stroke:var(--treed);stroke-width:1.5}.trp{fill:var(--treed)}
+.plant{fill:var(--grassd);opacity:.9}.reed{fill:none;stroke:var(--grassd);stroke-width:3;stroke-linecap:round}
+.lampb{fill:var(--light);stroke:var(--ink);stroke-width:1}.beam{fill:var(--light);opacity:.32}
+.pp circle,.pp polyline{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.pp.kid circle,.pp.kid polyline{stroke:var(--red)}
+.bldg{fill:var(--bldg);stroke:var(--ink);stroke-width:2}.grass{fill:var(--grass)}.deck{fill:var(--deck);stroke:var(--ink);stroke-width:1}.sand{fill:var(--deck)}
+.zone0{fill:var(--redbg);stroke:var(--red);stroke-dasharray:6 4}.zone1{fill:var(--amberbg);stroke:var(--amber);stroke-dasharray:6 4}.zone2{fill:var(--bluebg);stroke:var(--blue);stroke-dasharray:6 4}
+.zoneW{fill:var(--bluebg);stroke:var(--blue);stroke-dasharray:6 4;opacity:.8}
+.arw{stroke:var(--blue);stroke-width:2.5;fill:none;marker-end:url(#ma)}
+.mist{fill:var(--water);opacity:.35}.drop{fill:var(--waterd)}.film{fill:var(--water);opacity:.5}.foamc{fill:var(--bg);stroke:var(--waterd);stroke-width:1.5}
+.jet{fill:none;stroke:var(--waterd);stroke-width:4;stroke-linecap:round}.jetfoam{fill:none;stroke:var(--waterd);stroke-width:9;stroke-linecap:round;stroke-dasharray:3 3}
+.jetf{fill:none;stroke:var(--waterd);stroke-width:1.8;stroke-dasharray:4 5;opacity:.85}.jdot{fill:var(--waterd)}
+.bad{fill:none;stroke:var(--red);stroke-width:4}.okk{fill:none;stroke:var(--ok);stroke-width:5}
+.chan{stroke:var(--water);stroke-width:10}.chan2{stroke:var(--water);stroke-width:16}
+.rainl{fill:none;stroke:var(--waterd);stroke-width:2}.wood{fill:var(--wood);stroke:var(--ink);stroke-width:1}
+.road{fill:var(--road)}.roadl{stroke:var(--bg);stroke-width:2;stroke-dasharray:20 14}.road2{fill:none;stroke:var(--road);stroke-width:34;opacity:.85}
+.lipl{stroke:var(--red);stroke-width:4}.wwall{stroke:var(--waterd);stroke-width:9;stroke-linecap:round}.curtl{stroke:var(--waterd);stroke-width:6;stroke-dasharray:2 4}
+.dashb{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:6 4}.rgf{fill:var(--grassd);opacity:.55;stroke:var(--waterd);stroke-dasharray:5 4;stroke-width:2}
+.strm{fill:none;stroke:var(--water);stroke-linecap:round}.rgl{fill:none;stroke:var(--grassd);stroke-width:16;opacity:.6}.bw{stroke:var(--wood);stroke-width:8}
+.park{fill:var(--conc);stroke:var(--mute);stroke-width:1}.night{fill:light-dark(#1d2633,#0b0f14)}
+.nth polygon{fill:var(--ink)}.sbk{fill:var(--ink)}.sbw{fill:var(--bg);stroke:var(--ink)}
+.bEv{fill:var(--waterd)}.bSp{fill:var(--amber)}.bBw{fill:var(--mute)}
+.beamL{fill:none;stroke:var(--light);stroke-width:3}
+#svSel{min-width:600px}#svB{min-width:640px}
+#selBars .bar{grid-template-columns:minmax(0,300px) minmax(0,1fr)}
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<pattern id="hC" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" style="fill:var(--conc)"/><circle cx="3" cy="4" r="1.1" style="fill:var(--mute)"/><path d="M9 9l3 2-3 1z" style="fill:var(--mute)"/></pattern>
+<pattern id="hS" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" style="fill:var(--soil);opacity:.35"/><line x1="0" y1="0" x2="0" y2="12" style="stroke:var(--soil);stroke-width:2"/></pattern>
+<pattern id="hG" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" style="fill:var(--stone)"/><circle cx="4" cy="4" r="3" style="fill:none;stroke:var(--mute)"/><circle cx="12" cy="11" r="3.5" style="fill:none;stroke:var(--mute)"/></pattern>
+<marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--blue)"/></marker>
+</defs></svg>
+<header>
+ <div class="wrap">
+  <h1>Water features explorer</h1>
+  <p>Choose, size, draw, build and run water features for Vietnamese projects: reflecting pools, weirs and water walls, jet and musical fountains, interactive dry plazas, koi ponds, streams, natural pools, mist and rainwater features. Sorted by building type, with pump and flow tools, a water-loss model, a depth and safety checker, materials, lighting, installation and maintenance. Rules are those in force on 6 Dec 2026; office rules of thumb are tagged as benchmarks.</p>
+  <div class="chips"><span class="chip">QCVN 01:2021/BXD planning (QCVN 01:2026/BXD from 1 Jan 2027)</span><span class="chip">TCVN 7447-7-702 (IEC 60364-7-702) pools and fountains</span><span class="chip">TCVN 5641:2012 water-retaining structures</span><span class="chip">QCVN 08:2023/BTNMT surface water</span><span class="chip">QCVN 14:2025/BTNMT wastewater</span><span class="chip">Circular 03/2018/TT-BVHTTDL pools</span><span class="chip">Law on Water Resources 28/2023/QH15</span><span class="chip">Uploaded PDF "Water Features"</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Landscape set: <a href="../landscape/" target="_blank" rel="noopener noreferrer">Landscape Design</a>, <a href="../landscape-elements/" target="_blank" rel="noopener noreferrer">Landscape Elements</a>, <a href="../green-roof/" target="_blank" rel="noopener noreferrer">Green Roofs</a>, <a href="../landscape-utilities/" target="_blank" rel="noopener noreferrer">Landscape Utilities</a>, <a href="../plants/" target="_blank" rel="noopener noreferrer">Plants</a>. Related: <a href="../amenities/" target="_blank" rel="noopener noreferrer">Amenities (pools)</a>, <a href="../lighting/" target="_blank" rel="noopener noreferrer">Architectural Lighting</a>, <a href="../siteplan/" target="_blank" rel="noopener noreferrer">Site Plan</a>, <a href="../materials/" target="_blank" rel="noopener noreferrer">Materials</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="sel" aria-selected="true">Feature selector</button>
+ <button role="tab" data-tab="types" aria-selected="false">Roles and types</button>
+ <button role="tab" data-tab="bldg" aria-selected="false">By building type</button>
+ <button role="tab" data-tab="design" aria-selected="false">Design</button>
+ <button role="tab" data-tab="hyd" aria-selected="false">Pumps and flow</button>
+ <button role="tab" data-tab="loss" aria-selected="false">Water loss and quality</button>
+ <button role="tab" data-tab="safe" aria-selected="false">Depth and safety</button>
+ <button role="tab" data-tab="mat" aria-selected="false">Materials and details</button>
+ <button role="tab" data-tab="light" aria-selected="false">Lighting and power</button>
+ <button role="tab" data-tab="inst" aria-selected="false">Installation</button>
+ <button role="tab" data-tab="maint" aria-selected="false">Maintenance</button>
+ <button role="tab" data-tab="trends" aria-selected="false">Trends 2026</button>
+ <button role="tab" data-tab="check" aria-selected="false">Source check</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ SELECTOR ============ -->
+<section class="tab on" id="sel" role="tabpanel">
+ <p class="lead">Pick the project, the space and what the water must do. The selector scores 19 feature types on fit to the building type, your goals, budget, maintenance capacity, child access and the space available, then sizes the best match.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="figw"><svg id="svSel" role="img" aria-label="Plan of the space with the recommended feature drawn to scale"></svg></div>
+   <div class="legend"><span><b style="background:var(--water)"></b>Water</span><span><b style="background:var(--stone)"></b>Paving or coping</span><span><b style="background:var(--grassd)"></b>Planting</span><span><b style="background:var(--light)"></b>Light</span></div>
+   <h2 class="sub">Ranking</h2>
+   <div class="bars" id="selBars"></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>Project type</label><div class="seg" id="sB"><button data-v="0" aria-pressed="true">Residential tower</button><button data-v="1" aria-pressed="false">Villa</button><button data-v="2" aria-pressed="false">Hotel or resort</button><button data-v="3" aria-pressed="false">Office</button><button data-v="4" aria-pressed="false">Mall</button><button data-v="5" aria-pressed="false">Park or plaza</button></div></div>
+   <div class="ctl"><label>Where</label><div class="seg" id="sW"><button data-v="g" aria-pressed="true">On ground</button><button data-v="p" aria-pressed="false">Podium or roof</button><button data-v="i" aria-pressed="false">Indoor</button></div></div>
+   <div class="ctl"><label for="sA">Space for the feature <span>m²</span></label><div class="row"><input type="range" id="sA" min="2" max="3000" step="1" value="120"><input type="number" id="sAN" min="2" max="3000" step="1" value="120" aria-label="Space for the feature"></div></div>
+   <div class="ctl"><label>Goals <span>pick any</span></label><div class="seg" id="sG"><button data-v="focal" aria-pressed="true">Focal point</button><button data-v="calm" aria-pressed="false">Calm and reflection</button><button data-v="cool" aria-pressed="false">Cooling</button><button data-v="sound" aria-pressed="false">Mask noise</button><button data-v="play" aria-pressed="false">Play</button><button data-v="eco" aria-pressed="false">Ecology and rain</button><button data-v="show" aria-pressed="false">Night show</button></div></div>
+   <div class="ctl"><label>Budget</label><div class="seg" id="sM"><button data-v="1" aria-pressed="false">Low</button><button data-v="2" aria-pressed="true">Medium</button><button data-v="3" aria-pressed="false">High</button></div></div>
+   <div class="ctl"><label>Maintenance team</label><div class="seg" id="sT"><button data-v="1" aria-pressed="false">Minimal</button><button data-v="2" aria-pressed="true">Part-time</button><button data-v="3" aria-pressed="false">Dedicated</button></div></div>
+   <label class="tog"><input type="checkbox" id="sK" checked> Children can reach the water unsupervised</label>
+   <label class="tog"><input type="checkbox" id="sWd"> Windy site (podium edge, coast)</label>
+   <div id="selOut"></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TYPES ============ -->
+<section class="tab" id="types" role="tabpanel">
+ <p class="lead">The uploaded PDF names three jobs for water: a sense of calm and movement, a better microclimate (air, cooling, noise masking) and a focal point. It then lists five families. This tab draws each family and adds the modern families the PDF names under "contemporary and innovative".</p>
+ <div class="cards">
+  <div class="card"><h3>Calm and connection</h3><p><span class="tag pdf">PDF</span> Movement and reflection connect people to nature. Still water reflects sky and architecture; moving water draws the eye and the ear.</p></div>
+  <div class="card"><h3>Microclimate</h3><p><span class="tag pdf">PDF</span> Water cools by evaporation and can improve air quality. <span class="tag typ">Benchmark</span> Mist and fine spray drop air temperature 3 to 8 °C within a few metres on a dry day; in humid Vietnamese summers expect 1 to 3 °C.</p></div>
+  <div class="card"><h3>Focal point and noise masking</h3><p><span class="tag pdf">PDF</span> A fountain or fall fixes the view and masks traffic. <span class="tag typ">Benchmark</span> Water sound masks best when 3 to 5 dB(A) above the background; a 1 m wide fall gives about 60 to 70 dB(A) at 1 m.</p></div>
+ </div>
+ <h2 class="sub">The five families in the PDF</h2>
+ <div class="ills" data-figs="fountain pond waterfall pool rain"></div>
+ <h2 class="sub">Contemporary families</h2>
+ <div class="ills" data-figs="refl drydeck mist curtain"></div>
+ <h2 class="sub">Benefits, with the design response</h2>
+ <div class="scroll"><table class="cmp"><thead><tr><th>Benefit (PDF)</th><th>What delivers it</th><th>Design response</th></tr></thead><tbody>
+  <tr><th>Aesthetic value</th><td>Reflection, movement, colour of the basin</td><td>Dark basin finish for a mirror; level coping; light the moving water, not the still surface.</td></tr>
+  <tr><th>Sound and senses</th><td>Falling water, bubbling, touch</td><td>Tune the fall height and sheet; give a touchable edge at 450 mm seat height.</td></tr>
+  <tr><th>Wildlife and biodiversity</th><td>Shallow planted margins, still pockets</td><td>Shelving edges 1:3, native plants, no chlorine; keep moving water to stop mosquitoes.</td></tr>
+  <tr><th>Water conservation</th><td>Rainwater and recycled water</td><td>Rain tank as the balance tank; overflow to rain garden; drip from the feature to planting.</td></tr>
+  <tr><th>Property value</th><td>Arrival experience, views</td><td>Place on the main axis or drop-off; visible from lobby and units; budget for running costs.</td></tr>
+ </tbody></table></div>
+ <h2 class="sub">Historical and cultural examples</h2>
+ <div class="ills" data-figs="history"></div>
+</section>
+
+<!-- ============ BY BUILDING ============ -->
+<section class="tab" id="bldg" role="tabpanel">
+ <p class="lead">Each building type uses water for a different job. Click a type to see a plan, the usual features, the numbers that drive the design and the Vietnamese points to check.</p>
+ <div class="seg" id="bT" style="margin-bottom:18px"><button data-v="0" aria-pressed="true">Residential towers</button><button data-v="1" aria-pressed="false">Villas and townhouses</button><button data-v="2" aria-pressed="false">Hotels and resorts</button><button data-v="3" aria-pressed="false">Offices</button><button data-v="4" aria-pressed="false">Malls</button><button data-v="5" aria-pressed="false">Parks and plazas</button><button data-v="6" aria-pressed="false">Schools and hospitals</button></div>
+ <div class="split"><div><div class="figw"><svg id="svB" role="img" aria-label="Plan of the selected building type with its water features"></svg></div><ol class="co" id="bCo" style="margin-top:12px"></ol></div><div id="bTxt"></div></div>
+ <h2 class="sub">Comparison</h2>
+ <div class="scroll"><table class="cmp" id="bTab"></table></div>
+</section>
+
+<!-- ============ DESIGN ============ -->
+<section class="tab" id="design" role="tabpanel">
+ <p class="lead">The PDF lists five design considerations. Each is turned here into checks an office can apply at concept and design development.</p>
+ <ul class="steps">
+  <li><h3>1. Site analysis and water source</h3><p><span class="tag pdf">PDF</span> Topography, soil, drainage, and the source: spring, mains or recycled water. Add for Vietnam: groundwater level in the wet season (uplift on an empty basin), hard water in the north (scale on weirs and nozzles), salt air on the coast (use 316 stainless), monsoon rain into the basin (overflow to storm drain).</p></li>
+  <li><h3>2. Integration with the landscape</h3><p><span class="tag pdf">PDF</span> Style, colours and materials match the scheme; scale fits the property. <span class="tag typ">Benchmark</span> A focal feature reads well at 1/10 to 1/6 of the space it commands; place it on the axis seen from lobby, drop-off or main windows.</p></li>
+  <li><h3>3. Safety and maintenance</h3><p><span class="tag pdf">PDF</span> Depth, rock placement, non-slip surfaces, cleaning, algae control. See the Depth and safety tab.</p></li>
+  <li><h3>4. Environment and sustainability</h3><p><span class="tag pdf">PDF</span> Water use, habitat and energy. Use rainwater or treated grey water, variable-speed pumps, timers, and planted filters.</p></li>
+  <li><h3>5. Cost and budget</h3><p><span class="tag pdf">PDF</span> Installation plus ongoing maintenance, against long-term value. Ask for a 10-year cost: power, water, chemicals, staff and replacement of pumps (about 8 to 10 years) and LED lights (about 7 to 10 years) <span class="flag">Verify</span>.</p></li>
+ </ul>
+ <h2 class="sub">Key design numbers</h2>
+ <div class="scroll"><table class="cmp"><thead><tr><th>Item</th><th>Typical value</th><th>Why</th></tr></thead><tbody>
+  <tr><th>Reflecting pool depth</th><td>150 to 300 mm</td><td>Shallow is safer and cheaper; a black basin gives the mirror, not the depth.</td></tr>
+  <tr><th>Freeboard to coping</th><td>Overflow edge 0 to 5 mm; still edge 50 to 100 mm</td><td>Water close to the coping reads as full; a deep drop looks empty.</td></tr>
+  <tr><th>Sheet weir head</th><td>6 to 12 mm over the lip</td><td>Below 4 mm the sheet tears; above 15 mm it becomes heavy and loud.</td></tr>
+  <tr><th>Weir lip level</th><td>±1 mm over the whole length</td><td>Any low spot takes all the flow.</td></tr>
+  <tr><th>Clean sheet fall</th><td>Up to about 1.2 to 1.5 m without a spill lip</td><td>Longer falls break into ribbons; add a drip edge or textured wall.</td></tr>
+  <tr><th>Jet basin radius</th><td>≥ jet height in calm air; 1.5 to 2× when windy</td><td>Keeps spray inside the basin.</td></tr>
+  <tr><th>Wind cut-off</th><td>Reduce jets above about 5 m/s</td><td>An anemometer steps the pump down.</td></tr>
+  <tr><th>Turnover</th><td>Still 2 to 4 h; koi 1 to 2 h; body-contact 0.5 h</td><td>Clarity and hygiene.</td></tr>
+  <tr><th>Seat edge</th><td>450 mm high, 400 to 500 mm wide</td><td>Invites sitting and keeps small children back.</td></tr>
+ </tbody></table></div>
+ <p class="why">All values here are office benchmarks unless tagged Required <span class="flag">Verify</span>.</p>
+ <h2 class="sub">Sound by feature</h2>
+ <div class="bars" id="dbBars"></div>
+ <h2 class="sub">Section details</h2>
+ <div class="ills" data-figs="edges overflow wall stream"></div>
+ <h2 class="sub">Feng shui in Vietnamese practice</h2>
+ <div class="note">Many owners in Vietnam ask that water sits in front of the entrance and flows toward the building, not away from it, and that falls are not directly behind the main door or bed. Treat this as a client brief, not a code; record it at concept stage so plan changes later do not break it.</div>
+</section>
+
+<!-- ============ HYDRAULICS ============ -->
+<section class="tab" id="hyd" role="tabpanel">
+ <h2 class="sub" style="margin-top:0">Weir and waterfall pump sizing</h2>
+ <div class="calc">
+  <div class="fa"><div class="figw"><svg id="svW" role="img" aria-label="Live section through a weir, basin, balance tank and pump"></svg></div>
+   <div class="legend"><span><b style="background:var(--water)"></b>Water</span><span><i style="border-color:var(--blue);border-top-style:solid"></i>Supply pipe</span><span><i style="border-color:var(--blue)"></i>Return</span></div></div>
+  <div class="pa panel">
+   <div class="presets" id="wPre"><button class="btn" data-p="a">Lobby water wall</button><button class="btn" data-p="b">Podium weir</button><button class="btn" data-p="c">Plaza cascade</button></div>
+   <div class="ctl"><label for="wL">Weir length <span>m</span></label><div class="row"><input type="range" id="wL" min="0.3" max="40" step="0.1" value="6"><input type="number" id="wLN" min="0.3" max="40" step="0.1" value="6" aria-label="Weir length"></div></div>
+   <div class="ctl"><label for="wH">Sheet head over lip <span>mm</span></label><div class="row"><input type="range" id="wH" min="3" max="40" step="1" value="8"><input type="number" id="wHN" min="3" max="40" step="1" value="8" aria-label="Head over lip"></div></div>
+   <div class="ctl"><label for="wF">Fall height <span>m</span></label><div class="row"><input type="range" id="wF" min="0.1" max="5" step="0.05" value="1"><input type="number" id="wFN" min="0.1" max="5" step="0.05" value="1" aria-label="Fall height"></div></div>
+   <div class="ctl"><label for="wP">Pipe run, pump to weir <span>m</span></label><div class="row"><input type="range" id="wP" min="2" max="150" step="1" value="25"><input type="number" id="wPN" min="2" max="150" step="1" value="25" aria-label="Pipe run"></div></div>
+   <div class="ctl"><label for="wA">Lower basin area <span>m²</span></label><div class="row"><input type="range" id="wA" min="1" max="500" step="1" value="30"><input type="number" id="wAN" min="1" max="500" step="1" value="30" aria-label="Basin area"></div></div>
+   <div class="ctl"><label>Edge type</label><div class="seg" id="wE"><button data-v="1.84" aria-pressed="true">Sharp knife edge</button><button data-v="1.6" aria-pressed="false">Rounded stone lip</button><button data-v="1.45" aria-pressed="false">Broad flat crest</button></div></div>
+   <div id="wOut"></div>
+  </div>
+  <div class="ta"><div class="formula">Q = C · L · H<sup>1.5</sup> &nbsp; · &nbsp; P = <span class="frac"><span>ρ g Q H<sub>t</sub></span><span>η</span></span></div><div class="work" id="wWork"></div></div>
+ </div>
+
+ <h2 class="sub">Jet fountain sizing</h2>
+ <div class="calc">
+  <div class="fa"><div class="figw"><svg id="svJ" role="img" aria-label="Live section through a jet fountain showing jet height, spray and basin"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Nozzle</label><div class="seg" id="jT"><button data-v="clear" aria-pressed="true">Smooth jet</button><button data-v="foam" aria-pressed="false">Foam (aerated)</button><button data-v="bell" aria-pressed="false">Bell or dome</button><button data-v="mist" aria-pressed="false">Mist</button></div></div>
+   <div class="ctl"><label for="jH">Jet height <span>m</span></label><div class="row"><input type="range" id="jH" min="0.3" max="30" step="0.1" value="2.5"><input type="number" id="jHN" min="0.3" max="30" step="0.1" value="2.5" aria-label="Jet height"></div></div>
+   <div class="ctl"><label for="jD">Nozzle bore <span>mm</span></label><div class="row"><input type="range" id="jD" min="4" max="60" step="1" value="14"><input type="number" id="jDN" min="4" max="60" step="1" value="14" aria-label="Nozzle bore"></div></div>
+   <div class="ctl"><label for="jN">Number of nozzles <span>no.</span></label><div class="row"><input type="range" id="jN" min="1" max="120" step="1" value="9"><input type="number" id="jNN" min="1" max="120" step="1" value="9" aria-label="Number of nozzles"></div></div>
+   <div class="ctl"><label for="jV">Design wind <span>m/s</span></label><div class="row"><input type="range" id="jV" min="0" max="10" step="0.5" value="3"><input type="number" id="jVN" min="0" max="10" step="0.5" value="3" aria-label="Wind"></div></div>
+   <div id="jOut"></div>
+  </div>
+  <div class="ta"><div class="work" id="jWork"></div></div>
+ </div>
+ <h2 class="sub">Plant room and pipework</h2>
+ <div class="ills" data-figs="plant tank nozzles"></div>
+</section>
+
+<!-- ============ LOSS ============ -->
+<section class="tab" id="loss" role="tabpanel">
+ <h2 class="sub" style="margin-top:0">Evaporation and water loss</h2>
+ <div class="calc">
+  <div class="fa"><div class="figw"><svg id="svL" role="img" aria-label="Bars of daily water loss by cause, and a month by month chart"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>City</label><div class="seg" id="lC"><button data-v="hn" aria-pressed="false">Hà Nội</button><button data-v="dn" aria-pressed="false">Đà Nẵng</button><button data-v="hcm" aria-pressed="true">TP.HCM</button><button data-v="dl" aria-pressed="false">Đà Lạt</button></div></div>
+   <div class="ctl"><label>Feature</label><div class="seg" id="lF"><button data-v="1" aria-pressed="false">Still pool</button><button data-v="1.3" aria-pressed="true">Weir or wall</button><button data-v="1.6" aria-pressed="false">Cascade</button><button data-v="2.2" aria-pressed="false">Jets</button><button data-v="3" aria-pressed="false">Mist</button></div></div>
+   <div class="ctl"><label for="lA">Water surface <span>m²</span></label><div class="row"><input type="range" id="lA" min="1" max="3000" step="1" value="80"><input type="number" id="lAN" min="1" max="3000" step="1" value="80" aria-label="Water surface"></div></div>
+   <div class="ctl"><label for="lV">Water volume in system <span>m³</span></label><div class="row"><input type="range" id="lV" min="0.5" max="2000" step="0.5" value="30"><input type="number" id="lVN" min="0.5" max="2000" step="0.5" value="30" aria-label="Volume"></div></div>
+   <div class="ctl"><label for="lQ">Circulating flow <span>m³/h</span></label><div class="row"><input type="range" id="lQ" min="0" max="500" step="1" value="40"><input type="number" id="lQN" min="0" max="500" step="1" value="40" aria-label="Flow"></div></div>
+   <div class="ctl"><label for="lH">Run hours per day <span>h</span></label><div class="row"><input type="range" id="lH" min="1" max="24" step="1" value="12"><input type="number" id="lHN" min="1" max="24" step="1" value="12" aria-label="Hours"></div></div>
+   <label class="tog"><input type="checkbox" id="lW"> Exposed to wind</label>
+   <div class="ctl"><label for="lP">Water tariff <span>VND/m³</span></label><div class="row"><input type="range" id="lP" min="5000" max="50000" step="500" value="27000"><input type="number" id="lPN" min="5000" max="50000" step="500" value="27000" aria-label="Water tariff"></div></div>
+   <div id="lOut"></div>
+  </div>
+  <div class="ta"><div class="work" id="lWork"></div></div>
+ </div>
+ <h2 class="sub">Water quality and treatment</h2>
+ <div class="scroll"><table class="cmp"><thead><tr><th>Feature</th><th>Treatment train</th><th>Turnover</th><th>Targets</th></tr></thead><tbody>
+  <tr><th>Decorative, no contact</th><td>Strainer, sand or cartridge filter, UV, low chlorine or enzyme, algaecide</td><td>2 to 4 h</td><td>Clear water, pH 7.0 to 7.8 <span class="flag">Verify</span></td></tr>
+  <tr><th>Interactive (body contact)</th><td>Sump tank, filter, UV and chlorine or ozone, automatic dosing, ORP control, first-flush divert</td><td>0.5 h or faster</td><td>Treat like pool water: free chlorine about 0.5 to 1.5 mg/L, pH 7.2 to 7.8 <span class="flag">Verify</span></td></tr>
+  <tr><th>Koi and fish</th><td>Bottom drain, vortex or drum filter, moving-bed biofilter, UV, aeration; no chlorine</td><td>1 to 2 h</td><td>Ammonia near 0, dissolved oxygen above 6 mg/L</td></tr>
+  <tr><th>Planted pond, natural pool</th><td>Skimmer, gravel regeneration zone, plants, phosphate binding</td><td>Slow, 12 to 24 h through plants</td><td>Low phosphate; compare to QCVN 08:2023/BTNMT for natural water</td></tr>
+  <tr><th>Swimming pool</th><td>See <a href="../amenities/#pool" target="_blank" rel="noopener noreferrer">Amenities, pools</a></td><td>4 to 6 h</td><td>Circular 03/2018/TT-BVHTTDL</td></tr>
+ </tbody></table></div>
+ <div class="warn"><b>Dengue.</b> Aedes mosquitoes breed in still clean water within 7 to 10 days. Keep water moving or treated, drain trays and grating sumps, and never leave a feature half-full and switched off. Fish such as guppies help in ponds.</div>
+ <div class="note"><b>Discharge.</b> Filter backwash and drained basin water are wastewater. Send them to the building sewer, which must meet QCVN 14:2025/BTNMT (Circular 05/2025/TT-BTNMT) at the project outlet; do not drain chlorinated water to a rain garden or lake.</div>
+</section>
+
+<!-- ============ SAFETY ============ -->
+<section class="tab" id="safe" role="tabpanel">
+ <h2 class="sub" style="margin-top:0">Basin depth and safety checker</h2>
+ <div class="calc">
+  <div class="fa"><div class="figw"><svg id="svS" role="img" aria-label="Live section of the basin with a child and an adult to scale"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label for="sD">Water depth <span>mm</span></label><div class="row"><input type="range" id="sD" min="0" max="1800" step="10" value="300"><input type="number" id="sDN" min="0" max="1800" step="10" value="300" aria-label="Water depth"></div></div>
+   <div class="ctl"><label for="sE">Edge height above paving <span>mm</span></label><div class="row"><input type="range" id="sE" min="0" max="1200" step="10" value="0"><input type="number" id="sEN" min="0" max="1200" step="10" value="0" aria-label="Edge height"></div></div>
+   <div class="ctl"><label>Who can reach it</label><div class="seg" id="sU"><button data-v="pub" aria-pressed="true">Public, children</button><button data-v="res" aria-pressed="false">Residents only</button><button data-v="pri" aria-pressed="false">Private villa</button></div></div>
+   <div class="ctl"><label>Body contact</label><div class="seg" id="sC"><button data-v="0" aria-pressed="true">Look only</button><button data-v="1" aria-pressed="false">Interactive, play</button></div></div>
+   <div class="ctl"><label>Light supply in water</label><div class="seg" id="sV"><button data-v="12" aria-pressed="true">12 V SELV</button><button data-v="24" aria-pressed="false">24 V DC</button><button data-v="230" aria-pressed="false">230 V</button></div></div>
+   <label class="tog"><input type="checkbox" id="sR" checked> 30 mA RCD on all circuits</label>
+   <label class="tog"><input type="checkbox" id="sX" checked> Anti-entrapment suction (2 drains or grilles &gt; flow)</label>
+   <label class="tog"><input type="checkbox" id="sP" checked> Slip-resistant floor and edge</label>
+   <label class="tog"><input type="checkbox" id="sF"> Barrier 1.1 m or more around it</label>
+   <div id="sOut"></div>
+  </div>
+ </div>
+ <h2 class="sub">Electrical zones and safe details</h2>
+ <div class="ills" data-figs="zones grate entrap"></div>
+</section>
+
+<!-- ============ MATERIALS ============ -->
+<section class="tab" id="mat" role="tabpanel">
+ <p class="lead"><span class="tag pdf">PDF</span> Fountains can be stone, metal or concrete; ponds need careful choice of construction materials. The table compares the shell, the waterproofing and the finish separately, because each fails in its own way.</p>
+ <div class="seg" id="mF" style="margin-bottom:14px"><button data-v="all" aria-pressed="true">All</button><button data-v="shell" aria-pressed="false">Shell</button><button data-v="wp" aria-pressed="false">Waterproofing</button><button data-v="fin" aria-pressed="false">Finish</button><button data-v="met" aria-pressed="false">Metal and glass</button></div>
+ <div class="scroll"><table class="cmp" id="mTab"></table></div>
+ <h2 class="sub">Construction details</h2>
+ <div class="ills" data-figs="basin liner podium coping"></div>
+ <div class="note"><b>Colour of the basin.</b> Black or charcoal (basalt, dark granite, black glass mosaic) makes the best mirror and hides algae; white or blue shows the bottom and every stain. Green or sand tones suit natural ponds.</div>
+</section>
+
+<!-- ============ LIGHTING ============ -->
+<section class="tab" id="light" role="tabpanel">
+ <p class="lead">Light the water where it moves. A still surface lit from below shows dirt and kills the reflection; a falling sheet or jet lit from below glows. See <a href="../lighting/" target="_blank" rel="noopener noreferrer">Architectural Lighting</a> for landscape lighting levels.</p>
+ <div class="ills" data-figs="lweir ljet lniche lrefl"></div>
+ <h2 class="sub">Luminaire rules</h2>
+ <div class="scroll"><table class="cmp"><thead><tr><th>Item</th><th>Rule</th></tr></thead><tbody>
+  <tr><th>Protection</th><td>IP68 submersible to the stated depth; 316 or 316L stainless or bronze housing; flat or recessed lens in walk-on areas <span class="tag req">Required</span> where people can touch: SELV in zones 0 and 1 (TCVN 7447-7-702) <span class="flag">Verify</span></td></tr>
+  <tr><th>Voltage</th><td>12 V AC or 24 V DC SELV in water; transformer or driver outside zones 0 and 1, in a ventilated, dry, lockable box</td></tr>
+  <tr><th>Colour</th><td>2700 to 3000 K for calm features; 4000 K for crisp white jets; RGBW only where a show is planned</td></tr>
+  <tr><th>Control</th><td>DMX512 or DALI-2 for shows; simple timer and astronomical clock for others; switch off by 23:00 near bedrooms</td></tr>
+  <tr><th>Spacing</th><td>Under a sheet weir: one fitting each 300 to 600 mm; one under each jet; 5 to 10 W per jet for 1 to 3 m jets <span class="flag">Verify</span></td></tr>
+  <tr><th>Cables</th><td>Rubber H07RN-F through sealed glands; one cable per fitting back to a junction box above the flood level; leave a service loop to lift the fitting out</td></tr>
+ </tbody></table></div>
+</section>
+
+<!-- ============ INSTALLATION ============ -->
+<section class="tab" id="inst" role="tabpanel">
+ <p class="lead">Water features fail at interfaces: sleeves through the shell, the waterproofing upstand, the weir level and the electrical bonding. Hold points stop the next trade from covering a fault.</p>
+ <ul class="steps" id="instSteps"></ul>
+ <h2 class="sub">Hold-point checklist</h2>
+ <ul class="check" id="instChk"></ul>
+ <div class="why" id="instCount"></div>
+ <h2 class="sub">Sequence drawing</h2>
+ <div class="ills" data-figs="seq"></div>
+</section>
+
+<!-- ============ MAINTENANCE ============ -->
+<section class="tab" id="maint" role="tabpanel">
+ <p class="lead"><span class="tag pdf">PDF</span> Water features need regular cleaning, algae control and, in cold climates, winterization. In Vietnam the seasonal tasks are monsoon (storm overflow, leaves) and the dry season (evaporation, scale).</p>
+ <div class="seg" id="mtF" style="margin-bottom:14px"><button data-v="1" aria-pressed="false">Still pool</button><button data-v="2" aria-pressed="true">Weir or fountain</button><button data-v="3" aria-pressed="false">Interactive</button><button data-v="4" aria-pressed="false">Koi pond</button></div>
+ <div class="scroll"><table class="cmp" id="mtTab"></table></div>
+ <h2 class="sub">Yearly running cost</h2>
+ <div class="cnum" id="mtCost"></div>
+ <h2 class="sub">Problems and fixes</h2>
+ <div class="cards" id="mtProb"></div>
+</section>
+
+<!-- ============ TRENDS ============ -->
+<section class="tab" id="trends" role="tabpanel">
+ <p class="lead"><span class="tag pdf">PDF</span> Contemporary features include interactive water walls, floating pools and misting fountains. These are the trends seen on Vietnamese and regional projects in 2025 and 2026.</p>
+ <div class="tcards" id="trCards"></div>
+</section>
+
+<!-- ============ CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <p class="lead">Vietnam has no single code for decorative water features. These are the texts that touch them, checked on 6 Dec 2026.</p>
+ <div class="scroll"><table class="src"><thead><tr><th>Text</th><th>What it governs here</th><th>Status</th></tr></thead><tbody id="srcT"></tbody></table></div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz"><div class="why" id="qN"></div><div class="progress"><div id="qP"></div></div><div class="q" id="qQ"></div><div id="qO"></div><div id="qF"></div><button class="btn dark" id="qNext" hidden>Next question</button></div>
+</section>
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> Uploaded PDF "Water Features"; QCVN 01:2021/BXD and QCVN 01:2026/BXD; TCVN 7447-7-702 (IEC 60364-7-702); TCVN 5641:2012; TCVN 5574:2018; TCVN 2737:2023; QCVN 08:2023/BTNMT (Circular 01/2023/TT-BTNMT); QCVN 14:2025/BTNMT (Circular 05/2025/TT-BTNMT); Circular 03/2018/TT-BVHTTDL; TCVN 4260:2012; QCVN 10:2024/BXD; Law on Water Resources 28/2023/QH15. Hydraulic formulas: Francis weir equation, Hazen-Williams.</p>
+ <p style="margin:0">Checked on 6 Dec 2026. This page is a learning aid, not a design calculation. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text. Live drawings are to scale from your inputs; other drawings are typical details.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const f1=v=>(Math.round(v*10)/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=v=>(Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const V='<span class="flag">Verify</span>';
+const TR='<span class="tag req">Required</span>',TP='<span class="tag pdf">PDF</span>',TB='<span class="tag typ">Benchmark</span>';
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function seg(id,cb,multi){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(multi)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');else el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.v)})}
+const segV=id=>$(id).querySelector('[aria-pressed=true]').dataset.v;
+const segM=id=>[...$(id).querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.v);
+function segSet(id,v){$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===String(v)))}
+function pair(r,cb){const R=$(r),N=$(r+'N');R.addEventListener('input',()=>{N.value=R.value;cb()});N.addEventListener('change',()=>{const v=clamp(+N.value||0,+N.min,+N.max);N.value=v;R.value=v;cb()})}
+function setPair(r,v){$(r).value=v;$(r+'N').value=v}
+const num=id=>+$(id).value;
+const li=(c,t,r)=>`<li class="${c}"><i>${{ok:'✓',bad:'✕',ref:'!',inf:'i'}[c]}</i><span>${t}${r?`<small>${r}</small>`:''}</span></li>`;
+const kv=a=>a.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
+const bar=(lab,pct,txt,cls='')=>`<div class="bar"><span class="bl">${lab}</span><div><span class="${cls}" style="width:${clamp(pct,4,100)}%">${txt}</span></div></div>`;
+
+/* ================= SVG KIT ================= */
+const P=a=>a.map(p=>(+p[0].toFixed(1))+','+(+p[1].toFixed(1))).join(' ');
+const R=(x,y,w,h,c='')=>`<rect x="${+x.toFixed(1)}" y="${+y.toFixed(1)}" width="${+Math.max(0,w).toFixed(1)}" height="${+Math.max(0,h).toFixed(1)}" class="${c}"/>`;
+const G=(a,c='')=>`<polygon points="${P(a)}" class="${c}"/>`;
+const PL=(a,c='ln')=>`<polyline points="${P(a)}" class="${c}"/>`;
+const L=(x1,y1,x2,y2,c='ln')=>`<line x1="${+x1.toFixed(1)}" y1="${+y1.toFixed(1)}" x2="${+x2.toFixed(1)}" y2="${+y2.toFixed(1)}" class="${c}"/>`;
+const C=(x,y,r,c='')=>`<circle cx="${+x.toFixed(1)}" cy="${+y.toFixed(1)}" r="${+Math.max(0,r).toFixed(1)}" class="${c}"/>`;
+const E=(x,y,rx,ry,c='')=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" class="${c}"/>`;
+const PA=(d,c='ln')=>`<path d="${d}" class="${c}"/>`;
+const T=(x,y,s,a='start',c='')=>`<text x="${+x.toFixed(1)}" y="${+y.toFixed(1)}" text-anchor="${a}" class="tx ${c}">${s}</text>`;
+const CO=(n,x,y,tx,ty)=>(tx!==undefined?L(x,y,tx,ty,'ld')+C(tx,ty,3,'ldd'):'')+`<g class="cog"><circle cx="${x}" cy="${y}" r="14"/><text x="${x}" y="${y+5.5}" text-anchor="middle">${n}</text></g>`;
+const DH=(x1,x2,y,s)=>L(x1,y,x2,y,'dl')+L(x1-5,y+5,x1+5,y-5,'dl')+L(x2-5,y+5,x2+5,y-5,'dl')+L(x1,y-9,x1,y+9,'dl')+L(x2,y-9,x2,y+9,'dl')+T((x1+x2)/2,y-8,s,'middle','td halo');
+const DV=(x,y1,y2,s,right)=>L(x,y1,x,y2,'dl')+L(x-5,y1+5,x+5,y1-5,'dl')+L(x-5,y2+5,x+5,y2-5,'dl')+L(x-9,y1,x+9,y1,'dl')+L(x-9,y2,x+9,y2,'dl')+T(right?x+12:x-12,(y1+y2)/2+6,s,right?'start':'end','td halo');
+const W=(x,y,w,h)=>R(x,y,w,h,'wat')+L(x,y,x+w,y,'ws');
+const WL=(x,y)=>G([[x-8,y-14],[x+8,y-14],[x,y-3]],'wl');
+const SOIL=(x,y,w,h)=>R(x,y,w,h,'soil');
+const MAN=(x,y,h,kid)=>{const k=h/170;return `<g class="pp${kid?' kid':''}">${C(x,y-h+11*k,11*k)}${PL([[x,y-h+22*k],[x,y-h*.47]])}${PL([[x-13*k,y],[x,y-h*.47],[x+13*k,y]])}${PL([[x-20*k,y-h*.5],[x,y-h*.76],[x+20*k,y-h*.5]])}</g>`};
+const TREE=(x,y,h)=>L(x,y,x,y-h*.5,'trunk')+C(x,y-h*.68,h*.3,'crown');
+const TP2=(x,y,r)=>C(x,y,r,'crownp')+C(x,y,2.5,'trp');
+const PUMP=(x,y)=>C(x,y,16,'pump')+G([[x-7,y-9],[x-7,y+9],[x+10,y]],'pumpt');
+const LAMP=(x,y,dx,dy,w=40)=>{const a=Math.atan2(dy,dx),n=[-Math.sin(a),Math.cos(a)];return G([[x,y],[x+dx+n[0]*w,y+dy+n[1]*w],[x+dx-n[0]*w,y+dy-n[1]*w]],'beam')+C(x,y,6,'lampb')};
+const AR=(x1,y1,x2,y2,c='arw')=>L(x1,y1,x2,y2,c);
+const PLANTS=(x,y,n,h=40)=>{let s='';for(let i=0;i<n;i++){const xx=x+i*8;s+=PA(`M${xx} ${y} q${(i%2?-6:6)} ${-h*.5} ${(i%2?-2:3)} ${-h*(.7+(i%3)*.15)}`,'reed')}return s};
+const JET=(x,y,top,w=1.5)=>PA(`M${x} ${y} L${x} ${top}`,'jet')+PA(`M${x} ${top} q-14 -6 -26 ${(y-top)*.55}`,'jetf')+PA(`M${x} ${top} q14 -6 26 ${(y-top)*.55}`,'jetf');
+const HATCHBOX=(x,y,w,h)=>R(x,y,w,h,'conc');
+const NORTH=(x,y)=>`<g class="nth">${G([[x,y-22],[x+9,y+10],[x,y+4],[x-9,y+10]])}${T(x,y-28,'N','middle','tsm')}</g>`;
+const SCALE=(x,y,px,lab)=>R(x,y,px/2,8,'sbk')+R(x+px/2,y,px/2,8,'sbw')+T(x,y-6,'0','middle','tsm')+T(x+px,y-6,lab,'middle','tsm');
+const svgSet=(svg,w,h,s)=>{svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=s};
+
+/* ================= STATIC FIGURES ================= */
+const FIGS={
+fountain:{t:'Fountains: tiered and jet',cap:`${TP} Classic tiered or modern abstract; stone, metal or concrete; lit at night. ${TB} Tiered fountains recirculate 1 to 3 m³/h; flush jets need a pump vault or plant room.`,co:['Bowls in stone, GRC or bronze; lip with a drip groove','Raised basin wall at seat height 450 mm','Riser pipe inside the pedestal','Pump vault or plant room, dry, ventilated, with a floor drain','Flush nozzles in sumps with a removable grille','Basin radius at least the jet height (2 m calm air)'],
+d:()=>{let s=SOIL(0,380,1000,140)+R(0,372,1000,8,'paving');
+s+=HATCHBOX(60,330,20,90)+HATCHBOX(420,330,20,90)+HATCHBOX(60,400,380,20)+W(80,345,340,55)+R(60,326,24,8,'stone')+R(416,326,24,8,'stone');
+s+=R(235,230,30,170,'stone')+G([[150,262],[350,262],[305,292],[195,292]],'stone')+R(242,180,16,82,'stone')+G([[195,170],[305,170],[282,190],[218,190]],'stone');
+s+=PA('M250 170 q0 -50 -20 -18','jetf')+PA('M250 170 q0 -50 20 -18','jetf')+PL([[197,172],[188,215],[184,260]],'wflow')+PL([[303,172],[312,215],[316,260]],'wflow')+PL([[152,264],[140,305],[138,345]],'wflow')+PL([[348,264],[360,305],[362,345]],'wflow');
+s+=PL([[250,410],[250,180]],'pipe2')+PL([[250,440],[490,440]],'pipe2')+HATCHBOX(470,420,90,80)+PUMP(515,455);
+s+=SOIL(560,380,440,140)+HATCHBOX(600,380,360,14)+HATCHBOX(600,430,360,22)+W(600,394,360,36)+R(600,372,360,8,'paving');
+for(let i=0;i<5;i++){const x=640+i*70,h=150+(i%2?40:0)+(i==2?70:0);s+=JET(x,394,394-h)+R(x-12,410,24,20,'eq')}
+s+=PL([[780,452],[780,480],[560,480]],'pipe2');
+s+=DV(40,326,372,'450',1)+DH(600,960,508,'basin ≥ 2 × jet height')+DV(980,394,174,'jet 2.2 m',0);
+s+=CO(1,120,210,170,268)+CO(2,40,300,62,340)+CO(3,200,330,250,330)+CO(4,515,390,515,425)+CO(5,700,470,710,420)+CO(6,880,120,850,300);
+return [1000,520,s]}},
+pond:{t:'Ponds and water gardens',cap:`${TP} From small water gardens to large koi ponds; lilies and lotus add colour; fish need careful design. ${TB} Koi need 1.2 to 1.8 m depth and about 1 m³ of water per adult fish.`,co:['Marginal shelf 0 to 150 mm for reeds','Lily and lotus shelf 300 to 600 mm','Deep zone 1.2 to 1.8 m for koi','EPDM or HDPE liner on a geotextile underlay','Bottom drain to vortex filter and biofilter','Rock edge laid on a mortar bed hides the liner','Skimmer at water level, return jets opposite'],
+d:()=>{const pr=[[60,170],[140,182],[220,182],[262,222],[350,222],[410,300],[600,300],[650,222],[740,222],[790,182],[830,170]];
+let s=SOIL(0,170,1000,250)+G([[60,170],...pr.slice(1),[830,170]],'wat')+L(60,174,830,174,'ws')+PL(pr,'mem');
+s+=E(110,166,40,16,'stone')+E(800,166,44,18,'stone')+E(170,176,22,10,'stone')+PLANTS(190,182,6,70)+PLANTS(700,222,5,60);
+s+=E(470,175,34,6,'plant')+E(540,175,26,5,'plant')+C(300,200,0,'')+R(290,200,40,22,'eq')+PA('M310 200 q-4 -40 4 -60','reed')+E(318,168,22,6,'plant');
+s+=R(495,300,30,8,'metal')+PL([[510,308],[510,340],[880,340],[880,260]],'pipe2')+R(850,190,110,80,'eq')+T(905,222,'Vortex','middle','tsm')+T(905,242,'+ biofilter','middle','tsm')+PUMP(905,300)+PL([[889,300],[860,300]],'pipe')+PL([[805,200],[760,200]],'pipe');
+s+=R(820,174,18,24,'metal')+T(560,390,'Liner laid on 50 mm sand and 300 g/m² geotextile','middle','td');
+s+=DV(40,174,300,'1.2–1.8 m')+DV(970,174,222,'300–600',1);
+s+=CO(1,180,110,200,182)+CO(2,300,120,310,190)+CO(3,470,260,470,290)+CO(4,380,340,380,280)+CO(5,560,330,510,305)+CO(6,90,120,110,158)+CO(7,840,120,828,180);
+return [1000,420,s]}},
+waterfall:{t:'Waterfalls and streams',cap:`${TP} Large and dramatic or small and subtle; natural stone and native planting tie them into the landscape. ${TB} Drops of 100 to 300 mm between pools; stream bed 1 to 3% between drops.`,co:['Header pool or biofalls box hides the inlet','Spillway stone; liner tucked up behind it','Drop 100 to 300 mm per step','Stream pools hold water when the pump stops','Lower pond holds the drain-down of the stream','Return pipe buried below the liner','Planting pockets in soil behind rocks'],
+d:()=>{let s=SOIL(0,120,1000,300);
+const bed=[[40,120],[180,120],[200,150],[330,160],[350,200],[500,212],[520,250],[650,262],[670,300],[700,360],[900,360],[940,290]];
+s+=G([[40,130],[180,130],[180,120],[40,120]],'wat');
+s+=G([[180,124],[200,140],[200,150],[330,160],[330,152],[200,142]],'wat')+G([[350,192],[500,202],[500,212],[350,200]],'wat')+G([[520,242],[650,252],[650,262],[520,250]],'wat')+G([[670,296],[960,296],[940,330],[900,360],[700,360],[680,320]],'wat')+L(670,296,950,296,'ws');
+s+=PL(bed,'mem');
+[[190,112,30,16],[340,152,30,18],[510,204,30,18],[660,256,30,18],[160,108,22,12],[960,284,30,14]].forEach(r=>s+=E(...r,'stone'));
+s+=PL([[200,142],[205,170],[350,196]],'wflow')+PL([[350,198],[358,205]],'wflow')+PL([[500,206],[512,240]],'wflow')+PL([[650,256],[668,292]],'wflow');
+s+=R(30,96,120,24,'eq')+T(90,113,'Header','middle','tsm');
+s+=PL([[800,360],[800,395],[60,395],[60,120]],'pipe2')+PUMP(800,378);
+s+=TREE(250,140,110)+TREE(580,224,90)+PLANTS(420,206,5,36)+PLANTS(740,296,5,40);
+s+=DV(980,262,296,'100–300',0)+T(420,180,'1–3 %','middle','td halo');
+s+=CO(1,90,60,90,100)+CO(2,350,110,342,150)+CO(3,700,230,668,276)+CO(4,440,240,440,205)+CO(5,800,330,800,330)+CO(6,300,410,300,395)+CO(7,620,190,590,214);
+return [1000,430,s]}},
+pool:{t:'Swimming pools as a water feature',cap:`${TP} From rectangles to free forms; waterfalls, slides and spas add to the feature. Pool rules are on the <a href="../amenities/#pool" target="_blank" rel="noopener noreferrer">Amenities page</a>. ${TB} A vanishing edge doubles the visual effect for little extra area.`,co:['Pool shell, reinforced concrete, waterproofed inside','Vanishing edge, lip level ±1 mm','Catch trough 600 mm or wider','Balance tank below, sized for surge','Spa spill-over as a second feature','Water sheet from a wall slot into the pool'],
+d:()=>{let s=R(0,330,1000,30,'conc')+T(80,380,'Podium slab','start','td');
+s+=HATCHBOX(80,170,20,160)+HATCHBOX(100,310,640,20)+HATCHBOX(740,190,20,140)+W(100,175,640,135)+HATCHBOX(780,230,20,100)+HATCHBOX(760,310,20,20)+W(760,260,20,50);
+s+=PL([[742,175],[762,200],[770,240]],'wflow');
+s+=HATCHBOX(80,110,100,60)+W(100,110,60,12)+PL([[180,122],[195,160],[200,175]],'wflow')+R(820,215,160,8,'paving')+R(0,162,80,8,'paving');
+s+=HATCHBOX(580,360,180,120)+W(590,400,160,70)+PL([[770,305],[770,420],[750,420]],'pipe2')+PUMP(830,430)+PL([[750,450],[814,450]],'pipe')+PL([[846,430],[880,430],[880,300],[700,300]],'pipe');
+s+=R(400,120,60,55,'glass')+PL([[400,130],[395,160],[392,175]],'wflow');
+s+=MAN(300,175,170);
+s+=CO(1,250,350,250,312)+CO(2,700,140,742,175)+CO(3,830,250,770,260)+CO(4,640,500,640,430)+CO(5,130,80,140,110)+CO(6,440,100,430,120);
+return [1000,520,s]}},
+rain:{t:'Rainwater harvesting as a feature',cap:`${TP} Collect and store rainwater for irrigation, with fountains or falls that make the system visible. Law on Water Resources 28/2023/QH15 encourages rainwater collection and reuse ${V}.`,co:['Roof catchment, first 1 to 2 mm of rain diverted','Rain chain or scupper spout as the visible feature','Runnel in paving carries water to the pool','Stilling pool with weir into the cistern','Underground cistern, also the balance tank','Pump to the feature and drip irrigation','Overflow to rain garden, then storm drain'],
+d:()=>{let s=SOIL(0,300,1000,220)+R(0,292,1000,8,'paving');
+s+=G([[40,90],[280,60],[280,292],[40,292]],'bldg')+L(30,92,290,58,'ln');
+for(let y=70;y<290;y+=18)s+=E(286,y,4,7,'metal');s+=PL([[286,66],[286,290]],'wflow');
+s+=R(270,290,30,8,'wat')+PL([[300,294],[460,294]],'ws')+HATCHBOX(460,270,200,70)+W(470,280,180,50)+L(470,280,650,280,'ws');
+s+=HATCHBOX(400,360,320,140)+W(410,390,300,100)+PL([[650,330],[660,380]],'pipe2')+PUMP(760,430)+PL([[710,470],[744,470]],'pipe')+PL([[776,430],[800,430],[800,250],[870,250]],'pipe');
+s+=G([[700,300],[1000,300],[1000,340],[960,370],[740,370]],'grav')+PLANTS(780,300,10,50)+PLANTS(880,300,8,45);
+s+=PL([[710,400],[740,400],[740,370]],'pipe2')+PL([[990,360],[990,500]],'pipe2')+T(970,515,'to storm drain','end','tsm');
+s+=PA('M80 40 l-10 20 M120 30 l-10 20 M160 22 l-10 20 M200 14 l-10 20','rainl');
+s+=CO(1,150,30,150,72)+CO(2,320,150,290,150)+CO(3,380,270,380,294)+CO(4,560,240,560,280)+CO(5,560,460,560,440)+CO(6,820,200,800,250)+CO(7,880,260,870,320);
+return [1000,520,s]}},
+refl:{t:'Reflecting pool',cap:`${TB} 150 to 300 mm deep, black basin, water brimming to the edge. The mirror comes from a dark floor and a still, full surface, not from depth.`,co:['Black granite or dark glass mosaic floor','Water at the coping, overflow on all sides or one side','Perimeter slot trough to balance tank','Inlets low and diffused so the surface stays still','Separate overflow for monsoon rain','Uplit trees reflect in the surface; no lights in the water'],
+d:()=>{let s=SOIL(0,300,1000,140)+R(0,292,1000,8,'paving');
+s+=HATCHBOX(150,270,700,40)+W(150,270,700,22)+R(150,288,700,4,'dark')+HATCHBOX(110,270,30,90)+HATCHBOX(860,270,30,90)+R(140,300,10,40,'wat')+R(850,300,10,40,'wat');
+s+=TREE(70,292,180)+TREE(940,292,200)+PA('M70 292 l0 30','trunk')+`<g opacity=".35">${C(70,292+180*.68-30,180*.3,'crown')}</g>`;
+s+=LAMP(70,290,0,-150,30)+LAMP(940,290,0,-160,30);
+s+=PL([[875,360],[875,400],[600,400]],'pipe2')+HATCHBOX(440,370,160,70)+W(450,390,140,40);
+s+=PL([[300,410],[300,300],[310,300]],'pipe')+R(310,296,20,6,'metal');
+s+=DV(500,270,292,'200');
+s+=CO(1,400,350,400,292)+CO(2,700,230,700,270)+CO(3,900,330,870,320)+CO(4,260,350,315,300)+CO(5,620,440,600,415)+CO(6,120,140,70,190);
+return [1000,450,s]}},
+drydeck:{t:'Interactive dry-deck fountain',cap:`${TB} Water jets rise through grilles in level paving; nothing stands on the surface, so the plaza stays usable when off. Treat the water like pool water because children touch it ${V}.`,co:['Paving falls 1 to 2% to a slot drain','Nozzle grilles with openings 8 mm or less','Sump boxes with access cover for each nozzle group','Underground tank, filter, UV and chlorine dosing','First flush of rain diverted away from the tank','Pop jets and sensors; control by DMX','Clear, slip-resistant run-off zone'],
+d:()=>{let s=SOIL(0,300,1000,220);
+s+=G([[60,290],[500,296],[940,290],[940,300],[60,300]],'paving')+R(495,296,10,14,'metal');
+[150,240,330,420,580,670,760,850].forEach((x,i)=>{const h=80+((i*37)%90);s+=R(x-20,300,40,40,'eq')+JET(x,292,292-h)+PL([[x,340],[x,370]],'pipe2')});
+s+=PL([[150,370],[850,370]],'pipe2')+HATCHBOX(300,400,400,100)+W(310,420,380,70)+PL([[500,310],[500,420]],'pipe2')+PUMP(760,450)+PL([[700,450],[744,450]],'pipe')+R(800,420,90,60,'eq')+T(845,445,'Filter','middle','tsm')+T(845,465,'UV + Cl','middle','tsm');
+s+=MAN(200,292,100,1)+MAN(640,292,120,1)+MAN(920,290,170);
+s+=CO(1,60,240,100,292)+CO(2,240,260,240,300)+CO(3,330,380,330,330)+CO(4,500,510,500,470)+CO(5,560,330,505,310)+CO(6,420,160,420,240)+CO(7,960,240,940,292);
+return [1000,520,s]}},
+mist:{t:'Mist and fog cooling',cap:`${TB} High-pressure pumps (50 to 70 bar) push water through 0.15 to 0.3 mm nozzles to make 10 to 20 µm droplets that evaporate before they wet anything. Use softened, filtered and UV-treated water to avoid Legionella and blocked nozzles ${V}.`,co:['High-pressure pump unit, 50 to 70 bar, with softener and UV','Stainless 316 high-pressure line','Nozzles at 0.6 to 1 m centres','Ground fog nozzles in a gravel bed','Humidity and wind sensor stops the mist','Cooled zone, 1 to 3 °C in humid Vietnam'],
+d:()=>{let s=SOIL(0,360,1000,120)+R(0,352,1000,8,'paving');
+s+=R(80,120,700,14,'wood')+R(90,134,12,218,'wood')+R(760,134,12,218,'wood')+L(100,140,760,140,'pipe');
+for(let x=130;x<760;x+=70){s+=C(x,145,3,'metal');for(let k=0;k<4;k++)s+=C(x+(k-1.5)*14,170+k*18,10+k*5,'mist')}
+s+=G([[800,352],[980,352],[980,360],[800,360]],'grav');for(let x=820;x<980;x+=40)s+=E(x,330,26,22,'mist')+E(x+10,310,18,14,'mist');
+s+=R(20,290,60,62,'eq')+T(50,325,'HP','middle','tsm')+PL([[80,300],[96,300],[96,140]],'pipe');
+s+=MAN(300,352,170)+MAN(420,352,110,1)+MAN(560,352,165);
+s+=C(700,80,10,'eq')+L(700,90,700,120,'ln');
+s+=CO(1,50,250,50,290)+CO(2,200,100,200,140)+CO(3,340,100,340,145)+CO(4,900,250,900,320)+CO(5,700,40,700,70)+CO(6,480,260,440,280);
+return [1000,480,s]}},
+curtain:{t:'Digital water curtain',cap:`${TB} A row of fast solenoid valves (one each 10 to 20 mm) drops water in timed slices that draw text and patterns. Needs clean, filtered water and a calm, indoor or sheltered space.`,co:['Header tank and pressure manifold','Solenoid valves at 10 to 20 mm pitch','Falling drops form the image','Catch basin with walk-on grating','Return to filter and header pump','Controller and DMX link'],
+d:()=>{let s=R(0,420,1000,60,'conc');
+s+=R(200,60,600,40,'metal')+R(200,100,600,10,'eq');for(let x=210;x<800;x+=14)s+=L(x,110,x,116,'ln');
+const pat=(x,y)=>((Math.floor((x-210)/14)+Math.floor(y/16))%5==0)||(Math.abs((x-500))<100&&Math.abs(y-250)<50&&((x+y)%3==0));
+for(let x=210;x<800;x+=14)for(let y=130;y<400;y+=16)if(pat(x,y))s+=E(x,y,3,6,'drop');
+s+=HATCHBOX(180,400,640,40)+W(200,405,600,25)+R(180,398,640,6,'grate');
+s+=PL([[810,420],[870,420],[870,80],[800,80]],'pipe')+PUMP(870,250)+R(900,60,80,60,'eq')+T(940,95,'Ctrl','middle','tsm');
+s+=MAN(110,420,170);
+s+=CO(1,500,35,500,60)+CO(2,160,105,205,110)+CO(3,620,180,620,200)+CO(4,500,460,500,402)+CO(5,880,300,870,265)+CO(6,940,40,940,60);
+return [1000,480,s]}},
+history:{t:'Historical and cultural precedents',cap:`${TP} The Alhambra's Court of the Lions, the reflecting pool of the Taj Mahal and the fountains of Versailles. Each uses water to fix an axis and make a centre. Plans are schematic, not to scale.`,co:['Court of the Lions: four channels meet at a central fountain (the four rivers of paradise)','Taj Mahal: a long canal and a raised central pool on the chahar bagh cross','Versailles: basins strung along a kilometre-long axis to the Grand Canal'],
+d:()=>{let s='';
+s+=R(30,60,280,200,'paving')+L(170,70,170,250,'chan')+L(40,160,300,160,'chan')+C(170,160,22,'wat')+C(170,160,8,'stone');for(let x=50;x<300;x+=22)s+=C(x,66,4,'metal')+C(x,254,4,'metal');s+=T(170,290,'Alhambra, Granada','middle','tb');
+s+=R(360,40,260,240,'grass')+L(490,50,490,270,'chan2')+L(370,160,610,160,'chan')+R(470,140,40,40,'wat')+R(440,16,100,30,'bldg')+T(490,36,'Taj','middle','tsm');for(let y=70;y<260;y+=24)s+=TP2(470,y,6)+TP2(510,y,6);s+=T(490,310,'Taj Mahal, Agra','middle','tb');
+s+=R(670,140,120,40,'bldg')+T(730,166,'Palace','middle','tsm')+R(718,190,24,20,'wat')+E(730,230,20,10,'wat')+R(722,250,16,10,'grass')+E(730,282,24,10,'wat')+R(722,292,16,10,'wat')+PA('M730 300 L730 300','ln')+R(722,300,16,10,'wat');
+s+=G([[722,310],[738,310],[738,330],[722,330]],'wat');
+s=s.replace(/$/,'');s+=R(720,330,20,100,'wat')+R(660,370,140,14,'wat')+T(730,450,'Versailles','middle','tb')+T(810,390,'Grand Canal','start','tsm');
+s+=CO(1,30,30)+CO(2,360,30)+CO(3,660,30);
+return [1000,470,s]}},
+edges:{t:'Edge types',cap:`${TB} The edge decides safety, maintenance and how full the water looks. Choose it before the levels are fixed.`,co:['Flush overflow edge: water over a stone lip into a slot','Raised seat edge 450 mm with a coping overhang','Stainless knife edge: thin line, needs ±1 mm level','Natural rock edge over liner with planting pocket'],
+d:()=>{let s='';const ys=260;
+s+=SOIL(0,ys,1000,140);
+s+=HATCHBOX(20,ys-10,180,80)+W(20,ys-10,150,40)+R(170,ys-12,30,12,'stone')+R(200,ys-10,16,40,'wat')+R(200,ys-12,40,4,'grate')+R(240,ys-12,10,12,'paving');
+s+=HATCHBOX(270,ys-80,30,150)+R(262,ys-88,48,14,'stone')+W(300,ys-60,170,90)+HATCHBOX(300,ys+30,170,30)+DV(320,ys-88,ys,'450',1);
+s+=HATCHBOX(520,ys-10,200,80)+W(520,ys-6,170,36)+R(688,ys-16,4,40,'metal')+PL([[692,ys-8],[698,ys+20],[700,ys+40]],'wflow')+R(692,ys+20,28,40,'wat');
+s+=G([[760,ys],[800,ys+6],[860,ys+40],[990,ys+40],[990,ys-6]],'wat')+PL([[760,ys],[800,ys+6],[860,ys+40],[990,ys+40]],'mem')+E(780,ys-6,30,16,'stone')+PLANTS(740,ys-10,4,40);
+s+=CO(1,110,150,180,ys-12)+CO(2,380,120,290,ys-80)+CO(3,620,180,690,ys-16)+CO(4,860,180,790,ys-14);
+return [1000,400,s]}},
+overflow:{t:'Overflow edge and perimeter slot',cap:`${TB} A level lip, a slot 50 to 80 mm wide and a drain pipe to the balance tank. Slot drains are sized for the circulating flow plus rain on the basin.`,co:['Stone lip with 3 mm radius, level ±1 mm','Waterproofing turned up under the lip and into the slot','Slot 50 to 80 mm with stainless or stone grille','Outlet pipe each 4 to 6 m to balance tank','Paving falls away from the slot','Movement joint with sealant'],
+d:()=>{let s=SOIL(0,330,1000,150);
+s+=HATCHBOX(80,230,500,130)+W(80,214,500,26)+R(80,236,500,4,'dark')+R(560,206,60,24,'stone')+HATCHBOX(620,230,90,130)+R(620,214,90,16,'wat')+R(616,206,98,6,'grate')+HATCHBOX(710,206,40,154)+R(750,206,240,16,'paving')+HATCHBOX(750,222,240,40);
+s+=PL([[80,240],[560,240],[560,232],[620,232],[620,300],[710,300],[710,232]],'mem');
+s+=PL([[665,360],[665,440]],'pipe')+PL([[600,214],[625,228]],'wflow');
+s+=L(748,206,752,222,'seal');
+s+=DH(620,710,190,'60–80');
+s+=CO(1,560,160,580,206)+CO(2,420,290,420,240)+CO(3,665,150,665,206)+CO(4,720,440,665,420)+CO(5,880,170,880,206)+CO(6,780,160,750,210);
+return [1000,470,s]}},
+wall:{t:'Water wall, outdoor stone or indoor glass',cap:`${TB} A header trough feeds a slot or weir at the top; the face can be textured stone (sound, sparkle) or glass (smooth film). Indoors, add 30 to 50% to the room's latent cooling load and keep the face at least 600 mm from walkways ${V}.`,co:['Header trough with perforated distribution pipe','Stilling baffle and weir lip','Textured stone face or low-iron glass','Base trough with grating, 300 mm wide','Return pipe and pump in a service room','Concealed LED below the lip'],
+d:()=>{let s=R(0,460,1000,40,'conc');
+s+=HATCHBOX(100,60,60,400)+R(160,60,70,40,'eq')+L(170,80,220,80,'pipe')+R(220,90,10,10,'metal')+W(165,70,55,26);
+s+=R(160,100,14,360,'stone');for(let y=110;y<450;y+=22)s+=L(160,y,174,y+8,'thin');
+s+=PL([[176,100],[180,200],[178,300],[182,440]],'wflow')+R(150,440,120,20,'wat')+R(150,436,120,6,'grate');
+s+=LAMP(185,104,30,140,20);
+s+=R(560,60,40,40,'eq')+W(564,70,32,26)+R(576,100,8,350,'glass')+PL([[586,100],[588,440]],'wflow')+R(540,440,90,20,'wat')+R(540,436,90,6,'grate');
+s+=PL([[270,450],[320,450],[320,80],[230,80]],'pipe2')+PUMP(320,300)+PL([[630,450],[680,450],[680,80],[600,80]],'pipe2');
+s+=MAN(400,460,170)+MAN(760,460,170)+T(200,490,'Outdoor stone','middle','tb')+T(585,490,'Indoor glass','middle','tb');
+s+=CO(1,60,60,165,80)+CO(2,260,60,225,90)+CO(3,60,250,165,250)+CO(4,90,440,150,446)+CO(5,360,290,336,300)+CO(6,260,200,200,180);
+return [1000,500,s]}},
+stream:{t:'Stream cross-section',cap:`${TB} A liner on sand and geotextile, a thin concrete bed to hold rocks on slopes, and soil pockets for planting at the edges. Make the stream wide enough to look natural: 600 to 1,500 mm.`,co:['Compacted subgrade shaped to a shallow U','50 mm sand and 300 g/m² geotextile','EPDM liner 1.0 mm, tucked behind edge stones','Optional 75 mm mortar bed on a second geotextile','Rounded river gravel and stones, 30 to 300 mm','Edge boulders with planting pockets'],
+d:()=>{let s=SOIL(0,140,1000,240);
+const pr=[[160,150],[260,170],[400,250],[600,250],[740,170],[840,150]];
+s+=G([[300,198],[700,198],[650,238],[350,238]],'wat')+L(300,198,700,198,'ws');
+s+=PL(pr.map(p=>[p[0],p[1]+16]),'sand')+PL(pr.map(p=>[p[0],p[1]+8]),'thin')+PL(pr,'mem')+PL([[350,248],[650,248]],'conc2');
+for(let x=360;x<650;x+=24)s+=C(x,242,8,'stone');
+s+=E(220,146,60,30,'stone')+E(790,146,60,32,'stone')+PLANTS(120,140,6,60)+PLANTS(860,140,6,60);
+s+=CO(1,500,350,500,282)+CO(2,880,300,770,184)+CO(3,940,200,800,175)+CO(4,220,300,370,250)+CO(5,580,170,580,240)+CO(6,140,60,200,130);
+return [1000,380,s]}},
+plant:{t:'Plant room schematic',cap:`${TB} Keep the plant room below the water level so pumps are flooded (no priming), with a floor drain, ventilation and lifting access. Make-up water must have an air gap so basin water cannot flow back into the mains.`,co:['Balance tank, levels sensed by probes','Strainer basket before each pump','Feature pump, variable speed','Filtration pump and sand or glass-media filter','UV unit and chemical dosing with ORP and pH probes','Make-up valve with air gap above overflow','Overflow and backwash to sewer (not storm)','Control panel with run-dry and wind cut-off'],
+d:()=>{let s=R(0,450,1000,30,'conc');
+s+=HATCHBOX(40,220,200,230)+W(50,270,180,170)+L(50,300,230,300,'dl')+L(50,380,230,380,'dl')+T(225,296,'HL','end','tsm')+T(225,376,'LL','end','tsm');
+s+=PL([[230,410],[300,410]],'pipe')+R(300,395,40,30,'eq')+PL([[340,410],[380,410]],'pipe')+PUMP(396,410)+PL([[412,410],[440,410],[440,120],[960,120]],'pipe')+T(960,110,'to feature','end','tsm');
+s+=PL([[230,340],[300,340]],'pipe')+R(300,325,40,30,'eq')+PUMP(396,340)+PL([[340,340],[380,340]],'pipe')+PL([[412,340],[500,340]],'pipe')+R(500,280,70,120,'eq')+T(535,345,'Filter','middle','tsm')+PL([[570,340],[620,340]],'pipe')+R(620,320,90,40,'eq')+T(665,346,'UV','middle','tsm')+PL([[710,340],[800,340],[800,180],[960,180]],'pipe')+T(960,170,'returns','end','tsm');
+s+=R(740,380,60,60,'eq')+T(770,415,'Cl/pH','middle','tsm')+PL([[770,380],[770,342]],'pipe2');
+s+=PL([[120,120],[120,250]],'pipe')+L(100,252,140,252,'dl')+T(140,110,'mains','middle','tsm');
+s+=PL([[60,240],[20,240],[20,470]],'pipe2')+PL([[535,400],[535,470]],'pipe2')+T(540,474,'backwash to sewer','start','tsm');
+s+=R(860,380,110,60,'eq')+T(915,415,'Panel','middle','tsm');
+s+=CO(1,140,460,140,440)+CO(2,320,450,320,425)+CO(3,396,460,396,428)+CO(4,535,260,535,280)+CO(5,665,290,665,320)+CO(6,180,140,122,240)+CO(7,40,500,22,470)+CO(8,915,360,915,380);
+return [1000,520,s]}},
+tank:{t:'Balance tank volumes',cap:`${TB} The tank must take back all water that is "in transit" on weirs, channels and pipes when the pump stops, plus waves from users and wind, plus a reserve of make-up. Undersized tanks overflow at every stop and run dry at every start.`,co:['Freeboard to overflow pipe','Surge: drain-down of weirs, channels and pipes','Waves and displacement by users','Operating range with make-up reserve','Minimum level above pump suction (no vortex)','Sump and drain-out'],
+d:()=>{let s=R(0,470,1000,30,'conc');
+s+=HATCHBOX(260,80,20,390)+HATCHBOX(720,80,20,390)+HATCHBOX(260,450,480,20);
+const lv=[[110,'#'],[170,''],[240,''],[330,''],[400,'']];
+s+=R(280,110,440,340,'wat');
+[110,170,240,330,400].forEach(y=>s+=L(280,y,720,y,'dl'));
+s+=T(500,145,'Surge 50–70%','middle','tx halo')+T(500,210,'Waves 10–20%','middle','tx halo')+T(500,290,'Make-up reserve 10–20%','middle','tx halo')+T(500,370,'Run-dry protection','middle','tx halo')+T(500,430,'Sump','middle','tx halo');
+s+=PL([[720,100],[860,100],[860,480]],'pipe2')+T(870,100,'overflow','start','tsm')+PL([[720,420],[820,420]],'pipe')+PUMP(836,420);
+s+=PL([[120,40],[300,40],[300,110]],'pipe2')+T(120,30,'from slot drains','start','tsm');
+s+=CO(1,230,100,262,105)+CO(2,230,145,262,145)+CO(3,230,205,262,205)+CO(4,230,285,262,285)+CO(5,230,365,262,365)+CO(6,230,430,262,430);
+return [1000,500,s]}},
+nozzles:{t:'Nozzle types',cap:`${TB} Flow and pressure differ a lot between nozzle types at the same height. Foam and cascade nozzles need more pressure; bell and tulip need more flow and still air.`,co:['Smooth jet: clear column, best for height','Foam or cascade: white aerated column, wind-tolerant','Bell or dome: water film, low and calm','Tulip: open cone film','Fan: flat spray','Crown or ring: many small jets','Laminar: glass-rod arc, light carried inside','Mist: 10 to 20 µm droplets at high pressure'],
+d:()=>{let s=R(0,330,1000,20,'conc');const xs=[60,180,300,420,540,660,780,920];
+xs.forEach(x=>s+=R(x-12,318,24,12,'metal'));
+s+=PA('M60 318 L60 100','jet')+PA('M60 100 q-20 10 -30 120 M60 100 q20 10 30 120','jetf');
+for(let y=120;y<318;y+=12)s+=C(180+(y%24?4:-4),y,7,'foamc');
+s+=PA('M300 318 L300 250 M300 250 q-60 0 -60 68 M300 250 q60 0 60 68','jetf');s+=G([[300,250],[244,316],[356,316]],'film');
+s+=PA('M420 318 L420 280 M420 280 q-40 -40 -60 -10 M420 280 q40 -40 60 -10','jetf');
+s+=G([[540,318],[490,200],[590,200]],'film');
+for(let i=-3;i<=3;i++)s+=PA(`M660 318 q${i*12} -120 ${i*24} -100`,'jetf');
+s+=PA('M760 318 q60 -200 140 0','jet')+C(780,318,0)+PA('M770 318 q55 -180 120 0','beamL');
+for(let k=0;k<5;k++)s+=C(920+(k-2)*10,280-k*25,14+k*6,'mist');
+['Smooth','Foam','Bell','Tulip','Fan','Crown','Laminar','Mist'].forEach((t,i)=>s+=T(xs[i],380,t,'middle','tsm'));
+xs.forEach((x,i)=>s+=CO(i+1,x,410));
+return [1000,440,s]}},
+zones:{t:'Electrical zones for basins and fountains',cap:`${TR} TCVN 7447-7-702 (IEC 60364-7-702): in zones 0 and 1 only SELV (12 V AC or 30 V ripple-free DC), source outside these zones; all circuits on a 30 mA RCD; supplementary bonding of all metal parts. Fountains have zones 0 and 1 only; pools add zone 2 ${V}.`,co:['Zone 0: inside the basin and its openings','Zone 1: 2 m beyond the rim and 2.5 m above the floor where people stand','Zone 2 (pools only): a further 1.5 m','Transformer or LED driver outside zone 1','30 mA RCD and bonding conductor to all metal'],
+d:()=>{let s=SOIL(0,330,1000,120)+R(0,322,1000,8,'paving');
+s+=R(140,70,720,252,'zone1')+R(60,70,80,252,'zone2')+R(860,70,80,252,'zone2')+R(340,250,320,100,'zone0');
+s+=HATCHBOX(320,250,20,110)+HATCHBOX(660,250,20,110)+HATCHBOX(320,350,360,20)+W(340,262,320,88);
+s+=T(500,300,'Zone 0','middle','tbig')+T(230,180,'Zone 1','middle','tbig')+T(100,200,'2','middle','tbig');
+s+=DH(140,340,100,'2.0 m')+DV(780,70,322,'2.5 m')+DH(860,940,140,'1.5 m');
+s+=R(960,250,36,50,'eq')+T(978,280,'T','middle','tsm')+PL([[960,280],[700,280],[660,300]],'pipe2')+LAMP(480,345,0,-70,20);
+s+=MAN(200,322,170);
+s+=CO(1,500,410,500,350)+CO(2,240,60,240,80)+CO(3,100,60,100,80)+CO(4,978,220,978,250)+CO(5,600,410,670,355);
+return [1000,450,s]}},
+grate:{t:'Nozzle grille for interactive fountains',cap:`${TB} Children walk, sit and put fingers on grilles. Openings 8 mm or less, flush to ±1 mm with the paving, removable only with a tool, and a slip-resistant top ${V}.`,co:['Paving, slip-resistant, falling 1 to 2%','Stainless grille, openings ≤ 8 mm, flush','Nozzle sits 20 to 30 mm below the grille','Sump box with drain to tank','Light under nozzle, SELV','Union and isolating valve for each nozzle'],
+d:()=>{let s=SOIL(0,200,1000,250);
+s+=R(0,180,380,20,'paving')+R(620,180,380,20,'paving')+R(380,180,240,8,'grate');for(let x=390;x<620;x+=14)s+=L(x,180,x,188,'thin');
+s+=HATCHBOX(360,188,20,220)+HATCHBOX(620,188,20,220)+HATCHBOX(360,408,280,20);
+s+=R(485,212,30,30,'metal')+PA('M500 212 L500 60','jet')+LAMP(450,250,40,-180,26)+PL([[500,242],[500,330],[560,330],[560,440]],'pipe')+R(490,310,20,20,'eq');
+s+=PL([[380,400],[330,400],[330,440]],'pipe2');
+s+=DV(700,188,212,'20–30',1)+DH(390,404,150,'≤ 8');
+s+=CO(1,150,140,150,182)+CO(2,560,120,560,182)+CO(3,600,240,515,226)+CO(4,300,330,360,330)+CO(5,410,300,450,250)+CO(6,620,300,500,320);
+return [1000,460,s]}},
+entrap:{t:'Suction entrapment',cap:`${TR} Any suction in a basin people can reach is a hazard: hair, limbs and body entrapment. Use two outlets at least 1 m apart, or a balance tank so the basin only gravity-drains, and grilles sized for 0.5 m/s or less ${V}.`,co:['Single drain on direct pump suction: dangerous','Two drains 1 m or more apart, each able to take full flow','Gravity drain to balance tank: no suction in the basin','Grille face velocity 0.5 m/s or less'],
+d:()=>{let s='';const b=(x,t)=>HATCHBOX(x,120,280,140)+W(x+15,135,250,110)+T(x+140,300,t,'middle','tsm');
+s+=b(20,'Single drain, direct suction')+b(360,'Twin drains, ≥ 1 m apart')+b(700,'Gravity to balance tank');
+s+=R(150,240,20,8,'metal')+PL([[160,255],[160,330],[260,330]],'pipe')+PUMP(276,330)+PA('M30 40 L290 110 M290 40 L30 110','bad');
+s+=R(420,240,20,8,'metal')+R(560,240,20,8,'metal')+PL([[430,255],[430,320],[570,320],[570,255]],'pipe')+PL([[500,320],[500,350],[600,350]],'pipe')+PUMP(616,350)+DH(430,570,225,'≥ 1 m')+PA('M560 50 l20 20 l40 -50','okk');
+s+=R(830,240,20,8,'metal')+PL([[840,255],[840,330]],'pipe2')+R(780,330,120,60,'wat')+PL([[900,370],[930,370]],'pipe')+PUMP(946,370)+PA('M900 50 l20 20 l40 -50','okk');
+s+=CO(1,160,420,160,330)+CO(2,500,420,500,350)+CO(3,840,420,840,390)+CO(4,430,200,430,240);
+return [1000,440,s]}},
+basin:{t:'Reinforced concrete basin',cap:`${TB} Water-retaining concrete with low permeability (W8 or better), crack width limited (about 0.2 mm) and PVC or hydrophilic waterstops at every joint. Test water-tight before finishing (TCVN 5641:2012) ${V}.`,co:['Lean concrete blinding 50 to 100 mm on compacted base','RC slab and walls, water-retaining mix with crystalline admixture','Waterstop at construction joints','Puddle flange on every pipe through the shell','Flexible membrane (PU or cementitious) turned over the top','Screed and tile adhesive, pool-grade grout','Finish: stone or mosaic'],
+d:()=>{let s=SOIL(0,120,1000,340);
+s+=R(100,400,700,40,'blind')+HATCHBOX(100,200,60,200)+HATCHBOX(160,340,640,60)+PL([[166,200],[166,334],[800,334]],'mem')+R(172,200,6,128,'screed')+R(178,318,622,10,'screed')+R(178,310,622,8,'tile')+R(178,200,10,110,'tile')+W(188,220,612,90);
+s+=R(150,336,22,6,'ws2')+R(80,190,90,12,'stone');
+s+=PL([[100,280],[20,280]],'pipe')+R(92,270,6,20,'metal')+R(160,270,6,20,'metal');
+s+=CO(1,400,470,400,420)+CO(2,300,380,300,370)+CO(3,140,360,160,340)+CO(4,60,240,95,278)+CO(5,250,170,168,240)+CO(6,500,290,500,322)+CO(7,620,290,620,312);
+return [1000,480,s]}},
+liner:{t:'Flexible liner build-up',cap:`${TB} For ponds and streams. EPDM (1.0 to 1.5 mm) is flexible and lasts 20 years or more; HDPE is cheaper but stiff; both must be protected from sun and sharp stones.`,co:['Compacted subgrade, roots and stones removed','50 mm sand bed','Geotextile underlay 300 to 500 g/m²','EPDM or HDPE liner, seams taped','Geotextile overlay','Mortar or gravel protection, then stones'],
+d:()=>{let s=SOIL(0,280,1000,140);
+const lay=[[268,'sandb'],[260,'geo'],[255,'memf'],[248,'geo'],[220,'conc']];
+s+=R(80,268,840,12,'sandb')+R(80,262,840,6,'geo')+R(80,257,840,5,'memf')+R(80,251,840,6,'geo')+R(80,220,840,31,'grav')+W(80,140,840,80);
+s+=CO(1,200,330,200,300)+CO(2,320,330,320,274)+CO(3,440,330,440,265)+CO(4,560,330,560,259)+CO(5,680,330,680,254)+CO(6,800,330,800,235);
+return [1000,380,s]}},
+podium:{t:'Water feature on a podium or roof',cap:`${TB} Treat the feature as a box inside the roof: its own waterproofed basin on the structural slab, with the roof membrane continuous below it. Load about 10 kN/m² per metre of water plus finishes; confirm with the structural engineer (TCVN 2737:2023) ${V}.`,co:['Structural slab designed for water load','Roof waterproofing continuous under the feature','Protection screed and drainage layer','Separate basin with its own membrane','Leak-detection gap or drainage mat between the two','Pipe sleeves with puddle flanges, no penetration of the roof membrane at low points','Plant room on the floor below with access hatch'],
+d:()=>{let s=HATCHBOX(0,300,1000,50)+R(0,294,1000,6,'mem2')+R(0,280,1000,14,'screed')+R(0,270,1000,10,'drain');
+s+=HATCHBOX(200,160,30,110)+HATCHBOX(770,160,30,110)+HATCHBOX(230,240,540,30)+PL([[236,160],[236,236],[764,236],[764,160]],'mem')+W(236,180,528,56);
+s+=R(0,250,200,20,'paving')+R(800,250,200,20,'paving')+G([[0,250],[200,250],[200,160]],'')+R(40,190,140,60,'grass')+TREE(110,190,120);
+s+=PL([[500,270],[500,380]],'pipe')+R(480,380,80,60,'eq')+PUMP(600,410);
+s+=R(0,350,1000,4,'thin');
+s+=CO(1,100,330,100,325)+CO(2,350,330,350,297)+CO(3,880,240,880,285)+CO(4,640,140,700,236)+CO(5,880,300,780,275)+CO(6,440,360,500,330)+CO(7,700,420,620,410);
+return [1000,460,s]}},
+coping:{t:'Coping and seat edge',cap:`${TB} Stone coping 40 to 60 mm thick, overhanging 20 to 30 mm with a drip groove, bedded on a membrane that is turned up the back. Fall the top 1:100 away from the water so dirt does not wash in.`,co:['Stone coping with drip groove and 3 mm arris','Membrane turned up behind and under the coping','Flexible sealant joint at each 3 to 4 m','Wall finish to 50 mm above water','Paving falls away 1:100'],
+d:()=>{let s=SOIL(0,360,1000,80);
+s+=HATCHBOX(400,160,140,260)+R(370,140,200,24,'stone')+L(380,164,388,164,'ws2')+W(100,200,290,220)+R(388,164,12,256,'tile')+PL([[394,170],[394,420]],'mem')+PL([[540,164],[548,164],[548,360]],'mem')+R(548,340,452,20,'paving');
+s+=L(470,140,474,164,'seal');
+s+=DV(330,140,360,'450',0);
+s+=CO(1,460,100,460,140)+CO(2,620,240,548,240)+CO(3,520,100,472,145)+CO(4,250,170,388,190)+CO(5,800,300,800,340);
+return [1000,440,s]}},
+lweir:{t:'Lighting a sheet weir',cap:`${TB} Put a linear IP68 LED in a recess just below the lip, aimed up and out at the falling sheet. The sheet catches the light; the surface below stays dark.`,co:['Linear LED IP68, 24 V DC, in stainless channel','Aim 10 to 20° out from the wall face','Cable gland into dry junction box','Falling sheet glows','Driver outside zone 1'],
+d:()=>{let s=HATCHBOX(100,80,80,340)+W(180,80,40,40)+R(180,118,40,6,'metal')+PL([[220,124],[240,200],[246,320]],'wflow')+W(180,320,420,100)+HATCHBOX(180,420,420,20);
+s+=R(200,300,16,14,'lampb')+LAMP(208,300,40,-170,28);
+s+=PL([[208,320],[208,440],[60,440],[60,200]],'pipe2')+R(40,170,40,30,'eq')+R(860,320,60,60,'eq')+T(890,355,'Driver','middle','tsm')+PL([[860,350],[640,350]],'pipe2');
+s+=CO(1,300,370,216,308)+CO(2,320,160,245,200)+CO(3,60,140,60,170)+CO(4,320,260,248,260)+CO(5,890,290,890,320);
+return [1000,460,s]}},
+ljet:{t:'Lighting a jet',cap:`${TB} A ring light around the nozzle, or a spot just below and beside it, sends light up inside the column. One fitting per jet, 5 to 20 W depending on height.`,co:['Ring luminaire around the nozzle','Spot beside the nozzle, aimed into the column','Column glows; tip sparkles','Grille or basin floor'],
+d:()=>{let s=HATCHBOX(100,380,800,30)+W(100,320,800,60);
+s+=JET(300,340,80)+C(300,346,14,'lampb')+LAMP(300,340,0,-240,14);
+s+=JET(650,340,120)+R(642,336,16,10,'metal')+R(600,344,20,14,'lampb')+LAMP(610,344,40,-220,20);
+s+=CO(1,200,360,286,346)+CO(2,520,360,600,350)+CO(3,420,90,302,90)+CO(4,800,420,800,395);
+return [1000,440,s]}},
+lniche:{t:'Wall niche luminaire',cap:`${TB} A niche in the basin wall keeps the fitting flush and safe. The cable rises in a conduit to a junction box at least 300 mm above the overflow level so the fitting can be lifted out on deck for service ${V}.`,co:['Niche housing cast into wall with puddle flange','Luminaire IP68 with service cable loop','Conduit to deck junction box','Junction box ≥ 300 mm above water, outside zone 0','Bonding conductor to niche'],
+d:()=>{let s=SOIL(0,140,1000,320)+R(500,130,500,10,'paving');
+s+=HATCHBOX(440,140,60,300)+W(100,150,340,290)+R(420,280,30,50,'metal')+R(410,286,14,38,'lampb')+LAMP(410,305,-200,0,40);
+s+=PL([[450,300],[520,300],[520,100],[600,100]],'pipe2')+R(600,80,60,40,'eq')+T(630,106,'JB','middle','tsm');
+s+=DV(700,100,150,'≥ 300',1);
+s+=CO(1,560,340,450,310)+CO(2,300,260,420,300)+CO(3,560,200,520,200)+CO(4,640,50,630,80)+CO(5,560,420,460,420);
+return [1000,460,s]}},
+lrefl:{t:'Lighting a reflecting pool',cap:`${TB} Do not light the water. Light what the water reflects: trees, facade and sculpture. The reflection doubles the scene without glare or visible dirt.`,co:['Uplights on trees and facade, shielded','No luminaire in the water','Reflection of the lit tree','Dark basin'],
+d:()=>{let s=R(0,0,1000,260,'night')+R(0,260,1000,20,'paving')+R(120,280,760,90,'wat')+R(0,280,120,140,'paving')+R(880,280,120,140,'paving');
+s+=TREE(300,260,200)+TREE(700,260,220)+LAMP(300,258,0,-170,40)+LAMP(700,258,0,-180,40);
+s+=`<g opacity=".4" transform="translate(0 540) scale(1 -1)">${TREE(300,260,200)}${TREE(700,260,220)}</g>`;
+s+=CO(1,380,240,306,258)+CO(2,500,330)+CO(3,620,350,700,330)+CO(4,500,400,500,370);
+return [1000,420,s]}},
+seq:{t:'Construction sequence',cap:`${TB} Six stages. The water test (stage 4) is a hold point: fill to the top for 24 to 72 hours and record the level before any finish goes on ${V}.`,co:['Excavate, compact, blinding; set sleeves and earthing','RC slab, waterstops, walls with puddle flanges','Cure; backfill only after the test','Water test on the bare shell','Membrane, screed, finishes, weir lips levelled','Fill, balance, commission controls and lights'],
+d:()=>{let s='';for(let i=0;i<6;i++){const x=10+i*165,y=60;s+=SOIL(x,y+80,155,90);
+if(i==0)s+=R(x+20,y+150,115,8,'blind')+R(x+60,y+120,6,30,'metal');
+if(i>=1)s+=HATCHBOX(x+20,y+140,115,18)+HATCHBOX(x+20,y+90,12,50)+HATCHBOX(x+123,y+90,12,50);
+if(i==3)s+=W(x+32,y+95,91,45);
+if(i>=4)s+=PL([[x+34,y+90],[x+34,y+138],[x+121,y+138],[x+121,y+90]],'mem');
+if(i==5)s+=W(x+36,y+98,83,40)+JET(x+78,y+138,y+20);
+if(i==4)s+=R(x+117,y+88,6,6,'metal');
+s+=CO(i+1,x+77,y+30)}
+return [1000,240,s]}}
+};
+/* ================= FEATURE SELECTOR ================= */
+const BN=['Residential tower','Villa','Hotel or resort','Office','Mall','Park or plaza'];
+// s: fit per building; w: places; c cost; m maint; d depth class; g goals; a min area; fr water fraction; sh shape; qr flow rule; hd head m
+const FT=[
+{k:'refl',n:'Reflecting pool',s:[3,2,3,3,1,3],w:'gpi',c:2,m:1,d:'s',g:{focal:2,calm:3,cool:1,sound:0,play:0,eco:0,show:1},a:10,fr:.45,sh:'rect',dp:.2,q:v=>v.V/3,hd:6},
+{k:'weir',n:'Sheet weir or spillway',s:[3,2,3,3,2,2],w:'gpi',c:2,m:2,d:'s',g:{focal:3,calm:2,cool:1,sound:2,play:0,eco:0,show:2},a:6,fr:.35,sh:'weir',dp:.3,q:v=>1.84*v.side*Math.pow(.008,1.5)*3600,hd:8},
+{k:'wallO',n:'Outdoor water wall',s:[3,3,3,3,2,2],w:'gp',c:2,m:2,d:'z',g:{focal:3,calm:2,cool:1,sound:3,play:0,eco:0,show:2},a:3,fr:.12,sh:'wall',dp:.3,q:v=>1.84*v.side*.6*Math.pow(.006,1.5)*3600,hd:9},
+{k:'wallI',n:'Indoor water wall',s:[3,1,3,3,3,0],w:'i',c:2,m:2,d:'z',g:{focal:3,calm:2,cool:0,sound:2,play:0,eco:0,show:2},a:2,fr:.1,sh:'wall',dp:.3,q:v=>1.84*v.side*.6*Math.pow(.005,1.5)*3600,hd:8},
+{k:'jet',n:'Jet fountain in a basin',s:[2,1,2,2,2,3],w:'gp',c:2,m:2,d:'s',g:{focal:3,calm:1,cool:2,sound:2,play:0,eco:0,show:2},a:20,fr:.5,sh:'circle',dp:.4,q:v=>.4*v.Aw,hd:12},
+{k:'music',n:'Musical fountain',s:[1,0,2,1,3,3],w:'g',c:3,m:3,d:'s',g:{focal:3,calm:0,cool:2,sound:1,play:0,eco:0,show:3},a:150,fr:.6,sh:'circle',dp:.6,q:v=>.6*v.Aw,hd:20},
+{k:'dry',n:'Dry-deck interactive fountain',s:[3,0,2,1,3,3],w:'gp',c:3,m:3,d:'z',g:{focal:2,calm:0,cool:3,sound:1,play:3,eco:0,show:2},a:40,fr:.5,sh:'grid',dp:0,q:v=>.5*v.Aw,hd:15},
+{k:'mist',n:'Mist and fog cooling',s:[2,1,3,2,3,3],w:'gp',c:2,m:2,d:'z',g:{focal:1,calm:1,cool:3,sound:0,play:2,eco:0,show:1},a:10,fr:.5,sh:'mist',dp:0,q:v=>.004*v.Aw,hd:600},
+{k:'koi',n:'Koi pond',s:[2,3,3,1,1,2],w:'gp',c:2,m:3,d:'d',g:{focal:2,calm:3,cool:1,sound:1,play:0,eco:1,show:0},a:10,fr:.4,sh:'blob',dp:1.4,q:v=>v.V/1.5,hd:7},
+{k:'lotus',n:'Lotus pond or water garden',s:[2,3,3,1,0,3],w:'g',c:1,m:2,d:'m',g:{focal:1,calm:3,cool:1,sound:0,play:0,eco:3,show:0},a:15,fr:.55,sh:'blob',dp:.6,q:v=>v.V/12,hd:5},
+{k:'stream',n:'Stream and cascade',s:[2,2,3,1,1,3],w:'gp',c:2,m:2,d:'s',g:{focal:2,calm:2,cool:1,sound:3,play:1,eco:2,show:1},a:20,fr:.3,sh:'stream',dp:.25,q:v=>15*1.2,hd:9},
+{k:'fall',n:'Rock waterfall',s:[1,2,3,0,1,3],w:'g',c:2,m:2,d:'m',g:{focal:3,calm:1,cool:1,sound:3,play:0,eco:1,show:1},a:25,fr:.4,sh:'blob',dp:.6,q:v=>25*v.side/3,hd:10},
+{k:'inf',n:'Infinity-edge pool',s:[3,2,3,0,0,0],w:'gp',c:3,m:3,d:'d',g:{focal:3,calm:2,cool:2,sound:1,play:2,eco:0,show:1},a:80,fr:.5,sh:'rect',dp:1.3,q:v=>v.V/5,hd:12},
+{k:'nat',n:'Natural swimming pond',s:[1,2,3,0,0,2],w:'g',c:3,m:2,d:'d',g:{focal:1,calm:3,cool:2,sound:0,play:2,eco:3,show:0},a:150,fr:.6,sh:'blob',dp:2,q:v=>v.V/24,hd:6},
+{k:'rg',n:'Rain garden or bioswale',s:[2,2,2,3,2,3],w:'gp',c:1,m:1,d:'z',g:{focal:0,calm:1,cool:1,sound:0,play:0,eco:3,show:0},a:10,fr:.35,sh:'blob',dp:.15,q:v=>0,hd:0},
+{k:'chain',n:'Rain chain, runnel and cistern',s:[2,3,2,2,1,2],w:'gp',c:1,m:1,d:'z',g:{focal:1,calm:1,cool:0,sound:1,play:1,eco:3,show:0},a:2,fr:.1,sh:'stream',dp:.05,q:v=>2,hd:8},
+{k:'bowl',n:'Wall spout or brimming bowl',s:[2,3,2,2,1,1],w:'gpi',c:1,m:1,d:'z',g:{focal:2,calm:2,cool:0,sound:2,play:0,eco:0,show:1},a:1,fr:.05,sh:'circle',dp:.3,q:v=>1.5,hd:5},
+{k:'curt',n:'Digital water curtain',s:[1,0,2,2,3,1],w:'i',c:3,m:3,d:'z',g:{focal:3,calm:0,cool:0,sound:1,play:1,eco:0,show:3},a:8,fr:.15,sh:'wall',dp:.3,q:v=>.8*v.side,hd:12},
+{k:'lam',n:'Laminar and leaping jets',s:[1,0,2,1,2,3],w:'g',c:3,m:2,d:'z',g:{focal:2,calm:1,cool:1,sound:0,play:3,eco:0,show:3},a:20,fr:.5,sh:'grid',dp:0,q:v=>1.2*v.Aw/10,hd:15}];
+const DEPTH={z:'No standing water or under 50 mm',s:'150 to 450 mm',m:'450 to 900 mm',d:'Over 900 mm'};
+const COST={1:[3,6],2:[6,12],3:[12,30]};
+function selUI(){
+ const b=+segV('sB'),wh=segV('sW'),A=num('sA'),gs=segM('sG'),bud=+segV('sM'),tm=+segV('sT'),kid=$('sK').checked,wind=$('sWd').checked;
+ const res=FT.map(f=>{let sc=f.s[b]*10,why=[];if(!f.s[b]){sc=-99;why.push('not used for this type')}
+  if(!f.w.includes(wh)){sc-=99;why.push({g:'not on ground',p:'not on podium',i:'not indoors'}[wh])}
+  if(A<f.a){sc-=40;why.push(`needs ${f.a} m² or more`)}
+  const gsum=gs.length?gs.reduce((t,g)=>t+f.g[g],0)/gs.length:1.5;sc+=gsum*14;
+  if(f.c>bud){sc-=12*(f.c-bud);why.push('over budget')}
+  if(f.m>tm){sc-=10*(f.m-tm);why.push('needs more maintenance')}
+  if(kid&&f.d==='d'){sc-=30;why.push('deep water near children')}else if(kid&&f.d==='m'){sc-=12;why.push('needs barrier or shelf')}
+  if(wind&&['jet','music','mist','lam','weir','wallO'].includes(f.k)){sc-=10;why.push('wind drift')}
+  return {f,sc,why}}).sort((a,b)=>b.sc-a.sc);
+ const mx=Math.max(1,res[0].sc);
+ $('selBars').innerHTML=res.slice(0,10).map((r,i)=>bar(r.f.n,r.sc/70*100,r.sc>0?f0(Math.max(0,r.sc/mx*100))+(r.why.length?' · '+r.why.join(', '):''):'poor fit · '+r.why.join(', '),i==0?'':(r.sc<20?'k':'x'))).join('');
+ const top=res[0].f,side=Math.sqrt(A),Aw=A*top.fr,Vv=Aw*top.dp,Q=top.q({V:Vv,Aw,side});const kW=top.k==='mist'?Math.max(.75,Aw*.03):Q/3600*9810*top.hd/.55/1000;
+ const cr=COST[top.c];
+ $('selOut').innerHTML=`<div class="verdict"><b style="font-size:27px">${top.n}</b><div class="why">Best of 19 for a ${BN[b].toLowerCase()} with these goals</div></div><dl class="kv">${kv([['Water area',f0(Aw)+' m²'],['Depth',DEPTH[top.d]],['Water volume',f1(Vv)+' m³'],['Circulating flow',top.k==='mist'?f0(Q*1000)+' L/h':f0(Q)+' m³/h'],['Pump power (rough)',top.hd?f2(kW)+' kW':'none, gravity'],['Build cost, basin and finishes',`${cr[0]}–${cr[1]} M VND/m² ${V}`],['Order of cost, basin only',`${f0(Aw*cr[0])}–${f0(Aw*cr[1])} M VND`]])}</dl><div class="hint">${res[1].f.n} and ${res[2].f.n} are close alternatives. Size the pump on the <a href="#hyd">Pumps and flow</a> tab.</div>`;
+ drawSel(top,A,Aw);store.set('wf-sel',{b,wh,A,gs,bud,tm,kid,wind})}
+function drawSel(f,A,Aw){const side=Math.sqrt(A),k=440/side,x0=280,y0=60,S=side*k;let s=R(x0,y0,S,S,'paving');
+ const cx=x0+S/2,cy=y0+S/2,aw=Math.sqrt(Aw)*k;
+ for(let i=0;i<4;i++)s+=TP2(x0+(i%2?S-22:22),y0+(i<2?22:S-22),Math.min(18,S/8));
+ if(f.sh==='rect')s+=R(cx-aw*.75,cy-aw/3*1,aw*1.5,aw*.667,'wat')+(f.k==='inf'?L(cx-aw*.75,cy+aw/3,cx+aw*.75,cy+aw/3,'lipl'):'');
+ else if(f.sh==='weir')s+=R(cx-aw*.8,cy-aw*.3,aw*1.6,aw*.3,'wat')+R(cx-aw*.8,cy+6,aw*1.6,aw*.33,'wat')+L(cx-aw*.8,cy+3,cx+aw*.8,cy+3,'lipl');
+ else if(f.sh==='wall')s+=R(cx-S*.4,cy-6,S*.8,12,'stone')+R(cx-S*.4,cy+6,S*.8,Math.max(8,Aw*k*k/(S*.8)),'wat');
+ else if(f.sh==='circle'){const r=Math.sqrt(Aw/Math.PI)*k;s+=C(cx,cy,r,'wat');const n=Math.min(24,Math.max(1,Math.round(Aw/4)));for(let i=0;i<n;i++){const a=i/n*2*Math.PI;s+=C(cx+Math.cos(a)*r*.6,cy+Math.sin(a)*r*.6,3,'jdot')}}
+ else if(f.sh==='grid'){const n=Math.max(2,Math.round(Math.sqrt(Aw/2.5)));const g=aw/(n);s+=R(cx-aw/2,cy-aw/2,aw,aw,'zoneW');for(let i=0;i<n;i++)for(let j=0;j<n;j++)s+=C(cx-aw/2+g*(i+.5),cy-aw/2+g*(j+.5),Math.min(6,g/3),'jdot')}
+ else if(f.sh==='mist'){for(let i=0;i<12;i++){const a=i/12*2*Math.PI;s+=C(cx+Math.cos(a)*aw*.35,cy+Math.sin(a)*aw*.35,aw*.2,'mist')}}
+ else if(f.sh==='stream'){const w=Math.max(8,Aw*k*k/(S*1.1));s+=PA(`M${x0+10} ${cy-S*.25} C${x0+S*.3} ${cy-S*.4} ${x0+S*.4} ${cy+S*.2} ${x0+S*.65} ${cy} S${x0+S*.9} ${cy+S*.3} ${x0+S-10} ${cy+S*.2}`,'strm" style="stroke-width:'+f1(w))}
+ else{const r=Math.sqrt(Aw/Math.PI)*k;s+=PA(`M${cx-r} ${cy} C${cx-r} ${cy-r*1.2} ${cx+r*.6} ${cy-r*1.1} ${cx+r*1.05} ${cy-r*.2} C${cx+r*1.3} ${cy+r*.7} ${cx+r*.2} ${cy+r*1.1} ${cx-r*.3} ${cy+r*.9} C${cx-r*.8} ${cy+r*.75} ${cx-r} ${cy+r*.4} ${cx-r} ${cy}z`,'wat')+(f.k==='lotus'||f.k==='rg'||f.k==='nat'?E(cx-r*.5,cy+r*.3,r*.35,r*.25,'plant'):'')}
+ s+=DH(x0,x0+S,y0-20,f1(side)+' m')+DV(x0-20,y0,y0+S,f1(side)+' m')+SCALE(x0+S+40,y0+S,k*(side>20?10:side>6?2:1),(side>20?10:side>6?2:1)+' m')+NORTH(x0+S+60,y0+40)+T(x0+S/2,y0+S+40,f.n+', '+f0(Aw)+' m² of water','middle','tb');
+ svgSet($('svSel'),1000,S+130,s)}
+
+/* ================= BUILDING TYPES ================= */
+const ROAD=(y)=>R(0,y,1000,40,'road')+L(0,y+20,1000,y+20,'roadl');
+const BT=[
+{n:'Residential towers',co:['Arrival reflecting pool with sheet weir at the drop-off','Lobby water wall seen from the street','Infinity-edge pool on the podium deck','Dry-deck splash pad next to the kids\' club','Koi or lotus pond in the quiet garden','Balance tanks and plant room in the podium below the pool'],
+ plan:()=>{let s=R(20,20,960,560,'grass')+ROAD(580)+R(80,60,840,440,'deck')+R(120,90,220,170,'bldg')+R(660,90,220,170,'bldg')+T(230,180,'Tower A','middle','tsm')+T(770,180,'Tower B','middle','tsm');
+ s+=PA('M400 580 L400 520 Q500 470 600 520 L600 580','road2')+R(430,505,140,22,'wat')+L(430,527,570,527,'lipl')+L(140,262,320,262,'wwall')+R(380,110,240,110,'wat')+L(380,220,620,220,'lipl')+R(400,300,160,90,'paving');for(let i=0;i<5;i++)for(let j=0;j<3;j++)s+=C(420+i*30,320+j*28,4,'jdot');
+ s+=PA('M720 330 c60 -20 120 0 120 50 c0 50 -80 70 -120 50 c-40 -20 -40 -80 0 -100z','wat')+E(770,380,20,12,'plant')+R(380,226,240,40,'dashb');[[100,320],[100,420],[350,440],[640,440],[880,320],[880,450],[300,330]].forEach(p=>s+=TP2(...p,18));
+ s+=CO(1,500,555,500,516)+CO(2,230,300,230,262)+CO(3,500,90,500,150)+CO(4,480,420,480,390)+CO(5,780,300,780,340)+CO(6,660,250,620,246);return s},
+ feats:['Arrival: reflecting pool, weir or water wall at the drop-off, lit at night','Podium: pool deck as the main water body, with spa spill-overs and bubblers','Children: dry-deck splash pad (no standing water) near the kids\' club','Quiet garden: koi or lotus pond, stream with stepping stones','Lobby: indoor water wall or brimming bowl'],
+ nums:[['Arrival pool depth','150 to 300 mm'],['Podium water load','about 10 kN/m² per m depth'],['Water as share of podium landscape','5 to 15% (benchmark)'],['Turnover, splash pad','30 min or faster']],
+ vn:['Podium features sit over car parks: box-in-box waterproofing and leak detection; access to plant rooms from basement.','Splash pads count as body-contact water: treat and test like pool water (Circular 03/2018/TT-BVHTTDL as a reference).','QCVN 04:2021/BXD amenities are counted per resident; water features do not count as green area unless planted.'],
+ avoid:['Deep ponds next to play areas','Jets on windy podium edges above 30 m','Fish ponds over occupied rooms without a second membrane']},
+{n:'Villas and townhouses',co:['Entry koi pond with stepping-stone bridge','Wall spout into a stone trough on the courtyard wall','Plunge or lap pool at the rear garden','Rain chain at the roof corner into a rain garden','Courtyard reflecting basin under the skylight'],
+ plan:()=>{let s=R(100,40,800,520,'grass')+ROAD(570)+R(300,170,400,250,'bldg')+R(450,250,100,80,'paving')+R(460,260,80,60,'wat')+R(340,70,280,70,'wat')+R(320,60,320,10,'deck')+R(470,420,60,150,'paving');
+ s+=PA('M150 470 c40 -60 120 -60 150 -20 c30 40 -10 90 -70 90 c-50 0 -100 -20 -80 -70z','wat');for(let i=0;i<4;i++)s+=E(220+i*24,470+i*12,10,7,'stone');
+ s+=R(698,190,6,60,'wwall')+PA('M760 120 c40 -20 90 0 90 40 c0 40 -60 50 -90 30 c-20 -15 -20 -50 0 -70z','rgf')+C(700,170,6,'metal')+L(700,170,760,140,'pipe2');
+ [[160,100],[860,500],[880,300],[140,300],[640,500]].forEach(p=>s+=TP2(...p,22));
+ s+=CO(1,140,420,180,470)+CO(2,760,240,704,220)+CO(3,480,40,480,90)+CO(4,860,90,820,140)+CO(5,500,360,500,300);return s},
+ feats:['Front: koi pond or water garden at the entry, the main feng shui element','Courtyard: brimming basin or wall spout for sound in a small space','Rear: plunge or lap pool, often with a sheet weir from a raised wall','Roof and gutters: rain chain to a rain garden or cistern'],
+ nums:[['Koi pond depth','1.2 to 1.5 m'],['Wall spout flow','10 to 30 L/min'],['Plunge pool','2.5 × 4 m, 1.2 to 1.4 m deep'],['Pond setback from boundary','≥ 1 m to keep the liner clear of neighbour footings (benchmark)']],
+ vn:['Lot coverage limits (QCVN 01:2021/BXD) do not count open ponds as building, but basements under ponds do.','A pool on a townhouse rear terrace needs a structural check and waterproofing of the slab; neighbours\' walls are often shared.','Small children at home: fence or cover any water over 300 mm.'],
+ avoid:['Uncovered ponds where toddlers live','Copper or galvanized parts in fish ponds','Pumps without a 30 mA RCD']},
+{n:'Hotels and resorts',co:['Lobby water court: axial reflecting pools seen through the arrival hall','Lagoon pool with sun shelf, swim-up bar and beach entry','Lotus pond with boardwalk','Private plunge pools at the villas','Stream links the ponds and masks service noise','Sea view: infinity edges align with the horizon'],
+ plan:()=>{let s=R(0,0,1000,560,'grass')+R(0,500,1000,30,'sand')+R(0,530,1000,30,'wat')+R(420,30,160,80,'bldg')+T(500,75,'Lobby','middle','tsm')+R(470,120,60,150,'wat')+L(480,120,480,270,'lipl');
+ s+=PA('M300 330 c80 -60 340 -60 420 0 c60 50 0 130 -120 140 c-120 10 -320 0 -320 -80 c0 -30 10 -50 20 -60z','wat')+E(560,400,40,22,'deck');
+ s+=PA('M80 180 c40 -60 180 -60 200 0 c20 60 -60 110 -140 90 c-60 -15 -80 -50 -60 -90z','wat')+E(150,210,30,16,'plant')+E(220,240,24,14,'plant')+L(100,250,260,170,'bw');
+ for(let i=0;i<4;i++){s+=R(780,60+i*110,120,60,'bldg')+R(780,124+i*110,60,24,'wat')}
+ s+=PA('M270 260 C320 290 300 300 330 330','strm" style="stroke-width:10');[[350,150],[640,150],[700,260],[60,400],[920,480]].forEach(p=>s+=TP2(...p,22));
+ s+=CO(1,620,60,530,180)+CO(2,520,460,520,420)+CO(3,60,130,110,180)+CO(4,960,160,840,136)+CO(5,240,320,300,290)+CO(6,380,480,380,450);return s},
+ feats:['Arrival sequence: water court or reflecting pools on the main axis','Lagoon or free-form pools as the resort centre, with sun shelves and bars','Ponds, lotus and streams for landscape and drainage','Villa plunge pools; spa with hot and cold plunge, steam and mist','Night: lit weirs and jets for evening dining'],
+ nums:[['Lagoon pool','1.0 to 1.4 m, sun shelf 200 to 300 mm'],['Water share of landscape','10 to 25% (benchmark)'],['Plunge pool','8 to 20 m²'],['Stream flow','10 to 20 m³/h per metre width']],
+ vn:['Coastal sites: salt-tolerant 316 stainless, sea-sand-free concrete, groundwater uplift and storm surge levels.','Hotel pools are business pools: Circular 03/2018/TT-BVHTTDL conditions apply (lifeguard, lighting, water quality).','Large lakes are surface water: the planning approval may set QCVN 08:2023/BTNMT targets.'],
+ avoid:['Free-form lagoons without enough skimmers','Fish ponds downwind of pools (chlorine drift)','Underlit edges at night']},
+{n:'Offices',co:['Forecourt reflecting pool along the facade','Sheet water wall at the entrance canopy','Indoor water wall in the atrium','Bioswale along the car park takes roof and paving runoff','Café terrace bubbler for noise masking'],
+ plan:()=>{let s=R(20,20,960,520,'paving')+ROAD(560)+R(300,80,400,290,'bldg')+R(420,160,160,130,'paving')+T(500,230,'Atrium','middle','tsm')+L(430,170,570,170,'wwall')+R(300,400,400,40,'wat')+L(480,372,520,372,'wwall')+R(490,372,20,120,'deck');
+ s+=R(800,60,50,460,'rgf')+[0,1,2,3,4,5,6,7].map(i=>R(860,70+i*55,100,45,'park')).join('')+C(170,300,40,'wat')+C(170,300,6,'jdot')+[[130,250],[210,250],[130,350],[210,350]].map(p=>C(...p,10,'eq')).join('');
+ [[80,80],[80,460],[760,80],[760,460]].forEach(p=>s+=TP2(...p,22));
+ s+=CO(1,380,470,380,440)+CO(2,560,400,512,378)+CO(3,500,130,500,170)+CO(4,825,30,825,60)+CO(5,100,300,130,300);return s},
+ feats:['Forecourt: still reflecting pools that frame the building and keep people at a distance from the glass','Entrance: water wall or weir as the address','Atrium: indoor water wall for calm and acoustic masking','Site: rain gardens and bioswales for green certification (LOTUS, LEED, EDGE)'],
+ nums:[['Pool depth','150 to 250 mm'],['Indoor wall: extra latent load','about 30 to 50% of the wall\'s evaporation as moisture'],['Masking level','3 to 5 dB(A) above background'],['Bioswale ponding','150 mm, drained in 24 to 48 h']],
+ vn:['Offices often sit on basements: reflecting pools over car parks need box-in-box waterproofing.','Green rating systems (LOTUS by VGBC, EDGE, LEED) give points for rainwater reuse and low potable water use.','Indoor water walls need dehumidification and must not wet floors near escape routes.'],
+ avoid:['Large jets near entrances (wet visitors)','Water close to glass facades without a splash zone','Features that need daily cleaning with no FM budget']},
+{n:'Malls',co:['Choreographed dry-deck fountain on the entrance plaza','Atrium fountain or brimming pool under the skylight','Digital water curtain as an event backdrop','Mist cooling at the entrance canopy and queues','Roof garden pond beside F&B terraces'],
+ plan:()=>{let s=R(0,0,1000,600,'paving')+ROAD(600-40)+R(100,40,800,330,'bldg')+C(500,200,80,'paving')+C(500,200,40,'wat')+L(440,140,560,140,'curtl')+R(380,370,240,30,'deck');
+ for(let i=0;i<10;i++)for(let j=0;j<3;j++)s+=C(240+i*58,440+j*34,5,'jdot');s+=R(220,420,560,100,'zoneW');
+ for(let i=0;i<8;i++)s+=C(400+i*28,385,10,'mist');s+=PA('M760 70 c40 -10 90 10 90 40 c0 30 -60 40 -90 25 c-20 -10 -20 -55 0 -65z','wat');
+ s+=CO(1,180,470,220,460)+CO(2,600,250,535,215)+CO(3,500,100,500,140)+CO(4,660,385,620,385)+CO(5,880,40,840,80);return s},
+ feats:['Plaza: musical or choreographed dry-deck fountain, the event magnet and photo spot','Atrium: brimming pool, water curtain or kinetic fountain under the skylight','Entrance: mist cooling at queues and drop-off','Roof: water garden with F&B'],
+ nums:[['Dry-deck jets','0.3 to 6 m, nozzle grid 1.5 to 3 m'],['Musical fountain show','5 to 15 min every hour in the evening'],['Mist','50 to 70 bar, nozzles at 0.6 to 1 m'],['Indoor humidity','keep below 60% RH']],
+ vn:['Plazas with fountains are public-facing: treat water like pool water; display rules and opening hours.','Musical shows need a sound and light plan and neighbour consent for late hours (local noise rules).','Fire: water features must not block fire engine access routes on the plaza (QCVN 06:2022/BXD) — dry-deck keeps the route usable.'],
+ avoid:['Standing-water basins in crowded plazas','Indoor jets near escalators','Choreographed shows with no maintenance contract']},
+{n:'Parks and plazas',co:['Lake with planted wetland edge (also stormwater detention)','Interactive dry plaza fountain','Cascade from the hill into the lake','Mist forest under tree canopy','Bioswale and rain gardens along paths','Stepping stones across a shallow runnel'],
+ plan:()=>{let s=R(0,0,1000,600,'grass')+PA('M420 260 c120 -80 360 -40 420 60 c60 100 -20 220 -200 220 c-180 0 -300 -60 -300 -160 c0 -60 30 -90 80 -120z','wat');
+ for(let i=0;i<9;i++)s+=E(470+i*40,500+(i%2)*10,16,8,'plant');s+=R(80,360,240,180,'paving');for(let i=0;i<6;i++)for(let j=0;j<4;j++)s+=C(110+i*36,390+j*36,4,'jdot');
+ s+=PA('M200 60 C260 120 330 160 400 260','strm" style="stroke-width:14');for(let i=0;i<10;i++)s+=TP2(80+i*30,140+(i%3)*30,18);for(let i=0;i<6;i++)s+=C(110+i*30,170,14,'mist');
+ s+=PA('M20 580 C200 560 600 590 980 570','rgl');for(let i=0;i<5;i++)s+=E(330+i*16,330+i*6,7,5,'stone');s+=PA('M320 320 L420 360','strm" style="stroke-width:6');
+ s+=CO(1,880,320,820,330)+CO(2,200,330,200,360)+CO(3,300,90,280,140)+CO(4,60,110,110,160)+CO(5,600,595,600,578)+CO(6,370,300,350,340);return s},
+ feats:['Lakes and ponds that also detain stormwater (sponge city)','Interactive fountains for children, dry when off','Cascades and streams that aerate lakes','Mist under trees for heat relief','Rain gardens and bioswales along paths'],
+ nums:[['Lake edge','planted shelf 300 mm deep, 2 to 3 m wide, then 1:3 slope'],['Lake depth','1.5 to 2.5 m to limit weed and heat'],['Detention rise','0.3 to 0.5 m between normal and storm level'],['Splash pad','40 to 400 m² per play area']],
+ vn:['Hà Nội and TP.HCM plans call for lakes and green space to hold stormwater; size storage with the drainage engineer.','Lake water quality targets: QCVN 08:2023/BTNMT classes; aerate and plant to meet them.','Safety: edges over 0.5 m deep within reach of paths need a shelf, planting barrier or railing.'],
+ avoid:['Vertical lake walls in public parks','Stagnant corners (dengue)','Treated (chlorinated) water draining to the lake']},
+{n:'Schools and hospitals',co:['Healing garden bubbler, seen from wards','Rain garden and outdoor classroom','Shallow sensory runnel for children (≤ 50 mm)','Atrium water wall at the main hall'],
+ plan:()=>{let s=R(0,0,1000,600,'grass')+R(80,60,500,140,'bldg')+R(80,200,140,340,'bldg')+R(560,60,160,140,'bldg');
+ s+=R(300,280,200,180,'paving')+C(400,370,30,'wat')+C(400,370,6,'jdot')+PA('M740 300 c50 -20 120 0 140 50 c20 60 -60 90 -110 70 c-40 -15 -60 -90 -30 -120z','rgf')+PA('M260 520 C400 500 600 540 760 500','strm" style="stroke-width:8')+L(300,190,480,190,'wwall');
+ [[620,300],[620,460],[900,520]].forEach(p=>s+=TP2(...p,22));
+ s+=CO(1,460,330,420,360)+CO(2,880,280,840,320)+CO(3,520,560,520,520)+CO(4,390,230,390,190);return s},
+ feats:['Hospitals: still or gently moving water seen from wards and waiting areas','Schools: rain gardens and runnels for teaching; zero-depth play','No deep or standing water in reach of children or patients'],
+ nums:[['Max standing depth in school yards','≤ 50 mm, zero-depth preferred (benchmark)'],['Bubbler flow','1 to 3 m³/h'],['Healing garden view','water within 10 to 20 m of windows']],
+ vn:['Hospitals: avoid aerosols (Legionella) near immunocompromised patients; no mist or spray near wards.','Schools (TCVN 3907:2011 kindergartens) set safety for play areas; treat water features as hazards unless zero-depth.'],
+ avoid:['Mist and spray near hospital air intakes','Ponds in kindergarten yards']}];
+function bldgUI(){const i=+segV('bT'),t=BT[i];svgSet($('svB'),1000,620,t.plan()+NORTH(960,50));
+ $('bCo').innerHTML=t.co.map(c=>`<li>${c}</li>`).join('');
+ $('bTxt').innerHTML=`<h3>${t.n}</h3><h3 style="font-size:21px;margin-top:12px">Usual features</h3><ul>${t.feats.map(x=>`<li>${x}</li>`).join('')}</ul><h3 style="font-size:21px;margin-top:12px">Numbers ${TB}</h3><dl class="kv">${kv(t.nums)}</dl><div class="card"><div class="vn"><b>Vietnam.</b><ul>${t.vn.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="fix"><b>Avoid.</b><ul>${t.avoid.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>`}
+function bTable(){const dots=n=>n?'●'.repeat(n)+'<span style="opacity:.25">'+'●'.repeat(3-n)+'</span>':'–';
+ $('bTab').innerHTML=`<thead><tr><th>Feature</th>${BN.map(b=>`<th>${b}</th>`).join('')}<th>Depth</th></tr></thead><tbody>${FT.map(f=>`<tr><th>${f.n}</th>${f.s.map(v=>`<td style="text-align:center">${dots(v)}</td>`).join('')}<td>${DEPTH[f.d]}</td></tr>`).join('')}</tbody>`}
+
+/* ================= WEIR TOOL ================= */
+const DN=[25,32,40,50,65,80,100,125,150,200,250,300,350,400];
+const MOT=[.37,.55,.75,1.1,1.5,2.2,3,4,5.5,7.5,11,15,18.5,22,30,37,45,55,75,90,110,132,160];
+const WP={a:{L:2.4,H:6,F:3,P:12,A:3,e:'1.84'},b:{L:8,H:8,F:1,P:30,A:40,e:'1.84'},c:{L:12,H:15,F:.6,P:60,A:120,e:'1.6'}};
+function pipeFor(Q,vmax){for(const d of DN){const v=Q/(Math.PI*Math.pow(d/1000,2)/4);if(v<=vmax)return {d,v}}const d=400;return {d,v:Q/(Math.PI*.04)}}
+const hw=(Q,Lp,d)=>10.67*Lp*Math.pow(Q,1.852)/(Math.pow(140,1.852)*Math.pow(d/1000,4.87));
+function weirUI(){const Lw=num('wL'),H=num('wH'),F=num('wF'),Lp=num('wP'),A=num('wA'),Cw=+segV('wE');
+ const Q=Cw*Lw*Math.pow(H/1000,1.5),Qh=Q*3600,pp=pipeFor(Q,1.5),hf=hw(Q,Lp,pp.d)*1.3,stat=F+1,Ht=stat+hf+2,Pw=1000*9.81*Q*Ht/.6/1000,mot=MOT.find(m=>m>=Pw*1.15)||Pw*1.15;
+ const Vt=Q*60+A*.03+A*.004*3,Vtank=Vt*1.3,kwh=Pw*12,cost=kwh*3000*365;
+ const C=[];
+ C.push(H<5?li('bad','Sheet head under 5 mm: the sheet tears and leaves dry patches','Raise flow or use a rounded lip'):H>15?li('ref','Head over 15 mm: heavy, loud sheet','Fine for a cascade, too strong for a calm wall'):li('ok','Head in the smooth-sheet range (5 to 15 mm)'));
+ C.push(F>1.5&&H<12?li('ref','A fall over 1.5 m will break into ribbons','Add a drip lip, a textured face, or more head'):li('ok','Fall and head suit a clean sheet'));
+ C.push(pp.v>1.5?li('bad','Supply velocity above 1.5 m/s'):li('ok',`Supply pipe DN${pp.d}, ${f2(pp.v)} m/s`));
+ C.push(li('inf','Level the lip to ±1 mm over its length','Survey after fill, adjust with a levelling strip'));
+ $('wOut').innerHTML=`<div class="big sm">${f1(Qh)} m³/h</div><div class="why">${f2(Qh/Lw)} m³/h per metre of weir</div><dl class="kv">${kv([['Total head',f1(Ht)+' m'],['Pump shaft power',f2(Pw)+' kW'],['Motor (next size, +15%)',mot+' kW'],['Supply pipe',`DN${pp.d}`],['Balance tank (surge + waves + 3 days)',f1(Vtank)+' m³'],['Power, 12 h a day',f0(kwh)+' kWh/day'],['Energy cost a year',f0(cost/1e6)+' M VND '+V]])}</dl><ul class="chk">${C.join('')}</ul>`;
+ $('wWork').innerHTML=`Q = ${Cw} × ${f1(Lw)} × ${f2(H/1000*1000)/1000}<sup>1.5</sup> = ${(Q*1000).toFixed(1)} L/s. Friction (Hazen-Williams, C = 140, +30% fittings) = ${f2(hf)} m; static lift = fall ${f2(F)} m + 1.0 m tank-to-basin = ${f2(stat)} m; equipment 2.0 m. P = 1000 × 9.81 × ${(Q).toFixed(4)} × ${f1(Ht)} / 0.6 = ${f2(Pw)} kW. Tank: Q × 60 s + 30 mm waves + 3 days × 4 mm evaporation over ${f0(A)} m², +30%. The weir coefficient C (1.84 for a sharp crest) falls for rounded and flat lips ${V}.`;
+ drawWeir(Lw,H,F,A,Qh,pp.d,Vtank);store.set('wf-weir',{L:Lw,H,F,P:Lp,A,e:segV('wE')})}
+function drawWeir(Lw,H,F,A,Qh,d,Vt){const k=clamp(240/Math.max(F+1.4,1),50,200),gy=380,top=gy-F*k;let s=R(0,gy,1000,210,'soil');
+ const bx=360,bw=440;s+=HATCHBOX(140,top-30,40,gy-top+70)+W(180,top-20,180,20)+HATCHBOX(180,top,180,16)+R(352,top-22,10,6,'metal');
+ s+=PA(`M362 ${top-18} q16 2 22 ${Math.min(30,F*k*.2)} L388 ${gy}`,'wflow" style="stroke-width:'+clamp(H/2,2,10));
+ s+=HATCHBOX(bx,gy,bw,40)+HATCHBOX(bx+bw,gy-40,20,80)+W(bx,gy-25,bw,25)+R(bx-20,gy-40,20,80,'conc')+HATCHBOX(bx-20,gy-40,20,80);
+ s+=HATCHBOX(560,gy+60,240,110)+W(570,gy+80,220,80)+PL([[bx+bw+10,gy],[bx+bw+10,gy+70],[790,gy+70]],'pipe2')+PUMP(860,gy+130)+PL([[790,gy+130],[844,gy+130]],'pipe')+PL([[876,gy+130],[940,gy+130],[940,top-50],[220,top-50],[220,top-20]],'pipe');
+ s+=DV(110,top-22,gy-25,f2(F)+' m')+T(240,top-70,`${f1(Qh)} m³/h · DN${d}`,'start','tb')+T(680,gy+190,`Tank ≈ ${f1(Vt)} m³`,'middle','tb')+T(370,top-34,'H = '+num('wH')+' mm','start','td halo')+T(bx+bw/2,gy+30,f0(A)+' m² basin','middle','td halo')+T(270,top+40,'Weir '+f1(Lw)+' m long','middle','td halo');
+ s+=MAN(36,gy,1.7*k)+L(0,gy,bx-20,gy,'ln');
+ svgSet($('svW'),1000,Math.max(560,gy+210),s)}
+
+/* ================= JET TOOL ================= */
+const JT={clear:{n:'Smooth jet',pf:1,cd:.95,rw:1,lab:'clear'},foam:{n:'Foam jet',pf:1.6,cd:.9,rw:.8,lab:'foam'},bell:{n:'Bell',pf:1.15,cd:1.6,rw:.6,lab:'bell'},mist:{n:'Mist',pf:0,cd:0,rw:2,lab:'mist'}};
+function jetUI(){const t=segV('jT'),j=JT[t],Hj=num('jH'),d=num('jD'),n=num('jN'),Vw=num('jV');let out,work,hn,q,Q,Pw,Rb;
+ if(t==='mist'){hn=700;q=0.07*d/14;Q=q*n;Pw=Math.max(.75,n*.05);Rb=Math.max(1.5,Hj*(1+.4*Vw));
+  out=`<div class="big sm">${f0(Q*1000/60)} L/min</div><dl class="kv">${kv([['System pressure','50–70 bar'],['Nozzles',n+' × 0.2 mm'],['Pump',f2(Pw)+' kW'],['Cooled radius',f1(Rb)+' m']])}</dl><ul class="chk">${Vw>4?li('bad','Wind over 4 m/s blows mist away; add a wind cut-off'):li('ok','Wind acceptable for mist')}${li('inf','Feed with softened, filtered, UV-treated water','Prevents scale and Legionella')}</ul>`;
+  work=`Mist nozzles take about 0.07 L/min each at 70 bar ${V}.`}
+ else{const phi=.25/(d+Math.pow(.1*d,3));const den=1-phi*Hj;
+  if(den<=0.05){$('jOut').innerHTML=`<div class="verdict"><b>Not reachable.</b> A ${d} mm bore cannot throw a smooth jet ${f1(Hj)} m high: air drag breaks it up. Use a larger bore.</div>`;$('jWork').innerHTML='';drawJet(Hj,n,Vw,Hj*2,t);return}
+  hn=Hj/den*j.pf;const A=Math.PI*Math.pow(d/1000,2)/4;q=j.cd*A*Math.sqrt(2*9.81*hn);Q=q*n;const pp=pipeFor(Q,2),Ht=hn+3+1;Pw=1000*9.81*Q*Ht/.6/1000;Rb=Math.max(1,Hj*j.rw*(1+.15*Vw));
+  const mot=MOT.find(m=>m>=Pw*1.15)||Pw*1.15;
+  out=`<div class="big sm">${f1(Q*3600)} m³/h</div><div class="why">${f2(q*3600)} m³/h per nozzle</div><dl class="kv">${kv([['Pressure at nozzle',f1(hn)+' m ('+f2(hn/10.2)+' bar)'],['Pump head',f1(Ht)+' m'],['Shaft power',f2(Pw)+' kW'],['Motor',mot+' kW'],['Manifold pipe','DN'+pp.d],['Basin radius, min.',f1(Rb)+' m'],['Lights','1 per jet, '+(Hj<3?'5–10':Hj<8?'10–20':'20–60')+' W']])}</dl><ul class="chk">${Vw>=5?li('bad','Design wind 5 m/s or more: fit an anemometer to step jets down'):Vw>=3?li('ref','Moderate wind: wind sensor recommended'):li('ok','Calm site')}${Rb>Hj*1.5?li('ref','Spray needs a wide basin; consider foam jets, which are heavier'):li('ok','Basin radius about the jet height')}</ul>`;
+  work=`Lukas formula for vertical jets: H<sub>jet</sub> = H<sub>n</sub> / (1 + φ H<sub>n</sub>), φ = 0.25 / (d + (0.1 d)<sup>3</sup>) = ${phi.toFixed(4)} for d = ${d} mm, so H<sub>n</sub> = ${f1(Hj)} / (1 − ${phi.toFixed(4)} × ${f1(Hj)}) = ${f1(hn/j.pf)} m${j.pf!==1?` × ${j.pf} for ${j.n.toLowerCase()}`:''}. q = C<sub>d</sub> A √(2 g H<sub>n</sub>) = ${j.cd} × ${(A*1e6).toFixed(0)} mm² × ${f2(Math.sqrt(2*9.81*hn))} m/s. Pump head adds 3 m friction and 1 m lift. Basin radius = jet height × ${j.rw} × (1 + 0.15 × wind) ${V}.`}
+ $('jOut').innerHTML=out;$('jWork').innerHTML=work;drawJet(Hj,n,Vw,Rb,t)}
+function drawJet(Hj,n,Vw,Rb,t){const k=Math.min(380/Math.max(Hj,1),640/(2*Math.max(Rb,1)),120),cx=500,gy=440;let s=R(0,gy+40,1000,80,'soil')+R(0,gy-6,1000,6,'paving');
+ const rb=Rb*k;s+=HATCHBOX(cx-rb-16,gy-26,16,66)+HATCHBOX(cx+rb,gy-26,16,66)+HATCHBOX(cx-rb,gy+24,2*rb,16)+W(cx-rb,gy-16,2*rb,40);
+ const m=Math.min(n,9),dr=Vw*.06*Hj*k;
+ for(let i=0;i<m;i++){const x=cx+(m===1?0:(i/(m-1)-.5)*rb*1.2),h=Hj*k;
+  if(t==='mist'){for(let q=0;q<5;q++)s+=C(x+dr*q/4,gy-16-h*q/5,10+q*6,'mist')}
+  else if(t==='bell')s+=PA(`M${x} ${gy-16} L${x} ${gy-16-h} M${x} ${gy-16-h} q-${h*.8} 0 -${h*.8} ${h}`,'jetf')+PA(`M${x} ${gy-16-h} q${h*.8} 0 ${h*.8} ${h}`,'jetf');
+  else s+=PA(`M${x} ${gy-16} Q${x+dr*.3} ${gy-16-h} ${x+dr} ${gy-16-h}`,t==='foam'?'jetfoam':'jet')+PA(`M${x+dr} ${gy-16-h} q${10+dr*.6} 4 ${20+dr} ${h*.5}`,'jetf')+PA(`M${x+dr} ${gy-16-h} q-12 4 -20 ${h*.45}`,'jetf')}
+ s+=DV(cx-rb-60,gy-16,gy-16-Hj*k,f1(Hj)+' m')+DH(cx-rb,cx+rb,gy+70,'basin Ø '+f1(2*Rb)+' m')+MAN(cx+rb+70,gy-6,1.7*k);
+ if(Vw>0)s+=AR(60,120,160,120)+T(60,105,'wind '+Vw+' m/s','start','tsm');
+ svgSet($('svJ'),1000,560,s)}
+/* ================= WATER LOSS ================= */
+const EV={hn:{n:'Hà Nội',m:[1.8,1.6,1.7,2.4,3.4,3.3,3.3,2.9,2.9,3.0,2.6,2.2]},dn:{n:'Đà Nẵng',m:[2.4,2.6,3.2,3.6,4.2,4.4,4.6,4.2,3.2,2.6,2.2,2.1]},hcm:{n:'TP.HCM',m:[4.0,4.6,5.0,4.8,3.8,3.2,3.1,3.0,2.8,2.8,3.0,3.4]},dl:{n:'Đà Lạt',m:[3.0,3.6,3.8,3.2,2.4,2.0,2.0,1.9,1.8,1.9,2.2,2.6]}};
+const DRIFT={1:0,1.3:.001,1.6:.002,2.2:.01,3:.02};const MN=['J','F','M','A','M','J','J','A','S','O','N','D'];
+function lossUI(){const c=EV[segV('lC')],kf=+segV('lF'),A=num('lA'),Vv=num('lV'),Q=num('lQ'),h=num('lH'),wind=$('lW').checked,tar=num('lP');
+ const wf=wind?1.3:1,dr=DRIFT[kf]*(wind?2:1);
+ const day=m=>{const ev=c.m[m]*A*kf*wf/1000,sp=Q*h*dr,bw=(Vv/3)*(5/60)/7;return {ev,sp,bw,t:ev+sp+bw}};
+ const mo=c.m.map((_,i)=>day(i)),pk=mo.reduce((a,b)=>b.t>a.t?b:a),pkI=mo.indexOf(pk),yr=mo.reduce((t,x,i)=>t+x.t*[31,28,31,30,31,30,31,31,30,31,30,31][i],0);
+ const mkup=pk.t/8;const dnm=mkup<.5?15:mkup<1.2?20:mkup<2.5?25:32;
+ $('lOut').innerHTML=`<div class="big sm">${f1(pk.t)} m³/day</div><div class="why">peak month (${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][pkI]}) in ${c.n}</div><dl class="kv">${kv([['Evaporation',f2(pk.ev)+' m³/day'],['Splash and wind drift',f2(pk.sp)+' m³/day'],['Filter backwash (averaged)',f2(pk.bw)+' m³/day'],['Peak loss as % of volume',f1(pk.t/Vv*100)+' % a day'],['Water in a year',f0(yr)+' m³'],['Water cost a year',f0(yr*tar/1e6)+' M VND'],['Make-up line (8 h refill)','DN'+dnm]])}</dl><ul class="chk">${pk.t/Vv>.05?li('bad','Loss over 5% of volume a day: check drift, wind and basin size'):li('ok','Loss under 5% of volume a day')}${li('inf','A level that drops more than calculated overnight with pumps off means a leak','Do a bucket test: compare the bucket and basin drop')}</ul>`;
+ $('lWork').innerHTML=`Evaporation = E × A × k<sub>feature</sub>${wind?' × 1.3 wind':''} = ${c.m[pkI]} mm × ${f0(A)} m² × ${kf}${wind?' × 1.3':''}. E is open-water evaporation by month (office estimate from pan data, ${V}). Drift = flow × hours × ${(dr*100).toFixed(1)}%. Backwash: filter at volume/3 h, 5 min a week.`;
+ const mx=Math.max(...mo.map(x=>x.t))*31;let s='';const bw=60,x0=110,y0=360,hk=280/mx;
+ mo.forEach((x,i)=>{const d=[31,28,31,30,31,30,31,31,30,31,30,31][i],e=x.ev*d*hk,sp=x.sp*d*hk,b=x.bw*d*hk,xx=x0+i*(bw+12);s+=R(xx,y0-e,bw,e,'bEv')+R(xx,y0-e-sp,bw,sp,'bSp')+R(xx,y0-e-sp-b,bw,b,'bBw')+T(xx+bw/2,y0+24,MN[i],'middle','tsm')+(i===pkI?T(xx+bw/2,y0-e-sp-b-8,f0(x.t*d),'middle','tsm tb'):'')});
+ s+=L(x0-10,y0,x0+12*(bw+12),y0,'ln')+T(x0-14,y0-280,f0(mx)+' m³','end','tsm')+T(x0-14,y0,'0','end','tsm')+T(500,30,'Monthly water loss, '+c.n,'middle','tb');
+ s+=R(300,400,18,14,'bEv')+T(324,412,'Evaporation','start','tsm')+R(470,400,18,14,'bSp')+T(494,412,'Drift','start','tsm')+R(580,400,18,14,'bBw')+T(604,412,'Backwash','start','tsm');
+ svgSet($('svL'),1000,430,s);store.set('wf-loss',{c:segV('lC'),kf,A,V:Vv,Q,h,wind,tar})}
+
+/* ================= SAFETY ================= */
+function safeUI(){const D=num('sD'),Eh=num('sE'),u=segV('sU'),ct=+segV('sC'),v=+segV('sV'),rcd=$('sR').checked,ent=$('sX').checked,slip=$('sP').checked,fen=$('sF').checked;
+ const C=[];let worst=0;const add=(c,t,r)=>{C.push(li(c,t,r));if(c==='bad')worst=2;else if(c==='ref'&&worst<1)worst=1};
+ const kids=u!=='pri'||true;
+ if(ct){if(D>50)add('bad',`Interactive feature with ${D} mm of standing water`,'Make it zero-depth (dry-deck) or under 50 mm; treat water like pool water');else add('ok','Zero-depth interactive feature')}
+ if(!ct){if(D<=300)add('ok',`Depth ${D} mm is within the 300 mm benchmark for unfenced decorative water`);
+  else if(D<=450){if(Eh>=450||fen)add('ok','Depth 300 to 450 mm with a raised 450 mm edge or barrier');else add('ref','Depth 300 to 450 mm at a flush edge','Raise the edge to 450 mm, add a 600 mm wide shallow shelf, or reduce depth')}
+  else{if(fen)add('ok','Deep water behind a barrier of 1.1 m or more');else if(u==='pri')add('ref','Deep water in a private garden','Use a fence with a self-closing gate or a safety cover where young children live');else add('bad',`Depth ${D} mm open to ${u==='pub'?'the public':'residents'}`,'Over 450 mm, treat as a pool: barrier 1.1 m, or shelf and planting barrier, or reduce depth '+V)}}
+ if(D>0&&Eh===0)add('ref','Flush edge: contrast and tactile cue needed for people with low vision','A 50 mm upstand or a contrasting 300 mm band (QCVN 10:2024/BXD principle)');
+ if(Eh>0&&Eh<300)add('ref',`Edge ${Eh} mm is a trip height`,'Use 0 (flush with contrast) or 400 to 500 mm seat height');
+ v===230?add('bad','230 V luminaires in water','Use SELV 12 V AC or 24/30 V DC in zones 0 and 1 (TCVN 7447-7-702) '+V):add('ok',`${v} V SELV supply for lights in water`);
+ rcd?add('ok','30 mA RCD on all circuits'):add('bad','No 30 mA RCD','Required for all circuits serving the feature');
+ ent?add('ok','Suction outlets protected against entrapment'):add('bad','Single suction outlet or high grille velocity','Two outlets ≥ 1 m apart or gravity drain to a balance tank; grille ≤ 0.5 m/s');
+ slip?add('ok','Slip-resistant surfaces'):add(ct?'bad':'ref','Smooth floor or edge','Wet barefoot areas: slip-resistant finish (benchmark PTV 36 or more, DIN 51097 class B or C)');
+ add('inf','Signs: depth, no swimming, no drinking water, operating hours');
+ const verdict=['<b style="color:var(--ok)">Low risk</b>','<b style="color:var(--amber)">Acceptable with changes</b>','<b style="color:var(--red)">Unsafe as drawn</b>'][worst];
+ $('sOut').innerHTML=`<div class="verdict" style="font-size:27px">${verdict}</div><ul class="chk">${C.join('')}</ul>`;
+ drawSafe(D,Eh,fen,ct,worst);store.set('wf-safe',{D,Eh,u,ct,v,rcd,ent,slip,fen})}
+function drawSafe(D,Eh,fen,ct,w){const k=.16,gy=Math.max(80+1700*k,80+Eh*k+1100*k*(fen?1:0)),x0=180,bw=640;let s=R(0,gy,1000,D*k+120,'soil');
+ const fl=gy+D*k,top=gy-Eh*k;s+=R(0,gy,x0-20,10,'paving')+R(x0+bw+20,gy,1000-x0-bw-20,10,'paving')+HATCHBOX(x0-20,top,20,fl-top+30)+HATCHBOX(x0+bw,top,20,fl-top+30)+HATCHBOX(x0,fl,bw,30);
+ const wtop=Math.min(gy,top+8);if(D>0)s+=W(x0,wtop,bw,fl-wtop);
+ s+=MAN(x0+200,fl,950*k,1)+MAN(x0+420,fl,1700*k)+L(x0+180,fl-850*k,x0+240,fl-850*k,'dl')+T(x0+246,fl-850*k+5,'child mouth 850','start','tsm');
+ if(fen)s+=R(x0-60,gy-1100*k,6,1100*k,'metal')+L(x0-60,gy-1100*k,x0-10,gy-1100*k,'ln')+T(x0-64,gy-1100*k-8,'1.1 m','end','tsm');
+ s+=DV(x0+bw+60,wtop,fl,D+' mm',1)+(Eh>0?DV(x0-40,top,gy,Eh+' mm'):'');
+ s+=T(500,40,['Low risk','Acceptable with changes','Unsafe as drawn'][w],'middle',['tok','tam','tr'][w]+' tbig');
+ svgSet($('svS'),1000,fl+80,s)}
+
+/* ================= MATERIALS ================= */
+const MT=[
+['shell','Reinforced concrete, water-retaining','Basins, tanks, podium features','Strong, any shape, long life','Cracks leak; needs good joints and curing','50+ yr'],
+['shell','Sprayed concrete (shotcrete)','Free-form pools, lagoons, streams','No formwork, organic shapes','Skilled crew; thickness control','40+ yr'],
+['shell','GRC or GRP precast basins','Bowls, small basins, roof features','Light, fast, factory finish','Size limits; UV and impact','20–30 yr'],
+['shell','Stainless or Corten steel tank','Elevated basins, sculptural weirs','Thin, crisp edges','Corten stains paving and must not hold standing water; cost','25+ yr'],
+['shell','Clay or bentonite (GCL)','Natural ponds and lakes','Natural, self-sealing','Needs constant wetting; animals and roots','long if wet'],
+['wp','Crystalline admixture or coating','Inside concrete basins and tanks','Self-seals hairline cracks','Does not bridge moving cracks','life of concrete'],
+['wp','Flexible cementitious, 2-part','Under tile and stone in basins','Tile-friendly, potable grades','Thin; needs a sound base','15–25 yr'],
+['wp','Polyurethane or polyurea membrane','Podium and roof features, complex shapes','Elastic, seamless','UV-sensitive unless topcoated; moisture during application','15–25 yr'],
+['wp','EPDM liner 1.0–1.5 mm','Ponds, streams, natural pools','Flexible, fish-safe, long life','Puncture risk; seams need care','20–30 yr'],
+['wp','HDPE / LLDPE geomembrane','Large lakes, detention ponds','Cheap per m², welded seams','Stiff; thermal wrinkles; welding crew','20+ yr'],
+['wp','PVC-P liner','Pool-type basins','Coloured finish in one layer','Plasticiser loss; not for fish','10–15 yr'],
+['fin','Granite, flamed or honed','Coping, weir lips, basin floors','Hard, dark colours mirror well','Flamed is rough for bare feet; heavy','50+ yr'],
+['fin','Basalt or bluestone','Black basins, Asian gardens','Natural dark tone, local supply','Some porous types stain; seal','40+ yr'],
+['fin','Glass mosaic','Basin walls and floors, curved shapes','Colour-fast, any form, cheap to replace','Grout lines show; slip on floors','25+ yr'],
+['fin','Porcelain tile, pool-rated','Basins, splash pads','Low water absorption, many finishes','Must be frost/pool grade, epoxy grout','25+ yr'],
+['fin','Pebble or exposed aggregate','Ponds, natural basins, splash runnels','Textured, slip-resistant, hides dirt','Rough to clean; can trap algae','15–25 yr'],
+['fin','Dark epoxy or cementitious render','Reflecting pools on a budget','Seamless black finish','Chalking and fading in UV','8–12 yr'],
+['met','Stainless steel 316 / 316L','Weir lips, nozzles, grilles, fittings','Corrosion-resistant, precise','Tea-staining near the sea if not passivated','30+ yr'],
+['met','Bronze and brass','Nozzles, spouts, sculpture','Classic, durable, weighty','Patina; dezincification in cheap brass','30+ yr'],
+['met','Low-iron laminated glass','Water walls, glass weirs','Clear, modern','Scale and algae show; needs soft water','25+ yr'],
+['met','Copper','Spouts, rain chains','Patina adds character','Toxic to fish and plants in ponds','30+ yr']];
+function matUI(){const f=segV('mF');$('mTab').innerHTML=`<thead><tr><th>Material</th><th>Use</th><th>Strengths</th><th>Watch</th><th>Life ${V}</th></tr></thead><tbody>${MT.filter(r=>f==='all'||r[0]===f).map(r=>`<tr><th>${r[1]}</th><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td></tr>`).join('')}</tbody>`}
+
+/* ================= INSTALL ================= */
+const IS=[['Survey and set-out','Check levels against the landscape and drainage plan; groundwater and services.'],['Excavation and base','Compact subgrade; drain groundwater; blinding. Uplift: check an empty basin will not float.'],['Sleeves and earthing','Puddle flanges, light niches, earth bonding tails before concrete.'],['Concrete shell','Water-retaining mix; waterstops; continuous pours where possible; cure 7 days or more wet.'],['Water test (hold point)','Fill bare shell, hold 24 to 72 h, record level and leaks (TCVN 5641:2012) '+V],['Waterproofing','Membrane on a dry, primed surface; detail every penetration; second water test for podiums.'],['Pipework and pressure test','Pressure test lines at 1.5 × working pressure for 2 h before backfill.'],['Finishes and weir lips','Stone or tile; set weir lips with a laser to ±1 mm; seal joints.'],['MEP fit-out','Pumps, filters, UV, dosing, lights; bonding test; RCD test.'],['Commissioning','Fill, balance flows, set sequences, wind and level sensors, show programming.'],['Handover','O&M manual, spares, as-built drawings, staff training, 12-month defects period.']];
+const IC=['Levels of weir lips and overflow agreed with the landscape architect','Structural engineer approved water loads on podium','Every pipe sleeve has a puddle flange','Earth bonding tails installed before concrete','Waterstops at every construction joint','Bare-shell water test passed and recorded','Membrane continuous under coping and into slots','Pressure test of pipework recorded','Weir lip surveyed to ±1 mm','Balance tank levels and overflow tested at pump stop','Lights SELV, transformers outside zone 1','30 mA RCD trip tested','Anti-entrapment checked at every suction','Make-up air gap or backflow preventer fitted','Overflow and backwash drain to sewer, not storm','O&M manual and training delivered'];
+function instUI(){$('instSteps').innerHTML=IS.map(x=>`<li><h3>${x[0]}</h3><p>${x[1]}</p></li>`).join('');const st=store.get('wf-ic',[]);
+ $('instChk').innerHTML=IC.map((x,i)=>`<li><label><input type="checkbox" data-i="${i}" ${st.includes(i)?'checked':''}> ${x}</label></li>`).join('');const cnt=()=>{const c=[...$('instChk').querySelectorAll('input:checked')].map(x=>+x.dataset.i);$('instCount').textContent=`${c.length} of ${IC.length} hold points signed off (saved in this browser)`;store.set('wf-ic',c)};$('instChk').addEventListener('change',cnt);cnt()}
+
+/* ================= MAINTENANCE ================= */
+const MS={1:{n:'Still pool',t:[['Daily','Skim leaves, check level'],['Weekly','Brush floor, clean strainer, check dosing'],['Monthly','Backwash filter, test pH and clarity, clean slot drains'],['Quarterly','Inspect sealant and lights, descale lip'],['Yearly','Drain, pressure wash, check membrane, service pump']],kw:.75,h:12,lab:3},
+ 2:{n:'Weir or fountain',t:[['Daily','Skim, check jets and sheet evenness, level'],['Weekly','Clean strainers and nozzles, check chemical levels, backwash'],['Monthly','Descale weir lip and nozzles, test RCD, check anemometer'],['Quarterly','Inspect lights and cable glands, re-level lip if needed'],['Yearly','Drain and clean, pump overhaul, replace UV lamp (about 9,000 h)']],kw:2.2,h:12,lab:5},
+ 3:{n:'Interactive',t:[['Daily','Test free chlorine and pH before opening, record; clear debris from grilles'],['Weekly','Clean tank inlet screens, backwash, check sensors'],['Monthly','Lab test for bacteria, check nozzle grilles are tight'],['Quarterly','Inspect pumps and valves, check slip resistance'],['Yearly','Drain tank, clean, recalibrate probes, renew UV lamps']],kw:5.5,h:10,lab:10},
+ 4:{n:'Koi pond',t:[['Daily','Feed, watch fish, check aeration and pumps'],['Weekly','Clean vortex and mechanical filter, test ammonia and nitrite'],['Monthly','Partial water change 10%, clean skimmer, trim plants'],['Quarterly','Check UV, liner edges, bottom drain flow'],['Yearly','Service pumps and air pumps; never fully drain without a fish holding tank']],kw:1.1,h:24,lab:4}};
+function maintUI(){const f=MS[segV('mtF')];$('mtTab').innerHTML=`<thead><tr><th>When</th><th>${f.n}</th></tr></thead><tbody>${f.t.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</tbody>`;
+ const e=f.kw*f.h*365*3000/1e6,lab=f.lab*52*80000/1e6,chem=f.kw*8;$('mtCost').innerHTML=`<div class="cn"><b>${f0(e)}</b><span>M VND power (${f.kw} kW × ${f.h} h × 3,000 VND/kWh)</span></div><div class="cn"><b>${f0(lab)}</b><span>M VND labour (${f.lab} h a week)</span></div><div class="cn"><b>${f0(chem)}</b><span>M VND chemicals and parts</span></div><div class="cn acc"><b>${f0(e+lab+chem)}</b><span>M VND a year ${V}</span></div>`}
+const PROB=[['Green or cloudy water','Too little turnover, sun, nutrients','Check turnover, add UV, shade 30 to 50%, remove leaves; no fertiliser near the edge'],['Uneven or torn sheet','Lip not level, low flow, scale','Re-level lip to ±1 mm, raise flow, descale with mild acid'],['White scale on weirs and glass','Hard water (common in the north)','Softener or anti-scale dosing; keep pH 7.2 to 7.6'],['Level keeps dropping','Leak, drift or evaporation','Bucket test overnight; check drift in wind; isolate pipe runs'],['Overflow at every stop','Balance tank too small','Raise tank volume or cut weir drain-down with check valves'],['Pump noisy, cavitating','Low suction level, blocked strainer','Clean strainer, raise minimum level, check suction pipe size'],['Spray wets paving','Wind, jets too high','Wind sensor to step down; foam nozzles; wider basin'],['Foam on the surface','Organics, detergent, high pH','Skim, partial water change, check dosing'],['Mosquito larvae','Still water when pumps off','Keep circulation on timers, drain sumps, fish in ponds'],['Lights fail or fog','Water ingress at glands','Replace seal kits, keep cable loop, use IP68 tested fittings'],['Leaves block slots in monsoon','Trees near water','Leaf screens, more frequent skimming, choose small-leaf trees'],['Fish die after rain','pH swing, oxygen crash','Aerate, buffer KH, divert roof runoff']];
+function probUI(){$('mtProb').innerHTML=PROB.map(p=>`<div class="card"><h3>${p[0]}</h3><p><b>Cause:</b> ${p[1]}</p><div class="vn">${p[2]}</div></div>`).join('')}
+
+/* ================= TRENDS ================= */
+const TRD=[['hot','Mist and heat relief','Fine mist under trees, pergolas and queues as cities get hotter. Cheap water use; needs hygiene control.','mist'],['hot','Dry-deck play plazas','Zero-depth fountains that become a plaza when off; programmable jets and sensors.','drydeck'],['new','Sponge-city water','Rain gardens, bioswales and detention lakes as visible features, linked to the drainage design.','rain'],['hot','Biophilic indoor water','Water walls and planted runnels in lobbies and offices, paired with dehumidification.','wall'],['new','Digital water curtains','Graphic waterfalls for malls and events, programmed like a screen.','curtain'],['new','Natural swimming ponds','Plant-filtered pools without chlorine for resorts and villas.','pond'],['','Black mirror pools','Ultra-shallow, edge-less reflecting pools on podiums and roofs.','refl'],['','Smart control','IoT sensors for level, chlorine, ORP and pump energy; remote alarms to FM teams.','plant'],['','Variable-speed pumps','Run slower at night and in wind; 30 to 50% less energy than fixed speed '+V,'tank'],['new','Laminar and light','Laminar jets that carry light; projection and lasers on mist screens.','nozzles'],['','Recycled water sources','Treated grey water and AHU condensate as make-up water.','rain'],['','Wildlife-friendly edges','Shallow shelves, native plants and dragonfly habitats in parks.','stream']];
+function trendUI(){$('trCards').innerHTML=TRD.map((t,i)=>`<figure class="ill"><h3>${t[0]?`<span class="badge ${t[0]}">${t[0]==='hot'?'Popular':'Rising'}</span>`:''}${t[1]}</h3><div class="sv"><svg data-ill="${t[3]}" role="img" aria-label="${esc(t[1])}"></svg></div><p class="cap">${t[2]}</p></figure>`).join('')}
+
+/* ================= SOURCES ================= */
+const SRC=[['QCVN 01:2021/BXD planning; QCVN 01:2026/BXD from 1 Jan 2027','Green space and water surfaces in site planning','<span class="st ok">In force</span> <span class="st up">New 2027</span>'],['TCVN 7447-7-702 (IEC 60364-7-702)','Electrical zones, SELV, RCD and bonding for basins and fountains','<span class="st ver">Verify edition</span>'],['TCVN 5641:2012','Water-retaining concrete: construction, water test and acceptance','<span class="st ver">Verify</span>'],['TCVN 5574:2018','Concrete design, crack width','<span class="st ok">In force</span>'],['TCVN 2737:2023','Loads, including water load on podiums','<span class="st ok">In force</span>'],['QCVN 08:2023/BTNMT (Circular 01/2023/TT-BTNMT)','Surface water quality classes for lakes and natural ponds','<span class="st ok">In force</span>'],['QCVN 14:2025/BTNMT (Circular 05/2025/TT-BTNMT)','Domestic wastewater discharge, including backwash and drain-down via the building outlet','<span class="st ok">In force</span>'],['Circular 03/2018/TT-BVHTTDL','Swimming pool operating conditions; reference for body-contact water','<span class="st ok">In force</span>'],['TCVN 4260:2012','Swimming pool design','<span class="st ok">In force</span>'],['QCVN 10:2024/BXD','Accessibility; edge contrast and routes past water','<span class="st ok">In force</span>'],['QCVN 06:2022/BXD (consolidated 92/VBHN-BXD)','Fire access routes across plazas with fountains','<span class="st ok">In force</span>'],['Law on Water Resources 28/2023/QH15','Encourages rainwater collection and water reuse','<span class="st ok">In force</span>'],['Uploaded PDF "Water Features"','Roles, types, design considerations, benefits and examples','<span class="st up">Source</span>'],['Francis weir equation, Lukas jet formula, Hazen-Williams','Hydraulic sizing in the tools','<span class="st ver">Engineering practice</span>']];
+function srcUI(){$('srcT').innerHTML=SRC.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}
+const DB=[['Still pool',0],['Bubbler',45],['Wall spout',50],['Water wall, stone',58],['Sheet weir 1 m fall',62],['Stream cascade',60],['Jet fountain 3 m',68],['Rock waterfall 2 m',74],['Musical fountain',80]];
+function dbUI(){$('dbBars').innerHTML=DB.map(d=>bar(d[0],d[1]/85*100,d[1]?d[1]+' dB(A) at 1 m':'silent',d[1]>70?'r':d[1]>55?'x':'')).join('')+`<p class="why">Office estimates at 1 m ${V}. Urban background is often 55 to 65 dB(A).</p>`}
+
+/* ================= QUIZ ================= */
+const QZ=[
+['Which depth is the usual benchmark for an unfenced reflecting pool in a public space?',['150 to 300 mm','600 to 900 mm','1.2 m','Any depth with a sign'],0,'Shallow water is safer; the mirror effect comes from a dark floor and full surface.'],
+['What makes a reflecting pool a good mirror?',['Blue tiles and underwater lights','A dark basin and water brimming to the edge','Depth of 1 m','Jets in the middle'],1,'Dark floors and a full, still surface reflect best; underwater lights spoil it.'],
+['What sheet head over a weir gives a smooth, unbroken sheet?',['1 to 2 mm','5 to 15 mm','50 mm','100 mm'],1,'Below about 5 mm the sheet tears; above 15 mm it gets heavy.'],
+['How level must a long sheet weir lip be?',['±10 mm','±5 mm','±1 mm','Any, water finds its level'],2,'Any low spot takes all the flow.'],
+['What supply is allowed for lights in zone 0 of a fountain?',['230 V with RCD','SELV 12 V AC or 30 V DC','400 V three-phase','Any IP68 fitting'],1,'TCVN 7447-7-702 (IEC 60364-7-702) limits zones 0 and 1 to SELV.'],
+['Why does a balance tank need surge volume?',['To store chemicals','To take back water in transit when the pump stops','To cool the pump','To hold fish'],1,'Without it the tank overflows at each stop and runs dry at each start.'],
+['How do you prevent suction entrapment?',['One large drain','Two outlets at least 1 m apart, or gravity drain to a tank','A stronger pump','A sign'],1,'Dual outlets or gravity drains remove the single-point suction hazard.'],
+['Which feature suits a crowded mall plaza best?',['Deep koi pond','Dry-deck interactive fountain','Natural swimming pond','Lotus pond'],1,'No standing water, usable as plaza when off, strong play and show value.'],
+['What is the main dengue risk with water features?',['Moving water','Still water when pumps are off','Chlorinated water','Fish'],1,'Aedes breeds in still clean water within about a week.'],
+['Where should filter backwash go?',['Rain garden','Lake','Building sewer','Storm drain'],2,'Backwash is wastewater; the outlet must meet QCVN 14:2025/BTNMT.'],
+['How should a reflecting pool be lit?',['Underwater RGB lights','Light what it reflects: trees and facade','Floodlight the surface','No lighting at all is allowed'],1,'Lit surroundings double in the reflection without glare.'],
+['Koi need roughly what depth?',['300 mm','600 mm','1.2 to 1.8 m','3 m'],2,'Depth gives stable temperature and protection from birds.'],
+['For a 2.5 m smooth jet, the basin radius in calm air should be at least about…',['0.5 m','the jet height, 2.5 m','10 m','No basin needed'],1,'Spray falls within about one jet height in still air; more in wind.'],
+['On a podium, the feature basin should be…',['Laid directly on the roof membrane with no protection','A separately waterproofed box over a continuous roof membrane','Cast without waterproofing','Built only from glass'],1,'Box-in-box with leak detection protects the occupied space below.'],
+['Which QCVN sets surface water quality classes for lakes?',['QCVN 08:2023/BTNMT','QCVN 06:2022/BXD','QCVN 10:2024/BXD','QCVN 04:2021/BXD'],0,'QCVN 08:2023/BTNMT replaced QCVN 08-MT:2015.'],
+['Which metal should be kept out of fish ponds?',['316 stainless','Copper','EPDM','Granite'],1,'Copper is toxic to fish and plants.']];
+let qi=0,qs=0;
+function quiz(){const q=QZ[qi];$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;$('qP').style.width=(qi/QZ.length*100)+'%';$('qQ').textContent=q[0];$('qF').innerHTML='';$('qNext').hidden=true;$('qNext').textContent='Next question';
+ $('qO').innerHTML=q[1].map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}
+$('qO').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=QZ[qi],i=+b.dataset.i;$('qO').querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===q[2])x.classList.add('right')});if(i===q[2])qs++;else b.classList.add('wrong');$('qF').innerHTML=`<div class="fb"><b>${i===q[2]?'Right.':'Not quite.'}</b> ${esc(q[3])}</div>`;$('qNext').hidden=false;$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`});
+$('qNext').addEventListener('click',()=>{qi++;if(qi>=QZ.length){$('qP').style.width='100%';$('qN').textContent='Finished';$('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;$('qO').innerHTML='';$('qF').innerHTML='';$('qNext').hidden=false;$('qNext').textContent='Start again';qi=-1;qs=0;return}quiz()});
+
+/* ================= FIGURE SHELLS ================= */
+document.querySelectorAll('[data-figs]').forEach(box=>{box.innerHTML=box.dataset.figs.split(' ').map(k=>{const f=FIGS[k];return `<figure class="ill"><h3>${f.t}</h3><div class="sv"><svg data-ill="${k}" role="img" aria-label="${esc(f.t)}"></svg></div><p class="cap">${f.cap}</p><ol class="co">${f.co.map(c=>`<li>${c}</li>`).join('')}</ol></figure>`}).join('')});
+const done=new Set();
+function drawIll(sec){sec.querySelectorAll('svg[data-ill]').forEach(s=>{if(done.has(s))return;const f=FIGS[s.dataset.ill];if(!f)return;try{const [w,h,c]=f.d();svgSet(s,w,h,c);done.add(s)}catch(er){console.error(s.dataset.ill,er)}})}
+
+/* ================= WIRING ================= */
+function wire(){
+ const sp=store.get('wf-sel',null);if(sp){segSet('sB',sp.b);segSet('sW',sp.wh);setPair('sA',sp.A);$('sG').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',sp.gs.includes(b.dataset.v)));segSet('sM',sp.bud);segSet('sT',sp.tm);$('sK').checked=sp.kid;$('sWd').checked=sp.wind}
+ pair('sA',selUI);['sB','sW','sM','sT'].forEach(i=>seg(i,selUI));seg('sG',selUI,1);$('sK').addEventListener('change',selUI);$('sWd').addEventListener('change',selUI);
+ seg('bT',bldgUI);
+ const wp=store.get('wf-weir',null);const setW=p=>{setPair('wL',p.L);setPair('wH',p.H);setPair('wF',p.F);setPair('wP',p.P);setPair('wA',p.A);segSet('wE',p.e)};if(wp)setW(wp);
+ ['wL','wH','wF','wP','wA'].forEach(i=>pair(i,weirUI));seg('wE',weirUI);$('wPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setW(WP[b.dataset.p]);weirUI()});
+ ['jH','jD','jN','jV'].forEach(i=>pair(i,jetUI));seg('jT',jetUI);
+ const lp=store.get('wf-loss',null);if(lp){segSet('lC',lp.c);segSet('lF',lp.kf);setPair('lA',lp.A);setPair('lV',lp.V);setPair('lQ',lp.Q);setPair('lH',lp.h);$('lW').checked=lp.wind;setPair('lP',lp.tar)}
+ ['lA','lV','lQ','lH','lP'].forEach(i=>pair(i,lossUI));['lC','lF'].forEach(i=>seg(i,lossUI));$('lW').addEventListener('change',lossUI);
+ const sf=store.get('wf-safe',null);if(sf){setPair('sD',sf.D);setPair('sE',sf.Eh);segSet('sU',sf.u);segSet('sC',sf.ct);segSet('sV',sf.v);$('sR').checked=sf.rcd;$('sX').checked=sf.ent;$('sP').checked=sf.slip;$('sF').checked=sf.fen}
+ ['sD','sE'].forEach(i=>pair(i,safeUI));['sU','sC','sV'].forEach(i=>seg(i,safeUI));['sR','sX','sP','sF'].forEach(i=>$(i).addEventListener('change',safeUI));
+ seg('mF',matUI);seg('mtF',maintUI)}
+const NAMES=['sel','types','bldg','design','hyd','loss','safe','mat','light','inst','maint','trends','check','quiz'];
+function show(id){if(!NAMES.includes(id))id='sel';document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);drawIll($(id))}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+trendUI();wire();bTable();bldgUI();selUI();weirUI();jetUI();lossUI();safeUI();matUI();instUI();maintUI();probUI();srcUI();dbUI();quiz();show(location.hash.slice(1)||'sel');
+}
+
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>

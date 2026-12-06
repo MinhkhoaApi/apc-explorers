@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plants and trees explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical landscape-office guide; calm, exact, no hype.
+   IDEA: a planting schedule on a drawing sheet: pick the region, sun, soil, space and purpose, and the page ranks real Vietnamese street, park and garden plants, draws them at maturity, lays them out, details the pit and writes the care calendar.
+   PICTURE: live tree silhouettes against a person and a storey; a schematic regional map; a street plan and section that re-plant themselves; a click-to-plant garden whose canopies grow with a year slider; a tree pit section that resizes with the calliper; a 12-month care calendar per region.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red, construction blue, amber for cautions, green for plants; Arial 23px, same family as the series.
+   LAYOUT: full width; plant finder first; wrapped tabs. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#5a636e,#6c7784);--walk:light-dark(#d9d4cb,#3a3f46);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222);
+ --leaf:light-dark(#3f8f4e,#4fa65f);--leaf2:light-dark(#2d6e3b,#3c8a4c);--leaf3:light-dark(#86b85a,#6d9f45);--trunk:light-dark(#7a5536,#9a7050);--water:light-dark(#9cc7df,#24506b);--bldg:light-dark(#d7eaf7,#1c3349)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}h3{font-size:25px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:80ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+.sib{font-size:20px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:0 4px;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 21px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:12px 12px 8px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+@media(max-width:700px){nav.tabs{position:static}nav.tabs button{font-size:18px;padding:10px 8px 6px}}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+section.tab>h2{margin-bottom:10px}
+.lead{max-width:85ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:24px;align-items:start}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.short{height:clamp(320px,44vh,480px)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl>label,.ctl>.lbl{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:21px;margin-bottom:6px}
+.ctl label span,.ctl .lbl span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;width:100%;accent-color:var(--red);height:44px}
+input[type=number],input[type=search],select{font:21px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px}
+input[type=number]{width:96px;text-align:right}
+select{width:100%}
+input[type=search]{width:100%}
+.tog{display:flex;gap:10px;align-items:center;font-size:21px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.btn{font:bold 20px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true],.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.big{font-size:clamp(46px,4.6vw,68px);font-weight:bold;line-height:1;color:var(--ok);white-space:nowrap}
+.big.warnc{color:var(--amber)}.big.bad{color:var(--red)}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:21px}
+.fact b{display:block;font-size:17px;color:var(--mute)}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:21px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:16px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+.tag{font-size:15px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}.tag.gr{background:var(--okbg);color:var(--ok)}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{background:var(--paper)}
+.tbl td,.tbl th{font-size:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg);display:flex;flex-direction:column;gap:6px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.card:hover{border-color:var(--ink)}.card.sel{box-shadow:inset 0 0 0 3px var(--blue)}
+.card svg{width:100%;height:170px;background:var(--paper);border-radius:6px}
+.card h3{font-size:23px}.card .lat{font-style:italic;color:var(--mute);font-size:18px}
+.card .meta{font-size:18px;color:var(--mute)}
+.card .score{float:right;font-weight:bold;color:var(--ok);font-size:20px}
+.pills{display:flex;flex-wrap:wrap;gap:4px}.pill{font-size:15px;border-radius:999px;padding:1px 8px;background:var(--paper);border:1px solid var(--line)}.pill.g{background:var(--okbg);border-color:transparent;color:var(--ok)}.pill.a{background:var(--amberbg);border-color:transparent;color:var(--amber)}.pill.r{background:var(--redbg);border-color:transparent;color:var(--red)}
+.bars{display:grid;gap:8px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:12px;align-items:center;font-size:19px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:32px;line-height:32px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--leaf2)}
+.bar div span{color:light-dark(#fff,#0b0f14)!important}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+h2.sub{font-size:30px;margin:34px 0 10px}
+.cal{display:grid;grid-template-columns:minmax(150px,220px) repeat(12,minmax(0,1fr));gap:2px;font-size:17px;margin-top:12px}
+.cal>div{padding:6px 4px;background:var(--paper);min-height:38px;text-align:center}
+.cal .h{background:var(--ink);color:var(--bg);font-weight:bold}
+.cal .rl{text-align:left;font-weight:bold;padding-left:8px}
+.cal .x{background:var(--leaf);color:#fff;font-weight:bold}
+.cal .x.w{background:var(--blue)}.cal .x.p{background:var(--red)}.cal .x.f{background:var(--amber)}.cal .x.m{background:var(--leaf3);color:#14181f}.cal .x.k{background:var(--mute)}
+.cal .now{outline:3px solid var(--red);outline-offset:-3px}
+@media(max-width:800px){.cal{font-size:13px;grid-template-columns:minmax(90px,120px) repeat(12,minmax(0,1fr))}}
+.feat{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:18px;margin-top:16px}
+.ft{border:1px solid var(--line);border-radius:10px;padding:14px 16px}.ft svg{width:100%;height:180px;background:var(--paper);border-radius:6px;margin-bottom:8px}.ft h3{margin-bottom:6px}.ft p,.ft li{font-size:20px}
+.st{font-size:16px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap}.st.ok{background:var(--okbg);color:var(--ok)}.st.fix{background:var(--redbg);color:var(--red)}.st.up{background:var(--bluebg);color:var(--blue)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:23px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}.lk li:last-child{border:0}
+.quiz{max-width:900px}
+.q{font-size:28px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:23px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+.why{color:var(--mute);font-size:20px}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:20px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+.dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:8px 0;font-size:20px}.dl dt{color:var(--mute)}.dl dd{margin:0;font-weight:bold}
+.chk{list-style:none;padding:0;margin:10px 0}.chk li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:20px}.chk li i{flex:none;font-style:normal;font-weight:bold;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:17px}
+.chk .ok i{background:var(--ok)}.chk .no i{background:var(--red)}.chk .wa i{background:var(--amber)}.chk .inf i{background:var(--blue)}
+.mapwrap{position:relative}
+.region{cursor:pointer;stroke:var(--bg);stroke-width:1.5}.region:hover{filter:brightness(1.1)}.region.on{stroke:var(--ink);stroke-width:3}
+details.more{border:1px solid var(--line);border-radius:10px;padding:0 16px;margin-top:12px}details.more summary{cursor:pointer;font-weight:bold;padding:12px 0;min-height:44px}
+@media(max-width:600px){body{font-size:21px}th,td{padding:8px}.big{font-size:46px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <pattern id="pSoil" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#b9a88f"/><circle cx="5" cy="6" r="1.4" fill="#8e7d64"/><circle cx="16" cy="15" r="1.1" fill="#d5c6ae"/><circle cx="10" cy="20" r="1" fill="#7d6c55"/></pattern>
+ <pattern id="pTop" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#6f5a3e"/><circle cx="6" cy="8" r="1.4" fill="#4e3f2b"/><circle cx="17" cy="16" r="1.2" fill="#8a7253"/></pattern>
+ <pattern id="pGravel" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#cfcac0"/><circle cx="4" cy="4" r="3" fill="#a9a398"/><circle cx="12" cy="11" r="3.5" fill="#bdb6aa"/></pattern>
+ <pattern id="pMulch" width="20" height="10" patternUnits="userSpaceOnUse"><rect width="20" height="10" fill="#8a5a32"/><path d="M1 3h6M10 7h7M4 8h3" stroke="#5d3b1f" stroke-width="2"/></pattern>
+ <pattern id="pPave" width="30" height="15" patternUnits="userSpaceOnUse"><rect width="30" height="15" fill="#c9c2b6"/><path d="M0 0H30M0 15H30M15 0V15" stroke="#9d968a" stroke-width="1.5"/></pattern>
+ <pattern id="pCell" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#b9a88f"/><path d="M0 0H30V30" stroke="#55606b" stroke-width="3" fill="none"/></pattern>
+ <pattern id="pGrass" width="12" height="10" patternUnits="userSpaceOnUse"><rect width="12" height="10" fill="#6fae55"/><path d="M2 10V5M6 10V3M10 10V6" stroke="#3f7d32" stroke-width="1.5"/></pattern>
+ <pattern id="pHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8" stroke="#c8191e" stroke-width="2" opacity=".6"/></pattern>
+ <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+</defs></svg>
+
+<header>
+ <div class="wrap">
+  <h1>Plants and trees explorer</h1>
+  <p>Choose, lay out, plant and look after landscape plants the way a Vietnamese design office does. Pick a region, the sun, the soil, the space and the purpose, and the page ranks real street, park and garden plants, draws them at maturity, plants a street or a garden, details the tree pit and writes a 12-month care calendar for your region. The source PDF's garden features (lawn, shrubs, climbers, hedges, rockery, topiary, fernery and more) are explained and checked. Rules cited are the ones in force on 6 Dec 2026.</p>
+  <div class="chips"><span class="chip">Decree 258/2025/NĐ-CP on parks, trees and water surfaces (in force 9 Oct 2025; replaces Decree 64/2010)</span><span class="chip">TCVN 9257:2012 public urban greenery design</span><span class="chip">QCVN 01:2021/BXD construction planning</span><span class="chip">Hà Nội park and tree regulation, Oct 2026 (18 banned, 33 street species)</span></div>
+  <p class="sib" style="margin-top:14px">Landscape family: <a href="../landscape/">Landscape design</a>, <a href="../landscape-elements/">Landscape elements</a>, <a href="../green-roof/">Green roofs</a>, <a href="../landscape-utilities/">Landscape utilities</a>. Also: <a href="../siteplan/">Site plan</a>, <a href="../masterplan/">Urban master planning</a>, <a href="../lighting/">Lighting</a>, <a href="../materials/">Materials</a>, <a href="../amenities/">Amenities</a>, <a href="../guidelines/">Series index</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="finder" aria-selected="true">Plant finder</button>
+ <button role="tab" data-tab="catalogue" aria-selected="false">Catalogue and statistics</button>
+ <button role="tab" data-tab="regions" aria-selected="false">Regions and zones</button>
+ <button role="tab" data-tab="forms" aria-selected="false">Tree forms and sizes</button>
+ <button role="tab" data-tab="street" aria-selected="false">Street tree designer</button>
+ <button role="tab" data-tab="plan" aria-selected="false">Planting plan</button>
+ <button role="tab" data-tab="pit" aria-selected="false">Planting details</button>
+ <button role="tab" data-tab="care" aria-selected="false">Care calendar</button>
+ <button role="tab" data-tab="prune" aria-selected="false">Pruning and safety</button>
+ <button role="tab" data-tab="garden" aria-selected="false">Garden features</button>
+ <button role="tab" data-tab="rules" aria-selected="false">Rules and banned trees</button>
+ <button role="tab" data-tab="check" aria-selected="false">PDF check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Documents</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Quiz</button>
+</nav>
+
+<main class="wrap">
+
+<section class="tab on" id="finder" role="tabpanel">
+ <h2>Plant finder</h2>
+ <p class="lead">Tell the finder where and why you are planting. It keeps only plants that grow in that region and light, then ranks them by soil, space and purpose. Click a card to see the plant at maturity and send it to the street designer or the planting plan.</p>
+ <div class="calc">
+  <div>
+   <div class="row" style="justify-content:space-between;flex-wrap:wrap"><div id="fCount" class="why"></div><div class="btns" style="margin:0"><button class="btn" id="fToPlan">Add selected to planting plan</button><button class="btn" id="fToStreet">Use selected in street designer</button></div></div>
+   <div class="cards" id="fCards"></div>
+  </div>
+  <div class="panel" style="position:sticky;top:76px">
+   <div class="ctl"><div class="lbl">Region <span>climate zone</span></div><div class="seg" id="fReg" role="radiogroup"></div></div>
+   <div class="ctl"><div class="lbl">Sun <span>at the planting spot</span></div><div class="seg" id="fSun" role="radiogroup"></div></div>
+   <div class="ctl"><div class="lbl">Soil</div><div class="seg" id="fSoil" role="radiogroup"></div></div>
+   <div class="ctl"><label for="fSpace">Space</label><select id="fSpace"></select></div>
+   <div class="ctl"><div class="lbl">Purpose <span>pick any</span></div><div class="seg" id="fUse"></div></div>
+   <label class="tog"><input type="checkbox" id="fSafe" checked> Safe for public places (no toxic, thorny or banned plants)</label>
+   <label class="tog"><input type="checkbox" id="fLow"> Low upkeep only</label>
+   <label class="tog"><input type="checkbox" id="fNative"> Native species only</label>
+   <div id="fDetail" class="result" style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px"></div>
+  </div>
+ </div>
+</section>
+
+<section class="tab" id="catalogue" role="tabpanel">
+ <h2>Catalogue and statistics</h2>
+ <p class="lead">Every plant in the page's library, with the numbers behind it. Filter by group or search by Vietnamese, English or Latin name. Bars count the plants in the current filter.</p>
+ <div class="three" style="margin-top:10px">
+  <div class="ctl"><label for="cQ">Search</label><input type="search" id="cQ" placeholder="sấu, Delonix, palm…"></div>
+  <div class="ctl"><label for="cGrp">Group</label><select id="cGrp"></select></div>
+  <div class="ctl"><label for="cReg">Region</label><select id="cReg"></select></div>
+ </div>
+ <div class="three" id="cStats"></div>
+ <h2 class="sub">Plant library <span class="why" id="cN"></span></h2>
+ <div class="scroll"><table class="tbl" id="cTbl"></table></div>
+</section>
+
+<section class="tab" id="regions" role="tabpanel">
+ <h2>Regions and planting zones</h2>
+ <p class="lead">Vietnam spans 15 degrees of latitude and runs from sea level to 3,000 m, so a tree that thrives in Cần Thơ may sulk in Hà Nội's winter or snap in a Quảng Ngãi typhoon. Click a zone on the schematic map to see its climate, its risks and the plants that suit it.</p>
+ <div class="two">
+  <div><div class="fig" id="figMap" style="height:clamp(520px,80vh,820px)"><svg id="svMap" role="img" aria-label="Schematic map of Vietnam's planting zones"></svg></div>
+   <div class="legend" id="mapLeg"></div></div>
+  <div><div id="regInfo"></div>
+   <div class="fig short" style="margin-top:14px;height:300px"><svg id="svClim" role="img" aria-label="Monthly rainfall and evaporation"></svg></div>
+   <div class="legend"><span><b style="background:var(--blue)"></b>Rainfall, mm a month</span><span><b style="background:var(--amber);height:4px"></b>Reference evaporation ETo, mm a month</span></div>
+  </div>
+ </div>
+ <h2 class="sub">Planting zones inside one project</h2>
+ <p class="lead">Inside a site, plants are zoned by how much water and care they get, not only by beauty. Group plants of the same water need together (hydrozoning) so one valve waters one zone correctly.</p>
+ <div class="scroll"><table class="tbl" id="zoneTbl"></table></div>
+</section>
+
+<section class="tab" id="forms" role="tabpanel">
+ <h2>Tree forms and sizes</h2>
+ <p class="lead">Street and park trees are classed by height at maturity. Pick up to six plants to stand them side by side with a person and a 3.3 m storey, then move the slider to see them at planting, at 5, 10 and 20 years and at maturity.</p>
+ <div class="calc">
+  <div><div class="fig" id="figForms"><svg id="svForms" role="img" aria-label="Plants at a chosen age, to scale"></svg></div>
+   <div class="legend"><span><b style="background:var(--leaf)"></b>Evergreen crown</span><span><b style="background:var(--leaf3)"></b>Deciduous or semi-deciduous</span><span><b style="background:#e05a8a"></b>In flower (crown tinted)</span><span>Dashed lines: 10 m and 15 m size-class limits</span></div></div>
+  <div class="panel">
+   <div class="ctl"><label for="yrF">Age <span id="yrFv"></span></label><div class="row"><input type="range" id="yrF" min="0" max="40" step="1" value="40"></div></div>
+   <div class="ctl"><label for="formAdd">Add a plant</label><select id="formAdd"></select></div>
+   <div id="formList" class="pills" style="margin-bottom:14px"></div>
+   <div class="btns"><button class="btn" data-fp="street">Street trees</button><button class="btn" data-fp="flower">Flowering trees</button><button class="btn" data-fp="palm">Palms</button><button class="btn" data-fp="coast">Coastal</button></div>
+   <div class="facts">
+    <div class="fact g"><b>Small tree (tiểu mộc, loại 1)</b>Under 10 m at maturity. Narrow pavements, under power lines, courtyards.</div>
+    <div class="fact b"><b>Medium tree (trung mộc, loại 2)</b>10 to 15 m. Most city streets with pavements of about 5 m.</div>
+    <div class="fact a"><b>Large tree (đại mộc, loại 3)</b>Over 15 m. Wide pavements, medians, parks, green belts.</div>
+   </div>
+   <p class="why" style="margin-top:10px">Size classes are the long-standing Ministry of Construction convention from Circular 20/2005/TT-BXD; Circular 20/2009/TT-BXD sets minimum planting stock: small trees at least 2.0 m tall and 4 cm DBH, medium and large trees at least 3.0 m and 5 cm. Growth is a smooth curve fitted to typical rates <span class="flag">Verify</span> for your nursery stock.</p>
+  </div>
+ </div>
+</section>
+
+<section class="tab" id="street" role="tabpanel">
+ <h2>Street tree designer</h2>
+ <p class="lead">Set the pavement, the street and the tree. The plan and section redraw with each tree at the age you choose, and the checklist tests the layout against TCVN 9257:2012, Decree 258/2025 and office practice.</p>
+ <div class="calc">
+  <div>
+   <div class="fig short" id="figSP"><svg id="svSP" role="img" aria-label="Street plan with trees"></svg></div>
+   <div class="fig short" id="figSS" style="margin-top:14px"><svg id="svSS" role="img" aria-label="Street section with a mature tree"></svg></div>
+  </div>
+  <div class="panel">
+   <div class="ctl"><label for="sTree">Tree</label><select id="sTree"></select></div>
+   <div class="ctl"><label for="sW">Pavement width <span id="sWv"></span></label><input type="range" id="sW" min="1.5" max="10" step="0.5" value="5"></div>
+   <div class="ctl"><label for="sL">Street length <span id="sLv"></span></label><input type="range" id="sL" min="40" max="400" step="10" value="120"></div>
+   <div class="ctl"><label for="sS">Spacing <span id="sSv"></span></label><input type="range" id="sS" min="4" max="20" step="0.5" value="8"></div>
+   <div class="ctl"><label for="sC">Trunk to kerb <span id="sCv"></span></label><input type="range" id="sC" min="0.5" max="2" step="0.1" value="0.9"></div>
+   <div class="ctl"><label for="sY">Age <span id="sYv"></span></label><input type="range" id="sY" min="0" max="40" step="1" value="20"></div>
+   <div class="ctl"><label for="sD">Driveways on this length <span id="sDv"></span></label><input type="range" id="sD" min="0" max="8" step="1" value="2"></div>
+   <label class="tog"><input type="checkbox" id="sPow"> Overhead power line along the kerb</label>
+   <label class="tog"><input type="checkbox" id="sGrate" checked> Tree grate over the pit (paved pavement)</label>
+   <div style="margin-top:14px"><div class="big" id="sN"></div><div class="why" id="sNt"></div></div>
+   <ul class="chk" id="sChk"></ul>
+  </div>
+ </div>
+</section>
+
+<section class="tab" id="plan" role="tabpanel">
+ <h2>Planting plan</h2>
+ <p class="lead">Click inside the site to plant the chosen species. Move the age slider and watch each canopy grow to its mature spread. Overlapping crowns turn red; the shade figure tells you how much of the site is under canopy. Drag a plant to move it; shift-click or long-press it to remove it.</p>
+ <div class="calc">
+  <div><div class="fig" id="figPlan"><svg id="svPlan" role="img" aria-label="Interactive planting plan"></svg></div>
+   <div class="legend"><span><b style="background:var(--leaf);opacity:.6"></b>Canopy at the chosen age</span><span><b style="background:var(--red);opacity:.5"></b>Crowns closer than 70 % of their spread</span><span>Dashed circle: mature spread</span><span>Grid: 1 m</span></div></div>
+  <div class="panel">
+   <div class="ctl"><label for="pSp">Plant to place</label><select id="pSp"></select></div>
+   <div class="ctl"><label for="pY">Age <span id="pYv"></span></label><input type="range" id="pY" min="0" max="40" step="1" value="10"></div>
+   <div class="ctl"><label for="pW">Site width <span id="pWv"></span></label><input type="range" id="pW" min="8" max="60" step="1" value="24"></div>
+   <div class="ctl"><label for="pD">Site depth <span id="pDv"></span></label><input type="range" id="pD" min="8" max="40" step="1" value="16"></div>
+   <div class="btns"><button class="btn" data-pp="villa">Villa garden</button><button class="btn" data-pp="court">Courtyard</button><button class="btn" data-pp="park">Pocket park</button><button class="btn" id="pAuto">Auto-space chosen plant</button><button class="btn" id="pUndo">Undo</button><button class="btn" id="pClear">Clear</button></div>
+   <div class="big" id="pCov"></div><div class="why" id="pCovT"></div>
+   <div id="pList" style="margin-top:10px"></div>
+  </div>
+ </div>
+</section>
+
+<section class="tab" id="pit" role="tabpanel">
+ <h2>Planting details</h2>
+ <p class="lead">A street tree lives or dies below the pavement. Set the trunk calliper and the setting; the section redraws the root ball, pit, staking and soil, and the panel sizes them.</p>
+ <div class="calc">
+  <div><div class="fig" id="figPit"><svg id="svPit" role="img" aria-label="Tree pit section"></svg></div></div>
+  <div class="panel">
+   <div class="ctl"><label for="kCal">Trunk calliper at 1.3 m <span id="kCalv"></span></label><input type="range" id="kCal" min="4" max="20" step="1" value="8"></div>
+   <div class="ctl"><label for="kTree">Tree (for mature crown)</label><select id="kTree"></select></div>
+   <div class="ctl"><div class="lbl">Setting</div><div class="seg" id="kSet" role="radiogroup"><button role="radio" data-v="soft" aria-checked="true">Soft verge or park</button><button role="radio" data-v="pave" aria-checked="false">Paved pavement</button><button role="radio" data-v="cells" aria-checked="false">Paving on soil cells</button></div></div>
+   <div class="ctl"><div class="lbl">Staking</div><div class="seg" id="kStake" role="radiogroup"><button role="radio" data-v="stake" aria-checked="true">3 stakes and ties</button><button role="radio" data-v="guy" aria-checked="false">Underground guying</button></div></div>
+   <div class="facts" id="kOut"></div>
+  </div>
+ </div>
+ <h2 class="sub">Standard details</h2>
+ <div class="feat" id="detCards"></div>
+</section>
+
+<section class="tab" id="care" role="tabpanel">
+ <h2>Care calendar</h2>
+ <p class="lead">Pick a region and a plant group. The calendar sets planting windows, watering, feeding, pruning, pest watch and storm preparation from that region's rainy season, dry season and typhoon months. The water calculator sizes irrigation from evaporation and rainfall.</p>
+ <div class="three">
+  <div class="ctl"><label for="mReg">Region</label><select id="mReg"></select></div>
+  <div class="ctl"><label for="mGrp">Plant group</label><select id="mGrp"></select></div>
+  <div class="ctl"><label for="mAge">Stage</label><select id="mAge"><option value="new">Newly planted (first 2 years)</option><option value="est" selected>Established</option></select></div>
+ </div>
+ <div class="cal" id="calGrid"></div>
+ <div class="legend"><span><b style="background:var(--leaf)"></b>Plant</span><span><b style="background:var(--blue)"></b>Water</span><span><b style="background:var(--amber)"></b>Feed</span><span><b style="background:var(--red)"></b>Prune or storm prep</span><span><b style="background:var(--leaf3)"></b>Mulch, mow, weed</span><span><b style="background:var(--mute)"></b>Pest and disease watch</span><span>Red outline: this month</span></div>
+ <div id="calNotes" class="note"></div>
+ <h2 class="sub">Water calculator</h2>
+ <div class="calc">
+  <div class="panel">
+   <div class="ctl"><label for="wA">Planted area or crown area <span id="wAv"></span></label><input type="range" id="wA" min="1" max="500" step="1" value="40"></div>
+   <div class="ctl"><label for="wK">Plant water need</label><select id="wK"><option value="0.8">High: lawn, flower beds (0.8)</option><option value="0.5" selected>Moderate: shrubs, young trees (0.5)</option><option value="0.3">Low: established trees, palms (0.3)</option><option value="0.15">Very low: cacti and succulents (0.15)</option></select></div>
+   <div class="ctl"><label for="wM">Month</label><select id="wM"></select></div>
+   <div class="ctl"><label for="wE">Irrigation efficiency</label><select id="wE"><option value="0.9">Drip (90 %)</option><option value="0.75" selected>Sprinkler (75 %)</option><option value="0.6">Hose by hand (60 %)</option></select></div>
+  </div>
+  <div><div class="big" id="wOut"></div><div class="why" id="wOutT"></div><div class="bars" id="wBars"></div>
+   <p class="why" style="margin-top:12px">Need = ETo × plant factor × area − 70 % of rainfall, divided by efficiency. ETo and rainfall are typical monthly normals for one city per zone, rounded from published climate normals <span class="flag">Verify</span> with the nearest hydro-meteorological station. A newly planted tree needs its root ball wetted 2 to 3 times a week for the first 3 months whatever the figure says.</p></div>
+ </div>
+</section>
+
+<section class="tab" id="prune" role="tabpanel">
+ <h2>Pruning and storm safety</h2>
+ <p class="lead">Decree 258/2025 requires public urban trees to be pruned every year so they are safe in the storm season. Good pruning removes the right branches at the right cut; bad pruning (topping) makes a tree more dangerous. Choose a pruning type and the share of crown removed.</p>
+ <div class="calc">
+  <div><div class="fig" id="figPr"><svg id="svPr" role="img" aria-label="Pruning types on a tree"></svg></div></div>
+  <div class="panel">
+   <div class="ctl"><div class="lbl">Pruning type</div><div class="seg" id="prT" role="radiogroup"></div></div>
+   <div class="ctl"><label for="prP">Share of live crown removed <span id="prPv"></span></label><input type="range" id="prP" min="0" max="60" step="5" value="15"></div>
+   <div id="prOut" class="facts"></div>
+  </div>
+ </div>
+ <h2 class="sub">Where to cut</h2>
+ <div class="feat" id="cutCards"></div>
+ <h2 class="sub">Storm preparation checklist</h2>
+ <ul class="chk" id="stormChk"></ul>
+</section>
+
+<section class="tab" id="garden" role="tabpanel">
+ <h2>Garden features</h2>
+ <p class="lead">The source PDF lists the features of a "modern extensive garden". Each is drawn below with what it is, how it is used in Vietnam, and which local plants do the job. Corrections to the PDF are flagged; see the PDF check for the full list.</p>
+ <div class="feat" id="featCards"></div>
+ <h2 class="sub">Making a lawn</h2>
+ <div class="scroll"><table class="tbl" id="lawnTbl"></table></div>
+ <h2 class="sub">Lawn grasses for Vietnam</h2>
+ <div class="scroll"><table class="tbl" id="grassTbl"></table></div>
+</section>
+
+<section class="tab" id="rules" role="tabpanel">
+ <h2>Rules and banned trees</h2>
+ <p class="lead">What the law says about planting, protecting, pruning and felling urban trees, and the species a city may ban on its streets. Type a name to check it against Hà Nội's October 2026 lists.</p>
+ <div class="two">
+  <div>
+   <div class="ctl"><label for="rQ">Check a species against Hà Nội's lists</label><input type="search" id="rQ" placeholder="bằng lăng, trúc đào, sữa…"></div>
+   <div id="rOut"></div>
+   <h2 class="sub">Hà Nội, October 2026</h2>
+   <div class="three"><div class="lk"><h3>18 banned in public places</h3><ul id="hnBan"></ul></div><div class="lk"><h3>33 allowed on streets and public areas</h3><ul id="hnOk"></ul></div></div>
+  </div>
+  <div>
+   <h2 class="sub" style="margin-top:0">Key rules</h2>
+   <div class="facts" id="ruleFacts"></div>
+  </div>
+ </div>
+ <h2 class="sub">Green space standards</h2>
+ <div class="scroll"><table class="tbl" id="greenTbl"></table></div>
+ <div class="ctl" style="margin-top:20px;max-width:900px"><label for="gPop">Green space check: population <span id="gPopv"></span></label><input type="range" id="gPop" min="5000" max="3000000" step="5000" value="250000"><div class="why" id="gOut"></div></div>
+ <h2 class="sub">Clearances</h2>
+ <div class="scroll"><table class="tbl" id="clrTbl"></table></div>
+</section>
+
+<section class="tab" id="check" role="tabpanel">
+ <h2>PDF check</h2>
+ <p class="lead">Each claim in the source PDF checked against current practice and Vietnamese rules. <span class="st ok">Correct</span> agrees; <span class="st fix">Corrected</span> the PDF is wrong or misleading; <span class="st up">Added</span> the PDF omits something important; <span class="st ver">Verify</span> not confirmed against an official text.</p>
+ <div class="scroll"><table class="tbl" id="chkTbl"></table></div>
+</section>
+
+<section class="tab" id="docs" role="tabpanel">
+ <h2>Standards and documents</h2>
+ <div class="links" id="docLinks"></div>
+</section>
+
+<section class="tab" id="quiz" role="tabpanel">
+ <h2>Quiz</h2>
+ <div class="quiz"><div class="why" id="qN"></div><div class="progress"><div id="qP"></div></div><div class="q" id="qQ"></div><div id="qO"></div><div id="qF"></div><button class="btn dark" id="qNext" hidden>Next question</button></div>
+</section>
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> Source PDF "Plant Tree" (landscape gardening notes); Decree 258/2025/NĐ-CP on management of parks, trees and water surfaces (9 Oct 2025), which repealed Decree 64/2010/NĐ-CP; TCVN 9257:2012 public urban greenery planning, design standard; QCVN 01:2021/BXD construction planning; Circulars 20/2005/TT-BXD and 20/2009/TT-BXD on urban tree management; Hà Nội People's Committee regulation on parks, trees and water surfaces (Oct 2026) as reported by VietnamPlus and Tiền Phong; ANSI A300 pruning and ANSI Z60.1 nursery stock (practice). Links in Documents.</p>
+ <p style="margin:0">Checked on 6 Dec 2026. This page is a learning aid, not a specification. Plant data are design judgement for typical conditions; climate figures are rounded normals. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text. Drawings are schematic unless they show dimensions.</p>
+</div></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const f1=v=>(Math.round(v*10)/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const VER='<span class="flag">Verify</span>',PRA='<span class="tag typ">Practice</span>',REQ=t=>`<span class="tag req">${t}</span>`;
+const PROBE=document.createElement('i');PROBE.style.display='none';document.body.appendChild(PROBE);const CC={};const css=n=>{if(CC[n])return CC[n];PROBE.style.color=`var(${n})`;return CC[n]=getComputedStyle(PROBE).color};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+/* ---------- regions ---------- */
+const REG={
+ N:{name:'North (Bắc Bộ)',short:'North',city:'Hà Nội',col:'#4f8fc0',
+  rain:[18,26,44,90,188,240,288,318,265,130,43,23],eto:[2.0,2.0,2.3,3.0,4.0,4.0,4.2,3.8,3.5,3.0,2.5,2.1],
+  t:'16 °C in January to 29 °C in July; cold dry monsoon Nov to Mar with drizzle in Feb and Mar; frosts only in the mountains.',
+  wet:[5,6,7,8,9],dry:[11,12,1,2,3],ty:[7,8,9],plant:[2,3,4,8,9],storm:[5,6],feed:[3,8],form:[12,1,2],cold:[12,1,2],
+  risk:['Cold snaps below 10 °C hurt coconut, royal palm and other southern species','Typhoons Jul to Sep; heavy summer rain on clay','Dry, dusty winter: water new trees Nov to Apr'],
+  pick:['sau','longnao','lathoa','nhoi','saoden','banglang','sua','vanganh','ngoclan','bantrang']},
+ C:{name:'Central coast (Duyên hải miền Trung)',short:'Central',city:'Đà Nẵng',col:'#d08a2e',
+  rain:[96,33,22,27,62,87,85,103,350,613,366,199],eto:[2.5,3.0,3.8,4.5,5.2,5.5,5.5,5.0,4.0,3.2,2.6,2.3],
+  t:'21 °C in January to 29 °C in June; hot dry Lào wind May to Aug; very wet Sep to Dec.',
+  wet:[9,10,11,12],dry:[3,4,5,6,7,8],ty:[9,10,11],plant:[8,9,1,2],storm:[7,8],feed:[2,8],form:[1,2],cold:[],
+  risk:['Strongest typhoons of the country Sep to Nov: choose wind-firm, deep-rooted trees','Hot dry Lào wind scorches young leaves; mulch and shade new stock','Sandy coastal soils drain fast and hold few nutrients'],
+  pick:['muu','vietmim','limxet','bangdl','saoden','dauri','sanle','phuong','bangla','giang']},
+ H:{name:'Central Highlands (Tây Nguyên)',short:'Highlands',city:'Buôn Ma Thuột / Đà Lạt',col:'#8a6bb8',
+  rain:[3,6,30,95,220,250,270,300,300,180,60,15],eto:[4.0,4.8,5.2,4.8,4.0,3.5,3.3,3.2,3.2,3.3,3.4,3.6],
+  t:'Buôn Ma Thuột 24 °C year round; Đà Lạt (1,500 m) 18 °C. Long, windy dry season Nov to Apr.',
+  wet:[5,6,7,8,9,10],dry:[11,12,1,2,3,4],ty:[],plant:[5,6,7],storm:[4],feed:[5,9],form:[12,1],cold:[],
+  risk:['Six-month dry season: irrigation for 2 years is essential','Red basalt soils are deep and fertile but acid; Đà Lạt suits pines and cool-climate flowers','Strong dry-season wind on plateaux; stake new trees'],
+  pick:['thong','maianh','saoden','dauri','kenhong','phuong','chuongv','lathoa','muonghy','giang']},
+ S:{name:'South (Nam Bộ)',short:'South',city:'TP. Hồ Chí Minh',col:'#3f9a5a',
+  rain:[14,4,12,50,218,312,294,270,327,267,116,48],eto:[4.0,4.6,5.0,5.0,4.3,3.9,3.9,3.8,3.6,3.6,3.6,3.7],
+  t:'27 to 29 °C year round; rainy May to Nov, dry Dec to Apr; few typhoons.',
+  wet:[5,6,7,8,9,10,11],dry:[12,1,2,3,4],ty:[11],plant:[5,6,7],storm:[4,5],feed:[5,9],form:[1,2],cold:[],
+  risk:['Sudden afternoon storms in the rainy season topple shallow-rooted or top-heavy trees','Salinity intrusion in the Mekong Delta Feb to Apr','Soft alluvial and acid sulphate soils: raised beds and good drainage'],
+  pick:['saoden','dauri','chuongv','kenhong','giang','viet','muonghy','banglang','dauvang','cauvua']},
+ K:{name:'Coast and islands (ven biển, hải đảo)',short:'Coastal',city:'Nha Trang / Trường Sa',col:'#2aa6a6',
+  rain:[55,20,25,30,50,45,40,50,160,340,360,170],eto:[3.4,3.9,4.4,4.8,5.2,5.2,5.3,5.2,4.4,3.6,3.1,3.1],
+  t:'25 to 29 °C; salt spray, sand and strong wind all year; typhoons Sep to Dec.',
+  wet:[9,10,11,12],dry:[1,2,3,4,5,6,7,8],ty:[9,10,11,12],plant:[8,9],storm:[7,8],feed:[3,9],form:[1,2],cold:[],
+  risk:['Salt spray burns leaves of most inland species: plant a salt-tolerant front row','Wind: low, dense, flexible species first; shelter belts of phi lao behind dunes','Sand holds little water or nutrient: add compost, mulch, drip'],
+  pick:['muu','phong','phi','bang','tra','limxet','viet','dua','bangdl','bogai']}
+};
+const REGK=['N','C','H','S','K'];
+
+/* ---------- plant library ----------
+ [id, vn, latin, en, grp, form, H, W, rate, regions, sun, soil, drought0-3, wind0-3, ever(1/0), flower colour, flower months, uses, Hanoi list, warnings, note] */
+const RAW=[
+['saoden','Sao đen','Hopea odorata','Sao tree','tree','oval',30,10,'m','NCHS','F','lca',2,3,1,'','','sh st na wb','A','','Native dipterocarp; straight trunk, deep roots, very wind-firm. A first choice for wide streets in the south, now planted in Hà Nội too.'],
+['dauri','Dầu rái','Dipterocarpus alatus','Yang tree','tree','column',35,12,'m','CHS','F','lca',2,3,1,'','','sh st na','A','','Tall native giant for medians and parks; sheds large winged fruit, so keep away from car parks.'],
+['sau','Sấu','Dracontomelon duperreanum','Dragon plum','tree','round',25,14,'m','N','F','lc',1,2,1,'','','sh st na','A','fruit','Hà Nội\'s signature street tree. Fruit drops in summer; keep clear of seating.'],
+['longnao','Long não','Cinnamomum camphora','Camphor tree','tree','round',20,15,'s','NC','FP','lca',1,2,1,'','','sh st fr','A','','Aromatic, pest-resistant, dense evergreen shade; slow but long-lived.'],
+['lathoa','Lát hoa','Chukrasia tabularis','Chickrassy','tree','oval',25,10,'m','NCH','F','lca',2,2,0,'','','sh st na','A','','Native timber tree with a light, open crown; briefly deciduous in the dry season.'],
+['nhoi','Nhội','Bischofia javanica','Bishop wood','tree','round',20,12,'m','NC','F','cl',1,2,1,'','','sh st na wa','A','','Tolerates wet clay and flooding; Hà Nội lakesides. Can host scale insects.'],
+['banglang','Bằng lăng nước','Lagerstroemia speciosa','Queen\'s crape myrtle','tree','round',15,10,'m','NCHSK','F','lcs',2,2,0,'#9b6bd0','5-7','sh st fl na','A','','Purple flowers in early summer; drops leaves briefly in the dry season. Reliable everywhere.'],
+['phuong','Phượng vĩ','Delonix regia','Flame tree (Gulmohar)','tree','umbrella',12,15,'f','NCHSK','F','lcs',3,1,0,'#e2412d','5-7','sh fl','A','brittle roots','The PDF\'s Gulmohar. Iconic school tree with wide umbrella; brittle branches and surface roots, so prune before storms and give it space.'],
+['muonghy','Muồng hoàng yến','Cassia fistula','Golden shower','tree','oval',12,8,'m','NCHSK','F','lcs',3,2,0,'#f2c230','3-6','fl st','A','','The PDF\'s Golden Shower. Hanging yellow chains; very drought-tolerant.'],
+['muongdao','Muồng hoa đào','Cassia javanica','Pink shower','tree','umbrella',15,12,'m','NCS','F','lc',2,2,0,'#f19ac0','4-6','fl sh','A','','The PDF\'s Pink Shower. Spreading crown covered in pink in late spring.'],
+['bantrang','Ban trắng','Bauhinia variegata','Orchid tree','tree','round',8,6,'m','NH','F','lca',2,1,0,'#f4eef4','2-4','fl','A','','Northern mountain flower (Điện Biên). Small tree for courtyards and narrow pavements.'],
+['chuongv','Chuông vàng','Handroanthus chrysotrichus','Golden trumpet tree','tree','oval',8,5,'m','CHSK','F','lcs',3,2,0,'#f5c400','2-4','fl st','A','','Bare tree turns solid yellow in the dry season. Small, so good under power lines.'],
+['kenhong','Kèn hồng','Tabebuia rosea','Pink trumpet tree','tree','oval',15,10,'f','CHS','F','lcs',2,2,0,'#f29ac4','2-4','fl st sh','A','','Pink spring flowering street tree, common in Hồ Chí Minh City.'],
+['giang','Giáng hương','Pterocarpus macrocarpus','Burma padauk','tree','round',20,12,'m','CHS','F','lcs',3,2,0,'#f4c430','4-5','sh st fr na','A','','Fragrant yellow bloom for a few days after the first rain. Valuable timber.'],
+['locvung','Lộc vừng','Barringtonia acutangula','Indian oak','tree','weep',8,8,'s','NCSK','F','lc',1,2,0,'#c8283c','5-8','fl wa na','A','','Hanging red tassels; loves lakesides and wet ground. Lake Hoàn Kiếm.'],
+['ngoclan','Ngọc lan','Michelia alba','White champak','tree','oval',15,8,'m','NCS','FP','la',1,1,1,'#f7f3e3','4-9','fr sh','A','','Strongly fragrant white flowers; brittle in storms, prune annually.'],
+['hoanglan','Hoàng lan','Cananga odorata','Ylang-ylang','tree','column',15,6,'f','NCS','FP','la',1,1,1,'#d9d04a','4-8','fr','A','','Drooping branches, scented yellow-green flowers. Light-wooded.'],
+['vanganh','Vàng anh','Saraca dives','Yellow saraca','tree','round',10,8,'s','NC','FP','la',1,2,1,'#f2a33a','3-5','fl na','A','','Native small tree that flowers in shade; courtyards and schools.'],
+['sanle','Săng lẻ','Lagerstroemia calyculata','Săng lẻ','tree','column',25,8,'m','NCHS','F','lca',3,3,0,'','','sh st na','A','','Native, straight and wind-firm; smooth mottled bark.'],
+['chieulieu','Chiêu liêu','Terminalia calamansanai','Chiêu liêu','tree','spread',20,12,'m','CHS','F','lc',2,2,0,'','','sh st na','A','','Tiered native street tree in the south.'],
+['bangdl','Bàng Đài Loan','Terminalia mantaly','Madagascar almond','tree','spread',15,8,'m','NCSK','F','lcsx',2,3,1,'','','st sc','A','','Tiered pagoda crown, small leaves, tidy; tolerates salt and wind.'],
+['bang','Bàng','Terminalia catappa','Indian almond','tree','spread',20,16,'f','NCSK','F','lcsx',2,3,0,'','','sh wb','','fruit','Classic beach tree; turns red and drops leaves in winter. Large fruit and leaf litter; many cities avoid it on narrow pavements.'],
+['limxet','Lim xẹt','Peltophorum pterocarpum','Copper pod','tree','umbrella',15,12,'f','NCHSK','F','lcsx',3,2,1,'#f0c020','4-7','sh fl wb','','','The PDF\'s Copper Shield tree. Fast, tough, salt-tolerant shade.'],
+['viet','Viết','Mimusops elengi','Spanish cherry','tree','round',15,10,'s','CSK','FP','lcsx',2,3,1,'#f4efe0','3-6','sh st fr','','','Dense evergreen, fragrant tiny flowers, tolerates salt; excellent compact street tree.'],
+['muu','Mù u','Calophyllum inophyllum','Alexandrian laurel','tree','round',15,12,'s','CSK','F','scx',2,3,1,'#f6f2e6','3-6','sh wb fr na','','','The coastal tree: salt spray, sand and typhoon wind. Fragrant white flowers.'],
+['tra','Tra làm chiếu','Thespesia populnea','Portia tree','tree','round',10,8,'f','CSK','F','scx',2,3,1,'#f2d34a','1-12','sh wb na','','','The PDF\'s "Indian tulip tree". Shoreline and estuary tree, flowers most of the year.'],
+['phi','Phi lao','Casuarina equisetifolia','Casuarina, she-oak','tree','cone',25,6,'f','NCSK','F','sx',3,3,1,'','','wb er tp','','','Windbreak behind dunes; fixes sand. The PDF lists it for hedges and topiary; it clips well when young.'],
+['phong','Phong ba','Heliotropium foertherianum','Octopus bush','shrub','round',5,5,'m','K','F','sx',3,3,1,'#f4f4ee','1-12','wb na','','','Grows on Trường Sa coral sand where little else survives; with bão táp, the island species.'],
+['bogai','Bão táp (Bàng vuông)','Barringtonia asiatica','Fish poison tree','tree','round',15,12,'m','K','F','sx',2,3,1,'#f4eef4','4-8','sh wb','','tox','Island shade tree with box-shaped floating fruit; seeds are poisonous.'],
+['thong','Thông ba lá','Pinus kesiya','Khasi pine','tree','cone',30,8,'m','H','F','sa',2,2,1,'','','sh na er','','','Đà Lạt\'s pine forests; needs cool highland climate and acid, well-drained soil.'],
+['maianh','Mai anh đào','Prunus cerasoides','Himalayan cherry','tree','round',10,8,'m','H','F','la',1,1,0,'#f3a3c0','12-2','fl na','','','Pink winter flowering in Đà Lạt; needs cool highlands.'],
+['dao','Đào','Prunus persica','Peach','tree','round',5,4,'f','N','F','la',1,1,0,'#f48fb1','1-2','fl po','','','Tết flowering tree of the north; short-lived, needs winter chill.'],
+['maivang','Mai vàng','Ochna integerrima','Yellow apricot','shrub','round',4,3,'s','CS','F','las',2,2,0,'#f6c900','1-2','fl po na','','','Tết flowering tree of the south and centre; pot or garden.'],
+['sua','Hoa sữa','Alstonia scholaris','Devil tree','tree','spread',25,12,'f','NCS','F','lc',2,1,1,'#eeeadc','10-11','sh','','odor brittle','Heavy autumn scent troubles many people; not on Hà Nội\'s 2026 street list, so avoid near homes.'],
+['xacu','Xà cừ','Khaya senegalensis','African mahogany','tree','round',30,18,'f','NCS','F','lcs',3,1,1,'','','sh','','brittle roots','Planted in thousands in the 1960s to 90s. Huge, but surface roots lift pavements and old trees fail in storms; most cities no longer plant it on streets.'],
+['sodo','Sò đo cam','Spathodea campanulata','African tulip tree','tree','oval',18,10,'f','CHS','F','lc',1,1,1,'#e8572a','1-4','fl','','brittle','Brilliant orange, but weak wood and spreading seedlings; parks only.'],
+['metay','Me tây','Samanea saman','Rain tree','tree','umbrella',25,30,'f','CS','F','lcs',3,2,0,'','','sh','','roots','Vast umbrella for parks and resorts; needs 30 m of space, roots spread wide.'],
+['keo','Keo lá tràm','Acacia auriculiformis','Earleaf acacia','tree','oval',20,10,'f','NCHSK','F','sca',3,1,1,'','','er','','brittle inv','Fast for degraded land and forestry; brittle and self-seeds. Not a street tree.'],
+['muongden','Muồng đen','Senna siamea','Siamese cassia','tree','round',15,10,'f','NCHS','F','lcs',3,2,1,'#f2c230','8-11','sh','','','Hardy shade for dry places; leaf litter heavy.'],
+['si','Si','Ficus benjamina','Weeping fig','tree','weep',15,15,'m','NCSK','FP','lcs',2,2,1,'','','sh wa tp','','roots','Pagoda and lakeside tree; aggressive roots, keep 10 m from buildings and pipes. Clips into topiary in pots.'],
+['butmoc','Bụt mọc','Taxodium distichum','Bald cypress','tree','cone',25,8,'m','NS','F','cl',1,2,0,'','','wa','A','','Grows standing in water with "knee" roots; on Hà Nội\'s lakeside list.'],
+['bando','Bần chua','Sonneratia caseolaris','Mangrove apple','tree','round',15,10,'f','SK','F','cx',0,2,1,'','','wa wb na','','','Estuary mangrove; protects river banks in the Mekong Delta.'],
+['xoai','Xoài','Mangifera indica','Mango','tree','round',15,12,'m','CHS','F','lcs',2,2,1,'','','sh','A','fruit','On Hà Nội\'s 2026 list; fruit drop needs a picking plan where people walk.'],
+['dua','Dừa','Cocos nucifera','Coconut palm','palm','palm',20,7,'m','CSK','F','sxl',2,3,1,'','','wb','','fruit','Coastal symbol, very salt-tolerant. Falling nuts: harvest before ripe over paths. Struggles in northern winters.'],
+['cauvua','Cau vua','Roystonea regia','Royal palm','palm','palm',20,6,'m','CS','F','lcs',2,2,1,'','','st','','','Smooth grey column trunk for formal avenues and medians.'],
+['coDau','Cọ dầu','Elaeis guineensis','Oil palm','palm','palm',12,8,'m','NCS','F','lc',2,2,1,'','','st','A','','On Hà Nội\'s street list; broad, heavy fronds.'],
+['chala','Chà là','Phoenix sylvestris','Silver date palm','palm','palm',10,6,'s','NCHSK','F','lcsx',3,3,1,'','','st po','A','thorn','Spiny frond bases; keep spines out of reach on paths.'],
+['cauvang','Cau vàng (cau bụi)','Dypsis lutescens','Golden cane palm','palm','clump',6,3,'m','CS','FPS','la',1,1,1,'','','sc po','','','Clumping palm for screens, pots and verandas; the PDF notes palms make excellent pot plants.'],
+['coTa','Cọ ta','Livistona chinensis','Chinese fan palm','palm','palm',10,4,'s','NCS','FP','lc',2,2,1,'','','po','','','Fan-leaved palm; slow, tolerates the northern winter.'],
+['ngam','Rẻ quạt (Chuối rẻ quạt)','Ravenala madagascariensis','Traveller\'s palm','palm','fan',10,5,'m','CS','F','lc',1,1,1,'','','po','','','The PDF\'s Traveller\'s palm: a fan in one plane. Not a true palm (Strelitziaceae).'],
+['vantue','Vạn tuế','Cycas revoluta','Sago palm','palm','clump',3,2,'s','NCHSK','FP','lcs',3,2,1,'','','po tp','','tox','Cycad, not a palm; all parts toxic, keep away from children\'s play.'],
+['ngau','Ngâu','Aglaia duperreana','Chinese perfume plant','shrub','round',3,2,'s','NCS','FP','lc',2,2,1,'#e9cf2b','6-9','sc fr tp','','','Tiny scented flowers; clips into balls and hedges.'],
+['chuoi','Chuỗi ngọc','Duranta erecta','Golden dewdrop','shrub','hedge',1.5,1,'f','NCHSK','FP','lcs',2,2,1,'#8f73c9','1-12','sc','','tox','The PDF\'s Duranta: the most common clipped hedge in Vietnam. Berries mildly toxic.'],
+['dambut','Dâm bụt','Hibiscus rosa-sinensis','Chinese hibiscus','shrub','hedge',2.5,1.5,'f','NCHSK','FP','lcs',2,2,1,'#e0354a','1-12','sc fl','','','Flowering hedge, traditional village fence.'],
+['trang','Trang (mẫu đơn)','Ixora chinensis','Ixora','shrub','round',1.5,1.2,'m','CS','FP','la',2,2,1,'#e6452e','1-12','fl sc','','','Compact flowering shrub for beds and low hedges; likes acid soil.'],
+['dinhlang','Đinh lăng','Polyscias fruticosa','Ming aralia','shrub','column',2,0.8,'m','NCS','FP','lc',2,1,1,'','','sc po','','','The PDF\'s Aralia: upright foliage shrub for narrow hedges and pots.'],
+['cotong','Cô tòng','Codiaeum variegatum','Croton','shrub','round',1.5,1,'m','CS','FP','lc',1,1,1,'','','po sc','','tox','Coloured leaves; sap irritant.'],
+['danhdanh','Dành dành','Gardenia jasminoides','Cape jasmine','shrub','round',1.5,1.2,'m','NCS','FP','la',1,1,1,'#fbfaf2','4-6','fr fl po','','','The PDF\'s Cape Jasmine. Fragrant white flowers; acid soil.'],
+['ngocbut','Ngọc bút','Tabernaemontana divaricata','Crape jasmine','shrub','round',2,1.5,'m','NCS','FPS','lc',2,2,1,'#fbfaf2','1-12','fl sc','','','White pinwheel flowers, takes part shade.'],
+['caytung','Tùng la hán','Podocarpus macrophyllus','Buddhist pine','shrub','cone',6,2,'s','NCH','FP','lca',2,2,1,'','','tp sc','','','Classic topiary and formal screen; slow and very long-lived.'],
+['hoangnam','Hoàng nam','Polyalthia longifolia','Indian mast tree','tree','column',15,3,'m','CS','F','lc',2,3,1,'','','sc wb st','','','The PDF\'s Polyalthia: a green column for screens and narrow strips.'],
+['camtu','Cẩm tú mai','Cuphea hyssopifolia','False heather','ground','ground',0.4,0.5,'f','NCHS','FP','las',2,2,1,'#b07acc','1-12','gc fl','','','Low purple edging and groundcover.'],
+['ngusac','Ngũ sắc (bông ổi)','Lantana camara','Lantana','shrub','round',1.5,1.5,'f','NCHSK','F','lcs',3,2,1,'#f39c33','1-12','fl','','tox inv','The PDF suggests it for hedges. It self-seeds into wild land and the berries are toxic; avoid or use sterile cultivars.'],
+['trucdao','Trúc đào','Nerium oleander','Oleander','shrub','round',3,2,'m','NCHSK','F','lcsx',3,3,1,'#f08fb0','1-12','fl','B','tox','Every part is poisonous. Banned in Hà Nội\'s public places (2026), though TCVN 9257:2012 Annex E still lists it.'],
+['thongthien','Thông thiên','Thevetia peruviana','Yellow oleander','shrub','round',4,3,'f','NCS','F','lcs',3,2,1,'#f6d32a','1-12','fl','B','tox','Highly poisonous seeds. Banned in Hà Nội public places.'],
+['badau','Bã đậu (vông đồng)','Hura crepitans','Sandbox tree','tree','round',25,15,'f','NCS','F','lc',2,2,1,'','','sh','B','tox thorn','Spiny trunk, toxic sap and exploding fruit. Banned in Hà Nội public places.'],
+['hoagiay','Hoa giấy','Bougainvillea spectabilis','Bougainvillea','climber','climb',6,4,'f','NCHSK','F','lcsx',3,2,1,'#d6338a','1-12','cl fl tp','','thorn','The PDF\'s Paper flower. Drought, salt and heat tolerant; thorny, so keep from walkways at hand height.'],
+['huynhanh','Huỳnh anh','Allamanda cathartica','Golden trumpet','climber','climb',4,3,'f','CS','F','lc',2,1,1,'#f4d21e','1-12','cl fl','','tox','The PDF\'s "Attamanda". Latex is toxic.'],
+['suquan','Sử quân tử','Combretum indicum','Rangoon creeper','climber','climb',8,4,'f','NCS','F','lc',2,1,1,'#e04d78','4-10','cl fl fr','','','The PDF\'s Rangoon creeper; scented, white turning red.'],
+['catdang','Cát đằng','Thunbergia grandiflora','Blue trumpet vine','climber','climb',10,5,'f','NCHS','FP','lc',2,1,1,'#8b8fd8','1-12','cl fl','','inv','Vigorous pergola cover; can smother trees if neglected.'],
+['tigon','Ti gôn','Antigonon leptopus','Coral vine','climber','climb',6,3,'f','NCS','F','lcs',3,2,0,'#f07ca8','5-11','cl fl','','inv','The PDF\'s Polygonaceae climber. Pink lace; self-seeds.'],
+['maixanh','Mai xanh','Petrea volubilis','Purple wreath','climber','climb',6,3,'m','CS','F','lc',2,1,1,'#7c6bd1','2-5','cl fl','','','The PDF\'s Purple wreath; woody climber for arches.'],
+['chieutim','Chiều tím','Mansoa alliacea','Garlic vine','climber','climb',4,2,'m','CS','FP','lc',2,1,1,'#a265c7','9-12','cl fl','','','A Bignoniaceae climber (the PDF\'s Bignoniaceae group); flowers fade from violet to white.'],
+['traubaa','Trầu bà','Epipremnum aureum','Money plant (pothos)','climber','climb',3,1,'f','NCS','PS','lc',1,1,1,'','','cl po gc','','tox','The PDF\'s Money plant; indoor and shade, climbs trunks and walls.'],
+['nhai','Nhài','Jasminum sambac','Arabian jasmine','climber','climb',2,1.5,'m','NCS','FP','lc',1,1,1,'#fbfaf2','4-10','fr fl po','','','The PDF\'s Jasminum. Scented, for pots and low trellis.'],
+['chanhday','Chanh dây','Passiflora edulis','Passion fruit','climber','climb',6,4,'f','NCHS','F','lc',1,1,1,'#ead7f3','4-9','cl','','','The PDF\'s Passion flower; edible fruit, quick pergola cover.'],
+['lagung','Cỏ lá gừng','Axonopus compressus','Carpet grass','grass','grass',0.1,0,'f','NCHS','FP','lca',1,2,1,'','','la er','','','Broad-leaved, shade-tolerant tropical lawn; low-cost, popular in parks.'],
+['nhung','Cỏ nhung Nhật','Zoysia matrella','Manila grass','grass','grass',0.08,0,'s','NCHSK','F','lcs',2,2,1,'','','la','','','Dense fine lawn for villas and resorts; slow to establish, slow to mow.'],
+['bermuda','Cỏ Bermuda','Cynodon dactylon','Bermuda grass (Doob)','grass','grass',0.05,0,'f','NCHSK','F','lcsx',3,2,1,'','','la er','','','The PDF\'s Doob and Dwarf Bermuda. Sports turf; full sun only.'],
+['paspalum','Cỏ Paspalum','Paspalum vaginatum','Seashore paspalum','grass','grass',0.05,0,'f','SK','F','sx',2,3,1,'','','la er','','','Lawn for salty water and coastal resorts; can be watered with brackish water.'],
+['dau','Cỏ đậu','Arachis pintoi','Pinto peanut','ground','ground',0.2,0.5,'f','NCHS','FP','lcs',2,2,1,'#f4d21e','1-12','gc er','','','Low-mow groundcover that fixes nitrogen; slopes and medians.'],
+['rauden','Rau dền đỏ (Alternanthera)','Alternanthera ficoidea','Joseph\'s coat','ground','ground',0.2,0.3,'f','NCS','F','lc',1,1,1,'','','gc','','','The PDF\'s carpet-bed plant ("Auernanthera"): clipped into letters and patterns.'],
+['vantho','Cúc vạn thọ','Tagetes erecta','African marigold','flower','bed',0.6,0.4,'f','NCHS','F','lc',1,1,1,'#f39c12','12-3','fl','','','Tết bedding flower; seasonal.'],
+['zinnia','Cúc ngũ sắc','Zinnia elegans','Zinnia','flower','bed',0.6,0.3,'f','NCHS','F','lc',1,1,1,'#e8467c','3-10','fl','','','The PDF\'s Zinnia; summer bedding, sun.'],
+['cosmos','Cúc sao nhái','Cosmos sulphureus','Cosmos','flower','bed',1,0.4,'f','NCHS','F','lcs',2,1,1,'#f4a020','1-12','fl','','','The PDF\'s Cosmos; self-seeds, poor soil.'],
+['dayen','Dạ yến thảo','Petunia × hybrida','Petunia','flower','bed',0.3,0.3,'f','NH','F','l',1,1,1,'#a24bd0','11-4','fl po','','','The PDF\'s Petunia; cool season only in the lowlands, year round in Đà Lạt.'],
+['pangxe','Păng-xê','Viola × wittrockiana','Pansy (Viola)','flower','bed',0.2,0.2,'f','H','F','la',1,1,1,'#6b4fc9','11-3','fl po','','','The PDF\'s Viola; needs cool nights, Đà Lạt and Sa Pa.'],
+['muoigio','Mười giờ','Portulaca grandiflora','Moss rose','flower','bed',0.15,0.3,'f','NCHSK','F','sx',3,2,1,'#ef4c8c','1-12','fl gc po','','','Hot, dry, sandy spots and roof planters.'],
+['duongxi','Dương xỉ','Nephrolepis exaltata','Boston fern','fern','fern',0.6,0.8,'m','NCHS','PS','la',0,1,1,'','','po gc','','','The PDF\'s fernery plant: shade, humidity, hanging baskets.'],
+['tochim','Tổ chim','Asplenium nidus','Bird\'s nest fern','fern','fern',1,1,'m','NCS','PS','la',1,1,1,'','','po','','','Epiphyte on tree trunks or in pots; the PDF\'s Bird\'s nest fern.'],
+['raudon','Dương xỉ thân gỗ','Cyathea spp.','Tree fern','fern','palm',5,3,'s','NH','PS','la',0,1,1,'','','na','','','The PDF\'s Tree fern; cool humid shade, highland gardens.'],
+['luoiho','Lưỡi hổ','Sansevieria trifasciata','Snake plant','succ','succ',0.8,0.4,'m','NCHSK','FPS','lcs',3,2,1,'','','po','','','Near-indestructible pot plant; very little water.'],
+['bactien','Xương rồng bát tiên','Euphorbia milii','Crown of thorns','succ','succ',0.8,0.6,'m','NCHSK','F','sx',3,2,1,'#e0354a','1-12','po fl','','thorn tox','Thorny, toxic latex; rockeries and dry beds away from paths.'],
+['su','Sứ Thái','Adenium obesum','Desert rose','succ','succ',1.5,1,'s','CSK','F','sx',3,2,0,'#e8467c','1-12','po fl','','tox','Swollen trunk, bright flowers; toxic sap.'],
+['quynh','Quỳnh','Epiphyllum oxypetalum','Orchid cactus','succ','succ',1.5,1,'m','NCS','PS','la',2,1,1,'#fbfaf2','6-9','po fr','','','The PDF\'s Orchid cactus; night-blooming, hanging pots in shade.'],
+['cangcua','Càng cua','Schlumbergera truncata','Thanksgiving cactus','succ','succ',0.3,0.4,'m','NH','PS','la',2,1,1,'#ea4f8f','11-2','po','','','The PDF\'s Thanksgiving and Christmas cactus; flowers in short days.'],
+['sen','Sen','Nelumbo nucifera','Lotus','aqua','aqua',1.5,1,'f','NCHS','F','c',0,1,0,'#f3a3c0','5-8','wa na','','','National flower; ponds 0.5 to 1.5 m deep, dies back in winter.'],
+['sung','Súng','Nymphaea spp.','Water lily','aqua','aqua',0.2,1,'f','NCHSK','F','c',0,1,1,'#b07acc','1-12','wa','','','Floating pads for still water 0.3 to 1 m deep.'],
+['thuytruc','Thủy trúc','Cyperus involucratus','Umbrella sedge','aqua','aqua',1.2,0.6,'f','NCHS','FP','cl',0,1,1,'','','wa','','','Pond edges and rain gardens; filters water.']
+];
+const GRP={tree:'Trees',palm:'Palms and cycads',shrub:'Shrubs and hedges',climber:'Climbers and creepers',ground:'Groundcovers',grass:'Lawn grasses',flower:'Bedding flowers',fern:'Ferns',succ:'Cacti and succulents',aqua:'Water plants'};
+const USE={sh:'Shade',fl:'Flowers',sc:'Screen or hedge',wb:'Windbreak, coast',fr:'Fragrance',st:'Street tree',po:'Pot or roof',na:'Native',er:'Slope, erosion',wa:'Waterside',tp:'Topiary',gc:'Groundcover',la:'Lawn',cl:'Climber'};
+const WARN={tox:'Toxic parts',thorn:'Thorns or spines',brittle:'Brittle in storms',roots:'Surface or aggressive roots',inv:'Invasive risk',fruit:'Falling fruit',odor:'Strong scent'};
+const SUN={F:'Full sun',P:'Part shade',S:'Shade'};
+const SOIL={l:'Loam',c:'Clay, wet',s:'Sand',a:'Acid, laterite',x:'Saline'};
+const RATE={s:'slow',m:'moderate',f:'fast'};
+const P=RAW.map(r=>({id:r[0],vn:r[1],lat:r[2],en:r[3],g:r[4],form:r[5],H:r[6],W:r[7],rate:r[8],reg:r[9],sun:r[10],soil:r[11],dr:r[12],wi:r[13],ev:r[14],fc:r[15],fm:r[16],uses:r[17].split(' ').filter(Boolean),hn:r[18],warn:r[19].split(' ').filter(Boolean),note:r[20]}));
+const BY=Object.fromEntries(P.map(p=>[p.id,p]));
+const isTree=p=>p.g==='tree'||p.g==='palm';
+const cls=p=>!isTree(p)?'':p.H<10?'Small (tiểu mộc)':p.H<=15?'Medium (trung mộc)':'Large (đại mộc)';
+const flowerOn=(p,m)=>{if(!p.fm)return false;const[a,b]=p.fm.split('-').map(Number);return a<=b?m>=a&&m<=b:m>=a||m<=b};
+const NATIVE=p=>p.uses.includes('na');
+
+/* growth: crown spread and height at age t (years) */
+const KR={s:0.06,m:0.1,f:0.16};
+function sizeAt(p,t){const k=KR[p.rate];const f=1-Math.exp(-k*t);const h0=isTree(p)?Math.min(p.H*0.15,3):p.H*0.3,w0=isTree(p)?Math.min(p.W*0.12,1.5):p.W*0.3;
+ return{h:h0+(p.H-h0)*f,w:w0+(p.W-w0)*f}}
+
+/* ---------- drawing a plant ---------- */
+function plantSVG(p,x,gy,sc,t,opt={}){ // sc px per m, gy ground y
+ const s=t==null?{h:p.H,w:p.W}:sizeAt(p,t);let H=s.h*sc,W=Math.max(s.w*sc,4);
+ const flow=opt.flower&&p.fc;const crown=flow?p.fc:(p.ev?css('--leaf'):css('--leaf3'));const dark=css('--leaf2'),tr=css('--trunk');
+ let o='';const tw=Math.max(2,Math.min(W*0.08,H*0.05,14));
+ const trunk=(top)=>`<path d="M${x-tw/2} ${gy}L${x-tw*0.35} ${top}L${x+tw*0.35} ${top}L${x+tw/2} ${gy}Z" fill="${tr}"/>`;
+ switch(p.form){
+  case'round':o=trunk(gy-H*0.45)+`<ellipse cx="${x}" cy="${gy-H*0.62}" rx="${W/2}" ry="${H*0.38}" fill="${crown}" stroke="${dark}" stroke-width="1.5"/>`;break;
+  case'oval':o=trunk(gy-H*0.4)+`<ellipse cx="${x}" cy="${gy-H*0.58}" rx="${W/2}" ry="${H*0.42}" fill="${crown}" stroke="${dark}" stroke-width="1.5"/>`;break;
+  case'column':o=trunk(gy-H*0.3)+`<ellipse cx="${x}" cy="${gy-H*0.55}" rx="${W/2}" ry="${H*0.45}" fill="${crown}" stroke="${dark}" stroke-width="1.5"/>`;break;
+  case'umbrella':{const cy=gy-H*0.78;o=`<path d="M${x-tw/2} ${gy}L${x-tw*0.3} ${cy+H*0.12}L${x-W*0.25} ${cy+H*0.04}M${x+tw/2} ${gy}L${x+tw*0.3} ${cy+H*0.12}L${x+W*0.25} ${cy+H*0.04}" stroke="${tr}" stroke-width="${tw*0.7}" fill="none" stroke-linecap="round"/>`+trunk(cy+H*0.12)+`<path d="M${x-W/2} ${cy+H*0.1}Q${x-W/2} ${cy-H*0.22} ${x} ${cy-H*0.22}Q${x+W/2} ${cy-H*0.22} ${x+W/2} ${cy+H*0.1}Q${x} ${cy+H*0.02} ${x-W/2} ${cy+H*0.1}Z" fill="${crown}" stroke="${dark}" stroke-width="1.5"/>`;break}
+  case'spread':{o=trunk(gy-H*0.2);for(let i=0;i<3;i++){const yy=gy-H*(0.35+i*0.22),ww=W*(1-i*0.28);o+=`<path d="M${x-ww/2} ${yy}Q${x} ${yy-H*0.2} ${x+ww/2} ${yy}Q${x} ${yy+H*0.04} ${x-ww/2} ${yy}Z" fill="${crown}" stroke="${dark}" stroke-width="1.2"/>`}break}
+  case'weep':o=trunk(gy-H*0.4)+`<path d="M${x-W/2} ${gy-H*0.25}Q${x-W/2} ${gy-H} ${x} ${gy-H}Q${x+W/2} ${gy-H} ${x+W/2} ${gy-H*0.25}Q${x+W*0.3} ${gy-H*0.4} ${x} ${gy-H*0.35}Q${x-W*0.3} ${gy-H*0.4} ${x-W/2} ${gy-H*0.25}Z" fill="${crown}" stroke="${dark}" stroke-width="1.5"/>`;break;
+  case'cone':o=trunk(gy-H*0.12)+`<path d="M${x} ${gy-H}L${x+W/2} ${gy-H*0.12}Q${x} ${gy-H*0.06} ${x-W/2} ${gy-H*0.12}Z" fill="${crown}" stroke="${dark}" stroke-width="1.5"/>`;break;
+  case'palm':{const top=gy-H*0.86;o=`<path d="M${x-tw*0.4} ${gy}Q${x+W*0.04} ${gy-H*0.5} ${x-tw*0.25} ${top}L${x+tw*0.25} ${top}Q${x+W*0.04+tw*0.5} ${gy-H*0.5} ${x+tw*0.4} ${gy}Z" fill="${css('--mute')}"/>`;
+   for(let i=0;i<9;i++){const a=Math.PI*(0.02+i*0.12);const ex=x+Math.cos(Math.PI+a)*W/2*-1,ey=top-Math.sin(a)*H*0.16+H*0.06*Math.abs(Math.cos(a));const cx=x+(ex-x)*0.5,cy=top-H*0.14;o+=`<path d="M${x} ${top}Q${cx} ${cy} ${ex} ${ey+H*0.04}" stroke="${crown}" stroke-width="${Math.max(2,W*0.06)}" fill="none" stroke-linecap="round"/>`}break}
+  case'clump':{for(let i=-2;i<=2;i++){const xx=x+i*W*0.12,top=gy-H*(0.8-Math.abs(i)*0.1);o+=`<path d="M${xx} ${gy}L${xx+i*W*0.04} ${top}" stroke="${css('--mute')}" stroke-width="${Math.max(1.5,tw*0.4)}"/>`;for(let j=0;j<5;j++){const a=Math.PI*(0.1+j*0.2);o+=`<path d="M${xx+i*W*0.04} ${top}Q${xx+Math.cos(a)*W*0.25} ${top-H*0.12} ${xx+Math.cos(a)*W*0.4} ${top+H*0.08}" stroke="${crown}" stroke-width="${Math.max(1.5,W*0.04)}" fill="none"/>`}}break}
+  case'fan':{const top=gy-H*0.5;o=trunk(top);for(let i=0;i<11;i++){const a=Math.PI*(0.08+i*0.084);o+=`<path d="M${x} ${top}L${x-Math.cos(a)*W/2} ${top-Math.sin(a)*H*0.5}" stroke="${crown}" stroke-width="${Math.max(2,W*0.05)}" stroke-linecap="round"/>`}break}
+  case'hedge':o=`<rect x="${x-W/2}" y="${gy-H}" width="${W}" height="${H}" rx="${Math.min(W,H)*0.15}" fill="${crown}" stroke="${dark}" stroke-width="1.5"/>`;break;
+  case'climb':{const ph=H,pw=Math.max(W,ph*0.6);o=`<path d="M${x-pw/2} ${gy}V${gy-ph}M${x+pw/2} ${gy}V${gy-ph}M${x-pw/2-6} ${gy-ph}H${x+pw/2+6}" stroke="${css('--mute')}" stroke-width="3" fill="none"/>`;for(let i=0;i<7;i++){const cx=x-pw/2+i*pw/6;o+=`<circle cx="${cx}" cy="${gy-ph+((i%2)?4:-2)}" r="${pw*0.11}" fill="${crown}" stroke="${dark}"/>`}o+=`<path d="M${x-pw/2} ${gy}q${pw*0.08} ${-ph*0.3} 0 ${-ph*0.6}q${-pw*0.06} ${-ph*0.2} 0 ${-ph*0.4}" stroke="${crown}" stroke-width="${Math.max(3,pw*0.06)}" fill="none"/>`;break}
+  case'ground':o=`<path d="M${x-W/2} ${gy}Q${x-W/4} ${gy-H*2} ${x} ${gy-H}Q${x+W/4} ${gy-H*2} ${x+W/2} ${gy}Z" fill="${crown}" stroke="${dark}"/>`;break;
+  case'grass':{W=Math.max(W,sc*1.5);for(let i=0;i<14;i++){const xx=x-W/2+i*W/13;o+=`<path d="M${xx} ${gy}l${(i%2?3:-3)} ${-Math.max(6,H*1.2)}" stroke="${css('--leaf')}" stroke-width="2.5"/>`}break}
+  case'bed':{for(let i=-1;i<=1;i++){const xx=x+i*W*0.3;o+=`<path d="M${xx} ${gy}V${gy-H*0.75}" stroke="${dark}" stroke-width="2"/><circle cx="${xx}" cy="${gy-H*0.8}" r="${Math.max(3,W*0.18)}" fill="${p.fc||crown}" stroke="${dark}"/>`}break}
+  case'fern':{for(let i=0;i<9;i++){const a=Math.PI*(0.1+i*0.1);o+=`<path d="M${x} ${gy}Q${x-Math.cos(a)*W*0.3} ${gy-H*1.1*Math.sin(a)} ${x-Math.cos(a)*W/2} ${gy-H*0.5*Math.sin(a)}" stroke="${crown}" stroke-width="${Math.max(2,W*0.08)}" fill="none"/>`}break}
+  case'succ':{o=`<rect x="${x-W*0.18}" y="${gy-H}" width="${W*0.36}" height="${H}" rx="${W*0.18}" fill="${crown}" stroke="${dark}"/><rect x="${x-W*0.5}" y="${gy-H*0.7}" width="${W*0.24}" height="${H*0.45}" rx="${W*0.12}" fill="${crown}" stroke="${dark}"/><rect x="${x+W*0.26}" y="${gy-H*0.8}" width="${W*0.24}" height="${H*0.5}" rx="${W*0.12}" fill="${crown}" stroke="${dark}"/>`;if(p.fc)o+=`<circle cx="${x}" cy="${gy-H}" r="${Math.max(3,W*0.12)}" fill="${p.fc}"/>`;break}
+  case'aqua':{o=`<path d="M${x-W} ${gy}H${x+W}" stroke="${css('--blue')}" stroke-width="3"/><ellipse cx="${x-W*0.3}" cy="${gy-2}" rx="${W*0.35}" ry="${Math.max(3,W*0.08)}" fill="${css('--leaf')}"/><path d="M${x+W*0.2} ${gy}V${gy-H}" stroke="${dark}" stroke-width="2"/>`;if(p.fc)o+=`<circle cx="${x+W*0.2}" cy="${gy-H}" r="${Math.max(4,W*0.16)}" fill="${p.fc}"/>`;else o+=`<path d="M${x+W*0.2} ${gy-H}l-${W*0.3} ${H*0.2}M${x+W*0.2} ${gy-H}l${W*0.3} ${H*0.2}M${x+W*0.2} ${gy-H}l0 ${H*0.3}" stroke="${css('--leaf')}" stroke-width="2"/>`;break}
+  default:o=trunk(gy-H*0.4)+`<circle cx="${x}" cy="${gy-H*0.6}" r="${W/2}" fill="${crown}"/>`}
+ return o}
+function person(x,gy,sc){const h=1.7*sc;const c=css('--ink');return `<g fill="none" stroke="${c}" stroke-width="2"><circle cx="${x}" cy="${gy-h+h*0.08}" r="${h*0.08}" fill="${c}"/><path d="M${x} ${gy-h*0.84}V${gy-h*0.45}M${x} ${gy-h*0.45}L${x-h*0.12} ${gy}M${x} ${gy-h*0.45}L${x+h*0.12} ${gy}M${x-h*0.18} ${gy-h*0.7}L${x} ${gy-h*0.78}L${x+h*0.18} ${gy-h*0.7}"/></g>`}
+function box(svg){const r=svg.getBoundingClientRect();return{w:Math.max(r.width,300),h:Math.max(r.height,200)}}
+
+/* ---------- finder ---------- */
+const SPACES=[
+ ['pot','Pot, roof or balcony planter',p=>!isTree(p)||p.H<=6||p.g==='palm'&&p.H<=6,4],
+ ['strip','Planting strip under 2 m (no shade trees)',p=>!isTree(p)||p.form==='clump',6],
+ ['walk1','Pavement 2 to 5 m',p=>(isTree(p)&&p.H<=15&&p.form!=='umbrella')||!isTree(p),15],
+ ['walk2','Pavement over 5 m or a median',p=>true,40],
+ ['garden','Private garden or courtyard',p=>p.W<=15,20],
+ ['park','Park or large open space',p=>true,40],
+ ['coast','Coastal front row or island',p=>p.reg.includes('K'),40]];
+const F={reg:'N',sun:'F',soil:'l',space:'walk2',uses:new Set(['sh']),safe:true,low:false,nat:false,sel:null};
+function segUI(el,items,get,set,multi){el.innerHTML=items.map(([k,l])=>`<button ${multi?'aria-pressed':'role="radio" aria-checked'}="${multi?get().has(k):get()===k}" data-v="${k}">${esc(l)}</button>`).join('');
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);segSync(el,get,multi)})}
+function segSync(el,get,multi){el.querySelectorAll('button').forEach(b=>b.setAttribute(multi?'aria-pressed':'aria-checked',multi?get().has(b.dataset.v):get()===b.dataset.v))}
+function scorePlant(p){const why=[],bad=[];let s=0;
+ if(!p.reg.includes(F.reg))return null;
+ if(!p.sun.includes(F.sun))return null;
+ const sp=SPACES.find(x=>x[0]===F.space);if(!sp[2](p))return null;
+ if(F.space==='walk1'&&isTree(p)&&!p.uses.includes('st')&&p.H>10)return null;
+ if(F.safe&&(p.warn.includes('tox')||p.warn.includes('thorn')||p.hn==='B'))return null;
+ if(F.nat&&!NATIVE(p))return null;
+ if(F.low&&(['flower','grass'].includes(p.g)||p.dr<1))return null;
+ if(p.soil.includes(F.soil)){s+=3;why.push(SOIL[F.soil]+' soil')}else{s-=2;bad.push('Improve soil: prefers '+[...p.soil].map(c=>SOIL[c]).join(', ').toLowerCase())}
+ let hits=0;F.uses.forEach(u=>{if(p.uses.includes(u)){s+=4;hits++;why.push(USE[u])}});
+ if(F.uses.size&&!hits)s-=3;
+ if(F.space.startsWith('walk')&&isTree(p)){if(p.uses.includes('st')){s+=3;why.push('Proven street tree')}if(p.wi>=3){s+=2;why.push('Wind-firm')}}
+ if((F.reg==='C'||F.reg==='K')&&isTree(p)){s+=p.wi-1;if(p.wi<2)bad.push('Weak in typhoon wind')}
+ if(F.reg==='H'||F.reg==='C'||F.reg==='K'){s+=p.dr*0.7}
+ if(NATIVE(p)){s+=1.5;why.push('Native')}
+ if(p.hn==='A'&&F.reg==='N'){s+=1.5;why.push('On Hà Nội 2026 list')}
+ if(p.reg.includes('K')&&F.reg==='K')s+=1;
+ p.warn.forEach(w=>{s-=w==='inv'?3:1.5;bad.push(WARN[w])});
+ if(F.space==='walk1'&&p.H>10)bad.push('Check: over 10 m, needs about 5 m of pavement');
+ return{p,s,why,bad}}
+function finder(){const res=P.map(scorePlant).filter(Boolean).sort((a,b)=>b.s-a.s);
+ $('fCount').textContent=`${res.length} of ${P.length} plants suit ${REG[F.reg].short.toLowerCase()}, ${SUN[F.sun].toLowerCase()}, ${SPACES.find(x=>x[0]===F.space)[1].toLowerCase()}. Best first.`;
+ const top=res.slice(0,24);
+ $('fCards').innerHTML=top.length?top.map(r=>card(r)).join(''):'<p class="warn">Nothing fits every filter. Loosen the purpose, untick "safe" or native, or choose a larger space.</p>';
+ if(!F.sel||!res.find(r=>r.p.id===F.sel))F.sel=top[0]?.p.id||null;
+ document.querySelectorAll('#fCards .card').forEach(c=>c.classList.toggle('sel',c.dataset.id===F.sel));
+ detail()}
+function miniSVG(p,w=300,h=170,t=null,flower=true){const gy=h-14,maxH=Math.max(p.H,isTree(p)?8:2.2),sc=Math.min((h-30)/maxH,(w-40)/Math.max(p.W,1.2,maxH*0.6));
+ const s=Math.min(sc,(h-30)/2.2);return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="M0 ${gy}H${w}" stroke="${css('--soil')}" stroke-width="3"/>${plantSVG(p,w*0.55,gy,sc,t,{flower})}${person(w*0.12,gy,sc)}<text x="${w-8}" y="20" text-anchor="end" font-size="15" fill="${css('--mute')}">${p.H<1?f0(p.H*100)+' cm':f1(p.H)+' m'}</text></svg>`}
+function card({p,s,why,bad}){return `<button class="card" data-id="${p.id}"><span class="score">${f1(s)}</span><h3>${esc(p.vn)}</h3><span class="lat">${esc(p.lat)} · ${esc(p.en)}</span>${miniSVG(p)}<span class="meta">${GRP[p.g]}${cls(p)?' · '+cls(p):''} · ${p.H<1?f0(p.H*100)+' cm':f1(p.H)+' m'} tall${p.W?' × '+f1(p.W)+' m wide':''} · grows ${RATE[p.rate]}</span><span class="pills">${why.slice(0,5).map(w=>`<span class="pill g">${esc(w)}</span>`).join('')}${bad.slice(0,3).map(w=>`<span class="pill a">${esc(w)}</span>`).join('')}</span></button>`}
+function detail(){const p=BY[F.sel];if(!p){$('fDetail').innerHTML='';return}
+ $('fDetail').innerHTML=`<h3>${esc(p.vn)} <span class="why" style="font-weight:normal">${esc(p.lat)}</span></h3><dl class="dl"><dt>Group</dt><dd>${GRP[p.g]}${cls(p)?', '+cls(p):''}</dd><dt>Mature size</dt><dd>${f1(p.H)} m × ${f1(p.W)} m</dd><dt>Regions</dt><dd>${[...p.reg].map(r=>REG[r].short).join(', ')}</dd><dt>Light</dt><dd>${[...p.sun].map(c=>SUN[c]).join(', ')}</dd><dt>Soil</dt><dd>${[...p.soil].map(c=>SOIL[c]).join(', ')}</dd><dt>Drought / wind</dt><dd>${['low','fair','good','very good'][p.dr]} / ${['low','fair','good','very good'][p.wi]}</dd><dt>Leaves</dt><dd>${p.ev?'Evergreen':'Deciduous or semi-deciduous'}</dd>${p.fm?`<dt>Flowers</dt><dd>${fmTxt(p.fm)}</dd>`:''}<dt>Hà Nội 2026</dt><dd>${p.hn==='A'?'<span class="pill g">Allowed on streets</span>':p.hn==='B'?'<span class="pill r">Banned in public places</span>':'Not on either list'}</dd></dl><p style="font-size:20px">${esc(p.note)}</p>${p.warn.length?`<p class="pills">${p.warn.map(w=>`<span class="pill a">${WARN[w]}</span>`).join('')}</p>`:''}`}
+const fmTxt=fm=>{const[a,b]=fm.split('-').map(Number);return a===1&&b===12?'Most of the year':MON[a-1]+' to '+MON[b-1]};
+function finderUI(){segUI($('fReg'),REGK.map(k=>[k,REG[k].short]),()=>F.reg,v=>{F.reg=v;finder()});
+ segUI($('fSun'),Object.entries(SUN),()=>F.sun,v=>{F.sun=v;finder()});
+ segUI($('fSoil'),Object.entries(SOIL),()=>F.soil,v=>{F.soil=v;finder()});
+ $('fSpace').innerHTML=SPACES.map(s=>`<option value="${s[0]}"${s[0]===F.space?' selected':''}>${s[1]}</option>`).join('');
+ $('fSpace').addEventListener('change',e=>{F.space=e.target.value;finder()});
+ segUI($('fUse'),Object.entries(USE),()=>F.uses,v=>{F.uses.has(v)?F.uses.delete(v):F.uses.add(v);finder()},true);
+ $('fSafe').addEventListener('change',e=>{F.safe=e.target.checked;finder()});$('fLow').addEventListener('change',e=>{F.low=e.target.checked;finder()});$('fNative').addEventListener('change',e=>{F.nat=e.target.checked;finder()});
+ $('fCards').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;F.sel=c.dataset.id;document.querySelectorAll('#fCards .card').forEach(x=>x.classList.toggle('sel',x===c));detail()});
+ $('fToPlan').addEventListener('click',()=>{if(!F.sel)return;$('pSp').value=F.sel;show('plan')});
+ $('fToStreet').addEventListener('click',()=>{if(!F.sel)return;const p=BY[F.sel];if(!isTree(p)){$('fCount').textContent='The street designer takes trees and palms; pick one of those.';return}$('sTree').value=F.sel;$('sS').value=clamp(Math.round(p.W*0.9*2)/2,4,20);show('street')})}
+
+/* ---------- catalogue ---------- */
+function catalogue(){const q=$('cQ').value.trim().toLowerCase(),g=$('cGrp').value,r=$('cReg').value;
+ const L=P.filter(p=>(!g||p.g===g)&&(!r||p.reg.includes(r))&&(!q||(p.vn+' '+p.lat+' '+p.en).toLowerCase().includes(q)));
+ $('cN').textContent=`${L.length} plants`;
+ const bars=(title,arr)=>{const m=Math.max(1,...arr.map(a=>a[1]));return `<div class="panel"><h3>${title}</h3><div class="bars">${arr.map(([k,v])=>`<div class="bar"><span style="background:none;color:var(--ink)!important;padding:0">${esc(k)}</span><div><span style="width:${Math.max(v/m*100,v?8:0)}%">${v}</span></div></div>`).join('')}</div></div>`};
+ const byG=Object.keys(GRP).map(k=>[GRP[k],L.filter(p=>p.g===k).length]);
+ const byR=REGK.map(k=>[REG[k].short,L.filter(p=>p.reg.includes(k)).length]);
+ const tr=L.filter(isTree);const byC=[['Small, under 10 m',tr.filter(p=>p.H<10).length],['Medium, 10 to 15 m',tr.filter(p=>p.H>=10&&p.H<=15).length],['Large, over 15 m',tr.filter(p=>p.H>15).length],['Native',L.filter(NATIVE).length],['Evergreen',L.filter(p=>p.ev).length],['With a caution',L.filter(p=>p.warn.length).length],['Banned in Hà Nội',L.filter(p=>p.hn==='B').length],['On Hà Nội street list',L.filter(p=>p.hn==='A').length]];
+ $('cStats').innerHTML=bars('By group',byG)+bars('By region it suits',byR)+bars('Trees and palms by size, and flags',byC);
+ $('cTbl').innerHTML=`<thead><tr><th>Plant</th><th>Group</th><th>Size (H × W)</th><th>Regions</th><th>Light, soil</th><th>Uses</th><th>Flowers</th><th>Cautions</th></tr></thead><tbody>${L.map(p=>`<tr><th><b>${esc(p.vn)}</b><br><i class="why">${esc(p.lat)}</i><br><span class="why">${esc(p.en)}</span></th><td>${GRP[p.g]}${cls(p)?'<br><span class="why">'+cls(p)+'</span>':''}</td><td style="white-space:nowrap">${p.H<1?f0(p.H*100)+' cm':f1(p.H)+' m'}${p.W?' × '+f1(p.W)+' m':''}<br><span class="why">${RATE[p.rate]}</span></td><td>${[...p.reg].map(k=>REG[k].short).join(', ')}</td><td>${[...p.sun].map(c=>SUN[c]).join(', ')}<br><span class="why">${[...p.soil].map(c=>SOIL[c]).join(', ')}</span></td><td>${p.uses.map(u=>USE[u]).join(', ')}</td><td>${p.fm?`<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${p.fc};border:1px solid var(--line);vertical-align:middle"></span> ${fmTxt(p.fm)}`:'–'}</td><td>${p.hn==='B'?'<span class="pill r">Banned HN</span> ':''}${p.hn==='A'?'<span class="pill g">HN street list</span> ':''}${p.warn.map(w=>`<span class="pill a">${WARN[w]}</span>`).join(' ')}</td></tr>`).join('')}</tbody>`}
+function catalogueUI(){$('cGrp').innerHTML='<option value="">All groups</option>'+Object.entries(GRP).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+ $('cReg').innerHTML='<option value="">All regions</option>'+REGK.map(k=>`<option value="${k}">${REG[k].name}</option>`).join('');
+ ['cQ','cGrp','cReg'].forEach(i=>$(i).addEventListener('input',catalogue))}
+
+/* ---------- regions map ---------- */
+const OUT=[[102.1,22.4],[102.6,22.7],[103.0,22.6],[103.5,22.6],[104.0,22.8],[104.8,22.9],[105.3,23.3],[105.9,22.9],[106.7,22.9],[106.7,22.3],[107.4,21.8],[108.0,21.5],[107.4,21.1],[106.8,20.7],[106.2,20.0],[105.9,19.4],[105.7,18.7],[106.4,17.9],[107.1,17.0],[107.9,16.4],[108.3,15.9],[108.8,15.3],[109.1,14.2],[109.3,13.0],[109.2,11.9],[108.9,11.2],[108.2,10.9],[107.4,10.5],[106.8,10.4],[106.7,9.7],[106.2,9.3],[105.4,8.6],[104.8,8.6],[104.9,9.5],[104.8,10.0],[104.5,10.4],[105.1,10.9],[105.8,11.0],[106.2,11.1],[106.4,11.7],[107.0,12.0],[107.5,12.3],[107.6,13.0],[107.5,13.9],[107.5,14.6],[107.6,15.3],[107.2,15.8],[107.4,16.1],[106.8,16.5],[106.5,17.1],[105.8,17.7],[105.2,18.3],[104.6,18.7],[104.0,19.2],[104.2,19.6],[104.9,20.1],[104.6,20.7],[104.0,20.9],[103.4,20.7],[103.0,21.1],[102.8,21.7],[102.2,22.0]];
+let RG='N';
+function map(){const sv=$('svMap'),{w,h}=box(sv);const lon0=101.6,lon1=115,lat0=8.2,lat1=23.6;const s=Math.min((w-20)/(lon1-lon0),(h-20)/(lat1-lat0)*1.0);const ox=10,oy=10;
+ const X=lo=>ox+(lo-lon0)*s,Y=la=>oy+(lat1-la)*s;const pts=OUT.map(([a,b])=>`${X(a)},${Y(b)}`).join(' ');
+ const poly=a=>a.map(([lo,la])=>`${X(lo)},${Y(la)}`).join(' ');
+ const Z={N:[[100,24],[110,24],[110,19.0],[100,19.0]],C:[[100,19.0],[110,19.0],[110,11.2],[108.35,11.2],[108.35,15.4],[100,15.4]],H:[[100,15.4],[108.35,15.4],[108.35,11.2],[100,11.2]],S:[[100,11.2],[110,11.2],[110,8],[100,8]]};
+ let o=`<defs><clipPath id="vnClip"><polygon points="${pts}"/></clipPath></defs><rect x="0" y="0" width="${w}" height="${h}" fill="${css('--water')}" opacity=".35"/>`;
+ o+=`<g clip-path="url(#vnClip)">${['N','C','H','S'].map(k=>`<polygon class="region${RG===k?' on':''}" data-r="${k}" points="${poly(Z[k])}" fill="${REG[k].col}" opacity="${RG===k?1:.75}"><title>${REG[k].name}</title></polygon>`).join('')}</g>`;
+ o+=`<polygon points="${pts}" fill="none" stroke="${css('--ink')}" stroke-width="1.5"/>`;
+ // coastal band along the eastern coastline indices 11..33
+ const coast=OUT.slice(11,34).map(([a,b])=>`${X(a)},${Y(b)}`).join(' ');
+ o+=`<polyline class="region${RG==='K'?' on':''}" data-r="K" points="${coast}" fill="none" stroke-linejoin="round" opacity=".85" style="cursor:pointer;stroke:${REG.K.col};stroke-width:${RG==='K'?14:10}px"><title>${REG.K.name}</title></polyline>`;
+ const isl=[['Hoàng Sa',112.0,16.5],['Trường Sa',114.0,9.8]];
+ isl.forEach(([n,lo,la])=>{o+=`<g class="region" data-r="K" style="cursor:pointer">${[0,1,2,3,4].map(i=>`<circle cx="${X(lo+(i%3)*0.35-0.35)}" cy="${Y(la+(i>2?0.4:0)-(i%2)*0.3)}" r="4" fill="${REG.K.col}"/>`).join('')}<text x="${X(lo)}" y="${Y(la)+34}" text-anchor="middle" font-size="15" class="halo" fill="${css('--ink')}">${n} (Việt Nam)</text></g>`});
+ o+=`<text x="${X(112.5)}" y="${Y(19.5)}" text-anchor="middle" font-size="17" fill="${css('--blue')}" font-style="italic">Biển Đông</text>`;
+ const lab={N:[105.6,21.4],C:[107.6,16.6],H:[107.9,13.2],S:[105.9,10.0]};
+ Object.entries(lab).forEach(([k,[lo,la]])=>{o+=`<text x="${X(lo)}" y="${Y(la)}" text-anchor="middle" font-size="17" font-weight="bold" class="halo" fill="${css('--ink')}" pointer-events="none">${REG[k].short}</text>`});
+ [['Hà Nội',105.85,21.03],['Đà Nẵng',108.2,16.05],['Đà Lạt',108.44,11.94],['TP.HCM',106.66,10.78],['Nha Trang',109.19,12.24],['Buôn Ma Thuột',108.05,12.67]].forEach(([n,lo,la])=>{o+=`<circle cx="${X(lo)}" cy="${Y(la)}" r="4" fill="${css('--ink')}"/><text x="${X(lo)+8}" y="${Y(la)+5}" font-size="14" text-anchor="start" class="halo" fill="${css('--ink')}" pointer-events="none">${n}</text>`});
+ o+=`<text x="${w-10}" y="${h-10}" text-anchor="end" font-size="14" fill="${css('--mute')}">Schematic; zone edges are approximate</text>`;
+ sv.innerHTML=o;$('mapLeg').innerHTML=REGK.map(k=>`<span><b style="background:${REG[k].col}"></b>${REG[k].name}</span>`).join('');
+ regInfo();clim()}
+function regInfo(){const r=REG[RG];const picks=r.pick.map(i=>BY[i]).filter(Boolean);
+ $('regInfo').innerHTML=`<h3 style="font-size:28px">${r.name}</h3><p class="why">Climate reference: ${r.city}</p><p>${r.t}</p><dl class="dl"><dt>Rainy months</dt><dd>${r.wet.map(m=>MON[m-1]).join(', ')}</dd><dt>Dry months</dt><dd>${r.dry.map(m=>MON[m-1]).join(', ')}</dd><dt>Typhoon peak</dt><dd>${r.ty.length?r.ty.map(m=>MON[m-1]).join(', '):'Rare'}</dd><dt>Best planting</dt><dd>${r.plant.map(m=>MON[m-1]).join(', ')}</dd></dl><ul>${r.risk.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h3 style="margin-top:12px">Ten to start with</h3><p class="pills" style="margin-top:6px">${picks.map(p=>`<button class="btn" style="font-size:17px;min-height:36px;padding:4px 10px" data-pick="${p.id}">${esc(p.vn)}</button>`).join('')}</p><p class="why">Click a name to open it in the plant finder for this region.</p>`}
+function clim(){const sv=$('svClim'),{w,h}=box(sv),r=REG[RG];const L=46,R=10,T=14,B=30;const mx=Math.max(...r.rain,...r.eto.map(e=>e*30),100);const bw=(w-L-R)/12;
+ let o=`<path d="M${L} ${h-B}H${w-R}" stroke="${css('--line')}"/>`;
+ for(let v=0;v<=mx;v+=100){const y=h-B-(h-T-B)*v/mx;o+=`<path d="M${L} ${y}H${w-R}" stroke="${css('--line')}" stroke-dasharray="3 4"/><text x="${L-6}" y="${y+5}" text-anchor="end" font-size="13" fill="${css('--mute')}">${v}</text>`}
+ r.rain.forEach((v,i)=>{const bh=(h-T-B)*v/mx;o+=`<rect x="${L+i*bw+bw*0.15}" y="${h-B-bh}" width="${bw*0.7}" height="${bh}" fill="${css('--blue')}" rx="2"><title>${MON[i]}: ${v} mm rain</title></rect><text x="${L+i*bw+bw/2}" y="${h-B+18}" text-anchor="middle" font-size="13" fill="${css('--mute')}">${MON[i][0]}</text>`});
+ o+=`<polyline points="${r.eto.map((e,i)=>`${L+i*bw+bw/2},${h-B-(h-T-B)*e*30/mx}`).join(' ')}" fill="none" stroke="${css('--amber')}" stroke-width="3"/>`;
+ sv.innerHTML=o}
+function regionsUI(){$('svMap').addEventListener('click',e=>{const g=e.target.closest('[data-r]');if(!g)return;RG=g.dataset.r;map()});
+ $('regInfo').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;F.reg=RG;F.space='park';F.uses.clear();F.sel=b.dataset.pick;F.sun=BY[b.dataset.pick].sun[0];F.safe=false;$('fSafe').checked=false;$('fSpace').value='park';['fReg','fSun'].forEach(i=>segSync($(i),i==='fReg'?()=>F.reg:()=>F.sun));segSync($('fUse'),()=>F.uses,true);show('finder')});
+ const Zs=[['Hydrozone 1: high water','Lawn, bedding flowers, ferns, water plants','Daily in the dry season; sprinklers or misters','Near entrances, terraces, where people look closely'],['Hydrozone 2: moderate','Shrubs, hedges, flowering and young trees','2 to 3 times a week in the dry season; drip','Borders, streets, courtyards'],['Hydrozone 3: low','Established trees, palms, native groundcovers','Only in long droughts once established','Parks, buffers, slopes, medians'],['Hydrozone 4: very low','Cacti, succulents, gravel and rock gardens','Rarely; never let water stand','Hot roofs, west walls, rockeries'],['Wet zone','Lotus, water lily, sedges, lakeside trees (lộc vừng, nhội, bụt mọc)','Natural water level; rain gardens take runoff','Lakes, swales, retention ponds']];
+ $('zoneTbl').innerHTML=`<thead><tr><th>Zone</th><th>Plants</th><th>Watering</th><th>Where on site</th></tr></thead><tbody>${Zs.map(z=>`<tr><th>${z[0]}</th><td>${z[1]}</td><td>${z[2]}</td><td>${z[3]}</td></tr>`).join('')}</tbody>`}
+
+/* ---------- forms ---------- */
+let FL=['sau','saoden','banglang','phuong','chuongv','dua'];
+function forms(){const sv=$('svForms'),{w,h}=box(sv),t=+$('yrF').value;$('yrFv').textContent=t>=40?'mature':t===0?'at planting':t+' years';
+ const L=FL.map(i=>BY[i]);const maxH=Math.max(16,...L.map(p=>sizeAt(p,t>=40?999:t).h))+2;const gy=h-50;const sc0=(gy-30)/maxH;const SZ0=L.map(p=>sizeAt(p,t>=40?999:t));const sc=Math.min(sc0,(w-120)/(SZ0.reduce((a,s)=>a+Math.max(s.w,3)+1,0)+2.2));
+ let o=`<rect x="0" y="${gy}" width="${w}" height="${h-gy}" fill="${css('--soil')}" opacity=".5"/>`;
+ [10,15].forEach(m=>{const y=gy-m*sc;o+=`<path d="M40 ${y}H${w}" stroke="${css('--red')}" stroke-dasharray="8 6"/><text x="44" y="${y-6}" font-size="15" fill="${css('--red')}" class="halo">${m} m</text>`});
+ for(let m=0;m<=maxH;m+=5){const y=gy-m*sc;o+=`<path d="M30 ${y}h8" stroke="${css('--mute')}"/><text x="26" y="${y+5}" text-anchor="end" font-size="13" fill="${css('--mute')}">${m}</text>`}
+ // storey
+ o+=`<rect x="44" y="${gy-3.3*sc*3}" width="${2.2*sc}" height="${3.3*sc*3}" fill="${css('--bldg')}" stroke="${css('--mute')}"/>`;for(let i=1;i<3;i++)o+=`<path d="M44 ${gy-3.3*sc*i}h${2.2*sc}" stroke="${css('--mute')}"/>`;
+ o+=person(54+2.2*sc+10,gy,sc);
+ const x0=70+2.2*sc+20;const SZ=L.map(p=>sizeAt(p,t>=40?999:t));const need=SZ.reduce((a,s)=>a+Math.max(s.w,3)+1,0);const sc3=Math.min(sc,(w-x0-10)/need);let cx=x0;
+ L.forEach((p,i)=>{const s=SZ[i];const sw=(Math.max(s.w,3)+1)*sc3;const x=cx+sw/2;cx+=sw;
+  o+=plantSVG(p,x,gy,sc3,t>=40?null:t,{flower:true});
+  o+=`<text x="${x}" y="${gy+20}" text-anchor="middle" font-size="16" font-weight="bold" fill="${css('--ink')}">${esc(p.vn)}</text><text x="${x}" y="${gy+40}" text-anchor="middle" font-size="14" fill="${css('--mute')}">${f1(s.h)} × ${f1(s.w)} m</text>`});
+ sv.innerHTML=o;
+ $('formList').innerHTML=L.map(p=>`<button class="pill" data-rm="${p.id}" style="cursor:pointer;font-size:17px;min-height:32px">${esc(p.vn)} ✕</button>`).join('')}
+function formsUI(){$('formAdd').innerHTML='<option value="">Choose…</option>'+P.filter(p=>isTree(p)||p.H>=1.5).map(p=>`<option value="${p.id}">${esc(p.vn)} (${f1(p.H)} m)</option>`).join('');
+ $('formAdd').addEventListener('change',e=>{const v=e.target.value;if(v&&!FL.includes(v)){FL.push(v);if(FL.length>6)FL.shift()}e.target.value='';forms()});
+ $('formList').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;FL=FL.filter(i=>i!==b.dataset.rm);forms()});
+ $('yrF').addEventListener('input',forms);
+ document.querySelectorAll('[data-fp]').forEach(b=>b.addEventListener('click',()=>{FL={street:['saoden','sau','longnao','lathoa','viet','sanle'],flower:['phuong','banglang','muonghy','kenhong','chuongv','locvung'],palm:['dua','cauvua','coDau','chala','cauvang','ngam'],coast:['muu','phi','bang','tra','limxet','dua']}[b.dataset.fp];forms()}))}
+
+/* ---------- street designer ---------- */
+function streetVals(){const p=BY[$('sTree').value];return{p,W:+$('sW').value,L:+$('sL').value,S:+$('sS').value,C:+$('sC').value,Y:+$('sY').value,D:+$('sD').value,pow:$('sPow').checked,grate:$('sGrate').checked}}
+function street(){const v=streetVals(),p=v.p;['sW','sL','sS','sC','sY','sD'].forEach(i=>{});
+ $('sWv').textContent=f1(v.W)+' m';$('sLv').textContent=v.L+' m';$('sSv').textContent=f1(v.S)+' m';$('sCv').textContent=f1(v.C)+' m';$('sYv').textContent=v.Y===0?'at planting':v.Y>=40?'mature':v.Y+' years';$('sDv').textContent=v.D;
+ const s=sizeAt(p,v.Y>=40?999:v.Y);const end=5;const n0=Math.max(0,Math.floor((v.L-2*end)/v.S)+1);const lost=Math.min(n0,Math.ceil(v.D*(6/v.S)));const n=Math.max(0,n0-lost);
+ const cov=Math.min(1,n*Math.PI*(s.w/2)**2/(v.L*(v.W+3.5)));
+ $('sN').textContent=n+' trees';$('sNt').textContent=`${n0} positions at ${f1(v.S)} m centres, minus about ${lost} lost to ${v.D} driveways. Canopy covers about ${f0(cov*100)} % of the pavement plus the near traffic lane at this age.`;
+ // checks
+ const C=[];const add=(k,t)=>C.push(`<li class="${k}"><i>${k==='ok'?'✓':k==='no'?'✕':k==='wa'?'!':'i'}</i><span>${t}</span></li>`);
+ if(v.W<2)add('no',`Pavement under 2 m: no room for a shade tree and a walkway. TCVN 9257:2012 Annex D asks for a 2 to 4 m strip for one row of trees ${REQ('TCVN 9257')}. Use climbers, pots or shrubs, or plant in the building setback.`);
+ else add('ok',`Pavement ${f1(v.W)} m is at least 2 m, the smallest strip for one row of trees in TCVN 9257:2012 Annex D.`);
+ const cl=p.H<10?1:p.H<=15?2:3;const need=cl===1?2:cl===2?4:5;
+ if(v.W<need)add('wa',`${esc(p.vn)} is a ${cls(p).toLowerCase()} tree (${f1(p.H)} m). Office practice keeps medium trees for pavements of about 4 to 5 m and large trees for over 5 m or medians ${PRA}${VER}.`);
+ else add('ok',`Size class ${cls(p).toLowerCase()} suits a ${f1(v.W)} m pavement ${PRA}.`);
+ const rec=[p.W*0.7,p.W*1.1];
+ if(v.S<rec[0])add('wa',`Spacing ${f1(v.S)} m is under 70 % of the mature spread (${f1(p.W)} m). Crowns will fight for light and lean into the road; try ${f1(rec[0])} to ${f1(rec[1])} m.`);
+ else if(v.S>rec[1]*1.4)add('wa',`Spacing ${f1(v.S)} m leaves gaps; the canopy will not close. ${f1(rec[0])} to ${f1(rec[1])} m gives continuous shade.`);
+ else add('ok',`Spacing ${f1(v.S)} m suits a mature spread of ${f1(p.W)} m; crowns meet without crowding.`);
+ if(v.C<0.6)add('wa',`Trunk ${f1(v.C)} m from the kerb: car doors, mirrors and trucks will strike it. Keep about 0.6 to 1.0 m ${PRA}${VER}.`);else add('ok',`Trunk ${f1(v.C)} m behind the kerb face clears doors and mirrors ${PRA}.`);
+ const walk=v.W-v.C-0.6;if(walk<1.5&&v.W>=2)add('wa',`Clear walkway behind the pit is about ${f1(walk)} m. Keep at least 1.5 m clear for wheelchairs and prams (QCVN 10:2024/BXD access) ${VER}.`);
+ if(v.pow&&p.H>8)add('no',`Overhead power line: TCVN 9257:2012 clause 5.10 keeps trees 4 m from the line corridor. A ${f1(p.H)} m tree will need yearly lopping; choose a small tree (chuông vàng, ban trắng) or bury the cable ${REQ('TCVN 9257')}.`);
+ else if(v.pow)add('ok','Small tree under the power line: keeps clear of the 4 m line corridor with light pruning.');
+ add(v.grate?'ok':'inf',`Pit at least 1.2 × 1.2 m (or 1.2 m round) ${REQ('TCVN 9257 D.2')}${v.grate?'; the grate keeps feet off the root zone and lets water in.':'. Without a grate, edge the pit and mulch it.'}`);
+ if(p.warn.includes('fruit'))add('wa',`${esc(p.vn)} drops fruit. Decree 258/2025 Art. 29 bars new street planting of fruit trees whose falling fruit can be dangerous ${REQ('Decree 258/2025')}.`);
+ if(p.warn.includes('thorn')||p.hn==='B')add('no',`Thorny or banned species: Decree 258/2025 Art. 29 bars new thorny street trees, and Hà Nội bans this species in public places ${REQ('Decree 258/2025')}.`);
+ if(p.warn.includes('brittle')||p.warn.includes('roots'))add('wa',`${esc(p.vn)}: ${p.warn.filter(w=>w==='brittle'||w==='roots').map(w=>WARN[w].toLowerCase()).join(', ')}. Prune before the storm season and use a root barrier near services.`);
+ if(!p.uses.includes('st')&&isTree(p))add('inf',`${esc(p.vn)} is not a usual street tree. Check the province's published list of public tree species (Decree 258/2025 Art. 26) ${REQ('Decree 258/2025')}.`);
+ add('inf','Keep the sight triangle at junctions free of low branches and shrubs over 0.6 m; lift crowns to at least 2.5 m over walks and about 4.5 m over the road ' + PRA + VER + '.');
+ add('inf','Number every shade tree and record it in the city tree database (Decree 258/2025 Art. 22). Underground pipes 1 to 2 m away; walls 2 to 5 m (TCVN 9257 clause 5.10).');
+ $('sChk').innerHTML=C.join('');
+ // plan
+ {const sv=$('svSP'),{w,h}=box(sv);const road=7,bw=3;const total=v.W+road+bw;const sc=Math.min((w-20)/Math.min(v.L,30),(h-50)/total);const view=Math.min(v.L,(w-20)/sc);const sy=sc;
+  const y0=20,yb=y0,yw=yb+bw*sy,yr=yw+v.W*sy;let o=`<rect x="0" y="${yb}" width="${w}" height="${bw*sy}" fill="${css('--bldg')}"/><text x="14" y="${yb+18}" font-size="15" fill="${css('--ink')}" class="halo">Building frontage</text>`;
+  o+=`<rect x="0" y="${yw}" width="${w}" height="${v.W*sy}" fill="url(#pPave)"/><rect x="0" y="${yr}" width="${w}" height="${road*sy}" fill="${css('--road')}"/><path d="M0 ${yr+road*sy/2}H${w}" stroke="#fff" stroke-dasharray="20 14" stroke-width="2"/><path d="M0 ${yr}H${w}" stroke="${css('--ink')}" stroke-width="3"/>`;
+  if(v.pow)o+=`<path d="M0 ${yr-0.2*sy}H${w}" stroke="${css('--red')}" stroke-width="2" stroke-dasharray="10 5"/><text x="${w-10}" y="${yr-0.2*sy-6}" text-anchor="end" font-size="14" fill="${css('--red')}" class="halo">Power line</text>`;
+  const ty=yr-v.C*sy;const sx=(x)=>10+x*sc;
+  for(let x=end;x<=Math.min(v.L-end,view+v.S);x+=v.S){const X=sx(x);if(X>w+50)break;const r=s.w/2*sc;const pit=1.2*sc/2;
+   o+=`<rect x="${X-pit}" y="${ty-pit}" width="${pit*2}" height="${pit*2}" fill="${v.grate?css('--mute'):'url(#pMulch)'}" opacity=".8"/>`;
+   o+=`<circle cx="${X}" cy="${ty}" r="${r}" fill="${p.ev?css('--leaf'):css('--leaf3')}" opacity=".55" stroke="${css('--leaf2')}"/><circle cx="${X}" cy="${ty}" r="${p.W/2*sc}" fill="none" stroke="${css('--leaf2')}" stroke-dasharray="5 5"/><circle cx="${X}" cy="${ty}" r="3" fill="${css('--trunk')}"/>`}
+  o+=`<path d="M${sx(end)} ${yr+road*sy+14}H${sx(end+v.S)}" stroke="${css('--ink')}" marker-start="url(#arr)" marker-end="url(#arr)"/><text x="${sx(end+v.S/2)}" y="${yr+road*sy+32}" text-anchor="middle" font-size="15" fill="${css('--ink')}">${f1(v.S)} m</text>`;
+  o+=`<text x="${w-10}" y="${yw+18}" text-anchor="end" font-size="15" class="halo" fill="${css('--ink')}">Pavement ${f1(v.W)} m</text><text x="${w-10}" y="${yr+road*sy-10}" text-anchor="end" font-size="15" fill="#fff">Carriageway</text><text x="14" y="${h-8}" font-size="14" fill="${css('--mute')}">Plan, first ${f0(view)} m of ${v.L} m</text>`;
+  sv.innerHTML=o}
+ // section
+ {const sv=$('svSS'),{w,h}=box(sv);const span=v.W+9+4;const maxH=Math.max(p.H,12)+2;const sc=Math.min((w-40)/span,(h-40)/maxH);const gy=h-26;const x0=20;
+  const X=m=>x0+m*sc;let o=`<rect x="${X(0)}" y="${gy-12*sc}" width="${4*sc}" height="${12*sc}" fill="${css('--bldg')}" stroke="${css('--mute')}"/>`;
+  for(let i=1;i<4;i++)o+=`<path d="M${X(0)} ${gy-3.3*sc*i}h${4*sc}" stroke="${css('--mute')}"/>`;
+  o+=`<rect x="${X(4)}" y="${gy}" width="${v.W*sc}" height="8" fill="url(#pPave)"/><rect x="${X(4+v.W)}" y="${gy+3}" width="${9*sc}" height="8" fill="${css('--road')}"/><rect x="0" y="${gy+8}" width="${w}" height="${h}" fill="url(#pSoil)"/>`;
+  const tx=X(4+v.W-v.C);o+=`<rect x="${tx-0.6*sc}" y="${gy}" width="${1.2*sc}" height="${Math.min(1.0*sc,h-gy-2)}" fill="url(#pTop)"/>`;
+  o+=plantSVG(p,tx,gy,sc,v.Y>=40?null:v.Y,{});
+  if(v.pow){const py=gy-8*sc;o+=`<path d="M${X(4+v.W)} ${gy}V${py}" stroke="${css('--mute')}" stroke-width="3"/><circle cx="${X(4+v.W)}" cy="${py}" r="5" fill="${css('--red')}"/><circle cx="${X(4+v.W)}" cy="${py}" r="${4*sc}" fill="url(#pHatch)" stroke="${css('--red')}" stroke-dasharray="6 4"/><text x="${X(4+v.W)+4*sc+6}" y="${py}" font-size="14" fill="${css('--red')}" class="halo">4 m line clearance</text>`}
+  o+=person(X(4+0.8),gy,sc);
+  o+=`<path d="M${tx} ${gy-s.h*sc}H${tx+s.w/2*sc+30}" stroke="${css('--mute')}" stroke-dasharray="4 4"/><text x="${tx+s.w/2*sc+34}" y="${gy-s.h*sc+5}" font-size="15" fill="${css('--ink')}" class="halo">${f1(s.h)} m</text>`;
+  o+=`<text x="${X(4+v.W/2)}" y="${h-6}" text-anchor="middle" font-size="14" fill="${css('--ink')}" class="halo">Pavement ${f1(v.W)} m</text><text x="${w-10}" y="18" text-anchor="end" font-size="14" fill="${css('--mute')}">Section at ${$('sYv').textContent}</text>`;
+  sv.innerHTML=o}}
+function streetUI(){$('sTree').innerHTML=P.filter(isTree).map(p=>`<option value="${p.id}"${p.id==='saoden'?' selected':''}>${esc(p.vn)} (${f1(p.H)} m, ${cls(p).split(' ')[0].toLowerCase()})</option>`).join('');
+ ['sTree','sW','sL','sS','sC','sY','sD','sPow','sGrate'].forEach(i=>$(i).addEventListener('input',street));
+ $('sTree').addEventListener('change',()=>{const p=BY[$('sTree').value];$('sS').value=clamp(Math.round(p.W*0.9*2)/2,4,20);street()})}
+
+/* ---------- planting plan ---------- */
+let PL=[],drag=null;
+function plan(){const sv=$('svPlan'),{w,h}=box(sv),SW=+$('pW').value,SD=+$('pD').value,t=+$('pY').value;$('pWv').textContent=SW+' m';$('pDv').textContent=SD+' m';$('pYv').textContent=t===0?'at planting':t>=40?'mature':t+' years';
+ const sc=Math.min((w-40)/SW,(h-40)/SD);const ox=(w-SW*sc)/2,oy=(h-SD*sc)/2;sv.dataset.sc=sc;sv.dataset.ox=ox;sv.dataset.oy=oy;
+ let o=`<rect x="${ox}" y="${oy}" width="${SW*sc}" height="${SD*sc}" fill="url(#pGrass)" opacity=".55" stroke="${css('--ink')}" stroke-width="2"/>`;
+ for(let i=1;i<SW;i++)o+=`<path d="M${ox+i*sc} ${oy}V${oy+SD*sc}" stroke="${css('--line')}" stroke-width="${i%5?0.5:1.2}"/>`;
+ for(let j=1;j<SD;j++)o+=`<path d="M${ox} ${oy+j*sc}H${ox+SW*sc}" stroke="${css('--line')}" stroke-width="${j%5?0.5:1.2}"/>`;
+ const S=PL.map(q=>{const p=BY[q.id];return{q,p,r:sizeAt(p,t>=40?999:t).w/2,R:p.W/2}});
+ const clash=new Set();for(let i=0;i<S.length;i++)for(let j=i+1;j<S.length;j++){const a=S[i],b=S[j];const d=Math.hypot(a.q.x-b.q.x,a.q.y-b.q.y);if(d<0.7*(a.R+b.R)&&isTree(a.p)&&isTree(b.p)){clash.add(i);clash.add(j)}}
+ S.sort((a,b)=>a.p.H-b.p.H);
+ S.forEach((s,i)=>{const X=ox+s.q.x*sc,Y=oy+s.q.y*sc;const bad=clash.has(PL.indexOf(s.q));
+  o+=`<circle cx="${X}" cy="${Y}" r="${s.R*sc}" fill="none" stroke="${css('--leaf2')}" stroke-dasharray="5 5" opacity=".7"/>`;
+  o+=`<circle data-i="${PL.indexOf(s.q)}" cx="${X}" cy="${Y}" r="${Math.max(s.r*sc,5)}" fill="${bad?css('--red'):isTree(s.p)?(s.p.ev?css('--leaf'):css('--leaf3')):css('--leaf2')}" fill-opacity="${bad?.45:.6}" stroke="${s.p.fc&&!isTree(s.p)?s.p.fc:css('--leaf2')}" stroke-width="${s.p.fc&&!isTree(s.p)?3:1}" style="cursor:grab"><title>${esc(s.p.vn)}</title></circle><circle cx="${X}" cy="${Y}" r="2.5" fill="${css('--trunk')}" pointer-events="none"/>`;
+  if(s.r*sc>22)o+=`<text x="${X}" y="${Y+5}" text-anchor="middle" font-size="14" class="halo" fill="${css('--ink')}" pointer-events="none">${esc(s.p.vn)}</text>`});
+ o+=`<text x="${ox}" y="${oy-8}" font-size="15" fill="${css('--mute')}">${SW} × ${SD} m site</text>`;
+ sv.innerHTML=o;
+ // coverage by sampling
+ let hit=0,N=0;for(let x=0.25;x<SW;x+=0.5)for(let y=0.25;y<SD;y+=0.5){N++;if(S.some(s=>isTree(s.p)&&Math.hypot(s.q.x-x,s.q.y-y)<=s.r))hit++}
+ const cov=N?hit/N:0;$('pCov').textContent=f0(cov*100)+' %';$('pCov').className='big'+(cov<0.15?' warnc':'');
+ $('pCovT').textContent=`of the site under tree and palm canopy at ${$('pYv').textContent}. ${clash.size?clash.size+' crowns are crowded: move them apart or choose smaller trees.':'No crowded crowns.'} Aim for 25 to 50 % shade over paving within 10 years in the Vietnamese sun.`;
+ const cnt={};PL.forEach(q=>cnt[q.id]=(cnt[q.id]||0)+1);
+ $('pList').innerHTML=Object.keys(cnt).length?`<table class="tbl"><thead><tr><th>Plant</th><th>No.</th><th>Mature spread</th><th>Spacing</th></tr></thead><tbody>${Object.entries(cnt).map(([id,c])=>{const p=BY[id];return `<tr><td>${esc(p.vn)}</td><td>${c}</td><td>${f1(p.W)} m</td><td>${f1(Math.max(p.W*0.8,0.3))} m</td></tr>`}).join('')}</tbody></table>`:'<p class="why">Nothing planted yet. Click inside the site.</p>'}
+function planUI(){$('pSp').innerHTML=Object.keys(GRP).map(g=>`<optgroup label="${GRP[g]}">${P.filter(p=>p.g===g&&p.W>0).map(p=>`<option value="${p.id}"${p.id==='banglang'?' selected':''}>${esc(p.vn)} (${f1(p.W)} m spread)</option>`).join('')}</optgroup>`).join('');
+ const sv=$('svPlan');const pt=e=>{const r=sv.getBoundingClientRect(),sc=+sv.dataset.sc;return{x:(e.clientX-r.left-+sv.dataset.ox)/sc,y:(e.clientY-r.top-+sv.dataset.oy)/sc}};
+ let lp=null,moved=false;
+ sv.addEventListener('pointerdown',e=>{const c=e.target.closest('[data-i]');const SW=+$('pW').value,SD=+$('pD').value;
+  if(c){const i=+c.dataset.i;if(e.shiftKey){PL.splice(i,1);plan();return}drag=i;moved=false;sv.setPointerCapture(e.pointerId);lp=setTimeout(()=>{if(!moved&&drag!=null){PL.splice(drag,1);drag=null;plan()}},700);return}
+  const q=pt(e);if(q.x<0||q.y<0||q.x>SW||q.y>SD)return;PL.push({id:$('pSp').value,x:q.x,y:q.y});plan()});
+ sv.addEventListener('pointermove',e=>{if(drag==null)return;moved=true;clearTimeout(lp);const q=pt(e);PL[drag].x=clamp(q.x,0,+$('pW').value);PL[drag].y=clamp(q.y,0,+$('pD').value);plan()});
+ const up=()=>{drag=null;clearTimeout(lp)};sv.addEventListener('pointerup',up);sv.addEventListener('pointercancel',up);
+ ['pY','pW','pD'].forEach(i=>$(i).addEventListener('input',plan));
+ $('pUndo').addEventListener('click',()=>{PL.pop();plan()});$('pClear').addEventListener('click',()=>{PL=[];plan()});
+ $('pAuto').addEventListener('click',()=>{const p=BY[$('pSp').value],SW=+$('pW').value,SD=+$('pD').value;const s=Math.max(p.W*0.8,0.4);PL=PL.filter(q=>q.id!==p.id);
+  for(let x=s/2;x<=SW-s/2+0.01;x+=s)for(let y=s/2;y<=SD-s/2+0.01;y+=s*(isTree(p)?1:0.87)){PL.push({id:p.id,x,y});if(PL.length>400)break}plan()});
+ document.querySelectorAll('[data-pp]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.pp;
+  if(k==='villa'){$('pW').value=24;$('pD').value=16;PL=[{id:'ngoclan',x:5,y:5},{id:'banglang',x:19,y:5},{id:'vanganh',x:12,y:4},{id:'cauvang',x:2,y:12},{id:'cauvang',x:4.5,y:13},{id:'dambut',x:8,y:15},{id:'dambut',x:10,y:15},{id:'dambut',x:12,y:15},{id:'dambut',x:14,y:15},{id:'dambut',x:16,y:15},{id:'danhdanh',x:21,y:12},{id:'maivang',x:18,y:11},{id:'chuongv',x:21,y:13}]}
+  if(k==='court'){$('pW').value=12;$('pD').value=10;PL=[{id:'vanganh',x:6,y:5},{id:'cauvang',x:1.5,y:1.5},{id:'cauvang',x:10.5,y:1.5},{id:'duongxi',x:1.5,y:8.5},{id:'duongxi',x:10.5,y:8.5},{id:'ngocbut',x:3,y:8.5},{id:'ngocbut',x:9,y:8.5},{id:'tochim',x:6,y:9}]}
+  if(k==='park'){$('pW').value=40;$('pD').value=30;PL=[{id:'saoden',x:6,y:6},{id:'saoden',x:6,y:24},{id:'longnao',x:20,y:5},{id:'phuong',x:32,y:8},{id:'banglang',x:34,y:22},{id:'muonghy',x:20,y:25},{id:'locvung',x:18,y:15},{id:'chuongv',x:28,y:15},{id:'chuongv',x:12,y:15}]}
+  plan()}))}
+
+/* ---------- planting details / pit ---------- */
+const RB=[[2.5,41],[5,61],[7.5,81],[10,107],[12.5,122],[15,137],[20,168]];
+const interp=(x,T)=>{if(x<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++)if(x<=T[i][0]){const[a,b]=T[i-1],[c,d]=T[i];return b+(d-b)*(x-a)/(c-a)}return T[T.length-1][1]};
+let KS='soft',KG='stake';
+function pit(){const cal=+$('kCal').value;$('kCalv').textContent=cal+' cm';const p=BY[$('kTree').value];
+ const rb=interp(cal,RB)/100;const rh=rb*0.65;const pw=Math.max(rb*2.5,1.2);const crown=Math.PI*(p.W/2)**2;const vol=0.6*crown;const ht=Math.max(3,cal*0.5);
+ const pitVol=KS==='cells'?vol:pw*pw*Math.max(rh,0.9);
+ $('kOut').innerHTML=`<div class="fact b"><b>Root ball</b>${f0(rb*100)} cm wide × ${f0(rh*100)} cm deep ${PRA} (ANSI Z60.1 field-grown minimum, interpolated)${VER}</div>
+ <div class="fact g"><b>Planting pit</b>${f1(pw)} × ${f1(pw)} m, depth ${f0(rh*100)} cm: 2 to 3 times the ball wide, no deeper than the ball. Never smaller than 1.2 × 1.2 m on a street ${REQ('TCVN 9257 D.2')}</div>
+ <div class="fact a"><b>Soil volume for a healthy mature ${esc(p.vn)}</b>About ${f1(vol)} m³ of uncompacted soil (0.6 m³ per m² of mature crown, ${f0(crown)} m²) ${PRA}. ${KS==='pave'?`A bare 1.2 m pit gives only about ${f1(1.2*1.2*1)} m³: the tree will stay stunted. Link pits with a soil trench or use soil cells.`:KS==='cells'?'Soil cells under the paving hold the full volume while carrying pedestrian and light vehicle loads.':'Open verge: roots can spread; keep machinery off the root zone.'}</div>
+ <div class="fact"><b>Minimum nursery stock (Circular 20/2009/TT-BXD)</b>Small trees at least 2.0 m tall and 4 cm DBH; medium and large trees at least 3.0 m and 5 cm DBH, straight trunk, balanced crown, free of pests. This tree: about ${f1(ht)} m tall at ${cal} cm.</div>
+ <div class="fact"><b>Staking</b>${KG==='stake'?'Three stakes outside the root ball, flexible ties at about one third of the height, removed after 12 to 18 months so the trunk thickens.':'Underground guying anchors the ball itself; nothing above ground to trip over or vandalise. Good for plazas.'}</div>`;
+ const sv=$('svPit'),{w,h}=box(sv);const depth=Math.max(rh,0.9)+0.5,span=Math.max(pw*1.8,4);const sc=Math.min((w-60)/span,(h*0.55)/depth);const gy=h*0.4;const cx=w/2;
+ let o=`<rect x="0" y="${gy}" width="${w}" height="${h-gy}" fill="url(#pSoil)"/>`;
+ if(KS!=='soft'){o+=`<rect x="0" y="${gy-6}" width="${w}" height="${0.15*sc+6}" fill="url(#pPave)"/><rect x="0" y="${gy+0.15*sc}" width="${w}" height="${0.25*sc}" fill="url(#pGravel)"/>`}
+ else o+=`<rect x="0" y="${gy-5}" width="${w}" height="6" fill="url(#pGrass)"/>`;
+ if(KS==='cells'){o+=`<rect x="20" y="${gy+0.4*sc}" width="${w-40}" height="${0.8*sc}" fill="url(#pCell)" opacity=".85"/><text x="30" y="${gy+0.4*sc+22}" font-size="15" class="halo" fill="${css('--ink')}">Soil cells filled with planting soil, under the paving</text>`}
+ o+=`<rect x="${cx-pw/2*sc}" y="${gy}" width="${pw*sc}" height="${rh*sc}" fill="url(#pTop)" stroke="${css('--ink')}" stroke-dasharray="6 4"/>`;
+ o+=`<ellipse cx="${cx}" cy="${gy+rh*sc/2}" rx="${rb/2*sc}" ry="${rh/2*sc}" fill="#8a6a45" stroke="${css('--ink')}"/>`;
+ for(let i=0;i<7;i++){const a=-0.4+i*0.13;o+=`<path d="M${cx} ${gy+rh*sc*0.4}q${Math.cos(a*Math.PI)*rb*sc*0.3} ${rh*sc*0.2} ${Math.cos(a*Math.PI)*rb*sc*0.45} ${rh*sc*0.4}" stroke="#d9c7a8" fill="none"/>`}
+ if(KS!=='soft'&&$('sGrate')){o+=`<rect x="${cx-0.6*sc}" y="${gy-8}" width="${1.2*sc}" height="8" fill="${css('--mute')}"/>`}
+ else o+=`<path d="M${cx-pw/2*sc} ${gy-2}Q${cx} ${gy-12} ${cx+pw/2*sc} ${gy-2}Z" fill="url(#pMulch)"/>`;
+ const tw=cal/100*sc*1.2+4;o+=`<rect x="${cx-tw/2}" y="${20}" width="${tw}" height="${gy-20}" fill="${css('--trunk')}"/><path d="M${cx-tw/2-6} ${gy}Q${cx-tw/2} ${gy-10} ${cx-tw/2} ${gy-18}M${cx+tw/2+6} ${gy}Q${cx+tw/2} ${gy-10} ${cx+tw/2} ${gy-18}" stroke="${css('--trunk')}" stroke-width="4" fill="none"/>`;
+ if(KG==='stake'){[-1,1].forEach(d=>{const sx=cx+d*(rb/2*sc+12);o+=`<path d="M${sx} ${gy+0.6*sc}V${gy-1.8*sc}" stroke="#a07a4a" stroke-width="7"/><path d="M${sx} ${gy-1.5*sc}L${cx+d*tw/2} ${gy-1.4*sc}" stroke="${css('--ink')}" stroke-width="2"/>`})}
+ else{[-1,1].forEach(d=>{o+=`<path d="M${cx+d*rb/2*sc*0.5} ${gy+2}L${cx+d*(rb/2*sc+20)} ${gy+rh*sc+30}" stroke="${css('--ink')}" stroke-width="2"/><rect x="${cx+d*(rb/2*sc+20)-6}" y="${gy+rh*sc+26}" width="12" height="14" fill="${css('--mute')}"/>`});o+=`<path d="M${cx-rb/2*sc*0.5} ${gy+2}H${cx+rb/2*sc*0.5}" stroke="${css('--ink')}" stroke-width="4"/>`}
+ if(KS!=='soft')o+=`<path d="M${cx-pw/2*sc-4} ${gy}V${gy+0.6*sc}M${cx+pw/2*sc+4} ${gy}V${gy+0.6*sc}" stroke="${css('--blue')}" stroke-width="4"/>`;
+ const lab=(x,y,tx,ty,t,a='start')=>`<path d="M${x} ${y}L${tx} ${ty}" stroke="${css('--ink')}" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="3" fill="${css('--ink')}"/><text x="${tx+(a==='start'?4:-4)}" y="${ty+5}" font-size="16" text-anchor="${a}" class="halo" fill="${css('--ink')}">${t}</text>`;
+ o+=lab(cx+tw/2+2,gy-4,w-200,gy-70,'Root flare at finished grade','start');
+ o+=lab(cx,gy+rh*sc*0.6,w-260,gy+rh*sc+20,`Root ball ${f0(rb*100)} cm on firm soil`,'start');
+ o+=lab(cx-pw/2*sc+10,gy+rh*sc*0.3,30,gy+rh*sc+40,`Pit ${f1(pw)} m wide, backfill with site soil and compost`,'start');
+ o+=lab(cx-pw/2*sc*0.7,gy-6,30,gy-60,KS==='soft'?'Mulch 75 mm, kept 100 mm off the trunk':'Tree grate 1.2 × 1.2 m','start');
+ if(KS!=='soft')o+=lab(cx+pw/2*sc+4,gy+0.3*sc,w-260,gy+0.9*sc+60,'Root barrier 600 mm deep','start');
+ if(KG==='stake')o+=lab(cx+rb/2*sc+12,gy-1.6*sc,w-200,gy-1.9*sc-10,'Stake and flexible tie','start');
+ o+=`<text x="${w-10}" y="${h-10}" text-anchor="end" font-size="14" fill="${css('--mute')}">Section, to scale for the root ball and pit</text>`;
+ sv.innerHTML=o}
+function pitUI(){$('kTree').innerHTML=P.filter(isTree).map(p=>`<option value="${p.id}"${p.id==='saoden'?' selected':''}>${esc(p.vn)} (${f1(p.W)} m crown)</option>`).join('');
+ ['kCal','kTree'].forEach(i=>$(i).addEventListener('input',pit));
+ segUI($('kSet'),[['soft','Soft verge or park'],['pave','Paved pavement'],['cells','Paving on soil cells']],()=>KS,v=>{KS=v;pit()});
+ segUI($('kStake'),[['stake','3 stakes and ties'],['guy','Underground guying']],()=>KG,v=>{KG=v;pit()});
+ const D=[['Shrub bed',`<rect x="0" y="110" width="360" height="70" fill="url(#pSoil)"/><rect x="40" y="110" width="280" height="40" fill="url(#pTop)"/><path d="M40 108h280" stroke="#8a5a32" stroke-width="6"/>${[80,140,200,260].map(x=>`<ellipse cx="${x}" cy="85" rx="26" ry="24" fill="#3f8f4e"/><path d="M${x} 108v-10" stroke="#7a5536" stroke-width="3"/>`).join('')}<text x="180" y="172" text-anchor="middle" font-size="14" fill="#14181f">300–450 mm topsoil, 50–75 mm mulch</text>`,'Dig the whole bed, not single holes. Topsoil 300 to 450 mm, compost mixed in, mulch 50 to 75 mm. Space shrubs at 70 to 80 % of their mature spread so the bed closes in two seasons.'],
+  ['Hedge',`<rect x="0" y="130" width="360" height="50" fill="url(#pSoil)"/><rect x="60" y="130" width="240" height="30" fill="url(#pTop)"/>${[90,130,170,210,250].map(x=>`<rect x="${x-22}" y="50" width="44" height="80" rx="6" fill="#3f8f4e"/>`).join('')}<path d="M60 40h240" stroke="#c8191e" stroke-dasharray="6 4"/><text x="180" y="34" text-anchor="middle" font-size="14" fill="#c8191e">clip line</text><text x="180" y="174" text-anchor="middle" font-size="14" fill="#14181f">trench 450–600 mm wide</text>`,'Plant in a trench 450 to 600 mm wide, 2 to 4 plants per metre (chuỗi ngọc, dâm bụt, ngâu). Clip slightly wider at the base than the top so the lower leaves get light. Height is a design choice, from 0.4 m edging to 2 m screens; the PDF\'s 50 to 60 cm is one common size.'],
+  ['Palm',`<rect x="0" y="120" width="360" height="60" fill="url(#pSoil)"/><rect x="140" y="120" width="80" height="45" fill="url(#pGravel)"/><rect x="170" y="20" width="20" height="120" fill="#8a8f96"/>${[0,1,2,3,4].map(i=>`<path d="M180 22Q${130+i*25} ${-5+Math.abs(i-2)*6} ${110+i*35} ${30+Math.abs(i-2)*12}" stroke="#3f8f4e" stroke-width="6" fill="none"/>`).join('')}<path d="M150 70L170 80M210 70L190 80" stroke="#a07a4a" stroke-width="6"/><text x="180" y="174" text-anchor="middle" font-size="14" fill="#14181f">sandy, free-draining backfill</text>`,'Palms root from the base, so the root ball can be small; set the trunk at the nursery depth, never deeper. Sandy, free-draining backfill, timber battens (not nails) on the trunk for bracing, tie fronds up for transport and release after planting.'],
+  ['Lawn',`<rect x="0" y="60" width="360" height="25" fill="url(#pGrass)"/><rect x="0" y="85" width="360" height="40" fill="url(#pTop)"/><rect x="0" y="125" width="360" height="25" fill="#e0d6b8"/><rect x="0" y="150" width="360" height="30" fill="url(#pSoil)"/><text x="10" y="108" font-size="14" fill="#fff">topsoil 100–150 mm</text><text x="10" y="142" font-size="14" fill="#14181f">sand 50 mm (drainage)</text>`,'Fall of 1 to 2 % away from buildings; 100 to 150 mm of screened topsoil over 50 mm of sand on poor clay; roll, then sod, sprig or seed. Water daily for two weeks until rooted.'],
+  ['Climber on a pergola',`<rect x="0" y="150" width="360" height="30" fill="url(#pSoil)"/><path d="M80 150V40M280 150V40M60 40H300" stroke="#7a5536" stroke-width="8"/>${[70,110,150,190,230,270].map(x=>`<circle cx="${x}" cy="40" r="20" fill="#d6338a" opacity=".8"/>`).join('')}<path d="M80 150q10 -40 0 -60q-10 -20 0 -50" stroke="#3f8f4e" stroke-width="5" fill="none"/><rect x="50" y="150" width="60" height="25" fill="url(#pTop)"/>`,'A 600 × 600 mm pit at each post, a wire or mesh to grip, and tie-in until the climber twines. Heavy climbers (hoa giấy, cát đằng) need steel or hardwood frames; light ones (nhài, ti gôn) take a trellis.'],
+  ['Slope planting',`<path d="M0 170L360 60V180H0Z" fill="url(#pSoil)"/><path d="M0 170L360 60" stroke="#6fae55" stroke-width="8"/>${[60,140,220,300].map((x,i)=>`<path d="M${x} ${170-x*0.305}v-30" stroke="#3f8f4e" stroke-width="6"/><path d="M${x-20} ${178-x*0.305}h40" stroke="#7a5536" stroke-width="4"/>`).join('')}<text x="10" y="40" font-size="14" fill="#14181f">coir mat + groundcover + small terraces</text>`,'On slopes steeper than 1:3 pin a coconut-fibre (coir) erosion mat, plant groundcover (cỏ đậu, cỏ lá gừng) through it and set shrubs on small terraces. Deep-rooted grasses such as vetiver bind banks along roads.']];
+ $('detCards').innerHTML=D.map(d=>`<div class="ft"><svg viewBox="0 0 360 180" aria-hidden="true">${d[1]}</svg><h3>${d[0]}</h3><p>${d[2]}</p></div>`).join('')}
+
+/* ---------- care calendar ---------- */
+const CG={tree:'Shade and street trees',flower_tree:'Flowering trees',palm:'Palms',shrub:'Shrubs and hedges',lawn:'Lawn',bed:'Bedding flowers',succ:'Cacti and succulents'};
+function care(){const r=REG[$('mReg').value],g=$('mGrp').value,nw=$('mAge').value==='new';const now=new Date().getMonth()+1;
+ const rows=[];const R=(label,months,c,tip)=>rows.push({label,months:new Set(months),c,tip});
+ const dry=r.dry,wet=r.wet;
+ R('Plant or replace',g==='bed'?(r===REG.N?[10,11,12,1,2]:r===REG.H?[10,11,12,1,2,3]:[11,12,1]):g==='lawn'?wet.slice(0,3):r.plant,'x',g==='bed'?'Bedding for Tết goes in about 6 to 10 weeks before.':'Plant at the start of the rains so roots grow before the dry season.');
+ const water=[...new Set([...dry,...(nw?r.rain.map((v,i)=>v<100?i+1:0).filter(Boolean):[])])];
+ R(nw?'Water (new plants: 2 to 3 times a week)':'Water deeply in dry spells',g==='succ'?dry.filter((m,i)=>i%2==0):water,'x w','Water deeply and less often; early morning.');
+ const feed=g==='lawn'?[...r.feed,r.feed[0]+2].map(m=>((m-1)%12)+1):g==='bed'?r.plant.slice(0,2):g==='succ'?[r.feed[0]]:r.feed;
+ R('Feed (NPK or compost)',feed,'x f','Slow-release NPK at the start of growth; compost mulch each year. Feed palms with magnesium and potassium.');
+ if(g==='tree'||g==='flower_tree'||g==='palm'){R('Storm-prep pruning and checks',r.storm,'x p','Remove dead, broken and over-long branches; thin dense crowns; remove dead palm fronds and nuts. Decree 258/2025 asks for yearly pruning before storm season.');
+  R(g==='flower_tree'?'Formative pruning (after flowering)':'Formative pruning',g==='flower_tree'?r.form.map(m=>(m+5)%12+1):r.form,'x p','Shape young trees, lift crowns, remove crossing branches. Never more than 25 % of the crown in a year.')}
+ if(g==='shrub')R('Clip hedges and shrubs',wet.concat(r.form).filter((m,i,a)=>a.indexOf(m)===i&&i%2===0),'x p','Clip hedges every 4 to 8 weeks in growth; prune flowering shrubs just after flowering.');
+ if(g==='lawn')R('Mow',[...Array(12)].map((_,i)=>i+1),'x m','Weekly in the rains (cut no more than a third of the blade), every 2 to 3 weeks in the dry season.');
+ R('Mulch top-up, weeding',[dry[0]===1?12:((dry[0]+10)%12)+1,wet[0]],'x m','Top up mulch before the dry season to keep moisture; weed after the first rains.');
+ R('Pest and disease watch',[...new Set([...wet.slice(1,4),...dry.slice(-2)])],'x k',g==='palm'?'Red palm weevil and coconut beetle; check crowns.':g==='lawn'?'Fungal patches in wet heat; armyworm early rains.':'Fungus and termites in the wet season; mites, scale and aphids in the dry heat.');
+ if(r.ty.length&&g!=='bed'&&g!=='lawn')R('Typhoon season: inspect after storms',r.ty,'x p','Stand up and re-stake leaning young trees within 48 hours; report damaged public trees to the city tree company.');
+ if(r.cold.length&&(g==='palm'||g==='succ'||g==='bed'))R('Cold protection',r.cold,'x k','Shelter frost-tender palms and pots during cold snaps under 10 °C.');
+ if(r===REG.S||r===REG.K)R('Salinity flush',r===REG.S?[2,3,4]:dry.slice(-3),'x w','Where water is brackish, irrigate with fresh water and flush salts after dry spells.');
+ let o=`<div class="h rl">Task</div>${MON.map((m,i)=>`<div class="h${i+1===now?' now':''}">${m}</div>`).join('')}`;
+ rows.forEach(x=>{o+=`<div class="rl" title="${esc(x.tip)}">${esc(x.label)}</div>${MON.map((m,i)=>`<div class="${x.months.has(i+1)?x.c:''}${i+1===now?' now':''}" title="${esc(x.tip)}">${x.months.has(i+1)?'●':''}</div>`).join('')}`});
+ $('calGrid').innerHTML=o;
+ $('calNotes').innerHTML=`<b>${r.name}, ${CG[g].toLowerCase()}${nw?', first two years':''}.</b><ul>${rows.map(x=>`<li><b>${esc(x.label)}:</b> ${esc(x.tip)}</li>`).join('')}</ul><p class="why" style="margin:0">Months follow the reference city's climate normals; shift by a few weeks for your site and the year's forecast ${VER}.</p>`}
+function water(){const r=REG[$('mReg').value],A=+$('wA').value,k=+$('wK').value,m=+$('wM').value,e=+$('wE').value;$('wAv').textContent=A+' m²';
+ const need=m=>Math.max(0,(r.eto[m]*k*30-0.7*r.rain[m]))*A/e;const n=need(m);
+ $('wOut').textContent=f0(n/4.3)+' L a week';$('wOutT').textContent=`${f0(n)} litres in ${MON[m]} for ${A} m² in ${r.short.toLowerCase()} (ETo ${f1(r.eto[m])} mm/day, rain ${r.rain[m]} mm).`;
+ const all=MON.map((_,i)=>need(i)),mx=Math.max(1,...all);$('wBars').innerHTML=all.map((v,i)=>`<div class="bar"><span style="background:none;color:var(--ink)!important;padding:0">${MON[i]}</span><div><span style="width:${Math.max(v/mx*100,v?6:0)}%;background:${i===m?css('--red'):css('--blue')}">${v?f0(v/4.3)+' L/wk':''}</span></div></div>`).join('')}
+function careUI(){$('mReg').innerHTML=REGK.map(k=>`<option value="${k}">${REG[k].name}</option>`).join('');$('mGrp').innerHTML=Object.entries(CG).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+ $('wM').innerHTML=MON.map((m,i)=>`<option value="${i}"${i===2?' selected':''}>${m}</option>`).join('');
+ ['mReg','mGrp','mAge'].forEach(i=>$(i).addEventListener('input',()=>{care();water()}));['wA','wK','wM','wE'].forEach(i=>$(i).addEventListener('input',water))}
+
+/* ---------- pruning ---------- */
+const PT={clean:['Crown cleaning','Remove dead, dying, diseased and broken branches. Safe at any time; the first job every year.'],thin:['Crown thinning','Remove selected live branches evenly through the crown to let wind and light through. Lowers storm load without changing the shape. Up to 15 to 20 %.'],raise:['Crown lifting','Remove lower branches for clearance: about 2.5 m over walks and 4.5 m over roads. Keep live crown on at least two thirds of the height.'],reduce:['Crown reduction','Shorten leaders back to a lateral at least one third the diameter of the cut stem. For trees near wires or buildings.'],top:['Topping (do not)','Cutting the stems to stubs. Weak sprouts regrow fast, decay enters the big wounds and the tree becomes more dangerous. ANSI A300 and arborists reject it.']};
+let PR='thin';
+function prune(){const pc=+$('prP').value;$('prPv').textContent=pc+' %';const sv=$('svPr'),{w,h}=box(sv);const gy=h-30,cx=w/2,H=h-60,W=Math.min(w*0.7,H*0.9);
+ let o=`<rect x="0" y="${gy}" width="${w}" height="${h-gy}" fill="url(#pSoil)"/>`;const tr=css('--trunk'),lf=css('--leaf'),cut=css('--red');
+ o+=`<path d="M${cx-16} ${gy}L${cx-5} ${gy-H*0.82}L${cx+5} ${gy-H*0.82}L${cx+16} ${gy}Z" fill="${tr}"/>`;
+ const br=[];for(let i=0;i<14;i++){const lv=i/14;const side=i%2?1:-1;const y0=gy-H*(0.25+lv*0.55);const len=W*(0.5-lv*0.25);br.push({x0:cx,y0,x1:cx+side*len,y1:y0-H*0.12,low:lv<0.15,inner:i%3===0,dead:i===5||i===10,top:lv>0.75})}
+ br.forEach((b,i)=>{let rm=false;if(PR==='clean')rm=b.dead;if(PR==='thin')rm=b.inner&&i/14<pc/30;if(PR==='raise')rm=b.low;if(PR==='reduce')rm=false;if(PR==='top')rm=false;
+  const x1=PR==='reduce'?b.x0+(b.x1-b.x0)*(1-pc/100):PR==='top'?b.x0+(b.x1-b.x0)*0.25:b.x1,y1=PR==='reduce'?b.y0+(b.y1-b.y0)*(1-pc/100):PR==='top'?b.y0+(b.y1-b.y0)*0.25:b.y1;
+  o+=`<path d="M${b.x0} ${b.y0}L${x1} ${y1}" stroke="${rm?cut:tr}" stroke-width="${rm?3:6}" ${rm?'stroke-dasharray="6 4"':''}/>`;
+  if(!rm&&PR!=='top')o+=`<circle cx="${x1}" cy="${y1}" r="${W*0.08}" fill="${b.dead&&PR!=='clean'?'#a18b6a':lf}" opacity=".85"/>`;
+  if(PR==='top')o+=`<path d="M${x1} ${y1}l${(b.x1>b.x0?1:-1)*12} -26M${x1} ${y1}l${(b.x1>b.x0?1:-1)*-4} -28M${x1} ${y1}l${(b.x1>b.x0?1:-1)*20} -12" stroke="${css('--leaf3')}" stroke-width="3"/><circle cx="${x1}" cy="${y1}" r="5" fill="${cut}"/>`;
+  if(rm)o+=`<path d="M${b.x0+(b.x1-b.x0)*0.08-6} ${b.y0+(b.y1-b.y0)*0.08-6}l12 12M${b.x0+(b.x1-b.x0)*0.08+6} ${b.y0+(b.y1-b.y0)*0.08-6}l-12 12" stroke="${cut}" stroke-width="3"/>`});
+ if(PR==='raise'){const y=gy-2.5*(H/12);o+=`<path d="M20 ${y}H${w-20}" stroke="${css('--blue')}" stroke-dasharray="8 6"/><text x="24" y="${y-6}" font-size="15" fill="${css('--blue')}" class="halo">Clearance 2.5 m over walks, 4.5 m over roads</text>`}
+ o+=`<text x="${w/2}" y="24" text-anchor="middle" font-size="18" font-weight="bold" fill="${PR==='top'?cut:css('--ink')}">${PT[PR][0]}</text>`;sv.innerHTML=o;
+ const k=pc<=25?'g':pc<=35?'a':'r';
+ $('prOut').innerHTML=`<div class="fact ${PR==='top'?'r':'b'}"><b>${PT[PR][0]}</b>${PT[PR][1]}</div><div class="fact ${k}"><b>${pc} % of the live crown</b>${pc<=25?'Within the usual limit of 25 % in one year for a healthy mature tree; less for old or stressed trees.':pc<=35?'More than 25 %: the tree loses food-making leaves and sprouts weakly. Spread the work over two seasons.':'Severe. Expect decline, decay and weak regrowth. Only for a tree that is being replaced.'}</div><div class="fact"><b>Who may prune public trees</b>The tree-management unit chosen by the city (Decree 258/2025). Felling or moving a shade tree in a public place, or any tree to be conserved, needs a permit unless it is dead, fallen or an emergency.</div>`}
+function pruneUI(){segUI($('prT'),Object.entries(PT).map(([k,v])=>[k,v[0]]),()=>PR,v=>{PR=v;prune()});$('prP').addEventListener('input',prune);
+ const C=[['Cut at the branch collar',`<path d="M40 180L120 20" stroke="#7a5536" stroke-width="40"/><path d="M95 95L300 60" stroke="#7a5536" stroke-width="18"/><path d="M102 82q12 6 14 22" stroke="#5d3b1f" stroke-width="5" fill="none"/><path d="M128 72L136 104" stroke="#c8191e" stroke-width="4" stroke-dasharray="6 4"/><text x="145" y="130" font-size="15" fill="#c8191e">cut just outside the collar</text><text x="20" y="60" font-size="14" fill="#14181f">collar</text>`,'Cut just outside the swollen collar where the branch joins the stem. Do not cut flush (it opens the trunk) and do not leave a stub (it rots). No wound paint needed.'],
+  ['Three-cut method',`<path d="M30 180L80 20" stroke="#7a5536" stroke-width="34"/><path d="M68 80L330 60" stroke="#7a5536" stroke-width="20"/><path d="M200 60v26" stroke="#0469a8" stroke-width="4"/><text x="196" y="108" font-size="15" fill="#0469a8">1 undercut</text><path d="M230 46v26" stroke="#b45f06" stroke-width="4"/><text x="226" y="38" font-size="15" fill="#b45f06">2 top cut</text><path d="M96 66l6 28" stroke="#c8191e" stroke-width="4"/><text x="120" y="160" font-size="15" fill="#c8191e">3 final cut at collar</text>`,'For heavy limbs: an undercut, a top cut further out to drop the limb, then the final cut at the collar. Prevents bark tearing down the trunk.'],
+  ['Reduce to a lateral',`<path d="M60 180L170 40" stroke="#7a5536" stroke-width="20"/><path d="M140 80L280 40" stroke="#7a5536" stroke-width="11"/><path d="M170 40l20 -30" stroke="#c8191e" stroke-width="6" stroke-dasharray="6 4"/><circle cx="290" cy="38" r="24" fill="#3f8f4e"/><text x="186" y="120" font-size="14" fill="#14181f">lateral ≥ 1/3 of cut stem</text>`,'To shorten a leader, cut back to a side branch at least one third its diameter. The side branch takes over as the new tip; no cluster of weak sprouts.']];
+ $('cutCards').innerHTML=C.map(c=>`<div class="ft"><svg viewBox="0 0 360 180" aria-hidden="true">${c[1]}</svg><h3>${c[0]}</h3><p>${c[2]}</p></div>`).join('');
+ const S=['Prune every public tree once a year before the storm season (Decree 258/2025 Art. 29): dead wood, broken and over-long limbs, dense crowns','Remove coconuts and dead palm fronds above paths, car parks and play areas','Check for leaning trunks, cracks, cavities, fungal brackets at the base and lifted soil on the windward side','Re-stake young trees; loosen ties that cut into bark','Clear tree pits and drains so storm water can soak in, not pond','Keep a tree inventory with species, size, condition and number for every shade tree (Decree 258/2025 Art. 22)','After a storm, close the area under hung-up branches first, then clear; stand up young trees within 48 hours','Thorny trees and dangerous falling-fruit trees already on streets need warnings and a removal or replacement plan (Art. 29)'];
+ $('stormChk').innerHTML=S.map(s=>`<li class="inf"><i>i</i><span>${s}</span></li>`).join('')}
+
+/* ---------- garden features from PDF ---------- */
+function featSVG(k){const g='#3f8f4e',g2='#86b85a',tr='#7a5536',soil='#b9a88f';const ground=`<rect x="0" y="150" width="360" height="30" fill="${soil}"/>`;
+ const tree=(x,y,r)=>`<path d="M${x} 150V${y}" stroke="${tr}" stroke-width="${r/5}"/><circle cx="${x}" cy="${y-r*0.6}" r="${r}" fill="${g}"/>`;
+ const sh=(x,r,c=g)=>`<ellipse cx="${x}" cy="${150-r*0.8}" rx="${r}" ry="${r*0.85}" fill="${c}"/>`;
+ switch(k){
+  case'lawn':return ground+`<rect x="0" y="120" width="360" height="30" fill="url(#pGrass)"/>`+tree(300,80,30)+sh(40,18)+`<path d="M60 135h220" stroke="#fff" stroke-dasharray="8 8" opacity=".6"/>`;
+  case'shrubs':return ground+[40,85,130,175,220,265,310].map((x,i)=>sh(x,18+(i%3)*6,i%2?g:'#2d6e3b')).join('');
+  case'climbers':return ground+`<path d="M80 150V50M280 150V50M60 50H300" stroke="${tr}" stroke-width="8"/>`+[80,120,160,200,240,280].map(x=>`<circle cx="${x}" cy="50" r="18" fill="#d6338a" opacity=".85"/>`).join('')+`<path d="M80 150q12 -40 0 -60q-12 -20 0 -40" stroke="${g}" stroke-width="5" fill="none"/>`;
+  case'trees':return ground+tree(80,70,40)+tree(200,60,48)+tree(310,80,34)+`<circle cx="140" cy="135" r="8" fill="#14181f"/><path d="M140 143v7" stroke="#14181f" stroke-width="3"/>`;
+  case'beds':return ground+`<rect x="20" y="128" width="320" height="22" fill="#6f5a3e"/>`+Array.from({length:22},(_,i)=>`<circle cx="${30+i*14.5}" cy="${126-(i%2)*6}" r="7" fill="${['#e8467c','#f39c12','#f4d21e','#a24bd0'][i%4]}"/>`).join('');
+  case'hedge':return ground+`<rect x="30" y="92" width="300" height="58" rx="6" fill="${g}"/><path d="M340 92v58" stroke="#14181f" marker-start="url(#arr)" marker-end="url(#arr)"/><text x="336" y="86" font-size="14" text-anchor="end" fill="#14181f">0.4–2 m</text>`;
+  case'paths':return `<rect x="0" y="0" width="360" height="180" fill="url(#pGrass)" opacity=".7"/><path d="M-10 170Q120 120 180 90T370 20" stroke="#cfcac0" stroke-width="36" fill="none"/>`+Array.from({length:9},(_,i)=>`<ellipse cx="${20+i*40}" cy="${160-i*17}" rx="13" ry="9" fill="#9d968a"/>`).join('');
+  case'carpet':return `<rect x="20" y="20" width="320" height="140" rx="8" fill="#6fae55"/><text x="180" y="112" text-anchor="middle" font-size="64" font-weight="bold" fill="#c8193e">APC</text><path d="M30 30h300v120h-300z" fill="none" stroke="#f4d21e" stroke-width="10"/>`;
+  case'rockery':return ground+`<path d="M20 150L70 100L110 120L160 60L210 110L250 90L330 150Z" fill="#9d968a"/><path d="M160 60L180 150" stroke="#7d776c"/>`+sh(100,12)+sh(230,10,'#86b85a')+`<rect x="196" y="128" width="12" height="22" rx="6" fill="#3f8f4e"/><path d="M262 150q20 -6 40 0" stroke="#4fb3f0" stroke-width="6"/>`;
+  case'topiary':return ground+`<path d="M60 150V140" stroke="${tr}" stroke-width="6"/><path d="M60 40L95 140H25Z" fill="${g}"/><circle cx="180" cy="80" r="30" fill="${g}"/><circle cx="180" cy="118" r="22" fill="${g}"/><path d="M180 140v10" stroke="${tr}" stroke-width="6"/><path d="M260 120q10 -50 40 -40q30 10 20 40z" fill="${g}"/><circle cx="296" cy="72" r="14" fill="${g}"/><path d="M285 120v30M305 120v30" stroke="${tr}" stroke-width="5"/>`;
+  case'trophy':return ground+`<rect x="165" y="50" width="30" height="100" fill="#d9d4cb"/><circle cx="180" cy="40" r="16" fill="#d9d4cb"/>`+[[110,140],[250,140],[130,118],[230,118]].map(([x,y])=>`<path d="M${x-14} ${y}h28l-4 ${150-y>20?10:6}h-20z" fill="#b5553a"/><circle cx="${x}" cy="${y-10}" r="14" fill="${x%2?'#e8467c':g}"/>`).join('');
+  case'fernery':return `<rect x="0" y="0" width="360" height="180" fill="#2d4a35" opacity=".2"/><path d="M20 30H340" stroke="${tr}" stroke-width="6"/>`+ground+[60,140,220,300].map(x=>Array.from({length:7},(_,i)=>{const a=Math.PI*(0.1+i*0.13);return `<path d="M${x} 150Q${x-Math.cos(a)*30} ${150-70*Math.sin(a)} ${x-Math.cos(a)*55} ${150-30*Math.sin(a)}" stroke="${g}" stroke-width="4" fill="none"/>`}).join('')).join('')+`<path d="M180 30v20" stroke="#14181f"/><path d="M165 50h30l-6 16h-18z" fill="#b5553a"/>`;
+  case'palms':return ground+[90,250].map(x=>`<path d="M${x} 150Q${x+6} 90 ${x} 40" stroke="#8a8f96" stroke-width="10" fill="none"/>`+Array.from({length:7},(_,i)=>{const a=Math.PI*(0.05+i*0.15);return `<path d="M${x} 40Q${x+Math.cos(a)*40} ${20-Math.sin(a)*10} ${x+Math.cos(a)*70} ${48}" stroke="${g}" stroke-width="5" fill="none"/>`}).join('')).join('');
+  case'cacti':return `<rect x="0" y="150" width="360" height="30" fill="#e0d6b8"/><rect x="80" y="60" width="26" height="90" rx="13" fill="${g}"/><rect x="56" y="90" width="18" height="40" rx="9" fill="${g}"/><rect x="112" y="80" width="18" height="40" rx="9" fill="${g}"/><circle cx="220" cy="134" r="18" fill="#6fae55"/>`+Array.from({length:8},(_,i)=>`<path d="M290 150l${Math.cos(i*0.45)*30} ${-Math.sin(i*0.45)*40}" stroke="#5b8f6a" stroke-width="8" stroke-linecap="round"/>`).join('');
+  case'sunken':return `<path d="M0 60H70L100 90H130L150 120H210L230 90H260L290 60H360V180H0Z" fill="${soil}"/><rect x="150" y="112" width="60" height="10" fill="#4fb3f0"/><path d="M180 112v-22M180 90l-10 8M180 90l10 8" stroke="#4fb3f0" stroke-width="3"/>`+[[50,60],[115,90],[245,90],[310,60]].map(([x,y])=>`<path d="M${x-10} ${y}h20l-3 -12h-14z" fill="#b5553a"/><circle cx="${x}" cy="${y-18}" r="10" fill="${g}"/>`).join('');
+  case'adorn':return ground+`<path d="M60 150V100h40v50" fill="none" stroke="#8a8f96" stroke-width="6"/><path d="M50 100h60" stroke="#8a8f96" stroke-width="8"/><path d="M140 150v-30h70v30M135 120h80" stroke="${tr}" stroke-width="6" fill="none"/><path d="M260 150l10 -40h40l10 40z" fill="#d9d4cb"/><path d="M290 110v-40M290 70q-20 0 -20 30M290 70q20 0 20 30" stroke="#4fb3f0" stroke-width="3" fill="none"/><path d="M80 40v20M70 60h20l-4 20h-12z" stroke="#14181f" fill="#b5553a"/><circle cx="80" cy="56" r="12" fill="#e8467c"/>`}}
+const FEAT=[['lawn','Lawn','The green "canvas" of a garden: closely cut grass. Regular (rectangle, circle) or free shapes. Made by sprigging (dibbling roots), seeding or turfing.','Shade-tolerant cỏ lá gừng under trees; cỏ nhung Nhật or Bermuda in sun; Paspalum by the sea. Artificial turf (the PDF\'s Astroturf) needs no water but heats to over 60 °C in Vietnamese sun and sheds microplastics.'],
+ ['shrubs','Shrubs and shrubberies','Woody plants with many stems and no single trunk, smaller than trees. A border of several shrub kinds is a shrubbery.','Ngâu, dâm bụt, trang, dành dành, ngọc bút, đinh lăng. Shrubs are not "always resistant to pests" as the PDF says: scale, mealybug and whitefly are common.'],
+ ['climbers','Climbers and creepers','Plants that climb walls, trellises, pergolas and arches by tendrils, twining stems, hooks or aerial roots. They shade and cool walls.','Hoa giấy, sử quân tử, cát đằng, mai xanh, chiều tím, nhài, trầu bà. See the green-roof and landscape-elements pages for green walls.'],
+ ['trees','Trees','The framework of a garden: woody plants with a central trunk that give shade, mass and scale and cut noise and dust.','Choose by mature size first. The PDF\'s flowering trees in local names: phượng vĩ (Gulmohar), muồng hoàng yến (Golden shower), muồng hoa đào (Pink shower), đầu lân (Cannonball), vông nem (Indian coral), lim xẹt (Copper shield), tra làm chiếu (Indian tulip tree).'],
+ ['beds','Flower beds and borders','Massed annuals in a compact bed form a "flower carpet"; long narrow beds are borders (herbaceous, shrub or mixed).','Tết beds of cúc vạn thọ, cúc ngũ sắc, dạ yến thảo; year-round mười giờ, cẩm tú mai. Raise beds 150 mm and add compost; change twice a year.'],
+ ['hedge','Ornamental hedges','A row of shrubs planted close and clipped as a living fence or divider.','Chuỗi ngọc, dâm bụt, ngâu, tùng la hán, thanh táo. Height is chosen for the job, not fixed at 50 to 60 cm. Lantana (in the PDF) is invasive; avoid.'],
+ ['paths','Drives, walks and paths','Paths protect planting from feet and link parts of the garden; paved or unpaved, formal or crazy paving.','Use permeable joints or gravel to let rain soak in; keep tree roots in mind with root barriers and flexible pavers. See the landscape-elements page.'],
+ ['carpet','Carpet beds','Low foliage plants clipped tight into patterns, letters or logos. High maintenance.','Rau dền đỏ (Alternanthera), cỏ lan chi, cẩm tú mai. Common at Vietnamese roundabouts and city gates.'],
+ ['rockery','Rockery','A rock garden: boulders with pockets of soil for small plants, cacti and succulents, sometimes a cascade or pool.','Use local stone; bed rocks one third into the ground so they look natural. A Japanese dry (zen) garden is a related style.'],
+ ['topiary','Topiary','Shrubs clipped into cones, balls, animals or birds.','Tùng la hán, ngâu, si, mai chiếu thủy, hoa giấy. In Vietnam also bonsai (cây cảnh) and the traditional thế cây forms.'],
+ ['trophy','Trophy','Tiers of potted plants arranged around a statue, tree or object to emphasise it.','Use pots of flowering annuals or foliage; drip lines or self-watering pots in the dry season.'],
+ ['fernery','Fern and fernery','A shaded, humid house or corner where ferns are grown; shade cloth or climbers over the roof.','Dương xỉ, tổ chim, rau dớn. Misting in the dry season; north-facing courtyards suit ferns.'],
+ ['palms','Palms','Tropical plants with fan or feather leaves; strong form, good in pots and on verandas.','Cau vàng, cau vua, dừa, cọ, chà là. Rẻ quạt (Traveller\'s palm) is not a true palm; vạn tuế is a cycad.'],
+ ['cacti','Cacti and succulents','Plants with fleshy stems or leaves that store water; cacti have spines from areoles.','Lưỡi hổ, xương rồng bát tiên, sứ Thái, quỳnh, càng cua. Free-draining mix of sand, perlite and a little compost; full sun and rain shelter in the wet season.'],
+ ['sunken','Sunken garden','A garden set in a hollow, with terraces of planting stepping down to a pool or fountain.','Make sure it drains: a sunken garden in Vietnamese monsoon rain needs an overflow and a pump or gravity outfall.'],
+ ['adorn','Garden adornments','Non-living features: fountains, statues, seats, pots, arches, pergolas, trellises, baskets, urns.','See the landscape-elements and amenities pages; light them with the lighting page\'s landscape tools.']];
+function gardenUI(){$('featCards').innerHTML=FEAT.map(f=>`<div class="ft"><svg viewBox="0 0 360 180" aria-hidden="true">${featSVG(f[0])}</svg><h3>${f[1]}</h3><p>${f[2]}</p><p class="why" style="margin:0"><b>In Vietnam:</b> ${f[3]}</p></div>`).join('');
+ $('lawnTbl').innerHTML=`<thead><tr><th>Method</th><th>How</th><th>Ready to use</th><th>Cost</th><th>Best for</th></tr></thead><tbody>
+ <tr><th>Sprigging (dibbling roots)</th><td>Plant rooted pieces 10 to 15 cm apart, roll and water</td><td>2 to 4 months</td><td>Low</td><td>Large parks, Bermuda and lá gừng</td></tr>
+ <tr><th>Seeding</th><td>Sow 20 to 40 g/m², rake in, top-dress, keep moist</td><td>2 to 3 months</td><td>Lowest</td><td>Slopes with hydro-seeding; few tropical lawn grasses come true from seed</td></tr>
+ <tr><th>Turfing (sod)</th><td>Lay rolls or squares tight on prepared soil, roll, water daily</td><td>2 to 4 weeks</td><td>High</td><td>Villas, handover deadlines, steep banks</td></tr>
+ <tr><th>Plugging</th><td>Small sod squares at 20 to 30 cm centres</td><td>2 to 3 months</td><td>Medium</td><td>Cỏ nhung Nhật (Zoysia) where full sod is too costly</td></tr></tbody>`;
+ $('grassTbl').innerHTML=`<thead><tr><th>Grass</th><th>Sun</th><th>Wear</th><th>Salt</th><th>Mowing height</th><th>Notes</th></tr></thead><tbody>${['lagung','nhung','bermuda','paspalum'].map(i=>{const p=BY[i];const d={lagung:['Sun to part shade','Fair','Low','40–60 mm'],nhung:['Sun','Good','Good','20–40 mm'],bermuda:['Full sun','Very good','Good','15–30 mm'],paspalum:['Full sun','Good','Very good','15–30 mm']}[i];return `<tr><th>${esc(p.vn)}<br><i class="why">${esc(p.lat)}</i></th><td>${d[0]}</td><td>${d[1]}</td><td>${d[2]}</td><td>${d[3]}</td><td>${esc(p.note)}</td></tr>`}).join('')}<tr><th>Cỏ đậu<br><i class="why">Arachis pintoi</i></th><td>Sun to part shade</td><td>Low</td><td>Low</td><td>No mowing or 100 mm</td><td>Groundcover, not a lawn to walk on; yellow flowers, fixes nitrogen.</td></tr></tbody>`}
+
+/* ---------- rules ---------- */
+const HNB=['Bã đậu (vông đồng)','Bồ hòn','Bồ kết','Cao su','Cô ca cảnh','Bông gòn','Lòng mức (các loại)','Mã tiền','Me keo','Ô đầu (củ gấu tàu)','Dướng','Xi rô','Sưng Nam bộ, sơn lu','Tỏi độc','Thông thiên','Trúc đào','Trứng cá','Dâu da'];
+const HNA=['Ban trắng','Ban tím (ban hoàng hậu)','Bàng lá nhỏ (bàng Đài Loan)','Bằng lăng','Chà là','Chiêu liêu','Chuông vàng','Cọ dầu','Dầu rái','Giáng hương cầu gai (hương vườn)','Hoàng lan','Kèn hồng','Lát hoa','Lộc vừng','Long não','Muồng hoàng yến','Muồng hoa đào','Muồng ngủ','Ngọc lan','Nhội','Osaka (đậu san hô đỏ)','Phong linh','Phượng vĩ','Quếch (gội trắng)','Sang lẻ','Sảng nhung (sang)','Sao đen','Sấu','Cơm nguội (sếu)','Sưa đỏ','Thàn mát','Vàng anh','Xoài'];
+const fold=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
+function rulesCheck(){const q=fold($('rQ').value.trim());if(!q){$('rOut').innerHTML='<p class="why">Type part of a Vietnamese name. Accents are optional.</p>';return}
+ const b=HNB.filter(n=>fold(n).includes(q)),a=HNA.filter(n=>fold(n).includes(q)),lib=P.filter(p=>fold(p.vn+' '+p.lat+' '+p.en).includes(q));
+ let o='';b.forEach(n=>o+=`<div class="fact r"><b>Banned in Hà Nội public places</b>${esc(n)}</div>`);a.forEach(n=>o+=`<div class="fact g"><b>Allowed on Hà Nội streets and public areas</b>${esc(n)}</div>`);
+ if(!b.length&&!a.length)o+=`<div class="fact a"><b>Not on either Hà Nội list</b>Not banned, but not on the 33-species street list. Hà Nội says other species are under study and foreign species need a documented origin and technical approval before trial planting. Other provinces publish their own lists (Decree 258/2025 Art. 26).</div>`;
+ if(lib.length)o+=`<p class="why" style="margin-top:8px">In this page's library: ${lib.slice(0,6).map(p=>`<b>${esc(p.vn)}</b> (${esc(p.lat)})`).join(', ')}.</p>`;$('rOut').innerHTML=`<div class="facts">${o}</div>`}
+function rulesUI(){$('hnBan').innerHTML=HNB.map(n=>`<li>${esc(n)}</li>`).join('');$('hnOk').innerHTML=HNA.map(n=>`<li>${esc(n)}</li>`).join('');$('rQ').addEventListener('input',rulesCheck);rulesCheck();
+ const R=[['r','Decree 258/2025/NĐ-CP (9 Oct 2025)','Replaces Decree 64/2010 on urban trees and covers parks, trees and water surfaces together. In force from signing. '+REQ('Law')],
+  ['r','Felling and moving trees (Art. 27)','A permit is needed for trees to be conserved and for shade trees in public places, except dead or fallen trees, emergencies and approved project removals. Decided in 20 working days for trees to conserve, 10 days otherwise; valid 30 days; a shade-tree permit must include a replanting plan. Exempt removals are recorded with minutes and photos and reported within 10 days.'],
+  ['b','Old and conserved trees (Art. 3, 25)','A cây cổ thụ is a long-lived woody tree at least 50 years old. Trees to be conserved include old trees, rare and endangered species (Red Book) and trees of historic or cultural value; the provincial People\'s Committee publishes the list.'],
+  ['b','Species for public use (Art. 26)','The province publishes its own list of public tree species: shade trees without toxic parts, not invasive alien species and suited to local climate. Lists issued under Decree 64/2010 stay valid until the province changes them.'],
+  ['a','Streets (Art. 22, 29)','Plant to the approved plan, prefer native species, match species to the road, number every shade tree. No new thorny trees or fruit trees whose fruit can fall dangerously; existing ones need warnings and a removal or replacement plan. Prune yearly before storms.'],
+  ['a','Trees on private land','A tree in a private garden is the owner\'s, but if it threatens a public road or a neighbour it must be made safe, and city rules on banned species still apply in public frontages. '+VER],
+  ['g','QCVN 01:2021/BXD','Public green land inside a residential unit (đơn vị ở) at least 2 m² per person; city-wide public green targets and minimum green ratios on plots are set in the same regulation. '+REQ('QCVN 01:2021')+' Check the plot ratios for your building type in the planning tables '+VER+'.'],
+  ['g','TCVN 9257:2012','Design standard for public urban greenery: green area per person by city class, park sizes and land-use split, species criteria, street planting strips, tree pits at least 1.2 × 1.2 m, clearances to buildings and services.']];
+ $('ruleFacts').innerHTML=R.map(r=>`<div class="fact ${r[0]}"><b>${r[1]}</b>${r[2]}</div>`).join('');
+ $('greenTbl').innerHTML=`<thead><tr><th>City class (TCVN 9257:2012 Table 5)</th><th>Population</th><th>Public green total, m²/person</th><th>Parks</th><th>Gardens</th><th>Streets</th></tr></thead><tbody>
+ <tr><th>Special</th><td>1,500,000 and over</td><td>12 to 15</td><td>7 to 9</td><td>3 to 3.6</td><td>1.7 to 2.0</td></tr>
+ <tr><th>I and II</th><td>250,000 to 1,500,000</td><td>10 to 12</td><td>6 to 7.5</td><td>2.5 to 2.8</td><td>1.9 to 2.2</td></tr>
+ <tr><th>III and IV</th><td>50,000 to 250,000</td><td>9 to 11</td><td>5 to 7</td><td>2 to 2.2</td><td>2.0 to 2.3</td></tr>
+ <tr><th>V</th><td>4,000 to 50,000</td><td>8 to 10</td><td>4 to 6</td><td>1.6 to 1.8</td><td>2.0 to 2.5</td></tr>
+ <tr><td colspan="6" class="why">Mountain and island towns may go lower, but not below 70 % of the minimum. Water inside parks may count, up to 50 % of the green standard. Minimum park sizes: central urban park 15 ha, district park 10 ha, residential-area park 3 ha, promenade garden 0.5 ha, city forest park 50 ha.</td></tr></tbody>`;
+ $('gPop').addEventListener('input',green);green();
+ $('clrTbl').innerHTML=`<thead><tr><th>From</th><th>Clearance</th><th>Source</th></tr></thead><tbody>
+ <tr><td>House walls and structures</td><td>2 to 5 m (more for large trees and aggressive roots)</td><td>TCVN 9257:2012 cl. 5.10</td></tr>
+ <tr><td>Power line corridor</td><td>4 m</td><td>TCVN 9257:2012 cl. 5.10; check the power safety corridor rules ${VER}</td></tr>
+ <tr><td>Underground pipes and cables</td><td>1 to 2 m</td><td>TCVN 9257:2012 cl. 5.10</td></tr>
+ <tr><td>Tram tracks</td><td>3 to 5 m</td><td>TCVN 9257:2012 cl. 5.10</td></tr>
+ <tr><td>Roads and walks (trees in parks)</td><td>1.5 to 2 m</td><td>TCVN 9257:2012 cl. 5.10</td></tr>
+ <tr><td>Kerb face to trunk (street trees)</td><td>0.6 to 1.0 m</td><td>Practice ${VER}</td></tr>
+ <tr><td>Fire hydrants, lamp posts, signs</td><td>About 2 m; keep fire-engine set-up areas clear</td><td>Practice ${VER}; see the fire page</td></tr>
+ <tr><td>Junction sight triangle</td><td>No shrubs over 0.6 m and no low branches inside it</td><td>Road design practice ${VER}</td></tr></tbody>`}
+function green(){const n=+$('gPop').value;$('gPopv').textContent=f0(n)+' people';const row=n>=1500000?[12,'special']:n>=250000?[10,'I or II']:n>=50000?[9,'III or IV']:[8,'V'];
+ $('gOut').innerHTML=`A city of ${f0(n)} (class ${row[1]} by population) needs at least <b>${row[0]} m² of public green per person</b>, about <b>${f0(n*row[0]/10000)} ha</b> (TCVN 9257:2012). Inside each residential unit QCVN 01:2021/BXD adds at least 2 m² per person of local green, about ${f0(n*2/10000)} ha across the city.`}
+
+/* ---------- PDF check ---------- */
+const CHK=[['ok','"Landscape gardening is the art and science of designing outdoor spaces."','A fair definition. In Vietnam, landscape design (thiết kế cảnh quan) also has to meet planning green ratios and tree rules.'],
+ ['ok','"Lawn is an inseparable part of a good home garden; methods are dibbling, seeding, turfing."','Right. Add plugging; in Vietnam sprigging and turfing dominate because few tropical lawn grasses come true from seed.'],
+ ['up','Lawn grasses: Hariyali, Buffalo, Blue grass, Japan grass, Doob, Dwarf Bermuda, Kenya, Korean.','Hariyali and Doob are both Cynodon dactylon (Bermuda). Kentucky blue grass does not suit lowland Vietnam. Add cỏ lá gừng (Axonopus), cỏ nhung Nhật (Zoysia matrella) and Paspalum vaginatum for coasts.'],
+ ['fix','"Shrubs are always resistant to pest and diseases."','Wrong. Shrubs suffer scale, mealybug, aphids, whitefly, mites and fungal leaf spot, especially in clipped hedges with poor air flow.'],
+ ['ok','Climbers: Bignoniaceae, Allamanda, Polygonaceae, Dutchman\'s pipe, Bougainvillea, Railway creeper, Jasminum, Passion flower, Purple wreath, Rangoon creeper, Money plant.','Good list. Local names: hoa giấy, huỳnh anh, ti gôn (Polygonaceae), bìm bìm (railway creeper), nhài, chanh dây, mai xanh, sử quân tử, trầu bà. Allamanda and money plant are toxic if eaten.'],
+ ['up','Flowering trees: Silver wattle, Golden shower, Pink shower, Cannon ball, Gulmohar, Indian coral, Badminton ball, Copper shield, Indian tulip.','Silver wattle (Acacia dealbata) is a cool-climate tree; skip it in the lowlands. Local equivalents: muồng hoàng yến, muồng hoa đào, đầu lân, phượng vĩ, vông nem, lim xẹt, tra làm chiếu. Phượng has brittle branches and surface roots.'],
+ ['fix','"The height of the hedge is normally 50 cm to 60 cm."','A hedge is as high as its job: 0.3 to 0.6 m edging, about 1.2 m to divide spaces, 1.8 to 2.5 m for privacy and screening.'],
+ ['fix','Hedges from Casuarina, Polyalthia, Lantana, Duranta, Aralia.','Lantana camara self-seeds into wild land and its berries are toxic; avoid it. Casuarina and Polyalthia are trees used as screens, not low hedges. Duranta (chuỗi ngọc) and Aralia (đinh lăng) are good.'],
+ ['ok','Paths: brick, gravel, stone, concrete, timber; crazy paving.','Fine. Add permeable paving to let rain soak in and flexible pavers or root barriers near trees.'],
+ ['ok','Carpet beds of Alternanthera ("Auernanthera") and Verbena; high maintenance.','Correct; the PDF misspells Alternanthera.'],
+ ['ok','Rockery, care and maintenance; Japanese zen garden.','Fine. Bed stones a third into the ground; drain pockets well.'],
+ ['ok','Topiary from Casuarina, Cupressus, Bougainvillea.','Good. Add tùng la hán, ngâu and si, the common Vietnamese topiary plants.'],
+ ['ok','Ferns need shade, humidity; fernery; propagate by rhizome division or spores.','Correct.'],
+ ['fix','"Ferns have beautiful foliage and flowers."','Ferns never flower; they reproduce by spores.'],
+ ['up','"Traveller\'s palm is a very famous palm."','Ravenala is not a true palm; it is in the bird-of-paradise family (Strelitziaceae).'],
+ ['fix','"A cacti is a succulent with thorns or areoles."','Cacti are defined by areoles (the cushions spines grow from); many succulents have thorns (Euphorbia milii) but are not cacti. "Cacti" is plural; one cactus.'],
+ ['fix','Cacti list: Star of Bethlehem, Zygocactus, Thanksgiving, Orchid, Easter cactus.','Star of Bethlehem (Ornithogalum) is a bulb, not a cactus.'],
+ ['ok','Sunken garden with terraces, pool or fountain.','Fine; in the monsoon add an overflow and a drained outfall.'],
+ ['up','Trees "are cultivated by seeds, cutting and layering".','Add grafting and air-layering (chiết), the usual methods for flowering and fruit trees, and buy nursery stock that meets Circular 20/2009 minimums.'],
+ ['up','The PDF has no rules on safety, toxicity or banned trees.','Decree 258/2025 bars new thorny and dangerous falling-fruit street trees; Hà Nội bans 18 species in public places including trúc đào (oleander), which TCVN 9257:2012 still lists for parks.'],
+ ['up','No sizes or spacing for trees.','Use the size classes (small under 10 m, medium 10 to 15 m, large over 15 m), TCVN 9257 strips and pits and the street designer.'],
+ ['up','No climate guidance.','Vietnam has five planting climates; see Regions and the care calendar.'],
+ ['ver','"Indian tulip tree" and "Tiruvetti".','"Indian tulip tree" usually means Thespesia populnea (tra làm chiếu); "Tiruvetti" is a regional Indian name not matched to a species here.']];
+function checkUI(){const S={ok:['ok','Correct'],fix:['fix','Corrected'],up:['up','Added'],ver:['ver','Verify']};$('chkTbl').innerHTML=`<thead><tr><th style="width:120px">Status</th><th>PDF says</th><th>Check</th></tr></thead><tbody>${CHK.map(c=>`<tr><td><span class="st ${S[c[0]][0]}">${S[c[0]][1]}</span></td><td>${esc(c[1])}</td><td>${esc(c[2])}</td></tr>`).join('')}</tbody>`}
+
+/* ---------- docs ---------- */
+function docsUI(){const L=[['Laws and standards',[['Decree 258/2025/NĐ-CP on parks, trees and water surfaces','https://vanban.chinhphu.vn/?docid=215566&pageid=27160'],['Decree 258/2025 summary (LuatVietnam)','https://luatvietnam.vn/xay-dung/nghi-dinh-258-2025-nd-cp-ve-quan-ly-cong-vien-cay-xanh-mat-nuoc-414307-d1.html'],['TCVN 9257:2012 public urban greenery planning','https://caselaw.vn/van-ban-phap-luat/251173-tieu-chuan-quoc-gia-tcvn-9257-2012-ve-quy-hoach-cay-xanh-su-dung-cong-cong-trong-cac-do-thi-tieu-chuan-thiet-ke-nam-2012'],['QCVN 01:2021/BXD construction planning','https://thuvienphapluat.vn/TCVN/Xay-dung/QCVN-01-2021-BXD-quy-hoach-xay-dung-919063.aspx'],['Circular 20/2009/TT-BXD urban tree management','https://thuvienphapluat.vn/van-ban/EN/Xay-dung-Do-thi/Circular-20-2009-TT-BXD-amendments-20-2005-tt-bxd-on-guidelines-for-urban-forestry/358651/tieng-anh.aspx']]],
+ ['Hà Nội tree lists (Oct 2026)',[['VietnamPlus: 18 banned, 33 allowed','https://www.vietnamplus.vn/ha-noi-quy-dinh-18-loai-cay-cam-trong-33-loai-cay-duoc-trong-noi-cong-cong-post1143120.vnp'],['Tiền Phong: Hà Nội tree list','https://tienphong.vn/ha-noi-ban-hanh-danh-muc-quan-ly-cay-xanh-khong-con-cay-hoa-sua-post1886805.tpo']]],
+ ['Sister pages',[['Landscape design','../landscape/'],['Landscape elements','../landscape-elements/'],['Green roofs','../green-roof/'],['Landscape utilities','../landscape-utilities/'],['Site plan','../siteplan/'],['Urban master planning','../masterplan/'],['Lighting (landscape lighting)','../lighting/'],['Series index','../guidelines/']]]];
+ $('docLinks').innerHTML=L.map(([t,a])=>`<div class="lk"><h3>${t}</h3><ul>${a.map(([n,u])=>`<li><a href="${u}"${u.startsWith('http')?' target="_blank" rel="noopener noreferrer"':''}>${esc(n)}</a></li>`).join('')}</ul></div>`).join('')}
+
+/* ---------- quiz ---------- */
+const QZ=[['Which decree now governs urban trees in Vietnam?',['Decree 64/2010/NĐ-CP','Decree 258/2025/NĐ-CP','Decree 15/2021/NĐ-CP','Circular 20/2005/TT-BXD'],1,'Decree 258/2025 of 9 Oct 2025 covers parks, trees and water surfaces and repealed Decree 64/2010.'],
+ ['What is the smallest tree pit TCVN 9257:2012 allows on a street?',['0.8 × 0.8 m','1.0 × 1.0 m','1.2 × 1.2 m or 1.2 m round','2.0 × 2.0 m'],2,'Annex D.2: a square at least 1.2 × 1.2 m or a circle at least 1.2 m across.'],
+ ['A medium (trung mộc) tree is…',['under 5 m','5 to 10 m','10 to 15 m','over 20 m'],2,'Small under 10 m, medium 10 to 15 m, large over 15 m at maturity.'],
+ ['Which of these is banned in Hà Nội\'s public places from 2026?',['Sấu','Trúc đào (oleander)','Bằng lăng','Sao đen'],1,'Oleander is poisonous in every part; it is one of the 18 banned species.'],
+ ['How old must a tree be to count as a cây cổ thụ under Decree 258/2025?',['20 years','30 years','50 years','100 years'],2,'Article 3: a long-lived woody tree at least 50 years old.'],
+ ['Which tree suits a typhoon-prone, salty beachfront?',['Phượng vĩ','Mù u','Hoa sữa','Mai anh đào'],1,'Mù u (Calophyllum inophyllum) takes salt spray, sand and strong wind.'],
+ ['When should a street tree be pruned under Decree 258/2025?',['Only when it falls','Every year so it is safe in storm season','Every five years','Never; pruning is banned'],1,'Article 29 asks for yearly pruning to keep trees safe in the storm season.'],
+ ['Where should a pruning cut be made?',['Flush with the trunk','Just outside the branch collar','Leaving a 30 cm stub','Anywhere, then paint it'],1,'Just outside the collar; flush cuts and stubs both invite decay. Paint is not needed.'],
+ ['In the Central Highlands, when is the best time to plant?',['December','March','May to July, early rains','September'],2,'Plant at the start of the rains so roots establish before the six-month dry season.'],
+ ['What is wrong with topping a tree?',['Nothing, it is standard','It causes weak regrowth and decay and makes the tree more dangerous','It is only wrong for palms','It makes the tree grow too slowly'],1,'Topping leaves big wounds and weakly attached sprouts; arborists reject it.'],
+ ['Roughly how much soil does a tree need?',['0.1 m³ per tree','About 0.6 m³ per m² of mature crown','Whatever fits in a 1 m pit','10 m³ for any tree'],1,'A common rule is about 0.6 m³ (2 ft³ per ft²) of uncompacted soil per m² of mature crown.'],
+ ['How much public green per person should a class I city plan for (TCVN 9257:2012)?',['2 to 3 m²','5 to 6 m²','10 to 12 m²','25 m²'],2,'Class I and II cities: 10 to 12 m² of public green per person.'],
+ ['Which statement in the PDF is wrong?',['Climbers can cool walls','Shrubs are always resistant to pests','Topiary uses clipped shrubs','Ferns like shade'],1,'Shrubs commonly suffer scale, mealybug, aphids and mites.'],
+ ['A felling permit for a public shade tree is valid for…',['7 days','30 days','6 months','1 year'],1,'Decree 258/2025 Art. 27: 30 days from issue; after that a new permit is needed.']];
+const esc2=esc;let qi=0,qs=0;
+function quiz(){const q=QZ[qi];$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;$('qP').style.width=(100*qi/QZ.length)+'%';$('qQ').textContent=q[0];$('qF').innerHTML='';$('qNext').hidden=true;
+ const ord=q[1].map((t,i)=>i).sort(()=>Math.random()-0.5);$('qO').innerHTML=ord.map(i=>`<button class="opt" data-i="${i}">${esc2(q[1][i])}</button>`).join('')}
+$('qO').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=QZ[qi],ok=+b.dataset.i===q[2];if(ok)qs++;$('qO').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.classList.add('right')});if(!ok)b.classList.add('wrong');$('qF').innerHTML=`<div class="fb"><b>${ok?'Correct.':'Not quite.'}</b> ${esc(q[3])}</div>`;$('qNext').hidden=false;$('qNext').textContent=qi===QZ.length-1?'See result':'Next question'});
+$('qNext').addEventListener('click',()=>{qi++;if(qi>=QZ.length){$('qP').style.width='100%';$('qN').textContent='Finished';$('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;$('qO').innerHTML='';$('qF').innerHTML='';$('qNext').hidden=false;$('qNext').textContent='Start again';qi=-1;qs=0;return}quiz()});
+
+/* ---------- tabs ---------- */
+const NAMES=['finder','catalogue','regions','forms','street','plan','pit','care','prune','garden','rules','check','docs','quiz'];
+const redraw=()=>{const on=document.querySelector('section.tab.on')?.id;if(on==='finder')finder();if(on==='catalogue')catalogue();if(on==='regions')map();if(on==='forms')forms();if(on==='street')street();if(on==='plan')plan();if(on==='pit')pit();if(on==='care'){care();water()}if(on==='prune')prune()};
+function show(id){if(!NAMES.includes(id))id='finder';document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);requestAnimationFrame(redraw)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);const n=document.querySelector('nav.tabs');if(scrollY>n.offsetTop)window.scrollTo({top:n.offsetTop})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+let rt,lw=0;const ro=new ResizeObserver(()=>{if(Math.abs(innerWidth-lw)<2&&lw)return;lw=innerWidth;cancelAnimationFrame(rt);rt=requestAnimationFrame(redraw)});ro.observe(document.body);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{for(const k in CC)delete CC[k];redraw()});
+finderUI();catalogueUI();regionsUI();formsUI();streetUI();planUI();pitUI();careUI();pruneUI();gardenUI();rulesUI();checkUI();docsUI();quiz();
+document.querySelector('[data-pp="villa"]').click();
+show(location.hash.slice(1)||'finder');
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>

@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Office building design explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical design-office guide; calm, exact, no hype.
+   IDEA: an office brief you can operate: headcount to floor area, floor plate to efficiency and daylight, population to lifts, people to fresh air; the PDF's four elements with its examples checked.
+   PICTURE: live zone plan of a typical floor; live floor plate with core, lease depth and daylight band; live floor-to-floor section; live lift-bank plan with interval and handling bars; live meeting-room plan with CO2 meter.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red, construction blue, amber cautions, green passes; Arial 23px, same family as the series.
+   LAYOUT: full width; space planner first; tabs for floor plate, lifts, comfort, the four elements, grades and trends, tips, PDF check, documents, quiz. */
+
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}h3{font-size:25px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 21px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+@media(max-width:600px){#fig{height:360px}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:21px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:88px;font:21px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:21px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.btn{font:bold 20px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(51px,5vw,74px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:21px}
+.fact b{display:block;font-size:17px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:21px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:23px;margin-bottom:6px}.term p{font-size:21px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+td[data-r]{cursor:pointer;font-weight:bold;font-size:25px;white-space:nowrap}
+td[data-r]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+td.v0{color:var(--ok)}td.v3,td.v4{color:var(--amber);background:var(--amberbg)}td.v6{color:var(--red);background:var(--redbg)}
+td.hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fact.w{border-color:var(--red);background:var(--redbg)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:21px}.cmp thead th:first-child{width:22%}
+.bars{display:grid;gap:10px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:34px;line-height:34px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--blue)}.bar span.x{background:var(--amber)}
+.tl{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl li{position:relative;padding:22px 16px 0 0}.tl li::before{content:"";position:absolute;top:-13px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}.tl li.now::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block;font-size:21px}.tl span{font-size:20px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 200px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:20px;background:var(--bg)}
+.flow.house li{border-top-color:var(--red)}.flow.plan li{border-top-color:var(--ok)}
+.flow li b{display:block;font-size:21px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.check{list-style:none;padding:0;margin:10px 0}.check li{border-bottom:1px solid var(--line)}.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:21px}.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.tag{font-size:15px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+.codes td,.codes th{text-align:left;font-size:20px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:30px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}.lay h3{margin-bottom:4px}.lay .fig{height:400px;margin:10px 0}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:20px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:20px;margin:10px 0 0}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:23px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}.lk li:last-child{border:0}
+.tpls{display:grid;gap:12px}.tpls details{border:1px solid var(--line);border-radius:10px;padding:0 16px}.tpls summary{cursor:pointer;font-weight:bold;padding:14px 0;min-height:44px}
+.tpls pre{white-space:pre-wrap;font:20px/1.6 Arial,sans-serif;background:var(--paper);padding:14px;border-radius:8px;margin:0 0 10px}.tpls .btn{margin-bottom:14px}
+.mini table{font-size:18px}.mini th,.mini td{padding:6px 8px}.mini td[data-r]{font-size:21px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:16px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.zones{display:grid;gap:14px}
+.zone{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.zone h3{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.key{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:21px}
+.k1{background:var(--red)}.k2{background:var(--amber)}.k3{background:var(--blue)}.k4{background:var(--ink);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:20px 0 0;border-left:4px solid var(--line)}
+.steps li{position:relative;padding:0 0 26px 28px}
+.steps li::before{content:"";position:absolute;left:-13px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.quiz{max-width:900px}
+.q{font-size:28px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:23px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:20px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){body{font-size:21px}.big{font-size:51px}th,td{padding:8px}td[data-r]{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+
+[hidden]{display:none!important}
+.ctl label.tog{justify-content:flex-start;font-weight:normal;margin:0}
+@media(min-width:1101px){.fa{position:sticky;top:76px}}
+.bar div span,.pair .tr span{color:light-dark(#fff,#0b0f14)!important}
+.gauge{display:grid;gap:8px;margin:12px 0}.gauge .bar{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+.bar span.r{background:var(--red)}.bar span.g{background:var(--ok)}.bar span.k{background:var(--mute)}
+.formula{font-size:clamp(23px,2.4vw,32px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.formula sub{font-size:.65em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+.work{font-size:21px;background:var(--bg);border-left:6px solid var(--blue);padding:12px 16px;margin:10px 0;border-radius:4px}
+.work code{font:21px Arial,sans-serif;font-weight:bold}
+td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.heat td[data-t]{cursor:pointer;font-size:22px}.heat td[data-t]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+.heat td[data-t]:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tblpick{margin:0 0 14px}
+.st{font-size:16px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:21px}.src td:last-child{white-space:nowrap}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:16px}
+.cnt ul{list-style:none;padding:0;margin:0}.cnt li{padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative;font-size:21px}
+.cnt li::before{position:absolute;left:4px;top:8px;font-weight:bold;font-size:25px}
+.cnt .yes li::before{content:"✓";color:var(--red)}.cnt .no li::before{content:"✕";color:var(--ok)}
+.pair{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px;margin:8px 0}
+.pair .tr{display:grid;gap:3px}.pair .tr div{background:var(--paper);border-radius:4px;overflow:hidden}
+.pair .tr span{display:block;height:24px;line-height:24px;padding:0 8px;color:#fff;font-weight:bold;font-size:17px;white-space:nowrap}
+.sel{font:21px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.why{font-size:18px;color:var(--mute)}
+.fact b:not(.ft){display:inline;font-size:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stk th,.stk td{padding:6px 8px;font-size:18px}.stk td input{width:100%;min-width:80px}.stk .sel{min-width:170px}.stk .btn{padding:6px 12px}
+.gfat td,.gfat th{font-size:20px}
+.btn:disabled{opacity:.45;cursor:default}
+
+
+.sib{font-size:20px;margin:14px 0 0}
+#fcA .ctl,#fcX .ctl,#fcM .ctl{margin-bottom:10px}
+#fcA input,#fcX input,#fcM input{height:36px}
+.gauge .bar>span:first-child{font-size:18px}
+
+
+/* ---- this page ---- */
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:20px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.chk li i{font-style:normal;font-weight:bold;font-size:23px;line-height:1.2}
+.chk li.ok{border-color:var(--ok)}.chk li.ok i{color:var(--ok)}
+.chk li.bad{border-color:var(--red);background:var(--redbg)}.chk li.bad i{color:var(--red)}
+.chk li.ref{border-color:var(--amber)}.chk li.ref i{color:var(--amber)}
+.chk li.inf{border-color:var(--blue)}.chk li.inf i{color:var(--blue)}
+.chk small{display:block;color:var(--mute);font-size:16px}
+.sel2{font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dims{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:20px;color:var(--mute);margin:6px 0 12px}.dims b{color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-bottom:8px}.card ul{font-size:21px;margin:0}.card p{font-size:21px}
+.card .fix{border-left:4px solid var(--red);padding:6px 10px;background:var(--redbg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:20px;border-radius:4px;margin-top:10px}
+.cnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:10px 0 16px}
+.cn{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper)}
+.cn b{display:block;font-size:clamp(34px,3.4vw,48px);line-height:1.05;color:var(--blue)}.cn span{font-size:17px;color:var(--mute)}
+.cn.acc b{color:var(--red)}
+.hrow td:first-child{text-align:left;font-weight:bold}.hrow td{font-size:20px}.hrow td:nth-child(2){white-space:nowrap;font-weight:bold}.hrow td:nth-child(3),.hrow td:nth-child(4){text-align:left}
+.hrow tr.on td{background:var(--bluebg)}
+#elev,#pl{touch-action:pan-y}
+.fig.short{height:clamp(340px,50vh,540px)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}
+.unit{white-space:nowrap}
+.ctl>input[type=range]{width:100%;display:block}
+.bar>.bl{font-style:normal;font-size:18px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:normal}.stack td:empty{display:none}}
+
+.cnum{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.cn b{font-size:clamp(28px,2.6vw,37px)}
+#lay button{flex:0 1 auto}
+.chk li span{min-width:0}
+.check .tag{margin-left:4px}
+#sBars .bar,#stBars .bar{grid-template-columns:minmax(0,230px) minmax(0,1fr)}
+#sBars .bar em b{font-size:17px}
+
+/* tabs: all visible, wrapping, no scroll bar */
+nav.tabs{flex-wrap:wrap;overflow-x:visible;gap:0 2px;padding-top:4px;padding-bottom:2px}
+nav.tabs button{padding:10px 12px 8px;font-size:19px}
+
+/* ---- shared ---- */
+.big.sm{font-size:clamp(40px,4vw,60px)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:20px;margin:10px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:bold;text-align:right;white-space:nowrap}
+.tbln td,.tbln th{font-size:20px}.tbln td:first-child,.tbln th:first-child{text-align:left}
+.svgfoot{font-size:18px;color:var(--mute);margin-top:6px}
+.inline-num{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+.sfig{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:10px;margin:14px 0}
+.sfig svg{display:block;width:100%;height:auto}
+.sfig figcaption{font-size:18px;color:var(--mute);margin:8px 4px 2px}
+.kv{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.kv dd{white-space:normal}
+.big.sm{font-size:clamp(34px,3vw,48px);white-space:normal}
+
+
+/* ---- this page ---- */
+.fig.short{height:clamp(300px,40vh,420px)}
+.cards .card .el{display:inline-block;font-size:15px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+#gChk .tog{font-size:19px;min-height:38px;align-items:flex-start}#gChk .tog small{display:block;color:var(--mute);font-size:15px}
+
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Office building design explorer</h1>
+  <p>Turn an office brief into a building. Start from the headcount and the way people work to get the floor area; shape the floor plate, core and floor-to-floor height and see the efficiency and how much of the floor gets daylight; size the lifts for the morning peak; and check fresh air, light and noise for the people inside. Then read the PDF's four elements of office design (functionality, aesthetics, sustainability, technology) with its examples checked. Every rule cited is the one in force on 6 Dec 2026.</p>
+  <div class="chips"><span class="chip">Decree 155/2025/NĐ-CP office area norms (public sector)</span><span class="chip">TCVN 5687:2024 ventilation and air-conditioning</span><span class="chip">QCVN 06:2022/BXD fire safety</span><span class="chip">QCVN 10:2024/BXD accessibility</span><span class="chip">QCVN 04-3:2026/BXD energy (from 1 Feb 2027)</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Sister pages: <a href="../highrise/" target="_blank" rel="noopener noreferrer">High-rise Residential</a>, <a href="../fire/" target="_blank" rel="noopener noreferrer">Fire Protection</a>, <a href="../lighting/" target="_blank" rel="noopener noreferrer">Architectural Lighting</a>, <a href="../acoustics/" target="_blank" rel="noopener noreferrer">Acoustics</a>, <a href="../facades/" target="_blank" rel="noopener noreferrer">Facades</a>, <a href="../sustainable/" target="_blank" rel="noopener noreferrer">Sustainable Design</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="space" aria-selected="true">Space planner</button>
+ <button role="tab" data-tab="plate" aria-selected="false">Floor plate and section</button>
+ <button role="tab" data-tab="lift" aria-selected="false">Lifts</button>
+ <button role="tab" data-tab="comfort" aria-selected="false">Air, light and noise</button>
+ <button role="tab" data-tab="elem" aria-selected="false">The four elements</button>
+ <button role="tab" data-tab="grade" aria-selected="false">Grades and trends</button>
+ <button role="tab" data-tab="tips" aria-selected="false">Tips and facts</button>
+ <button role="tab" data-tab="check" aria-selected="false">PDF check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Standards and documents</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ SPACE ============ -->
+<section class="tab on" id="space" role="tabpanel">
+ <p class="lead">From headcount to floor area. Pick how people work: the desk ratio and the share of meeting, focus and collaboration space follow. The plan shows one typical floor divided into zones at true proportion. Private offices use typical market sizes; a state agency must stay within Decree 155/2025, shown below the result.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figS"><svg id="svS" role="img" aria-label="Zone plan of a typical office floor"></svg></div>
+  <div class="legend" id="sLeg"></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Way of working</label><div class="seg" id="sW"></div></div>
+   <div class="ctl"><label for="sN">Headcount <span id="sNT"></span></label><input type="range" id="sN" min="20" max="3000" step="10" value="400"></div>
+   <div class="ctl"><label for="sP">Private offices <span id="sPT"></span></label><input type="range" id="sP" min="0" max="30" step="1" value="5"></div>
+   <div class="ctl"><label for="sG">Growth allowance <span id="sGT"></span></label><input type="range" id="sG" min="0" max="30" step="5" value="10"></div>
+   <div class="ctl"><label for="sF">Usable area per floor <span id="sFT"></span></label><input type="range" id="sF" min="300" max="3000" step="50" value="1200"></div>
+   <div class="result"><div class="why">Usable office area needed</div><div class="big" id="sBig"></div><div class="verdict" id="sVer"></div><dl class="kv" id="sKv"></dl></div>
+  </div>
+ </div>
+ <h2 class="sub">Public-sector offices: Decree 155/2025/NĐ-CP maximums</h2>
+ <div class="scroll"><table class="cmp stack"><thead><tr><th>Position</th><th>Maximum working area per person</th><th>Note</th></tr></thead><tbody>
+  <tr><td>Department head and deputy, and equivalent</td><td>20 m²</td><td>Net internal area, excluding stairs, lifts, shafts, walls and columns</td></tr>
+  <tr><td>Senior and principal specialists</td><td>20 m²</td><td>The head of the agency may reallocate between positions within the total</td></tr>
+  <tr><td>Specialists and equivalent, commune civil servants</td><td>15 m²</td><td>Replaces Decree 152/2017; in force 1 Jul 2025</td></tr>
+  <tr><td>Contract staff</td><td>10 m²</td><td>Shared, specialised and public areas are set in the decree's appendices</td></tr>
+ </tbody></table></div>
+</section>
+
+<!-- ============ PLATE ============ -->
+<section class="tab" id="plate" role="tabpanel">
+ <p class="lead">Shape the floor plate. The plan draws the core in the middle, the lease depth from core to glass and the band near the facade that daylight reaches (about twice the window head height). The section shows how the floor-to-floor height is spent. Deep plates are efficient but dark; shallow plates are bright but need more facade per square metre.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figP"><svg id="svP" role="img" aria-label="Floor plate plan with core, lease depth and daylight zone"></svg></div>
+  <div class="legend"><span><b style="background:var(--bluebg);border:1px solid var(--blue)"></b>daylit band</span><span><b style="background:var(--paper);border:1px solid var(--mute)"></b>inner zone</span><span><b style="background:var(--ink)"></b>core</span><span><b style="background:var(--red)"></b>columns</span></div>
+  <div class="fig short" id="figQ"><svg id="svQ" role="img" aria-label="Floor-to-floor section"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label for="pW">Plate length <span id="pWT"></span></label><input type="range" id="pW" min="24" max="90" step="1" value="48"></div>
+   <div class="ctl"><label for="pD">Plate depth <span id="pDT"></span></label><input type="range" id="pD" min="15" max="50" step="1" value="36"></div>
+   <div class="ctl"><label for="pC">Core share of the floor <span id="pCT"></span></label><input type="range" id="pC" min="8" max="35" step="1" value="18"></div>
+   <div class="ctl"><label for="pH">Window head height <span id="pHT"></span></label><input type="range" id="pH" min="2.4" max="3.6" step="0.1" value="3"></div>
+   <div class="ctl"><label for="pS">Ceiling plenum for ducts <span id="pST"></span></label><input type="range" id="pS" min="0.3" max="1.2" step="0.05" value="0.7"></div>
+   <div class="ctl"><label>Raised floor</label><div class="seg" id="pR"></div></div>
+   <div class="result"><div class="why">Net-to-gross efficiency</div><div class="big" id="pBig"></div><div class="verdict" id="pVer"></div><dl class="kv" id="pKv"></dl></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ LIFT ============ -->
+<section class="tab" id="lift" role="tabpanel">
+ <p class="lead">Size passenger lifts for the morning up-peak, when most people arrive within the same half hour. The round-trip time comes from the standard probable-stops method (as on the High-rise page); the bank is enough when it moves the target share of the population in five minutes and a car leaves the lobby at least every 30 seconds. The plan lays out the bank and its lobby at scale.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figL"><svg id="svL" role="img" aria-label="Lift bank plan with lobby"></svg></div>
+  <div id="lBars"></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label for="lN">Office floors above the lobby <span id="lNT"></span></label><input type="range" id="lN" min="3" max="40" step="1" value="15"></div>
+   <div class="ctl"><label for="lA">Usable area per floor <span id="lAT"></span></label><input type="range" id="lA" min="300" max="3000" step="50" value="1200"></div>
+   <div class="ctl"><label for="lD">Density <span id="lDT"></span></label><input type="range" id="lD" min="6" max="16" step="1" value="10"></div>
+   <div class="ctl"><label for="lH">Floor-to-floor height <span id="lHT"></span></label><input type="range" id="lH" min="3.3" max="4.5" step="0.1" value="4"></div>
+   <div class="ctl"><label>Tenancy</label><div class="seg" id="lT"></div></div>
+   <div class="ctl"><label>Car size</label><div class="seg" id="lK"></div></div>
+   <div class="ctl"><label>Speed</label><div class="seg" id="lV"></div></div>
+   <div class="result"><div class="why">Passenger lifts needed</div><div class="big" id="lBig"></div><div class="verdict" id="lVer"></div><dl class="kv" id="lKv"></dl></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ COMFORT ============ -->
+<section class="tab" id="comfort" role="tabpanel">
+ <p class="lead">Check a room for the people in it. Set the room and the number of people: the plan seats them, and the panel gives the outdoor air TCVN 5687:2024 asks for, the carbon dioxide level the room settles at with the air you actually supply, the cooling load and the lighting target.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figC"><svg id="svC" role="img" aria-label="Room plan with seats and CO2 meter"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Room</label><div class="seg" id="cR"></div></div>
+   <div class="ctl"><label for="cL">Length <span id="cLT"></span></label><input type="range" id="cL" min="3" max="30" step="0.5" value="8"></div>
+   <div class="ctl"><label for="cW">Width <span id="cWT"></span></label><input type="range" id="cW" min="3" max="20" step="0.5" value="5"></div>
+   <div class="ctl"><label for="cP">People <span id="cPT"></span></label><input type="range" id="cP" min="1" max="120" step="1" value="12"></div>
+   <div class="ctl"><label for="cQ">Outdoor air supplied <span id="cQT"></span></label><input type="range" id="cQ" min="0" max="60" step="1" value="25"></div>
+   <div class="result"><div class="why">CO₂ the room settles at</div><div class="big" id="cBig"></div><div class="verdict" id="cVer"></div><dl class="kv" id="cKv"></dl></div>
+  </div>
+ </div>
+ <h2 class="sub">Design targets for offices</h2>
+ <div class="scroll"><table class="cmp stack"><thead><tr><th>Item</th><th>Target</th><th>Source</th></tr></thead><tbody id="cTab"></tbody></table></div>
+</section>
+
+<!-- ============ ELEMENTS ============ -->
+<section class="tab" id="elem" role="tabpanel">
+ <p class="lead">The PDF's four elements of office design, each with its examples checked (red) and what it means for a Vietnamese office (blue).</p>
+ <div class="ctl"><label>Element</label><div class="seg" id="eF"></div></div>
+ <div class="cards" id="eCards"></div>
+</section>
+
+<!-- ============ GRADES ============ -->
+<section class="tab" id="grade" role="tabpanel">
+ <p class="lead">Vietnam has no legal office grade. Agents in Hanoi and Ho Chi Minh City class buildings A, B and C by location, floor plate, services and management. Score a design below, then read the PDF's five trends as they play out in 2026.</p>
+ <div class="split">
+  <div class="panel"><h3 style="margin-top:0">Grade check</h3><div id="gChk"></div></div>
+  <div class="panel"><div class="why">Likely market grade</div><div class="big sm" id="gBig"></div><div class="verdict" id="gVer"></div></div>
+ </div>
+ <h2 class="sub">Trends from the PDF, checked</h2>
+ <div class="cards" id="trCards"></div>
+</section>
+
+<!-- ============ TIPS ============ -->
+<section class="tab" id="tips" role="tabpanel">
+ <p class="lead">Tips, facts and myths. Tap a card to turn it.</p>
+ <div class="seg" id="tFil"></div>
+ <div class="flip" id="tCards"></div>
+ <h2 class="sub">Office design brief checklist</h2>
+ <ul class="check" id="tChk"></ul><p class="why" id="tChkN"></p>
+</section>
+
+<!-- ============ CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <p class="lead">Each claim in the source PDF "Office Architecture Design" checked. <span class="st ok">Correct</span> agrees; <span class="st fix">Corrected</span> wrong or misleading; <span class="st up">Added</span> missing; <span class="st ver">Verify</span> not confirmed against an official text.</p>
+ <div class="scroll"><table class="src stack"><thead><tr><th>PDF says</th><th>Correct statement</th><th>Status</th></tr></thead><tbody id="srcBody"></tbody></table></div>
+</section>
+
+<!-- ============ DOCS ============ -->
+<section class="tab" id="docs" role="tabpanel">
+ <p class="lead">Rules and standards that shape an office building in Vietnam.</p>
+ <div class="scroll"><table class="codes stack"><thead><tr><th>Document</th><th>What it does for an office</th><th>Status on 6 Dec 2026</th></tr></thead><tbody>
+  <tr><td>Decree 155/2025/NĐ-CP</td><td>Maximum working area per person in state agencies and public units (20, 15 and 10 m²), plus shared and specialised areas.</td><td>In force 1 Jul 2025, replacing Decree 152/2017. An amending draft was published in May 2026 <span class="flag">Verify</span></td></tr>
+  <tr><td>TCVN 4601:2012</td><td>Design standard for state administrative offices: room types, heights, circulation.</td><td>In force; its area norms give way to Decree 155/2025 <span class="flag">Verify</span></td></tr>
+  <tr><td>QCVN 06:2022/BXD and Amendment 1:2023</td><td>Fire safety: offices are class F4.3. Exits, travel distances, stairs, compartments, sprinklers, fire lifts.</td><td>In force.</td></tr>
+  <tr><td>QCVN 10:2024/BXD</td><td>Accessibility: step-free entrance, accessible lift, accessible WC, parking spaces.</td><td>In force (Circular 06/2024/TT-BXD).</td></tr>
+  <tr><td>TCVN 5687:2024</td><td>Ventilation and air-conditioning design: offices 25 m³/h of outdoor air a person, 26 °C (25 to 27), 60 to 70 % RH, 0.1 to 0.3 m/s.</td><td>In force.</td></tr>
+  <tr><td>TCVN 7114-1:2008 (ISO 8995-1)</td><td>Workplace lighting: 500 lx and UGR 19 for writing, typing and computer work.</td><td>In force.</td></tr>
+  <tr><td>QCVN 09:2017/BXD, then QCVN 04-3:2026/BXD</td><td>Energy efficiency for buildings of 2,500 m² or more: envelope, lighting power, air-conditioning.</td><td>QCVN 04-3:2026 in force 1 Feb 2027 (Circular 61/2026/TT-BXD).</td></tr>
+  <tr><td>QCVN 01:2021/BXD, then QCVN 01:2026/BXD</td><td>Planning: density, setbacks, parking (premium offices at least 1 car space per 100 m² usable area).</td><td>QCVN 01:2026 in force 1 Jan 2027 <span class="flag">Verify</span> parking figures</td></tr>
+ </tbody></table></div>
+ <div class="links">
+  <div class="lk"><h3>Regulations</h3><ul>
+   <li><a href="https://luatvietnam.vn/hanh-chinh/nghi-dinh-155-2025-nd-cp-cua-chinh-phu-quy-dinh-tieu-chuan-dinh-muc-su-dung-tru-so-lam-viec-co-so-hoat-dong-su-nghiep-402994-d1.html" target="_blank" rel="noopener noreferrer">Decree 155/2025/NĐ-CP (LuatVietnam)</a></li>
+   <li><a href="https://caselaw.vn/van-ban-phap-luat/462580-tieu-chuan-quoc-gia-tcvn-5687-2024-ve-thong-gio-dieu-hoa-khong-khi-yeu-cau-thiet-ke-nam-2024" target="_blank" rel="noopener noreferrer">TCVN 5687:2024 full text</a></li>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Xay-dung/QCVN-10-2024-BXD-Xay-dung-cong-trinh-dam-bao-tiep-can-su-dung-921135.aspx" target="_blank" rel="noopener noreferrer">QCVN 10:2024/BXD</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/61-bxd-kem.pdf" target="_blank" rel="noopener noreferrer">QCVN 04-3:2026/BXD full text</a></li>
+  </ul></div>
+  <div class="lk"><h3>Sister pages</h3><ul>
+   <li><a href="../highrise/#core" target="_blank" rel="noopener noreferrer">High-rise: core and lifts</a></li>
+   <li><a href="../fire/" target="_blank" rel="noopener noreferrer">Fire Protection: exits and stairs</a></li>
+   <li><a href="../parking/" target="_blank" rel="noopener noreferrer">Parking: office car spaces</a></li>
+   <li><a href="../lighting/" target="_blank" rel="noopener noreferrer">Lighting: room lux calculator</a></li>
+  </ul></div>
+ </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz"><div class="why" id="qN"></div><div class="progress"><div id="qP"></div></div><div class="q" id="qQ"></div><div id="qO"></div><div id="qF"></div><button class="btn dark" id="qNext" hidden>Next question</button></div>
+</section>
+</main>
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> Source PDF "Office Architecture Design"; Decree 155/2025/NĐ-CP; TCVN 5687:2024; TCVN 7114-1:2008; QCVN 06:2022/BXD; QCVN 10:2024/BXD; QCVN 04-3:2026/BXD; CIBSE Guide D lift-traffic method; published project data for the PDF's examples.</p>
+ <p style="margin:0">Checked on 6 Dec 2026. Space ratios, efficiencies and lift results are typical values for early design. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const f1=v=>(Math.round(v*10)/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=v=>(Math.round(v*100)/100).toFixed(2);
+const VER='<span class="flag">Verify</span>',PRA='<span class="tag typ">Practice</span>',REQ=t=>`<span class="tag req">${t}</span>`;
+const DRAW={},INIT=[];
+/* svg helpers: S(w,h) returns builder; dimension line with ticks */
+const NS='http://www.w3.org/2000/svg';
+const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o}>${t}</text>`;
+const dimH=(x1,x2,y,t,c='var(--red)')=>`<g stroke="${c}" stroke-width="2"><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/><line x1="${x1}" y1="${y-7}" x2="${x1}" y2="${y+7}"/><line x1="${x2}" y1="${y-7}" x2="${x2}" y2="${y+7}"/></g><text x="${(x1+x2)/2}" y="${y-8}" text-anchor="middle" font-size="17" font-weight="bold" fill="${c}" class="halo">${t}</text>`;
+const dimV=(x,y1,y2,t,c='var(--red)',side=1)=>`<g stroke="${c}" stroke-width="2"><line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/><line x1="${x-7}" y1="${y1}" x2="${x+7}" y2="${y1}"/><line x1="${x-7}" y1="${y2}" x2="${x+7}" y2="${y2}"/></g><text x="${x+side*10}" y="${(y1+y2)/2+6}" text-anchor="${side>0?'start':'end'}" font-size="17" font-weight="bold" fill="${c}" class="halo">${t}</text>`;
+const seg=(id,opts,val,cb)=>{const el=$(id);el.setAttribute('role','radiogroup');el.innerHTML=opts.map(o=>`<button role="radio" data-v="${o[0]}" aria-checked="${o[0]==val}">${o[1]}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(q=>q.setAttribute('aria-checked',q===b));cb(b.dataset.v)})};
+const rng=(id,cb)=>{const r=$(id),n=$(id+'n');const go=v=>{r.value=v;if(n)n.value=v;cb(+v)};r.addEventListener('input',()=>go(r.value));if(n)n.addEventListener('change',()=>go(clamp(+n.value,+r.min,+r.max)));};
+const R=Math.PI/180;
+const bindR=(o,id,k,fm,cb)=>{const r=$(id);r.value=o[k];const go=()=>{o[k]=+r.value;$(id+'T').textContent=fm(o[k]);cb()};r.addEventListener('input',go);$(id+'T').textContent=fm(o[k])};
+const kv=rows=>rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+const txt=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${o.s||15}" ${o.a?`text-anchor="${o.a}"`:'text-anchor="middle"'} fill="${o.c||'var(--ink)'}"${o.b?' font-weight="bold"':''}${o.h?' class="halo"':''}>${t}</text>`;
+
+/* ================= SPACE PLANNER ================= */
+const WW={trad:{n:'Assigned desks',d:1.0,meet:8,focus:40,col:0.5,sup:1.0,why:'Everyone has a desk; meetings mostly in rooms.'},
+ hyb:{n:'Hybrid',d:0.8,meet:5,focus:15,col:1.5,sup:0.8,why:'About 80 desks per 100 staff; more meeting seats, phone booths and team space.'},
+ agile:{n:'Activity-based',d:0.6,meet:4,focus:10,col:2.5,sup:0.8,why:'Shared desks, lockers and a choice of settings; needs good booking and storage.'}};
+const SP={w:'hyb',N:400,P:5,G:10,F:1200};
+const ZC={desk:['Open desks','#9cc7e6'],priv:['Private offices','#6fa3cf'],meet:['Meeting rooms','#f0b46a'],focus:['Focus rooms and booths','#e48a6a'],col:['Team and breakout space','#8fd0a5'],sup:['Storage, print, lockers, IT','#c9c3b4'],amen:['Reception and pantry','#d6b4e0'],circ:['Main circulation','#eef1f4']};
+function spaceCalc(){const w=WW[SP.w],N=SP.N,priv=Math.round(N*SP.P/100),open=N-priv,desks=Math.ceil(open*w.d),seats=Math.ceil(N/w.meet),booths=Math.ceil(N/w.focus);
+ const z={desk:desks*6,priv:priv*12,meet:seats*2.5,focus:booths*3,col:N*w.col,sup:N*w.sup,amen:Math.max(30,N*0.8)};
+ let net=Object.values(z).reduce((a,b)=>a+b,0);z.circ=net*0.2;let tot=(net*1.2)*(1+SP.G/100);
+ return{z,tot,desks,seats,booths,priv,net:net*1.2}}
+function slice(items,x,y,w,h,out){if(!items.length)return;const tot=items.reduce((a,b)=>a+b[1],0);const it=items[0],f=it[1]/tot;
+ if(items.length===1){out.push([it[0],x,y,w,h]);return}
+ if(w>=h){const ww=w*f;out.push([it[0],x,y,ww,h]);slice(items.slice(1),x+ww,y,w-ww,h,out)}else{const hh=h*f;out.push([it[0],x,y,w,hh]);slice(items.slice(1),x,y+hh,w,h-hh,out)}}
+function space(){const svg=$('svS'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const c=spaceCalc(),fl=c.tot/SP.F,w=WW[SP.w];
+ $('sBig').textContent=f0(c.tot)+' m²';
+ $('sVer').innerHTML=`<b>${f1(c.tot/SP.N)} m² a person</b> of usable area, or about <b>${f1(fl)} floors</b> of ${f0(SP.F)} m². ${w.why} ${c.tot/SP.N<8?'Below 8 m² a person the floor will feel crowded and the air-conditioning and lifts must be sized for the higher density.':c.tot/SP.N>14?'Above 14 m² a person is generous; check that the brief is not over-providing.':'Typical range for a Vietnamese Grade A or B office is 8 to 12 m² a person.'}`;
+ $('sKv').innerHTML=kv([['Desks',f0(c.desks)+' for '+f0(SP.N-c.priv)+' people'],['Private offices',f0(c.priv)+' × 12 m²'],['Meeting seats',f0(c.seats)+' (1 per '+w.meet+' staff)'],['Focus rooms and booths',f0(c.booths)],['Growth allowance',SP.G+' %'],['Gross floor area, rough',f0(c.tot/0.8)+' m² at 80 % efficiency']]);
+ const k=Math.sqrt(SP.F*1.6),d=SP.F/k,pad=70,s=Math.min((W-2*pad)/k,(H-2*pad-10)/d),x0=(W-k*s)/2,y0=(H-d*s)/2+8;
+ const per=Object.entries(c.z).map(([n,a])=>[n,a*(1+SP.G/100)/fl*(fl<1?1:1)]);const sum=per.reduce((a,b)=>a+b[1],0);
+ const items=per.map(p=>[p[0],p[1]/sum*SP.F]).sort((a,b)=>b[1]-a[1]);const out=[];slice(items,x0,y0,k*s,d*s,out);
+ let o=`<rect x="${x0}" y="${y0}" width="${k*s}" height="${d*s}" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>`;
+ out.forEach(([n,x,y,ww,hh])=>{o+=`<rect x="${x}" y="${y}" width="${ww}" height="${hh}" fill="${ZC[n][1]}" fill-opacity=".75" stroke="var(--bg)" stroke-width="2"/>`;
+  if(n==='desk'){const px=1.8*s,py=3.2*s;for(let yy=y+py*0.3;yy+0.8*s*2<y+hh-4;yy+=py)for(let xx=x+6;xx+1.6*s<x+ww-4;xx+=px){o+=`<rect x="${xx}" y="${yy}" width="${1.6*s}" height="${1.6*s}" fill="none" stroke="#2b5c86" stroke-width="1"/><line x1="${xx}" y1="${yy+0.8*s}" x2="${xx+1.6*s}" y2="${yy+0.8*s}" stroke="#2b5c86" stroke-width="1"/>`}}
+  const a=ww*hh/s/s;const sn={desk:'Desks',priv:'Private',meet:'Meeting',focus:'Focus',col:'Team space',sup:'Storage',amen:'Reception',circ:'Circulation'}[n];if(ww>sn.length*8.5+8&&hh>34)o+=txt(x+ww/2,y+hh/2,sn,{s:14,b:1,h:1,c:'#14181f'})+txt(x+ww/2,y+hh/2+17,f0(a)+' m²',{s:13,h:1,c:'#14181f'})});
+ o+=dimH(x0,x0+k*s,y0-16,f1(k)+' m','var(--ink)')+dimV(x0+k*s+16,y0,y0+d*s,f1(d)+' m','var(--ink)',1);
+ o+=txt(x0,y0+d*s+28,`One typical floor of ${f0(SP.F)} m² usable, zones at true proportion`,{a:'start',s:14,c:'var(--mute)'});
+ svg.innerHTML=o;$('sLeg').innerHTML=Object.values(ZC).map(z=>`<span><b style="background:${z[1]}"></b>${z[0]}</span>`).join('')}
+function spaceUI(){seg('sW',Object.entries(WW).map(([k,v])=>[k,v.n]),SP.w,v=>{SP.w=v;space()});
+ bindR(SP,'sN','N',v=>f0(v)+' people',space);bindR(SP,'sP','P',v=>v+' % of staff',space);bindR(SP,'sG','G',v=>v+' %',space);bindR(SP,'sF','F',v=>f0(v)+' m²',space)}
+DRAW.space=space;INIT.push(spaceUI);
+
+/* ================= FLOOR PLATE ================= */
+const PL={W:48,D:36,C:18,H:3,S:0.7,R:'y'};
+function plateCalc(){const G=PL.W*PL.D,Ac=G*PL.C/100;let cd=Math.min(PL.D-12,Math.sqrt(Ac*PL.D/PL.W)*0.8);cd=Math.max(6,cd);let cw=Ac/cd;if(cw>PL.W-12){cw=PL.W-12;cd=Ac/cw}
+ const ld=(PL.D-cd)/2,le=(PL.W-cw)/2,col=G*0.01,nia=G-Ac-col-(PL.W+PL.D)*2*0.3,eff=nia/G,band=2*PL.H;
+ const inner=Math.max(0,PL.W-2*band)*Math.max(0,PL.D-2*band),dayl=G-inner,inCore=Math.max(0,Math.min(cw,PL.W-2*band))*Math.max(0,Math.min(cd,PL.D-2*band));const dayN=Math.min(nia,dayl-(Ac-inCore));
+ const raised=PL.R==='y'?0.15:0,clear=Math.max(2.7,PL.H),ftf=0.25+raised+clear+0.05+PL.S;
+ return{G,Ac,cw,cd,ld,le,nia,eff,band,dayP:Math.max(0,dayN)/nia,raised,clear,ftf}}
+function plate(){const svg=$('svP'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const c=plateCalc();
+ $('pBig').textContent=f0(c.eff*100)+' %';$('pBig').className='big'+(c.eff>=0.8?' zero':'');
+ const ld=Math.min(c.ld,c.le);
+ $('pVer').innerHTML=`Lease depth (core to glass) <b>${f1(c.ld)} m</b> on the long sides. ${c.ld>15?'Too deep: the middle of the floor gets no daylight or view and is hard to let. Aim for 9 to 12 m.':c.ld<7?'Very shallow: bright, but the core takes a big share and desks barely fit two rows. Aim for 9 to 12 m.':c.ld<=12.5?'In the 9 to 12 m range that tenants in Hanoi and Ho Chi Minh City look for.':'A little deep; workable with a high window head and light-coloured ceiling.'} About <b>${f0(c.dayP*100)} %</b> of the usable floor lies within ${f1(c.band)} m of the glass (twice the window head height), where daylight is useful. ${c.eff<0.75?'Efficiency under 75 %: the core is large for this plate; check lift and toilet numbers.':''}`;
+ $('pKv').innerHTML=kv([['Gross floor plate',f0(c.G)+' m²'],['Core',f0(c.Ac)+' m² ('+f1(c.cw)+' × '+f1(c.cd)+' m)'],['Usable (net internal)',f0(c.nia)+' m²'],['Floor-to-floor',f2(c.ftf)+' m'],['Facade per m² usable',f2(2*(PL.W+PL.D)*c.ftf/c.nia)+' m²']]);
+ const pad=70,s=Math.min((W-2*pad-40)/PL.W,(H-2*pad)/PL.D),x0=(W-PL.W*s)/2-10,y0=(H-PL.D*s)/2+6,X=v=>x0+v*s,Y=v=>y0+v*s;
+ const b=Math.min(c.band,PL.D/2,PL.W/2);
+ let o=`<rect x="${X(0)}" y="${Y(0)}" width="${PL.W*s}" height="${PL.D*s}" fill="var(--bluebg)" stroke="none"/>`;
+ if(PL.W>2*b&&PL.D>2*b)o+=`<rect x="${X(b)}" y="${Y(b)}" width="${(PL.W-2*b)*s}" height="${(PL.D-2*b)*s}" fill="var(--paper)" stroke="var(--mute)" stroke-dasharray="6 4"/>`;
+ const cx=(PL.W-c.cw)/2,cy=(PL.D-c.cd)/2;o+=`<rect x="${X(cx)}" y="${Y(cy)}" width="${c.cw*s}" height="${c.cd*s}" fill="var(--ink)" fill-opacity=".85"/>`+txt(X(PL.W/2),Y(PL.D/2)+5,'core',{s:15,b:1,c:'var(--bg)'});
+ const gx=Math.max(2,Math.round(PL.W/8.4)),gy=Math.max(2,Math.round(PL.D/9));for(let i=0;i<=gx;i++)for(let j=0;j<=gy;j++){const x=PL.W*i/gx,y=PL.D*j/gy;if(x>cx-0.5&&x<cx+c.cw+0.5&&y>cy-0.5&&y<cy+c.cd+0.5)continue;o+=`<rect x="${X(x)-4}" y="${Y(y)-4}" width="8" height="8" fill="var(--red)"/>`}
+ o+=`<rect x="${X(0)}" y="${Y(0)}" width="${PL.W*s}" height="${PL.D*s}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+ o+=dimH(X(0),X(PL.W),Y(0)-18,PL.W+' m','var(--ink)')+dimV(X(PL.W)+18,Y(0),Y(PL.D),PL.D+' m','var(--ink)',1);
+ o+=dimV(X(PL.W/2)+0,Y(0),Y(cy),'lease '+f1(c.ld)+' m','var(--red)',1);
+ if(b<PL.D/2)o+=dimV(X(b*0.5+1),Y(PL.D-b),Y(PL.D),'daylit '+f1(b)+' m','var(--blue)',1);
+ o+=txt(X(0),Y(PL.D)+30,`Column grid about ${f1(PL.W/gx)} × ${f1(PL.D/gy)} m`,{a:'start',s:14,c:'var(--mute)'});
+ svg.innerHTML=o;section(c)}
+function section(c){const svg=$('svQ'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const L=[['slab',0.25,'var(--mute)'],['raised floor',c.raised,'#c9c3b4'],['clear height',c.clear,'var(--bg)'],['ceiling',0.05,'var(--ink)'],['plenum',PL.S,'var(--amberbg)']];
+ const tot=c.ftf+0.25,s=(H-60)/tot,x0=70,x1=Math.min(W-200,x0+420),yb=H-30;let y=yb,o='';
+ L.concat([['slab above',0.25,'var(--mute)']]).forEach(([n,t,col])=>{if(t<=0)return;const h=t*s;y-=h;o+=`<rect x="${x0}" y="${y}" width="${x1-x0}" height="${h}" fill="${col}" stroke="var(--ink)" stroke-width="1"/>`;if(h>14)o+=txt(x1+10,y+h/2+5,`${n} ${f2(t)} m`,{a:'start',s:14,c:'var(--ink)'})});
+ const yF=yb-(0.25+c.raised)*s,yW=yF-PL.H*s;o+=`<rect x="${x0-14}" y="${yW}" width="14" height="${yF-yW-0.9*s}" fill="var(--bluebg)" stroke="var(--blue)" stroke-width="2"/>`+txt(x0-18,yW+14,'glass',{a:'end',s:13,c:'var(--blue)'});
+ o+=dimV(x0+(x1-x0)*0.35,yb-0.25*s,yb-(c.ftf+0.25)*s+0.0,'',"var(--red)")+txt(x0+(x1-x0)*0.35+12,yb-(c.ftf/2+0.25)*s,`floor-to-floor ${f2(c.ftf)} m`,{a:'start',s:16,b:1,c:'var(--red)',h:1});
+ o+=dimV(x0+(x1-x0)*0.75,yF,yW,'head '+f1(PL.H)+' m','var(--blue)',1);
+ svg.innerHTML=o}
+function plateUI(){const f=v=>v+' m';bindR(PL,'pW','W',f,plate);bindR(PL,'pD','D',f,plate);bindR(PL,'pC','C',v=>v+' %',plate);bindR(PL,'pH','H',v=>f1(v)+' m',plate);bindR(PL,'pS','S',v=>f2(v)+' m',plate);
+ seg('pR',[['y','Yes, 150 mm'],['n','No']],PL.R,v=>{PL.R=v;plate()})}
+DRAW.plate=plate;INIT.push(plateUI);
+
+/* ================= LIFTS ================= */
+const LIFT={1000:{p:13,car:'1100 × 2100',sh:[1.8,2.6],cd:2.1},1275:{p:17,car:'2000 × 1400',sh:[2.6,1.85],cd:1.4},1600:{p:21,car:'2100 × 1600',sh:[2.7,2.2],cd:1.6}};
+const LF={N:15,A:1200,D:10,H:4,T:'multi',K:'1275',V:'2.5'};
+function rtt(n,P,v,h){n=Math.max(1,n);const S=n*(1-Math.pow(1-1/n,P));let hs=0;for(let i=1;i<n;i++)hs+=Math.pow(i/n,P);const Hr=n-hs;const tv=h/v,ts=7+0.4*v;return{S,Hr,t:2*Hr*tv+(S+1)*ts+2*P*1.2}}
+function liftCalc(){const pop=LF.N*LF.A/LF.D*0.8,L=LIFT[LF.K],P=0.8*L.p,v=+LF.V,r=rtt(LF.N,P,v,LF.H),tgt=LF.T==='multi'?12:15;
+ let n=1;for(;n<=16;n++){const hc=300*P*n/r.t/pop*100,iv=r.t/n;if(hc>=tgt&&iv<=30)break}
+ const hc=300*P*n/r.t/pop*100,iv=r.t/n,top=LF.N*LF.H;return{pop,L,P,v,r,tgt,n,hc,iv,top,time:top/v}}
+function lift(){const svg=$('svL'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const c=liftCalc();
+ $('lBig').textContent=c.n>16?'over 16':c.n+(c.n===1?' lift':' lifts');
+ const z=c.n>8;
+ $('lVer').innerHTML=`${f0(c.pop)} people in the building on a normal day (80 % of ${f0(c.pop/0.8)}). Each car carries about ${f1(c.P)} people a trip and takes <b>${f0(c.r.t)} s</b> for the round trip, so the bank moves <b>${f1(c.hc)} %</b> of the population in five minutes (target ${c.tgt} %) with a car every <b>${f0(c.iv)} s</b> (target 30 s or less). ${z?'More than 8 cars in one bank is impractical: split the floors into a low-rise and a high-rise bank, or use destination control and double-deck cars in a tall tower.':''} ${c.time>30?`A ${LF.V} m/s car takes ${f0(c.time)} s to run ${f0(c.top)} m to the top; consider a faster speed.`:''} Add a firefighters lift when the top occupied floor is above 28 m (QCVN 06:2022), ${c.top>28?'<b>which applies here</b>':'not needed here'}; at least one car must be accessible (QCVN 10:2024).`;
+ $('lKv').innerHTML=kv([['Population',f0(c.pop/0.8)+' ('+LF.D+' m² a person)'],['Probable stops a trip',f1(c.r.S)],['Highest reversal floor',f1(c.r.Hr)],['Handling capacity',f1(c.hc)+' % in 5 min'],['Interval',f0(c.iv)+' s'],['Car and shaft',c.L.car+' mm car; shaft about '+f2(c.L.sh[0])+' × '+f2(c.L.sh[1])+' m']]);
+ const n=Math.min(c.n,8),rows=n>4?2:1,perRow=Math.ceil(n/rows),sw=c.L.sh[0],sd=c.L.sh[1],lob=rows===2?Math.max(3.5,2*c.L.cd):Math.max(3,1.5*c.L.cd),wall=0.2;
+ const TW=perRow*sw+(perRow+1)*wall,TD=rows*sd+lob+(rows+1)*wall,pad=80,s=Math.min((W-2*pad)/TW,(H-2*pad-70)/TD),x0=(W-TW*s)/2,y0=(H-TD*s)/2-20;let o='';
+ const drawRow=(cnt,y,flip)=>{for(let i=0;i<cnt;i++){const x=x0+(wall+i*(sw+wall))*s;o+=`<rect x="${x}" y="${y}" width="${sw*s}" height="${sd*s}" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>`;
+  const cw=sw-0.5,cdd=sd-0.45;o+=`<rect x="${x+0.25*s}" y="${y+(flip?0.15:0.3)*s}" width="${cw*s}" height="${cdd*s}" fill="var(--bluebg)" stroke="var(--blue)" stroke-width="1.5"/>`;
+  const dy=flip?y+sd*s:y;o+=`<line x1="${x+sw*s*0.25}" y1="${dy}" x2="${x+sw*s*0.75}" y2="${dy}" stroke="var(--bg)" stroke-width="5"/>`+txt(x+sw*s/2,y+sd*s/2+5,'L'+(++idx),{s:14,b:1,c:'var(--blue)'})}};
+ let idx=0;o+=`<rect x="${x0}" y="${y0}" width="${TW*s}" height="${TD*s}" fill="var(--ink)" fill-opacity=".12" stroke="var(--ink)" stroke-width="2"/>`;
+ drawRow(perRow,y0+wall*s,true);const ly=y0+(wall+sd+wall)*s;o+=`<rect x="${x0}" y="${ly}" width="${TW*s}" height="${lob*s}" fill="var(--bg)"/>`+txt(x0+TW*s/2,ly+lob*s/2+5,'lift lobby',{s:15,c:'var(--mute)'});
+ if(rows===2)drawRow(n-perRow,ly+lob*s,false);else o+=`<rect x="${x0}" y="${ly+lob*s}" width="${TW*s}" height="${wall*s}" fill="none"/>`;
+ o+=dimH(x0,x0+TW*s,y0-16,f1(TW)+' m','var(--ink)')+dimV(x0+TW*s+16,ly,ly+lob*s,'lobby '+f1(lob)+' m','var(--red)',1);
+ const by=y0+TD*s+40,bw=Math.min(W-160,360),bx=(W-bw)/2,bar=(lbl,val,max,tg,good,unit,inv)=>{const ok=inv?val<=tg:val>=tg;let q=`<rect x="${bx}" y="${yy}" width="${bw}" height="16" rx="4" fill="var(--paper)" stroke="var(--line)"/><rect x="${bx}" y="${yy}" width="${Math.min(1,val/max)*bw}" height="16" rx="4" fill="${ok?'var(--ok)':'var(--amber)'}"/><line x1="${bx+tg/max*bw}" y1="${yy-5}" x2="${bx+tg/max*bw}" y2="${yy+21}" stroke="var(--red)" stroke-width="3"/>`+txt(bx-8,yy+13,lbl,{a:'end',s:14,c:'var(--mute)'})+txt(bx+bw+8,yy+13,(unit==='s'?f0(val):f1(val))+' '+unit,{a:'start',s:14,b:1,c:ok?'var(--ok)':'var(--amber)'});yy+=30;return q};
+ let yy=by;o+=bar('5-min capacity',c.hc,25,c.tgt,1,'%',0)+bar('interval',c.iv,60,30,1,'s',1);
+ if(c.n>8)o+=txt(W/2,24,`Only 8 of ${c.n>16?'over 16':c.n} cars drawn: split into two banks`,{s:15,b:1,c:'var(--red)'});
+ svg.innerHTML=o}
+function liftUI(){bindR(LF,'lN','N',v=>v+' floors',lift);bindR(LF,'lA','A',v=>f0(v)+' m²',lift);bindR(LF,'lD','D',v=>v+' m² a person',lift);bindR(LF,'lH','H',v=>f1(v)+' m',lift);
+ seg('lT',[['multi','Multi-tenant (12 %)'],['single','Single company (15 %)']],LF.T,v=>{LF.T=v;lift()});
+ seg('lK',Object.entries(LIFT).map(([k,o])=>[k,k+' kg, '+o.p+' p']),LF.K,v=>{LF.K=v;lift()});seg('lV',['1.6','2.5','4','6'].map(v=>[v,v+' m/s']),LF.V,v=>{LF.V=v;lift()})}
+DRAW.lift=lift;INIT.push(liftUI);
+
+/* ================= COMFORT ================= */
+const RM={meet:{n:'Meeting room',L:8,W:5,P:12,eq:5,lx:500},open:{n:'Open office',L:20,W:12,P:24,eq:15,lx:500},train:{n:'Training room',L:12,W:8,P:40,eq:5,lx:500}};
+const CF={r:'meet',L:8,W:5,P:12,Q:25};
+function comfortCalc(){const A=CF.L*CF.W,V=A*2.8,inf=0.3*V,Qt=CF.P*CF.Q+inf,co2=420+CF.P*18/(Qt*1000)*1e6,need=25*CF.P,r=RM[CF.r];
+ const people=CF.P*0.13,light=A*0.008,eq=A*r.eq/1000,env=A*0.035,fresh=CF.P*CF.Q/3600*1.15*28,tot=people+light+eq+env+fresh;
+ return{A,V,Qt,co2,need,dens:A/CF.P,people,light,eq,env,fresh,tot}}
+function comfort(){const svg=$('svC'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const c=comfortCalc(),r=RM[CF.r];
+ $('cBig').textContent=f0(c.co2)+' ppm';$('cBig').className='big'+(c.co2<=1000?' zero':'');
+ $('cVer').innerHTML=`TCVN 5687:2024 asks for <b>${f0(c.need)} m³/h</b> of outdoor air (25 m³/h a person); you supply ${f0(CF.P*CF.Q)} m³/h. ${CF.Q<25?'<b>Below the standard.</b> ':''}${c.co2>1500?'The room will feel stuffy and people lose concentration; raise the outdoor air or seat fewer people.':c.co2>1000?'Acceptable but drowsy by the end of a long meeting; demand-controlled ventilation with a CO₂ sensor helps.':'Fresh: below the 1,000 ppm level most green ratings use.'} ${c.dens<(CF.r==='open'?8:2)?`Crowded at ${f1(c.dens)} m² a person ${CF.r==='open'?'(TCVN 5687 assumes 8 to 10 m² for office work rooms)':''}.`:''} Light the work plane to ${r.lx} lx with UGR 19 or less (TCVN 7114-1).`;
+ $('cKv').innerHTML=kv([['Floor area',f1(c.A)+' m² ('+f1(c.dens)+' m² a person)'],['Cooling: people',f1(c.people)+' kW'],['Cooling: outdoor air',f1(c.fresh)+' kW'],['Cooling: lights, equipment, envelope',f1(c.light+c.eq+c.env)+' kW'],['Cooling total',f1(c.tot)+' kW ('+f1(c.tot/3.517)+' RT, '+f0(c.tot*1000/c.A)+' W/m²)']]);
+ const pad=60,mW=90,s=Math.min((W-2*pad-mW-30)/CF.L,(H-2*pad)/CF.W),x0=pad+40,y0=(H-CF.W*s)/2,X=v=>x0+v*s,Y=v=>y0+v*s;
+ let o=`<rect x="${X(0)}" y="${Y(0)}" width="${CF.L*s}" height="${CF.W*s}" fill="var(--bg)" stroke="var(--ink)" stroke-width="4"/>`;
+ const seat=(x,y)=>`<circle cx="${X(x)}" cy="${Y(y)}" r="${clamp(0.22*s,3,11)}" fill="var(--blue)" fill-opacity=".8"/>`;let placed=0;
+ if(CF.r==='meet'){const tl=Math.max(1.2,CF.L-2.4),tw=Math.min(1.4,CF.W-2.2);o+=`<rect x="${X((CF.L-tl)/2)}" y="${Y((CF.W-tw)/2)}" width="${tl*s}" height="${tw*s}" fill="var(--paper)" stroke="var(--mute)" stroke-width="2"/>`;
+  const side=Math.max(1,Math.floor(tl/0.7));const pts=[];for(let i=0;i<side;i++){pts.push([(CF.L-tl)/2+0.35+i*0.7,(CF.W-tw)/2-0.45]);pts.push([(CF.L-tl)/2+0.35+i*0.7,(CF.W+tw)/2+0.45])}pts.push([(CF.L-tl)/2-0.45,CF.W/2],[(CF.L+tl)/2+0.45,CF.W/2]);
+  let k=0;for(;k<Math.min(CF.P,pts.length);k++)o+=seat(...pts[k]);placed=k;
+  for(let i=0;placed<CF.P&&i<200;i++){const x=0.5+(i%Math.max(1,Math.floor((CF.L-1)/0.7)))*0.7,y=CF.W-0.45-Math.floor(i/Math.max(1,Math.floor((CF.L-1)/0.7)))*0.7;if(y<0.3)break;if(y<(CF.W+tw)/2+1)break;o+=seat(x,y);placed++}}
+ else if(CF.r==='open'){for(let y=1.2;y+0.8<CF.W&&placed<CF.P;y+=3.2)for(let x=0.6;x+1.6<CF.L&&placed<CF.P;x+=1.8){o+=`<rect x="${X(x)}" y="${Y(y)}" width="${1.6*s}" height="${1.6*s}" fill="var(--paper)" stroke="var(--mute)"/>`;o+=seat(x+0.8,y-0.35);placed++;if(placed<CF.P){o+=seat(x+0.8,y+1.95);placed++}}}
+ else{o+=`<rect x="${X(0.3)}" y="${Y(CF.W*0.2)}" width="${0.15*s}" height="${CF.W*0.6*s}" fill="var(--ink)"/>`+txt(X(0.3)+18,Y(CF.W/2),'screen',{a:'start',s:13,c:'var(--mute)'});for(let x=2.5;x<CF.L-0.3&&placed<CF.P;x+=1.0)for(let y=0.6;y<CF.W-0.3&&placed<CF.P;y+=0.65){o+=seat(x,y);placed++}}
+ if(placed<CF.P)o+=txt(X(CF.L/2),Y(CF.W/2),`${CF.P-placed} more people do not fit`,{s:16,b:1,c:'var(--red)',h:1});
+ o+=dimH(X(0),X(CF.L),Y(0)-16,f1(CF.L)+' m','var(--ink)')+dimV(X(0)-16,Y(0),Y(CF.W),f1(CF.W)+' m','var(--ink)',-1);
+ const mx=W-mW+20,mt=40,mb=H-50,MY=v=>mb-(Math.min(v,3000)-400)/2600*(mb-mt);
+ o+=`<rect x="${mx}" y="${MY(3000)}" width="26" height="${MY(400)-MY(3000)}" fill="var(--redbg)"/><rect x="${mx}" y="${MY(1500)}" width="26" height="${MY(400)-MY(1500)}" fill="var(--amberbg)"/><rect x="${mx}" y="${MY(1000)}" width="26" height="${MY(400)-MY(1000)}" fill="var(--okbg)"/>`;
+ [400,1000,1500,2000,3000].forEach(v=>o+=txt(mx-4,MY(v)+5,v,{a:'end',s:12,c:'var(--mute)'}));
+ o+=`<line x1="${mx-4}" y1="${MY(c.co2)}" x2="${mx+34}" y2="${MY(c.co2)}" stroke="var(--ink)" stroke-width="4"/>`+txt(mx+13,mt-14,'CO₂ ppm',{s:13,b:1});
+ svg.innerHTML=o}
+function comfortUI(){seg('cR',Object.entries(RM).map(([k,v])=>[k,v.n]),CF.r,v=>{CF.r=v;const r=RM[v];['L','W','P'].forEach(k=>{CF[k]=r[k];$('c'+k).value=r[k];$('c'+k+'T').textContent=k==='P'?r[k]+' people':f1(r[k])+' m'});comfort()});
+ bindR(CF,'cL','L',v=>f1(v)+' m',comfort);bindR(CF,'cW','W',v=>f1(v)+' m',comfort);bindR(CF,'cP','P',v=>v+' people',comfort);bindR(CF,'cQ','Q',v=>v+' m³/h a person',comfort);
+ $('cTab').innerHTML=[['Indoor temperature, summer','26 °C (25 to 27 °C)','TCVN 5687:2024 Table A.2'],['Relative humidity','60 to 70 %','TCVN 5687:2024 Table A.2'],['Air speed at the occupant','0.1 to 0.2 m/s, at most 0.3 m/s','TCVN 5687:2024 Table A.2'],['Outdoor air, office work rooms','25 m³/h a person','TCVN 5687:2024 Table E.1'],['Occupant density used for design','8 to 10 m² a person','TCVN 5687:2024 Table E.1'],['Lighting, writing and computer work','500 lx, UGR ≤ 19, Ra ≥ 80','TCVN 7114-1:2008'],['Lighting, meeting rooms','500 lx, UGR ≤ 19','TCVN 7114-1:2008'],['Background noise, offices','about 40 dBA; meeting rooms about 35 dBA '+PRA,'See the Acoustics page '+VER],['CO₂','1,000 ppm or less is the common target','Green ratings '+PRA]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}
+DRAW.comfort=comfort;INIT.push(comfortUI);
+
+/* ================= ELEMENTS ================= */
+const EL={fun:'Functionality',aes:'Aesthetics',sus:'Sustainability',tec:'Technology'};
+const EC=[['fun','Brief from how people work','Headcount, work style, collaboration and privacy needs drive the layout, circulation and access.','Use the Space planner: a hybrid brief needs about 10 m² a person; state agencies are capped by Decree 155/2025.',''],
+ ['fun','Pixar Animation Studios, Emeryville','Central atrium that brings people together; gym, café and outdoor space.','The Steve Jobs Building (2000) puts mailboxes, café and toilets in the atrium so people meet by chance. In Vietnam, a shaded central court with the pantry works the same way.','Correct.'],
+ ['fun','Atlassian, Sydney','The PDF calls it "Atlas Sian" and describes a headquarters with booths, green roof, PV and rainwater.','The company is Atlassian. Its new headquarters, Atlassian Central at Sydney\'s Tech Central, is a hybrid timber tower still being completed; the features describe its design, not an occupied building '+VER+'.','Name corrected; status checked.'],
+ ['fun','Google, Mountain View','A campus of buildings with meeting spaces, recreation, cafés and fitness.','Google\'s Bay View campus (2022) adds a solar "dragonscale" roof and geothermal piles. For Vietnam: amenity floors and outdoor terraces work, but shade and rain cover come first.','Added.'],
+ ['aes','Brand and context','The building expresses the company and fits its setting while staying practical.','In Vietnam, the facade also has to meet QCVN 04-3:2026 from 1 Feb 2027: glass area and SHGC limit how "glassy" an image can be. See the Facades page.',''],
+ ['aes','A missing name','"The building is not only visually striking but also incorporates rainwater harvesting and natural ventilation."','The PDF\'s first aesthetics example has lost its name; it cannot be identified from the text.','Corrected.'],
+ ['aes','Apple Park, Cupertino','Circular design in a park with trees, paths and seating.','Foster + Partners, opened 2017: a ring about 1.6 km round with naturally ventilated floors much of the year and a large rooftop PV array.','Correct.'],
+ ['aes','Shanghai Tower','Twisted form that reduces wind loads; rainwater, solar, efficient HVAC.','632 m, completed 2015 (Gensler). The 120° twist cut wind loads by about 24 %; a double-skin glass facade wraps sky gardens.','Correct, detail added.'],
+ ['sus','Bank of America Tower, New York','Rainwater, efficient HVAC, green roof, low-emitting materials, LED and sensors.','First commercial high-rise to reach LEED Platinum (2010). Measured energy use later proved high because of 24-hour trading floors: a rating at design is not performance in use.','Partly; added.'],
+ ['sus','Bullitt Center, Seattle','Own power from PV and geothermal wells; rainwater for all water needs; non-toxic materials; natural ventilation and daylight.','Opened 2013 and built to the Living Building Challenge. Making rainwater drinkable needed years of approvals '+VER+'.','Mostly correct.'],
+ ['sus','The Edge, Amsterdam','PV, geothermal and rainwater; sensors tune light, temperature and air.','Opened 2015 as Deloitte\'s Amsterdam office; BREEAM Outstanding at 98.4 %. Its "geothermal" system is aquifer thermal energy storage.','Correct, detail added.'],
+ ['sus','In Vietnam','','Offices of 2,500 m² or more must meet QCVN 09:2017 now and QCVN 04-3:2026 from 1 Feb 2027. Many Grade A offices in Hanoi and Ho Chi Minh City also carry LEED or LOTUS ratings. See the Sustainable Design page.',''],
+ ['tec','Deloitte head office, Amsterdam','App-controlled light and climate that adjusts to occupancy; rainwater and PV.','This is The Edge again: Deloitte\'s Amsterdam head office and The Edge are the same building. The PDF lists it twice.','Corrected.'],
+ ['tec','The Crystal, London','Interactive displays, smart controls, renewables, real-time data.','Built by Siemens in 2012 (BREEAM Outstanding, LEED Platinum). Since 2022 it has been London\'s City Hall.','Correct; use updated.'],
+ ['tec','Edge Olympic, Amsterdam','Facial recognition, occupancy sensors, BMS; PV, rainwater, geothermal.','A 1970s building renovated and extended by EDGE (2018) with a dense sensor network. The facial-recognition claim is not confirmed '+VER+'.','Verify.'],
+ ['tec','In Vietnam','','A building management system, metering by tenant and floor, destination-control lifts and good mobile coverage are now expected in Grade A. Plan risers and ceiling space for them from the start.','']];
+function elemUI(){let f='fun';const draw=()=>{$('eCards').innerHTML=EC.filter(e=>e[0]===f).map(e=>`<div class="card"><span class="el">${EL[e[0]]}</span><h3>${e[1]}</h3>${e[2]?`<p>${e[2]}</p>`:''}${e[4]?`<div class="fix">${e[4]} ${e[3]}</div>`:`<div class="vn">${e[3]}</div>`}</div>`).join('')};
+ seg('eF',Object.entries(EL),f,v=>{f=v;draw()});draw()}
+INIT.push(elemUI);
+
+/* ================= GRADES AND TRENDS ================= */
+const GR=[['loc','Central business district or a main road, near transit',2],['plate','Floor plate 1,000 m² or more, few internal columns',2],['ftf','Floor-to-floor 3.9 m or more, clear ceiling 2.7 m or more',1],['lease','Lease depth 9 to 12 m',1],['ac','Central chilled-water air-conditioning, outdoor air to TCVN 5687',2],['lift','Lift interval 30 s or less; destination control',1],['pow','Full backup power and N+1 plant',1],['cert','LEED, LOTUS, EDGE or BREEAM certificate',1],['mgmt','International-standard property management',1],['park','Car and motorbike parking to QCVN 01 or better',1],['glass','High-performance glass meeting QCVN 04-3:2026',1],['bms','Building management system and tenant metering',1]];
+function gradeUI(){const on=new Set(['plate','ftf','lease','ac','lift','park']);const go=()=>{const sc=GR.filter(g=>on.has(g[0])).reduce((a,g)=>a+g[2],0),key=['loc','plate','ac'].every(k=>on.has(k));
+  const g=sc>=12&&key?'Grade A':sc>=7?'Grade B':'Grade C';$('gBig').textContent=g;$('gBig').style.color=g==='Grade A'?'var(--ok)':g==='Grade B'?'var(--amber)':'var(--red)';
+  $('gVer').innerHTML=`Score ${sc} of 15. ${g==='Grade A'?'Matches what agents in Hanoi and Ho Chi Minh City call Grade A.':!key?'Grade A needs a prime location, a large efficient plate and central air-conditioning together.':'Add the missing items to move up a grade.'} Agents\' grading is not law; it decides rent and who will lease the floors ${PRA}.`};
+ $('gChk').innerHTML=GR.map(g=>`<label class="tog"><input type="checkbox" data-g="${g[0]}"${on.has(g[0])?' checked':''}><span>${g[1]}<small>${g[2]} point${g[2]>1?'s':''}</small></span></label>`).join('');
+ $('gChk').addEventListener('change',e=>{const k=e.target.dataset.g;if(!k)return;e.target.checked?on.add(k):on.delete(k);go()});go();
+ $('trCards').innerHTML=[['Biophilic design','The PDF says "biophonic". The word is biophilic: plants, daylight, views and natural materials.','In Vietnam: planted terraces and shaded balconies on each floor, with irrigation and drainage designed in.'],
+  ['Modular construction','Factory-made parts cut time and waste.','In Vietnam: precast floors, steel frames and unitised curtain walls are common on Grade A towers; full volumetric modules are rare.'],
+  ['AR and VR','Immersive models help clients see the design.','Now routine in design reviews; BIM is required on many public projects in Vietnam '+VER+'.'],
+  ['Smart buildings','Sensors and controls tune energy, security and comfort.','Needs a building management system, risers and ceiling space planned from concept; also cybersecurity.'],
+  ['Flexible, adaptable space','Spaces that change with work patterns.','Hybrid work since 2020 has turned fixed desks into shared desks and more meeting space. Large regular plates and raised floors make this easy.']].map(c=>`<div class="card"><h3>${c[0]}</h3><p>${c[1]}</p><div class="vn">${c[2]}</div></div>`).join('')}
+INIT.push(gradeUI);
+
+/* ================= TIPS, SPEC, SRC, QZ ================= */
+const TIPS=[['t','Fix the core early','Lift numbers, toilets, shafts and stairs set the core. Size them before the plate is drawn, or the efficiency target fails late.','Core'],
+ ['f','9 to 12 m from core to glass','This lease depth gives two rows of desks plus circulation, with daylight and views for most people.','Plate'],
+ ['t','Keep the column grid regular','A grid around 8.4 to 9 m fits both desks and basement parking bays.','Plate'],
+ ['m','A bigger plenum is always better','Each extra 100 mm on every floor adds facade, structure and cost; coordinate ducts to keep the ceiling void lean.','Section'],
+ ['f','Outdoor air is the biggest cooling load in the tropics','Cooling 25 m³/h of humid outside air for each person costs about as much as the person\'s own heat. Heat-recovery units and CO₂ control pay back fast.','Air'],
+ ['t','Two lifts at least','Even in a small office, one lift means no service during maintenance; one must be accessible.','Lifts'],
+ ['m','Hybrid work needs less space','It needs fewer desks but more meeting and focus rooms; total area often falls only 10 to 20 %.','Space'],
+ ['f','State offices have a legal cap','Decree 155/2025 limits working area to 20, 15 or 10 m² a person by position.','Law'],
+ ['t','Plan toilets per floor','Spread toilets on every floor near the core; allow an accessible WC on each floor or as QCVN 10:2024 requires.','Core'],
+ ['m','All-glass looks premium and costs nothing','Full glazing raises the cooling load and must meet QCVN 04-3:2026 from 1 Feb 2027; shading and solid panels are usually cheaper to run.','Facade']];
+const SPEC=['Headcount, growth and way of working agreed','Usable area per person and desk ratio fixed','Floor plate, lease depth and core position chosen','Floor-to-floor height and ceiling void coordinated','Lift traffic study for the morning peak','Fire strategy to QCVN 06:2022 (exits, stairs, fire lift)','Accessibility to QCVN 10:2024','Outdoor air and cooling to TCVN 5687:2024','Lighting to TCVN 7114-1 and controls','Energy compliance: QCVN 09:2017 or QCVN 04-3:2026','Parking to QCVN 01','Risers and space for IT, BMS and metering'];
+const SRC=[['Office design depends on use, headcount and amenities such as meeting rooms, break rooms and storage.','Correct; the Space planner turns these into areas.','ok'],
+ ['Early office buildings were large utilitarian structures with open floor plans.','Partly. Many 19th-century offices were cellular; open halls came with clerical work around 1900, and landscaped open plan in the 1950s.','fix'],
+ ['Later architects added air conditioning, elevators and atriums.','Lifts reached offices in the 1870s, before air-conditioning (from the 1920s to 1930s).','fix'],
+ ['Atlas Sian headquarters in Sydney.','Atlassian. Its new headquarters, Atlassian Central, is a hybrid timber tower still being completed.','fix'],
+ ['Pixar Studios, Emeryville: central atrium.','Correct (Steve Jobs Building, 2000).','ok'],
+ ['Google Campus, Mountain View.','Correct; the Bay View campus (2022) adds a solar roof and geothermal piles.','up'],
+ ['First aesthetics example (no name given).','The building\'s name is missing in the PDF.','fix'],
+ ['Apple Park: circular, park-like.','Correct (Foster + Partners, 2017).','ok'],
+ ['Shanghai Tower twist reduces wind loads.','Correct: about 24 % less wind load.','ok'],
+ ['Bank of America Tower: sustainable features.','LEED Platinum, but its measured energy use proved high because of trading floors.','up'],
+ ['Bullitt Center uses rainwater for all its water needs.','Designed for it; potable use took years of approvals.','ver'],
+ ['The Edge, Amsterdam, and the Deloitte head office in Amsterdam.','Same building, listed twice. BREEAM Outstanding 98.4 %.','fix'],
+ ['The Crystal, London.','Correct (Siemens, 2012); London City Hall since 2022.','up'],
+ ['Edge Olympic uses facial recognition.','Not confirmed.','ver'],
+ ['"Biophonic design".','Biophilic design.','fix'],
+ ['No Vietnamese rules named.','Decree 155/2025, TCVN 5687:2024, TCVN 7114-1, QCVN 06:2022, QCVN 10:2024 and QCVN 04-3:2026 apply; see Standards and documents.','up']];
+const QZ=[['What lease depth (core to glass) do tenants usually prefer?',['4 to 6 m','9 to 12 m','18 to 20 m','25 m or more'],1,'Two rows of desks, daylight and views.'],
+ ['How much outdoor air does TCVN 5687:2024 ask for in office work rooms?',['10 m³/h a person','25 m³/h a person','60 m³/h a person','No figure'],1,'Table E.1.'],
+ ['What is the summer design temperature for offices in TCVN 5687:2024?',['22 °C','24 °C','26 °C (25 to 27)','29 °C'],2,'Table A.2, with 60 to 70 % RH.'],
+ ['Which decree caps working area in state offices from 1 Jul 2025?',['Decree 152/2017','Decree 155/2025','Decree 15/2021','Decree 06/2021'],1,'It replaced Decree 152/2017.'],
+ ['What is the maximum area for a specialist (chuyên viên) under Decree 155/2025?',['10 m²','15 m²','20 m²','30 m²'],1,'Heads and senior specialists 20 m²; contract staff 10 m².'],
+ ['A lift bank is usually adequate when the interval is…',['60 s or less','45 s or less','30 s or less','10 s or less'],2,'With 12 to 15 % of the population moved in five minutes.'],
+ ['How many lifts in a single row is the practical maximum?',['2','4','8','12'],1,'More than four makes people walk too far to a car.'],
+ ['How much light does TCVN 7114-1 ask for computer work?',['150 lx','300 lx','500 lx','1,000 lx'],2,'With UGR 19 or less.'],
+ ['The Edge in Amsterdam and Deloitte\'s Amsterdam head office are…',['Two buildings','The same building','A tower and its podium','Competitors'],1,'The PDF lists them twice.'],
+ ['The PDF\'s "biophonic design" should read…',['Biophonic','Biophilic','Bioclimatic','Biomimetic'],1,'Plants, daylight, views and natural materials.']];
+
+/* ================= CHECK, QUIZ, TABS (shared) ================= */
+const SST={ok:['ok','Correct'],fix:['fix','Corrected'],up:['up','Added'],ver:['ver','Verify']};
+$('srcBody').innerHTML=SRC.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td><span class="st ${SST[r[2]][0]}">${SST[r[2]][1]}</span></td></tr>`).join('');
+let qi=0,qs=0;
+function quiz(){const q=QZ[qi];$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;$('qP').style.width=(100*qi/QZ.length)+'%';$('qQ').textContent=q[0];$('qF').innerHTML='';$('qNext').hidden=true;
+ const ord=q[1].map((t,i)=>i).sort(()=>Math.random()-0.5);$('qO').innerHTML=ord.map(i=>`<button class="opt" data-i="${i}">${esc(q[1][i])}</button>`).join('')}
+$('qO').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=QZ[qi],ok=+b.dataset.i===q[2];if(ok)qs++;$('qO').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.classList.add('right')});if(!ok)b.classList.add('wrong');$('qF').innerHTML=`<div class="fb"><b>${ok?'Correct.':'Not quite.'}</b> ${esc(q[3])}</div>`;$('qNext').hidden=false;$('qNext').textContent=qi===QZ.length-1?'See result':'Next question'});
+$('qNext').addEventListener('click',()=>{qi++;if(qi>=QZ.length){$('qP').style.width='100%';$('qN').textContent='Finished';$('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;$('qO').innerHTML='';$('qF').innerHTML='';$('qNext').hidden=false;$('qNext').textContent='Start again';qi=-1;qs=0;return}quiz()});
+function tipsUI(){if(!$('tCards'))return;
+ $('tFil').innerHTML=[['all','All'],['t','Tips'],['f','Facts'],['m','Myths']].map((f,i)=>`<button role="radio" data-v="${f[0]}" aria-checked="${i===0}">${f[1]}</button>`).join('');
+ const draw=f=>{$('tCards').innerHTML=TIPS.filter(t=>f==='all'||t[0]===f).map(t=>`<button class="fl${t[0]==='m'?' myth':t[0]==='f'?' fct':''}" aria-pressed="false"><span class="fi"><span class="fa2"><small>${t[0]==='t'?'Tip':t[0]==='m'?'Myth':'Fact'} · ${esc(t[3])}</small><b>${esc(t[1])}</b><small>Tap to turn</small></span><span class="fb2"><small>${t[0]==='m'?'The truth':'Why'}</small>${esc(t[2])}</span></span></button>`).join('')};draw('all');
+ $('tFil').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('tFil').querySelectorAll('button').forEach(q=>q.setAttribute('aria-checked',q===b));draw(b.dataset.v)});
+ $('tCards').addEventListener('click',e=>{const b=e.target.closest('.fl');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+ if($('tChk')){$('tChk').innerHTML=SPEC.map((s,i)=>`<li><label><input type="checkbox" data-i="${i}"> ${esc(s)}</label></li>`).join('');
+ const cnt=()=>{const n=$('tChk').querySelectorAll('input:checked').length;$('tChkN').textContent=`${n} of ${SPEC.length} checked${n===SPEC.length?': all done.':''}`};$('tChk').addEventListener('change',cnt);cnt()}
+}
+const NAMES=[...document.querySelectorAll('nav.tabs button')].map(b=>b.dataset.tab);
+const redraw=()=>{const on=document.querySelector('section.tab.on')?.id;if(DRAW[on])DRAW[on]()};
+function show(id){if(!NAMES.includes(id))id=NAMES[0];document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);requestAnimationFrame(redraw)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+let rt;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rt);rt=requestAnimationFrame(redraw)});document.querySelectorAll('.fig').forEach(f=>ro.observe(f));ro.observe(document.body);
+INIT.forEach(f=>f());tipsUI();quiz();show(location.hash.slice(1)||NAMES[0]);
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>
