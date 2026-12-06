@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Building Thermal Transfer & Envelope Design Explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical architectural-engineering guide; calm, exact, no hype.
+   IDEA: an envelope thermal physics explorer: live heat flux, sol-air temperature, wall layer gradients, thermal lag, and psychrometric comfort zones.
+   COLOUR & TYPE: drawing-sheet white, ink, statutory red, construction blue, solar amber, insulation purple; Arial 23px.
+   LAYOUT: full width; live U-value/gradient calculator first; tabs for sol-air, thermal balance, thermal lag, psychrometric chart, standards check, documents, quiz. */
+
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222);
+ --purp:light-dark(#6a3fb0,#b99af0);--purpbg:light-dark(#efe8fb,#281d3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}h3{font-size:25px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 21px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:21px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:96px;font:21px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(48px,5vw,70px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:21px}
+.fact b{display:block;font-size:17px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:23px;margin-bottom:6px}.term p{font-size:21px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-bottom:8px}.card ul{font-size:21px;margin:0}.card p{font-size:21px}
+.card .fix{border-left:4px solid var(--red);padding:6px 10px;background:var(--redbg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:20px;border-radius:4px;margin-top:10px}
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:20px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.chk li i{font-style:normal;font-weight:bold;font-size:23px;line-height:1.2}
+.chk li.ok{border-color:var(--ok)}.chk li.ok i{color:var(--ok)}
+.chk li.bad{border-color:var(--red);background:var(--redbg)}.chk li.bad i{color:var(--red)}
+.chk li.inf{border-color:var(--blue)}.chk li.inf i{color:var(--blue)}
+.chk small{display:block;color:var(--mute);font-size:16px}
+.sel2{font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.cnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:10px 0 16px}
+.cn{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper)}
+.cn b{display:block;font-size:clamp(34px,3.4vw,48px);line-height:1.05;color:var(--blue)}.cn span{font-size:17px;color:var(--mute)}
+.st{font-size:16px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:21px}.src td:last-child{white-space:nowrap}
+.quiz{max-width:900px}
+.q{font-size:28px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:23px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:23px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}.lk li:last-child{border:0}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:20px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+.formula{font-size:clamp(22px,2.4vw,30px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+@media(max-width:600px){body{font-size:21px}.big{font-size:48px}th,td{padding:8px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Building thermal transfer &amp; envelope design explorer</h1>
+  <p>Analyze conduction, convection and radiation through multilayer building envelopes. Calculate Sol-Air Temperature, steady-state U-values, thermal resistance (R-value), time lag of thermal mass, building thermal balance, and psychrometric comfort zones against QCVN 09:2017/BXD and QCVN 04-3:2026/BXD.</p>
+  <div class="chips">
+   <span class="chip">QCVN 09:2017/BXD Envelope &amp; OTTV</span>
+   <span class="chip">QCVN 04-3:2026/BXD (from 1 Feb 2027)</span>
+   <span class="chip">TCVN 4605:1988 Thermal Protection</span>
+   <span class="chip">ASHRAE 55 Thermal Comfort</span>
+  </div>
+  <p style="font-size:20px;margin:14px 0 0">Sister tools: <a href="../window/" target="_blank" rel="noopener noreferrer">Window Design Explorer</a>, <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation &amp; Orientation</a>, <a href="../density/" target="_blank" rel="noopener noreferrer">Density Explorer</a>, and <a href="../setback/" target="_blank" rel="noopener noreferrer">Setback Explorer</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="uval" aria-selected="true">U-value &amp; gradient</button>
+ <button role="tab" data-tab="solair" aria-selected="false">Sol-air temperature</button>
+ <button role="tab" data-tab="balance" aria-selected="false">Thermal balance (Qi..Qe)</button>
+ <button role="tab" data-tab="lag" aria-selected="false">Thermal mass &amp; lag</button>
+ <button role="tab" data-tab="psych" aria-selected="false">Psychrometric chart</button>
+ <button role="tab" data-tab="check" aria-selected="false">Source check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Documents</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ TAB 1: U-VALUE & GRADIENT ============ -->
+<section class="tab on" id="uval" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figWall"><svg id="svW" role="img" aria-label="Cross-section of multilayer wall showing steady-state temperature gradient"></svg></div>
+   <div class="legend">
+    <span><b style="background:#b98f6a"></b>Exterior brick / cladding</span>
+    <span><b style="background:#efe8fb;border:1px solid #b99af0"></b>Insulation layer</span>
+    <span><b style="background:#cfd8e3"></b>Air cavity / gap</span>
+    <span><b style="background:#e8edf3"></b>Plaster / interior brick</span>
+    <span><i style="color:var(--red);border-top-style:solid"></i>Temperature profile (°C)</span>
+   </div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="wallAssembly">Wall assembly</label>
+    <select class="sel2" id="wallAssembly">
+     <option value="solid100">Solid brick wall 100 mm (uninsulated)</option>
+     <option value="solid200" selected>Solid brick wall 200 mm + plaster</option>
+     <option value="cavity">Cavity wall (100 brick + 50 air gap + 100 brick)</option>
+     <option value="insulated">Insulated wall (100 brick + 50 XPS + 100 brick)</option>
+     <option value="lightweight">AAC block wall 200 mm (aerated concrete)</option>
+     <option value="concrete">Reinforced concrete wall 200 mm</option>
+    </select>
+   </div>
+   <div class="ctl"><label for="tOut">Outdoor Sol-air temperature <span id="tOutT">38.0 °C</span></label>
+    <div class="row"><input type="range" id="tOut" min="20" max="60" step="0.5" value="38"><input type="number" id="tOutN" min="20" max="60" step="0.5" value="38"></div>
+   </div>
+   <div class="ctl"><label for="tIn">Indoor comfort temperature <span id="tInT">25.0 °C</span></label>
+    <div class="row"><input type="range" id="tIn" min="18" max="32" step="0.5" value="25"><input type="number" id="tInN" min="18" max="32" step="0.5" value="25"></div>
+   </div>
+   <div class="ctl"><label for="wArea">Wall surface area <span id="wAreaT">25.0 m²</span></label>
+    <div class="row"><input type="range" id="wArea" min="5" max="100" step="1" value="25"><input type="number" id="wAreaN" min="5" max="100" step="1" value="25"></div>
+   </div>
+
+   <div class="result">
+    <div class="why">Overall Heat Transfer Coefficient (U-value)</div>
+    <div class="big" id="uValNum">1.85 W/m²K</div>
+    <div class="verdict" id="uVerdict">Evaluation against QCVN 09:2017/BXD</div>
+    <ul class="chk" id="uChk"></ul>
+   </div>
+  </div>
+  <div class="ta">
+   <h2 class="sub">Fundamentals of conduction &amp; overall U-value</h2>
+   <div class="formula">
+    R<sub>total</sub> = R<sub>se</sub> + &Sigma;<span class="frac"><span>d<sub>i</sub></span><span>k<sub>i</sub></span></span> + R<sub>gap</sub> + R<sub>si</sub> &nbsp;&nbsp;&nbsp; U = <span class="frac"><span>1</span><span>R<sub>total</sub></span></span> &nbsp;&nbsp;&nbsp; q = U &times; A &times; &Delta;T
+   </div>
+   <p class="lead">Heat conduction through building materials occurs at molecular level. The thermal resistance R increases with thickness d and decreases with conductivity k. Overall U-value includes exterior film resistance (R<sub>se</sub> ≈ 0.04 m²K/W) and interior film resistance (R<sub>si</sub> ≈ 0.13 m²K/W).</p>
+   <div class="terms">
+    <div class="term"><h3>Thermal Conductivity (k)</h3><p>Rate of heat flow per meter thickness per Kelvin temperature difference (W/m·K). Bricks: 0.70–0.81, Concrete: 1.40–1.75, AAC: 0.14, XPS insulation: 0.030–0.035 W/m·K.</p></div>
+    <div class="term"><h3>Air Cavity Effect</h3><p>An unventilated 50 mm air gap adds an R-value of ~0.16–0.18 m²K/W by replacing direct conduction with low convection and radiation across the cavity surfaces.</p></div>
+    <div class="term"><h3>QCVN 09:2017 Requirement</h3><p>Vietnam's Energy Efficiency Code limits maximum non-opaque exterior wall U-value to <b>1.80 W/m²K</b> for air-conditioned spaces (or compliant envelope OTTV ≤ 30 W/m²).</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 2: SOL-AIR TEMPERATURE ============ -->
+<section class="tab" id="solair" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figSol"><svg id="svSol" role="img" aria-label="Diagram showing outdoor air, solar radiation and resultant sol-air temperature"></svg></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="sTo">Outdoor dry-bulb air temp <span id="sToT">34.0 °C</span></label>
+    <div class="row"><input type="range" id="sTo" min="24" max="45" step="0.5" value="34"><input type="number" id="sToN" min="24" max="45" step="0.5" value="34"></div>
+   </div>
+   <div class="ctl"><label for="sRad">Incident solar radiation I <span id="sRadT">750 W/m²</span></label>
+    <div class="row"><input type="range" id="sRad" min="100" max="1050" step="25" value="750"><input type="number" id="sRadN" min="100" max="1050" step="25" value="750"></div>
+   </div>
+   <div class="ctl"><label for="sAlpha">Surface absorptance (&alpha;)</label>
+    <div class="seg" id="sAlphaSeg">
+     <button data-v="0.25" aria-pressed="false">Light/White (0.25)</button>
+     <button data-v="0.60" aria-pressed="true">Medium beige/brick (0.60)</button>
+     <button data-v="0.90" aria-pressed="false">Dark grey/black (0.90)</button>
+    </div>
+   </div>
+   <div class="ctl"><label for="sFo">Outdoor surface conductance (f<sub>o</sub>) <span id="sFoT">23 W/m²K</span></label>
+    <div class="row"><input type="range" id="sFo" min="12" max="35" step="1" value="23"><input type="number" id="sFoN" min="12" max="35" step="1" value="23"></div>
+   </div>
+
+   <div class="result">
+    <div class="why">Resultant Sol-Air Temperature (T<sub>s</sub>)</div>
+    <div class="big" id="solVal">53.6 °C</div>
+    <div class="facts" id="solFacts"></div>
+   </div>
+  </div>
+  <div class="ta">
+   <h2 class="sub">Concept of Sol-Air Temperature</h2>
+   <div class="formula">
+    T<sub>s</sub> = T<sub>o</sub> + <span class="frac"><span>&alpha; &times; I</span><span>f<sub>o</sub></span></span> &minus; <span class="frac"><span>&epsilon; &Delta;R</span><span>f<sub>o</sub></span></span>
+   </div>
+   <p class="lead">Sol-air temperature combines the actual outdoor air temperature with the intense heating effect of incident solar radiation. In tropical climates like Vietnam, dark surfaces directly exposed to solar noon radiation can reach sol-air temperatures exceeding 60°C to 65°C, multiplying heat flow into the building interior even when outside air is only 34°C.</p>
+   <div class="cards">
+    <div class="card">
+     <h3>Cool Roofs &amp; Light Facades</h3>
+     <p>Using light-coloured paint with low solar absorptance (&alpha; = 0.25) drops the sol-air temperature by over 15°C compared to dark surfaces, dramatically reducing cooling energy demand without adding wall insulation thickness.</p>
+    </div>
+    <div class="card">
+     <h3>Surface Conductance (f<sub>o</sub>)</h3>
+     <p>Wind speed affects the film conductance f<sub>o</sub>. Strong tropical breezes carry away surface heat by natural/forced convection, dampening extreme sol-air peaks.</p>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 3: THERMAL BALANCE ============ -->
+<section class="tab" id="balance" role="tabpanel">
+ <p class="lead">Global thermal equilibrium of a building. Internal comfort is preserved when heat gains equal heat losses.</p>
+ <div class="formula">
+  &Delta;Q = Q<sub>i</sub> + Q<sub>s</sub> &plusmn; Q<sub>c</sub> &plusmn; Q<sub>v</sub> &plusmn; Q<sub>m</sub> &minus; Q<sub>e</sub>
+ </div>
+ <div class="cards">
+  <div class="card">
+   <h3>Q<sub>i</sub>: Internal Heat Gains</h3>
+   <p>Heat released inside by human bodies (~70–120 W/person), lighting (LED LPD ~8–11 W/m²), computers, appliances, and electric motors.</p>
+  </div>
+  <div class="card">
+   <h3>Q<sub>s</sub>: Solar Radiation</h3>
+   <p>Direct and diffuse solar radiation transmitted through glazed openings (governed by SHGC) and absorbed by exterior opaque walls and roofs.</p>
+  </div>
+  <div class="card">
+   <h3>Q<sub>c</sub>: Conductive Envelope Transfer</h3>
+   <p>Heat conducted through walls, roofs, windows and floors due to temperature gradient between outdoor environment and conditioned indoor air.</p>
+  </div>
+  <div class="card">
+   <h3>Q<sub>v</sub>: Ventilation &amp; Infiltration</h3>
+   <p>Heat exchange through deliberate natural/mechanical ventilation and uncontrolled building envelope air leakage.</p>
+  </div>
+  <div class="card">
+   <h3>Q<sub>m</sub>: Mechanical HVAC</h3>
+   <p>Active cooling or heating introduced to remove excess heat and maintain design indoor temperature and relative humidity.</p>
+  </div>
+  <div class="card">
+   <h3>Q<sub>e</sub>: Evaporative Cooling</h3>
+   <p>Latent cooling resulting from moisture evaporation: roof water sprays, courtyard water fountains, landscape vegetation, and occupant transpiration.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 4: THERMAL MASS & LAG ============ -->
+<section class="tab" id="lag" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figLag"><svg id="svLag" role="img" aria-label="24-hour diurnal wave showing time lag and decrement factor"></svg></div>
+   <div class="legend">
+    <span><i style="color:var(--red);border-top-style:solid"></i>Outdoor Sol-air wave</span>
+    <span><i style="color:var(--blue);border-top-style:solid"></i>Indoor surface wave</span>
+    <span><i style="color:var(--amber)"></i>Time Lag (&Phi;)</span>
+   </div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="massType">Wall construction mass</label>
+    <select class="sel2" id="massType">
+     <option value="light">Lightweight drywall / sheet metal (Lag: 1–2 hrs)</option>
+     <option value="medium" selected>Brick wall 200 mm solid (Lag: 5–6 hrs)</option>
+     <option value="heavy">Double brick / rammed earth 300 mm (Lag: 8–9 hrs)</option>
+     <option value="super">Heavy concrete 300 mm + exterior insulation (Lag: 10–12 hrs)</option>
+    </select>
+   </div>
+   <div class="ctl"><label for="peakAmp">Outdoor temperature swing <span id="peakAmpT">&plusmn;12 °C</span></label>
+    <div class="row"><input type="range" id="peakAmp" min="4" max="18" step="1" value="12"><input type="number" id="peakAmpN" min="4" max="18" step="1" value="12"></div>
+   </div>
+   <div class="result">
+    <div class="why">Calculated Thermal Time Lag</div>
+    <div class="big" id="lagNum">5.5 Hours</div>
+    <div class="verdict" id="lagVerd">Peak outdoor heat delayed until 19:30 evening</div>
+    <div class="facts" id="lagFacts"></div>
+   </div>
+  </div>
+  <div class="ta">
+   <h2 class="sub">How thermal mass dampens heat flux</h2>
+   <p class="lead">Thermal mass acts like a thermal battery. It absorbs heat during the hot daytime hours, delaying its arrival at the interior surface (<b>Time Lag &Phi;</b>), and reduces the interior peak temperature amplitude (<b>Decrement Factor &mu;</b>).</p>
+   <div class="terms">
+    <div class="term"><h3>Tropical Day-Night Flushing</h3><p>In hot-dry climates or tropical regions with significant diurnal temperature swings (&gt;8°C), high thermal lag delays peak solar heat until evening, when it can be quickly flushed away by night-time natural ventilation.</p></div>
+    <div class="term"><h3>High Thermal Mass vs Insulation</h3><p>Insulation restricts the steady-state rate of heat transfer (low U-value); thermal mass stores and redistributes heat cyclically over 24 hours.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 5: PSYCHROMETRIC CHART ============ -->
+<section class="tab" id="psych" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figPsych"><svg id="svPsych" role="img" aria-label="Interactive psychrometric chart showing temperature, humidity and comfort zone"></svg></div>
+   <div class="legend">
+    <span><b style="background:var(--okbg);border:1px solid var(--ok)"></b>ASHRAE 55 Summer Comfort Zone</span>
+    <span><i style="color:var(--blue)"></i>Relative Humidity Lines (RH%)</span>
+    <span><b style="background:var(--red);border-radius:50%"></b>Current Air State Point</span>
+   </div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="pDbt">Dry-Bulb Temperature (DBT) <span id="pDbtT">32.0 °C</span></label>
+    <div class="row"><input type="range" id="pDbt" min="15" max="45" step="0.5" value="32"><input type="number" id="pDbtN" min="15" max="45" step="0.5" value="32"></div>
+   </div>
+   <div class="ctl"><label for="pRh">Relative Humidity (RH) <span id="pRhT">75%</span></label>
+    <div class="row"><input type="range" id="pRh" min="20" max="100" step="1" value="75"><input type="number" id="pRhN" min="20" max="100" step="1" value="75"></div>
+   </div>
+   <div class="result">
+    <div class="why">Calculated Moisture Properties</div>
+    <div class="big sm" id="wbtNum">WBT 28.1 °C</div>
+    <div class="facts" id="psychFacts"></div>
+   </div>
+  </div>
+  <div class="ta">
+   <h2 class="sub">Psychrometrics &amp; Human Comfort</h2>
+   <p class="lead">Psychrometrics is the science of air and water-vapor mixtures. Human comfort depends on the interplay between dry-bulb temperature, relative humidity, air movement, and radiant heat.</p>
+   <div class="cards">
+    <div class="card">
+     <h3>Dry-Bulb vs Wet-Bulb Temperature</h3>
+     <ul>
+      <li><b>Dry-Bulb (DBT):</b> The true ambient air temperature measured by a standard shielded thermometer.</li>
+      <li><b>Wet-Bulb (WBT):</b> The lowest temperature air can reach by evaporative cooling. In high-humidity tropical areas (Vietnam monsoon season), high WBT severely limits natural sweat cooling.</li>
+      <li><b>Dew Point:</b> The temperature at which water vapor condenses into liquid water droplets.</li>
+     </ul>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 6: SOURCE CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <p class="lead">Comparison of principles from the guideline against Vietnamese statutory building codes and international standards.</p>
+ <div class="scroll">
+  <table class="src stack">
+   <thead>
+    <tr>
+     <th>Guideline Statement</th>
+     <th>Verification &amp; Vietnamese Code Context</th>
+     <th>Status</th>
+    </tr>
+   </thead>
+   <tbody>
+    <tr>
+     <td>"Conduction, convection and radiation: building loses and gains heat through these three fundamental methods."</td>
+     <td>Fundamental thermodynamics of building envelopes. Fully codified in TCVN 4605:1988 and ASHRAE Fundamentals.</td>
+     <td><span class="st ok">Standard physics</span></td>
+    </tr>
+    <tr>
+     <td>"Sol-air temperature Ts = To + (&alpha;&middot;I)/fo"</td>
+     <td>Standard architectural solar calculation concept. In Vietnam, solar radiation I can exceed 900–1000 W/m² on horizontal roofs and unshaded West walls.</td>
+     <td><span class="st ok">Standard formula</span></td>
+    </tr>
+    <tr>
+     <td>"Thermal lag can be as long as 8 or 9 hours for double brick or rammed earth."</td>
+     <td>Correct. Heavy masonry (200–300 mm) exhibits 5 to 9 hours of delay, transferring daytime thermal peaks into night hours.</td>
+     <td><span class="st ok">Proven empirical</span></td>
+    </tr>
+    <tr>
+     <td>"Thermal balance: Qi + Qs &plusmn; Qc &plusmn; Qv &plusmn; Qm &minus; Qe = 0"</td>
+     <td>Classic Szokolay building energy balance model. Basis for dynamic energy simulation engines (EnergyPlus, OpenStudio).</td>
+     <td><span class="st ok">Standard science</span></td>
+    </tr>
+    <tr>
+     <td>"Vietnam Building Envelope Regulations (QCVN 09:2017/BXD)"</td>
+     <td>Mandates non-opaque wall U-value ≤ 1.80 W/m²K (or OTTV ≤ 30 W/m²). From 1 Feb 2027, QCVN 04-3:2026/BXD governs envelope requirements.</td>
+     <td><span class="st up">Building code</span></td>
+    </tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+<!-- ============ TAB 7: DOCS ============ -->
+<section class="tab" id="docs" role="tabpanel">
+ <div class="links">
+  <div class="lk">
+   <h3>Vietnamese Statutory Regulations</h3>
+   <ul>
+    <li><a href="https://sxd.bacgiang.gov.vn/documents/21455/5519781/1550589828324_15_2017_TT_BXD.pdf/69ca146a-2234-4386-8e9e-972554e9ec57" target="_blank" rel="noopener noreferrer">QCVN 09:2017/BXD — Energy Efficient Buildings</a></li>
+    <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/61-bxd-kem.pdf" target="_blank" rel="noopener noreferrer">QCVN 04-3:2026/BXD — National Technical Regulation on Energy Efficiency (Effective 1 Feb 2027)</a></li>
+    <li><a href="https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-4605-1988-ky-thuat-nhiet-ket-cau-ngan-che-tieu-chuan-thiet-ke-901968.aspx" target="_blank" rel="noopener noreferrer">TCVN 4605:1988 — Thermal Engineering of Building Envelopes</a></li>
+   </ul>
+  </div>
+  <div class="lk">
+   <h3>Sister Tools in this Repository</h3>
+   <ul>
+    <li><a href="../window/" target="_blank" rel="noopener noreferrer">Window Design Explorer</a></li>
+    <li><a href="../ventilation/" target="_blank" rel="noopener noreferrer">Natural Ventilation &amp; Orientation Explorer</a></li>
+    <li><a href="../lighting/" target="_blank" rel="noopener noreferrer">Architectural Lighting Explorer</a></li>
+    <li><a href="../setback/" target="_blank" rel="noopener noreferrer">Setback Explorer</a></li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 8: QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz">
+  <div class="why" id="qN"></div>
+  <div class="progress"><div id="qP"></div></div>
+  <div class="q" id="qQ"></div>
+  <div id="qO"></div>
+  <div id="qF"></div>
+  <button class="btn dark" id="qNext" hidden>Next question</button>
+ </div>
+</section>
+
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+
+<footer>
+ <div class="wrap">
+  <p><b>APC Design Consultant — Technical Reference Series.</b> Based on the Thermal Transfer in Building Design Guidelines, aligned with QCVN 09:2017/BXD and QCVN 04-3:2026/BXD. Designed for responsive presentation and Google Sites integration.</p>
+ </div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=v=>Math.round(v).toLocaleString('en-US');
+function seg(id,cb){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb()})}
+const segV=id=>$(id).querySelector('[aria-pressed=true]').dataset.v;
+function pair(r,n,cb){$(r).addEventListener('input',()=>{$(n).value=$(r).value;cb()});$(n).addEventListener('change',()=>{const v=clamp(+$(n).value||0,+$(n).min,+$(n).max);$(n).value=v;$(r).value=v;cb()})}
+
+/* ================= 1. U-VALUE & GRADIENT ================= */
+const WALLS={
+ solid100:{name:'Solid brick 100 mm',layers:[{n:'Ext Plaster',d:0.015,k:0.87,c:'#d5dbe2'},{n:'Clay Brick',d:0.100,k:0.75,c:'#b98f6a'},{n:'Int Plaster',d:0.015,k:0.87,c:'#d5dbe2'}]},
+ solid200:{name:'Solid brick 200 mm',layers:[{n:'Ext Plaster',d:0.015,k:0.87,c:'#d5dbe2'},{n:'Clay Brick',d:0.200,k:0.75,c:'#b98f6a'},{n:'Int Plaster',d:0.015,k:0.87,c:'#d5dbe2'}]},
+ cavity:{name:'Cavity brick wall',layers:[{n:'Ext Brick',d:0.100,k:0.75,c:'#b98f6a'},{n:'Air Cavity',d:0.050,R:0.18,c:'#cfd8e3'},{n:'Int Brick',d:0.100,k:0.75,c:'#a57853'},{n:'Int Plaster',d:0.015,k:0.87,c:'#d5dbe2'}]},
+ insulated:{name:'Insulated wall (XPS)',layers:[{n:'Ext Brick',d:0.100,k:0.75,c:'#b98f6a'},{n:'XPS Foam',d:0.050,k:0.034,c:'#efe8fb'},{n:'Int Brick',d:0.100,k:0.75,c:'#a57853'},{n:'Int Plaster',d:0.015,k:0.87,c:'#d5dbe2'}]},
+ lightweight:{name:'AAC Block 200 mm',layers:[{n:'Ext Render',d:0.010,k:0.80,c:'#d5dbe2'},{n:'AAC Block',d:0.200,k:0.14,c:'#cad4e0'},{n:'Int Skimcoat',d:0.005,k:0.80,c:'#d5dbe2'}]},
+ concrete:{name:'Reinforced Concrete 200 mm',layers:[{n:'Concrete',d:0.200,k:1.60,c:'#9aa6b4'},{n:'Int Plaster',d:0.015,k:0.87,c:'#d5dbe2'}]}
+};
+
+function calcWall(){
+ const asm=WALLS[$('wallAssembly').value];
+ const To=+$('tOutN').value;
+ const Ti=+$('tInN').value;
+ const A=+$('wAreaN').value;
+ $('tOutT').textContent=To.toFixed(1)+' °C';
+ $('tInT').textContent=Ti.toFixed(1)+' °C';
+ $('wAreaT').textContent=A.toFixed(1)+' m²';
+
+ const Rse=0.04;
+ const Rsi=0.13;
+ let Rlayers=0;
+ asm.layers.forEach(l=>{
+  l.r=l.R!=null?l.R:l.d/l.k;
+  Rlayers+=l.r;
+ });
+ const Rtot=Rse+Rlayers+Rsi;
+ const U=1/Rtot;
+ const q=U*A*(To-Ti);
+
+ $('uValNum').textContent=U.toFixed(2)+' W/m²K';
+ const passQCVN=U<=1.80;
+ $('uValNum').className='big '+(passQCVN?'zero':'');
+ $('uVerdict').innerHTML=passQCVN?`<b>Compliant with QCVN 09:2017/BXD.</b> U &le; 1.80 W/m²K.`:`<b>Exceeds maximum U-value (1.80 W/m²K).</b> Insulation or thermal break required.`;
+
+ const chk=[];
+ const add=(c,t,sm)=>chk.push(`<li class="${c}"><i>${c==='ok'?'✓':c==='bad'?'✕':'i'}</i><span>${t}${sm?`<small>${sm}</small>`:''}</span></li>`);
+ add(passQCVN?'ok':'bad',`U-value = ${U.toFixed(2)} W/m²K (Limit: 1.80 W/m²K)`,`R-total = ${Rtot.toFixed(2)} m²K/W (Conductance C = ${(1/Rlayers).toFixed(2)} W/m²K).`);
+ add('inf',`Heat conduction rate = ${fmt(q)} Watts`,`At &Delta;T = ${(To-Ti).toFixed(1)} K across ${A.toFixed(1)} m² facade.`);
+ $('uChk').innerHTML=chk.join('');
+
+ drawWallSvg(asm,To,Ti,Rtot,Rse,Rsi);
+}
+
+function drawWallSvg(asm,To,Ti,Rtot,Rse,Rsi){
+ const svg=$('svW');
+ const cw=svg.clientWidth,ch=svg.clientHeight;
+ if(!cw||!ch)return;
+ 
+ const margin=50;
+ const totalD=asm.layers.reduce((acc,l)=>acc+l.d,0);
+ const scaleX=(cw-2*margin)/totalD;
+ const topY=60;
+ const botY=ch-60;
+ const height=botY-topY;
+
+ let s='';
+ let currX=margin;
+ let currT=To-(To-Ti)*(Rse/Rtot);
+ const pts=[[margin-25,To],[margin,currT]];
+
+ asm.layers.forEach(l=>{
+  const w=l.d*scaleX;
+  s+=`<rect x="${currX}" y="${topY}" width="${w}" height="${height}" fill="${l.c}" stroke="var(--ink)" stroke-width="2"/>`;
+  s+=`<text x="${currX+w/2}" y="${topY-15}" font-size="16" fill="var(--mute)" font-weight="bold" text-anchor="middle">${l.n}</text>`;
+  s+=`<text x="${currX+w/2}" y="${topY+height/2}" font-size="16" fill="var(--ink)" text-anchor="middle">${(l.d*1000).toFixed(0)} mm</text>`;
+  currX+=w;
+  currT-=(To-Ti)*(l.r/Rtot);
+  pts.push([currX,currT]);
+ });
+ pts.push([currX+25,Ti]);
+
+ // Temp profile line
+ const tMin=Math.min(To,Ti)-2;
+ const tMax=Math.max(To,Ti)+2;
+ const mapY=t=>botY-((t-tMin)/(tMax-tMin))*height;
+ 
+ let pathD='';
+ pts.forEach((pt,idx)=>{
+  const px=pt[0];
+  const py=mapY(pt[1]);
+  pathD+=(idx===0?'M':'L')+px+' '+py;
+  s+=`<circle cx="${px}" cy="${py}" r="5" fill="var(--red)"/>`;
+  s+=`<text x="${px}" y="${py-10}" font-size="15" font-weight="bold" fill="var(--red)" text-anchor="middle" class="halo">${pt[1].toFixed(1)}°C</text>`;
+ });
+ s+=`<path d="${pathD}" fill="none" stroke="var(--red)" stroke-width="3.5"/>`;
+
+ svg.innerHTML=s;
+}
+
+pair('tOut','tOutN',calcWall);
+pair('tIn','tInN',calcWall);
+pair('wArea','wAreaN',calcWall);
+$('wallAssembly').addEventListener('change',calcWall);
+
+/* ================= 2. SOL-AIR ================= */
+function calcSolAir(){
+ const To=+$('sToN').value;
+ const I=+$('sRadN').value;
+ const alpha=+segV('sAlphaSeg');
+ const fo=+$('sFoN').value;
+ $('sToT').textContent=To.toFixed(1)+' °C';
+ $('sRadT').textContent=I+' W/m²';
+ $('sFoT').textContent=fo+' W/m²K';
+
+ const delta=(alpha*I)/fo;
+ const Ts=To+delta;
+
+ $('solVal').textContent=Ts.toFixed(1)+' °C';
+ $('solFacts').innerHTML=
+  fact('b','Ambient Air Temperature',`${To.toFixed(1)} °C`)+
+  fact('r','Solar Radiation Increase',`+${delta.toFixed(1)} °C added by sunlight`)+
+  fact('a','Absorptance Factor',`&alpha; = ${alpha} (${alpha>=0.7?'Dark surface':'Light surface'})`);
+
+ drawSolAirSvg(To,Ts,I,alpha);
+}
+
+function drawSolAirSvg(To,Ts,I,alpha){
+ const svg=$('svSol');
+ const cw=svg.clientWidth,ch=svg.clientHeight;
+ if(!cw||!ch)return;
+ let s='';
+ const wallX=cw*0.55;
+ s+=`<rect x="${wallX}" y="40" width="120" height="${ch-80}" fill="${alpha>0.7?'#4a535e':alpha>0.4?'#b98f6a':'#f6f8fa'}" stroke="var(--ink)" stroke-width="3"/>`;
+ s+=`<text x="${wallX+60}" y="${ch/2}" font-size="20" font-weight="bold" fill="var(--ink)" text-anchor="middle" transform="rotate(-90 ${wallX+60} ${ch/2})">EXTERIOR WALL</text>`;
+
+ // Sun rays
+ for(let i=0;i<5;i++){
+  const y=70+i*65;
+  s+=`<line x1="60" y1="${y}" x2="${wallX-15}" y2="${y+25}" stroke="var(--amber)" stroke-width="4"/>`;
+  s+=`<polygon points="${wallX-15},${y+25} ${wallX-30},${y+15} ${wallX-25},${y+35}" fill="var(--amber)"/>`;
+ }
+ s+=`<text x="140" y="55" font-size="18" font-weight="bold" fill="var(--amber)">Direct Solar: ${I} W/m²</text>`;
+ s+=`<text x="140" y="${ch-60}" font-size="18" fill="var(--blue)">Air Temp T<tspan baseline-shift="sub">o</tspan>: ${To}°C</text>`;
+ s+=`<rect x="${wallX+150}" y="${ch/2-40}" width="180" height="80" rx="8" fill="var(--redbg)" stroke="var(--red)" stroke-width="2"/>`;
+ s+=`<text x="${wallX+240}" y="${ch/2-10}" font-size="16" fill="var(--red)" text-anchor="middle">Sol-Air Surface Temp</text>`;
+ s+=`<text x="${wallX+240}" y="${ch/2+25}" font-size="28" font-weight="bold" fill="var(--red)" text-anchor="middle">${Ts.toFixed(1)}°C</text>`;
+
+ svg.innerHTML=s;
+}
+
+pair('sTo','sToN',calcSolAir);
+pair('sRad','sRadN',calcSolAir);
+pair('sFo','sFoN',calcSolAir);
+seg('sAlphaSeg',calcSolAir);
+
+/* ================= 3. THERMAL LAG ================= */
+const LAGS={
+ light:{lag:1.5,dec:0.85,name:'Lightweight (1.5 hrs)'},
+ medium:{lag:5.5,dec:0.42,name:'Brick 200 mm (5.5 hrs)'},
+ heavy:{lag:8.5,dec:0.25,name:'Double Brick (8.5 hrs)'},
+ super:{lag:11.0,dec:0.12,name:'Heavy Concrete + Ins (11 hrs)'}
+};
+
+function calcLag(){
+ const t=LAGS[$('massType').value];
+ const amp=+$('peakAmpN').value;
+ $('peakAmpT').textContent='±'+amp+' °C';
+ $('lagNum').textContent=t.lag.toFixed(1)+' Hours';
+ const peakOut=14.0;
+ const peakIn=(peakOut+t.lag)%24;
+ $('lagVerd').innerHTML=`Outdoor peak at 14:00 &rarr; Indoor peak delayed to <b>${Math.floor(peakIn)}:${(peakIn%1*60).toFixed(0).padStart(2,'0')}</b>`;
+ $('lagFacts').innerHTML=
+  fact('b','Decrement Factor (&mu;)',`${t.dec} (Interior swing reduced from &plusmn;${amp}°C to &plusmn;${(amp*t.dec).toFixed(1)}°C)`)+
+  fact('g','Night Purging Advantage',t.lag>=6?'Ideal: peak heat arrives at night when cool outdoor air can naturally flush the building.':'Low lag: interior overheats during working hours.');
+
+ drawLagSvg(t.lag,t.dec,amp);
+}
+
+function drawLagSvg(lagHours,dec,amp){
+ const svg=$('svLag');
+ const cw=svg.clientWidth,ch=svg.clientHeight;
+ if(!cw||!ch)return;
+ const pad=50;
+ const midY=ch/2;
+ const w=cw-2*pad;
+ let s='';
+
+ s+=`<line x1="${pad}" y1="${midY}" x2="${pad+w}" y2="${midY}" stroke="var(--line)" stroke-dasharray="4 4"/>`;
+ for(let h=0;h<=24;h+=6){
+  const x=pad+(h/24)*w;
+  s+=`<line x1="${x}" y1="30" x2="${x}" y2="${ch-30}" stroke="var(--line)" stroke-width="1"/>`;
+  s+=`<text x="${x}" y="${ch-15}" font-size="15" fill="var(--mute)" text-anchor="middle">${h}:00</text>`;
+ }
+
+ let dOut='',dIn='';
+ const scaleY=ch*0.028*amp;
+ for(let h=0;h<=24;h+=0.5){
+  const x=pad+(h/24)*w;
+  const yOut=midY-Math.cos((h-14)/24*2*Math.PI)*scaleY;
+  const yIn=midY-Math.cos((h-14-lagHours)/24*2*Math.PI)*(scaleY*dec);
+  dOut+=(h===0?'M':'L')+x+' '+yOut;
+  dIn+=(h===0?'M':'L')+x+' '+yIn;
+ }
+ s+=`<path d="${dOut}" fill="none" stroke="var(--red)" stroke-width="3"/>`;
+ s+=`<path d="${dIn}" fill="none" stroke="var(--blue)" stroke-width="3"/>`;
+
+ // Indicator arrows for lag
+ const x1=pad+(14/24)*w;
+ const x2=pad+((14+lagHours)/24)*w;
+ s+=`<line x1="${x1}" y1="${midY-scaleY-15}" x2="${x2}" y2="${midY-scaleY-15}" stroke="var(--amber)" stroke-width="2" marker-end="url(#ar)"/>`;
+ s+=`<text x="${(x1+x2)/2}" y="${midY-scaleY-25}" font-size="15" font-weight="bold" fill="var(--amber)" text-anchor="middle">Lag: ${lagHours}h</text>`;
+
+ svg.innerHTML=s;
+}
+
+$('massType').addEventListener('change',calcLag);
+pair('peakAmp','peakAmpN',calcLag);
+
+/* ================= 4. PSYCHROMETRIC ================= */
+function calcPsych(){
+ const dbt=+$('pDbtN').value;
+ const rh=+$('pRhN').value;
+ $('pDbtT').textContent=dbt.toFixed(1)+' °C';
+ $('pRhT').textContent=rh+'%';
+
+ // Stull formula approximation for Wet-Bulb
+ const wbt=dbt*Math.atan(0.151977*Math.pow(rh+8.313659,0.5))+Math.atan(dbt+rh)-Math.atan(rh-1.676331)+0.00391838*Math.pow(rh,1.5)*Math.atan(0.023101*rh)-4.686035;
+ // Dew point Magnus formula
+ const a=17.27,b=237.7;
+ const alphaM=((a*dbt)/(b+dbt))+Math.log(rh/100);
+ const dpt=(b*alphaM)/(a-alphaM);
+
+ $('wbtNum').textContent='WBT '+wbt.toFixed(1)+' °C';
+ const inComfort=dbt>=23&&dbt<=27&&rh>=30&&rh<=65;
+ $('psychFacts').innerHTML=
+  fact(inComfort?'g':'r','Thermal Comfort Condition',inComfort?'Inside ASHRAE 55 summer comfort envelope.':'Outside standard comfort zone. Needs HVAC or airflow.')+
+  fact('b','Dew Point Temperature',`${dpt.toFixed(1)} °C (Surface condensation risk below this temp)`)+
+  fact('a','Relative Humidity',`${rh}% (Optimal: 40%–60%)`);
+
+ drawPsychSvg(dbt,rh);
+}
+
+function drawPsychSvg(dbt,rh){
+ const svg=$('svPsych');
+ const cw=svg.clientWidth,ch=svg.clientHeight;
+ if(!cw||!ch)return;
+ const pad=50;
+ const w=cw-2*pad;
+ const h=ch-2*pad;
+
+ let s='';
+ // Axes
+ s+=`<line x1="${pad}" y1="${pad+h}" x2="${pad+w}" y2="${pad+h}" stroke="var(--ink)" stroke-width="2"/>`;
+ s+=`<line x1="${pad}" y1="${pad}" x2="${pad}" y2="${pad+h}" stroke="var(--ink)" stroke-width="2"/>`;
+ s+=`<text x="${pad+w/2}" y="${pad+h+35}" font-size="16" fill="var(--mute)" text-anchor="middle">Dry-Bulb Temperature (°C)</text>`;
+ s+=`<text x="${pad-15}" y="${pad+h/2}" font-size="16" fill="var(--mute)" text-anchor="middle" transform="rotate(-90 ${pad-15} ${pad+h/2})">Moisture Content (g/kg)</text>`;
+
+ // Saturation curve (100% RH)
+ let satPath='';
+ for(let t=10;t<=45;t+=1){
+  const x=pad+((t-10)/35)*w;
+  const pSat=6.1078*Math.pow(10,(7.5*t)/(237.3+t));
+  const hum=0.622*(pSat/(1013.25-pSat))*1000;
+  const y=pad+h-(hum/32)*h;
+  satPath+=(t===10?'M':'L')+x+' '+y;
+ }
+ s+=`<path d="${satPath}" fill="none" stroke="var(--blue)" stroke-width="2.5"/>`;
+ s+=`<text x="${pad+w-40}" y="${pad+20}" font-size="14" fill="var(--blue)" font-weight="bold">100% RH</text>`;
+
+ // Comfort Zone box (23-27°C, 30-65% RH)
+ const xC1=pad+((23-10)/35)*w;
+ const xC2=pad+((27-10)/35)*w;
+ const yC1=pad+h-((12/32)*h);
+ const yC2=pad+h-((6/32)*h);
+ s+=`<rect x="${xC1}" y="${yC1}" width="${xC2-xC1}" height="${yC2-yC1}" fill="var(--ok)" fill-opacity="0.2" stroke="var(--ok)" stroke-width="2"/>`;
+ s+=`<text x="${(xC1+xC2)/2}" y="${(yC1+yC2)/2}" font-size="14" font-weight="bold" fill="var(--ok)" text-anchor="middle">COMFORT</text>`;
+
+ // Current State Point
+ const ptX=pad+((dbt-10)/35)*w;
+ const pSatNow=6.1078*Math.pow(10,(7.5*dbt)/(237.3+dbt));
+ const humNow=0.622*((pSatNow*(rh/100))/(1013.25-(pSatNow*(rh/100))))*1000;
+ const ptY=clamp(pad+h-(humNow/32)*h,pad,pad+h);
+
+ s+=`<circle cx="${ptX}" cy="${ptY}" r="7" fill="var(--red)" stroke="#fff" stroke-width="2"/>`;
+ s+=`<text x="${ptX+12}" y="${ptY+5}" font-size="16" font-weight="bold" fill="var(--red)">(${dbt}°C, ${rh}%)</text>`;
+
+ svg.innerHTML=s;
+}
+
+pair('pDbt','pDbtN',calcPsych);
+pair('pRh','pRhN',calcPsych);
+
+/* ================= QUIZ ENGINE ================= */
+const QZ=[
+ ['What is Sol-Air Temperature (Ts)?',['An imaginary temperature combining outdoor air temp with solar radiation effect','The interior surface temperature under shadows','The wet-bulb temperature of the air','The maximum heat capacity of concrete'],0,'Sol-air temperature represents the combined equivalent temperature of ambient air plus solar absorption on an opaque surface.'],
+ ['Which building code sets statutory thermal U-values and envelope OTTV in Vietnam?',['QCVN 09:2017/BXD','TCVN 7114-1:2008','QCVN 06:2022/BXD','TCXD 29:1991'],0,'QCVN 09:2017/BXD (and upcoming QCVN 04-3:2026/BXD) governs statutory energy efficiency and envelope U-values.'],
+ ['How does thermal lag benefit naturally ventilated buildings in hot climates?',['It delays peak daytime heat entry until evening when it can be flushed by cooler air','It completely eliminates the need for roof waterproofing','It permanently increases window solar transmittance','It prevents moisture condensation on glass'],0,'Thermal mass delays the heat wave (by 5–10 hours), allowing buildings to discharge heat at night through ventilation.'],
+ ['In the global thermal balance equation, what does Qe represent?',['Evaporative cooling from sweat, water features, or roof spray','Electrical lighting heat gain','Mechanical refrigeration compressor work','Direct window solar heat gain'],0,'Qe represents heat dissipation via evaporation (cooling towers, fountains, misting, occupant perspiration).'],
+ ['What is the maximum allowable U-value for opaque exterior walls under QCVN 09:2017/BXD?',['1.80 W/m²K','2.50 W/m²K','0.50 W/m²K','3.20 W/m²K'],0,'QCVN 09:2017/BXD prescribes a maximum U-value of 1.80 W/m²K for exterior non-opaque walls of conditioned spaces.']
+];
+
+let qi=0,qs=0;
+function quiz(){
+ const q=QZ[qi];
+ $('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;
+ $('qP').style.width=(100*qi/QZ.length)+'%';
+ $('qQ').textContent=q[0];
+ $('qF').innerHTML='';
+ $('qNext').hidden=true;
+ const ord=q[1].map((t,i)=>i).sort(()=>Math.random()-0.5);
+ $('qO').innerHTML=ord.map(i=>`<button class="opt" data-i="${i}">${q[1][i]}</button>`).join('');
+}
+$('qO').addEventListener('click',e=>{
+ const b=e.target.closest('.opt');if(!b||b.disabled)return;
+ const q=QZ[qi],ok=+b.dataset.i===q[2];
+ if(ok)qs++;
+ $('qO').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.classList.add('right')});
+ if(!ok)b.classList.add('wrong');
+ $('qF').innerHTML=`<div class="fb"><b>${ok?'Correct.':'Not quite.'}</b> ${q[3]}</div>`;
+ $('qNext').hidden=false;
+ $('qNext').textContent=qi===QZ.length-1?'See result':'Next question';
+});
+$('qNext').addEventListener('click',()=>{
+ qi++;
+ if(qi>=QZ.length){
+  $('qP').style.width='100%';
+  $('qN').textContent='Finished';
+  $('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;
+  $('qO').innerHTML='';
+  $('qF').innerHTML='';
+  $('qNext').hidden=false;
+  $('qNext').textContent='Start again';
+  qi=-1;qs=0;return;
+ }
+ quiz();
+});
+
+/* ================= TAB MANAGEMENT ================= */
+const TABS=['uval','solair','balance','lag','psych','check','docs','quiz'];
+function showTab(id){
+ if(!TABS.includes(id))id='uval';
+ document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));
+ document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));
+ if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+ if(id==='uval')requestAnimationFrame(calcWall);
+ if(id==='solair')requestAnimationFrame(calcSolAir);
+ if(id==='lag')requestAnimationFrame(calcLag);
+ if(id==='psych')requestAnimationFrame(calcPsych);
+}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{
+ showTab(b.dataset.tab);
+ window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)});
+}));
+window.addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
+const tt=$('toTop');
+window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});
+tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+window.addEventListener('resize',()=>{calcWall();calcSolAir();calcLag();calcPsych();});
+
+quiz();
+calcWall();
+calcSolAir();
+calcLag();
+calcPsych();
+showTab(location.hash.slice(1)||'uval');
+}
+</script>
+</body>
+</html>
