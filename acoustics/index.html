@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Architectural acoustics explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical acoustic-consultant guide; calm, exact, no hype.
+   IDEA: an acoustic drawing sheet where rooms, walls, floors and barriers redraw and re-rate as the numbers change.
+   PICTURE: live room model with reverberation chart; live wall and floor sections with ISO 717 rating; room-mode chart; barrier section; diffuser section.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red, construction blue, absorber amber; Arial 23px, same family as the series.
+   LAYOUT: full width; reverberation designer first; wrapped tabs for insulation, floors, modes, noise control, absorbers, building types, basics, Vietnamese rules, trends, source check, documents, quiz. */
+
+
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}h3{font-size:25px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 21px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+@media(max-width:600px){#fig{height:360px}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:21px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:88px;font:21px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:21px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.btn{font:bold 20px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(51px,5vw,74px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:21px}
+.fact b{display:block;font-size:17px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:21px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:23px;margin-bottom:6px}.term p{font-size:21px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+td[data-r]{cursor:pointer;font-weight:bold;font-size:25px;white-space:nowrap}
+td[data-r]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+td.v0{color:var(--ok)}td.v3,td.v4{color:var(--amber);background:var(--amberbg)}td.v6{color:var(--red);background:var(--redbg)}
+td.hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fact.w{border-color:var(--red);background:var(--redbg)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:21px}.cmp thead th:first-child{width:22%}
+.bars{display:grid;gap:10px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:34px;line-height:34px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--blue)}.bar span.x{background:var(--amber)}
+.tl{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl li{position:relative;padding:22px 16px 0 0}.tl li::before{content:"";position:absolute;top:-13px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}.tl li.now::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block;font-size:21px}.tl span{font-size:20px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 200px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:20px;background:var(--bg)}
+.flow.house li{border-top-color:var(--red)}.flow.plan li{border-top-color:var(--ok)}
+.flow li b{display:block;font-size:21px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.check{list-style:none;padding:0;margin:10px 0}.check li{border-bottom:1px solid var(--line)}.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:21px}.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.tag{font-size:15px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+.codes td,.codes th{text-align:left;font-size:20px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:30px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}.lay h3{margin-bottom:4px}.lay .fig{height:400px;margin:10px 0}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:20px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:20px;margin:10px 0 0}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:23px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}.lk li:last-child{border:0}
+.tpls{display:grid;gap:12px}.tpls details{border:1px solid var(--line);border-radius:10px;padding:0 16px}.tpls summary{cursor:pointer;font-weight:bold;padding:14px 0;min-height:44px}
+.tpls pre{white-space:pre-wrap;font:20px/1.6 Arial,sans-serif;background:var(--paper);padding:14px;border-radius:8px;margin:0 0 10px}.tpls .btn{margin-bottom:14px}
+.mini table{font-size:18px}.mini th,.mini td{padding:6px 8px}.mini td[data-r]{font-size:21px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:16px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.zones{display:grid;gap:14px}
+.zone{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.zone h3{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.key{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:21px}
+.k1{background:var(--red)}.k2{background:var(--amber)}.k3{background:var(--blue)}.k4{background:var(--ink);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:20px 0 0;border-left:4px solid var(--line)}
+.steps li{position:relative;padding:0 0 26px 28px}
+.steps li::before{content:"";position:absolute;left:-13px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.quiz{max-width:900px}
+.q{font-size:28px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:23px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:20px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){body{font-size:21px}.big{font-size:51px}th,td{padding:8px}td[data-r]{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+
+[hidden]{display:none!important}
+.ctl label.tog{justify-content:flex-start;font-weight:normal;margin:0}
+@media(min-width:1101px){.fa{position:sticky;top:76px}}
+.bar div span,.pair .tr span{color:light-dark(#fff,#0b0f14)!important}
+.gauge{display:grid;gap:8px;margin:12px 0}.gauge .bar{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+.bar span.r{background:var(--red)}.bar span.g{background:var(--ok)}.bar span.k{background:var(--mute)}
+.formula{font-size:clamp(23px,2.4vw,32px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.formula sub{font-size:.65em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+.work{font-size:21px;background:var(--bg);border-left:6px solid var(--blue);padding:12px 16px;margin:10px 0;border-radius:4px}
+.work code{font:21px Arial,sans-serif;font-weight:bold}
+td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.heat td[data-t]{cursor:pointer;font-size:22px}.heat td[data-t]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+.heat td[data-t]:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tblpick{margin:0 0 14px}
+.st{font-size:16px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:21px}.src td:last-child{white-space:nowrap}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:16px}
+.cnt ul{list-style:none;padding:0;margin:0}.cnt li{padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative;font-size:21px}
+.cnt li::before{position:absolute;left:4px;top:8px;font-weight:bold;font-size:25px}
+.cnt .yes li::before{content:"✓";color:var(--red)}.cnt .no li::before{content:"✕";color:var(--ok)}
+.pair{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px;margin:8px 0}
+.pair .tr{display:grid;gap:3px}.pair .tr div{background:var(--paper);border-radius:4px;overflow:hidden}
+.pair .tr span{display:block;height:24px;line-height:24px;padding:0 8px;color:#fff;font-weight:bold;font-size:17px;white-space:nowrap}
+.sel{font:21px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.why{font-size:18px;color:var(--mute)}
+.fact b:not(.ft){display:inline;font-size:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stk th,.stk td{padding:6px 8px;font-size:18px}.stk td input{width:100%;min-width:80px}.stk .sel{min-width:170px}.stk .btn{padding:6px 12px}
+.gfat td,.gfat th{font-size:20px}
+.btn:disabled{opacity:.45;cursor:default}
+
+
+.sib{font-size:20px;margin:14px 0 0}
+#fcA .ctl,#fcX .ctl,#fcM .ctl{margin-bottom:10px}
+#fcA input,#fcX input,#fcM input{height:36px}
+.gauge .bar>span:first-child{font-size:18px}
+
+
+/* ---- this page ---- */
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:20px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.chk li i{font-style:normal;font-weight:bold;font-size:23px;line-height:1.2}
+.chk li.ok{border-color:var(--ok)}.chk li.ok i{color:var(--ok)}
+.chk li.bad{border-color:var(--red);background:var(--redbg)}.chk li.bad i{color:var(--red)}
+.chk li.ref{border-color:var(--amber)}.chk li.ref i{color:var(--amber)}
+.chk li.inf{border-color:var(--blue)}.chk li.inf i{color:var(--blue)}
+.chk small{display:block;color:var(--mute);font-size:16px}
+.sel2{font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dims{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:20px;color:var(--mute);margin:6px 0 12px}.dims b{color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-bottom:8px}.card ul{font-size:21px;margin:0}.card p{font-size:21px}
+.card .fix{border-left:4px solid var(--red);padding:6px 10px;background:var(--redbg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:20px;border-radius:4px;margin-top:10px}
+.cnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:10px 0 16px}
+.cn{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper)}
+.cn b{display:block;font-size:clamp(34px,3.4vw,48px);line-height:1.05;color:var(--blue)}.cn span{font-size:17px;color:var(--mute)}
+.cn.acc b{color:var(--red)}
+.hrow td:first-child{text-align:left;font-weight:bold}.hrow td{font-size:20px}.hrow td:nth-child(2){white-space:nowrap;font-weight:bold}.hrow td:nth-child(3),.hrow td:nth-child(4){text-align:left}
+.hrow tr.on td{background:var(--bluebg)}
+#elev,#pl{touch-action:pan-y}
+.fig.short{height:clamp(340px,50vh,540px)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}
+.unit{white-space:nowrap}
+.ctl>input[type=range]{width:100%;display:block}
+.bar>.bl{font-style:normal;font-size:18px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:normal}.stack td:empty{display:none}}
+
+.cnum{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.cn b{font-size:clamp(28px,2.6vw,37px)}
+#lay button{flex:0 1 auto}
+.chk li span{min-width:0}
+.check .tag{margin-left:4px}
+#sBars .bar,#stBars .bar{grid-template-columns:minmax(0,230px) minmax(0,1fr)}
+#sBars .bar em b{font-size:17px}
+
+/* tabs: all visible, wrapping, no scroll bar */
+nav.tabs{flex-wrap:wrap;overflow-x:visible;gap:0 2px;padding-top:4px;padding-bottom:2px}
+nav.tabs button{padding:10px 12px 8px;font-size:19px}
+
+/* ---- acoustics page ---- */
+.big.sm{font-size:clamp(40px,4vw,60px)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:20px;margin:10px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:bold;text-align:right;white-space:nowrap}
+.tbln td,.tbln th{font-size:20px}.tbln td:first-child,.tbln th:first-child{text-align:left}
+.svgfoot{font-size:18px;color:var(--mute);margin-top:6px}
+.dg{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:8px}
+.dg svg{display:block;width:100%;height:auto}
+.dgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:22px;margin-top:16px}
+.dgs figure{margin:0}.dgs figcaption{font-size:19px;color:var(--mute);margin-top:6px}
+.bld{border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:22px;background:var(--bg)}
+.bld>h3{font-size:28px;margin-bottom:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bld .two{gap:22px}
+.bld ul{font-size:21px}
+.tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin:8px 0 12px}
+.tg div{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--paper);font-size:18px;color:var(--mute)}
+.tg b{display:block;font-size:24px;color:var(--ink)}
+.mtab td,.mtab th{font-size:19px;padding:8px 10px}.mtab td:nth-child(2){text-align:left}
+.mtab td.h{font-weight:bold}
+.grp{font-size:15px;font-weight:bold;border-radius:4px;padding:1px 6px;white-space:nowrap}
+.sfc{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:8px 12px;align-items:center;margin-bottom:10px;font-size:20px}
+.sfc label{font-weight:bold}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:22px;margin-top:16px}
+.tool{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--bg)}
+.tool h3{margin-bottom:10px}
+.out{font-size:21px;margin-top:10px}
+.out .num{font-size:clamp(34px,3.4vw,48px);font-weight:bold;color:var(--amber);line-height:1.1}
+.mini2{font-size:19px}.mini2 th,.mini2 td{padding:6px 8px}
+.pill{display:inline-block;font-size:17px;font-weight:bold;border-radius:999px;padding:2px 12px;margin:2px 4px 2px 0}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.bad{background:var(--redbg);color:var(--red)}.pill.mid{background:var(--amberbg);color:var(--amber)}
+.inrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.inrow label{display:block;font-size:18px;color:var(--mute);margin-bottom:4px}
+.inrow input[type=number]{width:100%}
+@media(max-width:600px){#figR,#figW,#figF{height:300px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Architectural acoustics explorer</h1>
+  <p>Design how a room sounds and how well it keeps noise in or out. Size reverberation with Sabine and Eyring, rate walls and floors to ISO 717, find room modes, plan barriers, vibration isolators, absorbers and diffusers, and see how auditoriums, cinemas, studios, classrooms, hospitals, offices and apartments are treated. Vietnamese rules in force on 6 Dec 2026 come first, with international guidance beside them.</p>
+  <div class="chips"><span class="chip">QCVN 26:2025/BNNMT noise (replaces QCVN 26:2010)</span><span class="chip">QCVN 24:2016/BYT workplace noise</span><span class="chip">QCXDVN 05:2008/BXD sound insulation (cited by QCVN 04:2021)</span><span class="chip">TCXDVN 175:2005 indoor noise</span><span class="chip">TCVN 9827:2013 cinemas</span><span class="chip">TCVN 7192 (ISO 717) rating</span><span class="chip">TCVN 10615 (ISO 3382) room acoustics</span><span class="chip">DIN 18041, ANSI S12.60, BB93, HTM 08-01, ISO 22955</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Sister pages: <a href="../architecture-design/" target="_blank" rel="noopener noreferrer">Architecture Design</a>, <a href="../components/" target="_blank" rel="noopener noreferrer">Building Components</a>, <a href="../unit-design/" target="_blank" rel="noopener noreferrer">Apartment Unit Design</a>, <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation and Orientation</a>, <a href="../siteplan/" target="_blank" rel="noopener noreferrer">Site Plan</a>, <a href="../lowrise/" target="_blank" rel="noopener noreferrer">Low-rise Building</a>, <a href="../parking/" target="_blank" rel="noopener noreferrer">Parking</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="rt" aria-selected="true">Reverberation designer</button>
+ <button role="tab" data-tab="ins" aria-selected="false">Wall insulation</button>
+ <button role="tab" data-tab="ml" aria-selected="false">Mass law and ISO 717 rating</button>
+ <button role="tab" data-tab="floor" aria-selected="false">Floors and impact noise</button>
+ <button role="tab" data-tab="modes" aria-selected="false">Room modes</button>
+ <button role="tab" data-tab="noise" aria-selected="false">Noise control tools</button>
+ <button role="tab" data-tab="abs" aria-selected="false">Absorbers and diffusers</button>
+ <button role="tab" data-tab="bld" aria-selected="false">Special buildings</button>
+ <button role="tab" data-tab="basics" aria-selected="false">Acoustics basics</button>
+ <button role="tab" data-tab="vn" aria-selected="false">Vietnamese rules</button>
+ <button role="tab" data-tab="trends" aria-selected="false">Latest and trends</button>
+ <button role="tab" data-tab="check" aria-selected="false">Source check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Documents</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ RT ============ -->
+<section class="tab on" id="rt" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figR"><svg id="svR" role="img" aria-label="Room model coloured by sound absorption"></svg></div>
+   <div class="legend"><span><b style="background:#d9dee5"></b>Hard (α &lt; 0.1)</span><span><b style="background:#f0a53a"></b>Medium</span><span><b style="background:#0469a8"></b>Absorbent (α &gt; 0.7)</span><span><b style="background:repeating-linear-gradient(45deg,#c8191e 0 3px,transparent 3px 7px)"></b>Seating</span></div>
+   <div class="dg" style="margin-top:14px"><svg id="svRT" viewBox="0 0 760 330" role="img" aria-label="Reverberation time by octave band against target"></svg></div>
+   <p class="svgfoot">Shaded band: target for the chosen use. Solid line: Sabine. Dashed line: Eyring. Air absorption at 20 °C and 50% RH (ISO 9613-1).</p>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>Room use <span>loads an example</span></label><div class="seg" id="rUse"></div></div>
+   <div class="ctl"><label for="rL">Length <span>m</span></label><div class="row"><input type="range" id="rL" min="3" max="60" step="0.1" value="9"><input type="number" id="rLN" min="3" max="60" step="0.1" value="9" aria-label="Length"></div></div>
+   <div class="ctl"><label for="rW">Width <span>m</span></label><div class="row"><input type="range" id="rW" min="2.5" max="40" step="0.1" value="7.2"><input type="number" id="rWN" min="2.5" max="40" step="0.1" value="7.2" aria-label="Width"></div></div>
+   <div class="ctl"><label for="rH">Height <span>m</span></label><div class="row"><input type="range" id="rH" min="2.4" max="25" step="0.1" value="3.3"><input type="number" id="rHN" min="2.4" max="25" step="0.1" value="3.3" aria-label="Height"></div></div>
+   <div id="rSurf"></div>
+   <div class="ctl"><label for="rA">Seated area <span>% of floor</span></label><div class="row"><input type="range" id="rA" min="0" max="90" step="1" value="60"><input type="number" id="rAN" min="0" max="90" step="1" value="60" aria-label="Seated area"></div></div>
+   <div class="ctl"><label for="rP">Added wall panels <span>m²</span></label><div class="row"><input type="range" id="rP" min="0" max="600" step="1" value="0"><input type="number" id="rPN" min="0" max="600" step="1" value="0" aria-label="Panel area"></div></div>
+   <div class="result">
+    <div class="big" id="rBig">0</div><div class="verdict" id="rVer"></div>
+    <dl class="kv" id="rKv"></dl>
+    <ul class="chk" id="rChk"></ul>
+   </div>
+  </div>
+  <div class="ta">
+   <div class="scroll"><table class="tbln mini2" id="rTab"></table></div>
+   <div class="formula">Sabine: T = 0.161 V / (A + 4mV) &nbsp;·&nbsp; Eyring: T = 0.161 V / (−S ln(1 − ᾱ) + 4mV) &nbsp;·&nbsp; A = Σ S<sub>i</sub>α<sub>i</sub></div>
+   <div class="note"><b>Which formula?</b> Sabine assumes a lively, evenly diffuse room and overestimates T when the average α is above about 0.2. Eyring is better for well-damped rooms (studios, cinemas, classrooms with a full absorbent ceiling). Neither handles uneven absorption well, such as a room with only an absorbent ceiling: there flutter and the long horizontal paths keep T higher than predicted, so add some wall absorption or use Fitzroy, Arau-Puchades or a ray-tracing model (ODEON, CATT, EASE, Treble) for important rooms.</div>
+   <div class="terms">
+    <div class="term"><h3>T60, T20, T30</h3><p>Time for sound to fall 60 dB. Measured per TCVN 10615 (ISO 3382) from the first 20 or 30 dB of decay and extrapolated, because rooms rarely give 60 dB above background.</p></div>
+    <div class="term"><h3>Target T</h3><p>Speech rooms 0.4 to 0.8 s, music rooms 1.0 to 2.2 s. DIN 18041:2016 gives T as a function of volume; ANSI S12.60 caps classrooms at 0.6 s up to 283 m³.</p></div>
+    <div class="term"><h3>Critical distance</h3><p>Where direct and reverberant sound are equal, r<sub>c</sub> = 0.057 √(QV/T). Beyond it, adding absorption lowers the level; nearer, it barely helps.</p></div>
+    <div class="term"><h3>Absorption figures</h3><p>Library values are typical published octave-band coefficients. For design, use the maker's ISO 354 test report for the exact product and mounting.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ WALL INSULATION ============ -->
+<section class="tab" id="ins" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figW"><svg id="svW" role="img" aria-label="Section through the separating wall with sound levels"></svg></div>
+   <div class="legend"><span><b style="background:var(--red)"></b>Direct path</span><span><i style="border-color:var(--amber)"></i>Flanking path</span><span><i style="border-color:var(--blue)"></i>Air leak</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="wReq">Separation</label><select class="sel" id="wReq"></select></div>
+   <div class="ctl"><label for="wAs">Wall build-up</label><select class="sel" id="wAs"></select></div>
+   <div class="ctl"><label for="wS">Wall area <span>m²</span></label><div class="row"><input type="range" id="wS" min="4" max="60" step="0.5" value="11"><input type="number" id="wSN" min="4" max="60" step="0.5" value="11" aria-label="Wall area"></div></div>
+   <div class="ctl"><label for="wV">Receiving room volume <span>m³</span></label><div class="row"><input type="range" id="wV" min="15" max="400" step="1" value="40"><input type="number" id="wVN" min="15" max="400" step="1" value="40" aria-label="Receiving room volume"></div></div>
+   <div class="ctl"><label for="wD">Door in the wall</label><select class="sel" id="wD"></select></div>
+   <div class="ctl"><label for="wG">Gap under the door or unsealed crack <span>mm × 0.9 m</span></label><div class="row"><input type="range" id="wG" min="0" max="20" step="1" value="0"><input type="number" id="wGN" min="0" max="20" step="1" value="0" aria-label="Gap"></div></div>
+   <div class="ctl"><label>Flanking through the structure</label><div class="seg" id="wFl"><button data-v="50" aria-pressed="false">Rigid: tile and screed run through</button><button data-v="55" aria-pressed="true">Typical RC frame, joints sealed</button><button data-v="62" aria-pressed="false">Detailed: floating floors, linings</button></div></div>
+   <div class="ctl"><label>Noise in the source room</label><div class="seg" id="wSrc"><button data-v="60" aria-pressed="false">Speech 60</button><button data-v="70" aria-pressed="true">Raised voice 70</button><button data-v="80" aria-pressed="false">TV, music 80</button><button data-v="95" aria-pressed="false">Karaoke 95</button><button data-v="105" aria-pressed="false">Live band 105</button></div></div>
+   <div class="result">
+    <div class="big" id="wBig">0</div><div class="verdict" id="wVer"></div>
+    <dl class="kv" id="wKv"></dl>
+    <ul class="chk" id="wChk"></ul>
+   </div>
+  </div>
+  <div class="ta">
+   <div class="formula">R<sub>comp</sub> = −10 lg( Σ S<sub>i</sub>·10<sup>−R<sub>i</sub>/10</sup> / Σ S<sub>i</sub> ) &nbsp;·&nbsp; D<sub>nT,w</sub> ≈ R′<sub>w</sub> + 10 lg( 0.32 V / S )</div>
+   <div class="note"><b>Lab, field and the Vietnamese index.</b> R<sub>w</sub> is a laboratory value (TCVN 7192-1 / ISO 717-1). On site, sound also leaks round the wall through floors, ceilings and façades (flanking), so the apparent R′<sub>w</sub> is typically 2 to 5 dB lower for masonry and 4 to 8 dB lower for lightweight walls. QCXDVN 05:2008 Table 7.1 states a "chỉ số cách âm không khí" in dB without naming R<sub>w</sub> or R′<sub>w</sub>; this tool checks it against R′<sub>w</sub>, the safer reading <span class="flag">Verify</span>.</div>
+   <div class="terms">
+    <div class="term"><h3>Mass</h3><p>Doubling the surface mass of a single wall adds about 5 to 6 dB. A 220 mm brick wall beats a 110 mm one by roughly 6 to 8 dB.</p></div>
+    <div class="term"><h3>Airtightness</h3><p>A 1% open area caps a 55 dB wall at about 20 dB. Seal board joints, sockets, pipe sleeves and the head of the wall at the slab.</p></div>
+    <div class="term"><h3>Decoupling</h3><p>Two leaves on separate frames with wool in the cavity beat a single leaf of the same mass by 10 to 20 dB above the mass-air-mass resonance.</p></div>
+    <div class="term"><h3>C and C<sub>tr</sub></h3><p>Spectrum terms. R<sub>w</sub> + C<sub>tr</sub> rates traffic, bass and home-cinema noise; lightweight walls lose most here.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ MASS LAW / ISO 717 ============ -->
+<section class="tab" id="ml" role="tabpanel">
+ <p class="lead">Build a wall from one or two leaves, see its sound reduction curve, and rate it with the ISO 717-1 reference-curve method, exactly as a test lab rates a measured curve. The physics model (field-incidence mass law, coincidence dip, mass-air-mass resonance) is an estimate within about ±3 to 5 dB: use it to compare options, then confirm with a test report.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="dg"><svg id="svML" viewBox="0 0 780 420" role="img" aria-label="Sound reduction index by one-third octave band with ISO 717 reference curve"></svg></div>
+   <div class="legend"><span><b style="background:var(--blue)"></b>Estimated R</span><span><i style="border-color:var(--red)"></i>Shifted ISO 717 reference curve</span><span><b style="background:var(--redbg);border:1px solid var(--red)"></b>Unfavourable deviations</span></div>
+   <div class="scroll" style="margin-top:12px"><table class="tbln mini2" id="mlTab"></table></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>Leaf 1</label><div class="inrow"><div><label for="m1M">Material</label><select class="sel" id="m1M"></select></div><div><label for="m1T">Thickness mm</label><input type="number" id="m1T" min="3" max="400" step="1" value="110"></div></div></div>
+   <div class="ctl"><label class="tog"><input type="checkbox" id="mDbl"> Add a second leaf</label></div>
+   <div id="mL2">
+    <div class="ctl"><label>Leaf 2</label><div class="inrow"><div><label for="m2M">Material</label><select class="sel" id="m2M"></select></div><div><label for="m2T">Thickness mm</label><input type="number" id="m2T" min="3" max="400" step="1" value="25"></div></div></div>
+    <div class="ctl"><label for="mD">Cavity depth <span>mm</span></label><div class="row"><input type="range" id="mD" min="10" max="300" step="5" value="75"><input type="number" id="mDN" min="10" max="300" step="5" value="75" aria-label="Cavity depth"></div></div>
+    <div class="ctl"><label class="tog"><input type="checkbox" id="mWool" checked> Mineral wool in the cavity</label></div>
+    <div class="ctl"><label for="mBr">How the leaves are connected</label><select class="sel" id="mBr"><option value="99">Separate frames, no ties</option><option value="15" selected>Shared light steel studs</option><option value="8">Timber studs or rigid wall ties</option></select></div>
+   </div>
+   <div class="presets" id="mPre"><button class="btn" data-p="b110">Brick 110</button><button class="btn" data-p="rc200">Concrete 200</button><button class="btn" data-p="gyp">Stud wall 2+2</button><button class="btn" data-p="glz">Glazing 6-12-6</button><button class="btn" data-p="lin">Brick + lining</button></div>
+   <div class="result">
+    <div class="big" id="mBig">0</div><div class="verdict" id="mVer"></div>
+    <dl class="kv" id="mKv"></dl>
+   </div>
+  </div>
+  <div class="ta">
+   <div class="formula">R ≈ 20 lg(m′f) − 47 &nbsp;·&nbsp; f<sub>c</sub> ≈ c² / (1.8 c<sub>L</sub> t) &nbsp;·&nbsp; f<sub>0</sub> ≈ 60 √((m′<sub>1</sub>+m′<sub>2</sub>) / (d m′<sub>1</sub> m′<sub>2</sub>))</div>
+   <div class="note"><b>How ISO 717-1 rating works.</b> The reference curve (33 dB at 100 Hz rising to 56 dB from 1250 Hz) is shifted in 1 dB steps until the sum of unfavourable deviations, where the measured curve falls below it, is as large as possible but not more than 32 dB over the 16 one-third octave bands. R<sub>w</sub> is the shifted curve's value at 500 Hz. C and C<sub>tr</sub> come from A-weighted pink and traffic noise spectra.</div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ FLOORS ============ -->
+<section class="tab" id="floor" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figF"><svg id="svF" role="img" aria-label="Floor section with impact sound path"></svg></div>
+   <div class="legend"><span><b style="background:var(--bldg)"></b>Slab</span><span><b style="background:var(--amber)"></b>Resilient layer</span><span><b style="background:var(--mute)"></b>Screed or finish</span><span><i style="border-color:var(--red)"></i>Impact and flanking paths</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="fS">Structural floor</label><select class="sel" id="fS"></select></div>
+   <div class="ctl"><label for="fC">Floor finish or floating floor</label><select class="sel" id="fC"></select></div>
+   <div class="ctl"><label for="fCl">Ceiling below</label><select class="sel" id="fCl"></select></div>
+   <div class="ctl"><label class="tog"><input type="checkbox" id="fSk" checked> Screed and skirting kept off the walls (isolation strip, flexible sealant)</label></div>
+   <div class="result">
+    <div class="big" id="fBig">0</div><div class="verdict" id="fVer"></div>
+    <dl class="kv" id="fKv"></dl>
+    <ul class="chk" id="fChk"></ul>
+   </div>
+  </div>
+  <div class="ta">
+   <div class="formula">L<sub>n,w,eq</sub> ≈ 164 − 35 lg m′ &nbsp;·&nbsp; L′<sub>n,w</sub> ≈ L<sub>n,w,eq</sub> − ΔL<sub>w</sub> − ΔL<sub>w,ceiling</sub> + K &nbsp;(EN ISO 12354-2, lower is better)</div>
+   <div class="note"><b>Impact sound is the top complaint in Vietnamese apartments</b>: footsteps, chairs, dropped objects and children above. Tile laid straight onto the slab (very common) gives no improvement. A floating screed on a resilient layer, or a good resilient underlay under timber, is the most effective fix. Any rigid contact, such as mortar bridging the edge strip or a skirting fixed to the screed and wall, can lose 10 dB or more.</div>
+   <div class="scroll" style="margin-top:16px"><table class="cmp codes"><thead><tr><th>Rule or guide</th><th>Impact limit between dwellings</th><th>Airborne</th></tr></thead><tbody>
+    <tr><td>QCXDVN 05:2008/BXD Table 7.1 (cited by QCVN 04:2021)</td><td>"Chỉ số cách âm va chạm" 73 dB for floors between apartments; read as a maximum normalised impact level <span class="flag">Verify</span></td><td>45 dB floors and walls between apartments</td></tr>
+    <tr><td>DIN 4109-1:2018 (Germany)</td><td>L′<sub>n,w</sub> ≤ 50 dB <span class="flag">Verify</span></td><td>R′<sub>w</sub> ≥ 53 to 54 dB</td></tr>
+    <tr><td>UK Approved Document E (new-build flats)</td><td>L′<sub>nT,w</sub> ≤ 62 dB</td><td>D<sub>nT,w</sub> + C<sub>tr</sub> ≥ 45 dB</td></tr>
+    <tr><td>Australia NCC (Volume One, F7)</td><td>L<sub>n,w</sub> + C<sub>I</sub> ≤ 62 dB <span class="flag">Verify</span></td><td>R<sub>w</sub> + C<sub>tr</sub> ≥ 50 dB</td></tr>
+    <tr><td>Good practice for premium apartments and hotels</td><td>L′<sub>n,w</sub> ≤ 50 to 55 dB</td><td>R′<sub>w</sub> ≥ 52 to 55 dB</td></tr>
+   </tbody></table></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ MODES ============ -->
+<section class="tab" id="modes" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="dg"><svg id="svMo" viewBox="0 0 780 360" role="img" aria-label="Room mode frequencies"></svg></div>
+   <div class="legend"><span><b style="background:var(--red)"></b>Axial (strongest)</span><span><b style="background:var(--amber)"></b>Tangential</span><span><b style="background:var(--blue)"></b>Oblique</span><span><i style="border-color:var(--ink)"></i>Schroeder frequency</span></div>
+   <div class="split" style="margin-top:16px">
+    <div class="dg"><svg id="svMp" viewBox="0 0 420 330" role="img" aria-label="Pressure map of a selected axial or tangential mode in plan"></svg></div>
+    <div><p style="font-size:21px">Pressure map of the mode picked below, in plan at ear height. Red is a pressure maximum (boom), white a null (bass hole). Corners are always maxima, which is why bass traps go there.</p><div class="ctl"><label for="mpSel">Mode to map</label><select class="sel" id="mpSel"></select></div></div>
+   </div>
+  </div>
+  <div class="pa panel">
+   <div class="presets" id="moPre"><button class="btn" data-p="6,4.2,2.8">Small studio</button><button class="btn" data-p="5,5,2.8">Square room (bad)</button><button class="btn" data-p="6.2,4.9,3.0">Golden-ratio type</button><button class="btn" data-p="8,4,2.7">2 : 1 plan (bad)</button><button class="btn" data-p="7.2,5.4,3.3">Classroom</button></div>
+   <div class="ctl"><label for="moL">Length <span>m</span></label><div class="row"><input type="range" id="moL" min="2" max="20" step="0.05" value="6"><input type="number" id="moLN" min="2" max="20" step="0.05" value="6" aria-label="Length"></div></div>
+   <div class="ctl"><label for="moW">Width <span>m</span></label><div class="row"><input type="range" id="moW" min="2" max="20" step="0.05" value="4.2"><input type="number" id="moWN" min="2" max="20" step="0.05" value="4.2" aria-label="Width"></div></div>
+   <div class="ctl"><label for="moH">Height <span>m</span></label><div class="row"><input type="range" id="moH" min="2" max="10" step="0.05" value="2.8"><input type="number" id="moHN" min="2" max="10" step="0.05" value="2.8" aria-label="Height"></div></div>
+   <div class="ctl"><label for="moT">Reverberation time <span>s</span></label><div class="row"><input type="range" id="moT" min="0.15" max="2" step="0.05" value="0.35"><input type="number" id="moTN" min="0.15" max="2" step="0.05" value="0.35" aria-label="Reverberation time"></div></div>
+   <div class="result">
+    <div class="big" id="moBig">0</div><div class="verdict" id="moVer"></div>
+    <dl class="kv" id="moKv"></dl>
+    <ul class="chk" id="moChk"></ul>
+   </div>
+  </div>
+  <div class="ta">
+   <div class="formula">f = (c/2) √( (n<sub>x</sub>/L)² + (n<sub>y</sub>/W)² + (n<sub>z</sub>/H)² ) &nbsp;·&nbsp; f<sub>S</sub> ≈ 2000 √(T/V)</div>
+   <div class="note"><b>Why it matters.</b> Below the Schroeder frequency a small room behaves as a set of resonances, not a diffuse field. Bass is loud in one seat and missing in another. Studios, control rooms, home cinemas, small meeting rooms and music practice rooms (ISO 23591:2021) need proportions that spread the axial modes evenly, plus bass trapping in corners. Large halls have a Schroeder frequency below 50 Hz and are not affected.</div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ NOISE TOOLS ============ -->
+<section class="tab" id="noise" role="tabpanel">
+ <p class="lead">Six quick tools for noise control on site and in buildings. Environmental noise is judged against QCVN 26:2025/BNNMT, which replaced QCVN 26:2010/BTNMT on 14 Nov 2025; projects approved before then may use the old limits until 31 Dec 2026, and every project must meet the new ones from 1 Jan 2027.</p>
+ <div class="tools">
+  <div class="tool" id="tQ">
+   <h3>1. QCVN 26:2025 compliance check</h3>
+   <div class="ctl"><label>Affected area</label><div class="seg" id="qA"><button data-v="A" aria-pressed="false">A schools, health</button><button data-v="B" aria-pressed="true">B housing, hotels</button><button data-v="C" aria-pressed="false">C farming</button><button data-v="D" aria-pressed="false">D sport, retail</button><button data-v="E" aria-pressed="false">E transport, industry</button></div></div>
+   <div class="ctl"><label for="qS">Source</label><select class="sel" id="qS"><option value="t1">Fixed facility or listed activity (Table 1)</option><option value="spk">Outdoor loudspeaker (Table 3)</option><option value="bld">Noise from inside a building to outside (Table 3)</option><option value="same">Business in the same building: karaoke, bar, gym (Table 3)</option><option value="oth">Other production, service or civil activity (Table 3)</option><option value="con">Construction site (Table 3)</option><option value="road">Road traffic (Table 5)</option><option value="rail">Rail traffic (Table 5)</option></select></div>
+   <div class="ctl"><label>Period</label><div class="seg" id="qP"><button data-v="0" aria-pressed="true">Day 06–18</button><button data-v="1" aria-pressed="false">Evening 18–22</button><button data-v="2" aria-pressed="false">Night 22–06</button></div></div>
+   <div class="inrow">
+    <div><label for="qDur">Emission time in the period, h</label><input type="number" id="qDur" min="0.1" max="16" step="0.1" value="8"></div>
+    <div><label for="qM">Measured L<sub>Aeq</sub>, dBA</label><input type="number" id="qM" min="20" max="120" step="0.5" value="58"></div>
+    <div><label for="qB">Background L<sub>Aeq</sub>, dBA</label><input type="number" id="qB" min="20" max="120" step="0.5" value="48"></div>
+   </div>
+   <div class="ctl" style="margin-top:10px" id="qConX"><label class="tog"><input type="checkbox" id="qPile"> Piling, drilling or excavator work (+3 dBA by day)</label><label class="tog"><input type="checkbox" id="qRest"> Rest day in area A or B (−5 dBA)</label></div>
+   <div class="out" id="qOut"></div>
+  </div>
+  <div class="tool">
+   <h3>2. Adding levels and distance</h3>
+   <p style="font-size:20px">Up to six sources in dB or dBA. Decibels add on an energy basis: two equal sources give +3 dB, ten give +10 dB.</p>
+   <div class="inrow" id="addIn"></div>
+   <div class="inrow" style="margin-top:10px">
+    <div><label for="dR1">Measured at r₁, m</label><input type="number" id="dR1" min="0.5" max="1000" step="0.5" value="10"></div>
+    <div><label for="dR2">Predict at r₂, m</label><input type="number" id="dR2" min="0.5" max="5000" step="0.5" value="40"></div>
+    <div><label for="dT">Source type</label><select class="sel" id="dT"><option value="20">Point (plant, −6 dB per doubling)</option><option value="10">Line (road, −3 dB per doubling)</option></select></div>
+   </div>
+   <div class="out" id="addOut"></div>
+  </div>
+  <div class="tool">
+   <h3>3. Noise barrier (Maekawa)</h3>
+   <div class="dg"><svg id="svB" viewBox="0 0 620 300" role="img" aria-label="Barrier section with path difference"></svg></div>
+   <div class="inrow" style="margin-top:10px">
+    <div><label for="bHs">Source height, m</label><input type="number" id="bHs" min="0" max="20" step="0.1" value="0.5"></div>
+    <div><label for="bA">Source to barrier, m</label><input type="number" id="bA" min="0.5" max="200" step="0.5" value="8"></div>
+    <div><label for="bHb">Barrier height, m</label><input type="number" id="bHb" min="0.5" max="20" step="0.1" value="3.5"></div>
+    <div><label for="bB">Barrier to receiver, m</label><input type="number" id="bB" min="0.5" max="300" step="0.5" value="15"></div>
+    <div><label for="bHr">Receiver height, m</label><input type="number" id="bHr" min="0" max="60" step="0.1" value="1.5"></div>
+   </div>
+   <div class="out" id="bOut"></div>
+  </div>
+  <div class="tool">
+   <h3>4. Façade and window needed</h3>
+   <div class="inrow">
+    <div><label for="fzO">Outdoor L<sub>Aeq</sub> at the façade, dBA</label><input type="number" id="fzO" min="40" max="95" step="1" value="72"></div>
+    <div><label for="fzR">Room</label><select class="sel" id="fzR"><option value="30">Bedroom at night (30)</option><option value="35" selected>Living room, ward by day (35)</option><option value="35">Classroom (35)</option><option value="40">Office (40)</option><option value="30">Hotel room at night (30)</option><option value="25">Studio, concert hall (25)</option></select></div>
+   </div>
+   <div class="out" id="fzOut"></div>
+  </div>
+  <div class="tool">
+   <h3>5. Vibration isolation of plant</h3>
+   <div class="dg"><svg id="svV" viewBox="0 0 620 280" role="img" aria-label="Transmissibility curve"></svg></div>
+   <div class="inrow" style="margin-top:10px">
+    <div><label for="vR">Machine speed, rpm</label><input type="number" id="vR" min="100" max="6000" step="10" value="1450"></div>
+    <div><label for="vD">Isolator static deflection, mm</label><input type="number" id="vD" min="0.5" max="100" step="0.5" value="25"></div>
+   </div>
+   <div class="out" id="vOut"></div>
+  </div>
+  <div class="tool">
+   <h3>6. Workplace exposure (QCVN 24:2016/BYT)</h3>
+   <div class="inrow">
+    <div><label for="xL">Level at the worker, dBA</label><input type="number" id="xL" min="60" max="130" step="0.5" value="91"></div>
+    <div><label for="xH">Hours per shift</label><input type="number" id="xH" min="0.05" max="12" step="0.05" value="4"></div>
+   </div>
+   <div class="out" id="xOut"></div>
+  </div>
+ </div>
+ <h2 class="sub">Building services noise</h2>
+ <div class="two">
+  <div class="dg" id="dgHVAC"></div>
+  <div>
+   <ul>
+    <li><b>Choose quiet plant first.</b> Ask for sound power L<sub>w</sub> by octave band, not one dBA figure. Variable-speed fans at part load can be 10 to 15 dB quieter.</li>
+    <li><b>Keep plant away</b> from bedrooms, wards, studios and classrooms; put stores, corridors or WCs between. QCVN 04:2021 bars lift machine rooms directly over apartments (clause 2.4.8).</li>
+    <li><b>Duct-borne noise</b>: attenuators after the fan, lined bends, low air speed at terminals (about 2 to 3 m/s at diffusers in quiet rooms), and cross-talk silencers where ducts link rooms.</li>
+    <li><b>Structure-borne noise</b>: springs or rubber mounts sized by tool 5, flexible connectors on ducts and pipes, inertia bases for pumps, floating plinths on roofs over sensitive rooms.</li>
+    <li><b>Outdoor condensers and cooling towers</b> are the main QCVN 26 night-time issue in Vietnamese cities. Use screens with absorbent faces, low-noise fans and night set-back.</li>
+    <li><b>Fire rules still apply</b>: duct liners and acoustic insulation must meet the reaction-to-fire class of QCVN 06:2022/BXD.</li>
+   </ul>
+   <div class="scroll"><table class="tbln mini2"><thead><tr><th>Room</th><th>Background noise target</th><th>Source</th></tr></thead><tbody id="ncBody"></tbody></table></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ ABSORBERS ============ -->
+<section class="tab" id="abs" role="tabpanel">
+ <p class="lead">Three ways to absorb sound, one way to scatter it, and the library used on this page. Absorbers lower reverberation and the noise level inside a room. They do not stop sound passing through a wall; that is insulation.</p>
+ <div class="dgs">
+  <figure><div class="dg" id="dgAbs"></div><figcaption>Porous, panel (membrane) and Helmholtz absorbers, each with its typical absorption curve.</figcaption></figure>
+  <figure><div class="dg"><svg id="svQ" viewBox="0 0 620 330" role="img" aria-label="Quadratic residue diffuser section"></svg></div><figcaption>Quadratic residue diffuser (QRD) drawn from the inputs below.</figcaption></figure>
+ </div>
+ <div class="tools">
+  <div class="tool">
+   <h3>Panel (membrane) absorber</h3>
+   <div class="inrow"><div><label for="pM">Panel mass, kg/m²</label><input type="number" id="pM" min="1" max="40" step="0.5" value="7"></div><div><label for="pD">Air gap, mm</label><input type="number" id="pD" min="10" max="400" step="5" value="100"></div></div>
+   <div class="out" id="pOut"></div>
+  </div>
+  <div class="tool">
+   <h3>Perforated (Helmholtz) panel</h3>
+   <div class="inrow"><div><label for="hd">Hole diameter, mm</label><input type="number" id="hd" min="0.5" max="30" step="0.5" value="8"></div><div><label for="hs">Hole spacing, mm</label><input type="number" id="hs" min="2" max="100" step="1" value="24"></div><div><label for="ht">Panel thickness, mm</label><input type="number" id="ht" min="0.5" max="40" step="0.5" value="12.5"></div><div><label for="hD">Cavity depth, mm</label><input type="number" id="hD" min="10" max="500" step="5" value="100"></div></div>
+   <div class="out" id="hOut"></div>
+  </div>
+  <div class="tool">
+   <h3>QRD diffuser</h3>
+   <div class="inrow"><div><label for="qN">Prime N</label><select class="sel" id="qN"><option>7</option><option selected>11</option><option>13</option><option>17</option></select></div><div><label for="qF0">Design frequency, Hz</label><input type="number" id="qF0" min="100" max="2000" step="10" value="500"></div><div><label for="qW">Well width, mm</label><input type="number" id="qW" min="20" max="200" step="1" value="50"></div></div>
+   <div class="out" id="qdOut"></div>
+  </div>
+ </div>
+ <h2 class="sub">Absorption library (typical α by octave band)</h2>
+ <p style="font-size:20px">NRC is the mean of 250 to 2000 Hz rounded to 0.05. Values are typical published figures for common mountings <span class="flag">Verify</span>. Use the product's ISO 354 report for design, and check reaction-to-fire class under QCVN 06:2022/BXD.</p>
+ <div class="scroll"><table class="mtab stack" id="matTab"></table></div>
+</section>
+
+<!-- ============ SPECIAL BUILDINGS ============ -->
+<section class="tab" id="bld" role="tabpanel">
+ <p class="lead">Targets and design moves for the building types where acoustics decides success. Load any of them in the reverberation designer with the button on each card. Figures from foreign guides are design aims, not Vietnamese law, unless the client or brief adopts them.</p>
+ <div id="bldList"></div>
+</section>
+
+<!-- ============ BASICS ============ -->
+<section class="tab" id="basics" role="tabpanel">
+ <p class="lead">The ideas in the uploaded notes, drawn and corrected where needed. Room acoustics shapes how sound behaves inside a space; building acoustics stops it getting from one space to another. Most design mistakes come from mixing the two.</p>
+ <div class="dgs">
+  <figure><div class="dg" id="dgProp"></div><figcaption>Four things sound does at a surface or in air.</figcaption></figure>
+  <figure><div class="dg" id="dgRefl"></div><figcaption>Direct sound, early reflections and reverberation; and the echogram they make at a listener.</figcaption></figure>
+  <figure><div class="dg" id="dgDecay"></div><figcaption>Reverberation time from a decay curve, as measured under TCVN 10615 (ISO 3382).</figcaption></figure>
+  <figure><div class="dg" id="dgPaths"></div><figcaption>How sound gets between rooms: direct, flanking and air paths.</figcaption></figure>
+  <figure><div class="dg" id="dgScale"></div><figcaption>The decibel scale with everyday sources and Vietnamese limits.</figcaption></figure>
+  <figure><div class="dg" id="dgSpeed"></div><figcaption>Speed of sound: slowest in air, fastest in solids. The PDF has this the wrong way round.</figcaption></figure>
+ </div>
+ <h2 class="sub">Key numbers</h2>
+ <div class="terms">
+  <div class="term"><h3>+3 dB / +10 dB</h3><p>Doubling sound energy adds 3 dB. +10 dB sounds about twice as loud. +20 dB is 100 times the energy.</p></div>
+  <div class="term"><h3>Echo threshold</h3><p>A reflection arriving more than about 50 ms after the direct sound (17 m extra path) can be heard as a separate echo in speech; about 80 to 100 ms for music.</p></div>
+  <div class="term"><h3>Wavelength</h3><p>λ = c / f. At 343 m/s: 100 Hz is 3.4 m, 1 kHz is 0.34 m, 4 kHz is 86 mm. Objects smaller than λ hardly block or scatter it.</p></div>
+  <div class="term"><h3>dBA</h3><p>A-weighting follows the ear at moderate levels and discounts bass. It can hide low-frequency noise from plant, traffic and subwoofers; check C<sub>tr</sub> or dBC too.</p></div>
+  <div class="term"><h3>Speech</h3><p>Normal voice about 60 dBA at 1 m. For full intelligibility, speech should be 10 to 15 dB above background, and T low. STI ≥ 0.6 is "good" (IEC 60268-16).</p></div>
+  <div class="term"><h3>Hearing damage</h3><p>85 dBA for 8 h is the Vietnamese workplace limit; every +3 dB halves the allowed time (QCVN 24:2016/BYT).</p></div>
+ </div>
+ <h2 class="sub">Design workflow</h2>
+ <ol class="flow">
+  <li><b>Brief</b>Uses, sensitivity, client targets, certification (WELL, LEED, LOTUS).</li>
+  <li><b>Site noise</b>Survey per TCVN 7878 (ISO 1996). Set QCVN 26:2025 area type.</li>
+  <li><b>Planning</b>Zone noisy beside noisy, quiet beside quiet; buffers; plant away from sensitive rooms.</li>
+  <li><b>Envelope</b>Façade and window ratings; ventilation without open windows where needed.</li>
+  <li><b>Separations</b>R′<sub>w</sub> and L′<sub>n,w</sub> for walls, floors, doors; flanking details.</li>
+  <li><b>Room acoustics</b>T, shape, reflectors, absorbers, diffusers; modes in small rooms.</li>
+  <li><b>Services</b>NR/NC targets, silencers, isolators, pipe and duct routes.</li>
+  <li><b>Site checks</b>Mock-ups, inspection of seals and isolation, pre-completion tests (TCVN 7839, ISO 16283, ISO 3382).</li>
+ </ol>
+ <h2 class="sub">What good acoustics does</h2>
+ <div class="cols3">
+  <div class="zone"><h3><span class="key k1">1</span>Health</h3><p style="font-size:21px">Less stress, better sleep, lower blood pressure, hearing kept. WHO 2018 links road noise above 53 dB L<sub>den</sub> to health effects.</p></div>
+  <div class="zone"><h3><span class="key k2">2</span>Communication</h3><p style="font-size:21px">Clear speech in classrooms, meeting rooms and wards; less effort and fatigue for listeners, especially children and older people.</p></div>
+  <div class="zone"><h3><span class="key k3">3</span>Experience and value</h3><p style="font-size:21px">Music that sounds full, cinemas that sound like the mix, homes buyers do not complain about, and offices people can concentrate in.</p></div>
+ </div>
+</section>
+
+<!-- ============ VN RULES ============ -->
+<section class="tab" id="vn" role="tabpanel">
+ <p class="lead">Vietnam has no single building-acoustics code. Limits are spread across environmental, health and construction texts. The PDF quotes US bodies (EPA, OSHA); for a Vietnamese project use the rules below.</p>
+ <h2 class="sub">QCVN 26:2025/BNNMT: environmental noise limits (dBA, L<sub>Aeq</sub>)</h2>
+ <p style="font-size:21px">Issued by Circular 01/2025/TT-BNNMT on 15 May 2025, in force 14 Nov 2025. Replaces QCVN 26:2010/BTNMT (which had only two area types and day 6–21 h, night 21–6 h, at 70/55 dBA normal and 55/45 dBA special). Projects approved under the old rule may keep it until 31 Dec 2026.</p>
+ <div class="scroll"><table class="tbln stack" id="q26T1"></table></div>
+ <div class="scroll" style="margin-top:16px"><table class="tbln stack" id="q26T3"></table></div>
+ <p class="svgfoot">Day 06:00–18:00, evening 18:00–22:00, night 22:00–06:00 (traffic: day 06–22, night 22–06). Measure 1.2 to 1.5 m above ground, at least 3.5 m from reflecting surfaces outdoors, class 1 meter (TCVN 12527-1), at least 15 minutes. Short emissions get a bonus (Table 2) and construction by day up to +10 dBA (Table 4).</p>
+ <h2 class="sub">Sound insulation between rooms: QCXDVN 05:2008/BXD Table 7.1</h2>
+ <p style="font-size:21px">Still cited by QCVN 04:2021/BXD (apartments, consolidated 2026) in clauses 2.4.8 and 2.8.6 <span class="flag">Verify</span> whether a newer text has replaced it for other building types.</p>
+ <div class="scroll"><table class="tbln stack" id="q05"></table></div>
+ <h2 class="sub">Workplace: QCVN 24:2016/BYT</h2>
+ <div class="scroll"><table class="tbln stack" id="q24"></table></div>
+ <h2 class="sub">Other Vietnamese texts</h2>
+ <div class="scroll"><table class="cmp codes stack"><thead><tr><th>Text</th><th>Covers</th><th>Use it for</th></tr></thead><tbody>
+  <tr><td>QCVN 04:2021/BXD (+ Amendment 01:2026)</td><td>Apartments: lift shafts insulated, waste chutes insulated next to bedrooms, ventilation not too noisy, noise control per QCXDVN 05 and QCVN 26</td><td>Every apartment project</td></tr>
+  <tr><td>TCXDVN 175:2005</td><td>Maximum permitted noise levels inside public buildings by room type <span class="flag">Verify</span> the room values against the official text</td><td>Background-noise targets for schools, hospitals, offices, theatres</td></tr>
+  <tr><td>TCVN 9827:2013</td><td>Cinemas, sound: background ≤ 40 dBA (≈ NC 35) with plant running; 4 to 6 m³ per seat; level variation ≤ 6 dB; T<sub>opt500</sub> by volume (figure)</td><td>Cinemas, screening rooms</td></tr>
+  <tr><td>TCVN 5577:2012</td><td>Cinemas, design</td><td>Planning, sightlines, rooms</td></tr>
+  <tr><td>TCVN 9369:2012</td><td>Theatres, design</td><td>Hall volume, shape, stage house</td></tr>
+  <tr><td>TCVN 4511:1988</td><td>Sound studios, building acoustics <span class="flag">Verify</span> (old)</td><td>Broadcast and recording studios</td></tr>
+  <tr><td>TCVN 7192-1, -2 (ISO 717-1, -2)</td><td>Rating airborne and impact insulation (R<sub>w</sub>, L<sub>n,w</sub>, C, C<sub>tr</sub>)</td><td>Specifications and test reports</td></tr>
+  <tr><td>TCVN 7839-1, -2 (ISO 10140 / 16283 family)</td><td>Insulation of enclosures, lab and field</td><td>Plant enclosures, booths</td></tr>
+  <tr><td>TCVN 10615-1, -2:2014 (ISO 3382-1, -2)</td><td>Measuring room acoustic parameters (T, EDT, C80, D50)</td><td>Commissioning halls, classrooms, offices</td></tr>
+  <tr><td>TCVN 8777:2011 (ISO 17624)</td><td>Noise control in offices with screens</td><td>Open-plan offices</td></tr>
+  <tr><td>TCVN 7878-1, -2:2018 (ISO 1996)</td><td>Describing and measuring environmental noise</td><td>Site noise surveys, QCVN 26 checks</td></tr>
+  <tr><td>QCVN 27:2025/BNNMT</td><td>Vibration limits, issued with QCVN 26:2025</td><td>Construction and plant vibration</td></tr>
+  <tr><td>QCVN 06:2022/BXD</td><td>Fire safety: reaction to fire of linings, insulation and duct liners</td><td>Choosing acoustic materials</td></tr>
+ </tbody></table></div>
+ <h2 class="sub">International guides often asked for</h2>
+ <div class="scroll"><table class="cmp codes stack"><thead><tr><th>Guide</th><th>Main figures</th></tr></thead><tbody>
+  <tr><td>WHO Environmental Noise Guidelines (2018)</td><td>Road traffic: 53 dB L<sub>den</sub>, 45 dB L<sub>night</sub>. Rail 54 / 44. Aircraft 45 / 40.</td></tr>
+  <tr><td>ANSI/ASA S12.60-2010 Part 1 (classrooms)</td><td>Background ≤ 35 dBA; T ≤ 0.6 s up to 283 m³, ≤ 0.7 s up to 566 m³.</td></tr>
+  <tr><td>UK BB93 (2015, schools)</td><td>New classrooms: indoor ambient ≤ 35 dB L<sub>Aeq,30min</sub>; T<sub>mf</sub> ≤ 0.6 s primary, ≤ 0.8 s secondary.</td></tr>
+  <tr><td>UK HTM 08-01 (2013, healthcare)</td><td>Single bedrooms ≤ 35 dB L<sub>Aeq,1h</sub> by day, ≤ 30 at night, 45 dB L<sub>Amax</sub> at night <span class="flag">Verify</span>.</td></tr>
+  <tr><td>DIN 18041:2016 (rooms for speech and music)</td><td>T<sub>soll</sub> by volume for groups A1 to A5; tolerance band ±20% from 250 to 2000 Hz.</td></tr>
+  <tr><td>ISO 3382-3:2022 and ISO 22955:2021 (open offices)</td><td>Spatial decay D<sub>2,S</sub> ≥ 7 dB, L<sub>p,A,S,4m</sub> ≤ 48 dB, distraction distance r<sub>D</sub> ≤ 5 m as good values <span class="flag">Verify</span>.</td></tr>
+  <tr><td>ISO 23591:2021</td><td>Acoustic quality criteria for music rehearsal rooms and spaces.</td></tr>
+  <tr><td>EBU Tech 3276</td><td>Listening rooms: T<sub>m</sub> ≈ 0.25 (V/100)<sup>1/3</sup> s; early reflections at least 10 dB below direct sound in the first 15 ms.</td></tr>
+ </tbody></table></div>
+</section>
+
+<!-- ============ TRENDS ============ -->
+<section class="tab" id="trends" role="tabpanel">
+ <p class="lead">What changed recently and where the field is going, with what it means for projects in Vietnam.</p>
+ <ul class="tl">
+  <li><b>2018</b><span>WHO Environmental Noise Guidelines for Europe set lower health-based limits.</span></li>
+  <li><b>2021</b><span>ISO 22955 open-office acoustics; ISO 23591 music rooms; QCVN 04:2021/BXD apartments.</span></li>
+  <li><b>2022</b><span>ISO 3382-3 revised (open offices); QCVN 06:2022/BXD tightens lining fire classes.</span></li>
+  <li><b>2025</b><span>QCVN 26:2025/BNNMT: five area types, evening period, construction and same-building business limits. LEED v5 released.</span></li>
+  <li class="now"><b>2026</b><span>QCVN 04:2021 Amendment 01:2026; transition from QCVN 26:2010 ends 31 Dec 2026.</span></li>
+  <li><b>2027</b><span>All projects under QCVN 26:2025 from 1 Jan 2027.</span></li>
+ </ul>
+ <div class="cards" id="trCards"></div>
+</section>
+
+<!-- ============ SOURCE CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <p class="lead">Each claim in the uploaded PDF "Architecture acoustic design", checked. The notes are a good general introduction, but several physics statements are wrong and the noise rules quoted are American (EPA, OSHA). Corrections and Vietnamese equivalents below.</p>
+ <div class="scroll"><table class="src stack"><thead><tr><th>PDF says</th><th>Finding</th><th>Status</th></tr></thead><tbody id="srcBody"></tbody></table></div>
+</section>
+
+<!-- ============ DOCS ============ -->
+<section class="tab" id="docs" role="tabpanel">
+ <div class="links">
+  <div class="lk"><h3>Vietnamese regulations and standards</h3><ul>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Tai-nguyen-Moi-truong/QCVN-26-2025-BNNMT-Tieng-on-921705.aspx" target="_blank" rel="noopener noreferrer">QCVN 26:2025/BNNMT, Noise</a></li>
+   <li><a href="https://luatvietnam.vn/tin-van-ban-moi/3-quy-chuan-ky-thuat-quoc-gia-ve-chat-luong-moi-truong-xung-quanh-ap-dung-tu-14-11-2025-186-102239-article.html" target="_blank" rel="noopener noreferrer">QCVN 26/27:2025 in force 14 Nov 2025, transition (LuatVietnam)</a></li>
+   <li><a href="https://hethongphapluat.com/quy-chuan-ky-thuat-quoc-gia-qcvn-24-2016-byt-ve-tieng-on-muc-tiep-xuc-cho-phep-tieng-on-tai-noi-lam-viec.html" target="_blank" rel="noopener noreferrer">QCVN 24:2016/BYT, Workplace noise</a></li>
+   <li><a href="https://thuvienphapluat.vn/tcvn/Xay-dung/QCXDVN-05-2008-BXD-Nha-o-cong-trinh-cong-cong-An-toan-sinh-mang-suc-khoe-908005.aspx" target="_blank" rel="noopener noreferrer">QCXDVN 05:2008/BXD, Life safety and health (Table 7.1)</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/95-vbhn-bxd-2026.pdf" target="_blank" rel="noopener noreferrer">QCVN 04:2021/BXD apartments, consolidated 95/VBHN-BXD (2026)</a></li>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Xay-dung/TCXDVN-175-2005-muc-on-toi-da-cho-phep-trong-cong-trinh-cong-cong-901515.aspx" target="_blank" rel="noopener noreferrer">TCXDVN 175:2005, Maximum noise in public buildings</a></li>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Linh-vuc-khac/TCVN-9827-2013-Rap-chieu-phim-Yeu-cau-ky-thuat-ve-am-thanh-911451.aspx" target="_blank" rel="noopener noreferrer">TCVN 9827:2013, Cinemas, sound</a></li>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-9369-2012-Nha-hat-Tieu-chuan-thiet-ke-911715.aspx" target="_blank" rel="noopener noreferrer">TCVN 9369:2012, Theatres</a></li>
+   <li><a href="https://hethongphapluat.com/tieu-chuan-quoc-gia-tcvn-4511-1988-ve-studio-am-thanh-yeu-cau-ky-thuat-ve-am-thanh-xay-dung.html" target="_blank" rel="noopener noreferrer">TCVN 4511:1988, Sound studios</a></li>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-7192-2-2002-SD1-2008-Am-hoc-Danh-gia-cach-am-cong-trinh-xay-dung-Phan-2-914415.aspx" target="_blank" rel="noopener noreferrer">TCVN 7192-2, Rating impact insulation</a></li>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Tai-nguyen-Moi-truong/TCVN-10615-1-2014-Am-hoc-Do-cac-thong-so-am-thanh-phong-Phan-1-913183.aspx" target="_blank" rel="noopener noreferrer">TCVN 10615-1:2014, Room acoustic parameters</a></li>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Linh-vuc-khac/TCVN-8777-2011-Am-hoc-kiem-soat-tieng-on-cong-so-phong-lam-viec-bang-man-chan-am-914649.aspx" target="_blank" rel="noopener noreferrer">TCVN 8777:2011, Office screens</a></li>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Linh-vuc-khac/TCVN-7839-2-2007-Am-hoc-Xac-dinh-hieu-qua-cach-am-cua-vo-Phan-2-do-hien-truong-914588.aspx" target="_blank" rel="noopener noreferrer">TCVN 7839-2:2007, Enclosures, field</a></li>
+  </ul></div>
+  <div class="lk"><h3>International guidance</h3><ul>
+   <li><a href="https://www.who.int/europe/publications/i/item/9789289053563" target="_blank" rel="noopener noreferrer">WHO Environmental Noise Guidelines (2018)</a></li>
+   <li><a href="https://www.gov.uk/government/publications/building-bulletin-93-acoustic-design-of-schools-performance-standards" target="_blank" rel="noopener noreferrer">BB93 Acoustic design of schools</a></li>
+   <li><a href="https://www.england.nhs.uk/publication/acoustics-health-technical-memorandum/" target="_blank" rel="noopener noreferrer">HTM 08-01 Acoustics (healthcare)</a></li>
+   <li><a href="https://www.gov.uk/government/publications/resistance-to-sound-approved-document-e" target="_blank" rel="noopener noreferrer">UK Approved Document E</a></li>
+   <li><a href="https://www.iso.org/standard/74237.html" target="_blank" rel="noopener noreferrer">ISO 22955:2021 open-plan offices</a></li>
+   <li><a href="https://www.iso.org/standard/77437.html" target="_blank" rel="noopener noreferrer">ISO 717-1:2020 rating airborne insulation</a></li>
+   <li><a href="https://acousticalsociety.org/classroom-acoustics/" target="_blank" rel="noopener noreferrer">ASA classroom acoustics (ANSI S12.60)</a></li>
+   <li><a href="https://tech.ebu.ch/publications/tech3276" target="_blank" rel="noopener noreferrer">EBU Tech 3276 listening rooms</a></li>
+   <li><a href="https://v2.wellcertified.com/en/wv2/sound" target="_blank" rel="noopener noreferrer">WELL v2 Sound concept</a></li>
+  </ul></div>
+  <div class="lk"><h3>This series</h3><ul>
+   <li><a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines index</a></li>
+   <li><a href="../architecture-design/" target="_blank" rel="noopener noreferrer">Architecture Design Explorer</a></li>
+   <li><a href="../components/" target="_blank" rel="noopener noreferrer">Building Components Explorer (walls, floors, openings)</a></li>
+   <li><a href="../unit-design/" target="_blank" rel="noopener noreferrer">Apartment Unit Design Standard</a></li>
+   <li><a href="../ventilation/" target="_blank" rel="noopener noreferrer">Natural Ventilation and Orientation Explorer</a></li>
+   <li><a href="../siteplan/" target="_blank" rel="noopener noreferrer">Site Plan and Site Analysis Explorer</a></li>
+   <li><a href="../lowrise/" target="_blank" rel="noopener noreferrer">Low-rise Building Explorer</a></li>
+   <li><a href="../bathroom/" target="_blank" rel="noopener noreferrer">Bathroom Design Explorer (pipe noise)</a></li>
+   <li><a href="../parking/" target="_blank" rel="noopener noreferrer">Parking Design Explorer</a></li>
+  </ul></div>
+ </div>
+ <h2 class="sub">Specification clauses to copy</h2>
+ <div class="tpls" id="tpls"></div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz"><div class="why" id="qzN"></div><div class="progress"><div id="qzP"></div></div><div class="q" id="qzQ"></div><div id="qzO"></div><div id="qzF"></div><button class="btn dark" id="qzNext" hidden>Next question</button></div>
+</section>
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> QCVN 26:2025/BNNMT (Circular 01/2025/TT-BNNMT); QCVN 24:2016/BYT; QCXDVN 05:2008/BXD; QCVN 04:2021/BXD consolidated 95/VBHN-BXD (2026); QCVN 06:2022/BXD; TCXDVN 175:2005; TCVN 9827:2013; TCVN 9369:2012; TCVN 7192; TCVN 10615; TCVN 8777:2011; TCVN 7878:2018; ISO 717-1, ISO 3382, ISO 9613-1, EN ISO 12354; DIN 18041:2016; ANSI/ASA S12.60; BB93; HTM 08-01; ISO 22955:2021; WHO 2018. Links in Documents.</p>
+ <p style="margin:0">Checked on 6 Dec 2026. This page is a learning aid, not an acoustic design calculation; important rooms need an acoustic consultant, a ray-tracing model and site testing. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text.</p>
+</div></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lg=Math.log10;
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const f1=v=>(Math.round(v*10)/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=v=>(Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const V='<span class="flag">Verify</span>';
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function seg(id,cb){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.v)})}
+const segV=id=>$(id).querySelector('[aria-pressed=true]').dataset.v;
+function segSet(id,v){$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===String(v)))}
+function pair(r,cb){const R=$(r),N=$(r+'N');R.addEventListener('input',()=>{N.value=R.value;cb()});N.addEventListener('change',()=>{const v=clamp(+N.value||0,+N.min,+N.max);N.value=v;R.value=v;cb()})}
+function setPair(r,v){$(r).value=v;$(r+'N').value=v}
+const num=id=>+$(id).value;
+const li=(c,t,r)=>`<li class="${c}"><i>${{ok:'✓',bad:'✕',ref:'!',inf:'i'}[c]}</i><span>${t}${r?`<small>${r}</small>`:''}</span></li>`;
+async function copy(txt,msg){try{await navigator.clipboard.writeText(txt);$(msg).textContent='Copied.'}catch(e){$(msg).textContent='Copy is blocked here; select the text and copy it.'}setTimeout(()=>{$(msg).textContent=''},2500)}
+const T=(x,y,t,o={})=>`<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" font-size="${o.s||16}" text-anchor="${o.a||'middle'}" fill="${o.c||'var(--ink)'}" ${o.b?'font-weight="bold"':''} class="halo" ${o.r?`transform="rotate(${o.r} ${(+x).toFixed(1)} ${(+y).toFixed(1)})"`:''}>${t}</text>`;
+const P=pts=>pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+const ARW=id=>`<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="context-stroke"/></marker>`;
+const DEFS=p=>`<defs>${['r','b','a','k','g'].map(c=>`<marker id="${p}m${c}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--${{r:'red',b:'blue',a:'amber',k:'ink',g:'ok'}[c]})"/></marker>`).join('')}<pattern id="${p}hat" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--red)" stroke-width="2.5"/></pattern><pattern id="${p}con" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="var(--mute)"/><circle cx="8" cy="7" r="1.3" fill="var(--mute)"/></pattern><pattern id="${p}wool" width="14" height="10" patternUnits="userSpaceOnUse"><path d="M0,5 q3.5,-5 7,0 t7,0" fill="none" stroke="var(--amber)" stroke-width="1.5"/></pattern><pattern id="${p}brk" width="20" height="10" patternUnits="userSpaceOnUse"><rect width="20" height="10" fill="#e8b9a0"/><path d="M0,0H20M0,5H20M5,0V5M15,5V10" stroke="#a86a4e" stroke-width="1"/></pattern></defs>`;
+const ln=(x1,y1,x2,y2,c,w,o='')=>`<line x1="${(+x1).toFixed(1)}" y1="${(+y1).toFixed(1)}" x2="${(+x2).toFixed(1)}" y2="${(+y2).toFixed(1)}" stroke="${c}" stroke-width="${w||2}" ${o}/>`;
+const BANDS=[125,250,500,1000,2000,4000];
+const BL=['125','250','500','1k','2k','4k'];
+const AIR4M=[0.0004,0.0012,0.0025,0.0043,0.0091,0.0302];
+function acol(a){a=clamp(a,0,1);const s=[[0,[217,222,229]],[0.4,[240,165,58]],[0.95,[4,105,168]]];let i=a<=0.4?0:1;const [a0,c0]=s[i],[a1,c1]=s[i+1];const t=clamp((a-a0)/(a1-a0),0,1);return `rgb(${c0.map((v,j)=>Math.round(v+(c1[j]-v)*t)).join(',')})`}
+
+/* ================= DATA ================= */
+const MAT=[
+['conc','Concrete, painted or sealed',[.01,.01,.02,.02,.02,.02],'Hard'],
+['brick','Brick or block, plastered and painted',[.01,.02,.02,.03,.04,.05],'Hard'],
+['tile','Ceramic tile, stone or terrazzo',[.01,.01,.01,.01,.02,.02],'Hard'],
+['vinyl','Vinyl or linoleum on concrete',[.02,.03,.03,.03,.03,.02],'Hard'],
+['gyp','Gypsum board on studs, cavity',[.29,.10,.05,.04,.07,.09],'Hard'],
+['glass','Glazing, large panes',[.18,.06,.04,.03,.02,.02],'Hard'],
+['water','Water surface (pool)',[.01,.01,.01,.015,.02,.02],'Hard'],
+['woodfl','Timber floor on joists',[.15,.11,.10,.07,.06,.07],'Medium'],
+['woodpan','Timber panelling on battens, air gap',[.30,.25,.20,.17,.15,.10],'Medium'],
+['carpet','Carpet on concrete',[.02,.06,.14,.37,.60,.65],'Soft'],
+['carpetu','Carpet on underlay',[.08,.24,.57,.69,.71,.73],'Soft'],
+['curtain','Heavy curtain, draped',[.14,.35,.55,.72,.70,.65],'Soft'],
+['act','Mineral-fibre tile, suspended (class A)',[.40,.65,.85,.95,.95,.90],'Absorber'],
+['perfgyp','Perforated gypsum, 200 mm plenum, fleece',[.45,.65,.70,.65,.60,.55],'Absorber'],
+['panel25','Fabric-wrapped glass wool 25 mm',[.08,.30,.75,.95,.95,.90],'Absorber'],
+['panel50','Fabric-wrapped glass wool 50 mm',[.25,.75,.99,.99,.99,.95],'Absorber'],
+['pet','Recycled PET felt 12 mm',[.05,.15,.35,.60,.80,.85],'Absorber'],
+['woodwool','Wood-wool board 25 mm on concrete',[.05,.10,.25,.55,.70,.75],'Absorber'],
+['microperf','Micro-perforated timber, absorber behind',[.30,.55,.75,.70,.55,.40],'Absorber'],
+['plaster','Seamless acoustic plaster 30 mm',[.10,.30,.65,.85,.85,.80],'Absorber'],
+['bass','Corner bass trap 100 mm + gap',[.60,.90,.99,.99,.95,.90],'Absorber'],
+['seatU','Upholstered seats, empty (per m²)',[.49,.66,.80,.88,.82,.70],'Seats'],
+['seatO','Audience in upholstered seats (per m²)',[.60,.74,.88,.96,.93,.85],'Seats'],
+['seatH','Pupils at desks, hard chairs (per m²)',[.30,.40,.50,.55,.60,.60],'Seats']];
+const M=Object.fromEntries(MAT.map(m=>[m[0],{n:m[1],a:m[2],g:m[3]}]));
+const amid=a=>(a[2]+a[3])/2;
+const nrc=a=>Math.round((a[1]+a[2]+a[3]+a[4])/4*20)/20;
+
+const USES={
+ cls:{n:'Classroom',d:[9,7.2,3.3],s:{floor:'vinyl',ceil:'perfgyp',ends:'brick',sides:'brick'},seat:'seatH',sp:60,pm:'panel25',pa:0,
+  t:V=>{const t=0.32*lg(V)-0.17;return {lo:t*0.8,hi:Math.min(t*1.2,V<=283?0.6:0.7),mid:t,src:'DIN 18041 group A3 ±20%, capped by ANSI S12.60 (0.6 s up to 283 m³, 0.7 s up to 566 m³)'}}},
+ inc:{n:'Inclusive classroom',d:[9,7.2,3.3],s:{floor:'vinyl',ceil:'act',ends:'panel25',sides:'brick'},seat:'seatH',sp:60,pm:'panel25',pa:12,
+  t:V=>{const t=0.26*lg(V)-0.14;return {lo:t*0.8,hi:t*1.2,mid:t,src:'DIN 18041 group A4 (hearing-impaired, second-language and neurodiverse pupils) ±20%'}}},
+ lec:{n:'Lecture hall',d:[20,15,6],s:{floor:'vinyl',ceil:'perfgyp',ends:'woodpan',sides:'brick'},seat:'seatO',sp:65,pm:'panel50',pa:60,
+  t:V=>{const t=0.37*lg(V)-0.14;return {lo:t*0.8,hi:t*1.2,mid:t,src:'DIN 18041 group A2 (speech, presentation) ±20%'}}},
+ meet:{n:'Meeting room',d:[8,5,3],s:{floor:'carpet',ceil:'act',ends:'gyp',sides:'glass'},seat:'seatU',sp:0,pm:'pet',pa:10,
+  t:V=>{const t=0.32*lg(V)-0.17;return {lo:t*0.8,hi:t*1.2,mid:t,src:'DIN 18041 group A3 (communication) ±20%; video calls benefit from the lower end'}}},
+ off:{n:'Open-plan office',d:[30,18,3],s:{floor:'carpet',ceil:'act',ends:'gyp',sides:'glass'},seat:'seatU',sp:0,pm:'pet',pa:40,
+  t:V=>({lo:0.35,hi:0.6,mid:0.5,src:'Common practice 0.4 to 0.6 s; ISO 3382-3 and ISO 22955 judge open offices by spatial decay, not T '+V})},
+ cin:{n:'Cinema',d:[25,16,9],s:{floor:'carpetu',ceil:'gyp',ends:'panel50',sides:'panel25'},seat:'seatO',sp:70,pm:'panel50',pa:0,
+  t:V=>{const t=0.2*lg(V)-0.15;return {lo:t*0.8,hi:t*1.2,mid:t,src:'Common practice for cinemas; TCVN 9827:2013 gives T<sub>opt500</sub> by volume in its Figure 2 '+V}}},
+ con:{n:'Concert hall',d:[42,26,16],s:{floor:'woodfl',ceil:'brick',ends:'woodpan',sides:'woodpan'},seat:'seatO',sp:80,pm:'curtain',pa:0,
+  t:V=>({lo:1.8,hi:2.2,mid:2.0,src:'Occupied mid-frequency T for symphonic music (Beranek); chamber music 1.4 to 1.7 s'})},
+ mus:{n:'Music rehearsal',d:[12,9,5],s:{floor:'woodfl',ceil:'act',ends:'woodpan',sides:'brick'},seat:'seatU',sp:0,pm:'panel50',pa:20,
+  t:V=>{const t=0.45*lg(V)+0.07;return {lo:t*0.8,hi:t*1.2,mid:t,src:'DIN 18041 group A1 (music) ±20%; see also ISO 23591:2021'}}},
+ stu:{n:'Control room',d:[6,4.2,2.8],s:{floor:'woodfl',ceil:'perfgyp',ends:'panel25',sides:'woodpan'},seat:'seatU',sp:0,pm:'bass',pa:6,
+  t:V=>{const t=0.25*Math.cbrt(V/100);return {lo:t-0.05,hi:t+0.05,mid:t,src:'EBU Tech 3276: T<sub>m</sub> = 0.25 (V/100 m³)<sup>1/3</sup> ± 0.05 s'}}},
+ spt:{n:'Sports hall',d:[36,18,8],s:{floor:'woodfl',ceil:'woodwool',ends:'brick',sides:'brick'},seat:'seatU',sp:0,pm:'woodwool',pa:120,
+  t:V=>({lo:0.8,hi:1.5,mid:1.3,src:'BB93: school sports halls T<sub>mf</sub> ≤ 1.5 s; swimming pools ≤ 2.0 s '+(V?'':'')})},
+ liv:{n:'Living room',d:[5,4,3],s:{floor:'tile',ceil:'gyp',ends:'brick',sides:'brick'},seat:'seatU',sp:0,pm:'curtain',pa:6,
+  t:V=>({lo:0.35,hi:0.6,mid:0.5,src:'Common practice for homes and hotel rooms, 0.4 to 0.6 s furnished'})}
+};
+
+/* ================= REVERBERATION ================= */
+const SURF=[['floor','Floor'],['ceil','Ceiling'],['ends','End walls'],['sides','Side walls']];
+const matOpts=(sel,flt)=>MAT.filter(m=>flt(m[3])).map(m=>`<option value="${m[0]}"${m[0]===sel?' selected':''}>${esc(m[1])} (α ${f2(amid(m[2]))})</option>`).join('');
+function rtBuild(){
+ $('rUse').innerHTML=Object.entries(USES).map(([k,u])=>`<button data-v="${k}" aria-pressed="${k==='cls'}">${u.n}</button>`).join('');
+ $('rSurf').innerHTML=SURF.map(([k,n])=>`<div class="sfc"><label for="rs_${k}">${n}</label><select class="sel" id="rs_${k}">${matOpts('',g=>g!=='Seats')}</select></div>`).join('')+
+ `<div class="sfc"><label for="rs_seat">Seating</label><select class="sel" id="rs_seat">${matOpts('',g=>g==='Seats')}</select></div><div class="sfc"><label for="rs_pm">Panels</label><select class="sel" id="rs_pm">${matOpts('',g=>g!=='Hard'&&g!=='Seats')}</select></div>`;
+}
+function rtLoad(k){const u=USES[k];setPair('rL',u.d[0]);setPair('rW',u.d[1]);setPair('rH',u.d[2]);SURF.forEach(([s])=>$('rs_'+s).value=u.s[s]);$('rs_seat').value=u.seat;setPair('rA',u.sp);$('rs_pm').value=u.pm;setPair('rP',u.pa)}
+function rtCalc(){
+ const L=num('rL'),W=num('rW'),H=num('rH'),use=segV('rUse'),Vv=L*W*H;
+ const area={floor:L*W,ceil:L*W,ends:2*W*H,sides:2*L*H};
+ const seatA=area.floor*num('rA')/100;
+ const panA=Math.min(num('rP'),0.9*(area.ends+area.sides));
+ const S=area.floor+area.ceil+area.ends+area.sides;
+ const parts=[];
+ const pr=(n,a,mk)=>parts.push({n,a,m:M[mk],k:mk});
+ pr('Floor',area.floor-seatA,$('rs_floor').value);
+ if(seatA>0)pr('Seating',seatA,$('rs_seat').value);
+ pr('Ceiling',area.ceil,$('rs_ceil').value);
+ const wallTot=area.ends+area.sides,fe=area.ends/wallTot;
+ pr('End walls',area.ends-panA*fe,$('rs_ends').value);
+ pr('Side walls',area.sides-panA*(1-fe),$('rs_sides').value);
+ if(panA>0)pr('Panels',panA,$('rs_pm').value);
+ const A=BANDS.map((_,i)=>parts.reduce((s,p)=>s+p.a*p.m.a[i],0));
+ const Ahard=BANDS.map((_,i)=>S*[.01,.01,.02,.02,.02,.02][i]);
+ const air=AIR4M.map(m=>m*Vv);
+ const sab=A.map((a,i)=>0.161*Vv/(a+air[i]));
+ const ab=A.map(a=>a/S);
+ const eyr=ab.map((a,i)=>0.161*Vv/(-S*Math.log(1-Math.min(a,0.99))+air[i]));
+ const tg=USES[use].t(Vv);
+ return {L,W,H,V:Vv,S,area,seatA,panA,parts,A,sab,eyr,ab,tg,use,air,Ahard};
+}
+function rtUI(){
+ const r=rtCalc();store.set('ac-rt',{L:r.L,W:r.W,H:r.H,use:r.use});
+ const Tm=(r.sab[2]+r.sab[3])/2,Te=(r.eyr[2]+r.eyr[3])/2,am=(r.ab[2]+r.ab[3])/2;
+ const ok=Tm>=r.tg.lo&&Tm<=r.tg.hi,okE=Te>=r.tg.lo&&Te<=r.tg.hi;
+ $('rBig').textContent=f2(Tm)+' s';$('rBig').className='big'+(ok?' zero':'');
+ $('rVer').innerHTML=`Mid-frequency T (500–1000 Hz, Sabine). Eyring: <b>${f2(Te)} s</b>. Target for ${USES[r.use].n.toLowerCase()}: <b>${f2(r.tg.lo)}–${f2(r.tg.hi)} s</b>.`;
+ const Am=(r.A[2]+r.A[3])/2,airm=(r.air[2]+r.air[3])/2;
+ const need=0.161*r.V/r.tg.mid-airm-Am;
+ const pm=M[$('rs_pm').value],pam=amid(pm.a);
+ const seats=Math.round(r.seatA/0.55);
+ const rc=0.057*Math.sqrt(2*r.V/Math.max(Tm,0.05));
+ const dL=10*lg(Am/((r.Ahard[2]+r.Ahard[3])/2));
+ $('rKv').innerHTML=`<dt>Volume V</dt><dd>${f0(r.V)} m³</dd><dt>Surface area S</dt><dd>${f0(r.S)} m²</dd><dt>Absorption A at 500–1k</dt><dd>${f1(Am)} m² Sabine</dd><dt>Mean absorption ᾱ</dt><dd>${f2(am)}</dd><dt>Critical distance (Q = 2)</dt><dd>${f1(rc)} m</dd><dt>Level drop vs bare concrete box</dt><dd>${f1(dL)} dB</dd>${seats?`<dt>Seats at 0.55 m² each</dt><dd>${f0(seats)} · ${f1(r.V/seats)} m³/seat</dd>`:''}`;
+ const c=[];
+ c.push(li(ok?'ok':'bad',`Sabine T ${f2(Tm)} s ${ok?'is inside':'is outside'} the target band ${f2(r.tg.lo)}–${f2(r.tg.hi)} s.`,r.tg.src));
+ if(am>0.2)c.push(li('inf',`Mean α is ${f2(am)}, above 0.2: trust Eyring (${f2(Te)} s${okE?', inside the band':', outside the band'}) more than Sabine.`));
+ if(Math.abs(need)>0.5){
+  if(need>0)c.push(li('ref',`Add about ${f0(need)} m² of absorption at mid frequencies to reach ${f2(r.tg.mid)} s: roughly ${f0(need/Math.max(pam,0.05))} m² of ${esc(pm.n.toLowerCase())}.`,'Spread it over at least two non-parallel surfaces to avoid flutter echo.'));
+  else c.push(li('ref',`The room is about ${f0(-need)} m² of absorption too dead for ${f2(r.tg.mid)} s. Swap some absorbent finish for hard or diffusing surfaces.`));
+ }
+ const t125=r.sab[0]/Tm;
+ if(['con','mus'].includes(r.use)){const br=(r.sab[0]+r.sab[1])/(r.sab[2]+r.sab[3]);c.push(li(br>=1.1&&br<=1.45?'ok':'ref',`Bass ratio ${f2(br)} (target 1.1 to 1.45 for warmth).`,'Thin timber panelling and light ceilings absorb bass; heavy plaster and thick timber keep it.'))}
+ else c.push(li(t125<=1.45?'ok':'bad',`T at 125 Hz is ${f0(t125*100)}% of mid T${t125>1.45?': boomy, add a membrane or deep porous absorber':''}.`,'DIN 18041 allows up to about 145% at 125 Hz in speech rooms.'));
+ if(r.use==='cin'&&seats){const vs=r.V/seats;c.push(li(vs>=4&&vs<=6?'ok':'ref',`${f1(vs)} m³ per seat; TCVN 9827:2013 asks 4 to 6 m³.`))}
+ if(r.use==='con'&&seats){const vs=r.V/seats;c.push(li(vs>=8&&vs<=12?'ok':'ref',`${f1(vs)} m³ per seat; symphony halls typically 8 to 12 m³ per seat.`))}
+ if(['cls','inc','lec'].includes(r.use))c.push(li('inf','Keep the ceiling centre reflective over a lecture area, or the back rows lose the useful ceiling reflection; put absorbers at the rear wall to stop echo.'));
+ $('rChk').innerHTML=c.join('');
+ $('rTab').innerHTML=`<thead><tr><th>Band, Hz</th>${BL.map(b=>`<th>${b}</th>`).join('')}</tr></thead><tbody>`+
+ r.parts.map(p=>`<tr><td style="text-align:left">${esc(p.n)}: ${esc(p.m.n)}, ${f0(p.a)} m²</td>${p.m.a.map(a=>`<td>${f1(a*p.a)}</td>`).join('')}</tr>`).join('')+
+ `<tr><th>Air 4mV</th>${r.air.map(a=>`<td>${f1(a)}</td>`).join('')}</tr><tr><th>Total A, m²</th>${r.A.map((a,i)=>`<td><b>${f0(a+r.air[i])}</b></td>`).join('')}</tr><tr><th>T Sabine, s</th>${r.sab.map(t=>`<td><b>${f2(t)}</b></td>`).join('')}</tr><tr><th>T Eyring, s</th>${r.eyr.map(t=>`<td>${f2(t)}</td>`).join('')}</tr></tbody>`;
+ drawRoom(r);drawRT(r);
+}
+function drawRoom(r){
+ const {L,W,H}=r,cs=Math.cos(35*Math.PI/180)*0.55,sn=Math.sin(35*Math.PI/180)*0.55;
+ const k=Math.min(640/(L+W*cs),400/(H+W*sn));
+ const ox=80+(640-k*(L+W*cs))/2,oy=470-(400-k*(H+W*sn))/2;
+ const p=(x,y,z)=>[ox+k*(x+y*cs),oy-k*(z+y*sn)];
+ const poly=(pts,fill,o='')=>`<polygon points="${P(pts)}" fill="${fill}" stroke="var(--ink)" stroke-width="1.5" ${o}/>`;
+ const a=id=>amid(M[$(id).value].a);
+ let s=DEFS('rm');
+ s+=poly([p(0,W,0),p(L,W,0),p(L,W,H),p(0,W,H)],acol(a('rs_ends')));
+ s+=poly([p(0,0,0),p(0,W,0),p(0,W,H),p(0,0,H)],acol(a('rs_sides')));
+ s+=poly([p(0,0,0),p(L,0,0),p(L,W,0),p(0,W,0)],acol(a('rs_floor')));
+ if(r.seatA>0){const f=Math.min(1,r.seatA/(L*W*0.9));const x0=L*(1-f);s+=poly([p(x0,0.05*W,0),p(L,0.05*W,0),p(L,0.95*W,0),p(x0,0.95*W,0)],`url(#rmhat)`,'stroke-dasharray="4 3"')}
+ if(r.panA>0){const hb=Math.min(H*0.55,r.panA/(L+W));const z0=Math.min(0.9,H-hb);s+=poly([p(0.05*L,W,z0),p(0.95*L,W,z0),p(0.95*L,W,z0+hb),p(0.05*L,W,z0+hb)],acol(a('rs_pm')),'stroke-width="2.5"');s+=poly([p(0,0.05*W,z0),p(0,0.95*W,z0),p(0,0.95*W,z0+hb),p(0,0.05*W,z0+hb)],acol(a('rs_pm')),'stroke-width="2.5"')}
+ s+=poly([p(0,0,H),p(L,0,H),p(L,W,H),p(0,W,H)],acol(a('rs_ceil')),'fill-opacity=".45" stroke-dasharray="6 4"');
+ s+=`<polyline points="${P([p(0,0,H),p(L,0,H),p(L,0,0)])}" fill="none" stroke="var(--ink)" stroke-dasharray="6 4"/><polyline points="${P([p(L,0,H),p(L,W,H),p(L,W,0)])}" fill="none" stroke="var(--ink)" stroke-dasharray="6 4"/>`;
+ const lab=(pt,t,o)=>T(pt[0],pt[1],t,Object.assign({s:15},o));
+ const nm=id=>esc(M[$(id).value].n.split(',')[0]);
+ s+=lab(p(L/2,W,H*0.82),'End wall: '+nm('rs_ends'),{b:1});
+ s+=lab(p(0,W/2,H*0.25),'Side wall: '+nm('rs_sides'),{b:1,a:'start'});
+ s+=lab(p(L*0.35,W*0.3,0),'Floor: '+nm('rs_floor'),{b:1});
+ s+=lab(p(L/2,W/2,H),'Ceiling: '+nm('rs_ceil'),{b:1});
+ const d1=p(0,0,0),d2=p(L,0,0);s+=ln(d1[0],d1[1]+22,d2[0],d2[1]+22,'var(--blue)',1.5,'marker-start="url(#rmmb)" marker-end="url(#rmmb)"')+T((d1[0]+d2[0])/2,d1[1]+42,`L ${f1(L)} m`,{c:'var(--blue)',b:1});
+ const h1=p(L,0,0),h2=p(L,0,H);s+=ln(h1[0]+16,h1[1],h2[0]+16,h2[1],'var(--blue)',1.5,'marker-start="url(#rmmb)" marker-end="url(#rmmb)"')+T(h1[0]+30,(h1[1]+h2[1])/2,`H ${f1(H)} m`,{c:'var(--blue)',b:1,a:'start'});
+ const w1=p(L,0,0),w2=p(L,W,0);s+=T((w1[0]+w2[0])/2+18,(w1[1]+w2[1])/2+14,`W ${f1(W)} m`,{c:'var(--blue)',b:1,a:'start'});
+ s+=T(20,30,`V = ${f0(r.V)} m³ · T = ${f2((r.sab[2]+r.sab[3])/2)} s`,{a:'start',s:20,b:1});
+ const sv=$('svR');sv.setAttribute('viewBox','0 0 800 540');sv.innerHTML=s;
+}
+function drawRT(r){
+ const x0=70,x1=740,y0=280,y1=30;
+ const mx=Math.max(2.4,...r.sab,...r.eyr,r.tg.hi*1.5);const tmax=Math.ceil(mx*2)/2;
+ const X=i=>x0+(i+0.5)*(x1-x0)/6,Y=t=>y0-(t/tmax)*(y0-y1);
+ let s=DEFS('rt');
+ for(let t=0;t<=tmax+1e-9;t+=tmax>3?1:0.5){s+=ln(x0,Y(t),x1,Y(t),'var(--line)',1)+T(x0-8,Y(t)+5,f1(t),{a:'end',s:14})}
+ const fac=[[0.8,1.45],[0.8,1.2],[0.8,1.2],[0.8,1.2],[0.8,1.2],[0.65,1.2]];
+ const up=BANDS.map((_,i)=>[X(i),Y(Math.min(tmax,r.tg.mid*fac[i][1]*(r.tg.hi/(r.tg.mid*1.2)||1)))]);
+ const lo=BANDS.map((_,i)=>[X(i),Y(r.tg.lo*fac[i][0]/0.8)]);
+ s+=`<polygon points="${P(up.concat(lo.reverse()))}" fill="var(--okbg)" stroke="var(--ok)" stroke-dasharray="5 4"/>`;
+ s+=`<polyline points="${P(r.sab.map((t,i)=>[X(i),Y(Math.min(t,tmax))]))}" fill="none" stroke="var(--blue)" stroke-width="3.5"/>`;
+ s+=`<polyline points="${P(r.eyr.map((t,i)=>[X(i),Y(Math.min(t,tmax))]))}" fill="none" stroke="var(--amber)" stroke-width="3" stroke-dasharray="8 5"/>`;
+ r.sab.forEach((t,i)=>{s+=`<circle cx="${X(i)}" cy="${Y(Math.min(t,tmax))}" r="5" fill="var(--blue)"/>`+T(X(i),Y(Math.min(t,tmax))-12,f2(t),{s:14,b:1,c:'var(--blue)'})});
+ BANDS.forEach((b,i)=>{s+=T(X(i),y0+24,BL[i],{s:15})});
+ s+=T((x0+x1)/2,y0+46,'Octave band centre frequency, Hz',{s:15,c:'var(--mute)'})+T(22,(y0+y1)/2,'T, s',{s:15,r:-90,c:'var(--mute)'});
+ s+=ln(x0,y0,x1,y0,'var(--ink)',1.5);
+ $('svRT').innerHTML=s;
+}
+function rtInit(){
+ rtBuild();
+ const sv=store.get('ac-rt',null);
+ seg('rUse',k=>{rtLoad(k);rtUI()});
+ rtLoad('cls');
+ if(sv&&USES[sv.use]){segSet('rUse',sv.use);rtLoad(sv.use);setPair('rL',sv.L);setPair('rW',sv.W);setPair('rH',sv.H)}
+ ['rL','rW','rH','rA','rP'].forEach(id=>pair(id,rtUI));
+ $('rSurf').addEventListener('change',rtUI);
+ rtUI();
+}
+
+/* ================= WALL INSULATION ================= */
+const WALLS=[
+ {id:'b110',n:'Clay brick 110 mm, 15 mm plaster both sides',m:250,Rw:45,C:-1,Ctr:-4,L:[['plaster',15],['brick',110],['plaster',15]]},
+ {id:'b220',n:'Clay brick 220 mm, plaster both sides',m:470,Rw:53,C:-1,Ctr:-5,L:[['plaster',15],['brick',220],['plaster',15]]},
+ {id:'aac100',n:'AAC block 100 mm (600 kg/m³), plaster',m:100,Rw:40,C:-1,Ctr:-4,L:[['plaster',12],['aac',100],['plaster',12]],v:1},
+ {id:'aac200',n:'AAC block 200 mm, plaster',m:170,Rw:45,C:-1,Ctr:-4,L:[['plaster',12],['aac',200],['plaster',12]],v:1},
+ {id:'hb100',n:'Hollow concrete block 100 mm, plaster',m:190,Rw:44,C:-1,Ctr:-5,L:[['plaster',15],['block',100],['plaster',15]]},
+ {id:'rc150',n:'Reinforced concrete 150 mm',m:360,Rw:54,C:-1,Ctr:-5,L:[['rc',150]]},
+ {id:'rc200',n:'Reinforced concrete 200 mm',m:480,Rw:58,C:-1,Ctr:-6,L:[['rc',200]]},
+ {id:'gs1',n:'Steel stud 75 mm, 1 × 12.5 gypsum each side, empty',m:22,Rw:35,C:-3,Ctr:-9,L:[['gyp',12.5],['gap',75],['gyp',12.5]]},
+ {id:'gs1i',n:'Steel stud 75 mm, 1 × 12.5 gypsum each side, 50 mm wool',m:24,Rw:43,C:-4,Ctr:-11,L:[['gyp',12.5],['wool',75],['gyp',12.5]]},
+ {id:'gs2i',n:'Steel stud 75 mm, 2 × 12.5 gypsum each side, 50 mm wool',m:45,Rw:51,C:-4,Ctr:-11,L:[['gyp',25],['wool',75],['gyp',25]]},
+ {id:'gsd',n:'Twin steel studs, 2 × 12.5 gypsum each side, 2 × 50 mm wool',m:46,Rw:60,C:-4,Ctr:-12,L:[['gyp',25],['wool',75],['gap',20],['wool',75],['gyp',25]],v:1},
+ {id:'blin',n:'Brick 110 + independent gypsum lining, 50 mm wool',m:265,Rw:56,C:-2,Ctr:-7,L:[['plaster',15],['brick',110],['gap',10],['wool',50],['gyp',25]],v:1}
+];
+const DOORS=[['0','No door',0],['20','Hollow-core door, no seals',20],['30','Solid-core 40 mm door with seals',30],['40','Acoustic door set, rated',40],['50','Two doors with a lobby',50]];
+const REQ=[
+ ['Wall between apartments, or apartment and stair or lobby',45,'QCXDVN 05:2008 Table 7.1 row 5'],
+ ['Wall between an apartment and a shop',50,'QCXDVN 05:2008 Table 7.1 row 6'],
+ ['Partition inside one apartment',40,'QCXDVN 05:2008 Table 7.1 row 7'],
+ ['Door to stair, lobby or corridor (door only)',20,'QCXDVN 05:2008 Table 7.1 row 8'],
+ ['Hotel room to room (good practice)',50,'Operator brands commonly ask R′w 50 to 55 '+V],
+ ['Classroom to classroom',45,'BB93-type target D<sub>nT,w</sub> about 45 dB '+V],
+ ['Hospital consulting room to corridor or room (speech privacy)',47,'HTM 08-01-type privacy target '+V],
+ ['Karaoke or bar room to an apartment',62,'Derived: 95 dBA source must fall to 40 dBA at night (QCVN 26:2025 Table 3, same building, area B)'],
+ ['Recording studio to neighbouring room',65,'Common practice for room-in-room studios']
+];
+const LCOL={plaster:'#efe7da',brick:'url(#wwbrk)',aac:'#f3efe2',block:'#cfd3d8',rc:'url(#wwcon)',gyp:'#ffffff',gap:'none',wool:'url(#wwwool)',glass:'#bfe3f2'};
+function insBuild(){
+ $('wReq').innerHTML=REQ.map((r,i)=>`<option value="${i}">${esc(r[0])} (${r[1]} dB)</option>`).join('');
+ $('wAs').innerHTML=WALLS.map(w=>`<option value="${w.id}">${esc(w.n)} · R<sub></sub>w ${w.Rw}</option>`).join('').replace(/<sub><\/sub>/g,'');
+ $('wD').innerHTML=DOORS.map(d=>`<option value="${d[0]}">${esc(d[1])}${d[2]?` · Rw ${d[2]}`:''}</option>`).join('');
+}
+function insCalc(){
+ const w=WALLS.find(x=>x.id===$('wAs').value),S=num('wS'),Vr=num('wV'),dR=+$('wD').value,g=num('wG');
+ const Sd=dR?1.9:0,Sg=g/1000*0.9;
+ const Sw=Math.max(0.1,S-Sd-Sg);
+ const tau=(Sw*10**(-w.Rw/10)+(dR?Sd*10**(-dR/10):0)+Sg)/S;
+ const Rc=-10*lg(tau);
+ const Rfl=+segV('wFl');
+ const lw=w.m<150?1:0;
+ const Rp=-10*lg(10**(-Rc/10)+10**(-Rfl/10))-lw;
+ const Dn=Rp+10*lg(0.32*Vr/S);
+ const req=REQ[+$('wReq').value];
+ const L1=+segV('wSrc'),L2=L1-Dn;
+ const tauC=(Sw*10**(-(w.Rw+w.Ctr)/10)+(dR?Sd*10**(-(dR-3)/10):0)+Sg)/S;
+ const RcCtr=-10*lg(tauC);
+ return {w,S,Vr,dR,g,Sd,Sg,Rc,Rfl,Rp,Dn,req,L1,L2,RcCtr,lw};
+}
+function insUI(){
+ const r=insCalc();const isDoor=r.req[0].startsWith('Door');
+ const val=isDoor?(r.dR||0):r.Rp;const ok=val>=r.req[1];
+ $('wBig').textContent=(isDoor?'Rw ':'R′w ')+(isDoor?f0(val):f1(val))+' dB';$('wBig').className='big sm'+(ok?' zero':'');
+ $('wVer').innerHTML=`${ok?'Meets':'Fails'} ${r.req[1]} dB for "${esc(r.req[0].toLowerCase())}". <small style="color:var(--mute)">${r.req[2]}</small>`;
+ $('wKv').innerHTML=`<dt>Wall alone, lab R<sub>w</sub></dt><dd>${r.w.Rw} dB${r.w.v?' ⚑':''}</dd><dt>Surface mass</dt><dd>${f0(r.w.m)} kg/m²</dd><dt>With door and gaps</dt><dd>${f1(r.Rc)} dB</dd><dt>On site with flanking, R′<sub>w</sub></dt><dd>${f1(r.Rp)} dB</dd><dt>Standardised D<sub>nT,w</sub></dt><dd>${f1(r.Dn)} dB</dd><dt>Traffic and bass, R<sub>w</sub> + C<sub>tr</sub></dt><dd>${f1(r.RcCtr)} dB</dd><dt>Level next door</dt><dd>${f0(r.L2)} dBA</dd>`;
+ const c=[];
+ c.push(li(ok?'ok':'bad',`${isDoor?'Door':'Apparent'} insulation ${f1(val)} dB against ${r.req[1]} dB required.`,r.req[2]));
+ if(r.dR&&!isDoor&&r.Rc<r.w.Rw-3)c.push(li('bad',`The door pulls the wall from ${r.w.Rw} to ${f1(r.Rc)} dB. Use a better door set, a lobby, or move the door to a corridor wall.`));
+ if(r.g>0)c.push(li('bad',`A ${r.g} mm gap (${f2(r.Sg*1e4/1e4)} m²) alone limits the wall to about ${f0(-10*lg(r.Sg/r.S))} dB. Fit drop seals and perimeter gaskets; seal sockets and pipes with acoustic sealant.`));
+ if(r.w.Rw-r.Rp>4)c.push(li('ref',`Flanking costs ${f1(r.w.Rw-r.Rp)} dB. A better wall will not help until junctions improve: break screeds and tiles at the wall line, line the façade, run the wall up to the slab soffit, not the false ceiling.`));
+ const audible=r.L2<=25?'inaudible':r.L2<=35?'faint':r.L2<=45?'clearly audible':'loud and intelligible';
+ c.push(li(r.L2<=35?'ok':'ref',`${r.L1} dBA in the source room arrives at about ${f0(r.L2)} dBA: ${audible} against a quiet 30 dBA background.`));
+ if(r.L1>=95)c.push(li(r.L2<=40?'ok':'bad',`QCVN 26:2025 Table 3, business in the same building, area B: 50 / 45 / 40 dBA day, evening, night. Predicted ${f0(r.L2)} dBA.`));
+ if(r.w.m<150)c.push(li('inf','Lightweight wall: low-frequency performance (C<sub>tr</sub>) is weak, so music bass and home cinema pass more than R<sub>w</sub> suggests.'));
+ if(r.w.v)c.push(li('ref','Typical value for this build-up '+V+'; use the supplier\'s test report.'));
+ $('wChk').innerHTML=c.join('');
+ drawWall(r);
+}
+function drawWall(r){
+ const tot=r.w.L.reduce((s,l)=>s+l[1],0),k=Math.min(1.1,220/tot);
+ const wpx=tot*k,cx=450,xL=cx-wpx/2,yT=90,yB=430;
+ let s=DEFS('ww');
+ s+=`<rect x="20" y="40" width="860" height="50" fill="url(#wwcon)" stroke="var(--ink)"/><rect x="20" y="430" width="860" height="50" fill="url(#wwcon)" stroke="var(--ink)"/>`;
+ s+=T(40,70,'Slab above',{a:'start',s:15,c:'var(--mute)'})+T(40,462,'Floor slab',{a:'start',s:15,c:'var(--mute)'});
+ let x=xL;r.w.L.forEach((l,i)=>{const w=l[1]*k;s+=`<rect x="${x.toFixed(1)}" y="${yT}" width="${w.toFixed(1)}" height="${yB-yT}" fill="${LCOL[l[0]]==='none'?'var(--paper)':LCOL[l[0]].replace('ww','ww')}" stroke="var(--ink)" stroke-width="1"/>`;
+  const ly=yT+30+i*32;s+=ln(x+w/2,ly,cx+wpx/2+30+(i%2)*0,ly,'var(--mute)',1)+'';x+=w});
+ x=xL;const labs=r.w.L.map(l=>`${{plaster:'Plaster',brick:'Brick',aac:'AAC block',block:'Hollow block',rc:'Concrete',gyp:'Gypsum',gap:'Air gap',wool:'Mineral wool',glass:'Glass'}[l[0]]} ${l[1]}`);
+ labs.forEach((t,i)=>{s+=T(cx+wpx/2+36,yT+35+i*32,t+' mm',{a:'start',s:14})});
+ s+=ln(xL,yB+66,xL+wpx,yB+66,'var(--blue)',1.5,'marker-start="url(#wwmb)" marker-end="url(#wwmb)"')+ln(xL,yB+50,xL,yB+74,'var(--blue)',1)+ln(xL+wpx,yB+50,xL+wpx,yB+74,'var(--blue)',1)+T(cx,yB+92,`${f0(tot)} mm · ${f0(r.w.m)} kg/m²`,{s:15,c:'var(--blue)',b:1});
+ // source
+ s+=`<g transform="translate(110,250)"><rect x="-22" y="-30" width="30" height="60" rx="4" fill="var(--ink)"/><circle cx="-7" cy="-12" r="8" fill="var(--bg)"/><circle cx="-7" cy="12" r="11" fill="var(--bg)"/>${[24,42,60].map(rr=>`<path d="M${rr},-${rr*0.8} A${rr},${rr} 0 0 1 ${rr},${rr*0.8}" fill="none" stroke="var(--red)" stroke-width="3"/>`).join('')}</g>`;
+ s+=T(140,160,`Source room ${r.L1} dBA`,{s:19,b:1,c:'var(--red)'});
+ // direct path
+ s+=ln(200,250,xL+wpx+130,250,'var(--red)',6,'marker-end="url(#wwmr)"')+T(cx,240,`R′w ${f1(r.Rp)} dB`,{s:18,b:1,c:'var(--red)'});
+ // flanking
+ s+=`<path d="M220,330 C ${xL-40},400 ${xL-20},450 ${cx},455 S ${xL+wpx+40},400 ${xL+wpx+180},330" fill="none" stroke="var(--amber)" stroke-width="3" stroke-dasharray="9 6" marker-end="url(#wwma)"/>`+T(cx,415,'flanking via slab',{s:14,c:'var(--amber)',b:1});
+ s+=`<path d="M220,160 C ${xL-40},90 ${xL},65 ${cx},65 S ${xL+wpx+40},90 ${xL+wpx+180},160" fill="none" stroke="var(--amber)" stroke-width="3" stroke-dasharray="9 6" marker-end="url(#wwma)"/>`;
+ if(r.g>0||r.dR){s+=`<rect x="${xL-3}" y="${yB-60}" width="${wpx+6}" height="${r.g>0?8:4}" fill="var(--blue)"/>`+ln(220,yB-56,xL+wpx+150,yB-56,'var(--blue)',3,'stroke-dasharray="6 5" marker-end="url(#wwmb)"')+T(cx,yB-70,r.dR?`door Rw ${r.dR}${r.g?`, gap ${r.g} mm`:''}`:`gap ${r.g} mm`,{s:14,c:'var(--blue)',b:1})}
+ // receiver
+ s+=`<g transform="translate(790,250)"><path d="M-14,-28 C14,-36 26,-6 10,8 C2,16 6,26 -6,28 C-16,30 -20,20 -18,14" fill="none" stroke="var(--ink)" stroke-width="4"/><path d="M-4,-12 C6,-14 10,-4 2,2" fill="none" stroke="var(--ink)" stroke-width="3"/></g>`;
+ s+=T(760,160,`Next door ${f0(r.L2)} dBA`,{s:19,b:1,c:r.L2<=35?'var(--ok)':'var(--red)'});
+ s+=T(760,186,`D<tspan font-size="11" dy="4">nT,w</tspan><tspan dy="-4"> ${f1(r.Dn)} dB</tspan>`,{s:15,c:'var(--mute)'});
+ const sv=$('svW');sv.setAttribute('viewBox','0 0 900 540');sv.innerHTML=s;
+}
+function insInit(){
+ insBuild();
+ const sv=store.get('ac-ins',null);if(sv){$('wReq').value=sv.r;$('wAs').value=sv.a}
+ ['wReq','wAs','wD'].forEach(id=>$(id).addEventListener('change',()=>{store.set('ac-ins',{r:$('wReq').value,a:$('wAs').value});insUI()}));
+ ['wS','wV','wG'].forEach(id=>pair(id,insUI));
+ seg('wSrc',insUI);seg('wFl',insUI);
+ insUI();
+}
+
+/* ================= MASS LAW + ISO 717 ================= */
+const C0=343;
+const MM={conc:['Concrete',2300,3500,.05],brick:['Clay brick, solid',1800,2600,.05],aac:['AAC block',600,1900,.05],block:['Hollow concrete block (effective)',1400,2500,.05],gyp:['Gypsum board',800,2000,.04],glass:['Glass',2500,5200,.04],ply:['Plywood or MDF',650,3000,.04],steel:['Steel sheet',7850,5100,.02]};
+const TO=[50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250,1600,2000,2500,3150,4000,5000];
+const REF=[33,36,39,42,45,48,51,52,53,54,55,56,56,56,56,56];
+const SPC=[-29,-26,-23,-21,-19,-17,-15,-13,-12,-11,-10,-9,-9,-9,-9,-9];
+const SPT=[-20,-20,-18,-16,-15,-14,-13,-12,-11,-9,-8,-9,-10,-11,-13,-15];
+const ML=(m,f)=>20*lg(m*f)-47;
+function Rs(m,fc,eta,f){
+ const ml=ML(m,f);
+ const atc=ML(m,fc)+10*lg(2*eta/Math.PI);
+ if(f<fc/2)return Math.max(ml,0);
+ if(f<fc){const a=Math.max(ML(m,fc/2),0),t=Math.log2(f/(fc/2));return a+(atc-a)*t}
+ return Math.min(ml,ML(m,f)+10*lg(2*eta*f/(Math.PI*fc)));
+}
+function leaf(id,t){const d=MM[id];const m=d[1]*t/1000;const fc=C0*C0/(1.8*d[2]*t/1000);return {m,fc,eta:d[3],n:d[0],t}}
+function mlCurve(){
+ const l1=leaf($('m1M').value,num('m1T')),dbl=$('mDbl').checked;
+ let l2=null,d=0,f0r=0,fl=0;
+ const R=TO.map(f=>{
+  if(!dbl)return Rs(l1.m,l1.fc,l1.eta,f);
+  l2=leaf($('m2M').value,num('m2T'));d=num('mD')/1000;
+  const mt=l1.m+l2.m,fcT=Math.min(l1.fc,l2.fc);
+  f0r=59.3*Math.sqrt(mt/(d*l1.m*l2.m));fl=55/d;
+  const Rt=Rs(mt,fcT,0.05,f);
+  let r;
+  if(f<=f0r)r=Rt-5*(f/f0r)**2;
+  else{const r1=Rs(l1.m,l1.fc,l1.eta,f),r2=Rs(l2.m,l2.fc,l2.eta,f);r=f<fl?r1+r2+20*lg(f*d)-29:r1+r2+6;if(!$('mWool').checked)r-=6;r=Math.max(r,Rt-5)}
+  const cap=+$('mBr').value;r=Math.min(r,Rt+cap);
+  return Math.min(r,85);
+ });
+ return {R,l1,l2,dbl,d,f0r,fl};
+}
+function rate(R16){
+ let best=-99;for(let s=-60;s<=60;s++){const u=REF.reduce((a,v,i)=>a+Math.max(0,v+s-R16[i]),0);if(u<=32)best=s}
+ const Rw=52+best;
+ const X=sp=>-10*lg(sp.reduce((a,v,i)=>a+10**((v-R16[i])/10),0));
+ return {Rw,s:best,C:Math.round(X(SPC))-Rw,Ctr:Math.round(X(SPT))-Rw,unf:REF.map((v,i)=>Math.max(0,v+best-R16[i]))};
+}
+function mlUI(){
+ $('mL2').hidden=!$('mDbl').checked;
+ const c=mlCurve();const R16=c.R.slice(3,19).map(v=>Math.round(v*10)/10);const r=rate(R16);
+ $('mBig').textContent=`Rw ${r.Rw} dB`;$('mBig').className='big';
+ $('mVer').innerHTML=`Estimated rating R<sub>w</sub> (C; C<sub>tr</sub>) = <b>${r.Rw} (${r.C}; ${r.Ctr}) dB</b>. R<sub>w</sub> + C = ${r.Rw+r.C} dB (speech, TV), R<sub>w</sub> + C<sub>tr</sub> = ${r.Rw+r.Ctr} dB (traffic, bass). Sum of unfavourable deviations ${f1(r.unf.reduce((a,b)=>a+b,0))} dB (≤ 32).`;
+ const mt=c.l1.m+(c.dbl&&c.l2?c.l2.m:0);
+ $('mKv').innerHTML=`<dt>Surface mass</dt><dd>${f0(mt)} kg/m²</dd><dt>Coincidence, leaf 1</dt><dd>${f0(c.l1.fc)} Hz</dd>${c.dbl&&c.l2?`<dt>Coincidence, leaf 2</dt><dd>${f0(c.l2.fc)} Hz</dd><dt>Mass-air-mass resonance f<sub>0</sub></dt><dd>${f0(c.f0r)} Hz</dd><dt>Cavity limit f<sub>l</sub></dt><dd>${f0(c.fl)} Hz</dd>`:''}<dt>Mass-law check (37.5 lg m − 42)</dt><dd>${mt>=150?f0(37.5*lg(mt)-42)+' dB':'not valid below 150 kg/m²'}</dd>`;
+ $('mlTab').innerHTML=`<thead><tr><th>Hz</th>${TO.slice(3,19).map(f=>`<th>${f>=1000?(f/1000)+'k':f}</th>`).join('')}</tr></thead><tbody><tr><th>R, dB</th>${R16.map(v=>`<td>${f1(v)}</td>`).join('')}</tr><tr><th>Ref + shift</th>${REF.map(v=>`<td>${v+r.s}</td>`).join('')}</tr><tr><th>Unfav.</th>${r.unf.map(v=>`<td${v>0?' style="color:var(--red);font-weight:bold"':''}>${v>0?f1(v):'–'}</td>`).join('')}</tr></tbody>`;
+ const x0=70,x1=760,y0=360,y1=30,Rmax=90;
+ const X=i=>x0+i*(x1-x0)/(TO.length-1),Y=v=>y0-clamp(v,0,Rmax)/Rmax*(y0-y1);
+ let s=DEFS('ml');
+ for(let v=0;v<=Rmax;v+=10)s+=ln(x0,Y(v),x1,Y(v),'var(--line)',1)+T(x0-8,Y(v)+5,v,{a:'end',s:14});
+ TO.forEach((f,i)=>{if([63,125,250,500,1000,2000,4000].includes(f))s+=ln(X(i),y0,X(i),y1,'var(--line)',1)+T(X(i),y0+22,f>=1000?(f/1000)+'k':f,{s:14})});
+ s+=`<rect x="${X(3)}" y="${y1}" width="${X(18)-X(3)}" height="${y0-y1}" fill="var(--paper)" opacity=".5"/>`;
+ r.unf.forEach((u,i)=>{if(u>0)s+=`<rect x="${X(i+3)-6}" y="${Y(REF[i]+r.s)}" width="12" height="${Y(R16[i])-Y(REF[i]+r.s)}" fill="var(--redbg)" stroke="var(--red)"/>`});
+ s+=`<polyline points="${P(REF.map((v,i)=>[X(i+3),Y(v+r.s)]))}" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="8 5"/>`;
+ s+=`<polyline points="${P(c.R.map((v,i)=>[X(i),Y(v)]))}" fill="none" stroke="var(--blue)" stroke-width="3.5"/>`;
+ s+=ln(X(10),Y(REF[7]+r.s),X(10),Y(REF[7]+r.s)-40,'var(--red)',1.5,'marker-start="url(#mlmr)"')+T(X(10),Y(REF[7]+r.s)-46,`Rw = ${r.Rw} at 500 Hz`,{s:15,b:1,c:'var(--red)'});
+ const fx=f=>{let i=TO.findIndex(t=>t>=f);if(i<=0)return X(0);const a=TO[i-1],b=TO[i];return X(i-1)+(X(i)-X(i-1))*Math.log(f/a)/Math.log(b/a)};
+ const mark=(f,t)=>{if(f>=50&&f<=5000)s+=ln(fx(f),y1,fx(f),y0,'var(--amber)',1.5,'stroke-dasharray="4 4"')+T(fx(f)+4,y1+16,t,{a:'start',s:13,c:'var(--amber)',b:1})};
+ mark(c.l1.fc,'fc '+f0(c.l1.fc));if(c.dbl&&c.l2){mark(c.l2.fc,'fc₂ '+f0(c.l2.fc));mark(c.f0r,'f₀ '+f0(c.f0r))}
+ s+=T((x0+x1)/2,y0+44,'One-third octave band, Hz (rated range 100–3150 Hz shaded)',{s:14,c:'var(--mute)'})+T(24,(y0+y1)/2,'R, dB',{s:15,r:-90,c:'var(--mute)'});
+ $('svML').innerHTML=s;
+}
+function mlInit(){
+ const opts=Object.entries(MM).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+ $('m1M').innerHTML=opts;$('m2M').innerHTML=opts;$('m1M').value='brick';$('m2M').value='gyp';
+ const PRE={b110:['brick',140,0],rc200:['conc',200,0],gyp:['gyp',25,1,'gyp',25,75,1,'15'],glz:['glass',6,1,'glass',6,12,0,'99'],lin:['brick',140,1,'gyp',25,60,1,'99']};
+ $('mPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[b.dataset.p];$('m1M').value=p[0];$('m1T').value=p[1];$('mDbl').checked=!!p[2];if(p[2]){$('m2M').value=p[3];$('m2T').value=p[4];setPair('mD',p[5]);$('mWool').checked=!!p[6];$('mBr').value=p[7]}mlUI()});
+ ['m1M','m1T','m2M','m2T','mDbl','mWool','mBr'].forEach(id=>$(id).addEventListener('input',mlUI));
+ pair('mD',mlUI);mlUI();
+}
+
+/* ================= FLOORS ================= */
+const SLABS=[['rc120','RC slab 120 mm',288],['rc150','RC slab 150 mm',360],['rc200','RC slab 200 mm',480],['rc250','RC flat slab 250 mm',600],['hc200','Hollow-core plank 200 mm + 50 mm topping',380],['clt','CLT 200 mm (mass timber)',95]];
+const COVERS=[['tile','Ceramic tile on mortar bed',0,30,0],['vinyl','Vinyl sheet 2 mm',4,8,0],['cvinyl','Cushioned vinyl 4 mm',16,8,1],['lam','Laminate on 3 mm foam underlay',18,14,1],['eng','Engineered timber on 5 mm rubber mat',22,20,1],['tmat','Tile on 5 mm acoustic rubber mat',17,32,1],['carpet','Carpet on underlay',30,14,1],['fs10','Floating screed 50 mm on 10 mm PE foam',20,70,1],['fs25','Floating screed 50 mm on 25 mm mineral wool',30,85,1]];
+const CEILS=[['0','No ceiling, slab soffit exposed',0],['3','Gypsum ceiling on rigid hangers',3],['8','Gypsum ceiling on resilient hangers, wool above',8]];
+function flBuild(){$('fS').innerHTML=SLABS.map(s=>`<option value="${s[0]}">${esc(s[1])} · ${s[2]} kg/m²</option>`).join('');$('fS').value='rc150';$('fC').innerHTML=COVERS.map(c=>`<option value="${c[0]}">${esc(c[1])} · ΔLw ${c[2]} dB</option>`).join('');$('fCl').innerHTML=CEILS.map(c=>`<option value="${c[0]}">${esc(c[1])}${+c[2]?` · −${c[2]} dB`:''}</option>`).join('');$('fCl').value='3'}
+function flUI(){
+ const sl=SLABS.find(s=>s[0]===$('fS').value),cv=COVERS.find(c=>c[0]===$('fC').value),cl=+$('fCl').value,sk=$('fSk').checked;
+ const Leq=sl[0]==='clt'?85:164-35*lg(sl[2]);
+ const pen=(!sk&&cv[4])?Math.min(cv[2],8):0;
+ const Ln=Leq-cv[2]+pen-cl+2;
+ const Rair=sl[0]==='clt'?40:37.5*lg(sl[2]+(cv[0].startsWith('fs')?110:0))-42+(cv[0].startsWith('fs')?3:0)-2;
+ $('fBig').textContent=`L′n,w ${f0(Ln)} dB`;$('fBig').className='big sm'+(Ln<=55?' zero':'');
+ $('fVer').innerHTML=`Impact sound in the room below (lower is better). Bare floor L<sub>n,w,eq</sub> ${f0(Leq)} dB${sl[0]==='clt'?' '+V:''}.`;
+ $('fKv').innerHTML=`<dt>Slab surface mass</dt><dd>${sl[2]} kg/m²</dd><dt>Finish improvement ΔL<sub>w</sub></dt><dd>−${cv[2]} dB</dd>${pen?`<dt>Bridged edges</dt><dd>+${pen} dB</dd>`:''}<dt>Ceiling below</dt><dd>−${cl} dB</dd><dt>Flanking K</dt><dd>+2 dB</dd><dt>Airborne R′<sub>w</sub> estimate</dt><dd>${f0(Rair)} dB</dd>`;
+ const c=[];
+ c.push(li(Ln<=73?'ok':'bad',`QCXDVN 05:2008 floor between apartments: 73 dB impact index, airborne 45 dB.`,'Reading the 73 dB as a maximum L′n,w '+V));
+ c.push(li(Rair>=45?'ok':'bad',`Airborne R′w about ${f0(Rair)} dB against 45 dB (QCXDVN 05:2008 row 1).`));
+ c.push(li(Ln<=62?'ok':'bad',`UK Approved Document E: L′nT,w ≤ 62 dB.`));
+ c.push(li(Ln<=55?'ok':'ref',`Good practice for premium apartments and hotels: L′n,w ≤ 50 to 55 dB.`));
+ if(!sk&&cv[4])c.push(li('bad','Edges bridged: mortar or skirting ties the floating layer to the wall. Fit a 5 to 10 mm perimeter strip up to finished level and seal the skirting with a flexible bead.'));
+ if(cv[0]==='tile')c.push(li('ref','Tile on mortar straight on the slab is the usual Vietnamese detail and gives no impact improvement. Add a resilient mat or a floating screed.'));
+ if(sl[0]==='clt')c.push(li('inf','Mass timber needs a heavy floating screed plus an independent ceiling; low-frequency thudding is the weak point.'));
+ $('fChk').innerHTML=c.join('');
+ // drawing
+ const k=1.1,sT=(sl[0]==='clt'?200:{rc120:120,rc150:150,rc200:200,rc250:250,hc200:250}[sl[0]])*k*0.9;
+ const y0=200;let y=y0;let s=DEFS('fl');
+ s+=`<rect x="20" y="20" width="860" height="${y0-20}" fill="var(--bg)"/>`;
+ // finish layers
+ const layers=[];if(cv[0].startsWith('fs')){layers.push(['Finish',10,'var(--mute)']);layers.push(['Screed 50 mm',50,'#cfd3d8']);layers.push([cv[0]==='fs25'?'Mineral wool 25 mm':'PE foam 10 mm',cv[0]==='fs25'?25:10,'var(--amber)'])}else if(cv[4]){layers.push([cv[1].split(' on ')[0],10,'var(--mute)']);layers.push([cv[1].split(' on ')[1]||'Underlay',5,'var(--amber)'])}else layers.push([cv[1],cv[0]==='tile'?30:8,'var(--mute)']);
+ const tl=layers.reduce((a,l)=>a+l[1],0)*k;y=y0-tl;
+ layers.forEach((l,i)=>{const h=l[1]*k;s+=`<rect x="150" y="${y.toFixed(1)}" width="730" height="${h.toFixed(1)}" fill="${l[2]}" stroke="var(--ink)" stroke-width=".8"/>`+ln(700,y+h/2,720,y-30-i*24,'var(--mute)',1)+T(724,y-26-i*24,l[0],{a:'start',s:14});y+=h});
+ s+=`<rect x="20" y="${y0}" width="860" height="${sT}" fill="${sl[0]==='clt'?'#e6c79c':'url(#flcon)'}" stroke="var(--ink)"/>`+T(470,y0+sT/2+5,sl[1],{s:16,b:1});
+ // wall
+ s+=`<rect x="110" y="20" width="40" height="${y0-20}" fill="url(#flbrk)" stroke="var(--ink)"/><rect x="110" y="${y0+sT}" width="40" height="${480-y0-sT}" fill="url(#flbrk)" stroke="var(--ink)"/>`;
+ if(cv[4]){s+=`<rect x="150" y="${y0-tl-30}" width="6" height="${tl+30}" fill="${sk?'var(--amber)':'var(--red)'}"/>`+T(160,y0-tl-40,sk?'edge strip':'bridged edge',{a:'start',s:13,c:sk?'var(--amber)':'var(--red)',b:1})}
+ // ceiling
+ const yc=y0+sT+(cl?40:0);if(cl){s+=`<rect x="150" y="${yc}" width="730" height="12" fill="#ffffff" stroke="var(--ink)"/>`;for(let xx=230;xx<880;xx+=160)s+=ln(xx,y0+sT,xx,yc,cl>=8?'var(--amber)':'var(--ink)',2,cl>=8?'stroke-dasharray="3 3"':'');if(cl>=8)s+=`<rect x="152" y="${y0+sT+2}" width="726" height="20" fill="url(#flwool)" opacity=".8"/>`;s+=T(870,yc+30,cl>=8?'resilient hangers, wool':'rigid hangers',{a:'end',s:13,c:'var(--mute)'})}
+ // impact
+ s+=`<g transform="translate(330,${y0-tl-46})"><rect x="-26" y="-34" width="52" height="30" rx="6" fill="var(--ink)"/><rect x="-10" y="-4" width="20" height="4" fill="var(--ink)"/>${T(0,-42,'footsteps, tapping machine',{s:14})}</g>`;
+ s+=ln(330,y0-tl+4,330,y0+sT+(cl?60:20)+40,'var(--red)',6,'marker-end="url(#flmr)"');
+ s+=`<path d="M300,${y0-tl} C 200,${y0+20} 140,${y0+60} 130,${y0+sT+40} L 130,${y0+sT+120}" fill="none" stroke="var(--red)" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#flmr)"/>`+T(175,y0+sT+110,'flanking via wall',{a:'start',s:13,c:'var(--red)'});
+ s+=T(560,y0+sT+(cl?60:20)+70,`Room below: L′n,w ≈ ${f0(Ln)} dB`,{s:21,b:1,c:Ln<=55?'var(--ok)':Ln<=62?'var(--amber)':'var(--red)'});
+ const sv=$('svF');sv.setAttribute('viewBox','0 0 900 540');sv.innerHTML=s;
+}
+function flInit(){flBuild();['fS','fC','fCl','fSk'].forEach(id=>$(id).addEventListener('change',flUI));flUI()}
+
+/* ================= ROOM MODES ================= */
+function modes(L,W,H,fmax){const c=C0/2,o=[];for(let a=0;a<=20;a++)for(let b=0;b<=20;b++)for(let d=0;d<=12;d++){if(!a&&!b&&!d)continue;const f=c*Math.sqrt((a/L)**2+(b/W)**2+(d/H)**2);if(f<=fmax){const n=(a>0)+(b>0)+(d>0);o.push({f,a,b,d,t:n})}}return o.sort((x,y)=>x.f-y.f)}
+function moUI(){
+ const L=num('moL'),W=num('moW'),H=num('moH'),Tt=num('moT'),Vv=L*W*H,fS=2000*Math.sqrt(Tt/Vv);
+ const ms=modes(L,W,H,300),ax=ms.filter(m=>m.t===1);
+ const [h,w,l]=[L,W,H].sort((a,b)=>a-b);
+ const rw=w/h,rl=l/h;
+ const bolt=rl>=1.1*rw&&rl<=4.5*rw-4&&rl<3&&rw<3;
+ const axl=ax.filter(m=>m.f<=Math.max(fS,120));
+ let deg=0,gap=0;for(let i=1;i<axl.length;i++){const d=axl[i].f-axl[i-1].f;if(d<axl[i].f*0.02)deg++;gap=Math.max(gap,d)}
+ const multi=[[L,W],[L,H],[W,H]].some(([a,b])=>{const r=Math.max(a,b)/Math.min(a,b);return Math.abs(r-Math.round(r))<0.05});
+ $('moBig').textContent=`fS ${f0(fS)} Hz`;$('moBig').className='big sm'+(bolt&&!multi?' zero':'');
+ $('moVer').innerHTML=`Below about ${f0(fS)} Hz this room behaves as separate modes. ${ms.filter(m=>m.f<=fS).length} modes lie below it (${ax.filter(m=>m.f<=fS).length} axial).`;
+ $('moKv').innerHTML=`<dt>Ratio H : W : L (sorted)</dt><dd>1 : ${f2(rw)} : ${f2(rl)}</dd><dt>Volume</dt><dd>${f1(Vv)} m³</dd><dt>First axial modes</dt><dd>${ax.slice(0,3).map(m=>f0(m.f)).join(', ')} Hz</dd><dt>Largest axial gap below ${f0(Math.max(fS,120))} Hz</dt><dd>${f0(gap)} Hz</dd>`;
+ const c=[];
+ c.push(li(bolt?'ok':'ref',`Proportions ${bolt?'inside':'outside'} the Bolt area (1.1 w/h ≤ l/h ≤ 4.5 w/h − 4, l/h &lt; 3, w/h &lt; 3), as used in EBU Tech 3276.`));
+ c.push(li(multi?'bad':'ok',multi?'Two dimensions are equal or whole multiples: their axial modes stack, causing strong booms at those notes.':'No two dimensions are equal or whole multiples.'));
+ c.push(li(deg?'bad':'ok',`${deg} pair${deg===1?'':'s'} of axial modes within 2% of each other${deg?' (coincident: boom)':''}.`));
+ c.push(li(gap>25?'ref':'ok',`Largest gap between axial modes: ${f0(gap)} Hz${gap>25?' (risk of a bass hole)':''}.`));
+ if(Vv<60)c.push(li('inf','Rooms under about 60 m³ are hard to make even below 100 Hz; plan deep bass traps in all vertical corners and the wall-ceiling junctions.'));
+ $('moChk').innerHTML=c.join('');
+ // chart
+ const x0=60,x1=760,y0=300,y1=40,fm=300,X=f=>x0+(f-20)/(fm-20)*(x1-x0);
+ let s=DEFS('mo');
+ for(let f=50;f<=300;f+=50)s+=ln(X(f),y0,X(f),y1,'var(--line)',1)+T(X(f),y0+22,f,{s:14});
+ s+=ln(x0,y0,x1,y0,'var(--ink)',1.5);
+ ms.forEach(m=>{if(m.f<20)return;const hgt=[0,1,0.62,0.38][m.t]*(y0-y1-30);s+=ln(X(m.f),y0,X(m.f),y0-hgt,['','var(--red)','var(--amber)','var(--blue)'][m.t],m.t===1?3:1.6)});
+ ax.slice(0,8).forEach((m,i)=>{s+=T(X(m.f),y0-(y0-y1-30)-8-(i%2)*16,`${m.a}${m.b}${m.d}`,{s:12,c:'var(--red)'})});
+ if(fS<=fm)s+=ln(X(fS),y0,X(fS),y1-10,'var(--ink)',2.5,'stroke-dasharray="8 5"')+T(X(fS)+6,y1,`Schroeder ${f0(fS)} Hz`,{a:'start',s:14,b:1});
+ s+=T((x0+x1)/2,y0+46,'Frequency, Hz',{s:14,c:'var(--mute)'});
+ $('svMo').innerHTML=s;
+ // map options
+ const opts=ms.filter(m=>m.d===0&&m.f<=200).slice(0,24);
+ const cur=$('mpSel').value;
+ $('mpSel').innerHTML=opts.map((m,i)=>`<option value="${m.a},${m.b}">(${m.a},${m.b},0) ${f0(m.f)} Hz ${m.t===1?'axial':'tangential'}</option>`).join('');
+ if([...$('mpSel').options].some(o=>o.value===cur))$('mpSel').value=cur;
+ mapUI();
+}
+function mapUI(){
+ const L=num('moL'),W=num('moW'),[a,b]=($('mpSel').value||'1,0').split(',').map(Number);
+ const k=Math.min(380/L,270/W),ox=(420-L*k)/2,oy=(310-W*k)/2+10,nx=40,ny=28;let s='';
+ for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const x=(i+0.5)/nx,y=(j+0.5)/ny;const v=Math.abs(Math.cos(a*Math.PI*x)*Math.cos(b*Math.PI*y));s+=`<rect x="${(ox+i*L*k/nx).toFixed(1)}" y="${(oy+j*W*k/ny).toFixed(1)}" width="${(L*k/nx+0.6).toFixed(1)}" height="${(W*k/ny+0.6).toFixed(1)}" fill="var(--red)" fill-opacity="${(v*v).toFixed(2)}"/>`}
+ s+=`<rect x="${ox}" y="${oy}" width="${L*k}" height="${W*k}" fill="none" stroke="var(--ink)" stroke-width="3"/>`+T(210,oy-8,`Plan ${f1(L)} × ${f1(W)} m, mode (${a},${b},0)`,{s:15,b:1});
+ $('svMp').innerHTML=s;
+}
+function moInit(){['moL','moW','moH','moT'].forEach(id=>pair(id,moUI));$('mpSel').addEventListener('change',mapUI);$('moPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const [l,w,h]=b.dataset.p.split(',').map(Number);setPair('moL',l);setPair('moW',w);setPair('moH',h);moUI()});moUI()}
+
+/* ================= NOISE TOOLS ================= */
+const Q1={A:[50,45,40],B:[55,50,45],C:[60,55,50],D:[65,60,55],E:[70,65,60]};
+const Q2={th:[[1,2,4,6],[0.5,1,2,3],[0.25,0.5,1,1.5]],add:[15,10,5,3]};
+const Q3={spk:[[65,60,60],[70,65,60],'Outdoor loudspeaker'],bld:[[55,50,45],[65,60,55],'Noise from inside a building to outside'],same:[[50,45,40],[55,50,45],'Business in the same building'],oth:[[55,50,45],[65,60,55],'Other activity'],con:[[65,60,50],[70,65,50],'Construction site']};
+const Q5={road:[[68,58],[73,63]],rail:[[70,60],[75,65]]};
+function qUI(){
+ const A=segV('qA'),src=$('qS').value,p=+segV('qP'),dur=num('qDur'),Lm=num('qM'),Lb=num('qB');
+ const abc='ABC'.includes(A);let lim,how,adj=0;
+ $('qConX').hidden=src!=='con';
+ if(src==='t1'){lim=Q1[A][p];const th=Q2.th[p];for(let i=0;i<4;i++){if(dur<=th[i]){adj=Q2.add[i];break}}how=`Table 1, area ${A}${adj?`, +${adj} dBA for ${dur} h emission (Table 2)`:''}`}
+ else if(Q3[src]){lim=Q3[src][abc?0:1][p];how=`Table 3, ${Q3[src][2].toLowerCase()}, areas ${abc?'A–C':'D–E'}`;
+  if(src==='con'){if(p===0){if(dur<=3)adj+=10;else if(dur<=6)adj+=5;if($('qPile').checked)adj+=3}if($('qRest').checked&&'AB'.includes(A))adj-=5;if(adj)how+=`, ${adj>0?'+':''}${adj} dBA (Table 4 and notes)`}}
+ else{const pp=p===2?1:0;lim=Q5[src][abc?0:1][pp];how=`Table 5, ${src==='road'?'road':'rail'} traffic, ${pp?'night 22–06':'day 06–22'}`}
+ lim+=adj;
+ const d=Lm-Lb;let corr=null,note='';
+ if(d>=10){corr=Lm;note='Background at least 10 dBA lower: no correction.'}
+ else if(d>=6){corr=Lm-1;note='Difference 6–9 dBA: −1 dBA.'}
+ else if(d>=4){corr=Lm-2;note='Difference 4–5 dBA: −2 dBA.'}
+ else if(d>=3){corr=Lm-3;note='Difference 3 dBA: −3 dBA.'}
+ else note='Difference under 3 dBA: the source cannot be separated from background. Measure again when background is lower, or judge the total level.';
+ const bgOver=Lb>lim;
+ const val=corr??Lm,pass=val<=lim;
+ $('qOut').innerHTML=`<div class="num">Limit ${lim} dBA</div><p>${how}.</p><p>${note} Assessed level <b>${f1(val)} dBA</b>: <span class="pill ${pass?'ok':'bad'}">${pass?'Complies':'Exceeds by '+f1(val-lim)+' dBA'}</span></p>${bgOver?`<p class="warn" style="margin-top:8px">Background ${f1(Lb)} dBA is already above the limit. Under clause 2.5 the source is not assessed separately; noise-reduction measures are required and compliance is judged on the measured level.</p>`:''}`;
+}
+function addUI(){
+ const v=[...document.querySelectorAll('#addIn input')].map(i=>i.value===''?null:+i.value).filter(x=>x!==null&&!isNaN(x));
+ const tot=v.length?10*lg(v.reduce((a,b)=>a+10**(b/10),0)):0;
+ const r1=num('dR1'),r2=num('dR2'),k=+$('dT').value,dl=k*lg(r2/r1);
+ $('addOut').innerHTML=`<div class="num">${f1(tot)} dB</div><p>Sum of ${v.length} source${v.length===1?'':'s'}. At ${f0(r2)} m instead of ${f0(r1)} m: <b>${dl>=0?'−':'+'}${f1(Math.abs(dl))} dB</b>, so about <b>${f1(tot-dl)} dB</b> (free field, no ground or barrier effects).</p>`;
+}
+function barUI(){
+ const hs=num('bHs'),a=num('bA'),hb=num('bHb'),b=num('bB'),hr=num('bHr');
+ const dA=Math.hypot(a,hb-hs),dB=Math.hypot(b,hb-hr),dD=Math.hypot(a+b,hr-hs),delta=dA+dB-dD;
+ const yLine=hs+(hr-hs)*a/(a+b);const broken=hb>yLine;
+ const IL=f=>{const N=2*delta*f/C0*(broken?1:-1);if(!broken)return N>-0.1?5*(1+N*10):0;return Math.min(20,10*lg(3+20*N))};
+ const il500=IL(500);
+ $('bOut').innerHTML=`<div class="num">−${f1(il500)} dB at 500 Hz</div><p>Path difference δ = ${f2(delta)} m${broken?'':' (line of sight not broken: little benefit)'}. Insertion loss by band: ${[125,250,500,1000,2000,4000].map(f=>`${f>=1000?f/1000+'k':f} <b>${f1(IL(f))}</b>`).join(' · ')} dB. Single barriers rarely give more than 15 to 20 dB; the barrier needs at least 10 kg/m² and no gaps.</p>`;
+ const W=620,H=300,gx=40,gy=250,sx=(W-80)/(a+b),sy=Math.min(sx,170/Math.max(hb,hr,hs,1));
+ const X=x=>gx+x*sx,Y=y=>gy-y*sy;
+ let s=DEFS('br');
+ s+=`<rect x="0" y="${gy}" width="${W}" height="${H-gy}" fill="var(--soil)" opacity=".5"/>`;
+ s+=`<rect x="${X(a)-5}" y="${Y(hb)}" width="10" height="${gy-Y(hb)}" fill="var(--ink)"/>`;
+ s+=`<circle cx="${X(0)}" cy="${Y(hs)}" r="8" fill="var(--red)"/>`+T(X(0)+4,Y(hs)-14,'Source',{s:14,b:1,a:'start'});
+ s+=`<circle cx="${X(a+b)}" cy="${Y(hr)}" r="8" fill="var(--blue)"/>`+T(X(a+b)-4,Y(hr)-14,'Receiver',{s:14,b:1,a:'end'});
+ s+=ln(X(0),Y(hs),X(a+b),Y(hr),'var(--mute)',1.5,'stroke-dasharray="6 5"');
+ s+=`<polyline points="${P([[X(0),Y(hs)],[X(a),Y(hb)],[X(a+b),Y(hr)]])}" fill="none" stroke="var(--red)" stroke-width="3"/>`;
+ s+=T(X(a),Y(hb)-10,`barrier ${f1(hb)} m`,{s:14,b:1})+T(W/2,24,`δ = A + B − d = ${f2(delta)} m`,{s:16,b:1,c:'var(--red)'});
+ s+=T(X(a/2),gy+24,`${f1(a)} m`,{s:14,c:'var(--blue)'})+T(X(a+b/2),gy+24,`${f1(b)} m`,{s:14,c:'var(--blue)'});
+ $('svB').innerHTML=s;
+}
+const WIN=[['Single 6 mm float glass',28],['Insulating glass 6-12-6',27],['Laminated 6.38 mm',30],['Insulating 6-12-6.38 acoustic laminated',33],['Insulating 10-16-8.76 acoustic laminated',37],['Secondary glazing, 100 mm gap',42],['Double window, 200 mm gap with absorbent reveals',48]];
+function fzUI(){
+ const o=num('fzO'),i=+$('fzR').value,need=o-i;
+ const pick=WIN.find(w=>w[1]>=need);
+ $('fzOut').innerHTML=`<div class="num">Façade ≈ ${f0(need)} dB</div><p>Approximate D<sub>nT,w</sub> + C<sub>tr</sub> the façade must give (outdoor ${o} → indoor ${i} dBA). Glazing usually controls it, so the window needs roughly R<sub>w</sub> + C<sub>tr</sub> ≥ ${f0(need)} dB when it is a normal share of the wall.</p><p>${pick?`Lightest window that should work: <b>${pick[0]}</b> (R<sub>w</sub> + C<sub>tr</sub> ≈ ${pick[1]} dB) ${V}`:'<b>Beyond normal glazing.</b> Re-plan: put the room on the quiet side, add a winter-garden or balcony screen, or use a sealed double façade.'}</p><p>Open window for ventilation: only about 10 to 15 dB. If the façade needs more than 15 dB, provide ventilation that works with windows shut (attenuated trickle vents, acoustic louvres, mechanical ventilation); see the <a href="../ventilation/" target="_blank" rel="noopener noreferrer">ventilation explorer</a>.</p>`;
+}
+function vibUI(){
+ const rpm=num('vR'),dmm=num('vD'),f=rpm/60,fn=15.76/Math.sqrt(dmm),r=f/fn,Tr=1/Math.abs(r*r-1),iso=r>Math.SQRT2?(1-Tr)*100:null;
+ $('vOut').innerHTML=`<div class="num">${iso!==null?f0(iso)+'% isolation':'Amplifies ×'+f1(Tr)}</div><p>Forcing ${f1(f)} Hz, mount natural frequency f<sub>n</sub> = 15.76 / √δ = ${f1(fn)} Hz, ratio ${f2(r)}. ${r<Math.SQRT2?'<b>Below √2 the mount makes things worse.</b> Choose softer springs.':r<3?'Some isolation; aim for a ratio of 3 or more (about 90%).':'Good.'} Typical targets: 90% on ground floors, 95 to 98% for roof plant over sensitive rooms.</p>`;
+ const x0=60,x1=600,y0=240,y1=20,rm=5,tm=5;const X=v=>x0+v/rm*(x1-x0),Y=v=>y0-Math.min(v,tm)/tm*(y0-y1);
+ let s='';for(let v=0;v<=5;v++)s+=ln(X(v),y0,X(v),y1,'var(--line)',1)+T(X(v),y0+20,v,{s:13});for(let v=0;v<=5;v++)s+=T(x0-8,Y(v)+5,v,{a:'end',s:13});
+ const pts=[];for(let v=0.02;v<=rm;v+=0.02)pts.push([X(v),Y(1/Math.abs(v*v-1+1e-6)+(v>0.97&&v<1.03?0:0))]);
+ s+=`<rect x="${X(Math.SQRT2)}" y="${y1}" width="${x1-X(Math.SQRT2)}" height="${y0-y1}" fill="var(--okbg)"/>`+T(X(3.2),y1+20,'isolation zone (ratio > √2)',{s:13,c:'var(--ok)',b:1});
+ s+=ln(x0,Y(1),x1,Y(1),'var(--mute)',1,'stroke-dasharray="4 4"');
+ s+=`<polyline points="${P(pts)}" fill="none" stroke="var(--blue)" stroke-width="3"/>`;
+ s+=`<circle cx="${X(Math.min(r,rm))}" cy="${Y(Tr)}" r="8" fill="var(--red)"/>`;
+ s+=T((x0+x1)/2,y0+38,'Frequency ratio f / fn',{s:13,c:'var(--mute)'})+T(18,(y0+y1)/2,'Transmissibility',{s:13,r:-90,c:'var(--mute)'});
+ $('svV').innerHTML=s;
+}
+function xUI(){
+ const L=num('xL'),h=num('xH'),allow=8/2**((L-85)/3),dose=h/allow*100,Lex=L+10*lg(h/8);
+ $('xOut').innerHTML=`<div class="num">${f0(dose)}% of daily dose</div><p>At ${f1(L)} dBA the permitted time is <b>${allow>=1?f1(allow)+' h':f0(allow*60)+' min'}</b> (85 dBA for 8 h, 3 dB exchange rate). 8-hour equivalent L<sub>Aeq,8h</sub> = ${f1(Lex)} dBA. ${L>115?'<b>Above the 115 dBA ceiling: not allowed at any time.</b>':''} ${dose>100?'<span class="pill bad">Over the limit</span> Reduce at source, enclose, or rotate staff; hearing protection is the last resort.':'<span class="pill ok">Within the limit</span>'}</p><p class="svgfoot">The PDF's "85 dB = noise pollution (OSHA)" mixes two things: 85 dBA is OSHA's action level for hearing conservation (its legal limit is 90 dBA with a 5 dB exchange), and it is a workplace rule, not an environmental one.</p>`;
+}
+const NC=[['Concert hall, recording studio','NR 15–20','Common practice'],['Theatre, opera, large auditorium','NR 20–25','Common practice'],['Cinema','≤ 40 dBA (≈ NC 35); premium NC 25–30','TCVN 9827:2013; operator specs '+V],['Bedroom, hotel room at night','30 dBA (NR 25)','WHO 1999, BS 8233'],['Hospital ward at night','30–35 dBA','HTM 08-01 '+V],['Classroom','≤ 35 dBA','ANSI S12.60, BB93'],['Meeting room','35 dBA (NR 30)','Common practice'],['Private office','35–40 dBA','Common practice'],['Open-plan office','40–45 dBA','Common practice; masking keeps it even'],['Restaurant, retail','45–50 dBA','Common practice']];
+
+/* ================= ABSORBERS ================= */
+function pUI(){const m=num('pM'),d=num('pD')/1000,f=60/Math.sqrt(m*d);$('pOut').innerHTML=`<div class="num">f₀ ≈ ${f0(f)} Hz</div><p>Resonant frequency 60 / √(m′·d). Absorbs a band about one octave wide around f₀; wool in the cavity widens it. ${f0(m)} kg/m² is about ${f1(m/0.8)} mm of gypsum or ${f1(m/0.65)} mm of plywood. Use it to tame bass in studios, cinemas and halls with lots of thin panelling.</p>`}
+function hUI(){const dh=num('hd')/1000,sp=num('hs')/1000,t=num('ht')/1000,D=num('hD')/1000;const p=Math.PI*(dh/2)**2/(sp*sp);const f=C0/(2*Math.PI)*Math.sqrt(p/(D*(t+0.8*dh)));$('hOut').innerHTML=`<div class="num">f₀ ≈ ${f0(f)} Hz</div><p>Open area ${f1(p*100)}% (square grid). f₀ = (c/2π) √(p / (D (t + 0.8 d))). A fleece or thin wool layer behind the holes is essential; without it the peak is narrow. Above about 20% open area the panel behaves like a facing and the wool does the work.</p>`}
+function qdUI(){
+ const N=+$('qN').value,f0r=num('qF0'),w=num('qW')/1000,lam=C0/f0r;
+ const sn=[...Array(N).keys()].map(n=>(n*n)%N),dep=sn.map(s=>s*lam/(2*N));
+ const dmax=Math.max(...dep),fmax=C0/(2*w);
+ $('qdOut').innerHTML=`<div class="num">Max depth ${f0(dmax*1000)} mm</div><p>Sequence n² mod ${N}: ${sn.join(', ')}. Depths ${dep.map(d=>f0(d*1000)).join(', ')} mm. Diffuses from about ${f0(f0r)} Hz up to ${f0(fmax)} Hz (half-wavelength equal to the well width). Period width ${f0(N*w*1000+ (N-1)*3)} mm with 3 mm fins.</p>`;
+ const W=620,k=Math.min(520/(N*w*1000*2+40),200/(dmax*1000+20));let s='';const x0=50,y0=60;
+ for(let rep=0;rep<2;rep++)sn.forEach((v,i)=>{const x=x0+(rep*N+i)*w*1000*k,d=dep[i]*1000*k;s+=`<rect x="${x.toFixed(1)}" y="${y0}" width="${(w*1000*k).toFixed(1)}" height="${d.toFixed(1)}" fill="var(--paper)" stroke="var(--ink)" stroke-width="1"/><rect x="${x.toFixed(1)}" y="${(y0+d).toFixed(1)}" width="${(w*1000*k).toFixed(1)}" height="${(dmax*1000*k-d+8).toFixed(1)}" fill="#e6c79c" stroke="var(--ink)" stroke-width="1"/>`});
+ s+=ln(x0,y0,x0+2*N*w*1000*k,y0,'var(--ink)',2)+T(W/2,y0-24,'Incoming sound',{s:14,b:1});
+ for(let i=0;i<5;i++)s+=ln(120+i*90,y0-60,120+i*90+20,y0-8,'var(--red)',2.5,'marker-end="url(#qrmr)"');
+ s=DEFS('qr')+s;
+ const yb=y0+dmax*1000*k+30;s+=T(W/2,yb+20,`${N}-well QRD, two periods, f₀ ${f0r} Hz, wells ${f0(w*1000)} mm`,{s:14,c:'var(--mute)'});
+ s+=ln(x0-14,y0,x0-14,y0+dmax*1000*k,'var(--blue)',1.5,'marker-start="url(#qrmb)" marker-end="url(#qrmb)"')+T(x0-22,y0+dmax*1000*k/2,`${f0(dmax*1000)} mm`,{s:13,c:'var(--blue)',r:-90});
+ $('svQ').setAttribute('viewBox',`0 0 ${W} ${Math.max(240,yb+40)}`);$('svQ').innerHTML=s;
+}
+function matTable(){
+ const g={Hard:'tag typ',Medium:'tag typ',Soft:'tag req',Absorber:'tag req',Seats:'tag typ'};
+ $('matTab').innerHTML=`<thead><tr><th>Group</th><th>Material</th>${BL.map(b=>`<th>${b}</th>`).join('')}<th>NRC</th></tr></thead><tbody>`+MAT.map(m=>`<tr><td><span class="${g[m[3]]}" style="margin:0">${m[3]}</span></td><td>${esc(m[1])}</td>${m[2].map(a=>`<td style="background:${acol(a)};color:${a>0.6?'#fff':'#14181f'}">${f2(a)}</td>`).join('')}<td class="h">${f2(nrc(m[2]))}</td></tr>`).join('')+'</tbody>';
+}
+
+/* ================= STATIC DIAGRAMS ================= */
+const sv=(w,h,body,lab)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(lab)}">${body}</svg>`;
+const R=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${o}/>`;
+const AR=(p,x1,y1,x2,y2,c,o='')=>ln(x1,y1,x2,y2,`var(--${{r:'red',b:'blue',a:'amber',k:'ink',g:'ok'}[c]})`,o.includes('w=')?0:2.5,`marker-end="url(#${p}m${c})" ${o}`);
+const LB=(x1,y1,x2,y2,t,o={})=>ln(x1,y1,x2,y2,'var(--mute)',1)+`<circle cx="${x1}" cy="${y1}" r="3" fill="var(--mute)"/>`+T(x2+(o.a==='end'?-4:4),y2+5,t,Object.assign({a:'start',s:14},o));
+function dgProp(){
+ const p='pp';let s=DEFS(p);
+ const box=(x,y,t)=>R(x,y,300,165,'var(--bg)','stroke="var(--line)" rx="8"')+T(x+150,y+22,t,{s:16,b:1});
+ s+=box(10,10,'Reflection')+box(330,10,'Absorption')+box(10,185,'Diffraction')+box(330,185,'Refraction');
+ s+=R(250,40,22,125,'url(#'+p+'con)','stroke="var(--ink)"')+AR(p,40,150,248,70,'r')+AR(p,248,70,60,40,'r')+T(130,165,'angle in = angle out',{s:13,c:'var(--mute)'});
+ s+=R(560,40,40,125,'url(#'+p+'wool)','stroke="var(--ink)"')+R(600,40,8,125,'url(#'+p+'con)')+AR(p,360,150,556,80,'r')+ln(556,80,380,48,'var(--red)',1.2,'stroke-dasharray="4 4" marker-end="url(#'+p+'mr)"')+T(450,165,'porous layer: little comes back',{s:13,c:'var(--mute)'});
+ s+=R(150,240,12,105,'var(--ink)');for(let i=0;i<4;i++)s+=`<path d="M${60+i*0},${215+i*0} " />`;
+ [30,55,80,105].forEach(r=>{s+=`<path d="M${156-r*0.2},${240-0} A ${r} ${r} 0 0 1 ${156+r},${240+r*0.9}" fill="none" stroke="var(--blue)" stroke-width="2"/>`});
+ s+=ln(30,300,140,300,'var(--blue)',2)+ln(30,280,140,280,'var(--blue)',2)+T(168,345,'low notes bend round barriers',{s:12,a:'start',c:'var(--mute)'});
+ s+=`<path d="M350,330 Q 470,210 610,330" fill="none" stroke="var(--red)" stroke-width="2.5" marker-end="url(#${p}mr)"/>`+R(345,330,270,6,'var(--soil)')+T(470,250,'warm air above, cool below (night)',{s:13,c:'var(--mute)'})+T(470,268,'sound bends back down: carries further',{s:13,c:'var(--mute)'});
+ return sv(640,360,s,'Reflection, absorption, diffraction and refraction');
+}
+function dgRefl(){
+ const p='rf';let s=DEFS(p);
+ s+=`<polyline points="20,200 620,200 620,30 120,30 20,90 20,200" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>`;
+ s+=`<circle cx="70" cy="170" r="10" fill="var(--red)"/>`+T(70,150,'S',{b:1})+`<circle cx="470" cy="180" r="10" fill="var(--blue)"/>`+T(470,162,'R',{b:1});
+ s+=AR(p,82,172,456,180,'r')+`<polyline points="78,162 270,30 462,170" fill="none" stroke="var(--amber)" stroke-width="2.5" marker-end="url(#${p}ma)"/><polyline points="80,178 300,200 462,186" fill="none" stroke="var(--amber)" stroke-width="2" stroke-dasharray="5 4"/><polyline points="76,160 620,90 470,168" fill="none" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+ s+=T(270,20,'ceiling reflection (early, useful)',{s:13,c:'var(--amber)',b:1})+T(560,82,'rear wall: late, may echo',{s:13,c:'var(--blue)',b:1,a:'end'});
+ // echogram
+ const x0=40,y0=340,X=t=>x0+t*2.6;
+ s+=ln(x0,y0,620,y0,'var(--ink)',1.5)+ln(x0,y0,x0,220,'var(--ink)',1.5);
+ s+=R(X(0)-3,230,6,y0-230,'var(--red)');[12,22,35,41].forEach((t,i)=>{s+=R(X(t)-2,250+i*12,4,y0-250-i*12,'var(--amber)')});
+ for(let t=55;t<215;t+=3){const h=(y0-280)*Math.exp(-(t-55)/55)*(0.6+0.4*Math.abs(Math.sin(t*7)));s+=R(X(t)-1,y0-h,2,h,'var(--blue)')}
+ s+=ln(X(50),215,X(50),y0,'var(--ink)',1.5,'stroke-dasharray="5 4"')+T(X(50)+4,228,'50 ms: echo limit for speech',{a:'start',s:13,b:1});
+ s+=T(X(0)+8,226,'direct',{a:'start',s:13,c:'var(--red)'})+T(X(25),244,'early',{s:13,c:'var(--amber)'})+T(X(140),290,'reverberant tail',{s:13,c:'var(--blue)'})+T(330,358,'time after the sound, ms',{s:13,c:'var(--mute)'});
+ return sv(640,362,s,'Direct, early and late sound with echogram');
+}
+function dgDecay(){
+ const p='dc';let s=DEFS(p);const x0=70,y0=40,X=t=>x0+t*260,Y=d=>y0-d*4.2;
+ for(let d=0;d>=-70;d-=10)s+=ln(x0,Y(d),620,Y(d),'var(--line)',1)+T(x0-8,Y(d)+5,d,{a:'end',s:13});
+ const pts=[];for(let t=0;t<=2.1;t+=0.01){let d=-60*t/1.2;d=10*lg(10**(d/10)+10**(-52/10));d+=Math.sin(t*90)*1.2*Math.min(1,t*4);pts.push([X(t),Y(Math.max(d,-70))])}
+ s+=`<polyline points="${P(pts)}" fill="none" stroke="var(--blue)" stroke-width="2"/>`;
+ s+=ln(X(0),Y(0),X(1.2),Y(-60),'var(--red)',2.5,'stroke-dasharray="8 5"');
+ [[-5,'−5'],[-25,'−25'],[-35,'−35']].forEach(([d,t])=>{const tt=-d/50;s+=`<circle cx="${X(tt)}" cy="${Y(d)}" r="5" fill="var(--red)"/>`});
+ s+=ln(X(0.1),Y(-5)-14,X(0.5),Y(-25)-14,'var(--amber)',3)+T(X(0.33),Y(-15)-24,'T20 fit',{s:13,c:'var(--amber)',b:1,a:'start'});
+ s+=ln(X(1.2),Y(-60),X(1.2),Y(-70),'var(--red)',2)+T(X(1.2),Y(-70)+18,'T60 = 1.2 s',{s:14,b:1,c:'var(--red)'})+T(X(1.75),Y(-50)-8,'background noise floor',{s:13,c:'var(--mute)'});
+ s+=T(345,Y(-70)+40,'time, s',{s:13,c:'var(--mute)'})+T(22,Y(-35),'level, dB',{s:13,r:-90,c:'var(--mute)'});
+ return sv(640,360,s,'Decay curve and reverberation time');
+}
+function dgPaths(){
+ const p='pa';let s=DEFS(p);
+ s+=R(20,40,600,22,'url(#'+p+'con)','stroke="var(--ink)"')+R(20,280,600,22,'url(#'+p+'con)','stroke="var(--ink)"')+R(305,62,30,218,'url(#'+p+'brk)','stroke="var(--ink)"');
+ s+=R(20,62,6,218,'var(--bldg)')+R(614,62,6,218,'var(--bldg)');
+ s+=T(160,100,'Source room',{s:16,b:1})+T(480,100,'Receiving room',{s:16,b:1});
+ s+=AR(p,120,170,500,170,'r')+T(400,160,'1 direct',{s:14,b:1,c:'var(--red)'});
+ s+=`<path d="M150,270 C 220,300 260,292 320,292 S 420,300 500,262" fill="none" stroke="var(--amber)" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#${p}ma)"/>`+T(410,320,'2 flanking via floor, ceiling, façade',{s:14,b:1,c:'var(--amber)'});
+ s+=R(250,66,140,16,'var(--paper)','stroke="var(--blue)"')+`<path d="M200,120 L 260,74 L 380,74 L 440,120" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#${p}mb)"/>`+T(320,112,'3 air: shared duct, gaps, sockets',{s:14,b:1,c:'var(--blue)'});
+ s+=R(60,250,50,30,'var(--ink)')+T(85,244,'plant',{s:13})+`<path d="M85,280 L 85,292 L 560,292 L 560,240" fill="none" stroke="var(--ok)" stroke-width="2.5" marker-end="url(#${p}mg)"/>`+T(560,230,'4 structure-borne',{s:14,b:1,c:'var(--ok)'});
+ return sv(640,340,s,'Sound transmission paths between rooms');
+}
+function dgScale(){
+ let s='';const x0=150,Y=d=>330-d*2.2;
+ const items=[[0,'Threshold of hearing'],[20,'Recording studio NR 15–20'],[30,'Quiet bedroom at night'],[40,'QCVN 26:2025 area A night'],[45,'Area B (housing) night'],[55,'Area B day'],[60,'Conversation at 1 m'],[70,'Area E day; busy office'],[78,'Main road kerbside'],[85,'QCVN 24: 8 h workplace limit'],[100,'Motorbike horn, karaoke'],[110,'Rock concert'],[115,'QCVN 24: never exceed'],[130,'Threshold of pain']];
+ const grad=`<defs><linearGradient id="dbg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1d6b3f"/><stop offset=".5" stop-color="#f0a53a"/><stop offset="1" stop-color="#c8191e"/></linearGradient></defs>`;
+ s+=grad+R(x0-20,Y(130),24,Y(0)-Y(130),'url(#dbg)','rx="6"');
+ items.forEach(([d,t],i)=>{const y=Y(d),lx=i%2?x0+30:x0+240;s+=ln(x0+4,y,lx-4,y,'var(--mute)',1)+T(lx,y+5,t,{a:'start',s:14,c:t.includes('QCVN')||t.includes('Area')?'var(--red)':'var(--ink)'})});
+ for(let d=0;d<=130;d+=10)s+=T(x0-26,Y(d)+5,d,{a:'end',s:14,b:1})+ln(x0-22,Y(d),x0-18,Y(d),'var(--ink)',1);s+=T(40,24,'dBA',{s:15,b:1});
+ return sv(640,345,s,'Decibel scale');
+}
+function dgSpeed(){
+ const d=[['Air 20 °C',343,'var(--blue)'],['Water',1480,'var(--blue)'],['Timber, along grain',3800,'var(--amber)'],['Brick',3000,'var(--amber)'],['Concrete',3700,'var(--mute)'],['Glass',5200,'var(--mute)'],['Steel',5900,'var(--ink)']];
+ let s='';const x0=190,X=v=>x0+v/6000*360;
+ d.forEach(([n,v,c],i)=>{const y=30+i*44;s+=T(x0-10,y+20,n,{a:'end',s:15})+R(x0,y+4,X(v)-x0,26,c,'rx="4"')+T(X(v)+6,y+22,f0(v)+' m/s',{a:'start',s:14,b:1})});
+ s+=T(400,340,'Sound is a vibration of the medium: stiffer materials carry it faster.',{s:14,c:'var(--mute)'});
+ return sv(640,350,s,'Speed of sound in materials');
+}
+function dgAbs(){
+ const p='ab';let s=DEFS(p);
+ const col=(x,t)=>T(x+95,22,t,{s:16,b:1});
+ s+=col(0,'Porous')+col(210,'Panel (membrane)')+col(420,'Helmholtz (perforated)');
+ s+=R(20,40,20,150,'url(#'+p+'con)','stroke="var(--ink)"')+R(40,40,60,150,'url(#'+p+'wool)','stroke="var(--ink)"')+R(100,40,4,150,'#c9d6e3')+AR(p,190,90,108,90,'r')+T(110,210,'glass wool, felt, foam',{s:13,c:'var(--mute)'});
+ s+=R(230,40,20,150,'url(#'+p+'con)','stroke="var(--ink)"')+R(250,40,70,150,'var(--paper)','stroke="var(--line)"')+R(250,50,40,130,'url(#'+p+'wool)','opacity=".6"')+R(320,40,8,150,'#e6c79c','stroke="var(--ink)"')+`<path d="M336,60 q8,55 0,110" fill="none" stroke="var(--blue)" stroke-width="2"/>`+AR(p,400,90,332,90,'r')+T(310,210,'thin board on air gap',{s:13,c:'var(--mute)'});
+ s+=R(440,40,20,150,'url(#'+p+'con)','stroke="var(--ink)"')+R(460,40,70,150,'var(--paper)','stroke="var(--line)"')+R(460,50,30,130,'url(#'+p+'wool)','opacity=".6"');for(let y=46;y<186;y+=16)s+=R(530,y,10,9,'#e6c79c','stroke="var(--ink)" stroke-width=".8"');s+=AR(p,610,90,544,90,'r')+T(520,210,'holes or slots + cavity',{s:13,c:'var(--mute)'});
+ const curve=(x0,f)=>{const pts=[];for(let i=0;i<=60;i++){const t=i/60,a=f(t);pts.push([x0+t*170,330-a*90])}return `<polyline points="${P(pts)}" fill="none" stroke="var(--red)" stroke-width="3"/>`};
+ [0,210,420].forEach(x=>{s+=ln(x+20,330,x+195,330,'var(--ink)',1)+ln(x+20,330,x+20,230,'var(--ink)',1)+T(x+108,350,'125 Hz → 4 kHz',{s:12,c:'var(--mute)'})+T(x+14,240,'α',{s:13,a:'end'})});
+ s+=curve(20,t=>Math.min(1,0.08+1.2*t*t*1.6));s+=curve(230,t=>0.1+0.7*Math.exp(-(((t-0.2)/0.12)**2)));s+=curve(440,t=>0.15+0.75*Math.exp(-(((t-0.45)/0.15)**2)));
+ return sv(640,360,s,'Absorber types and curves');
+}
+function dgHVAC(){
+ const p='hv';let s=DEFS(p);
+ s+=R(20,40,170,150,'var(--paper)','stroke="var(--ink)" stroke-dasharray="6 4"')+T(105,32,'Plant room (heavy walls)',{s:14,b:1});
+ s+=R(50,110,90,50,'var(--ink)','rx="6"')+T(95,140,'AHU / fan',{s:13,c:'var(--bg)'});
+ [65,125].forEach(x=>{s+=`<path d="M${x},160 l-6,6 l12,6 l-12,6 l12,6 l-6,6" fill="none" stroke="var(--amber)" stroke-width="2.5"/>`});s+=R(40,190,110,8,'var(--mute)')+T(95,216,'spring isolators, inertia base',{s:13,c:'var(--amber)'});
+ s+=R(140,122,14,26,'var(--amber)')+T(147,110,'flex',{s:12,c:'var(--amber)'});
+ s+=R(154,120,90,30,'var(--bldg)','stroke="var(--ink)"');for(let x=160;x<240;x+=10)s+=ln(x,124,x,146,'var(--amber)',2);T(199,112,'');s+=T(199,108,'attenuator',{s:13,b:1});
+ s+=R(244,124,300,22,'var(--paper)','stroke="var(--ink)"')+R(244,124,300,4,'url(#'+p+'wool)')+R(244,142,300,4,'url(#'+p+'wool)')+T(380,118,'lined duct, low velocity',{s:13});
+ s+=R(544,124,22,80,'var(--paper)','stroke="var(--ink)"')+R(530,204,50,10,'var(--mute)')+T(555,232,'diffuser ≤ 2–3 m/s',{s:13});
+ s+=R(400,220,230,120,'none','stroke="var(--ink)" stroke-width="2"')+T(515,290,'Sensitive room NR 20–30',{s:15,b:1,c:'var(--ok)'});
+ s+=R(330,124,24,22,'var(--red)','opacity=".7"')+T(342,170,'cross-talk',{s:12,c:'var(--red)'})+T(342,184,'silencer',{s:12,c:'var(--red)'});
+ s+=AR(p,200,250,390,280,'k')+T(200,270,'pipes: resilient clips, lagging',{s:13,a:'start'});
+ return sv(640,350,s,'HVAC noise control path');
+}
+
+/* ================= SPECIAL BUILDINGS ================= */
+function bHall(){const p='bh';let s=DEFS(p);
+ s+=`<polygon points="20,300 20,80 120,40 560,40 620,90 620,300" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>`;
+ s+=R(20,230,140,70,'#e6c79c','stroke="var(--ink)"')+T(90,265,'stage',{s:14,b:1});
+ s+=`<polyline points="160,300 620,220" fill="none" stroke="var(--ink)" stroke-width="2"/>`;for(let x=180;x<610;x+=24){const y=300-(x-160)*80/460;s+=R(x,y-12,10,12,'url(#'+p+'hat)')}
+ s+=R(470,150,150,10,'var(--ink)')+T(545,144,'balcony (shallow overhang)',{s:13});
+ [[150,110],[230,95],[310,90]].forEach(([x,y])=>{s+=`<path d="M${x-35},${y} q35,-14 70,0" fill="none" stroke="var(--blue)" stroke-width="5"/>`});s+=T(240,70,'overhead reflectors / canopy',{s:13,c:'var(--blue)',b:1});
+ s+=`<polyline points="80,225 230,97 420,245" fill="none" stroke="var(--red)" stroke-width="2" marker-end="url(#${p}mr)"/><polyline points="80,225 150,110 300,262" fill="none" stroke="var(--red)" stroke-width="2" marker-end="url(#${p}mr)"/>`;
+ for(let y=60;y<290;y+=18)s+=R(614,y,6,10,'var(--amber)');s+=T(605,120,'diffusing rear wall',{s:13,a:'end',c:'var(--amber)'});
+ s+=T(330,330,'Shoebox section: tall, narrow, lateral reflections, 1.8–2.2 s occupied',{s:14,c:'var(--mute)'});
+ return sv(640,340,s,'Concert hall section')}
+function bCinema(){const p='bc';let s=DEFS(p);
+ s+=R(20,30,600,280,'var(--bg)','stroke="var(--ink)" stroke-width="3"')+R(26,36,588,268,'none','stroke="var(--amber)" stroke-width="10" stroke-opacity=".7"');
+ s+=R(40,60,10,190,'var(--ink)')+T(60,56,'screen, speakers behind',{s:13,a:'start'})+R(52,90,26,40,'var(--mute)')+R(52,170,26,40,'var(--mute)');
+ s+=`<polyline points="120,300 560,180 600,180" fill="none" stroke="var(--ink)" stroke-width="2"/>`;for(let x=140;x<560;x+=30){const y=300-(x-120)*120/440;s+=R(x,y-14,14,14,'url(#'+p+'hat)')}
+ s+=R(560,60,60,70,'var(--paper)','stroke="var(--ink)"')+T(590,100,'booth',{s:13})+R(560,92,5,20,'var(--blue)');
+ s+=AR(p,555,100,60,140,'b','stroke-dasharray="6 5"');
+ s+=T(330,150,'all walls absorbent, NC 25–35',{s:14,b:1,c:'var(--amber)'})+T(330,330,'Box-in-box between auditoria; floating floors where screens stack',{s:14,c:'var(--mute)'});
+ return sv(640,340,s,'Cinema section')}
+function bStudio(){const p='bs';let s=DEFS(p);
+ s+=R(20,30,600,270,'url(#'+p+'con)','stroke="var(--ink)"')+R(40,50,560,230,'var(--bg)');
+ s+=R(80,70,480,180,'var(--paper)','stroke="var(--ink)" stroke-width="10"')+R(90,80,460,160,'var(--bg)');
+ [110,230,350,470].forEach(x=>{s+=`<path d="M${x},252 l-6,5 l12,5 l-12,5 l6,5" fill="none" stroke="var(--amber)" stroke-width="2.5"/>`});
+ s+=R(76,276,488,6,'var(--mute)')+T(320,296,'inner box on springs or rubber pads; air gap all round',{s:13,c:'var(--amber)'});
+ s+=R(90,80,28,160,'url(#'+p+'wool)')+R(522,80,28,160,'url(#'+p+'wool)')+T(135,100,'bass traps',{s:13,a:'start'});
+ s+=R(300,70,40,10,'var(--blue)')+R(300,46,40,24,'var(--paper)','stroke="var(--blue)"')+T(350,62,'silenced duct',{s:12,a:'start',c:'var(--blue)'});
+ s+=R(40,170,40,60,'var(--paper)','stroke="var(--ink)"')+T(60,160,'sound lock',{s:12})+R(70,180,10,40,'var(--red)')+R(40,180,8,40,'var(--red)');
+ s+=T(320,170,'Live room / control room NR 15–20',{s:15,b:1,c:'var(--ok)'})+T(320,195,'isolation 60–70 dB to neighbours',{s:13,c:'var(--mute)'});
+ return sv(640,320,s,'Room-in-room studio section')}
+function bClass(){const p='bk';let s=DEFS(p);
+ s+=R(20,40,600,220,'var(--bg)','stroke="var(--ink)" stroke-width="3"');
+ s+=R(20,40,170,16,'#e6c79c','stroke="var(--ink)"')+T(105,76,'reflective zone over teacher',{s:13});
+ s+=R(190,40,430,16,'var(--blue)','opacity=".85"')+T(400,34,'absorbent ceiling, class A',{s:13,b:1,c:'var(--blue)'});
+ s+=R(606,80,14,140,'var(--amber)')+T(600,240,'rear wall absorber',{s:13,a:'end',c:'var(--amber)'});
+ s+=`<circle cx="70" cy="190" r="12" fill="var(--red)"/>`+R(64,202,12,40,'var(--red)');
+ for(let x=180;x<590;x+=70)s+=R(x,220,40,6,'var(--ink)')+`<circle cx="${x+20}" cy="200" r="8" fill="var(--mute)"/>`;
+ s+=`<polyline points="80,180 120,56 420,198" fill="none" stroke="var(--red)" stroke-width="2" marker-end="url(#${p}mr)"/>`+AR(p,90,190,410,200,'r');
+ s+=T(320,290,'T ≤ 0.6 s, background ≤ 35 dBA, quiet AC, seals on doors',{s:14,c:'var(--mute)'});
+ return sv(640,300,s,'Classroom section')}
+function bHosp(){const p='bp';let s=DEFS(p);
+ for(let i=0;i<4;i++){s+=R(30+i*140,30,140,110,'var(--bg)','stroke="var(--ink)" stroke-width="2"')+T(100+i*140,90,i===3?'consulting':'single ward',{s:13});s+=R(30+i*140,200,140,110,'var(--bg)','stroke="var(--ink)" stroke-width="2"')+T(100+i*140,260,i===0?'nurse base':i===1?'treatment':'ward',{s:13})}
+ s+=R(30,140,560,60,'var(--blue)','opacity=".25"')+T(310,175,'corridor: absorbent ceiling, quiet floors, soft-close doors',{s:13,b:1,c:'var(--blue)'});
+ for(let i=0;i<4;i++)s+=R(80+i*140,136,40,8,'var(--red)');s+=T(600,130,'sealed doors',{s:12,a:'end',c:'var(--red)'});
+ s+=T(310,330,'Night 30–35 dBA in wards; speech privacy in consulting rooms (R′w ≈ 47)',{s:14,c:'var(--mute)'});
+ return sv(640,340,s,'Hospital plan')}
+function bOffice(){const p='bo';let s=DEFS(p);
+ s+=R(20,30,600,260,'var(--bg)','stroke="var(--ink)" stroke-width="3"');
+ for(let r=0;r<2;r++)for(let c=0;c<5;c++){const x=60+c*100,y=70+r*110;s+=R(x,y,70,40,'var(--paper)','stroke="var(--mute)"')+R(x,y+40,70,4,'var(--amber)')}
+ s+=T(300,62,'A: absorb — full class A ceiling, carpet',{s:13,b:1,c:'var(--blue)'})+T(300,160,'B: block — 1.4 m screens between rows (TCVN 8777)',{s:13,b:1,c:'var(--amber)'});
+ [120,320,520].forEach(x=>{s+=`<circle cx="${x}" cy="255" r="9" fill="var(--ok)"/>`+[14,22].map(r=>`<path d="M${x-r},${255-r*0.4} A${r},${r} 0 0 1 ${x+r},${255-r*0.4}" fill="none" stroke="var(--ok)" stroke-width="2"/>`).join('')});
+ s+=T(320,284,'C: cover — sound masking 40–45 dBA',{s:13,b:1,c:'var(--ok)'});
+ s+=R(560,40,50,80,'var(--bldg)','stroke="var(--ink)"')+T(585,135,'phone',{s:12})+T(585,149,'booths',{s:12});
+ s+=T(320,318,'ISO 3382-3 / ISO 22955: D2,S ≥ 7 dB, rD ≤ 5 m',{s:14,c:'var(--mute)'});
+ return sv(640,330,s,'Open office ABC plan')}
+function bApt(){const p='ba';let s=DEFS(p);
+ s+=R(20,30,600,20,'url(#'+p+'con)','stroke="var(--ink)"')+R(20,170,600,20,'url(#'+p+'con)','stroke="var(--ink)"')+R(20,310,600,20,'url(#'+p+'con)','stroke="var(--ink)"');
+ s+=R(300,50,24,120,'url(#'+p+'brk)','stroke="var(--ink)"')+R(300,190,24,120,'url(#'+p+'brk)','stroke="var(--ink)"');
+ s+=T(310,44,'',{})+LB(312,80,350,80,'wall up to slab soffit, sealed',{});
+ s+=R(20,158,280,12,'var(--mute)')+R(20,166,280,4,'var(--amber)')+R(324,158,296,12,'var(--mute)')+R(324,166,296,4,'var(--amber)');
+ s+=LB(150,164,120,140,'floating screed on resilient layer',{a:'start'});
+ s+=R(560,50,40,120,'var(--paper)','stroke="var(--ink)"')+T(580,110,'lift',{s:13})+T(580,126,'shaft',{s:13});
+ s+=LB(560,140,470,140,'lift: keep away from bedrooms',{a:'end'});
+ s+=R(40,190,14,120,'var(--blue)','opacity=".6"')+LB(54,285,70,290,'lagged soil stack in riser',{a:'start'});
+ s+=T(160,120,'Apartment A',{s:15,b:1})+T(470,260,'Apartment B',{s:15,b:1})+T(180,235,'Apartment C',{s:15,b:1});
+ s+=T(320,350,'QCXDVN 05:2008: walls and floors ≥ 45 dB; impact 73; aim higher for premium',{s:14,c:'var(--mute)'});
+ return sv(640,360,s,'Apartment section')}
+function bSport(){const p='bq';let s=DEFS(p);
+ s+=`<polygon points="20,300 20,80 320,30 620,80 620,300" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>`;
+ s+=`<polyline points="30,84 320,40 610,84" fill="none" stroke="var(--blue)" stroke-width="12" stroke-opacity=".7"/>`+T(320,70,'wood-wool or perforated metal deck with wool',{s:13,b:1,c:'var(--blue)'});
+ s+=R(20,120,12,100,'var(--amber)')+R(608,120,12,100,'var(--amber)')+T(40,170,'ball-proof absorbers above 2 m',{s:13,a:'start',c:'var(--amber)'});
+ s+=R(20,220,600,80,'var(--paper)')+T(320,265,'impact-resistant hard dado below 2 m',{s:13,c:'var(--mute)'});
+ s+=T(320,330,'Sports halls ≤ 1.5 s, pools ≤ 2 s; PA needs STI ≥ 0.5 for evacuation messages',{s:14,c:'var(--mute)'});
+ return sv(640,340,s,'Sports hall section')}
+const BLD=[
+ {n:'Concert halls, theatres and auditoriums',u:'con',f:bHall,t:[['1.8–2.2 s','T occupied, symphonic'],['1.3–1.6 s','Opera, drama 0.9–1.2 s'],['8–12 m³','Volume per seat, concert'],['NR 15–20','Background noise']],m:['Shoebox (Vienna Musikverein type) or vineyard (Berlin Philharmonie, Elbphilharmonie) plans give strong lateral reflections; avoid wide fan shapes and concave rear walls that focus echoes.','Overhead reflectors or a canopy bring early sound to the stalls and let players hear each other.','Seats matter most: choose chairs whose absorption is similar empty and occupied, so rehearsals sound like concerts.','Variable acoustics (curtains, banners, adjustable volume) for multi-purpose halls that host talks, pop and orchestra.','Model with ray-tracing and check C80, G, LEF, EDT, not only T; commission to TCVN 10615-1 (ISO 3382-1).'],v:'TCVN 9369:2012 (theatres) sets hall volume, layout and sightlines; acoustic figures above are international practice.'},
+ {n:'Cinemas and screening rooms',u:'cin',f:bCinema,t:[['≤ 40 dBA','Background, TCVN 9827 (≈ NC 35)'],['4–6 m³','Per seat, TCVN 9827'],['≤ 6 dB','Level spread across seats'],['T by volume','Short, even across bands']],m:['Treat all walls and the rear wall: the soundtrack carries the room sound; the room should add little.','Box-in-box auditoria in multiplexes so a war film next door is inaudible (often 65+ dB D between screens).','Immersive formats (Dolby Atmos, IMAX) add ceiling speakers and LFE; check structure-borne bass to shops and flats.','Projection-booth ports with double glazing; quiet low-velocity air supply under or behind seats.'],v:'TCVN 9827:2013 cinema sound and TCVN 5577:2012 cinema design apply.'},
+ {n:'Recording studios, broadcast and control rooms',u:'stu',f:bStudio,t:[['NR 15–20','Background'],['60–70 dB','Isolation to neighbours'],['0.2–0.4 s','Control room T (EBU)'],['−10 dB','Early reflections within 15 ms']],m:['Room-in-room: an inner box of heavy board or masonry on springs or rubber, with no rigid connection to the outer structure.','Sound locks (two doors), double glazed observation windows with different glass thicknesses, angled panes.','Proportions from the room-mode tool, deep corner bass traps, diffusers on the rear wall of control rooms.','Very low air speeds and silenced ducts; isolate plant on springs.'],v:'TCVN 4511:1988 (studios) exists but is old; projects normally follow EBU Tech 3276 and broadcaster specs.'},
+ {n:'Classrooms, lecture halls and libraries',u:'cls',f:bClass,t:[['≤ 0.6 s','T, ANSI S12.60 (≤ 283 m³)'],['≤ 35 dBA','Background noise'],['≥ 45 dB','Between classrooms (typical)'],['STI ≥ 0.6','Speech intelligibility']],m:['Full absorbent ceiling in small classrooms; in larger lecture halls keep a reflective ceiling zone near the front and absorb at the rear.','Quiet air-conditioning is the hardest part in Vietnam: split units and ceiling cassettes often exceed 40 dBA. Specify sound power and test.','Façades on busy roads: windows that can stay shut, attenuated ventilation; QCVN 26:2025 puts schools in area A (40 dBA at night, 50 by day outdoors).','Inclusive rooms (DIN 18041 A4) for hearing-impaired, autistic and second-language pupils: lower T and hearing loops.'],v:'TCXDVN 175:2005 sets background noise in schools; QCVN 26:2025 area A protects the site.'},
+ {n:'Hospitals and healthcare',u:'meet',f:bHosp,t:[['30–35 dBA','Wards at night'],['≈ 47 dB','Consulting room privacy'],['Class A','Corridor ceilings'],['Alarms','Audible but not shrill']],m:['Single rooms, absorbent ceilings that meet hygiene rules (washable, sealed faces), quiet flooring in corridors.','Speech privacy in consulting rooms and at nurse bases; door seals and full-height walls.','Plant, lifts and helipads away from wards; vibration isolation for MRI and lab equipment.','Alarm fatigue is a real risk; clinical alarm strategies keep levels lower and more targeted.'],v:'QCVN 26:2025 puts hospitals in area A. Indoor values follow TCXDVN 175:2005 and international HTM 08-01.'},
+ {n:'Open-plan offices and co-working',u:'off',f:bOffice,t:[['≥ 7 dB','D2,S spatial decay'],['≤ 5 m','Distraction distance rD'],['40–45 dBA','Masking level'],['≤ 48 dB','Lp,A,S,4m']],m:['ABC rule: Absorb (class A ceiling, carpet), Block (screens 1.4 m+ between desks), Cover (sound masking).','Provide quiet rooms, phone booths and meeting rooms near desks for calls and focus work.','Hybrid working moved most calls to video: meeting rooms need T near the low end and good isolation.','Glass meeting rooms need laminated glass and sealed door sets; mullion joints are weak points.'],v:'TCVN 8777:2011 (ISO 17624) on office screens; QCVN 24:2016/BYT group 5 caps intellectual work at 55 dBA.'},
+ {n:'Apartments and hotels',u:'liv',f:bApt,t:[['≥ 45 dB','Walls and floors, QCXDVN 05'],['73 dB','Impact index, QCXDVN 05'],['50–55 dB','R′w hotel and premium aim'],['≤ 55 dB','L′n,w premium aim']],m:['Run separating walls from slab to slab and seal the head; do not stop at the false ceiling.','Floating floors or resilient underlays under tile and timber; edge strips at walls; no rigid bridges.','Keep lifts, waste chutes, pumps and soil stacks away from bedrooms (QCVN 04:2021 clauses 2.4.8 and 2.7.3).','Karaoke, gyms and bars in podiums need box-in-box rooms: QCVN 26:2025 limits them to 40 dBA at night inside the same building (area B).','Façades on main roads: acoustic laminated glazing and ventilation that works with windows shut.'],v:'QCVN 04:2021/BXD (consolidated 2026) refers to QCXDVN 05:2008 for insulation and QCVN 26 for noise.'},
+ {n:'Sports halls, pools and worship spaces',u:'spt',f:bSport,t:[['≤ 1.5 s','School sports hall (BB93)'],['≤ 2.0 s','Pools'],['STI ≥ 0.5','PA and voice alarm'],['Robust','Ball and humidity proof']],m:['Large volumes and hard floors: put absorption on the roof deck and high walls, keep durable hard surfaces where balls and people hit.','Pools need corrosion-proof absorbers (perforated aluminium, PVC-faced wool).','Worship spaces balance speech and music: around 1.2 to 2.0 s depending on liturgy; use steered column loudspeakers.','PA designed for intelligibility: voice evacuation messages must be understood (QCVN 06:2022 fire alarm requirements).'],v:'QCVN 26:2025 puts sports venues in area D (65/60/55 dBA outdoors) and religious sites in area A.'}
+];
+function bldUI(){
+ $('bldList').innerHTML=BLD.map((b,i)=>`<div class="bld"><h3>${esc(b.n)} <button class="btn" data-load="${b.u}">Load in reverberation designer</button></h3><div class="tg">${b.t.map(t=>`<div><b>${t[0]}</b>${t[1]}</div>`).join('')}</div><div class="two"><div class="dg">${b.f()}</div><div><ul>${b.m.map(x=>`<li>${x}</li>`).join('')}</ul><div class="note" style="margin-top:10px"><b>Vietnam.</b> ${b.v}</div></div></div></div>`).join('');
+ $('bldList').addEventListener('click',e=>{const b=e.target.closest('[data-load]');if(!b)return;segSet('rUse',b.dataset.load);rtLoad(b.dataset.load);rtUI();show('rt');window.scrollTo({top:document.querySelector('nav.tabs').offsetTop})});
+}
+
+/* ================= VN TABLES ================= */
+function vnTables(){
+ const per=['Day 06–18','Evening 18–22','Night 22–06'];
+ $('q26T1').innerHTML=`<thead><tr><th>Table 1: fixed sources, affected area</th>${per.map(p=>`<th>${p}</th>`).join('')}</tr></thead><tbody>`+[['A','Schools, health, elderly care, museums, libraries, religious sites, government offices'],['B','Housing (apartments, houses), hotels, guesthouses'],['C','Livestock, crop and aquaculture facilities'],['D','Sport, parks, culture and entertainment, shopping, markets, restaurants'],['E','Transport terminals, parking, industrial zones, other']].map(([k,n])=>`<tr><td style="text-align:left"><b>${k}</b> ${n}</td>${Q1[k].map(v=>`<td><b>${v}</b></td>`).join('')}</tr>`).join('')+'</tbody>';
+ $('q26T3').innerHTML=`<thead><tr><th>Table 3 and 5: other sources</th><th>A, B, C (day / evening / night)</th><th>D, E (day / evening / night)</th></tr></thead><tbody>`+Object.values(Q3).map(q=>`<tr><td style="text-align:left">${q[2]}</td><td>${q[0].join(' / ')}</td><td>${q[1].join(' / ')}</td></tr>`).join('')+`<tr><td style="text-align:left">Road traffic (day / night)</td><td>68 / 58</td><td>73 / 63</td></tr><tr><td style="text-align:left">Rail traffic (day / night)</td><td>70 / 60</td><td>75 / 65</td></tr></tbody>`;
+ const q05=[['Floor between rooms of apartments','45','73'],['Floor between rooms over basement, mezzanine or attic','40','–'],['Floor between dwelling and shops below','50','73'],['Floor between dwelling and a gym, café or similar below','55','73'],['Walls and partitions between apartments, and to stairs, lobbies','45','–'],['Walls between dwelling rooms and shops','50','–'],['Partitions inside an apartment (rooms, kitchen, WC)','40','–'],['Doors to stairs, lobbies and corridors','20','–']];
+ $('q05').innerHTML=`<thead><tr><th>Element and position (Table 7.1)</th><th>Airborne index, dB (minimum)</th><th>Impact index, dB</th></tr></thead><tbody>`+q05.map(r=>`<tr><td style="text-align:left">${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td></tr>`).join('')+'</tbody>';
+ const q24=[['8 h',85],['4 h',88],['2 h',91],['1 h',94],['30 min',97],['15 min',100],['7 min',103],['3 min',106],['2 min',109],['1 min',112],['30 s',115]];
+ $('q24').innerHTML=`<thead><tr><th>Exposure</th>${q24.map(r=>`<th>${r[0]}</th>`).join('')}</tr></thead><tbody><tr><th>L<sub>Aeq</sub>, dBA</th>${q24.map(r=>`<td><b>${r[1]}</b></td>`).join('')}</tr></tbody>`;
+}
+
+/* ================= TRENDS ================= */
+const TR=[
+ ['New national noise limits','QCVN 26:2025/BNNMT replaces a 15-year-old rule: five area types, an evening period, limits for construction, outdoor loudspeakers, and karaoke or bars in the same building. Night limits for housing drop to 45 dBA from fixed sources. Site layouts, plant screens and podium uses must be checked against it from 2027.'],
+ ['Health-based targets','WHO 2018 guidance (road 53 dB L<sub>den</sub>, 45 dB L<sub>night</sub>) is now the reference for ESG and EIA reports. WELL v2 (Sound concept) and LEED v5 reward measured background noise, T and insulation; LOTUS in Vietnam also scores indoor comfort '+V+'.'],
+ ['Simulation and auralization','Ray-tracing (ODEON, CATT, EASE) is joined by GPU wave-based solvers (for example Treble) that get low frequencies right. Clients can now listen to a hall or classroom in VR before it is built; AI tools suggest absorber layouts.'],
+ ['Lightweight and mass-timber buildings','Drywall, AAC and CLT cut weight and carbon but are weak at low frequencies. Flanking design, resilient connectors and impact tests (ISO 16283-2) matter more than single-wall ratings.'],
+ ['Ventilated sound barriers and metamaterials','Open-structure silencers, acoustic louvres and metamaterial panels let air through while cutting noise, which suits Vietnam\'s naturally ventilated buildings. Research on active noise control for open windows (NTU Singapore) is moving toward products.'],
+ ['Low-frequency plant noise','Heat pumps, VRF condensers and rooftop chillers create tonal low-frequency noise that dBA hides. More specs now use C<sub>tr</sub>, dBC or octave bands, and tonal penalties.'],
+ ['Hybrid work rooms','Video calls changed meeting rooms: lower T, better isolation, quiet HVAC and microphone-friendly ceilings. Phone booths and pods (tested to ISO 23351-1) are standard furniture.'],
+ ['Soundscape and inclusive design','ISO 12913 soundscape methods add wanted sound (water, planting, birds) to masking unwanted noise. Neurodiverse and hearing-impaired users get rooms with lower T (DIN 18041 A4), hearing loops and quiet zones.'],
+ ['Low-carbon absorbers','Recycled PET felt, wood-wool, mycelium, hemp and cellulose absorbers with EPDs replace some mineral wool and foam. Check fire class under QCVN 06:2022 before using bio-based products.']
+];
+function trUI(){$('trCards').innerHTML=TR.map(t=>`<div class="card"><h3>${t[0]}</h3><p>${t[1]}</p></div>`).join('')}
+
+/* ================= SOURCE CHECK ================= */
+const SRC=[
+ ['"Sound travels fastest through air."','Wrong. Sound is slowest in air (343 m/s at 20 °C), faster in water (≈ 1,480 m/s) and fastest in solids (concrete ≈ 3,500–4,000, steel ≈ 5,900 m/s). That is why structure-borne noise from plant and footsteps travels so far through a frame.','fix'],
+ ['Reflection, absorption, diffraction, refraction descriptions','Correct in outline. Diffraction is strongest at low frequencies (long wavelengths), so barriers work less well on bass. Refraction by temperature and wind gradients makes distant road noise louder on calm nights.','ok'],
+ ['"Reverberation, also known as resonance"','Wrong. Reverberation is the persistence of sound after the source stops, from many reflections. Resonance is a system vibrating strongly at its natural frequency (room modes, panel resonances). Both are explained on this page.','fix'],
+ ['Echo vs reverberation, "0.1 s" memory','Broadly right. A reflection is heard as a separate echo when it arrives more than about 50 ms (speech) to 80–100 ms (music) after the direct sound, a path difference of about 17 to 34 m.','up'],
+ ['Reverberation time = time to decay 60 dB','Correct. Measured to TCVN 10615 (ISO 3382) as T20 or T30 and extrapolated. Added Sabine and Eyring formulas and target values by room use.','ok'],
+ ['Concert halls need longer T; lecture rooms shorter','Correct. Added numbers: 1.8–2.2 s for symphonic halls, 0.4–0.8 s for speech rooms, ANSI S12.60 ≤ 0.6 s for classrooms.','up'],
+ ['"Sound insulation ... by absorbing sound waves"','Misleading. Insulation comes mainly from mass, airtightness and decoupling of leaves; absorption only helps inside a cavity. Absorbent panels on room surfaces lower the level in that room by a few dB but do not insulate.','fix'],
+ ['"Measured in dB Dw"','Partly right. The field index is D<sub>nT,w</sub> (standardised level difference) or R′<sub>w</sub>; the lab index is R<sub>w</sub>, rated to TCVN 7192-1 (ISO 717-1). In Vietnam QCXDVN 05:2008 Table 7.1 sets minima of 40 to 55 dB.','up'],
+ ['45 dB example: 65 dB speech becomes 20 dB next door','Correct arithmetic (65 − 45 = 20).','ok'],
+ ['"Yelling at 85 dB would double the level in the other room to 40 dB"','Misleading wording. The level difference stays 45 dB, so 85 dB gives 40 dB next door: 20 dB more than before. In energy that is 100 times, and it sounds about four times as loud, not "double".','fix'],
+ ['Acoustic boards "absorb sound and effectively insulate adjacent rooms"','Wrong for insulation. Fabric-wrapped glass wool panels cut reverberation and room noise (10 lg A₂/A₁, typically 3 to 6 dB) but add almost nothing to wall insulation. Use the wall tools for that.','fix'],
+ ['Vertical panels stop sound moving across a room','Partly right. Screens work only with an absorbent ceiling above them and enough height (TCVN 8777:2011 / ISO 17624). Panels "suspected" from ceilings should read "suspended".','up'],
+ ['Wall panels for small rooms, ceiling panels for large venues','Reasonable rule of thumb. In large rooms the rear wall and any concave surfaces also need treatment to avoid echoes.','ok'],
+ ['Packaging foam as a cheap acoustic board','Not recommended. Low absorption below 1 kHz, and most packaging foams are highly flammable and banned as linings by QCVN 06:2022/BXD reaction-to-fire rules.','fix'],
+ ['"Fiberglass black acoustical liners" for HVAC noise','Correct as a method. Add: liners must meet fire class and erosion rules; attenuators, low velocities and vibration isolation do more than liners alone.','up'],
+ ['EPA definition of noise pollution','Fine as a definition, but not a Vietnamese rule. Environmental noise in Vietnam is judged by QCVN 26:2025/BNNMT (replacing QCVN 26:2010 from 14 Nov 2025).','up'],
+ ['"OSHA considers 85 dB over 8 h to be noise pollution"','Wrong framing. 85 dBA over 8 h is OSHA\'s action level for hearing conservation (its legal limit is 90 dBA); it is a workplace exposure rule. In Vietnam QCVN 24:2016/BYT sets 85 dBA for 8 h with a 3 dB exchange rate and 115 dBA maximum.','fix'],
+ ['Construction noise: low-noise machinery, barriers, scheduling','Correct. QCVN 26:2025 Table 3 now sets construction limits: 65 / 60 / 50 dBA in areas A–C (day / evening / night), +10 dBA for short daytime work, +3 dBA for piling, −5 dBA on rest days in areas A and B.','up'],
+ ['Environmental noise depends on location','Correct. Survey the site to TCVN 7878 (ISO 1996) and set the QCVN 26:2025 area type; then size façades with the façade tool.','ok'],
+ ['Sound distribution measured with a source on stage and meters around the hall','Correct. TCVN 10615-1 (ISO 3382-1) gives positions and parameters (T, EDT, C80, D50, G). TCVN 9827 limits level spread in cinemas to 6 dB.','ok'],
+ ['Purposes: less stress, hearing, concentration, hypertension, speech, music','Correct. Supported by WHO 2018; added health thresholds and the design workflow.','ok']
+];
+function srcUI(){const st={ok:['ok','Correct'],up:['up','Updated'],fix:['fix','Corrected'],ver:['ver','Verify']};$('srcBody').innerHTML=SRC.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="st ${st[r[2]][0]}">${st[r[2]][1]}</span></td></tr>`).join('')}
+
+/* ================= TEMPLATES ================= */
+const TPL=[
+ ['Room acoustics: performance clause',`Reverberation time (T20, mid-frequency mean of 500 Hz and 1 kHz, furnished, unoccupied) shall be within [0.5 to 0.6] s, measured to TCVN 10615-2:2014 (ISO 3382-2) engineering method at [3] source and [6] receiver positions. Values at 125 Hz shall not exceed 145% of the mid-frequency value. The Contractor shall submit ISO 354 test reports for all absorbent finishes, with the tested mounting, and their reaction-to-fire classification under QCVN 06:2022/BXD.`],
+ ['Separating walls and floors',`Separating walls between dwellings shall achieve R′w ≥ [50] dB and floors L′n,w ≤ [55] dB, and in no case less than QCXDVN 05:2008/BXD Table 7.1. Walls shall run from structural slab to structural slab, with the head sealed with acoustic sealant. Floating floors shall be isolated from walls, columns and pipes by a [10] mm perimeter strip carried up to finished level. Pre-completion testing to ISO 16283-1 and -2 on [10]% of separations, minimum [4] sets per type.`],
+ ['Building services noise',`Noise from building services, with all plant at design duty, shall not exceed [NR 30] in meeting rooms, [NR 25] in bedrooms and [35 dBA] in classrooms. Plant noise at the site boundary shall comply with QCVN 26:2025/BNNMT for area [B]: [55 / 50 / 45] dBA day / evening / night. All rotating plant shall be mounted on isolators giving at least [90]% isolation at the lowest running speed.`],
+ ['Construction noise management',`The Contractor shall plan work to meet QCVN 26:2025/BNNMT Table 3 at the nearest [area A/B] receptor: [65 / 60 / 50] dBA, with the Table 4 duration adjustment for daytime work. Piling and breaking shall be limited to [08:00–11:30 and 13:30–17:00] on working days. Continuous noise monitoring with class 1 meters (TCVN 12527-1) shall be reported [weekly].`]
+];
+function tplUI(){$('tpls').innerHTML=TPL.map((t,i)=>`<details><summary>${t[0]}</summary><pre id="tp${i}">${esc(t[1])}</pre><button class="btn" data-c="${i}">Copy text</button> <span id="tm${i}" class="why"></span></details>`).join('');$('tpls').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)copy(TPL[+b.dataset.c][1],'tm'+b.dataset.c)})}
+
+/* ================= QUIZ ================= */
+const QZ=[
+ ['Where does sound travel fastest?',['Air','Water','Steel','Vacuum'],2,'About 5,900 m/s in steel, 1,480 in water, 343 in air; none in a vacuum. The PDF has this backwards.'],
+ ['Reverberation time is the time for sound to decay by:',['30 dB','60 dB','10 dB','Half its level'],1,'T60, usually measured as T20 or T30 and extrapolated (TCVN 10615 / ISO 3382).'],
+ ['A classroom of 200 m³ under ANSI S12.60 should have T no more than:',['0.4 s','0.6 s','1.0 s','1.5 s'],1,'0.6 s up to 283 m³, 0.7 s up to 566 m³, with background ≤ 35 dBA.'],
+ ['Which formula suits a well-damped studio better?',['Sabine','Eyring','Mass law','Maekawa'],1,'Eyring handles mean α above about 0.2; Sabine overestimates T there.'],
+ ['Two equal noise sources of 60 dB together give:',['120 dB','63 dB','66 dB','60 dB'],1,'Levels add on an energy basis: doubling adds 3 dB.'],
+ ['Fabric-wrapped glass wool panels on a wall mainly:',['Insulate against the neighbour','Reduce reverberation in the room','Add mass','Stop flanking'],1,'Absorption controls the room; insulation needs mass, airtightness and decoupling.'],
+ ['QCXDVN 05:2008 sets the minimum airborne index for walls between apartments at:',['40 dB','45 dB','50 dB','55 dB'],1,'Table 7.1 row 5; 50 dB to shops, 40 dB inside an apartment.'],
+ ['Under QCVN 26:2025, the night limit for fixed sources affecting housing (area B) is:',['55 dBA','50 dBA','45 dBA','40 dBA'],2,'Area B: 55 / 50 / 45 dBA day / evening / night.'],
+ ['When must every project comply with QCVN 26:2025?',['14 Nov 2025','1 Jan 2026','1 Jan 2027','Not yet decided'],2,'Projects approved before 14 Nov 2025 may keep QCVN 26:2010 until 31 Dec 2026.'],
+ ['QCVN 24:2016/BYT allows 91 dBA at work for:',['8 h','4 h','2 h','1 h'],2,'85 dBA for 8 h with a 3 dB exchange rate: 88 for 4 h, 91 for 2 h.'],
+ ['A 2 mm gap under a door in a 45 dB wall:',['Has no effect','Can cut performance by many dB','Improves ventilation only','Adds 3 dB'],1,'Even small air paths dominate; use drop seals.'],
+ ['Doubling the mass of a single-leaf wall adds roughly:',['1 dB','5–6 dB','12 dB','20 dB'],1,'Mass law: about 6 dB in theory, 5 dB in practice.'],
+ ['Spring isolators only help when the forcing frequency is above the mount frequency by at least:',['√2 times','Half','Equal','10%'],0,'Below √2 the mount amplifies; aim for a ratio of 3 or more.'],
+ ['In an open-plan office, "ABC" stands for:',['Air, Block, Ceiling','Absorb, Block, Cover','Acoustic, Barrier, Carpet','Audit, Build, Check'],1,'Absorb with ceiling and carpet, block with screens, cover with sound masking.'],
+ ['Tile laid on mortar directly on a slab improves impact sound by about:',['0 dB','10 dB','20 dB','30 dB'],0,'Rigid finishes do nothing; add a resilient mat or a floating screed.']
+];
+let qi=0,qs=0;
+function quiz(){const q=QZ[qi];$('qzN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;$('qzP').style.width=(100*qi/QZ.length)+'%';$('qzQ').textContent=q[0];$('qzF').innerHTML='';$('qzNext').hidden=true;$('qzNext').textContent='Next question';
+ $('qzO').innerHTML=q[1].map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}
+$('qzO').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=QZ[qi],i=+b.dataset.i;$('qzO').querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===q[2])x.classList.add('right')});if(i===q[2])qs++;else b.classList.add('wrong');$('qzF').innerHTML=`<div class="fb"><b>${i===q[2]?'Right.':'Not quite.'}</b> ${esc(q[3])}</div>`;$('qzNext').hidden=false;$('qzN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`});
+$('qzNext').addEventListener('click',()=>{qi++;if(qi>=QZ.length){$('qzP').style.width='100%';$('qzN').textContent='Finished';$('qzQ').textContent=`You scored ${qs} of ${QZ.length}.`;$('qzO').innerHTML='';$('qzF').innerHTML='';$('qzNext').hidden=false;$('qzNext').textContent='Start again';qi=-1;qs=0;return}quiz()});
+
+/* ================= TABS ================= */
+const NAMES=['rt','ins','ml','floor','modes','noise','abs','bld','basics','vn','trends','check','docs','quiz'];
+function show(id){if(!NAMES.includes(id))id='rt';document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+
+/* ================= INIT ================= */
+$('addIn').innerHTML=[65,62,58,'','',''].map((v,i)=>`<div><label for="ad${i}">Source ${i+1}</label><input type="number" id="ad${i}" min="0" max="150" step="0.5" value="${v}"></div>`).join('');
+$('addIn').addEventListener('input',addUI);['dR1','dR2','dT'].forEach(id=>$(id).addEventListener('input',addUI));
+seg('qA',qUI);seg('qP',qUI);['qS','qDur','qM','qB','qPile','qRest'].forEach(id=>$(id).addEventListener('input',qUI));
+['bHs','bA','bHb','bB','bHr'].forEach(id=>$(id).addEventListener('input',barUI));
+['fzO','fzR'].forEach(id=>$(id).addEventListener('input',fzUI));
+['vR','vD'].forEach(id=>$(id).addEventListener('input',vibUI));
+['xL','xH'].forEach(id=>$(id).addEventListener('input',xUI));
+['pM','pD'].forEach(id=>$(id).addEventListener('input',pUI));['hd','hs','ht','hD'].forEach(id=>$(id).addEventListener('input',hUI));['qN','qF0','qW'].forEach(id=>$(id).addEventListener('input',qdUI));
+$('ncBody').innerHTML=NC.map(r=>`<tr><td style="text-align:left">${r[0]}</td><td><b>${r[1]}</b></td><td style="text-align:left">${r[2]}</td></tr>`).join('');
+$('dgHVAC').innerHTML=dgHVAC();$('dgAbs').innerHTML=dgAbs();$('dgProp').innerHTML=dgProp();$('dgRefl').innerHTML=dgRefl();$('dgDecay').innerHTML=dgDecay();$('dgPaths').innerHTML=dgPaths();$('dgScale').innerHTML=dgScale();$('dgSpeed').innerHTML=dgSpeed();
+rtInit();insInit();mlInit();flInit();moInit();qUI();addUI();barUI();fzUI();vibUI();xUI();pUI();hUI();qdUI();matTable();bldUI();vnTables();trUI();srcUI();tplUI();quiz();
+show(location.hash.slice(1)||'rt');
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>
