@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parking design explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical design-office guide; calm, exact, no hype.
+   IDEA: a to-scale car park drawing sheet, where bays, aisles, ramps and swept paths redraw as the numbers change.
+   PICTURE: live bay-and-aisle module plan; live ramp section; live turning swept path; live motorbike block.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red, construction blue, access amber; Arial 23px, same family as the series.
+   LAYOUT: full width; layout builder + live checks first; wrapped tabs for demand, ramps, turning, motorbikes, accessible and EV, fire, cities, international, source check, documents, quiz. */
+
+
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}h3{font-size:25px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 21px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+@media(max-width:600px){#fig{height:360px}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:21px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:88px;font:21px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:21px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.btn{font:bold 20px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(51px,5vw,74px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:21px}
+.fact b{display:block;font-size:17px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:21px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:23px;margin-bottom:6px}.term p{font-size:21px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+td[data-r]{cursor:pointer;font-weight:bold;font-size:25px;white-space:nowrap}
+td[data-r]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+td.v0{color:var(--ok)}td.v3,td.v4{color:var(--amber);background:var(--amberbg)}td.v6{color:var(--red);background:var(--redbg)}
+td.hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fact.w{border-color:var(--red);background:var(--redbg)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:21px}.cmp thead th:first-child{width:22%}
+.bars{display:grid;gap:10px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:34px;line-height:34px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--blue)}.bar span.x{background:var(--amber)}
+.tl{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl li{position:relative;padding:22px 16px 0 0}.tl li::before{content:"";position:absolute;top:-13px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}.tl li.now::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block;font-size:21px}.tl span{font-size:20px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 200px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:20px;background:var(--bg)}
+.flow.house li{border-top-color:var(--red)}.flow.plan li{border-top-color:var(--ok)}
+.flow li b{display:block;font-size:21px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.check{list-style:none;padding:0;margin:10px 0}.check li{border-bottom:1px solid var(--line)}.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:21px}.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.tag{font-size:15px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+.codes td,.codes th{text-align:left;font-size:20px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:30px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}.lay h3{margin-bottom:4px}.lay .fig{height:400px;margin:10px 0}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:20px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:20px;margin:10px 0 0}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:23px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}.lk li:last-child{border:0}
+.tpls{display:grid;gap:12px}.tpls details{border:1px solid var(--line);border-radius:10px;padding:0 16px}.tpls summary{cursor:pointer;font-weight:bold;padding:14px 0;min-height:44px}
+.tpls pre{white-space:pre-wrap;font:20px/1.6 Arial,sans-serif;background:var(--paper);padding:14px;border-radius:8px;margin:0 0 10px}.tpls .btn{margin-bottom:14px}
+.mini table{font-size:18px}.mini th,.mini td{padding:6px 8px}.mini td[data-r]{font-size:21px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:16px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.zones{display:grid;gap:14px}
+.zone{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.zone h3{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.key{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:21px}
+.k1{background:var(--red)}.k2{background:var(--amber)}.k3{background:var(--blue)}.k4{background:var(--ink);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:20px 0 0;border-left:4px solid var(--line)}
+.steps li{position:relative;padding:0 0 26px 28px}
+.steps li::before{content:"";position:absolute;left:-13px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.quiz{max-width:900px}
+.q{font-size:28px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:23px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:20px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){body{font-size:21px}.big{font-size:51px}th,td{padding:8px}td[data-r]{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+
+[hidden]{display:none!important}
+.ctl label.tog{justify-content:flex-start;font-weight:normal;margin:0}
+@media(min-width:1101px){.fa{position:sticky;top:76px}}
+.bar div span,.pair .tr span{color:light-dark(#fff,#0b0f14)!important}
+.gauge{display:grid;gap:8px;margin:12px 0}.gauge .bar{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+.bar span.r{background:var(--red)}.bar span.g{background:var(--ok)}.bar span.k{background:var(--mute)}
+.formula{font-size:clamp(23px,2.4vw,32px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.formula sub{font-size:.65em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+.work{font-size:21px;background:var(--bg);border-left:6px solid var(--blue);padding:12px 16px;margin:10px 0;border-radius:4px}
+.work code{font:21px Arial,sans-serif;font-weight:bold}
+td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.heat td[data-t]{cursor:pointer;font-size:22px}.heat td[data-t]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+.heat td[data-t]:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tblpick{margin:0 0 14px}
+.st{font-size:16px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:21px}.src td:last-child{white-space:nowrap}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:16px}
+.cnt ul{list-style:none;padding:0;margin:0}.cnt li{padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative;font-size:21px}
+.cnt li::before{position:absolute;left:4px;top:8px;font-weight:bold;font-size:25px}
+.cnt .yes li::before{content:"✓";color:var(--red)}.cnt .no li::before{content:"✕";color:var(--ok)}
+.pair{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px;margin:8px 0}
+.pair .tr{display:grid;gap:3px}.pair .tr div{background:var(--paper);border-radius:4px;overflow:hidden}
+.pair .tr span{display:block;height:24px;line-height:24px;padding:0 8px;color:#fff;font-weight:bold;font-size:17px;white-space:nowrap}
+.sel{font:21px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.why{font-size:18px;color:var(--mute)}
+.fact b:not(.ft){display:inline;font-size:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stk th,.stk td{padding:6px 8px;font-size:18px}.stk td input{width:100%;min-width:80px}.stk .sel{min-width:170px}.stk .btn{padding:6px 12px}
+.gfat td,.gfat th{font-size:20px}
+.btn:disabled{opacity:.45;cursor:default}
+
+
+.sib{font-size:20px;margin:14px 0 0}
+#fcA .ctl,#fcX .ctl,#fcM .ctl{margin-bottom:10px}
+#fcA input,#fcX input,#fcM input{height:36px}
+.gauge .bar>span:first-child{font-size:18px}
+
+
+/* ---- this page ---- */
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:20px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.chk li i{font-style:normal;font-weight:bold;font-size:23px;line-height:1.2}
+.chk li.ok{border-color:var(--ok)}.chk li.ok i{color:var(--ok)}
+.chk li.bad{border-color:var(--red);background:var(--redbg)}.chk li.bad i{color:var(--red)}
+.chk li.ref{border-color:var(--amber)}.chk li.ref i{color:var(--amber)}
+.chk li.inf{border-color:var(--blue)}.chk li.inf i{color:var(--blue)}
+.chk small{display:block;color:var(--mute);font-size:16px}
+.sel2{font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dims{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:20px;color:var(--mute);margin:6px 0 12px}.dims b{color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-bottom:8px}.card ul{font-size:21px;margin:0}.card p{font-size:21px}
+.card .fix{border-left:4px solid var(--red);padding:6px 10px;background:var(--redbg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:20px;border-radius:4px;margin-top:10px}
+.cnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:10px 0 16px}
+.cn{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper)}
+.cn b{display:block;font-size:clamp(34px,3.4vw,48px);line-height:1.05;color:var(--blue)}.cn span{font-size:17px;color:var(--mute)}
+.cn.acc b{color:var(--red)}
+.hrow td:first-child{text-align:left;font-weight:bold}.hrow td{font-size:20px}.hrow td:nth-child(2){white-space:nowrap;font-weight:bold}.hrow td:nth-child(3),.hrow td:nth-child(4){text-align:left}
+.hrow tr.on td{background:var(--bluebg)}
+#elev,#pl{touch-action:pan-y}
+.fig.short{height:clamp(340px,50vh,540px)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}
+.unit{white-space:nowrap}
+.ctl>input[type=range]{width:100%;display:block}
+.bar>.bl{font-style:normal;font-size:18px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:normal}.stack td:empty{display:none}}
+
+.cnum{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.cn b{font-size:clamp(28px,2.6vw,37px)}
+#lay button{flex:0 1 auto}
+.chk li span{min-width:0}
+.check .tag{margin-left:4px}
+#sBars .bar,#stBars .bar{grid-template-columns:minmax(0,230px) minmax(0,1fr)}
+#sBars .bar em b{font-size:17px}
+
+/* tabs: all visible, wrapping, no scroll bar */
+nav.tabs{flex-wrap:wrap;overflow-x:visible;gap:0 2px;padding-top:4px;padding-bottom:2px}
+nav.tabs button{padding:10px 12px 8px;font-size:19px}
+
+/* ---- parking page ---- */
+.big.sm{font-size:clamp(40px,4vw,60px)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:20px;margin:10px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:bold;text-align:right;white-space:nowrap}
+.tbln td,.tbln th{font-size:20px}.tbln td:first-child,.tbln th:first-child{text-align:left}
+.svgfoot{font-size:18px;color:var(--mute);margin-top:6px}
+@media(max-width:600px){#figL,#figR,#figM{height:280px}#figT{height:340px}}
+.inline-num{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Parking design explorer</h1>
+  <p>Lay out car bays and aisles to scale, work out how much parking a building needs, size ramps and turning paths, plan motorbike blocks, and check accessible and EV charging bays. Every figure is the Vietnamese rule in force on 6 Dec 2026, with the rules already issued for 2027 shown beside it, and international codes (IBC, ADA, UK Approved Document M, Singapore LTA) for comparison.</p>
+  <div class="chips"><span class="chip">QCVN 13:2018/BXD garages (in force)</span><span class="chip">QCVN 07-11:2026/BXD car parks (from 30 Mar 2027)</span><span class="chip">QCVN 04:2021/BXD apartments + Amendment 01:2026 (EV, from 15 Dec 2026)</span><span class="chip">QCVN 01:2021/BXD planning (QCVN 01:2026 from 1 Jan 2027)</span><span class="chip">QCVN 10:2024/BXD accessibility</span><span class="chip">QCVN 06:2022/BXD fire safety</span><span class="chip">HCMC Decision 81/2026</span><span class="chip">Hanoi Decision 73/2024</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Sister pages: <a href="../siteplan/" target="_blank" rel="noopener noreferrer">Site Plan Explorer</a>, <a href="../architecture-design/" target="_blank" rel="noopener noreferrer">Architecture Design Explorer</a>, <a href="../setback/" target="_blank" rel="noopener noreferrer">Setback</a>, <a href="../density/" target="_blank" rel="noopener noreferrer">Density</a>, <a href="../far/" target="_blank" rel="noopener noreferrer">Flexible FAR</a>, <a href="../unit-design/" target="_blank" rel="noopener noreferrer">Apartment Unit Design</a>, <a href="../lowrise/" target="_blank" rel="noopener noreferrer">Low-rise Building</a>, <a href="../components/" target="_blank" rel="noopener noreferrer">Building Components</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="layout" aria-selected="true">Bay and aisle layout</button>
+ <button role="tab" data-tab="demand" aria-selected="false">Parking required</button>
+ <button role="tab" data-tab="ramp" aria-selected="false">Ramps</button>
+ <button role="tab" data-tab="turn" aria-selected="false">Turning paths</button>
+ <button role="tab" data-tab="moto" aria-selected="false">Motorbikes and bicycles</button>
+ <button role="tab" data-tab="acc" aria-selected="false">Accessible and EV bays</button>
+ <button role="tab" data-tab="fire" aria-selected="false">Fire and safety</button>
+ <button role="tab" data-tab="cities" aria-selected="false">HCMC vs Hanoi</button>
+ <button role="tab" data-tab="intl" aria-selected="false">International codes</button>
+ <button role="tab" data-tab="check" aria-selected="false">Source check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Documents and forms</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ LAYOUT ============ -->
+<section class="tab on" id="layout" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figL"><svg id="svL" role="img" aria-label="To-scale plan of a parking module"></svg></div>
+   <div class="legend"><span><b style="background:var(--bldg)"></b>Bay</span><span><b style="background:var(--paper);border:1px solid var(--road)"></b>Aisle</span><span><b style="background:var(--red)"></b>Wheel stop</span><span><b style="background:var(--mute)"></b>Design car 4.8 × 1.84 m</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="presets" id="lPre">
+    <button class="btn" data-p="vn">Vietnam minimum</button><button class="btn" data-p="rec">Recommended</button><button class="btn" data-p="sg">Singapore LTA</button><button class="btn" data-p="uk">UK IStructE 2023</button><button class="btn" data-p="us">US typical</button>
+   </div>
+   <div class="ctl"><label>Parking angle</label><div class="seg" id="lAng"><button data-v="90" aria-pressed="true">90°</button><button data-v="60" aria-pressed="false">60°</button><button data-v="45" aria-pressed="false">45°</button><button data-v="30" aria-pressed="false">30°</button><button data-v="0" aria-pressed="false">Parallel</button></div></div>
+   <div class="ctl"><label for="lW">Bay width <span>m</span></label><div class="row"><input type="range" id="lW" min="2.0" max="3.6" step="0.05" value="2.5"><input type="number" id="lWN" min="2.0" max="3.6" step="0.05" value="2.5" aria-label="Bay width"></div></div>
+   <div class="ctl"><label for="lL">Bay length <span>m</span></label><div class="row"><input type="range" id="lL" min="4.5" max="7.5" step="0.1" value="5.0"><input type="number" id="lLN" min="4.5" max="7.5" step="0.1" value="5.0" aria-label="Bay length"></div></div>
+   <div class="ctl"><label for="lA">Aisle width <span>m</span></label><div class="row"><input type="range" id="lA" min="3.0" max="8.0" step="0.1" value="6.0"><input type="number" id="lAN" min="3.0" max="8.0" step="0.1" value="6.0" aria-label="Aisle width"></div></div>
+   <div class="ctl"><label for="lM">Module length along the aisle <span>m</span></label><div class="row"><input type="range" id="lM" min="10" max="80" step="1" value="40"><input type="number" id="lMN" min="10" max="80" step="1" value="40" aria-label="Module length"></div></div>
+   <div class="ctl"><label>Traffic in the aisle</label><div class="seg" id="lFlow"><button data-v="2" aria-pressed="true">Two-way</button><button data-v="1" aria-pressed="false">One-way</button></div></div>
+   <div class="ctl"><label>Bays on</label><div class="seg" id="lSide"><button data-v="2" aria-pressed="true">Both sides</button><button data-v="1" aria-pressed="false">One side</button></div></div>
+   <div class="result">
+    <div class="big" id="lBig">0</div><div class="verdict" id="lVer"></div>
+    <dl class="kv" id="lKv"></dl>
+    <ul class="chk" id="lChk"></ul>
+   </div>
+  </div>
+  <div class="ta">
+   <div class="note"><b>How to read it.</b> The drawing is to scale (see the 5 m bar). Angled bays are measured square to the car; the depth from the aisle edge is length × sin θ + width × cos θ. Area per bay counts bays and aisle only. Add 15 to 30% for ramps, cores, columns and plant to reach the 25 to 35 m² per car often used for a whole basement.</div>
+   <div class="terms">
+    <div class="term"><h3>Bay (ô đỗ)</h3><p>QCVN 13:2018 clause 2.2.1.25: at least 5.0 × 2.3 m; wheelchair bay 3.5 m wide. QCVN 07-11:2026 clause 2.3.3 repeats this and adds 5.4 m for parallel bays.</p></div>
+    <div class="term"><h3>Aisle (đường xe chạy)</h3><p>QCVN 07-11:2026 clause 2.5.3.1 (from 30 Mar 2027): one-way 4 m, two-way straight 6 m, two-way curved 7 m. Today QCVN 13:2018 leaves lane widths to the chosen design standard.</p></div>
+    <div class="term"><h3>Wheel stop (gờ chắn bánh)</h3><p>Not a national figure. Set it about 0.8 m from the wall for nose-in parking (front overhang) and about 1.1 m for reverse-in parking (rear overhang), as the PDF says.</p></div>
+    <div class="term"><h3>Bay next to a wall or column</h3><p>Doors need room. Common practice adds 0.3 m beside one wall and 0.6 m between two walls. Singapore LTA 2019 sets 2.7 m and 3.0 m for obstructions in the middle 2.8 m of the bay.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ DEMAND ============ -->
+<section class="tab" id="demand" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="panel">
+    <h2 style="margin-bottom:10px">How much parking the rules ask for</h2>
+    <div class="ctl"><label>Building type</label><div class="seg" id="dType"><button data-v="apt" aria-pressed="true">Apartments</button><button data-v="soc" aria-pressed="false">Social housing</button><button data-v="h3" aria-pressed="false">Hotel 3★ or more</button><button data-v="h2" aria-pressed="false">Hotel under 3★</button><button data-v="off" aria-pressed="false">Premium office, mall, conference</button><button data-v="off2" aria-pressed="false">Ordinary office, services</button></div></div>
+    <div id="dAptIn">
+     <div class="ctl"><label for="dN">Apartments <span>number</span></label><div class="row"><input type="range" id="dN" min="10" max="2000" step="10" value="400"><input type="number" id="dNN" min="10" max="2000" step="10" value="400" aria-label="Apartments"></div></div>
+     <div class="ctl"><label for="dU">Average usable area per apartment <span>m²</span></label><div class="row"><input type="range" id="dU" min="25" max="200" step="1" value="75"><input type="number" id="dUN" min="25" max="200" step="1" value="75" aria-label="Usable area per apartment"></div></div>
+    </div>
+    <div id="dRoomIn" hidden><div class="ctl"><label for="dR">Guest rooms <span>number</span></label><div class="row"><input type="range" id="dR" min="10" max="1000" step="5" value="200"><input type="number" id="dRN" min="10" max="1000" step="5" value="200" aria-label="Guest rooms"></div></div></div>
+    <div id="dAreaIn" hidden><div class="ctl"><label for="dF">Usable floor area <span>m²</span></label><div class="row"><input type="range" id="dF" min="500" max="100000" step="500" value="20000"><input type="number" id="dFN" min="500" max="100000" step="500" value="20000" aria-label="Usable floor area"></div></div></div>
+    <div class="ctl"><label for="dC">Basement area per car, gross <span>m² incl. aisles, ramps</span></label><div class="row"><input type="range" id="dC" min="22" max="45" step="1" value="30"><input type="number" id="dCN" min="22" max="45" step="1" value="30" aria-label="Area per car"></div></div>
+    <div class="ctl"><label for="dB">Basement floor plate <span>m² per level</span></label><div class="row"><input type="range" id="dB" min="500" max="20000" step="100" value="4000"><input type="number" id="dBN" min="500" max="20000" step="100" value="4000" aria-label="Basement floor plate"></div></div>
+    <div class="ctl"><label for="dE">Car bays with EV charging <span>% planned</span></label><div class="row"><input type="range" id="dE" min="0" max="50" step="1" value="10"><input type="number" id="dEN" min="0" max="50" step="1" value="10" aria-label="EV share"></div></div>
+   </div>
+   <div class="gauge" id="dBars" style="margin-top:18px"></div>
+  </div>
+  <div class="pa panel">
+   <div class="big" id="dBig">0</div><div class="verdict" id="dVer"></div>
+   <dl class="kv" id="dKv"></dl>
+   <ul class="chk" id="dChk"></ul>
+   <button class="btn" id="dCopy" style="margin-top:14px">Copy calculation</button> <span id="dMsg" class="why" role="status"></span>
+  </div>
+  <div class="ta">
+   <h2 class="sub">Where the numbers come from</h2>
+   <div class="scroll"><table class="cmp stack"><thead><tr><th>Building</th><th>Rule in force</th><th>Source</th></tr></thead><tbody>
+    <tr><td>Apartments and the apartment part of mixed-use buildings</td><td>Parking area, including internal driveways, at least 25 m² per 4 apartments and not less than 20 m² per 100 m² of apartment usable area; within it at least 6 m² per apartment for motorbikes and bicycles. Mechanical garages: at least 12 m² of garage parking per 100 m² usable area, times the number of garage levels.</td><td>QCVN 04:2021/BXD clause 2.2.17.1 b and d, consolidated 95/VBHN-BXD (2026)</td></tr>
+    <tr><td>Social, resettlement and low-income housing</td><td>60% of the apartment figure.</td><td>QCVN 04:2021 clause 2.2.17.1 c</td></tr>
+    <tr><td>Hotels 3★ and above</td><td>At least 1 car space per 4 rooms.</td><td>QCVN 01:2021/BXD Table 2.19 (in force to 31 Dec 2026). QCVN 01:2026 takes over on 1 Jan 2027 <span class="flag">Verify</span></td></tr>
+    <tr><td>Premium offices, foreign-affairs offices, conference and exhibition centres, shopping centres</td><td>At least 1 car space per 100 m² usable floor area.</td><td>QCVN 01:2021 Table 2.19 <span class="flag">Verify</span></td></tr>
+    <tr><td>Hotels under 3★, ordinary offices, services</td><td>At least 50% of the figures above.</td><td>QCVN 01:2021 note to Table 2.19 <span class="flag">Verify</span></td></tr>
+    <tr><td>Planning areas per space (city parking land)</td><td>Car 25 m², motorbike 3 m², bicycle 0.9 m², bus 40 m², truck 30 m².</td><td>QCVN 01:2021 clause 2.9.4</td></tr>
+   </tbody></table></div>
+   <div class="warn"><b>2027 check.</b> QCVN 01:2026/BXD (Circular 46/2026/TT-BXD) replaces QCVN 01:2021 on 1 Jan 2027. Its parking table was not available to check when this page was written, so the hotel and office ratios above carry a Verify flag. The apartment figures come from QCVN 04:2021 and do not change on that date.</div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ RAMP ============ -->
+<section class="tab" id="ramp" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig short" id="figR"><svg id="svR" role="img" aria-label="To-scale long section of a car ramp"></svg></div>
+   <div class="legend"><span><b style="background:var(--road)"></b>Ramp and slabs</span><span><b style="background:var(--amber)"></b>Transition</span><span><b style="background:var(--mute)"></b>Car with 0.15 m ground clearance</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>Ramp type</label><div class="seg" id="rType"><button data-v="s" aria-pressed="true">Straight, covered</button><button data-v="c" aria-pressed="false">Curved</button><button data-v="o" aria-pressed="false">Open to the sky</button></div></div>
+   <div class="ctl"><label for="rH">Floor-to-floor height <span>m</span></label><div class="row"><input type="range" id="rH" min="2.6" max="6" step="0.05" value="3.6"><input type="number" id="rHN" min="2.6" max="6" step="0.05" value="3.6" aria-label="Floor to floor height"></div></div>
+   <div class="ctl"><label for="rS">Main slope <span>%</span></label><div class="row"><input type="range" id="rS" min="5" max="22" step="0.5" value="15"><input type="number" id="rSN" min="5" max="22" step="0.5" value="15" aria-label="Main slope"></div></div>
+   <div class="ctl"><label for="rT">Transition length each end <span>m (0 = none)</span></label><div class="row"><input type="range" id="rT" min="0" max="6" step="0.5" value="3.5"><input type="number" id="rTN" min="0" max="6" step="0.5" value="3.5" aria-label="Transition length"></div></div>
+   <div class="ctl"><label for="rD">Slab and beam depth under the ramp head <span>m</span></label><div class="row"><input type="range" id="rD" min="0.2" max="1.2" step="0.05" value="0.6"><input type="number" id="rDN" min="0.2" max="1.2" step="0.05" value="0.6" aria-label="Structure depth"></div></div>
+   <div class="result">
+    <div class="big sm" id="rBig">0</div><div class="verdict" id="rVer"></div>
+    <dl class="kv" id="rKv"></dl>
+    <ul class="chk" id="rChk"></ul>
+   </div>
+  </div>
+  <div class="ta">
+   <h2 class="sub">Ramp rules side by side</h2>
+   <div class="scroll"><table class="cmp stack"><thead><tr><th>Item</th><th>QCVN 13:2018 (in force)</th><th>QCVN 07-11:2026 (from 30 Mar 2027)</th><th>The PDF</th></tr></thead><tbody>
+    <tr><td>Straight covered ramp</td><td>≤ 18% (2.2.1.28 a)</td><td>≤ 18% (2.5.5 a)</td><td>≤ 17%, a stricter office choice</td></tr>
+    <tr><td>Curved ramp</td><td>≤ 13%</td><td>≤ 13%</td><td>≤ 13%</td></tr>
+    <tr><td>Open ramp, exposed to rain</td><td>≤ 10%</td><td>≤ 10%</td><td>Not covered</td></tr>
+    <tr><td>Transitions</td><td>No figure</td><td>≤ 12.5% at the top, ≤ 15% at the bottom <span class="flag">Verify</span> on how the clause is worded</td><td>Half the ramp slope, 3 to 5 m long</td></tr>
+    <tr><td>Cross slope</td><td>≤ 6%</td><td>≤ 6%</td><td>Not covered</td></tr>
+    <tr><td>Footpath on a ramp used by people</td><td>≥ 0.8 m (2.2.1.28 c)</td><td>≥ 0.8 m, marked or separated</td><td>Not covered</td></tr>
+    <tr><td>Kerb along open ramp edges</td><td>No figure</td><td>≥ 0.3 m wide, 0.15 m high, with rails where there is no wall (2.5.1.5)</td><td>0.3 m safe distance each side</td></tr>
+    <tr><td>Number of ramps</td><td>Up to 100 cars: 1 single ramp with signals; up to 1,000: 1 double or 2 single; over 1,000: 2 double (2.2.1.11)</td><td>Same steps (2.5.4)</td><td>Not covered</td></tr>
+    <tr><td>Headroom</td><td>Tallest vehicle + 0.2 m, and ≥ 2.0 m (2.2.1.22)</td><td>≥ 2.2 m to the lowest obstruction (2.2.3)</td><td>Not covered</td></tr>
+    <tr><td>Driveway joining a city street</td><td>No figure</td><td>Internal road ≤ 8% where it meets the street (2.5.1.4)</td><td>Not covered</td></tr>
+   </tbody></table></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TURN ============ -->
+<section class="tab" id="turn" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figT"><svg id="svT" role="img" aria-label="To-scale swept path of a car on a curved ramp"></svg></div>
+   <div class="legend"><span><i style="color:var(--blue)"></i>Inner wheel path</span><span><i style="color:var(--red)"></i>Outer body corner</span><span><b style="background:var(--amberbg);border:1px solid var(--amber)"></b>Swept area</span><span><b style="background:var(--paper);border:1px solid var(--road)"></b>Lane you drew</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>Design vehicle</label><div class="seg" id="tVeh"><button data-v="car" aria-pressed="true">Car 4.8 m</button><button data-v="suv" aria-pressed="false">Large SUV 5.1 m</button><button data-v="pick" aria-pressed="false">Pickup 5.4 m</button><button data-v="van" aria-pressed="false">Van 5.9 m</button></div></div>
+   <div class="ctl"><label for="tR">Inner kerb radius <span>m</span></label><div class="row"><input type="range" id="tR" min="2.5" max="12" step="0.1" value="4.5"><input type="number" id="tRN" min="2.5" max="12" step="0.1" value="4.5" aria-label="Inner radius"></div></div>
+   <div class="ctl"><label for="tW">Lane width you have drawn <span>m</span></label><div class="row"><input type="range" id="tW" min="2.75" max="9" step="0.05" value="4.2"><input type="number" id="tWN" min="2.75" max="9" step="0.05" value="4.2" aria-label="Lane width"></div></div>
+   <div class="ctl"><label>Lanes</label><div class="seg" id="tLn"><button data-v="1" aria-pressed="true">One lane</button><button data-v="2" aria-pressed="false">Two lanes</button></div></div>
+   <div class="result">
+    <div class="big sm" id="tBig">0</div><div class="verdict" id="tVer"></div>
+    <dl class="kv" id="tKv"></dl>
+    <ul class="chk" id="tChk"></ul>
+   </div>
+  </div>
+  <div class="ta">
+   <div class="note"><b>Method.</b> The rear inner wheel follows the inner kerb plus 0.3 m clearance. The outer front corner sweeps a radius R = √((r + track + half the overhang width)² + (wheelbase + front overhang)²). Swept width plus 0.3 m clearance on each side is the lane you need. This is a geometric check; confirm tight turns with swept-path software. Vehicle sizes: car 4.8 × 1.84 m from the PDF; the others are typical models <span class="flag">Verify</span>.</div>
+   <div class="scroll" style="margin-top:18px"><table class="cmp stack"><thead><tr><th>Item</th><th>Vietnam</th><th>Singapore LTA 2019</th><th>The PDF</th></tr></thead><tbody>
+    <tr><td>Curved ramp, one lane</td><td>No national width today. QCVN 07-11:2026 gives turning radii in its Table A.3 <span class="flag">Verify</span></td><td>4.2 m, inner radius ≥ 4.5 m</td><td>≥ 3.5 m on curves</td></tr>
+    <tr><td>Curved ramp or aisle, two-way</td><td>QCVN 07-11:2026: ≥ 7 m (2.5.3.1)</td><td>3.6 m inside lane + 3.3 m outside lane = 6.9 m</td><td>Not covered</td></tr>
+    <tr><td>Straight lane</td><td>QCVN 07-11:2026: aisle one-way 4 m, two-way 6 m</td><td>3.6 m single; 3.0 m per lane multi-lane</td><td>2.75 m minimum, 3.0 m proposed per lane</td></tr>
+    <tr><td>Kerb radius at junctions</td><td>No figure</td><td>Inner radius 4.5 m</td><td>≥ 3.5 m</td></tr>
+   </tbody></table></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ MOTO ============ -->
+<section class="tab" id="moto" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig short" id="figM"><svg id="svM" role="img" aria-label="To-scale plan of a motorbike parking block"></svg></div>
+   <div class="legend"><span><b style="background:var(--bldg)"></b>Motorbike bay</span><span><b style="background:var(--paper);border:1px solid var(--road)"></b>Aisle</span><span><b style="background:var(--okbg);border:1px solid var(--ok)"></b>Bicycle bay</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="mW">Bay width <span>m</span></label><div class="row"><input type="range" id="mW" min="0.6" max="1.5" step="0.05" value="0.9"><input type="number" id="mWN" min="0.6" max="1.5" step="0.05" value="0.9" aria-label="Motorbike bay width"></div></div>
+   <div class="ctl"><label for="mL">Bay length <span>m</span></label><div class="row"><input type="range" id="mL" min="1.8" max="2.6" step="0.05" value="2.0"><input type="number" id="mLN" min="1.8" max="2.6" step="0.05" value="2.0" aria-label="Motorbike bay length"></div></div>
+   <div class="ctl"><label for="mA">Aisle width <span>m</span></label><div class="row"><input type="range" id="mA" min="1.0" max="4.0" step="0.1" value="2.4"><input type="number" id="mAN" min="1.0" max="4.0" step="0.1" value="2.4" aria-label="Motorbike aisle width"></div></div>
+   <div class="ctl"><label for="mN">Apartments to serve <span>for the 6 m² rule</span></label><div class="row"><input type="range" id="mN" min="10" max="2000" step="10" value="400"><input type="number" id="mNN" min="10" max="2000" step="10" value="400" aria-label="Apartments"></div></div>
+   <div class="ctl"><label>Aisle traffic</label><div class="seg" id="mFlow"><button data-v="2" aria-pressed="true">Two-way</button><button data-v="1" aria-pressed="false">One-way</button></div></div>
+   <div class="result">
+    <div class="big sm" id="mBig">0</div><div class="verdict" id="mVer"></div>
+    <dl class="kv" id="mKv"></dl>
+    <ul class="chk" id="mChk"></ul>
+   </div>
+  </div>
+  <div class="ta">
+   <div class="cards">
+    <div class="card"><h3>Sizes</h3><ul><li>Motorbike bay: QCVN 07-11:2026 clause 2.3.3 b, at least 0.75 × 2.0 m. The PDF's 0.9 to 1.0 × 2.0 m is comfortable; 1.0 × 2.2 m suits large motorcycles.</li><li>Bicycle bay: QCVN 07-11:2026 clause 2.3.3 c, at least 0.6 × 1.9 m.</li><li>Design motorbike from the PDF: 1.96 × 0.73 m; motorcycle 2.16 × 0.82 m.</li></ul></div>
+    <div class="card"><h3>Aisles</h3><ul><li>QCVN 07-11:2026 clause 2.5.3.2 (from 30 Mar 2027): one-way 1.5 m, two-way 3.5 m.</li><li>The PDF's 2.4 m two-way aisle and 2.0 m link are below the 2027 figure.</li><li>Bicycle ramps: continuous ≤ 15%, stepped with a wheel channel ≤ 25%, clear width ≥ 1.8 m (2.7.9.2).</li></ul></div>
+    <div class="card"><h3>Separation and EV motorbikes</h3><ul><li>Keep cars and two-wheelers in separate zones, 2 m apart or behind a 2 m non-combustible wall (QCVN 07-11:2026, 2.6.2.7).</li><li>Electric motorbike charging in apartment basements: at most 50 chargers per zone (80 above ground); fire compartment ≤ 300 m² in a basement, ≤ 500 m² above ground (QCVN 04:2021 Amendment 01:2026, 2.10.2.1).</li></ul></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ ACCESSIBLE AND EV ============ -->
+<section class="tab" id="acc" role="tabpanel">
+ <div class="split">
+  <div class="panel">
+   <h2 style="margin-bottom:10px">How many accessible bays</h2>
+   <div class="ctl"><label for="aN">Total car spaces <span>number</span></label><div class="row"><input type="range" id="aN" min="1" max="2000" step="1" value="160"><input type="number" id="aNN" min="1" max="2000" step="1" value="160" aria-label="Total car spaces"></div></div>
+   <div class="cnum" id="aNums"></div>
+   <div class="fig short" id="figA" style="height:340px"><svg id="svA" role="img" aria-label="To-scale accessible bay compared with a standard bay"></svg></div>
+   <p class="svgfoot">To scale: Vietnam wheelchair bay 3.5 × 5.0 m beside a 2.3 m standard bay; ADA car bay 2.44 m with a 1.52 m access aisle.</p>
+  </div>
+  <div>
+   <div class="scroll"><table class="tbln"><thead><tr><th>Total spaces</th><th>QCVN 10:2024 (Table 1)</th><th>ADA 2010 / IBC 1106</th></tr></thead><tbody id="aTbl"></tbody></table></div>
+   <div class="note"><b>Vietnam, QCVN 10:2024/BXD.</b> Clause 2.1.1: car parks of public buildings and public car parks must have accessible bays; none needed with 5 spaces or fewer. Access aisle ≥ 1.2 m (cars under 24 seats), ≥ 2.5 m (larger). Clause 2.1.2: near the entrance and the walking route. Clause 2.1.5: signs. QCVN 13:2018 and QCVN 07-11:2026 set the bay at 3.5 m wide including that space. No national rule on accessible motorbike bays: the PDF's 2% and 2.0 × 1.5 m are office practice.</div>
+  </div>
+ </div>
+ <h2 class="sub">EV parking and charging</h2>
+ <div class="cards">
+  <div class="card"><h3>Apartment buildings, from 15 Dec 2026</h3><ul><li>QCVN 04:2021 Amendment 01:2026 (Circular 31/2026/TT-BXD).</li><li>Place EV parking in this order: outdoors, ground level, semi-basement, basement 1.</li><li>Per charging zone: basement ≤ 25 car or 50 motorbike chargers; above ground ≤ 30 car or 80 motorbike chargers.</li><li>Fire compartment with car charging ≤ 1,500 m² per floor; two-wheeler charging ≤ 300 m² in basements, ≤ 500 m² above ground.</li><li>Automatic fire suppression in charging areas. Battery swap cabinets need forced smoke exhaust.</li><li>EV area counts inside the QCVN 04 parking total. No minimum share of EV bays.</li><li>Existing buildings: review within 6 months and upgrade where they do not comply.</li></ul></div>
+  <div class="card"><h3>Car parks, from 30 Mar 2027</h3><ul><li>QCVN 07-11:2026/BXD (Circular 74/2026/TT-BXD).</li><li>New car parks in cities of class II and above: ≥ 10% charging bays + 20% ready for later; renovated: ≥ 5% + 10%. A DC charger of 120 kW or more counts double.</li><li>Two-wheeler charging: new ≥ 22%, renovated ≥ 10% of two-wheeler bays.</li><li>Zone: ≤ 25 car chargers in a basement, ≤ 30 above ground; 2 m between zones; indoor car-charging zone ≤ 1,200 m².</li><li>Basement chargers ≤ 22 kW unless extra risk controls are met.</li><li>Whether these shares apply to garages inside buildings, or only to stand-alone car parks, is not yet clear <span class="flag">Verify</span>.</li></ul></div>
+  <div class="card"><h3>Elsewhere</h3><ul><li>US: IBC 2024 Section 429 and the IECC set EV-capable and EV-ready shares; many states go further <span class="flag">Verify</span>.</li><li>UK: Building Regulations Part S (2022) asks for a charge point per new dwelling with parking, and cable routes in larger car parks.</li><li>Singapore: new developments make a share of lots charger-ready under LTA rules <span class="flag">Verify</span>.</li></ul></div>
+ </div>
+</section>
+
+<!-- ============ FIRE ============ -->
+<section class="tab" id="fire" role="tabpanel">
+ <p class="lead">A garage in a basement is a fire problem first. These are the numbers to put on the fire safety drawings. QCVN 06:2022/BXD (consolidated 92/VBHN-BXD, 2026) sets the general rules; QCVN 13:2018/BXD covers car garages; QCVN 07-11:2026/BXD adds car park rules from 30 Mar 2027.</p>
+ <div class="scroll"><table class="cmp stack"><thead><tr><th>Item</th><th>In force today</th><th>From 30 Mar 2027 (QCVN 07-11:2026)</th></tr></thead><tbody>
+  <tr><td>Number of basements</td><td>Up to 5 basement levels (grade I) or 3 (grade II), excluding mechanical garages (QCVN 13, 2.2.1.1, Table 4)</td><td>Semi-automatic mechanical: ≤ 28 m and ≤ 3 basements; automatic: ≤ 32 m and ≤ 8 basements</td></tr>
+  <tr><td>Fire compartment, underground</td><td>3,000 m² per floor (QCVN 13, Table 4)</td><td>3,000 m² per floor for 2 to 3 basements (2.7.3.1)</td></tr>
+  <tr><td>Travel distance to the nearest exit</td><td>Underground 40 m (exits both ways) / 20 m (one way); above ground 60 m / 25 m (QCVN 13, Table 3)</td><td>Same values (Table 1)</td></tr>
+  <tr><td>Exits</td><td>At least 2 per compartment per floor</td><td>At least 2, spread apart (2.6.1.2). One may be a ramp ≥ 0.8 m wide at ≤ 1:6</td></tr>
+  <tr><td>Sprinklers</td><td>All underground garages; above-ground garages of 2 floors or more; single-storey grades I to III from 7,000 m² (QCVN 13, 2.3.5.2)</td><td>Automatic suppression in EV charging zones; water curtain ≥ 1 L/s per m where compartments are 3.5 to 6 m apart</td></tr>
+  <tr><td>Firefighting lift</td><td>Per QCVN 06:2022 for the building</td><td>Enclosed car parks over 15 m tall, or 3 or more basements: one per compartment (2.6.2.5)</td></tr>
+  <tr><td>Cars and two-wheelers</td><td>Separate as the fire design requires</td><td>2 m apart or a 2 m non-combustible wall (2.6.2.7)</td></tr>
+  <tr><td>Threshold at fire doors to ramps</td><td>≥ 15 cm (QCVN 13, 2.2.1.15)</td><td>Same intent</td></tr>
+  <tr><td>Storage rooms in basements</td><td>Per QCVN 06</td><td>≤ 50 m² each (2.6.2.11)</td></tr>
+  <tr><td>Garages under these uses</td><td colspan="2">No garages in basements of nurseries, kindergartens, homes for the elderly or disabled, hospitals, school dormitories and schools (Ministry of Construction rules cited in Hanoi's basement guidance) <span class="flag">Verify</span></td></tr>
+ </tbody></table></div>
+ <div class="warn"><b>Ventilation and smoke.</b> Basement garages need smoke exhaust and fresh-air supply sized under QCVN 06:2022 Annex D and TCVN 5687:2024 <span class="flag">Verify</span>, and CO sensors linked to the fans. Fuel-gas sensors in service areas trigger ventilation at 10% of the lower explosive limit (QCVN 07-11:2026, 2.6.2.12).</div>
+</section>
+
+<!-- ============ CITIES ============ -->
+<section class="tab" id="cities" role="tabpanel">
+ <p class="lead">Both cities use the national rules above. These are the local points that change a parking design.</p>
+ <div class="scroll"><table class="cmp stack"><thead><tr><th>Topic</th><th>Ho Chi Minh City</th><th>Hanoi</th></tr></thead><tbody>
+  <tr><td>City rules</td><td>Decision 81/2026/QĐ-UBND, architecture rules. Check its sections on basements and street frontage for your street <span class="flag">Verify</span></td><td>Decision 73/2024/QĐ-UBND, architecture rules <span class="flag">Verify</span> for parking clauses</td></tr>
+  <tr><td>Basements for parking</td><td>Basements need their own permit content; the city charges for underground space use in some cases <span class="flag">Verify</span></td><td>City guidance (2017): every new housing project, including social housing, must have basement parking; commercial housing at least 20 m² per 100 m² apartment usable area. Offices, hotels, malls and mixed-use buildings are encouraged to add basements for their own needs. The national rule now governs the social-housing figure (60%).</td></tr>
+  <tr><td>Apartment parking after handover</td><td>From late April 2026 developers must hand over drawings that split parking into shared areas, car parking and public zones (city decision reported as Decision 19/2026 <span class="flag">Verify</span>)</td><td>Building management rules under the Housing Law; disputes over car bays sold separately are common</td></tr>
+  <tr><td>Motorbikes and EVs</td><td>Motorbikes dominate; plan 6 m² per apartment as a floor, often more. Many buildings restricted EV charging in basements before Amendment 01:2026</td><td>Petrol motorbikes are being phased out inside Ring Road 1 from mid-2026 under Directive 20/CT-TTg (2025) <span class="flag">Verify</span>: expect more electric motorbike charging bays</td></tr>
+  <tr><td>Public car parks</td><td>Few public multi-storey car parks; projects on public land are being tendered</td><td>Plan for 78 underground public car parks in the four old inner districts <span class="flag">Verify</span></td></tr>
+  <tr><td>Planning lookup</td><td><a href="https://thongtinquyhoach.hochiminhcity.gov.vn/ban-do-quy-hoach" target="_blank" rel="noopener noreferrer">HCMC planning information map</a></td><td><a href="https://quyhoach.hanoi.vn" target="_blank" rel="noopener noreferrer">Hanoi planning portal</a></td></tr>
+ </tbody></table></div>
+</section>
+
+<!-- ============ INTL ============ -->
+<section class="tab" id="intl" role="tabpanel">
+ <p class="lead">Foreign codes do not apply to a Vietnamese permit, but foreign-funded projects and international operators often ask for them. Where both apply, use the stricter figure.</p>
+ <div class="scroll"><table class="cmp stack codes"><thead><tr><th>Item</th><th>Vietnam</th><th>US (IBC 2024, ADA 2010)</th><th>UK (Approved Document M, IStructE 2023)</th><th>Singapore (LTA 2019)</th></tr></thead><tbody>
+  <tr><td>Standard bay</td><td>2.3 × 5.0 m</td><td>Set by local zoning, commonly 2.7 × 5.5 m (9 × 18 ft)</td><td>2.4 × 4.8 m in older guidance; IStructE 2023 moves to 5.0 m long and about 2.5 to 2.6 m wide <span class="flag">Verify</span></td><td>2.4 × 4.8 m; 2.7 m with an obstruction on one side, 3.0 m on both</td></tr>
+  <tr><td>Parallel bay</td><td>≥ 5.4 m long (QCVN 07-11:2026)</td><td>Local zoning, commonly 6.7 m (22 ft)</td><td>About 6.0 m <span class="flag">Verify</span></td><td>5.4 m; 7.2 m where cars cannot reverse in</td></tr>
+  <tr><td>Aisle, 90° bays</td><td>Two-way 6 m (QCVN 07-11:2026)</td><td>Local zoning, commonly 7.3 m (24 ft)</td><td>6.0 m</td><td>6.0 m one-way, 6.6 m two-way</td></tr>
+  <tr><td>Ramp slope</td><td>18% straight covered, 13% curved, 10% open</td><td>No IBC limit for vehicle ramps; designers use about 12 to 15% with transitions <span class="flag">Verify</span></td><td>IStructE guidance about 1:10 for long ramps, steeper for short ones with transitions <span class="flag">Verify</span></td><td>1:10 preferred, 1:8.3 (12%) maximum</td></tr>
+  <tr><td>Headroom</td><td>≥ 2.2 m (QCVN 07-11:2026); vehicle + 0.2 m, ≥ 2.0 m (QCVN 13)</td><td>2.49 m (98 in) to van-accessible bays (ADA 502.5)</td><td>2.1 m general, 2.6 m to accessible bays <span class="flag">Verify</span></td><td>2.2 m</td></tr>
+  <tr><td>Accessible bays</td><td>QCVN 10:2024 Table 1; 3.5 m wide</td><td>ADA 208.2 table; car 2.44 m + 1.52 m aisle; van 3.35 m + 1.52 m, 1 in 6 van-accessible</td><td>2.4 × 4.8 m plus 1.2 m zones on sides and end; about 5 to 6% of bays <span class="flag">Verify</span></td><td>Set by the BCA Accessibility Code</td></tr>
+  <tr><td>Motorcycle bay</td><td>≥ 0.75 × 2.0 m</td><td>Not standard</td><td>About 0.8 × 2.0 m <span class="flag">Verify</span></td><td>0.8 × 2.4 m minimum, 1.0 × 2.5 m preferred</td></tr>
+ </tbody></table></div>
+</section>
+
+<!-- ============ SOURCE CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <p class="lead">Each claim in the uploaded PDF "Parking design", checked against the rule in force today. The PDF quotes Vietnamese regulations that have since been replaced (QCVN 01:2019, QCVN 04:2019, QCVN 07:2016) and mixes them with bay and lane sizes from a design guide whose origin is not stated. Those sizes are good office practice but are not Vietnamese law; they are mapped below to the nearest national rule.</p>
+ <div class="scroll"><table class="src stack"><thead><tr><th>PDF says</th><th>Finding</th><th>Status</th></tr></thead><tbody id="srcBody"></tbody></table></div>
+</section>
+
+<!-- ============ DOCS ============ -->
+<section class="tab" id="docs" role="tabpanel">
+ <div class="links">
+  <div class="lk"><h3>Vietnamese regulations</h3><ul>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Xay-dung/QCVN-13-2018-BXD-ve-Gara-o-to-917827.aspx" target="_blank" rel="noopener noreferrer">QCVN 13:2018/BXD, Car garages</a></li>
+   <li><a href="https://thuvienphapluat.vn/van-ban/Xay-dung-Do-thi/Thong-tu-12-2018-TT-BXD-Quy-chuan-ky-thuat-quoc-gia-ve-Gara-oto-406693.aspx" target="_blank" rel="noopener noreferrer">Circular 12/2018/TT-BXD issuing QCVN 13:2018</a></li>
+   <li><a href="https://luatvietnam.vn/xay-dung/qcvn-07-112026-bxd-he-thong-cong-trinh-ha-tang-ky-thuat-bai-do-xe-452429-d3.html" target="_blank" rel="noopener noreferrer">QCVN 07-11:2026/BXD, Car parks (from 30 Mar 2027)</a></li>
+   <li><a href="https://moc.gov.vn/Images/FileVanBan/BXD_74-2026-TT-BXD_30092026.pdf" target="_blank" rel="noopener noreferrer">Circular 74/2026/TT-BXD (PDF)</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/95-vbhn-bxd-2026.pdf" target="_blank" rel="noopener noreferrer">QCVN 04:2021/BXD apartments, consolidated 95/VBHN-BXD (2026)</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/6/31-bxd-kem.pdf" target="_blank" rel="noopener noreferrer">Amendment 01:2026 to QCVN 04:2021 (EV parking)</a></li>
+   <li><a href="https://luatvietnam.vn/xay-dung/quy-chuan-ky-thuat-quoc-gia-qcvn-01-2021-bxd-quy-hoach-xay-dung-202714-d3.html" target="_blank" rel="noopener noreferrer">QCVN 01:2021/BXD planning (Tables 2.18, 2.19)</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/46-bxd-kem.pdf" target="_blank" rel="noopener noreferrer">QCVN 01:2026/BXD planning (from 1 Jan 2027)</a></li>
+   <li><a href="https://dns1.moc.gov.vn/Images/FileVanBan/BXD_06-2024-TT-BXD_01082024.pdf" target="_blank" rel="noopener noreferrer">QCVN 10:2024/BXD accessible buildings</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/92-vbhn-bxd.signed.pdf" target="_blank" rel="noopener noreferrer">QCVN 06:2022/BXD fire safety, consolidated 92/VBHN-BXD</a></li>
+   <li><a href="https://sgtvt.hochiminhcity.gov.vn/Files/1032/01-TCVN%2013592_2022_%C4%90%C6%B0%E1%BB%9Dng%20%C4%91%C3%B4%20th%E1%BB%8B_Y%C3%AAu%20c%E1%BA%A7u%20thi%E1%BA%BFt%20k%E1%BA%BF%20(1).pdf" target="_blank" rel="noopener noreferrer">TCVN 13592:2022 urban roads (street parking)</a></li>
+  </ul></div>
+  <div class="lk"><h3>City rules and news</h3><ul>
+   <li><a href="https://luatvietnam.vn/xay-dung/quyet-dinh-81-2026-qd-ubnd-tp-ho-chi-minh-quy-che-quan-ly-kien-truc-do-thi-454291-d2.html" target="_blank" rel="noopener noreferrer">HCMC Decision 81/2026/QĐ-UBND, architecture rules</a></li>
+   <li><a href="https://hethongphapluat.com/quyet-dinh-73-2024-qd-ubnd-ve-quy-che-quan-ly-kien-truc-thanh-pho-ha-noi.html" target="_blank" rel="noopener noreferrer">Hanoi Decision 73/2024/QĐ-UBND, architecture rules</a></li>
+   <li><a href="https://vietnamnews.vn/society/1779578/hcm-city-orders-clearer-rules-on-apartment-parking-areas.html" target="_blank" rel="noopener noreferrer">HCMC apartment parking drawings (Apr 2026)</a></li>
+   <li><a href="https://vneconomy.vn/cac-du-an-o-ha-noi-bat-buoc-phai-co-ham-de-xe.htm" target="_blank" rel="noopener noreferrer">Hanoi basement parking guidance (2017)</a></li>
+   <li><a href="https://luatvietnam.vn/tin-van-ban-moi/tu-15-12-2026-khu-vuc-sac-xe-dien-trong-chung-cu-bat-buoc-co-he-thong-chua-chay-tu-dong-186-109684-article.html" target="_blank" rel="noopener noreferrer">EV charging in apartments from 15 Dec 2026 (LuatVietnam)</a></li>
+   <li><a href="https://baoxaydung.vn/yeu-cau-ky-thuat-quan-ly-trong-xay-moi-cai-tao-van-hanh-bai-do-xe-192261025140126218.htm" target="_blank" rel="noopener noreferrer">QCVN 07-11:2026 summary (Báo Xây dựng)</a></li>
+  </ul></div>
+  <div class="lk"><h3>International codes</h3><ul>
+   <li><a href="https://www.ada.gov/law-and-regs/design-standards/2010-stds/" target="_blank" rel="noopener noreferrer">2010 ADA Standards (208, 502)</a></li>
+   <li><a href="https://codes.iccsafe.org/content/IBC2024P1/chapter-11-accessibility" target="_blank" rel="noopener noreferrer">IBC 2024 Chapter 11, accessibility</a></li>
+   <li><a href="https://www.gov.uk/government/publications/access-to-and-use-of-buildings-approved-document-m" target="_blank" rel="noopener noreferrer">UK Approved Document M</a></li>
+   <li><a href="https://www.istructe.org/resources/guidance/car-park-design/" target="_blank" rel="noopener noreferrer">IStructE Car park design (2023)</a></li>
+   <li><a href="https://www.lta.gov.sg/content/dam/ltagov/industry_innovations/industry_matters/development_construction_resources/Vehicle_Parking_Proposals/COP_on_Vehicle_Parking_Provision_in_Development_Proposals-2019_Edition.pdf" target="_blank" rel="noopener noreferrer">Singapore LTA Code of Practice, vehicle parking (2019)</a></li>
+  </ul></div>
+  <div class="lk"><h3>This series</h3><ul>
+   <li><a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines index</a></li>
+   <li><a href="../siteplan/" target="_blank" rel="noopener noreferrer">Site Plan and Site Analysis Explorer</a></li>
+   <li><a href="../architecture-design/" target="_blank" rel="noopener noreferrer">Architecture Design Explorer</a></li>
+   <li><a href="../setback/" target="_blank" rel="noopener noreferrer">Setback Explorer</a></li>
+   <li><a href="../density/" target="_blank" rel="noopener noreferrer">Density Explorer</a></li>
+   <li><a href="../far/" target="_blank" rel="noopener noreferrer">Flexible FAR Explorer</a></li>
+   <li><a href="../ventilation/" target="_blank" rel="noopener noreferrer">Natural Ventilation and Orientation Explorer</a></li>
+   <li><a href="../components/" target="_blank" rel="noopener noreferrer">Building Components Explorer</a></li>
+   <li><a href="../unit-design/" target="_blank" rel="noopener noreferrer">Apartment Unit Design Standard</a></li>
+   <li><a href="../kitchen/" target="_blank" rel="noopener noreferrer">Kitchen Design Explorer</a></li>
+   <li><a href="../lowrise/" target="_blank" rel="noopener noreferrer">Low-rise Building Explorer</a></li>
+   <li><a href="../bathroom/" target="_blank" rel="noopener noreferrer">Bathroom Design Explorer</a></li>
+  </ul></div>
+ </div>
+ <h2 class="sub">Sample forms to copy</h2>
+ <div class="tpls" id="tpls"></div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz"><div class="why" id="qN"></div><div class="progress"><div id="qP"></div></div><div class="q" id="qQ"></div><div id="qO"></div><div id="qF"></div><button class="btn dark" id="qNext" hidden>Next question</button></div>
+</section>
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> QCVN 13:2018/BXD; QCVN 07-11:2026/BXD (Circular 74/2026/TT-BXD); QCVN 04:2021/BXD with Amendment 01:2026 (consolidated 95/VBHN-BXD); QCVN 01:2021/BXD and QCVN 01:2026/BXD; QCVN 10:2024/BXD; QCVN 06:2022/BXD (consolidated 92/VBHN-BXD); TCVN 13592:2022; HCMC Decision 81/2026/QĐ-UBND; Hanoi Decision 73/2024/QĐ-UBND; IBC 2024; 2010 ADA Standards; UK Approved Document M; IStructE Car park design (2023); Singapore LTA Code of Practice (2019). Links in Documents and forms.</p>
+ <p style="margin:0">Checked on 6 Dec 2026. This page is a learning aid, not a design calculation. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text. Drawings are to scale from the values you enter.</p>
+</div></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const f1=v=>(Math.round(v*10)/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=v=>(Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const V='<span class="flag">Verify</span>';
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function seg(id,cb){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.v)})}
+const segV=id=>$(id).querySelector('[aria-pressed=true]').dataset.v;
+function segSet(id,v){$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===String(v)))}
+function pair(r,cb){const R=$(r),N=$(r+'N');R.addEventListener('input',()=>{N.value=R.value;cb()});N.addEventListener('change',()=>{const v=clamp(+N.value||0,+N.min,+N.max);N.value=v;R.value=v;cb()})}
+function setPair(r,v){$(r).value=v;$(r+'N').value=v}
+const num=id=>+$(id).value;
+const li=(c,t,r)=>`<li class="${c}"><i>${{ok:'✓',bad:'✕',ref:'!',inf:'i'}[c]}</i><span>${t}${r?`<small>${r}</small>`:''}</span></li>`;
+async function copy(txt,msg){try{await navigator.clipboard.writeText(txt);$(msg).textContent='Copied.'}catch(e){$(msg).textContent='Copy is blocked here; select the text and copy it.'}setTimeout(()=>{$(msg).textContent=''},2500)}
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const P=(pts)=>pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+const T=(x,y,t,o={})=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${o.s||16}" text-anchor="${o.a||'middle'}" fill="${o.c||'var(--ink)'}" ${o.b?'font-weight="bold"':''} class="halo" ${o.r?`transform="rotate(${o.r} ${x.toFixed(1)} ${y.toFixed(1)})"`:''}>${t}</text>`;
+function scaleBar(x,y,k,s){const w=5*k;return `<g><rect x="${x}" y="${y}" width="${w/2}" height="6" fill="var(--ink)"/><rect x="${x+w/2}" y="${y}" width="${w/2}" height="6" fill="var(--bg)" stroke="var(--ink)"/>${T(x,y-6,'0',{s:s||14,a:'start'})}${T(x+w,y-6,'5 m',{s:s||14,a:'end'})}</g>`}
+function dimH(x1,x2,y,t,s){return `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="var(--blue)" stroke-width="1.5" marker-start="url(#${PF}ar)" marker-end="url(#${PF}ar)"/>${T((x1+x2)/2,y-6,t,{s:s||15,c:'var(--blue)',b:1})}`}
+function dimV(x,y1,y2,t,s){return `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="var(--blue)" stroke-width="1.5" marker-start="url(#${PF}ar)" marker-end="url(#${PF}ar)"/>${T(x-8,(y1+y2)/2,t,{s:s||15,c:'var(--blue)',b:1,r:-90})}`}
+let PF='';const DEFS0=()=>`<defs><marker id="${PF}ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--blue)"/></marker><marker id="${PF}ak" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--road)"/></marker><pattern id="${PF}hat" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--blue)" stroke-width="2"/></pattern></defs>`;
+
+/* ================= LAYOUT ================= */
+const SG={0:[3.6,3.6,6.0],30:[3.6,4.2,6.3],45:[4.2,4.8,6.3],60:[4.8,4.8,6.6],90:[6.0,6.0,6.6]};
+const PRE={vn:{W:2.3,L:5.0,A:6.0,ang:90,fl:2},rec:{W:2.5,L:5.0,A:6.0,ang:90,fl:2},sg:{W:2.4,L:4.8,A:6.6,ang:90,fl:2},uk:{W:2.5,L:5.0,A:6.0,ang:90,fl:2},us:{W:2.75,L:5.5,A:7.3,ang:90,fl:2}};
+function layGeo(){
+ const ang=+segV('lAng'),W=num('lW'),L=num('lL'),A=num('lA'),M=num('lM'),sides=+segV('lSide');
+ let along,depth,n;
+ if(ang===0){along=Math.max(L,5.4);depth=W;n=Math.floor(M/along)}
+ else{const t=ang*Math.PI/180,s=Math.sin(t),c=Math.cos(t);along=W/s;depth=L*s+W*c;const used=W*s+L*c;n=M>=used?Math.floor((M-used)/along+1e-9)+1:0}
+ const mw=sides*depth+A,bays=n*sides;
+ return {ang,W,L,A,M,sides,along,depth,n,mw,bays,per:bays?M*mw/bays:0,fl:+segV('lFlow')};
+}
+function layUI(){
+ const g=layGeo();store.set('pk-lay',{W:g.W,L:g.L,A:g.A,M:g.M,ang:g.ang,fl:g.fl,sd:g.sides});
+ $('lBig').textContent=f0(g.bays)+' bays';$('lBig').className='big';
+ $('lVer').innerHTML=g.bays?`<b>${f1(g.per)} m²</b> per bay for bays and aisle, in a module ${f1(g.mw)} m wide and ${f0(g.M)} m long.`:'The module is too short for one bay.';
+ $('lKv').innerHTML=[['Bays per row',f0(g.n)],['Bay strip depth from aisle',f2(g.depth)+' m'],['Width taken along the aisle per bay',f2(g.along)+' m'],['Module width (bays + aisle)',f2(g.mw)+' m'],['Gross area at +25% for ramps and cores',f1(g.per*1.25)+' m²/bay']].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+ const c=[];const par=g.ang===0;
+ c.push(g.W>=2.3?li('ok',`Bay width ${f2(g.W)} m ≥ 2.3 m`,'QCVN 13:2018, 2.2.1.25; QCVN 07-11:2026, 2.3.3 a'):li('bad',`Bay width ${f2(g.W)} m is under 2.3 m`,'QCVN 13:2018, 2.2.1.25'));
+ if(par)c.push(g.L>=5.4?li('ok',`Parallel bay ${f1(Math.max(g.L,5.4))} m long ≥ 5.4 m`,'QCVN 07-11:2026, 2.3.3 a (from 30 Mar 2027)'):li('ref',`Parallel bays drawn at 5.4 m, the minimum`,'QCVN 07-11:2026, 2.3.3 a. Singapore uses 7.2 m where cars cannot reverse in.'));
+ else c.push(g.L>=5.0?li('ok',`Bay length ${f1(g.L)} m ≥ 5.0 m`,'QCVN 13:2018, 2.2.1.25'):li('bad',`Bay length ${f1(g.L)} m is under 5.0 m`,'QCVN 13:2018, 2.2.1.25'));
+ const vnMin=g.fl===2?6:4;
+ c.push(g.A>=vnMin?li('ok',`Aisle ${f1(g.A)} m ≥ ${vnMin} m for ${g.fl===2?'two-way':'one-way'} traffic`,'QCVN 07-11:2026, 2.5.3.1 (from 30 Mar 2027)'):li('bad',`Aisle ${f1(g.A)} m is under ${vnMin} m for ${g.fl===2?'two-way':'one-way'} traffic`,'QCVN 07-11:2026, 2.5.3.1 (from 30 Mar 2027)'));
+ const sg=SG[g.ang][g.fl===2?2:(g.sides===2?1:0)];
+ c.push(g.A>=sg?li('ok',`Meets Singapore LTA manoeuvring aisle ${f1(sg)} m for ${par?'parallel':g.ang+'°'} bays`,'LTA Code of Practice 2019, 2.1.2'):li('ref',`Below the Singapore LTA aisle of ${f1(sg)} m for ${par?'parallel':g.ang+'°'} bays: tight for one-move parking`,'LTA Code of Practice 2019, 2.1.2'));
+ if(g.ang>0&&g.ang<90&&g.fl===2)c.push(li('inf','Angled bays suit one-way aisles: drivers can only enter them from one direction.'));
+ if(g.W<2.5&&!par)c.push(li('inf','2.5 m bays make door opening easier; the PDF proposes 2.5 m, and add 0.3 m beside a wall or 0.6 m between walls.'));
+ $('lChk').innerHTML=c.join('');
+ drawL();
+}
+function drawL(){PF='L';
+ const s=$('svL'),Wp=s.clientWidth,Hp=s.clientHeight;if(!Wp)return;const g=layGeo();
+ const pad=46,k=Math.min((Wp-2*pad-50)/g.M,(Hp-2*pad-10)/g.mw),ox=pad,oy=(Hp-g.mw*k)/2;
+ const X=x=>ox+x*k,Y=y=>oy+y*k;let o=DEFS0();
+ o+=`<rect x="${X(0)}" y="${Y(0)}" width="${g.M*k}" height="${g.mw*k}" fill="var(--bg)" stroke="var(--line)"/>`;
+ const top=g.sides===2?g.depth:0,ya=top,yb=top+g.A;
+ o+=`<rect x="${X(0)}" y="${Y(ya)}" width="${g.M*k}" height="${g.A*k}" fill="var(--paper)" stroke="var(--road)"/>`;
+ const rows=[];if(g.sides===2)rows.push({edge:ya,dir:-1});rows.push({edge:yb,dir:1});
+ const t=g.ang*Math.PI/180,sn=Math.sin(t),cs=Math.cos(t);
+ let bays='',cars='',stops='';
+ rows.forEach(r=>{for(let i=0;i<g.n;i++){
+  let poly,u,v,P0;
+  if(g.ang===0){const x0=i*g.along;const y0=r.dir<0?r.edge-g.W:r.edge;poly=[[x0,y0],[x0+g.along,y0],[x0+g.along,y0+g.W],[x0,y0+g.W]];
+   const cx=x0+g.along/2,cy=y0+g.W/2;cars+=`<rect x="${X(cx-2.4)}" y="${Y(cy-0.92)}" width="${4.8*k}" height="${1.84*k}" rx="${0.4*k}" fill="var(--mute)" opacity=".55"/>`}
+  else{u=[sn,cs*(-r.dir)];v=[cs,-sn*(-r.dir)];
+   // top row (dir -1): stall goes up (y decreasing): v=(c,-s); u=(s,c)
+   if(r.dir<0){u=[sn,cs];v=[cs,-sn];P0=[i*g.along,r.edge-g.W*cs]}else{u=[sn,-cs];v=[cs,sn];P0=[i*g.along,r.edge+g.W*cs]}
+   const A0=P0,A1=[P0[0]+u[0]*g.W,P0[1]+u[1]*g.W],A2=[A1[0]+v[0]*g.L,A1[1]+v[1]*g.L],A3=[P0[0]+v[0]*g.L,P0[1]+v[1]*g.L];poly=[A0,A1,A2,A3];
+   const cx=P0[0]+u[0]*g.W/2+v[0]*g.L/2,cy=P0[1]+u[1]*g.W/2+v[1]*g.L/2;
+   const cp=[[-0.92,-2.4],[0.92,-2.4],[0.92,2.4],[-0.92,2.4]].map(([a,b])=>[X(cx+u[0]*a+v[0]*b),Y(cy+u[1]*a+v[1]*b)]);
+   cars+=`<polygon points="${P(cp)}" fill="var(--mute)" opacity=".55"/>`;
+   const sb=g.L-0.82,w0=0.3,w1=g.W-0.3;const sp=[[w0,sb],[w1,sb],[w1,sb+0.15],[w0,sb+0.15]].map(([a,b])=>[X(P0[0]+u[0]*a+v[0]*b),Y(P0[1]+u[1]*a+v[1]*b)]);
+   stops+=`<polygon points="${P(sp)}" fill="var(--red)"/>`}
+  bays+=`<polygon points="${P(poly.map(p=>[X(p[0]),Y(p[1])]))}" fill="var(--bldg)" stroke="var(--ink)" stroke-width="1.2"/>`;
+ }});
+ o+=bays+cars+stops;
+ // aisle arrows
+ const ym=(ya+yb)/2;
+ if(g.fl===2){o+=`<line x1="${X(g.M*0.3)}" y1="${Y(ym-g.A/4)}" x2="${X(g.M*0.12)}" y2="${Y(ym-g.A/4)}" stroke="var(--road)" stroke-width="3" marker-end="url(#${PF}ak)"/><line x1="${X(g.M*0.7)}" y1="${Y(ym+g.A/4)}" x2="${X(g.M*0.88)}" y2="${Y(ym+g.A/4)}" stroke="var(--road)" stroke-width="3" marker-end="url(#${PF}ak)"/>`}
+ else o+=`<line x1="${X(g.M*0.3)}" y1="${Y(ym)}" x2="${X(g.M*0.7)}" y2="${Y(ym)}" stroke="var(--road)" stroke-width="3" marker-end="url(#${PF}ak)"/>`;
+ o+=T(X(g.M/2),Y(ym)+6,(g.fl===2?'Two-way':'One-way')+' aisle '+f1(g.A)+' m',{s:15,b:1});
+ // dims
+ o+=dimV(X(g.M)+22,Y(ya),Y(yb),f1(g.A)+' m',14);
+ o+=`<line x1="${X(g.M)+44}" y1="${Y(0)}" x2="${X(g.M)+44}" y2="${Y(g.mw)}" stroke="var(--blue)" stroke-width="1.5" marker-start="url(#${PF}ar)" marker-end="url(#${PF}ar)"/>`+T(X(g.M)+60,Y(g.mw/2),'Module '+f1(g.mw)+' m',{s:14,c:'var(--blue)',b:1,r:90});
+ if(g.n>0){const bx=g.ang===0?g.along:g.along;o+=dimH(X(0),X(bx),Y(g.mw)+18,(g.ang===0?f1(g.along):f2(g.along))+' m',14)}
+ o+=dimH(X(0),X(g.M),Y(0)-20,'Module length '+f0(g.M)+' m',14);
+ o+=scaleBar(10,Hp-14,k);
+ s.innerHTML=o;
+}
+seg('lAng',v=>{const g=layGeo();const sg=SG[+v][g.fl===2?2:(g.sides===2?1:0)];setPair('lA',Math.max(g.fl===2?6:4,sg));if(+v===0&&num('lL')<5.4)setPair('lL',6.0);if(+v>0&&num('lL')>6.0)setPair('lL',5.0);layUI()});
+seg('lFlow',()=>layUI());seg('lSide',()=>layUI());
+['lW','lL','lA','lM'].forEach(id=>pair(id,layUI));
+$('lPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[b.dataset.p];setPair('lW',p.W);setPair('lL',p.L);setPair('lA',p.A);segSet('lAng',p.ang);segSet('lFlow',p.fl);layUI()});
+{const sv=store.get('pk-lay',null);if(sv){setPair('lW',sv.W);setPair('lL',sv.L);setPair('lA',sv.A);setPair('lM',sv.M);segSet('lAng',sv.ang);segSet('lFlow',sv.fl);segSet('lSide',sv.sd)}}
+
+/* ================= DEMAND ================= */
+function vnAcc(n){if(n<=5)return 0;if(n<=50)return 1;if(n<=100)return 2;if(n<=150)return 3;if(n<=200)return 4;return 5+Math.floor((n-201)/100)}
+function adaAcc(n){if(n<1)return 0;const t=[[25,1],[50,2],[75,3],[100,4],[150,5],[200,6],[300,7],[400,8],[500,9]];for(const[a,b]of t)if(n<=a)return b;if(n<=1000)return Math.ceil(n*0.02);return 20+Math.ceil((n-1000)/100)}
+let dTxt='';
+function demUI(){
+ const ty=segV('dType');$('dAptIn').hidden=!(ty==='apt'||ty==='soc');$('dRoomIn').hidden=!(ty==='h3'||ty==='h2');$('dAreaIn').hidden=!(ty==='off'||ty==='off2');
+ const N=num('dN'),U=num('dU'),R=num('dR'),F=num('dF'),C=num('dC'),B=num('dB'),E=num('dE');
+ let cars=0,area=0,moto=0,carArea=0;const kv=[],c=[];
+ if(ty==='apt'||ty==='soc'){
+  const f=ty==='soc'?0.6:1,a1=25*N/4,a2=0.2*N*U;area=Math.max(a1,a2)*f;moto=Math.min(area,6*N*f);carArea=Math.max(0,area-moto);cars=Math.floor(carArea/C);
+  kv.push(['25 m² per 4 apartments',f0(a1)+' m²'],['20 m² per 100 m² usable ('+f0(N*U)+' m²)',f0(a2)+' m²']);if(f<1)kv.push(['Social housing at 60%','× 0.6']);
+  kv.push(['Parking area required',f0(area)+' m²'],['of which motorbikes and bicycles',f0(moto)+' m²'],['Motorbikes at 3 m² each','≈ '+f0(moto/3)],['Car area left',f0(carArea)+' m²']);
+  c.push(li('inf',`Area rule: the larger of ${f0(a1)} and ${f0(a2)} m² governs${f<1?', then 60%':''}.`,'QCVN 04:2021, 2.2.17.1 b and c (consolidated 95/VBHN-BXD)'));
+  c.push(li('inf',`At least ${f0(6*N*f)} m² for motorbikes and bicycles (6 m² per apartment${f<1?', at 60%':''}).`,'QCVN 04:2021, 2.2.17.1 b'+(f<1?'. Whether the 60% applies to the 6 m² floor too: '+V:'')));
+  c.push(li('ref','Demand check: HCMC and Hanoi households often own 1.5 to 2 motorbikes. Count real demand, not only the minimum.','The PDF\'s 1.5 to 2 bikes per apartment is office practice, not a national rule.'));
+ }else{
+  const base=ty==='h3'?R/4:ty==='h2'?R/4*0.5:ty==='off'?F/100:F/100*0.5;cars=Math.ceil(base);carArea=cars*C;area=carArea;
+  kv.push([ty.startsWith('h')?'Rooms':'Usable floor area',ty.startsWith('h')?f0(R):f0(F)+' m²'],['Rule',{h3:'1 car per 4 rooms',h2:'50% of 1 per 4 rooms',off:'1 car per 100 m²',off2:'50% of 1 per 100 m²'}[ty]],['Car parking area at '+C+' m²',f0(carArea)+' m²']);
+  c.push(li('inf','Minimum car spaces from QCVN 01:2021 Table 2.19; QCVN 01:2026 applies from 1 Jan 2027 '+V,'Where a building-type regulation sets a figure, that one governs.'));
+  c.push(li('ref','No national motorbike ratio for hotels and offices: plan staff and visitor motorbikes from a demand study.'));
+ }
+ const acc=vnAcc(cars),ada=adaAcc(cars),ev=Math.round(cars*E/100),zones=ev?Math.ceil(ev/25):0,lv=Math.ceil(area/B*1000)/1000,lvl=Math.max(1,Math.ceil(area/B-1e-9));
+ kv.push(['Accessible car bays (QCVN 10:2024)',f0(acc)],['EV charging bays at '+E+'%',f0(ev)+(ev?` in ${zones} zone${zones>1?'s':''}`:'')],['Basement levels at '+f0(B)+' m²',f1(area/B)+' → '+lvl]);
+ c.push(li('inf',`${f0(acc)} accessible bays, 3.5 m wide, near the lift lobby; ADA would ask for ${f0(ada)} including ${f0(Math.ceil(ada/6))} van bays.`,'QCVN 10:2024, Table 1; ADA 208.2'));
+ if(ty==='apt'||ty==='soc')c.push(li('inf',`EV charging: ${f0(ev)} bays need ${zones} zone${zones===1?'':'s'} of ≤ 25 chargers in a basement, inside fire compartments ≤ 1,500 m², with automatic suppression. Prefer outdoor, ground or basement 1.`,'QCVN 04:2021 Amendment 01:2026, 2.10 (from 15 Dec 2026)'));
+ else c.push(li('inf',`If this is a public car park: new car parks in class II+ cities need ≥ 10% charging bays + 20% ready (here ${f0(Math.ceil(cars*0.1))} + ${f0(Math.ceil(cars*0.2))}).`,'QCVN 07-11:2026, 2.3.5 (from 30 Mar 2027) '+V+' on scope'));
+ if(lvl>5)c.push(li('bad',`${lvl} basement levels exceeds the 5-level limit for conventional underground garages`,'QCVN 13:2018, 2.2.1.1, Table 4: use a mechanical garage or above-ground parking'));
+ else if(lvl>=3)c.push(li('ref',`${lvl} basements: grade I fire resistance needed (grade II allows 3); from 2027, 3 or more basements need a firefighting lift per compartment`,'QCVN 13:2018, Table 4; QCVN 07-11:2026, 2.6.2.5'));
+ c.push(li('inf',cars>1000?'Over 1,000 cars: two double ramps.':cars>100?'101 to 1,000 cars: one double ramp or two single ramps.':'Up to 100 cars: one single ramp with traffic signals.','QCVN 13:2018, 2.2.1.11'));
+ $('dBig').textContent=f0(cars)+' cars';$('dVer').innerHTML=`About <b>${f0(area)} m²</b> of parking including driveways, on <b>${lvl}</b> basement level${lvl>1?'s':''} of ${f0(B)} m².`;
+ $('dKv').innerHTML=kv.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');$('dChk').innerHTML=c.join('');
+ let bars='';let left=area;for(let i=1;i<=Math.min(lvl,8);i++){const u=Math.min(left,B);left-=u;const p=u/B*100;bars+=`<div class="bar"><span class="bl">Basement ${i}</span><div><span style="width:${Math.max(p,8).toFixed(1)}%" class="${p>99?'r':''}">${f0(p)}%</span></div></div>`}
+ $('dBars').innerHTML='<div class="why">Basement fill at '+f0(B)+' m² per level</div>'+bars;
+ dTxt=['PARKING CALCULATION','Building type: '+$('dType').querySelector('[aria-pressed=true]').textContent,...kv.map(([a,b])=>a+': '+b),'Car spaces: '+f0(cars),'Checked against QCVN 04:2021 (95/VBHN-BXD), QCVN 01:2021 Table 2.19, QCVN 10:2024, QCVN 13:2018. Verify against QCVN 01:2026 from 1 Jan 2027.'].join('\n');
+ store.set('pk-dem',{ty,N,U,R,F,C,B,E});
+}
+seg('dType',()=>demUI());['dN','dU','dR','dF','dC','dB','dE'].forEach(id=>pair(id,demUI));
+$('dCopy').addEventListener('click',()=>copy(dTxt,'dMsg'));
+{const sv=store.get('pk-dem',null);if(sv){segSet('dType',sv.ty);setPair('dN',sv.N);setPair('dU',sv.U);setPair('dR',sv.R);setPair('dF',sv.F);setPair('dC',sv.C);setPair('dB',sv.B);setPair('dE',sv.E)}}
+
+/* ================= RAMP ================= */
+function rampGeo(){const ty=segV('rType'),H=num('rH'),s=num('rS')/100,t=num('rT'),D=num('rD');const lim={s:18,c:13,o:10}[ty];
+ let Lm=(H-t*s)/s,tt=t;if(Lm<0){tt=H/s;Lm=0}const L=Lm+2*tt;return {ty,H,s,t:tt,D,lim,Lm,L,chg:tt>0?s/2:s}}
+function rampY(g,x){// level along ramp, 0 at top, -H at bottom
+ const s=g.s,t=g.t;if(x<=0)return 0;if(x>=g.L)return -g.H;
+ if(x<t)return -x*s/2;if(x<t+g.Lm)return -(t*s/2+(x-t)*s);return -(g.H-(g.L-x)*s/2)}
+function rampUI(){
+ const g=rampGeo();store.set('pk-ramp',{ty:g.ty,H:g.H,S:num('rS'),T:num('rT'),D:g.D});
+ const sp=g.s*100;const c=[];
+ $('rBig').textContent=f1(g.L)+' m long';$('rVer').innerHTML=`Plan length of the ramp for a ${f2(g.H)} m storey at ${f1(sp)}%${g.t?` with ${f1(g.t)} m transitions at ${f1(sp/2)}%`:''}.`;
+ const need=g.D+2.2;let xo=0;for(let x=0;x<=g.L+0.001;x+=0.05){if(-rampY(g,x)>=need){xo=x;break}xo=g.L}
+ const hr=g.H-g.D;
+ $('rKv').innerHTML=[['Main slope length',f1(g.Lm)+' m'],['Transitions',g.t?'2 × '+f1(g.t)+' m':'none'],['Grade change at each break',f1(g.chg*100)+'%'],['Headroom on the lower floor',f2(hr)+' m'],['Slab opening above the ramp, at least',f1(xo)+' m']].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+ c.push(sp<=g.lim?li('ok',`${f1(sp)}% ≤ ${g.lim}% for a ${{s:'straight covered',c:'curved',o:'open'}[g.ty]} ramp`,'QCVN 13:2018, 2.2.1.28 a; same in QCVN 07-11:2026, 2.5.5 a'):li('bad',`${f1(sp)}% is steeper than ${g.lim}% for a ${{s:'straight covered',c:'curved',o:'open'}[g.ty]} ramp`,'QCVN 13:2018, 2.2.1.28 a'));
+ if(g.ty==='s')c.push(sp<=17?li('ok','Within the PDF\'s office limit of 17%'):li('ref','Steeper than the PDF\'s office limit of 17%'));
+ const top=g.chg*100;c.push(top<=12.5?li('ok',`Grade change ${f1(top)}% ≤ 12.5% at the top and ≤ 15% at the bottom`,'QCVN 07-11:2026, 2.5.5 a (from 30 Mar 2027) '+V+' on wording'):li('ref',`Grade change ${f1(top)}% exceeds 12.5% at the top${top>15?' and 15% at the bottom':''}: add transitions`,'QCVN 07-11:2026, 2.5.5 a (from 30 Mar 2027) '+V));
+ const bo=2.8*g.chg/4;c.push(bo<=0.12?li('ok',`Break-over: a 2.8 m wheelbase car clears the crest by ${f2(0.15-bo)} m`,'Geometry: drop at mid-wheelbase ≈ wheelbase × grade change ÷ 4, against 0.15 m clearance'):li('bad',`Break-over: a 2.8 m wheelbase car may scrape at the crest (${f2(bo)} m of 0.15 m clearance used)`,'Add or lengthen transitions'));
+ c.push(hr>=2.2?li('ok',`Headroom ${f2(hr)} m ≥ 2.2 m`,'QCVN 07-11:2026, 2.2.3; QCVN 13:2018 asks tallest vehicle + 0.2 m and ≥ 2.0 m'):li('bad',`Headroom ${f2(hr)} m is under 2.2 m`,'QCVN 07-11:2026, 2.2.3'));
+ if(hr<2.49)c.push(li('inf','Under 2.49 m: no van-accessible bays on that level under ADA 502.5.'));
+ c.push(g.t&&g.t<3?li('ref','Transitions under 3 m are short for the PDF\'s 3 to 5 m guidance'):g.t?li('ok','Transition length within the PDF\'s 3 to 5 m'):li('inf','No transitions: fine only for gentle ramps.'));
+ $('rChk').innerHTML=c.join('');drawR(g,xo);
+}
+function drawR(g,xo){PF='R';
+ const s=$('svR'),Wp=s.clientWidth,Hp=s.clientHeight;if(!Wp)return;g=g||rampGeo();if(xo===undefined){const need=g.D+2.2;xo=g.L;for(let x=0;x<=g.L;x+=0.05)if(-rampY(g,x)>=need){xo=x;break}}
+ const m=3,wx=g.L+2*m,wy=g.H+1.6,pad=40,k=Math.min((Wp-2*pad)/wx,(Hp-2*pad-40)/wy);const X=x=>pad+(x+m)*k+((Wp-2*pad)-wx*k)/2,oyR=(Hp-wy*k)/2,Y=y=>oyR+(0.6-y)*k;
+ let o=DEFS0();const sl='var(--road)';
+ // ground below ramp
+ const pts=[];for(let x=0;x<=g.L;x+=g.L/80)pts.push([X(x),Y(rampY(g,x))]);
+ o+=`<polygon points="${P([[X(-m),Y(0)],[X(0),Y(0)],...pts,[X(g.L+m),Y(-g.H)],[X(g.L+m),Y(-g.H-0.35)],[X(-m),Y(-g.H-0.35)],[X(-m),Y(-0.3)]])}" fill="var(--soil)" opacity=".35"/>`;
+ o+=`<polyline points="${P([[X(-m),Y(0)],[X(0),Y(0)],...pts,[X(g.L+m),Y(-g.H)]])}" fill="none" stroke="${sl}" stroke-width="5"/>`;
+ if(g.t){const a=[];for(let x=0;x<=g.t;x+=g.t/10)a.push([X(x),Y(rampY(g,x))]);const b=[];for(let x=g.L-g.t;x<=g.L+1e-6;x+=g.t/10)b.push([X(x),Y(rampY(g,x))]);o+=`<polyline points="${P(a)}" fill="none" stroke="var(--amber)" stroke-width="6"/><polyline points="${P(b)}" fill="none" stroke="var(--amber)" stroke-width="6"/>`}
+ // upper slab beyond opening
+ o+=`<rect x="${X(xo)}" y="${Y(0)}" width="${(g.L+m-xo)*k}" height="${g.D*k}" fill="var(--road)" opacity=".8"/>`;
+ o+=`<rect x="${X(-m)}" y="${Y(0)}" width="${m*k}" height="${Math.min(g.D,0.3)*k}" fill="var(--road)" opacity=".8"/>`;
+ // headroom dim at xo
+ const yr=rampY(g,xo);o+=`<line x1="${X(xo)}" y1="${Y(-g.D)}" x2="${X(xo)}" y2="${Y(yr)}" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 4"/>`+T(X(xo)+6,(Y(-g.D)+Y(yr))/2,f2(-g.D-yr)+' m clear',{s:14,a:'start',c:'var(--red)',b:1});
+ // car mid ramp
+ const xc=g.t+g.Lm/2||g.L/2,yc=rampY(g,xc),ang=Math.atan(g.chg===g.s/2&&g.Lm>0?g.s:g.s);const cw=4.8,ch=1.45;
+ const ca=-Math.atan(g.s)*180/Math.PI;const bx=X(xc),by=Y(yc);
+ o+=`<g transform="translate(${bx.toFixed(1)} ${by.toFixed(1)}) rotate(${(-ca).toFixed(2)})"><rect x="${-cw/2*k}" y="${-ch*k}" width="${cw*k}" height="${(ch-0.15)*k}" rx="${0.35*k}" fill="var(--mute)" opacity=".75"/><circle cx="${-1.4*k}" cy="${-0.32*k}" r="${0.32*k}" fill="var(--ink)"/><circle cx="${1.4*k}" cy="${-0.32*k}" r="${0.32*k}" fill="var(--ink)"/></g>`;
+ // dims
+ o+=dimV(X(g.L+m)-12,Y(0),Y(-g.H),'H '+f2(g.H)+' m',14);
+ o+=dimH(X(0),X(g.L),Y(-g.H)+28,'Ramp '+f1(g.L)+' m',14);
+ if(g.t)o+=T(X(g.t/2),Y(rampY(g,g.t/2))+22,f1(g.s*50)+'%',{s:14,c:'var(--amber)',b:1});
+ o+=T(X(g.t+g.Lm*0.25),Y(rampY(g,g.t+g.Lm*0.25))-14,f1(g.s*100)+'%',{s:16,b:1});
+ o+=T(X(-m)+4,Y(0)-26,'Upper floor ±0.00',{s:14,a:'start'})+T(X(g.L+m)-30,Y(-g.H)+48,'Lower floor −'+f2(g.H),{s:14,a:'end'});
+ o+=T(X(xo)+4,Y(0)-10,'Slab edge',{s:13,a:'start',c:'var(--mute)'});
+ o+=scaleBar(10,Hp-12,k);s.innerHTML=o;
+}
+seg('rType',()=>{if(segV('rType')==='c'&&num('rS')>13)setPair('rS',12);if(segV('rType')==='o'&&num('rS')>10)setPair('rS',10);rampUI()});['rH','rS','rT','rD'].forEach(id=>pair(id,rampUI));
+{const sv=store.get('pk-ramp',null);if(sv){segSet('rType',sv.ty);setPair('rH',sv.H);setPair('rS',sv.S);setPair('rT',sv.T);setPair('rD',sv.D)}}
+
+/* ================= TURN ================= */
+const VEH={car:{n:'car',L:4.8,W:1.84,wb:2.8,fo:0.9,rmin:5.6},suv:{n:'large SUV',L:5.1,W:1.95,wb:3.0,fo:0.95,rmin:5.9},pick:{n:'pickup',L:5.4,W:1.92,wb:3.2,fo:0.95,rmin:6.3},van:{n:'van',L:5.9,W:2.0,wb:3.5,fo:0.95,rmin:6.6}};
+function turnGeo(){const v=VEH[segV('tVeh')],R=num('tR'),lw=num('tW'),ln=+segV('tLn');const Ri=R+0.3,Ro=Math.hypot(Ri+v.W,v.wb+v.fo),sw=Ro-Ri,need=ln===1?sw+0.6:2*sw+0.9;return {v,R,lw,ln,Ri,Ro,sw,need}}
+function turnUI(){const g=turnGeo();store.set('pk-turn',{veh:segV('tVeh'),R:g.R,W:g.lw,ln:g.ln});
+ $('tBig').textContent=f2(g.need)+' m';$('tVer').innerHTML=`Curved roadway width needed for ${g.ln===1?'one lane':'two lanes'} with a ${g.v.n} around a ${f1(g.R)} m inner kerb.`;
+ $('tKv').innerHTML=[['Inner rear wheel radius',f2(g.Ri)+' m'],['Outer front corner radius',f2(g.Ro)+' m'],['Swept width',f2(g.sw)+' m'],['Width you drew',f2(g.lw)+' m']].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+ const c=[];c.push(g.lw>=g.need?li('ok',`${f2(g.lw)} m covers the swept path with 0.3 m clearance`):li('bad',`${f2(g.lw)} m is narrower than the ${f2(g.need)} m swept path with clearance`));
+ c.push(g.Ro>=g.v.rmin?li('ok',`Outer radius ${f2(g.Ro)} m ≥ the ${g.v.n}'s turning circle radius of about ${f1(g.v.rmin)} m`):li('bad',`The ${g.v.n} cannot turn this tight: its kerb-to-kerb turning radius is about ${f1(g.v.rmin)} m`,'Typical value '+V));
+ if(g.ln===2)c.push(g.lw>=7?li('ok','Two-way curved roadway ≥ 7 m','QCVN 07-11:2026, 2.5.3.1 (from 30 Mar 2027)'):li('bad','Two-way curved roadway under 7 m','QCVN 07-11:2026, 2.5.3.1 (from 30 Mar 2027)'));
+ else{c.push(g.lw>=3.5?li('ok','≥ 3.5 m, the PDF\'s curved ramp minimum'):li('bad','Under the PDF\'s 3.5 m curved ramp minimum'));c.push(g.lw>=4.2&&g.R>=4.5?li('ok','Meets Singapore LTA: 4.2 m single curved lane, inner radius ≥ 4.5 m'):li('ref','Below Singapore LTA: 4.2 m single curved lane, inner radius ≥ 4.5 m','LTA Code of Practice 2019, 2.1.3'))}
+ c.push(li('inf','Kerb along the inner edge ≥ 0.3 m wide and 0.15 m high on open ramps.','QCVN 07-11:2026, 2.5.1.5'));
+ $('tChk').innerHTML=c.join('');drawT(g)}
+function drawT(g){PF='T';const s=$('svT'),Wp=s.clientWidth,Hp=s.clientHeight;if(!Wp)return;g=g||turnGeo();
+ const Rout=Math.max(g.R+g.lw,g.Ro)+0.6,pad=34,k=Math.min((Wp-2*pad)/(2*Rout),(Hp-2*pad-70)/(Rout+1.5));const cx=Wp/2,cy=pad+10+Rout*k;
+ const Xp=(r,a)=>[cx+r*k*Math.cos(a),cy-r*k*Math.sin(a)];
+ const arc=(r1,r2,a0,a1)=>{const p=[];for(let i=0;i<=60;i++){const a=a0+(a1-a0)*i/60;p.push(Xp(r2,a))}for(let i=60;i>=0;i--){const a=a0+(a1-a0)*i/60;p.push(Xp(r1,a))}return P(p)};
+ let o=DEFS0();
+ o+=`<polygon points="${arc(g.R,g.R+g.lw,0,Math.PI)}" fill="var(--paper)" stroke="var(--road)" stroke-width="2"/>`;
+ o+=`<polygon points="${arc(g.Ri,g.Ro,0,Math.PI)}" fill="var(--amberbg)" stroke="var(--amber)" stroke-width="1.5" opacity=".9"/>`;
+ o+=`<polygon points="${arc(Math.max(0.01,g.R-0.3),g.R,0,Math.PI)}" fill="var(--road)"/>`;
+ const circ=(r,col,dash)=>{const p=[];for(let i=0;i<=60;i++)p.push(Xp(r,Math.PI*i/60));return `<polyline points="${P(p)}" fill="none" stroke="${col}" stroke-width="2.5" ${dash?'stroke-dasharray="8 5"':''}/>`};
+ o+=circ(g.Ri,'var(--blue)',1)+circ(g.Ro,'var(--red)',1);
+ // cars
+ [0.35,1.57,2.8].forEach(a=>{const v=g.v,rc=g.Ri+v.W/2,ro=v.L-v.wb-v.fo;const base=[rc*Math.cos(a),rc*Math.sin(a)],h=[-Math.sin(a),Math.cos(a)],n=[Math.cos(a),Math.sin(a)];
+  const pt=(l,w)=>[cx+(base[0]+h[0]*l+n[0]*w)*k,cy-(base[1]+h[1]*l+n[1]*w)*k];
+  o+=`<polygon points="${P([pt(-ro,-v.W/2),pt(v.wb+v.fo,-v.W/2),pt(v.wb+v.fo,v.W/2),pt(-ro,v.W/2)])}" fill="var(--mute)" opacity=".7" stroke="var(--ink)"/>`;
+  o+=`<circle cx="${pt(v.wb+v.fo,v.W/2)[0].toFixed(1)}" cy="${pt(v.wb+v.fo,v.W/2)[1].toFixed(1)}" r="4" fill="var(--red)"/>`});
+ o+=`<circle cx="${cx}" cy="${cy}" r="3" fill="var(--ink)"/>`;
+ o+=`<line x1="${cx}" y1="${cy}" x2="${(cx+g.R*k)}" y2="${cy}" stroke="var(--blue)" stroke-width="1.5" marker-end="url(#${PF}ar)"/>`+T(cx+g.R*k/2,cy+18,'R '+f1(g.R)+' m',{s:14,c:'var(--blue)',b:1});
+ o+=`<line x1="${cx-g.R*k}" y1="${cy+40}" x2="${cx-(g.R+g.lw)*k}" y2="${cy+40}" stroke="var(--blue)" stroke-width="1.5" marker-start="url(#${PF}ar)" marker-end="url(#${PF}ar)"/>`+T(cx-(g.R+g.lw/2)*k,cy+58,'Lane '+f2(g.lw)+' m',{s:14,c:'var(--blue)',b:1});
+ o+=T(cx,cy-g.Ro*k-8,'Outer corner R '+f2(g.Ro)+' m',{s:14,c:'var(--red)',b:1});
+ o+=scaleBar(10,Hp-12,k);s.innerHTML=o}
+seg('tVeh',()=>turnUI());seg('tLn',v=>{if(v==='2'&&num('tW')<7)setPair('tW',7);turnUI()});['tR','tW'].forEach(id=>pair(id,turnUI));
+{const sv=store.get('pk-turn',null);if(sv){segSet('tVeh',sv.veh);setPair('tR',sv.R);setPair('tW',sv.W);segSet('tLn',sv.ln)}}
+
+/* ================= MOTO ================= */
+function motoUI(){const W=num('mW'),L=num('mL'),A=num('mA'),N=num('mN'),fl=+segV('mFlow');const per=W*(2*L+A)/2,cap=6*N/per;store.set('pk-moto',{W,L,A,N,fl});
+ $('mBig').textContent=f2(per)+' m²';$('mVer').innerHTML=`per motorbike, bays and aisle. The 6 m² per apartment minimum (${f0(6*N)} m²) holds about <b>${f0(cap)}</b> motorbikes, or ${f2(cap/N)} per apartment.`;
+ $('mKv').innerHTML=[['Block width (2 rows + aisle)',f2(2*L+A)+' m'],['Bikes per 10 m of block',f0(2*Math.floor(10/W))],['Area for 1.5 bikes per apartment',f0(1.5*N*per)+' m²'],['Area for 2 bikes per apartment',f0(2*N*per)+' m²']].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+ const c=[];c.push(W>=0.75&&L>=2.0?li('ok',`Bay ${f2(W)} × ${f2(L)} m ≥ 0.75 × 2.0 m`,'QCVN 07-11:2026, 2.3.3 b'):li('bad',`Bay ${f2(W)} × ${f2(L)} m is below 0.75 × 2.0 m`,'QCVN 07-11:2026, 2.3.3 b'));
+ const am=fl===2?3.5:1.5;c.push(A>=am?li('ok',`Aisle ${f1(A)} m ≥ ${am} m ${fl===2?'two-way':'one-way'}`,'QCVN 07-11:2026, 2.5.3.2 (from 30 Mar 2027)'):li('bad',`Aisle ${f1(A)} m is under ${am} m ${fl===2?'two-way':'one-way'}`,'QCVN 07-11:2026, 2.5.3.2 (from 30 Mar 2027)'));
+ c.push(cap/N>=1.5?li('ok','The minimum area fits 1.5 or more bikes per apartment'):li('ref',`The 6 m² minimum fits only ${f2(cap/N)} bikes per apartment: provide more if demand is 1.5 to 2`,'QCVN 04:2021, 2.2.17.1 b sets a floor, not a target'));
+ $('mChk').innerHTML=c.join('');drawM()}
+function drawM(){PF='M';const s=$('svM'),Wp=s.clientWidth,Hp=s.clientHeight;if(!Wp)return;const W=num('mW'),L=num('mL'),A=num('mA'),fl=+segV('mFlow');
+ const len=10,wd=2*L+A+2.2,pad=34,k=Math.min((Wp-2*pad-30)/len,(Hp-2*pad-10)/wd),ox=pad,oy=(Hp-wd*k)/2;const X=x=>ox+x*k,Y=y=>oy+y*k;let o=DEFS0();
+ o+=`<rect x="${X(0)}" y="${Y(L)}" width="${len*k}" height="${A*k}" fill="var(--paper)" stroke="var(--road)"/>`;
+ const n=Math.floor(len/W);for(let r=0;r<2;r++)for(let i=0;i<n;i++){const y0=r?L+A:0;o+=`<rect x="${X(i*W)}" y="${Y(y0)}" width="${W*k}" height="${L*k}" fill="var(--bldg)" stroke="var(--ink)"/>`;
+  const bw=0.73,bl=1.96;o+=`<rect x="${X(i*W+(W-bw)/2)}" y="${Y(y0+(L-bl)/2)}" width="${bw*k}" height="${bl*k}" rx="${0.3*k}" fill="var(--mute)" opacity=".6"/>`}
+ const yb=2*L+A+0.4,nb=Math.floor(len/0.6);for(let i=0;i<nb;i++)o+=`<rect x="${X(i*0.6)}" y="${Y(yb)}" width="${0.6*k}" height="${1.9*k}" fill="var(--okbg)" stroke="var(--ok)"/>`;
+ o+=T(X(len/2),Y(yb+0.95)+5,'Bicycle bays 0.6 × 1.9 m',{s:14,b:1,c:'var(--ok)'});
+ const ym=L+A/2;if(fl===2)o+=`<line x1="${X(4)}" y1="${Y(ym-A/4)}" x2="${X(1.5)}" y2="${Y(ym-A/4)}" stroke="var(--road)" stroke-width="3" marker-end="url(#${PF}ak)"/><line x1="${X(6)}" y1="${Y(ym+A/4)}" x2="${X(8.5)}" y2="${Y(ym+A/4)}" stroke="var(--road)" stroke-width="3" marker-end="url(#${PF}ak)"/>`;else o+=`<line x1="${X(3)}" y1="${Y(ym)}" x2="${X(7)}" y2="${Y(ym)}" stroke="var(--road)" stroke-width="3" marker-end="url(#${PF}ak)"/>`;
+ o+=T(X(len/2),Y(ym)+5,'Aisle '+f1(A)+' m',{s:15,b:1});
+ o+=dimV(X(len)+20,Y(0),Y(L),f2(L),13)+dimV(X(len)+20,Y(L),Y(L+A),f1(A),13);o+=dimH(X(0),X(W),Y(0)-10,f2(W)+' m',13);
+ o+=scaleBar(10,Hp-12,k);s.innerHTML=o}
+['mW','mL','mA','mN'].forEach(id=>pair(id,motoUI));seg('mFlow',()=>motoUI());
+{const sv=store.get('pk-moto',null);if(sv){setPair('mW',sv.W);setPair('mL',sv.L);setPair('mA',sv.A);setPair('mN',sv.N);segSet('mFlow',sv.fl)}}
+
+/* ================= ACCESSIBLE ================= */
+function accUI(){const n=num('aN');const a=vnAcc(n),d=adaAcc(n);
+ $('aNums').innerHTML=`<div class="cn acc"><b>${f0(a)}</b><span>QCVN 10:2024</span></div><div class="cn"><b>${f0(d)}</b><span>ADA / IBC</span></div><div class="cn"><b>${f0(Math.ceil(d/6))}</b><span>of which ADA van bays</span></div>`;
+ const rows=[10,40,60,120,180,250,350,600,1200].concat([n]).filter((v,i,ar)=>ar.indexOf(v)===i).sort((x,y)=>x-y);
+ $('aTbl').innerHTML=rows.map(r=>`<tr${r===n?' style="background:var(--bluebg)"':''}><td>${f0(r)}${r===n?' (yours)':''}</td><td>${vnAcc(r)}</td><td>${adaAcc(r)}</td></tr>`).join('')+`<tr><td colspan="3" class="why" style="text-align:left">Over 200 spaces QCVN 10:2024 adds 1 bay per further 100; how part-hundreds are counted ${V}.</td></tr>`;
+ store.set('pk-acc',n);drawA()}
+function drawA(){PF='A';const s=$('svA'),Wp=s.clientWidth,Hp=s.clientHeight;if(!Wp)return;const tot=2.3+3.5+0.6+2.44+1.52+0.4,pad=30,k=Math.min((Wp-2*pad)/tot,(Hp-2*pad-40)/5.5),ox=(Wp-tot*k)/2,oy=pad+14;let o=DEFS0();const X=x=>ox+x*k,Y=y=>oy+y*k;
+ const bay=(x,w,l,lab,col)=>`<rect x="${X(x)}" y="${Y(0)}" width="${w*k}" height="${l*k}" fill="${col||'var(--bldg)'}" stroke="var(--ink)" stroke-width="1.5"/>`+T(X(x+w/2),Y(l)+18,lab,{s:13,b:1});
+ o+=bay(0,2.3,5,'2.3 m');o+=bay(2.3,3.5,5,'VN 3.5 m');o+=`<rect x="${X(2.3+3.5-1.2)}" y="${Y(0)}" width="${1.2*k}" height="${5*k}" fill="url(#${PF}hat)" opacity=".5"/>`+T(X(2.3+3.5-0.6),Y(4.4),"1.2",{s:13,b:1,c:"var(--blue)"});
+ o+=T(X(2.3+1.15),Y(2.5),'Wheelchair',{s:13,b:1});
+ const ax=2.3+3.5+0.6;o+=bay(ax,2.44,5.5,'ADA 2.44');o+=`<rect x="${X(ax+2.44)}" y="${Y(0)}" width="${1.52*k}" height="${5.5*k}" fill="url(#${PF}hat)" opacity=".6" stroke="var(--blue)"/>`+T(X(ax+2.44+0.76),Y(5.5)+18,'1.52',{s:13,b:1,c:'var(--blue)'});
+ o+=T(X(0),Y(0)-6,'Vietnam',{s:14,a:'start',b:1})+T(X(ax),Y(0)-6,'US ADA',{s:14,a:'start',b:1});
+ o+=scaleBar(10,Hp-10,k,12);s.innerHTML=o}
+pair('aN',accUI);{const sv=store.get('pk-acc',null);if(sv)setPair('aN',sv)}
+
+/* ================= SOURCE CHECK ================= */
+const SRC=[
+ ['References: QCVN 01:2019, QCVN 04:2019, QCVN 07:2016, QCVN 13:2018','QCVN 01:2019 was replaced by QCVN 01:2021, itself replaced by QCVN 01:2026 on 1 Jan 2027. QCVN 04:2019 was replaced by QCVN 04:2021 (now with Amendment 01:2026). QCVN 07:2016 was replaced by QCVN 07:2023 '+V+'. QCVN 13:2018 is still in force; QCVN 07-11:2026 adds car park rules from 30 Mar 2027.','fix','Updated'],
+ ['Parking area incl. internal roads: ≥ 25 m² per 4 apartments; ≥ 20 m² per 100 m² usable floor','Matches QCVN 04:2021, 2.2.17.1 b: 25 m² per 4 apartments, not less than 20 m² per 100 m² apartment usable area.','ok','Correct'],
+ ['At least 6 m of motorbike and bicycle parking per apartment','Should read 6 m² per apartment (QCVN 04:2021, 2.2.17.1 b).','fix','Typo fixed'],
+ ['Area per space incl. internal roads: 25 m²/car, 3 m²/motorbike, 0.9 m²/bicycle','QCVN 01:2021, 2.9.4 planning areas (bus 40, truck 30 m²). Used for city parking land, not as the area of one bay. Check QCVN 01:2026 from 1 Jan 2027 '+V+'.','ok','Correct'],
+ ['2.5 to 4 apartments per car space; 1.5 to 2 motorbikes per apartment','Not in any current national regulation. The rule is area-based (QCVN 04:2021, 2.2.17). Keep the ratios as a demand check only.','ver','Office practice'],
+ ['Apartments in mixed-use buildings must have separate parking','QCVN 04:2021, 2.2.17.1 a covers separation of the apartment parking from other uses.','ok','Correct'],
+ ['"Indicators other than this standard approved by the Council"','No council approves deviations. A deviation from a QCVN is not allowed; alternative solutions need the appraisal authority\'s acceptance '+V+'.','fix','Reworded'],
+ ['Accessible: 2% of motorbike spaces for three-wheel vehicles, 2.35 m² each, near the entrance, same level','No national rule for accessible motorbike bays. QCVN 10:2024 Table 1 counts accessible car bays (1 per 6 to 50 spaces, and so on), near the entrance and level with it. The 2% is office practice.','up','Mapped'],
+ ['Lane width 2.75 m min, 3.0 m proposed; curb radius 3.5 m; side clearance 0.3 m','QCVN 13:2018 sets no lane width. QCVN 07-11:2026 (from 30 Mar 2027): aisles one-way 4 m, two-way 6 m, curved two-way 7 m; kerb 0.3 m wide, 0.15 m high on open ramps. 2.75 m is a lane on a ramp, not an aisle beside bays.','up','Mapped'],
+ ['Straight ramp ≤ 17%; curved ≤ 13%','QCVN 13:2018, 2.2.1.28: straight covered ≤ 18%, curved ≤ 13%, open ≤ 10%. 17% is a stricter office limit.','ok','Correct'],
+ ['Transition at half the ramp slope, 3 to 5 m long','Good practice. QCVN 07-11:2026 caps transitions at 12.5% at the top and 15% at the bottom from 30 Mar 2027 '+V+'.','ok','Correct'],
+ ['Ramp width ≥ 3.5 m on curves, 0.3 m clear each side','Office practice. Singapore LTA asks 4.2 m for a single curved lane with 4.5 m inner radius. Check with the Turning paths tab.','ver','Office practice'],
+ ['Large car bays ≥ 5% of car spaces, on the ground floor or outdoors; motorbike 1%','Not a national rule. Useful for SUVs and pickups.','ver','Office practice'],
+ ['Design car 4.8 × 1.84 × 1.84 m; pickup 5.4 × 1.92 × 1.92 m; motorbike 1.96 × 0.73 m; motorcycle 2.16 × 0.82 m','Reasonable design vehicles. QCVN 13:2018 asks headroom = tallest vehicle + 0.2 m and ≥ 2.0 m; QCVN 07-11:2026 asks ≥ 2.2 m.','ok','Practice'],
+ ['Car bay 5 × 2.3 m min, 5 × 2.5 m proposed','QCVN 13:2018, 2.2.1.25 and QCVN 07-11:2026, 2.3.3 a: 5.0 × 2.3 m; wheelchair bay 3.5 m wide.','ok','Correct'],
+ ['Bay next to one wall 5 × 2.6 (2.8) m; between two walls 5 × 2.7 (2.9) m','Not in QCVN. QCVN 07-11:2026 Table A.4 sets clearances to walls and columns '+V+'. Singapore: 2.7 m and 3.0 m.','ver','Office practice'],
+ ['Strips: 2 cars 5.2 (5.6) m, 3 cars 7.5 (8.1) m, 4 cars 9.8 (10.6) m','Arithmetic of 2.3 to 2.6 m bays plus wall allowances. Not in QCVN.','ver','Office practice'],
+ ['Large car bays 5.6 × 2.5 / 2.6 / 2.9 / 3.1 m','Not in QCVN. Sensible for pickups and large SUVs.','ver','Office practice'],
+ ['Parallel bays: 6 × 2.6 m; large 6.7 × 2.9 m; between walls 7.2 × 2.6 m','QCVN 07-11:2026, 2.3.3 a: parallel bays at least 5.4 m long. Singapore: 5.4 m, 7.2 m where cars cannot reverse in.','up','Mapped'],
+ ['Motorbike bay 2 × 0.9 m min, 2 × 1.0 m proposed; motorcycle 2.2 × 1.0 m; accessible 2 × 1.5 m','QCVN 07-11:2026, 2.3.3 b: at least 0.75 × 2.0 m. The PDF\'s sizes are above the minimum. Accessible motorbike bays: no national figure.','ok','Correct'],
+ ['Two-way car aisle ≥ 6 m','QCVN 07-11:2026, 2.5.3.1: two-way straight 6 m (curved 7 m).','ok','Correct'],
+ ['Two-way motorbike aisle ≥ 2.4 m (1.2 m each way); link to the main route 2 m','QCVN 07-11:2026, 2.5.3.2 (from 30 Mar 2027): one-way 1.5 m, two-way 3.5 m. 2.4 m and 2 m fall short for new car parks.','fix','Replaced'],
+ ['Wheel stop 0.82 m (front) and 1.1 m (rear) from the end','Matches car overhangs; not a national figure.','ok','Practice']
+];
+$('srcBody').innerHTML=SRC.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td><span class="st ${r[2]}">${r[3]}</span></td></tr>`).join('');
+
+/* ================= TEMPLATES ================= */
+const TPL=[
+ ['Parking calculation sheet (apartments)',`PARKING CALCULATION SHEET
+Project: ________________  Lot: ________  Drawing ref: ________
+Rules: QCVN 04:2021/BXD (95/VBHN-BXD, 2026) 2.2.17; QCVN 13:2018/BXD; QCVN 10:2024/BXD; QCVN 06:2022/BXD
+
+1. Apartments: N = ____ ; total apartment usable area S = ____ m²
+2. A1 = 25 × N / 4 = ____ m²
+3. A2 = 20 × S / 100 = ____ m²
+4. Required parking area (incl. internal roads) = max(A1, A2) = ____ m²  (× 0.6 for social housing)
+5. Motorbike + bicycle area ≥ 6 × N = ____ m² ; provided ____ m²
+6. Car area provided ____ m² ; car bays ____ (5.0 × 2.3 m min; 2.5 m used)
+7. Accessible car bays (QCVN 10:2024 Table 1): required ____ ; provided ____ (3.5 m wide)
+8. EV charging bays: ____ in ____ zones (≤ 25 per zone in basements; compartment ≤ 1,500 m²)
+9. Basement levels ____ ; fire compartments ____ ; ramps ____ (QCVN 13:2018 2.2.1.11)
+Checked by: ________  Date: ________`],
+ ['Car park drawing checklist',`CAR PARK DRAWING CHECKLIST
+[ ] Bays dimensioned: 5.0 × 2.3 m minimum; accessible 3.5 m wide; parallel ≥ 5.4 m
+[ ] Aisles dimensioned: two-way ≥ 6 m; one-way ≥ 4 m; curved two-way ≥ 7 m (QCVN 07-11:2026)
+[ ] Ramps: slope in % on plan and section; ≤ 18% straight covered, ≤ 13% curved, ≤ 10% open; transitions shown
+[ ] Headroom ≥ 2.2 m to beams, ducts, sprinklers; noted on sections
+[ ] Turning paths drawn for the design vehicle at every ramp head and tight corner
+[ ] Motorbike zone separated from cars by 2 m or a 2 m non-combustible wall
+[ ] Accessible bays near the lift lobby, same level, signed
+[ ] EV charging zones, chargers per zone, fire compartment lines, suppression
+[ ] Exits: 2 per compartment; travel distance 40 m (20 m dead end) underground
+[ ] Fire compartments ≤ 3,000 m² per floor underground; sprinklers
+[ ] Smoke exhaust and fresh air, CO sensors, drainage gullies and oil separator
+[ ] Wheel stops, column protection, floor markings, signage, lighting`],
+ ['Note to the fire safety appraisal',`BASEMENT CAR PARK: FIRE SAFETY SUMMARY
+Basement levels: ____ (≤ 5 for grade I, ≤ 3 for grade II, QCVN 13:2018 Table 4)
+Fire resistance grade: ____ ; structural class S0
+Fire compartments: ____ (≤ 3,000 m² per floor)
+Exits per compartment: ____ (≥ 2) ; max travel distance ____ m (≤ 40 / 20 m)
+Sprinkler system: ____ (required for all underground garages, QCVN 13:2018 2.3.5.2)
+Smoke control: ____ ; fresh air: ____ ; CO detection: ____
+EV charging zones: ____ chargers in ____ zones; suppression: ____ (QCVN 04:2021 Amendment 01:2026)
+Firefighting lift: ____ (3 or more basements, QCVN 07-11:2026 2.6.2.5 from 30 Mar 2027)`]
+];
+$('tpls').innerHTML=TPL.map((t,i)=>`<details><summary>${esc(t[0])}</summary><pre id="tp${i}">${esc(t[1])}</pre><button class="btn" data-i="${i}">Copy</button> <span class="why" id="tm${i}" role="status"></span></details>`).join('');
+$('tpls').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)copy(TPL[+b.dataset.i][1],'tm'+b.dataset.i)});
+
+/* ================= QUIZ ================= */
+const QZ=[
+ ['Which regulation sets the 5.0 × 2.3 m minimum car bay in force today?',['QCVN 01:2021','QCVN 13:2018/BXD','QCVN 04:2019','TCVN 4319'],1,'QCVN 13:2018, clause 2.2.1.25. QCVN 07-11:2026 repeats it from 30 Mar 2027.'],
+ ['An apartment block has 200 units of 90 m² usable each. Minimum parking area?',['1,250 m²','3,600 m²','2,000 m²','1,200 m²'],1,'25 × 200 / 4 = 1,250 m², but not less than 20% of 18,000 m² = 3,600 m².'],
+ ['Steepest straight covered car ramp allowed?',['13%','15%','17%','18%'],3,'QCVN 13:2018, 2.2.1.28 a. Curved 13%, open 10%. The PDF\'s 17% is an office limit.'],
+ ['From 30 Mar 2027, minimum two-way straight car aisle?',['5.5 m','6 m','7 m','4 m'],1,'QCVN 07-11:2026, 2.5.3.1. Curved two-way is 7 m; one-way 4 m.'],
+ ['A car park has 120 spaces. Accessible bays under QCVN 10:2024?',['1','2','3','5'],2,'Table 1: 101 to 150 spaces need 3.'],
+ ['Social housing parking area is…',['The same as commercial','60% of the apartment figure','50%','Not required'],1,'QCVN 04:2021, 2.2.17.1 c.'],
+ ['From 15 Dec 2026, the most car chargers in one basement charging zone of an apartment building?',['10','25','30','50'],1,'QCVN 04:2021 Amendment 01:2026: 25 in basements, 30 above ground.'],
+ ['Maximum travel distance from the farthest underground bay to an exit, with exits both ways?',['25 m','40 m','60 m','20 m'],1,'QCVN 13:2018 Table 3: 40 m underground (20 m one way); 60 m above ground.'],
+ ['The PDF\'s 2.4 m two-way motorbike aisle, against QCVN 07-11:2026?',['Meets it','Too narrow: 3.5 m two-way','Too wide','No rule exists'],1,'Clause 2.5.3.2: one-way 1.5 m, two-way 3.5 m from 30 Mar 2027.'],
+ ['How many basement levels may a conventional underground garage have (grade I)?',['3','5','8','No limit'],1,'QCVN 13:2018, Table 4: 5 for grade I, 3 for grade II, excluding mechanical garages.']
+];
+let qi=0,qs=0;
+function quiz(){const q=QZ[qi];$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;$('qP').style.width=(100*qi/QZ.length)+'%';$('qQ').textContent=q[0];$('qF').innerHTML='';$('qNext').hidden=true;$('qNext').textContent='Next question';
+ $('qO').innerHTML=q[1].map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}
+$('qO').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=QZ[qi],i=+b.dataset.i;$('qO').querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===q[2])x.classList.add('right')});if(i===q[2])qs++;else b.classList.add('wrong');$('qF').innerHTML=`<div class="fb"><b>${i===q[2]?'Right.':'Not quite.'}</b> ${esc(q[3])}</div>`;$('qNext').hidden=false;$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`});
+$('qNext').addEventListener('click',()=>{qi++;if(qi>=QZ.length){$('qP').style.width='100%';$('qN').textContent='Finished';$('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;$('qO').innerHTML='';$('qF').innerHTML='';$('qNext').hidden=false;$('qNext').textContent='Start again';qi=-1;qs=0;return}quiz()});
+
+/* ================= TABS ================= */
+const NAMES=['layout','demand','ramp','turn','moto','acc','fire','cities','intl','check','docs','quiz'];
+function redraw(){drawL();drawR();drawT();drawM();drawA()}
+function show(id){if(!NAMES.includes(id))id='layout';document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);requestAnimationFrame(redraw)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const ro=new ResizeObserver(()=>requestAnimationFrame(redraw));['svL','svR','svT','svM','svA'].forEach(i=>ro.observe($(i)));
+new MutationObserver(()=>requestAnimationFrame(redraw)).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+layUI();demUI();rampUI();turnUI();motoUI();accUI();quiz();show(location.hash.slice(1)||'layout');
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>
