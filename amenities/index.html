@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amenities design explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical design-office guide; calm, exact, no hype.
+   IDEA: an amenity drawing set, where plans, sections and axonometrics show what each amenity needs and the calculators size it.
+   PICTURE: live amenity-stack section; live pool section and plan; live court plan; live playground fall section; ~45 annotated drawings.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red, construction blue, developer amber, water and planting tints; Arial 23px, same family as the series.
+   LAYOUT: full width; planner first; wrapped tabs for procedure, access, pools, courts, play, BBQ, indoor, trends, planting, finishes, source check, documents, quiz. */
+
+
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}h3{font-size:25px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 21px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+@media(max-width:600px){#fig{height:360px}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:21px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:88px;font:21px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:21px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.btn{font:bold 20px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(51px,5vw,74px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:21px}
+.fact b{display:block;font-size:17px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:21px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:23px;margin-bottom:6px}.term p{font-size:21px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+td[data-r]{cursor:pointer;font-weight:bold;font-size:25px;white-space:nowrap}
+td[data-r]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+td.v0{color:var(--ok)}td.v3,td.v4{color:var(--amber);background:var(--amberbg)}td.v6{color:var(--red);background:var(--redbg)}
+td.hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fact.w{border-color:var(--red);background:var(--redbg)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:21px}.cmp thead th:first-child{width:22%}
+.bars{display:grid;gap:10px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:34px;line-height:34px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--blue)}.bar span.x{background:var(--amber)}
+.tl{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl li{position:relative;padding:22px 16px 0 0}.tl li::before{content:"";position:absolute;top:-13px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}.tl li.now::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block;font-size:21px}.tl span{font-size:20px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 200px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:20px;background:var(--bg)}
+.flow.house li{border-top-color:var(--red)}.flow.plan li{border-top-color:var(--ok)}
+.flow li b{display:block;font-size:21px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.check{list-style:none;padding:0;margin:10px 0}.check li{border-bottom:1px solid var(--line)}.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:21px}.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.tag{font-size:15px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+.codes td,.codes th{text-align:left;font-size:20px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:30px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}.lay h3{margin-bottom:4px}.lay .fig{height:400px;margin:10px 0}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:20px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:20px;margin:10px 0 0}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:23px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}.lk li:last-child{border:0}
+.tpls{display:grid;gap:12px}.tpls details{border:1px solid var(--line);border-radius:10px;padding:0 16px}.tpls summary{cursor:pointer;font-weight:bold;padding:14px 0;min-height:44px}
+.tpls pre{white-space:pre-wrap;font:20px/1.6 Arial,sans-serif;background:var(--paper);padding:14px;border-radius:8px;margin:0 0 10px}.tpls .btn{margin-bottom:14px}
+.mini table{font-size:18px}.mini th,.mini td{padding:6px 8px}.mini td[data-r]{font-size:21px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:16px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.zones{display:grid;gap:14px}
+.zone{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.zone h3{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.key{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:21px}
+.k1{background:var(--red)}.k2{background:var(--amber)}.k3{background:var(--blue)}.k4{background:var(--ink);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:20px 0 0;border-left:4px solid var(--line)}
+.steps li{position:relative;padding:0 0 26px 28px}
+.steps li::before{content:"";position:absolute;left:-13px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.quiz{max-width:900px}
+.q{font-size:28px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:23px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:20px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){body{font-size:21px}.big{font-size:51px}th,td{padding:8px}td[data-r]{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+
+[hidden]{display:none!important}
+.ctl label.tog{justify-content:flex-start;font-weight:normal;margin:0}
+@media(min-width:1101px){.fa{position:sticky;top:76px}}
+.bar div span,.pair .tr span{color:light-dark(#fff,#0b0f14)!important}
+.gauge{display:grid;gap:8px;margin:12px 0}.gauge .bar{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+.bar span.r{background:var(--red)}.bar span.g{background:var(--ok)}.bar span.k{background:var(--mute)}
+.formula{font-size:clamp(23px,2.4vw,32px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.formula sub{font-size:.65em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+.work{font-size:21px;background:var(--bg);border-left:6px solid var(--blue);padding:12px 16px;margin:10px 0;border-radius:4px}
+.work code{font:21px Arial,sans-serif;font-weight:bold}
+td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.heat td[data-t]{cursor:pointer;font-size:22px}.heat td[data-t]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+.heat td[data-t]:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tblpick{margin:0 0 14px}
+.st{font-size:16px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:21px}.src td:last-child{white-space:nowrap}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:16px}
+.cnt ul{list-style:none;padding:0;margin:0}.cnt li{padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative;font-size:21px}
+.cnt li::before{position:absolute;left:4px;top:8px;font-weight:bold;font-size:25px}
+.cnt .yes li::before{content:"✓";color:var(--red)}.cnt .no li::before{content:"✕";color:var(--ok)}
+.pair{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px;margin:8px 0}
+.pair .tr{display:grid;gap:3px}.pair .tr div{background:var(--paper);border-radius:4px;overflow:hidden}
+.pair .tr span{display:block;height:24px;line-height:24px;padding:0 8px;color:#fff;font-weight:bold;font-size:17px;white-space:nowrap}
+.sel{font:21px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.why{font-size:18px;color:var(--mute)}
+.fact b:not(.ft){display:inline;font-size:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stk th,.stk td{padding:6px 8px;font-size:18px}.stk td input{width:100%;min-width:80px}.stk .sel{min-width:170px}.stk .btn{padding:6px 12px}
+.gfat td,.gfat th{font-size:20px}
+.btn:disabled{opacity:.45;cursor:default}
+
+
+.sib{font-size:20px;margin:14px 0 0}
+#fcA .ctl,#fcX .ctl,#fcM .ctl{margin-bottom:10px}
+#fcA input,#fcX input,#fcM input{height:36px}
+.gauge .bar>span:first-child{font-size:18px}
+
+
+/* ---- this page ---- */
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:20px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.chk li i{font-style:normal;font-weight:bold;font-size:23px;line-height:1.2}
+.chk li.ok{border-color:var(--ok)}.chk li.ok i{color:var(--ok)}
+.chk li.bad{border-color:var(--red);background:var(--redbg)}.chk li.bad i{color:var(--red)}
+.chk li.ref{border-color:var(--amber)}.chk li.ref i{color:var(--amber)}
+.chk li.inf{border-color:var(--blue)}.chk li.inf i{color:var(--blue)}
+.chk small{display:block;color:var(--mute);font-size:16px}
+.sel2{font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dims{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:20px;color:var(--mute);margin:6px 0 12px}.dims b{color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-bottom:8px}.card ul{font-size:21px;margin:0}.card p{font-size:21px}
+.card .fix{border-left:4px solid var(--red);padding:6px 10px;background:var(--redbg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:20px;border-radius:4px;margin-top:10px}
+.cnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:10px 0 16px}
+.cn{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper)}
+.cn b{display:block;font-size:clamp(34px,3.4vw,48px);line-height:1.05;color:var(--blue)}.cn span{font-size:17px;color:var(--mute)}
+.cn.acc b{color:var(--red)}
+.hrow td:first-child{text-align:left;font-weight:bold}.hrow td{font-size:20px}.hrow td:nth-child(2){white-space:nowrap;font-weight:bold}.hrow td:nth-child(3),.hrow td:nth-child(4){text-align:left}
+.hrow tr.on td{background:var(--bluebg)}
+#elev,#pl{touch-action:pan-y}
+.fig.short{height:clamp(340px,50vh,540px)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}
+.unit{white-space:nowrap}
+.ctl>input[type=range]{width:100%;display:block}
+.bar>.bl{font-style:normal;font-size:18px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:normal}.stack td:empty{display:none}}
+
+.cnum{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.cn b{font-size:clamp(28px,2.6vw,37px)}
+#lay button{flex:0 1 auto}
+.chk li span{min-width:0}
+.check .tag{margin-left:4px}
+#sBars .bar,#stBars .bar{grid-template-columns:minmax(0,230px) minmax(0,1fr)}
+#sBars .bar em b{font-size:17px}
+
+/* tabs: all visible, wrapping, no scroll bar */
+nav.tabs{flex-wrap:wrap;overflow-x:visible;gap:0 2px;padding-top:4px;padding-bottom:2px}
+nav.tabs button{padding:10px 12px 8px;font-size:19px}
+
+
+/* ---- amenities page ---- */
+:root{--water:light-dark(#8fd0ee,#2b6f93);--waterd:light-dark(#3f97c4,#5fb6e0);--grass:light-dark(#cfe7b9,#2b4f30);--grassd:light-dark(#86c46f,#3f7d46);
+ --tree:light-dark(#79b86f,#2f7a3e);--treed:light-dark(#3f8a45,#7cc47a);--deck:light-dark(#ecdcbf,#5e4b33);--wood:light-dark(#a8794a,#c4956a);
+ --stone:light-dark(#dedad2,#47505b);--conc:light-dark(#e9ebee,#363f4a);--glass:light-dark(#d6ecf8,#21445a);--rubber:light-dark(#f4bda6,#7b402d);
+ --rubber2:light-dark(#b9dcf3,#2b5574);--rubber3:light-dark(#f7dc8c,#6f5a1c);--court:light-dark(#5f9fd0,#2d5f86);--court2:light-dark(#86c491,#2f6b45);
+ --dark:light-dark(#3b434d,#9aa6b4);--light:light-dark(#ffd36b,#f0b43a)}
+.tag.pdf{background:var(--amberbg);color:var(--amber)}
+.ills{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:22px;margin-top:18px}
+.ill{margin:0;border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+.ill h3{margin:0}.ill .cap{font-size:20px;margin:0}.ill .cap+.cap{margin-top:-4px}
+.sv{overflow-x:auto;border-radius:8px;background:var(--paper)}
+.sv svg{display:block;width:100%;height:auto;max-height:560px;min-width:520px}
+.sv.tall svg{max-height:680px}
+ol.co{list-style:none;counter-reset:c;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:4px 16px}
+ol.co li{counter-increment:c;position:relative;padding-left:38px;font-size:19px;margin:2px 0;line-height:1.4}
+ol.co li::before{content:counter(c);position:absolute;left:0;top:0;width:27px;height:27px;border:2px solid var(--red);border-radius:50%;color:var(--red);font-weight:bold;font-size:15px;text-align:center;line-height:24px;background:var(--bg)}
+.spec{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0}.spec span{font-size:17px;border:1px solid var(--line);border-radius:6px;padding:2px 8px;background:var(--paper)}.spec span b{color:var(--blue)}
+.tcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:20px;margin-top:18px}
+.tcards .ill .sv svg{min-width:400px}
+.badge{display:inline-block;font-size:15px;font-weight:bold;border-radius:999px;padding:2px 10px;background:var(--okbg);color:var(--ok);margin-right:6px}
+.badge.hot{background:var(--redbg);color:var(--red)}.badge.new{background:var(--bluebg);color:var(--blue)}
+.sv svg text{font-family:Arial,Helvetica,sans-serif}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:14px}
+.pc{border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:20px}.pc h3{font-size:22px;margin-bottom:4px}.pc p{margin:0;color:var(--mute);font-size:19px}
+.pc.ext{border-left-color:var(--amber)}
+#progT td,#progT th{font-size:20px;text-align:left;vertical-align:top}#progT td:nth-child(2){white-space:nowrap;font-weight:bold}
+.figw{border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow-x:auto}
+.figw svg{display:block;width:100%;height:auto;min-width:520px;max-height:620px}
+.hl{font-size:20px;color:var(--mute);margin-top:8px}
+.split .ill{height:100%}
+
+#svP{min-width:900px}
+.pa input[type=number]{width:110px}
+.big.sm{font-size:clamp(40px,4vw,60px)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:20px;margin:10px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:bold;text-align:right;white-space:nowrap}
+.kv dd .flag,.kv dt .flag{font-size:13px}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Amenities design explorer</h1>
+  <p>Plan, size and draw the shared amenities of an apartment project in Vietnam: security and arrival, swimming pools, sport courts, children's play, BBQ and gardens, indoor facilities such as gyms, kindergartens and co-working, and the amenities buyers now expect in 2026. Every figure is checked against the Vietnamese rule in force on 6 Dec 2026, with the rules already issued for 2027 shown beside it. Office benchmarks that are not law are tagged as such.</p>
+  <div class="chips"><span class="chip">QCVN 04:2021/BXD apartments (consolidated 95/VBHN-BXD, 2026)</span><span class="chip">Amendment 01:2026 to QCVN 04 (EV charging, from 15 Dec 2026)</span><span class="chip">QCVN 01:2021/BXD planning (QCVN 01:2026/BXD from 1 Jan 2027)</span><span class="chip">Circular 03/2018/TT-BVHTTDL swimming pools</span><span class="chip">TCVN 4260:2012 pools</span><span class="chip">TCVN 4205:2012 sports grounds</span><span class="chip">TCVN 3907:2011 kindergartens</span><span class="chip">TCVN 12721-1:2020 playgrounds</span><span class="chip">QCVN 10:2024/BXD accessibility</span><span class="chip">QCVN 06:2022/BXD fire safety</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Sister pages: <a href="../siteplan/" target="_blank" rel="noopener noreferrer">Site Plan Explorer</a>, <a href="../parking/" target="_blank" rel="noopener noreferrer">Parking Design</a>, <a href="../architecture-design/" target="_blank" rel="noopener noreferrer">Architecture Design</a>, <a href="../unit-design/" target="_blank" rel="noopener noreferrer">Apartment Unit Design</a>, <a href="../density/" target="_blank" rel="noopener noreferrer">Density</a>, <a href="../far/" target="_blank" rel="noopener noreferrer">Flexible FAR</a>, <a href="../setback/" target="_blank" rel="noopener noreferrer">Setback</a>, <a href="../components/" target="_blank" rel="noopener noreferrer">Building Components</a>, <a href="../lowrise/" target="_blank" rel="noopener noreferrer">Low-rise Building</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="plan" aria-selected="true">Amenity planner</button>
+ <button role="tab" data-tab="proc" aria-selected="false">Design procedure</button>
+ <button role="tab" data-tab="access" aria-selected="false">Access and security</button>
+ <button role="tab" data-tab="pool" aria-selected="false">Swimming pools</button>
+ <button role="tab" data-tab="courts" aria-selected="false">Sport courts</button>
+ <button role="tab" data-tab="play" aria-selected="false">Children's play</button>
+ <button role="tab" data-tab="leisure" aria-selected="false">BBQ, seating and water</button>
+ <button role="tab" data-tab="indoor" aria-selected="false">Indoor facilities</button>
+ <button role="tab" data-tab="trends" aria-selected="false">Trending amenities 2026</button>
+ <button role="tab" data-tab="planting" aria-selected="false">Planting</button>
+ <button role="tab" data-tab="finish" aria-selected="false">Finishes and lighting</button>
+ <button role="tab" data-tab="check" aria-selected="false">Source check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Documents</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ PLANNER ============ -->
+<section class="tab on" id="plan" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="figw"><svg id="svP" role="img" aria-label="Section through a podium and tower showing where each amenity is placed, with its recommended area"></svg></div>
+   <div class="legend"><span><b style="background:var(--redbg);border:1px solid var(--red)"></b>Required by regulation</span><span><b style="background:var(--amberbg);border:1px solid var(--amber)"></b>Developer standard (uploaded PDF)</span><span><b style="background:var(--bluebg);border:1px solid var(--blue)"></b>Office benchmark</span><span><b style="background:var(--water)"></b>Water</span><span><b style="background:var(--grassd)"></b>Planting</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="presets" id="pPre"><button class="btn" data-p="s">300 apartments</button><button class="btn" data-p="m">1,000 apartments</button><button class="btn" data-p="l">2,500 apartments</button><button class="btn" data-p="t">Township 6,000</button></div>
+   <div class="ctl"><label for="pN">Apartments <span>units</span></label><div class="row"><input type="range" id="pN" min="50" max="8000" step="10" value="1000"><input type="number" id="pNN" min="50" max="8000" step="10" value="1000" aria-label="Apartments"></div></div>
+   <div class="ctl"><label for="pR">People per apartment <span>persons</span></label><div class="row"><input type="range" id="pR" min="2" max="4.5" step="0.1" value="3"><input type="number" id="pRN" min="2" max="4.5" step="0.1" value="3" aria-label="People per apartment"></div></div>
+   <div class="ctl"><label for="pS">Site area <span>m²</span></label><div class="row"><input type="range" id="pS" min="2000" max="100000" step="500" value="15000"><input type="number" id="pSN" min="2000" max="100000" step="500" value="15000" aria-label="Site area"></div></div>
+   <div class="ctl"><label>Market segment</label><div class="seg" id="pSeg"><button data-v="0.7" aria-pressed="false">Affordable</button><button data-v="1" aria-pressed="true">Mid-range</button><button data-v="1.3" aria-pressed="false">High-end</button><button data-v="1.6" aria-pressed="false">Luxury</button></div></div>
+   <label class="tog"><input type="checkbox" id="pHi" checked> Buildings 16 m or taller</label>
+   <label class="tog"><input type="checkbox" id="pKg" checked> Kindergarten inside the project</label>
+   <div class="result">
+    <div class="big" id="pBig">0</div><div class="verdict" id="pVer"></div>
+    <dl class="kv" id="pKv"></dl>
+    <ul class="chk" id="pChk"></ul>
+   </div>
+  </div>
+  <div class="ta">
+   <div class="scroll"><table id="progT" class="stack"><thead><tr><th>Amenity</th><th>Size</th><th>Basis</th><th>Status</th></tr></thead><tbody id="progB"></tbody></table></div>
+   <div class="note"><b>How to read it.</b> Red rows are legal minimums: the community room at 0.8 m² per apartment (QCVN 04:2021/BXD clause 2.2.7) and the planting share of the lot. Amber rows come from the uploaded developer standard "Amenities &amp; Facilities". Blue rows are office benchmarks used to start a brief; they scale with the market segment you pick and are not law. Use the population figure approved in the planning or investment decision, not the default.</div>
+  </div>
+ </div>
+ <div class="terms">
+  <div class="term"><h3>Community room</h3><p>QCVN 04:2021/BXD clause 2.2.7: at least 0.8 m² of usable area per apartment for community activity. In a group of buildings it can be shared, but no more than 300 m from each building lobby.</p></div>
+  <div class="term"><h3>Planting share</h3><p>QCVN 01:2026/BXD Table 11 (from 1 Jan 2027): at least 20% of an apartment lot planted where buildings are 16 m or taller. QCVN 01:2021/BXD, in force today, has a similar table <span class="flag">Verify</span>.</p></div>
+  <div class="term"><h3>Green space per person</h3><p>QCVN 01:2026/BXD 2.2.3.1: public green land in a residential unit (đơn vị ở) at least 2 m² per person, including the housing groups. A playground or garden must lie within 400 m of most residents (2.2.3.3).</p></div>
+  <div class="term"><h3>Schools</h3><p>QCVN 01:2026/BXD Table 6 sets land per person for kindergartens (0.60 m²), primary schools (0.65 m²) and lower-secondary schools (0.55 m²) in a residential unit, within 1 km of most homes.</p></div>
+ </div>
+</section>
+
+<!-- ============ PROCEDURE ============ -->
+<section class="tab" id="proc" role="tabpanel">
+ <p class="lead">The uploaded "Amenities &amp; Facilities" standard sets an eight-step procedure and a three-layer model of services. The procedure below adds what each step must produce, so the brief can be checked at each design stage.</p>
+ <ol class="flow">
+  <li><b>Amenities design</b>Start from the target buyer, the market segment and the approved planning indicators.</li>
+  <li><b>Needs assessment</b>Population, age mix, share of families with children, pets, car and motorbike ownership, work-from-home share.</li>
+  <li><b>Space and resources</b>Site area, podium roof, ground floor frontage, roof, budget per m² and operating budget.</li>
+  <li><b>Prioritise</b>Legal minimums first, then the developer standard, then trend items that suit the segment.</li>
+  <li><b>Design the system</b>Zone quiet and noisy uses, wet and dry uses, children and adults; link them by covered routes.</li>
+  <li><b>Maintenance and safety</b>Lifeguard posts, pool plant access, CCTV, finishes that can be cleaned, lighting that can be replaced.</li>
+  <li><b>Access and management</b>Card or face-ID zones, booking for BBQ and courts, opening hours, guest rules.</li>
+  <li><b>Communicate with residents</b>Wayfinding, house rules, app booking, a handover manual for the management board.</li>
+ </ol>
+ <div class="ills">
+  <figure class="ill"><h3>Three service layers of a residence</h3><div class="sv"><svg data-ill="layers" role="img" aria-label="Exploded axonometric of three stacked layers: urban infrastructure, facilities and life services"></svg></div>
+   <ol class="co"><li><b>Life service layer.</b> Apps, booking, concierge, delivery, community events: what residents use every day.</li><li><b>Facility and amenity layer.</b> Pool, gym, kindergarten, shops, clinic, co-working, gardens.</li><li><b>Urban infrastructure layer.</b> Energy, water and waste, mobility, ICT; the roads, pipes and networks the project plugs into.</li></ol>
+   <p class="cap">A good brief names who runs each layer: the developer builds layers 2 and 3, the management board and its operator run layer 1.</p></figure>
+  <figure class="ill"><h3>External and internal amenities</h3>
+   <div class="pgrid" style="margin-top:0">
+    <div class="pc ext"><h3>Kindergarten</h3><p>50 children per 1,000 people; 6 to 8 m² per child; floors 1 and 2; TCVN 3907:2011. <span class="tag pdf">PDF</span></p></div>
+    <div class="pc ext"><h3>Primary school</h3><p>65 to 80 places per 1,000 people; building cover ≤ 40%, garden ≥ 40%, traffic ≥ 20%. <span class="tag pdf">PDF</span></p></div>
+    <div class="pc ext"><h3>Healthcare</h3><p>40 to 60 m² per 1,000 apartments, pharmacy brand or equivalent. <span class="tag pdf">PDF</span></p></div>
+    <div class="pc ext"><h3>Commercial</h3><p>At least 80 m², ground floor, handed over raw, easy to find but away from residents' routes. <span class="tag pdf">PDF</span></p></div>
+    <div class="pc"><h3>Internal amenities</h3><p>Fitness, pool, community room, business centre, outdoor spaces, pet amenities, temporary parking, security, storage, maintenance, convenience shop.</p></div>
+   </div>
+   <p class="cap">External amenities serve the wider neighbourhood and are counted in the planning indicators. Internal amenities are for residents only and sit behind the security line.</p></figure>
+ </div>
+ <h2 class="sub">Needs assessment checklist</h2>
+ <ul class="check" id="needs"></ul>
+</section>
+
+<!-- ============ ACCESS ============ -->
+<section class="tab" id="access" role="tabpanel">
+ <p class="lead">Chapter 1 of the uploaded "Amenities Design Standard". The core rule: drop-off, pick-up and the residents' car park entrance sit inside the security gate, so that residents arrive and leave without passing through public space. The gate has 24-hour guards, smart-card or face-ID control and CCTV.</p>
+ <div class="ills">
+  <figure class="ill"><h3>1.1 to 1.2 Security line, drop-off and car park access</h3><div class="sv"><svg data-ill="gate" role="img" aria-label="Site plan with security fence, main gate, drop-off loop inside the gate, basement ramp and a separate refuse truck gate"></svg></div>
+   <ol class="co"><li>In and out gate with guard house, barrier and access control</li><li>Drop-off and pick-up loop inside the security line</li><li>Project security fence on the whole boundary</li><li>Basement ramp, inside the gate</li><li>Lobby with welcome feature on the arrival axis</li><li>Refuse room, ventilated and washable</li><li>Separate service gate for the refuse truck</li><li>CCTV at gates, ramps, lobbies and the fence line</li></ol>
+   <p class="cap"><span class="tag req">Required</span> QCVN 04:2021/BXD clause 2.1.9: shared spaces need security monitoring or other measures to protect children and people. EV charging and parking areas need 24-hour monitoring (clause 3.5, Amendment 01:2026).</p></figure>
+  <figure class="ill"><h3>1.4 to 1.5 Drop-off canopy</h3><div class="sv"><svg data-ill="canopy" role="img" aria-label="Section through a drop-off canopy over a car lane and the lobby entrance"></svg></div>
+   <ol class="co"><li>Canopy cantilever, at least the car door width beyond the kerb</li><li>Clear height: 4.5 m where the lane is also the fire engine route</li><li>Flush or 1:12 ramped threshold to the lobby</li><li>Trench drain in front of the doors</li><li>Welcome feature: water, sculpture or planting on the axis</li></ol>
+   <p class="cap"><span class="tag req">Required</span> Fire engine roads need 4.5 m clear height and 3.5 m width (QCVN 06:2022/BXD, consolidated 92/VBHN-BXD) <span class="flag">Verify</span>. <span class="tag typ">Typical</span> Lay-by for 2 to 3 cars, 15 to 18 m long; loop outer radius 12 m or more.</p></figure>
+  <figure class="ill"><h3>1.6 Refuse truck route</h3><div class="sv"><svg data-ill="trash" role="img" aria-label="Plan showing the residents' route and the refuse truck route kept apart"></svg></div>
+   <ol class="co"><li>Residents' gate and arrival</li><li>Service gate on another street or the far end of the frontage</li><li>Refuse room with truck standing bay</li><li>Turning or drive-through so the truck never reverses across a footpath</li></ol>
+   <p class="cap"><span class="tag req">Required</span> Waste must not be stored more than 1 day, and bins on each floor are moved out the same day (QCVN 04:2021/BXD 2.7.2, 2.7.4). <span class="tag typ">Typical</span> Compactor truck about 8.5 × 2.5 m, clear height 4.2 m, inner turning radius 7 m <span class="flag">Verify</span>.</p></figure>
+  <figure class="ill"><h3>1.7 Internal road in granite setts</h3><div class="sv"><svg data-ill="setts" role="img" aria-label="Section through a granite sett road build-up"></svg></div>
+   <ol class="co"><li>Granite setts 100 × 100 × 100 mm, flamed top</li><li>Sand or mortar bed 30 to 50 mm, jointed</li><li>Reinforced concrete base 150 to 200 mm</li><li>Compacted crushed-stone sub-base 200 mm</li><li>Edge kerb and channel</li></ol>
+   <p class="cap">The PDF asks for cubic stone where vehicles pass often: the texture slows cars to 10 to 15 km/h and lasts longer than tiles. On podium decks check the load and use a bound bed over waterproofing.</p></figure>
+  <figure class="ill"><h3>1.8 Security fence that does more</h3><div class="sv"><svg data-ill="fence" role="img" aria-label="Axonometric of a security fence combined with planting, a water trough, seating and sculpture"></svg></div>
+   <ol class="co"><li>Solid lower wall with screened upper panel</li><li>Hedge or climbing plants on the inside face</li><li>Water trough with spout</li><li>Built-in bench facing inward</li><li>Sculpture lit by uplights</li><li>CCTV and perimeter lighting</li></ol>
+   <p class="cap">The PDF asks the fence to add privacy, hospitality and mood, not only security. Check height and openness against the city's architecture rules: HCMC Decision 81/2026/QĐ-UBND, Hanoi Decision 73/2024/QĐ-UBND <span class="flag">Verify</span>.</p></figure>
+ </div>
+</section>
+
+<!-- ============ POOL ============ -->
+<section class="tab" id="pool" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="figw"><svg id="svPS" role="img" aria-label="Long section through the pool drawn to scale"></svg></div>
+   <div class="figw" style="margin-top:14px"><svg id="svPP" role="img" aria-label="Plan of the pool, deck and children's pool drawn to scale"></svg></div>
+   <div class="legend"><span><b style="background:var(--water)"></b>Water</span><span><b style="background:var(--deck)"></b>Deck</span><span><b style="background:var(--redbg);border:1px solid var(--red)"></b>No-diving zone</span><span><b style="background:var(--conc);border:1px solid var(--mute)"></b>Structure</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="presets" id="wPre"><button class="btn" data-p="lap">25 m lap pool</button><button class="btn" data-p="res">Resort pool</button><button class="btn" data-p="sky">Rooftop infinity</button><button class="btn" data-p="sm">Small podium pool</button></div>
+   <div class="ctl"><label for="wL">Length <span>m</span></label><div class="row"><input type="range" id="wL" min="8" max="50" step="0.5" value="25"><input type="number" id="wLN" min="8" max="50" step="0.5" value="25" aria-label="Length"></div></div>
+   <div class="ctl"><label for="wW">Width <span>m</span></label><div class="row"><input type="range" id="wW" min="4" max="25" step="0.5" value="10"><input type="number" id="wWN" min="4" max="25" step="0.5" value="10" aria-label="Width"></div></div>
+   <div class="ctl"><label for="wS">Shallow end depth <span>m</span></label><div class="row"><input type="range" id="wS" min="0.6" max="1.6" step="0.05" value="0.9"><input type="number" id="wSN" min="0.6" max="1.6" step="0.05" value="0.9" aria-label="Shallow depth"></div></div>
+   <div class="ctl"><label for="wD">Deep end depth <span>m</span></label><div class="row"><input type="range" id="wD" min="0.8" max="2.5" step="0.05" value="1.4"><input type="number" id="wDN" min="0.8" max="2.5" step="0.05" value="1.4" aria-label="Deep depth"></div></div>
+   <div class="ctl"><label for="wK">Children's pool depth <span>m</span></label><div class="row"><input type="range" id="wK" min="0.15" max="0.9" step="0.05" value="0.45"><input type="number" id="wKN" min="0.15" max="0.9" step="0.05" value="0.45" aria-label="Children's pool depth"></div></div>
+   <div class="ctl"><label>Location</label><div class="seg" id="wLoc"><button data-v="g" aria-pressed="true">Ground</button><button data-v="p" aria-pressed="false">Podium roof</button><button data-v="r" aria-pressed="false">Tower roof</button></div></div>
+   <label class="tog"><input type="checkbox" id="wInf"> Infinity (vanishing) edge</label>
+   <label class="tog"><input type="checkbox" id="wKid" checked> Children's pool</label>
+   <div class="result">
+    <div class="big sm" id="wBig">0</div><div class="verdict" id="wVer"></div>
+    <dl class="kv" id="wKv"></dl>
+    <ul class="chk" id="wChk"></ul>
+   </div>
+  </div>
+  <div class="ta"><div class="note"><b>Which rules apply.</b> Circular 03/2018/TT-BVHTTDL sets the facility rules for pools run as a sports service (lifeguards, depth zones, rescue gear, 300 lux). A residents-only pool is often outside its strict scope, but management boards and insurers use it, and many projects open the pool to paid guests, which brings it in. TCVN 4260:2012 is the design standard for sports pools. Water load and plant room are checked by the structural and MEP engineers.</div></div>
+ </div>
+ <h2 class="sub">Chapter 2 drawings</h2>
+ <div class="ills">
+  <figure class="ill"><h3>2.1 Ideal composition</h3><div class="sv tall"><svg data-ill="compo" role="img" aria-label="Axonometric of a podium amenity deck with pool, jacuzzi, children's pool, pavilions, changing rooms, gym, yoga, playground and BBQ"></svg></div>
+   <ol class="co"><li>Main pool, lap lanes on the long side</li><li>Jacuzzi beside the pool deck</li><li>Children's pool, next to but apart from the main pool</li><li>Pool pavilion and loungers on the sunny side</li><li>Changing rooms, showers, sauna and WC</li><li>Gym with glass wall onto the pool</li><li>Yoga studio</li><li>Playground and water play</li><li>BBQ pavilion at the far end, downwind</li></ol>
+   <p class="cap">The PDF's principle: wet and changing functions form one cluster, so residents walk from changing to pool to gym without crossing a lobby. Families get the children's pool, playground and BBQ together, so one adult can watch all three.</p></figure>
+  <figure class="ill"><h3>2.2 Pool privacy</h3><div class="sv"><svg data-ill="privacy" role="img" aria-label="Section showing sightlines from the street and a neighbouring tower blocked by planting and screens"></svg></div>
+   <ol class="co"><li>Pool on the podium roof</li><li>Planter and hedge buffer, 1.8 m or more above deck</li><li>Screen or pergola against overlooking from towers</li><li>Sightline from the street blocked</li><li>Single controlled entrance from the residents' lobby</li></ol>
+   <p class="cap">The PDF: whatever the level (ground, podium, roof), outsiders must not see into the pool or reach it. Check the sightline from the nearest public footpath and the nearest window of a neighbouring building.</p></figure>
+  <figure class="ill"><h3>2.4 Children's pool</h3><div class="sv"><svg data-ill="kidpool" role="img" aria-label="Section through a beach-entry children's pool separated from the main pool"></svg></div>
+   <ol class="co"><li>Beach entry from zero depth</li><li>Play zone 0.3 to 0.45 m deep</li><li>Fence about 1.2 m with self-closing gate between children's and main pool</li><li>Shade sail over the whole basin</li><li>Bench seating for parents with a direct view</li></ol>
+   <p class="cap"><span class="tag pdf">PDF</span> "A children's pool is a must." <span class="tag typ">Typical</span> 0.3 to 0.6 m deep, 10 to 15% of the main pool area, round edges, slip-resistant floor <span class="flag">Verify</span>.</p></figure>
+  <figure class="ill"><h3>2.6 to 2.7 Sky pool with infinity edge</h3><div class="sv"><svg data-ill="sky" role="img" aria-label="Section through a rooftop pool with infinity edge, catch trough and balance tank"></svg></div>
+   <ol class="co"><li>Pool shell, reinforced concrete with waterproofing on both faces</li><li>Vanishing edge weir, levelled to ±2 mm</li><li>Catch trough 0.6 m or wider, below the weir</li><li>Balance tank and plant room on the floor below</li><li>Guard at least 1.4 m beyond the trough <span class="flag">Verify</span></li><li>Structural slab sized for about 10 kN/m² per metre of water</li></ol>
+   <p class="cap">Open views are encouraged (PDF 2.3). A rooftop pool turns the roof into a used roof, which affects the fire height (QCVN 04:2021/BXD 1.4.12) and needs a protected escape route from the deck.</p></figure>
+  <figure class="ill"><h3>2.5 Pool lighting</h3><div class="sv"><svg data-ill="poollight" role="img" aria-label="Section showing underwater lights, deck lights and the safety transformer"></svg></div>
+   <ol class="co"><li>Underwater LED niche lights, 12 V safety extra-low voltage, IP68</li><li>Safety transformer outside zones 0 to 2</li><li>Low glare deck bollards and step lights</li><li>Equipotential bonding of all metal parts</li></ol>
+   <p class="cap"><span class="tag req">Required</span> At least 300 lux over the whole water surface for a pool run as a sports service (Circular 03/2018/TT-BVHTTDL). Electrical zones follow TCVN 7447-7-702 (IEC 60364-7-702) <span class="flag">Verify</span>.</p></figure>
+ </div>
+</section>
+
+<!-- ============ COURTS ============ -->
+<section class="tab" id="courts" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="figw"><svg id="svC" role="img" aria-label="To-scale plan of the selected sport court with run-off and fence"></svg></div>
+   <div class="legend"><span><b style="background:var(--court)"></b>Playing area</span><span><b style="background:var(--court2)"></b>Run-off</span><span><b style="background:var(--grass)"></b>Your available area</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>Sport</label><div class="seg" id="cSp"><button data-v="pk" aria-pressed="true">Pickleball</button><button data-v="bd" aria-pressed="false">Badminton</button><button data-v="tn" aria-pressed="false">Tennis</button><button data-v="bh" aria-pressed="false">Basketball half</button><button data-v="bf" aria-pressed="false">Basketball full</button><button data-v="pd" aria-pressed="false">Padel</button><button data-v="fs" aria-pressed="false">5-a-side football</button><button data-v="tt" aria-pressed="false">Table tennis</button></div></div>
+   <div class="ctl"><label for="cA">Available length <span>m</span></label><div class="row"><input type="range" id="cA" min="8" max="60" step="0.5" value="22"><input type="number" id="cAN" min="8" max="60" step="0.5" value="22" aria-label="Available length"></div></div>
+   <div class="ctl"><label for="cB">Available width <span>m</span></label><div class="row"><input type="range" id="cB" min="5" max="40" step="0.5" value="20"><input type="number" id="cBN" min="5" max="40" step="0.5" value="20" aria-label="Available width"></div></div>
+   <div class="result">
+    <div class="big sm" id="cBig">0</div><div class="verdict" id="cVer"></div>
+    <dl class="kv" id="cKv"></dl>
+    <ul class="chk" id="cChk"></ul>
+   </div>
+  </div>
+  <div class="ta"><div class="note"><b>Orientation and noise.</b> Run the long axis roughly north to south so the low sun is not in players' eyes. Pickleball is loud (hard paddle on a hard ball); keep courts 30 m or more from bedroom windows, or add acoustic fencing <span class="flag">Verify</span>. In July 2026 HCMC told wards to inspect pickleball venues inside residential areas and those open early morning or at night, which is a signal to set booking hours from the start.</div></div>
+ </div>
+ <h2 class="sub">Court sizes at a glance</h2>
+ <div class="scroll"><table class="cmp stack" id="cTbl"><thead><tr><th>Sport</th><th>Playing area</th><th>Recommended overall</th><th>Fence or enclosure</th><th>Lighting (recreational)</th><th>Source</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<!-- ============ PLAY ============ -->
+<section class="tab" id="play" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="figw"><svg id="svY" role="img" aria-label="Section of play equipment showing free fall height, impact area and surfacing"></svg></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="yH">Free height of fall <span>m</span></label><div class="row"><input type="range" id="yH" min="0.4" max="3" step="0.1" value="1.5"><input type="number" id="yHN" min="0.4" max="3" step="0.1" value="1.5" aria-label="Free height of fall"></div></div>
+   <div class="ctl"><label>Age group</label><div class="seg" id="yAge"><button data-v="0" aria-pressed="false">Under 3</button><button data-v="1" aria-pressed="true">3 to 6</button><button data-v="2" aria-pressed="false">6 to 12</button></div></div>
+   <div class="result">
+    <div class="big sm" id="yBig">0</div><div class="verdict" id="yVer"></div>
+    <dl class="kv" id="yKv"></dl>
+    <ul class="chk" id="yChk"></ul>
+   </div>
+  </div>
+  <div class="ta"><div class="note"><b>Standard.</b> TCVN 12721-1:2020 (play equipment and surfacing, general safety) follows EN 1176-1, and TCVN 12722:2020 gives the impact test for surfacing (EN 1177). The impact area rule used here is the EN 1176-1 one: 1.5 m around the equipment up to 1.5 m fall height, then two-thirds of the fall height plus 0.5 m <span class="flag">Verify</span>. Swings, slides and carousels have their own longer zones.</div></div>
+ </div>
+ <h2 class="sub">Chapter 3 drawings</h2>
+ <div class="ills">
+  <figure class="ill"><h3>3.2 Outdoor children's playground</h3><div class="sv tall"><svg data-ill="playzones" role="img" aria-label="Axonometric of a fenced playground with three age zones, shade and parent seating"></svg></div>
+   <ol class="co"><li>Toddler zone (under 3): low play, sand or soft rubber</li><li>3 to 6 zone: play tower and short slide</li><li>6 to 12 zone: climbing net and frame</li><li>Wet-pour rubber in colour bands that mark the zones</li><li>Shade tree and sail; play deck at 35 to 40 °C needs shade by 9 am</li><li>Parents' seating with a view over all zones</li><li>Fence about 1.1 m with a self-closing gate away from roads and water</li></ol>
+   <p class="cap"><span class="tag req">Required</span> Shared spaces need measures that protect children (QCVN 04:2021/BXD 2.1.9). New housing groups need a garden or playground within 400 m of most residents (QCVN 01:2026/BXD 2.2.3.3).</p></figure>
+  <figure class="ill"><h3>3.3 Outdoor children's exercise area</h3><div class="sv"><svg data-ill="kidfit" role="img" aria-label="Axonometric of an outdoor exercise area for children with bars, balance beam and stepping posts"></svg></div>
+   <ol class="co"><li>Monkey bars at 1.5 to 1.8 m</li><li>Balance beam 0.3 m high</li><li>Stepping posts in a ring</li><li>Climbing wall 2 m, rubber below</li><li>Sign with age range and use</li></ol>
+   <p class="cap">Keep a 1.5 m free zone around each item and a separate adult fitness corner nearby, so parents can train while watching.</p></figure>
+  <figure class="ill"><h3>3.4 Outdoor seating area</h3><div class="sv"><svg data-ill="seating" role="img" aria-label="Axonometric of a shaded outdoor seating area with pergola, benches and planters"></svg></div>
+   <ol class="co"><li>Pergola with climbing plants or louvres</li><li>Benches with backs and arms for older residents</li><li>Planter edge as informal seating, 450 mm high</li><li>Shade tree on the west side</li><li>Low bollard lighting</li></ol>
+   <p class="cap">Seat height 450 mm, a back for at least half of the seats, and space for a wheelchair beside each group (QCVN 10:2024/BXD).</p></figure>
+ </div>
+</section>
+
+<!-- ============ LEISURE ============ -->
+<section class="tab" id="leisure" role="tabpanel">
+ <p class="lead">Chapter 3 items that are about gathering rather than sport: BBQ, water features and the joss paper burner, which every Vietnamese apartment project needs and few design standards mention.</p>
+ <div class="ills">
+  <figure class="ill"><h3>3.5 BBQ facility</h3><div class="sv"><svg data-ill="bbq" role="img" aria-label="Axonometric of a covered BBQ pavilion with counter, grill, sink and dining tables"></svg></div>
+   <ol class="co"><li>Roof over counter and tables, high enough for smoke to clear</li><li>Electric grill built into the counter</li><li>Sink with water supply and grease trap</li><li>Prep counter 0.9 m high, 0.65 m deep</li><li>Tables for 6 to 8 people per station</li><li>Bin, fire blanket and extinguisher</li></ol>
+   <p class="cap"><span class="tag typ">Typical</span> One station per 150 to 200 apartments, booked through the residents' app. Use electric grills on podium and roof decks; keep gas cylinders out of the building <span class="flag">Verify</span>.</p></figure>
+  <figure class="ill"><h3>3.6 BBQ station plan and clearances</h3><div class="sv"><svg data-ill="bbqplan" role="img" aria-label="Dimensioned plan of one BBQ station"></svg></div>
+   <ol class="co"><li>Counter 3.0 × 0.65 m with grill, sink and prep</li><li>Cook aisle 1.2 m</li><li>Table zone 2.4 × 1.0 m table with 1.0 m chair space</li><li>Keep 6 m or more from operable windows and air intakes <span class="flag">Verify</span></li><li>3 m from tree canopies and pergola planting</li></ol></figure>
+  <figure class="ill"><h3>3.7 Water feature</h3><div class="sv"><svg data-ill="water" role="img" aria-label="Section through a shallow reflecting pool with overflow edge, pump sump and lights"></svg></div>
+   <ol class="co"><li>Water 200 to 300 mm deep where children can reach it</li><li>Overflow edge into a grated channel</li><li>Pump sump and filter, serviced from a hatch</li><li>Underwater light, IP68, 12 V</li><li>Dark finish to read as a mirror</li></ol>
+   <p class="cap"><span class="tag typ">Typical</span> Keep water moving or treated so it does not breed mosquitoes; size the balance volume for evaporation in dry season <span class="flag">Verify</span>.</p></figure>
+  <figure class="ill"><h3>3.8 Joss paper burner</h3><div class="sv"><svg data-ill="joss" role="img" aria-label="Axonometric of a joss paper burner on a paved pad with roof, chimney and extinguisher, well away from the building"></svg></div>
+   <ol class="co"><li>Steel or masonry furnace with a lid and ash tray</li><li>Chimney with spark arrester, above roof height of the canopy</li><li>Open-sided roof against rain</li><li>Paved non-combustible pad with drain</li><li>Fire extinguisher and sand bucket</li><li>Away from doors, windows, air intakes, cars and trees</li></ol>
+   <p class="cap">Burning votive paper in corridors, stairs and balconies is a common cause of fires and is banned by building management rules. A designated burner on the ground, on a set schedule (1st and 15th of the lunar month), removes the reason to burn inside <span class="flag">Verify</span>.</p></figure>
+ </div>
+</section>
+
+<!-- ============ INDOOR ============ -->
+<section class="tab" id="indoor" role="tabpanel">
+ <p class="lead">The internal and external facilities from the uploaded "Amenities &amp; Facilities" standard, with plan sizes. Indoor rooms count toward the building's floor area; check how the community room and amenities are treated in the gross floor area under the approved planning.</p>
+ <div class="ills">
+  <figure class="ill"><h3>Fitness centre</h3><div class="sv"><svg data-ill="gym" role="img" aria-label="Dimensioned plan of a residents' gym with cardio, strength, free weights, stretching and a studio"></svg></div>
+   <ol class="co"><li>Access control and towel point</li><li>Cardio line facing the view, 1.0 × 2.2 m per machine</li><li>Strength machines with 0.6 m between</li><li>Free weights on a 15 to 30 mm rubber floor</li><li>Stretching and functional zone</li><li>Studio for yoga or classes, glass partition</li><li>Changing, showers and WC shared with the pool</li></ol>
+   <p class="cap"><span class="tag typ">Typical</span> About 0.2 m² per apartment in the mid market, 100 m² minimum; floor live load for free weights 5 kN/m² or more <span class="flag">Verify</span>.</p></figure>
+  <figure class="ill"><h3>Community room</h3><div class="sv"><svg data-ill="community" role="img" aria-label="Dimensioned plan of a multipurpose community room with pantry, store and terrace"></svg></div>
+   <ol class="co"><li>Hall divisible by a folding partition</li><li>Pantry for events</li><li>Furniture store</li><li>WC including an accessible WC</li><li>Terrace or garden opening</li></ol>
+   <p class="cap"><span class="tag req">Required</span> At least 0.8 m² per apartment of usable area (QCVN 04:2021/BXD 2.2.7a); in building groups it can be shared within 300 m of each lobby (2.2.7b).</p></figure>
+  <figure class="ill"><h3>Business centre and co-working</h3><div class="sv"><svg data-ill="cowork" role="img" aria-label="Axonometric of a co-working lounge with long tables, phone booths, a meeting room and a print corner"></svg></div>
+   <ol class="co"><li>Long shared tables, 1.2 to 1.5 m per seat</li><li>Phone booths, about 1.0 × 1.0 m</li><li>Meeting room for 6</li><li>Print and post corner</li><li>Lounge seating and coffee</li></ol>
+   <p class="cap"><span class="tag typ">Typical</span> 4 to 6 m² per seat; seats for 2 to 4% of apartments. The PDF's "business centre" is now usually a co-working lounge with booking.</p></figure>
+  <figure class="ill"><h3>Kindergarten in the podium</h3><div class="sv"><svg data-ill="kinder" role="img" aria-label="Axonometric of a kindergarten on floors 1 and 2 of a podium with its own entrance and fenced play yard"></svg></div>
+   <ol class="co"><li>Kindergarten on floors 1 and 2</li><li>Own entrance and drop-off, apart from the residents' lobby</li><li>Own fenced play yard on the ground</li><li>Covered waiting area for parents</li><li>Residential lobby on a separate face</li></ol>
+   <p class="cap"><span class="tag pdf">PDF</span> 50 children per 1,000 people, 6 to 8 m² per child, floors 1 and 2, TCVN 3907:2011. <span class="tag req">Required</span> In existing areas short of land, QCVN 01:2026/BXD 2.6.2.2 allows a kindergarten on floors 1 and 2 of another building if it has its own play yard and entrance and meets safety and fire rules. A 2025 draft revision of TCVN 3907 has been published for comment <span class="flag">Verify</span>.</p></figure>
+  <figure class="ill"><h3>Clinic and pharmacy</h3><div class="sv"><svg data-ill="clinic" role="img" aria-label="Dimensioned plan of a small clinic with pharmacy counter, consulting room and waiting"></svg></div>
+   <ol class="co"><li>Pharmacy counter on the street side</li><li>Waiting for 6</li><li>Consulting room 3.0 × 3.5 m with basin</li><li>Accessible WC</li></ol>
+   <p class="cap"><span class="tag pdf">PDF</span> 40 to 60 m² per 1,000 apartments, under a pharmacy brand or equivalent. A clinic that treats patients also needs a health licence.</p></figure>
+  <figure class="ill"><h3>Convenience shop</h3><div class="sv"><svg data-ill="shop" role="img" aria-label="Dimensioned plan of a convenience shop with shelving, chillers and checkout"></svg></div>
+   <ol class="co"><li>Glass front, raw handover</li><li>Shelf aisles 1.2 m</li><li>Chillers on the back wall</li><li>Checkout and parcel counter</li><li>Back store and loading door</li></ol>
+   <p class="cap"><span class="tag pdf">PDF</span> At least 80 m², ground floor, easy to find, but placed so deliveries and queues do not cross residents' routes.</p></figure>
+  <figure class="ill"><h3>Storage, parcel lockers and bike store</h3><div class="sv"><svg data-ill="lockers" role="img" aria-label="Axonometric of a parcel locker wall with a cold locker, storage cages and a bike rack"></svg></div>
+   <ol class="co"><li>Smart parcel lockers, mixed compartment sizes</li><li>Chilled locker for groceries</li><li>Resident storage cages</li><li>Two-tier bike and e-scooter racks</li><li>Charging for e-bikes kept outdoors or in a separate fire compartment</li></ol>
+   <p class="cap"><span class="tag typ">Typical</span> 15 to 25 locker compartments per 100 apartments. Charging of e-bikes and e-scooters follows the same fire logic as EV charging (Amendment 01:2026 to QCVN 04): outdoors first, separate compartment <span class="flag">Verify</span>.</p></figure>
+  <figure class="ill"><h3>Maintenance and management office</h3><div class="sv"><svg data-ill="office" role="img" aria-label="Plan of a management office with reception, back office, workshop and store"></svg></div>
+   <ol class="co"><li>Reception and residents' desk</li><li>Back office and CCTV room</li><li>Workshop with sink</li><li>Spare parts store</li><li>Staff WC and lockers</li></ol>
+   <p class="cap">On-site maintenance keeps amenities open. Put the workshop on the service route, next to the refuse room and the loading bay.</p></figure>
+ </div>
+ <h2 class="sub">Internal amenities in the uploaded standard</h2>
+ <div class="scroll"><table class="cmp stack"><thead><tr><th>Amenity</th><th>Purpose (PDF)</th><th>Design note</th></tr></thead><tbody id="intB"></tbody></table></div>
+</section>
+
+<!-- ============ TRENDS ============ -->
+<section class="tab" id="trends" role="tabpanel">
+ <p class="lead">What buyers in Vietnam and the region ask for in 2026, beyond the pool and gym. Vietnamese press through 2026 describes a shift from "more amenities" to wellness, community and daily convenience, with pickleball as the fastest-growing sport. Each card gives a starting size; none of these is a legal requirement except where tagged.</p>
+ <div class="presets" id="trF" style="margin-top:12px"><button class="btn dark" data-f="all">All</button><button class="btn" data-f="well">Wellness</button><button class="btn" data-f="sport">Sport</button><button class="btn" data-f="work">Work and community</button><button class="btn" data-f="daily">Daily convenience</button><button class="btn" data-f="fam">Family and pets</button></div>
+ <div class="tcards" id="trC"></div>
+</section>
+
+<!-- ============ PLANTING ============ -->
+<section class="tab" id="planting" role="tabpanel">
+ <p class="lead">Chapter 4 of the uploaded standard. Most amenity decks in Vietnam sit on a podium or basement roof, so the planting is really a roof build-up: soil depth, drainage and load decide what can grow.</p>
+ <div class="ills">
+  <figure class="ill"><h3>4.1 Shade trees and soil depth on structure</h3><div class="sv"><svg data-ill="soil" role="img" aria-label="Section through podium planting showing soil depths for lawn, shrubs, small and large trees over drainage and waterproofing"></svg></div>
+   <ol class="co"><li>Lawn: 300 mm soil</li><li>Shrubs: 450 to 600 mm</li><li>Small tree: 1.0 m</li><li>Large shade tree: 1.2 to 1.5 m, 10 m³ or more soil</li><li>Filter fabric and drainage cell</li><li>Root barrier, protection board and waterproofing</li><li>Structural slab sized for saturated soil, about 18 to 20 kN/m³</li></ol>
+   <p class="cap"><span class="tag typ">Typical</span> Depths from common podium-planting practice (for example Singapore NParks guidance) <span class="flag">Verify</span>. Species that suit Vietnam: Lagerstroemia (bằng lăng), Peltophorum (lim xẹt), Hopea odorata (sao đen), Pterocarpus (giáng hương). Avoid brittle or fruit-dropping trees near pools and play areas.</p></figure>
+  <figure class="ill"><h3>4.2 to 4.3 Shrubs, slopes and dividing space</h3><div class="sv"><svg data-ill="divide" role="img" aria-label="Axonometric showing hedges, planters and a level change dividing a quiet garden from an active area"></svg></div>
+   <ol class="co"><li>Clipped hedge 1.2 m between active and quiet zones</li><li>Mounded shrub bed, slope 1:3 or flatter, mulched</li><li>Raised planter as a soft barrier</li><li>Level change of 2 to 3 steps</li><li>Trees in a row, 6 to 8 m apart, to shade the path</li></ol></figure>
+  <figure class="ill"><h3>4.4 to 4.6 Planter types</h3><div class="sv"><svg data-ill="planters" role="img" aria-label="Sections through a sunken planter, a low seating planter and a raised finished planter"></svg></div>
+   <ol class="co"><li>Sunken: soil flush with paving, tree grate or gravel</li><li>Low seating: 450 mm high, 400 mm timber or stone seat on top</li><li>Raised finished: 600 to 900 mm, granite or porcelain cladding</li><li>Weep holes and an overflow to the deck drain</li></ol>
+   <p class="cap">The PDF lists the three types; the seat height and drainage are office practice. Cladding needs a gap and a drip so soil water does not stain the face.</p></figure>
+ </div>
+</section>
+
+<!-- ============ FINISH ============ -->
+<section class="tab" id="finish" role="tabpanel">
+ <p class="lead">Chapter 5: steps, ramps, handrails and lighting. Accessibility now follows QCVN 10:2024/BXD, which replaced QCVN 10:2014/BXD.</p>
+ <div class="ills">
+  <figure class="ill"><h3>5.1 Steps and slopes</h3><div class="sv"><svg data-ill="steps" role="img" aria-label="Section through outdoor steps beside a 1:12 ramp with handrails"></svg></div>
+   <ol class="co"><li>Riser 120 to 150 mm outdoors</li><li>Tread 300 to 400 mm, contrasting nosing</li><li>Handrail both sides, about 0.85 to 0.9 m</li><li>Ramp no steeper than 1:12 with landings</li><li>Tactile warning at the top</li></ol>
+   <p class="cap"><span class="tag req">Required</span> Ramps on accessible routes 1:12 or flatter, with landings and handrails (QCVN 10:2024/BXD) <span class="flag">Verify</span> for landing spacing and widths. <span class="tag typ">Typical</span> Outdoor risers lower than indoor ones, and never a single step.</p></figure>
+  <figure class="ill"><h3>5.2 Handrails and parapets</h3><div class="sv"><svg data-ill="rail" role="img" aria-label="Section through a glass balustrade and a solid parapet with heights and gap limits"></svg></div>
+   <ol class="co"><li>Glass balustrade, laminated, with a top rail</li><li>Height 1.4 m on apartment-building terraces and roof decks <span class="flag">Verify</span></li><li>No gap wider than 100 mm</li><li>No footholds a child can climb</li><li>Planter set back from the edge so it cannot be used as a step</li></ol>
+   <p class="cap"><span class="tag req">Required</span> QCVN 04:2021/BXD 2.2.12 sets 1.4 m from floor to the bottom of window openings in apartment buildings and sends railings to QCXDVN 05:2008/BXD. Many offices apply 1.4 m to all roof and podium edges people use.</p></figure>
+  <figure class="ill"><h3>5.3 to 5.5 Lighting for hardscape, softscape and water</h3><div class="sv"><svg data-ill="light" role="img" aria-label="Section showing pole light, bollard, step light, tree uplight and underwater light with their beams"></svg></div>
+   <ol class="co"><li>Pole light 4 to 6 m on roads and drop-off</li><li>Bollard 0.9 m on paths</li><li>Recessed step light</li><li>Uplight to the tree canopy, IP67</li><li>Underwater light, IP68, 12 V</li><li>Warm white 2,700 to 3,000 K throughout</li></ol></figure>
+ </div>
+ <h2 class="sub">Lighting levels</h2>
+ <div class="scroll"><table class="cmp stack"><thead><tr><th>Area</th><th>Average illuminance</th><th>Source</th></tr></thead><tbody>
+  <tr><td>Pool water surface (pool run as a sports service)</td><td>≥ 300 lux</td><td>Circular 03/2018/TT-BVHTTDL <span class="tag req">Required</span></td></tr>
+  <tr><td>Drop-off and lobby forecourt</td><td>50 to 100 lux</td><td>Office practice, EN 12464-2 <span class="flag">Verify</span></td></tr>
+  <tr><td>Internal roads</td><td>10 to 20 lux</td><td>Office practice <span class="flag">Verify</span></td></tr>
+  <tr><td>Footpaths and gardens</td><td>5 to 10 lux</td><td>Office practice <span class="flag">Verify</span></td></tr>
+  <tr><td>Steps and level changes</td><td>20 to 50 lux on treads</td><td>Office practice <span class="flag">Verify</span></td></tr>
+  <tr><td>Playgrounds</td><td>20 to 30 lux</td><td>Office practice <span class="flag">Verify</span></td></tr>
+  <tr><td>Recreational courts (pickleball, tennis, badminton outdoors)</td><td>200 to 300 lux</td><td>EN 12193 class III <span class="flag">Verify</span></td></tr>
+ </tbody></table></div>
+</section>
+
+<!-- ============ SOURCE CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <p class="lead">Each claim in the two uploaded PDFs ("Amenities Design Standard" and "Amenities &amp; Facilities"), checked against the rule in force today. The design standard is a set of principles with photographs and no numbers; the facilities standard gives numbers, some of which come from planning rules that have since been updated.</p>
+ <div class="scroll"><table class="src stack"><thead><tr><th>PDF says</th><th>Finding</th><th>Status</th></tr></thead><tbody id="srcBody"></tbody></table></div>
+</section>
+
+<!-- ============ DOCS ============ -->
+<section class="tab" id="docs" role="tabpanel">
+ <div class="links">
+  <div class="lk"><h3>Vietnamese regulations</h3><ul>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/95-vbhn-bxd-2026.pdf" target="_blank" rel="noopener noreferrer">QCVN 04:2021/BXD apartments, consolidated 95/VBHN-BXD (2026)</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/6/31-bxd-kem.pdf" target="_blank" rel="noopener noreferrer">Amendment 01:2026 to QCVN 04:2021 (EV charging)</a></li>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Xay-dung/QCVN-01-2021-BXD-quy-hoach-xay-dung-919063.aspx" target="_blank" rel="noopener noreferrer">QCVN 01:2021/BXD construction planning</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/46-bxd-kem.pdf" target="_blank" rel="noopener noreferrer">QCVN 01:2026/BXD planning (from 1 Jan 2027)</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/46-bxd.signed.pdf" target="_blank" rel="noopener noreferrer">Circular 46/2026/TT-BXD issuing QCVN 01:2026</a></li>
+   <li><a href="https://english.luatvietnam.vn/van-hoa/circular-03-2018-tt-bvhttdl-swimming-and-diving-equipment-and-devices-professional-training-159672-d1.html" target="_blank" rel="noopener noreferrer">Circular 03/2018/TT-BVHTTDL, swimming pools (English)</a></li>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-4260-2012-cong-trinh-the-thao-Be-boi-Tieu-chuan-thiet-ke-907946.aspx" target="_blank" rel="noopener noreferrer">TCVN 4260:2012 swimming pools, design</a></li>
+   <li><a href="https://luatminhkhue.vn/van-ban/tieu-chuan-quoc-gia-tcvn-4205-2012-ve-cong-trinh-the-thao-san-the-thao-tieu-chuan-thiet-ke.aspx" target="_blank" rel="noopener noreferrer">TCVN 4205:2012 sports grounds, design</a></li>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-4529-2012-Cong-trinh-the-thao-Nha-the-thao-Tieu-chuan-thiet-ke-908369.aspx" target="_blank" rel="noopener noreferrer">TCVN 4529:2012 sports halls, design</a></li>
+   <li><a href="https://hethongphapluat.com/tieu-chuan-viet-nam-tcvn-3907-2011-ve-truong-mam-non-yeu-cau-thiet-ke.html" target="_blank" rel="noopener noreferrer">TCVN 3907:2011 kindergartens, design</a></li>
+   <li><a href="https://dns1.moc.gov.vn/Images/editor/files/Duthao/2025/Truong%20mam%20non%20%E2%80%93%20yeu%20cau%20thiet%20ke.pdf" target="_blank" rel="noopener noreferrer">Draft revision of the kindergarten standard (2025)</a></li>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Linh-vuc-khac/TCVN-12721-1-2020-Thiet-bi-va-be-mat-san-choi-Phan-1-Yeu-cau-an-toan-chung-919250.aspx" target="_blank" rel="noopener noreferrer">TCVN 12721-1:2020 playground equipment and surfacing</a></li>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Linh-vuc-khac/TCVN-12722-2020-Be-mat-san-choi-giam-chan-Phuong-phap-thu-xac-dinh-do-giam-chan-919257.aspx" target="_blank" rel="noopener noreferrer">TCVN 12722:2020 impact-absorbing surfacing test</a></li>
+   <li><a href="https://dns1.moc.gov.vn/Images/FileVanBan/BXD_06-2024-TT-BXD_01082024.pdf" target="_blank" rel="noopener noreferrer">QCVN 10:2024/BXD accessible buildings</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/92-vbhn-bxd.signed.pdf" target="_blank" rel="noopener noreferrer">QCVN 06:2022/BXD fire safety, consolidated 92/VBHN-BXD</a></li>
+  </ul></div>
+  <div class="lk"><h3>City rules and news</h3><ul>
+   <li><a href="https://luatvietnam.vn/xay-dung/quyet-dinh-81-2026-qd-ubnd-tp-ho-chi-minh-quy-che-quan-ly-kien-truc-do-thi-454291-d2.html" target="_blank" rel="noopener noreferrer">HCMC Decision 81/2026/QĐ-UBND, architecture rules</a></li>
+   <li><a href="https://hethongphapluat.com/quyet-dinh-73-2024-qd-ubnd-ve-quy-che-quan-ly-kien-truc-thanh-pho-ha-noi.html" target="_blank" rel="noopener noreferrer">Hanoi Decision 73/2024/QĐ-UBND, architecture rules</a></li>
+   <li><a href="https://baodautu.vn/tphcm-tang-cuong-phoi-hop-quan-ly-hoat-dong-kinh-doanh-pickleball-d656199.html" target="_blank" rel="noopener noreferrer">HCMC tightens management of pickleball venues (Jul 2026)</a></li>
+   <li><a href="https://vneconomy.vn/thi-truong-bat-dong-san-cao-cap-tang-toc-cho-cuoc-dua-trai-nghiem.htm" target="_blank" rel="noopener noreferrer">High-end housing and the race for experience (VnEconomy, Mar 2026)</a></li>
+   <li><a href="https://www.vtcnews.vn/xu-huong-do-thi-ket-hop-voi-trai-nghiem-song-ar999946.html" target="_blank" rel="noopener noreferrer">Urban living and experience trends (VTC News, Jan 2026)</a></li>
+   <li><a href="https://www.vtcnews.vn/tu-tien-ich-den-cham-soc-suc-khoe-thi-truong-dang-buoc-sang-chuan-muc-song-moi-ar1025806.html" target="_blank" rel="noopener noreferrer">From amenities to health care (VTC News, Jun 2026)</a></li>
+   <li><a href="https://luatvietnam.vn/tin-van-ban-moi/tu-15-12-2026-khu-vuc-sac-xe-dien-trong-chung-cu-bat-buoc-co-he-thong-chua-chay-tu-dong-186-109684-article.html" target="_blank" rel="noopener noreferrer">EV charging in apartments from 15 Dec 2026 (LuatVietnam)</a></li>
+  </ul></div>
+  <div class="lk"><h3>International references</h3><ul>
+   <li><a href="https://usapickleball.org/what-is-pickleball/court-diagram/" target="_blank" rel="noopener noreferrer">USA Pickleball court diagram</a></li>
+   <li><a href="https://www.itftennis.com/en/about-us/governance/rules-and-regulations/" target="_blank" rel="noopener noreferrer">ITF Rules of Tennis</a></li>
+   <li><a href="https://corporate.bwfbadminton.com/statutes/" target="_blank" rel="noopener noreferrer">BWF Laws of Badminton</a></li>
+   <li><a href="https://www.fiba.basketball/documents" target="_blank" rel="noopener noreferrer">FIBA Official Basketball Rules</a></li>
+   <li><a href="https://www.padelfip.com/regulations/" target="_blank" rel="noopener noreferrer">FIP padel regulations</a></li>
+   <li><a href="https://knowledge.bsigroup.com/products/impact-attenuating-playground-surfacing-determination-of-critical-fall-height" target="_blank" rel="noopener noreferrer">EN 1177 playground surfacing (BSI)</a></li>
+  </ul></div>
+  <div class="lk"><h3>This series</h3><ul>
+   <li><a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines index</a></li>
+   <li><a href="../siteplan/" target="_blank" rel="noopener noreferrer">Site Plan and Site Analysis Explorer</a></li>
+   <li><a href="../parking/" target="_blank" rel="noopener noreferrer">Parking Design Explorer (EV charging)</a></li>
+   <li><a href="../architecture-design/" target="_blank" rel="noopener noreferrer">Architecture Design Explorer</a></li>
+   <li><a href="../unit-design/" target="_blank" rel="noopener noreferrer">Apartment Unit Design Standard</a></li>
+   <li><a href="../density/" target="_blank" rel="noopener noreferrer">Density Explorer</a></li>
+   <li><a href="../far/" target="_blank" rel="noopener noreferrer">Flexible FAR Explorer</a></li>
+   <li><a href="../setback/" target="_blank" rel="noopener noreferrer">Setback Explorer</a></li>
+   <li><a href="../ventilation/" target="_blank" rel="noopener noreferrer">Natural Ventilation and Orientation Explorer</a></li>
+   <li><a href="../components/" target="_blank" rel="noopener noreferrer">Building Components Explorer</a></li>
+   <li><a href="../lowrise/" target="_blank" rel="noopener noreferrer">Low-rise Building Explorer</a></li>
+   <li><a href="../kitchen/" target="_blank" rel="noopener noreferrer">Kitchen Design Explorer</a></li>
+   <li><a href="../bathroom/" target="_blank" rel="noopener noreferrer">Bathroom Design Explorer</a></li>
+  </ul></div>
+ </div>
+ <h2 class="sub">Brief template to copy</h2>
+ <div class="tpls" id="tpls"></div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz"><div class="why" id="qN"></div><div class="progress"><div id="qP"></div></div><div class="q" id="qQ"></div><div id="qO"></div><div id="qF"></div><button class="btn dark" id="qNext" hidden>Next question</button></div>
+</section>
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> QCVN 04:2021/BXD with Amendment 01:2026 (consolidated 95/VBHN-BXD); QCVN 01:2021/BXD and QCVN 01:2026/BXD (Circular 46/2026/TT-BXD); Circular 03/2018/TT-BVHTTDL; TCVN 4260:2012; TCVN 4205:2012; TCVN 4529:2012; TCVN 3907:2011; TCVN 12721-1:2020; TCVN 12722:2020; QCVN 10:2024/BXD; QCVN 06:2022/BXD (consolidated 92/VBHN-BXD); HCMC Decision 81/2026/QĐ-UBND; Hanoi Decision 73/2024/QĐ-UBND; USA Pickleball, ITF, BWF, FIBA and FIP court rules; EN 1176 and EN 1177. Uploaded developer standards: "Amenities Design Standard" and "Amenities &amp; Facilities". Links in Documents.</p>
+ <p style="margin:0">Checked on 6 Dec 2026. This page is a learning aid, not a design calculation. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text. Drawings are illustrative unless dimensioned; the pool, court and playground figures are to scale from the values you enter.</p>
+</div></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const f1=v=>(Math.round(v*10)/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=v=>(Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const V='<span class="flag">Verify</span>';
+const TR='<span class="tag req">Required</span>',TP='<span class="tag pdf">PDF standard</span>',TB='<span class="tag typ">Benchmark</span>';
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function seg(id,cb){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.v)})}
+const segV=id=>$(id).querySelector('[aria-pressed=true]').dataset.v;
+function segSet(id,v){$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===String(v)))}
+function pair(r,cb){const R=$(r),N=$(r+'N');R.addEventListener('input',()=>{N.value=R.value;cb()});N.addEventListener('change',()=>{const v=clamp(+N.value||0,+N.min,+N.max);N.value=v;R.value=v;cb()})}
+function setPair(r,v){$(r).value=v;$(r+'N').value=v}
+const num=id=>+$(id).value;
+const li=(c,t,r)=>`<li class="${c}"><i>${{ok:'✓',bad:'✕',ref:'!',inf:'i'}[c]}</i><span>${t}${r?`<small>${r}</small>`:''}</span></li>`;
+const kv=a=>a.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
+const P=pts=>pts.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ');
+const n2=v=>+v.toFixed(2);
+
+/* ================= ISOMETRIC ENGINE ================= */
+const ISC=Math.cos(Math.PI/6);
+function Iso(k=10){
+ const o={k,q:[],tags:[],labs:[],L:0,b:[1e9,1e9,-1e9,-1e9]};
+ const ext=(X,Y)=>{const b=o.b;if(X<b[0])b[0]=X;if(Y<b[1])b[1]=Y;if(X>b[2])b[2]=X;if(Y>b[3])b[3]=Y};
+ const A=o.p=(x,y,z=0)=>{const X=(x-y)*ISC*k,Y=(x+y)*.5*k-z*k;ext(X,Y);return [X,Y]};
+ const pol=o.pol=(pts,f,op={})=>`<polygon points="${P(pts)}" fill="${f}"${op.op!=null?` fill-opacity="${op.op}"`:''} stroke="${op.st||'var(--ink)'}" stroke-width="${op.sw??.6}" stroke-linejoin="round"${op.dash?` stroke-dasharray="${op.dash}"`:''}/>`;
+ o.add=(d,s)=>{o.q.push([d+o.L*1e6,s])};
+ o.box=(x,y,z,w,d,h,f,op={})=>{
+  const t=[A(x,y,z+h),A(x+w,y,z+h),A(x+w,y+d,z+h),A(x,y+d,z+h)],l=[A(x,y+d,z),A(x+w,y+d,z),A(x+w,y+d,z+h),A(x,y+d,z+h)],r=[A(x+w,y,z),A(x+w,y+d,z),A(x+w,y+d,z+h),A(x+w,y,z+h)];
+  const so={sw:op.sw,op:op.op};
+  let s=pol(l,f,so)+pol(l,'#000',{op:.12,st:'none'})+pol(r,f,so)+pol(r,'#000',{op:.25,st:'none'})+pol(t,op.top||f,so);
+  o.add(op.k??(x+w/2+y+d/2+z*.05+h*.01),s)};
+ o.slab=(x,y,w,d,f,h=.3,z=-.3)=>o.box(x,y,z,w,d,h,f,{k:-1e5+z});
+ o.flat=(x,y,w,d,f,z=0,op={})=>o.add(op.k??(-5e4+z*10+(op.ord||0)),pol([A(x,y,z),A(x+w,y,z),A(x+w,y+d,z),A(x,y+d,z)],f,{sw:op.sw??.4,op:op.op,st:op.st,dash:op.dash}));
+ o.fpoly=(pts,f,z=0,op={})=>o.add(op.k??(-5e4+z*10+(op.ord||0)),pol(pts.map(p=>A(p[0],p[1],z)),f,{sw:op.sw??.4,op:op.op,st:op.st}));
+ o.line=(pts,c='var(--ink)',w=.8,op={})=>o.add(op.k??(-4e4),`<polyline points="${P(pts.map(p=>A(p[0],p[1],p[2]||0)))}" fill="none" stroke="${c}" stroke-width="${w}"${op.dash?` stroke-dasharray="${op.dash}"`:''} stroke-linecap="round" stroke-linejoin="round"/>`);
+ o.vline=(x,y,z1,z2,c='var(--ink)',w=1,kk)=>{const a=A(x,y,z1),b=A(x,y,z2);o.add(kk??(x+y+.01),`<line x1="${n2(a[0])}" y1="${n2(a[1])}" x2="${n2(b[0])}" y2="${n2(b[1])}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`)};
+ o.post=(x,y,z,h,c='var(--dark)',w=1.4)=>o.vline(x,y,z,z+h,c,w);
+ o.basin=(x,y,w,d,f='var(--water)',z=0,op={})=>{const wl=z-.15;
+  let s=pol([A(x,y,z),A(x+w,y,z),A(x+w,y,wl),A(x,y,wl)],'var(--conc)',{sw:.4})+pol([A(x,y,z),A(x,y+d,z),A(x,y+d,wl),A(x,y,wl)],'var(--conc)',{sw:.4})+pol([A(x,y,z),A(x,y+d,z),A(x,y+d,wl),A(x,y,wl)],'#000',{op:.15,st:'none'})
+   +pol([A(x,y,wl),A(x+w,y,wl),A(x+w,y+d,wl),A(x,y+d,wl)],f,{sw:.4});
+  if(op.lanes){for(let i=1;i<op.lanes;i++){const yy=y+d*i/op.lanes;s+=`<line x1="${n2(A(x+1,yy,wl)[0])}" y1="${n2(A(x+1,yy,wl)[1])}" x2="${n2(A(x+w-1,yy,wl)[0])}" y2="${n2(A(x+w-1,yy,wl)[1])}" stroke="var(--waterd)" stroke-width="${k*.12}" stroke-linecap="round"/>`}}
+  s+=`<polygon points="${P([A(x,y,z),A(x+w,y,z),A(x+w,y+d,z),A(x,y+d,z)])}" fill="none" stroke="var(--bg)" stroke-width="${k*.12}"/><polygon points="${P([A(x,y,z),A(x+w,y,z),A(x+w,y+d,z),A(x,y+d,z)])}" fill="none" stroke="var(--ink)" stroke-width=".5"/>`;
+  o.add(op.k??(-4.5e4+z*10),s)};
+ o.tree=(x,y,h=4.5,r=1.6,z=0,c)=>{const b=A(x,y,z),t=A(x,y,z+h-r*.4),c0=A(x,y,z+h);A(x-r,y+r,z);A(x+r,y-r,z+h+r);
+  o.add(x+y+.3,`<ellipse cx="${n2(b[0])}" cy="${n2(b[1])}" rx="${n2(r*k*1.1)}" ry="${n2(r*k*.55)}" fill="#000" fill-opacity=".1"/><line x1="${n2(b[0])}" y1="${n2(b[1])}" x2="${n2(t[0])}" y2="${n2(t[1])}" stroke="var(--wood)" stroke-width="${n2(k*.28)}" stroke-linecap="round"/><circle cx="${n2(c0[0])}" cy="${n2(c0[1])}" r="${n2(r*k)}" fill="${c||'var(--tree)'}" stroke="var(--treed)" stroke-width=".8"/><circle cx="${n2(c0[0]-r*k*.32)}" cy="${n2(c0[1]-r*k*.32)}" r="${n2(r*k*.42)}" fill="#fff" fill-opacity=".18"/>`)};
+ o.palm=(x,y,h=5,z=0)=>{const b=A(x,y,z),t=A(x,y,z+h);let s=`<line x1="${n2(b[0])}" y1="${n2(b[1])}" x2="${n2(t[0])}" y2="${n2(t[1])}" stroke="var(--wood)" stroke-width="${n2(k*.22)}"/>`;for(let i=0;i<7;i++){const a=i/7*Math.PI*2;s+=`<path d="M${n2(t[0])},${n2(t[1])} q${n2(Math.cos(a)*k*1.1)},${n2(-k*.6)} ${n2(Math.cos(a)*k*1.9)},${n2(Math.sin(a)*k*.5+k*.5)}" fill="none" stroke="var(--treed)" stroke-width="${n2(k*.22)}" stroke-linecap="round"/>`}A(x,y,z+h+1);o.add(x+y+.3,s)};
+ o.bush=(x,y,r=.6,z=0,c)=>{const p=A(x,y,z+r*.45);o.add(x+y+.2,`<ellipse cx="${n2(p[0])}" cy="${n2(p[1])}" rx="${n2(r*k*1.05)}" ry="${n2(r*k*.7)}" fill="${c||'var(--grassd)'}" stroke="var(--treed)" stroke-width=".5"/>`)};
+ o.man=(x,y,z=0,c='var(--red)',h=1.7)=>{const b=A(x,y,z+.1),t=A(x,y,z+h*.72),hd=A(x,y,z+h-.13);A(x,y,z+h);
+  o.add(x+y+.25,`<line x1="${n2(b[0])}" y1="${n2(b[1])}" x2="${n2(t[0])}" y2="${n2(t[1])}" stroke="${c}" stroke-width="${n2(k*.42)}" stroke-linecap="round"/><circle cx="${n2(hd[0])}" cy="${n2(hd[1])}" r="${n2(k*.16)}" fill="${c}"/>`)};
+ o.lounger=(x,y,z=0,rot=0)=>{rot?o.box(x,y,z,.7,1.9,.35,'var(--bg)'):o.box(x,y,z,1.9,.7,.35,'var(--bg)')};
+ o.fence=(x,y,w,d,h=1.2,c='var(--dark)',sp=2,mesh=0,sides='nesw')=>{
+  const ed={n:[[x,y],[x+w,y],-1e4],w:[[x,y],[x,y+d],-1e4],s:[[x,y+d],[x+w,y+d],1e4],e:[[x+w,y],[x+w,y+d],1e4]};
+  for(const sd of sides){const [a,b,kk]=ed[sd];const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/sp));
+   for(let i=0;i<=n;i++){const px=a[0]+(b[0]-a[0])*i/n,py=a[1]+(b[1]-a[1])*i/n;o.vline(px,py,0,h,c,1.1,kk>0?kk+px+py:px+py-3)}
+   if(mesh)o.add(kk,pol([A(a[0],a[1],0),A(b[0],b[1],0),A(b[0],b[1],h),A(a[0],a[1],h)],mesh,{op:.22,sw:.4}));
+   o.line([[a[0],a[1],h],[b[0],b[1],h]],c,1.1,{k:kk+1});o.line([[a[0],a[1],h*.5],[b[0],b[1],h*.5]],c,.6,{k:kk+1})}};
+ o.car=(x,y,col='var(--court)',vert=0)=>{if(vert){o.box(x,y,0,1.85,4.6,.75,col);o.box(x+.15,y+1.1,.75,1.55,2.4,.6,'var(--glass)')}else{o.box(x,y,0,4.6,1.85,.75,col);o.box(x+1.1,y+.15,.75,2.4,1.55,.6,'var(--glass)')}};
+ o.bench=(x,y,len=2,vert=0,z=0)=>{if(vert){o.box(x,y,z,.5,len,.45,'var(--wood)')}else{o.box(x,y,z,len,.5,.45,'var(--wood)')}};
+ o.bed=(pts,z,f)=>{};
+ o.tag=(n,x,y,z=0)=>{o.tags.push([n,A(x,y,z)])};
+ o.lab=(t,x,y,z=0,op={})=>{o.labs.push([t,A(x,y,z),op])};
+ o.render=svg=>{const b=o.b,pad=k*1.2,W=b[2]-b[0]+2*pad,H=b[3]-b[1]+2*pad,R=clamp(Math.max(W,H)/42,k*.5,k*2.2);
+  o.q.sort((a,c)=>a[0]-c[0]);
+  let s=o.q.map(a=>a[1]).join('');
+  s+=o.labs.map(([t,p,op])=>`<text x="${n2(p[0])}" y="${n2(p[1])}" font-size="${n2(R*(op.s||1))}" text-anchor="${op.a||'middle'}" fill="${op.c||'var(--ink)'}" ${op.b?'font-weight="bold"':''} class="halo" style="stroke-width:${n2(R*.35)}px">${t}</text>`).join('');
+  s+=o.tags.map(([n,p])=>`<g><circle cx="${n2(p[0])}" cy="${n2(p[1])}" r="${n2(R)}" fill="var(--bg)" stroke="var(--red)" stroke-width="${n2(R*.16)}"/><text x="${n2(p[0])}" y="${n2(p[1]+R*.4)}" font-size="${n2(R*1.12)}" font-weight="bold" text-anchor="middle" fill="var(--red)">${n}</text></g>`).join('');
+  svg.setAttribute('viewBox',`${n2(b[0]-pad)} ${n2(b[1]-pad)} ${n2(W)} ${n2(H)}`);svg.innerHTML=s};
+ return o}
+
+/* ================= 2D ENGINE (metres, y down) ================= */
+function D2(){
+ const o={s:[],t:[],b:[1e9,1e9,-1e9,-1e9]};
+ const ext=(x,y)=>{const b=o.b;if(x<b[0])b[0]=x;if(y<b[1])b[1]=y;if(x>b[2])b[2]=x;if(y>b[3])b[3]=y};
+ const NS='vector-effect="non-scaling-stroke"';
+ o.ext=ext;
+ o.r=(x,y,w,h,f,op={})=>{ext(x,y);ext(x+w,y+h);o.s.push(`<rect x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(h)}"${op.rx?` rx="${op.rx}"`:''} fill="${f}"${op.op!=null?` fill-opacity="${op.op}"`:''} stroke="${op.st||'var(--ink)'}" stroke-width="${op.sw??1.2}" ${op.dash?`stroke-dasharray="${op.dash}"`:''} ${NS}/>`)};
+ o.pg=(pts,f,op={})=>{pts.forEach(p=>ext(p[0],p[1]));o.s.push(`<polygon points="${P(pts)}" fill="${f}"${op.op!=null?` fill-opacity="${op.op}"`:''} stroke="${op.st||'var(--ink)'}" stroke-width="${op.sw??1.2}" stroke-linejoin="round" ${op.dash?`stroke-dasharray="${op.dash}"`:''} ${NS}/>`)};
+ o.l=(x1,y1,x2,y2,c='var(--ink)',w=1.2,dash)=>{ext(x1,y1);ext(x2,y2);o.s.push(`<line x1="${n2(x1)}" y1="${n2(y1)}" x2="${n2(x2)}" y2="${n2(y2)}" stroke="${c}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''} stroke-linecap="round" ${NS}/>`)};
+ o.pl=(pts,c='var(--ink)',w=1.2,dash,f='none')=>{pts.forEach(p=>ext(p[0],p[1]));o.s.push(`<polyline points="${P(pts)}" fill="${f}" stroke="${c}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''} stroke-linejoin="round" stroke-linecap="round" ${NS}/>`)};
+ o.c=(x,y,r,f,op={})=>{ext(x-r,y-r);ext(x+r,y+r);o.s.push(`<circle cx="${n2(x)}" cy="${n2(y)}" r="${n2(r)}" fill="${f}"${op.op!=null?` fill-opacity="${op.op}"`:''} stroke="${op.st||'var(--ink)'}" stroke-width="${op.sw??1.2}" ${op.dash?`stroke-dasharray="${op.dash}"`:''} ${NS}/>`)};
+ o.path=(d,f,op={})=>{o.s.push(`<path d="${d}" fill="${f}" stroke="${op.st||'var(--ink)'}" stroke-width="${op.sw??1.2}" ${op.dash?`stroke-dasharray="${op.dash}"`:''} ${NS}/>`)};
+ o.tx=(x,y,t,op={})=>{o.t.push(['t',x,y,t,op])};
+ o.dh=(x1,x2,y,t,op={})=>{o.l(x1,y,x2,y,'var(--blue)',1.3);o.t.push(['tk',x1,y]);o.t.push(['tk',x2,y]);o.tx((x1+x2)/2,y,t,{c:'var(--blue)',b:1,dy:-.35,s:op.s||.9})};
+ o.dv=(x,y1,y2,t,op={})=>{o.l(x,y1,x,y2,'var(--blue)',1.3);o.t.push(['tk',x,y1]);o.t.push(['tk',x,y2]);o.tx(x,(y1+y2)/2,t,{c:'var(--blue)',b:1,r:-90,dy:-.35,s:op.s||.9})};
+ o.tag=(n,x,y)=>{ext(x,y);o.t.push(['g',x,y,n])};
+ o.man=(x,y,h=1.7,c='var(--mute)')=>{o.c(x,y-h+.12,.12,c,{st:'none'});o.l(x,y-h+.3,x,y-.85,c,3);o.l(x,y-.85,x-.15,y,c,2.4);o.l(x,y-.85,x+.15,y,c,2.4);o.l(x,y-h+.45,x+.25,y-1,c,2)};
+ o.tree=(x,y,h=5,r=1.8)=>{o.l(x,y,x,y-h+r*.6,'var(--wood)',4);o.c(x,y-h+r*.2,r,'var(--tree)',{st:'var(--treed)'})};
+ o.hatch=(x,y,w,h,c='var(--mute)',sp=.25)=>{let d='';for(let cc=x-h;cc<x+w;cc+=sp){let x1=cc,y1=y+h;if(x1<x){y1-=x-x1;x1=x}let x2=cc+h,y2=y;if(x2>x+w){y2+=x2-(x+w);x2=x+w}if(x2>x1)d+=`M${n2(x1)},${n2(y1)}L${n2(x2)},${n2(y2)}`}o.s.push(`<path d="${d}" stroke="${c}" stroke-width=".6" ${NS} fill="none" opacity=".6"/>`)};
+ o.render=(svg,op={})=>{const b=o.b,W0=b[2]-b[0],pad=op.pad??Math.max(W0,b[3]-b[1])*.05,W=W0+2*pad,H=b[3]-b[1]+2*pad,F=op.F||Math.max(W,H*1.6)/32;
+  let s=o.s.join('');
+  for(const a of o.t){
+   if(a[0]==='t'){const [_,x,y,t,q]=a,fs=F*(q.s||1),yy=y+(q.dy||0)*fs+fs*.35;s+=`<text x="${n2(x)}" y="${n2(yy)}" font-size="${n2(fs)}" text-anchor="${q.a||'middle'}" fill="${q.c||'var(--ink)'}" ${q.b?'font-weight="bold"':''} class="halo" style="stroke-width:${n2(fs*.3)}px" ${q.r?`transform="rotate(${q.r} ${n2(x)} ${n2(y)})"`:''}>${t}</text>`}
+   else if(a[0]==='tk'){const [_,x,y]=a,d=F*.3;s+=`<line x1="${n2(x-d)}" y1="${n2(y+d)}" x2="${n2(x+d)}" y2="${n2(y-d)}" stroke="var(--blue)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`}
+   else{const [_,x,y,n]=a,R=F*.85;s+=`<g><circle cx="${n2(x)}" cy="${n2(y)}" r="${n2(R)}" fill="var(--bg)" stroke="var(--red)" stroke-width="2" vector-effect="non-scaling-stroke"/><text x="${n2(x)}" y="${n2(y+R*.4)}" font-size="${n2(R*1.12)}" font-weight="bold" text-anchor="middle" fill="var(--red)">${n}</text></g>`}}
+  svg.setAttribute('viewBox',`${n2(b[0]-pad)} ${n2(b[1]-pad)} ${n2(W)} ${n2(H)}`);svg.innerHTML=s};
+ return o}
+
+/* ================= ILLUSTRATIONS ================= */
+const ILL={};
+ILL.layers=svg=>{const o=Iso(10);
+ o.box(0,0,0,16,16,.8,'var(--amberbg)',{k:-1});
+ o.line([[0,6,.8],[16,6,.8]],'var(--road)',4);o.line([[9,0,.8],[9,16,.8]],'var(--road)',4);
+ o.line([[0,12,.8],[16,12,.8]],'var(--blue)',1.6,{dash:'5 4'});o.line([[3,0,.8],[3,16,.8]],'var(--ok)',1.6,{dash:'5 4'});
+ o.box(1,1,.8,1.4,1.4,1.4,'var(--light)');o.box(12.5,13,.8,1.6,1.6,2.2,'var(--conc)');o.box(12,1.5,.8,2.5,1.2,1,'var(--rubber2)');o.box(5,13,.8,2,1.2,.8,'var(--ok)');
+ o.L=1;const z1=6;o.box(0,0,z1,16,16,.6,'var(--bluebg)',{k:-1});
+ o.box(1.5,1.5,z1+.6,4.5,3,1.8,'var(--bldg)');o.box(7.8,1.3,z1+.6,6.4,3.4,.15,'var(--stone)',{k:4});o.basin(8,1.5,6,3,'var(--water)',z1+.75,{k:5});
+ o.box(1.5,9,z1+.6,3.5,4.5,1.5,'var(--glass)');o.box(8,10,z1+.6,5,3.5,1.2,'var(--rubber3)');o.tree(6.5,7.5,2.4,1,z1+.6);o.tree(14.5,7,2.4,1,z1+.6);
+ o.L=2;const z2=12;o.box(0,0,z2,16,16,.6,'var(--redbg)',{k:-1});
+ [[4,5],[6,9],[9,6],[11,11],[7,12.5],[12.5,5]].forEach(([x,y],i)=>o.man(x,y,z2+.6,i%2?'var(--red)':'var(--blue)',1.9));
+ o.tag(1,17.5,2,z2+.9);o.tag(2,17.5,2,z1+.9);o.tag(3,17.5,2,1.2);o.render(svg)};
+
+ILL.gate=svg=>{const o=D2();
+ o.r(-6,50,82,9,'var(--stone)',{st:'none'});o.l(-6,50,76,50,'var(--ink)',1.5);o.tx(10,55,'Street',{c:'var(--mute)'});
+ o.r(76-6,-4,6,54,'var(--stone)',{st:'none'});
+ o.r(0,0,70,50,'var(--grass)',{st:'none'});
+ o.r(6,5,18,15,'var(--bldg)');o.tx(15,12.5,'Tower A',{b:1});o.r(46,5,18,15,'var(--bldg)');o.tx(55,12.5,'Tower B',{b:1});
+ o.r(24,8,22,11,'var(--bldg)');o.tx(35,12,'Lobby',{b:1});o.r(30,18.6,10,3,'var(--conc)',{dash:'4 3',op:.7});
+ o.r(33,30,6,20,'var(--stone)');o.c(36,27,7.5,'var(--stone)');o.c(36,27,3.4,'var(--grassd)');o.c(36,27,1.6,'var(--water)');
+ o.r(39,37,15,5,'var(--conc)');for(let x=41;x<53;x+=2.5)o.l(x,38.2,x+1.2,39.5,'var(--mute)',1.2);o.tx(46.5,44,'Ramp down',{s:.8,c:'var(--mute)'});
+ o.r(27,45,4.5,3.5,'var(--rubber3)');o.tx(29.2,51.8,'Guard',{s:.75});o.l(33,48,39,48,'var(--red)',3.5);
+ o.r(56,30,14,5,'var(--stone)');o.r(56,22,9,7,'var(--amberbg)');o.tx(60.5,25.7,'Refuse',{s:.8});o.r(60,31.2,8.5,2.6,'var(--amber)',{op:.55});
+ o.pl([[36,58],[36,36],[31.5,29],[36,21]],'var(--blue)',2.6,'');o.pl([[78,32.5],[62,32.5]],'var(--amber)',2.6,'6 4');
+ o.r(0,0,70,50,'none',{st:'var(--red)',sw:2.4,dash:'9 6'});
+ [[32,49],[40,43],[55,29.5],[69,36],[24.5,20.5],[1,1],[69,1]].forEach(([x,y])=>o.pg([[x,y],[x+1.6,y-.8],[x+1.6,y+.8]],'var(--ink)',{sw:.8}));
+ o.tag(1,25,46.5);o.tag(2,44,27);o.tag(3,-2.5,30);o.tag(4,56,39.5);o.tag(5,22,12);o.tag(6,67,25.5);o.tag(7,73,29.5);o.tag(8,40.5,45.5);
+ o.render(svg)};
+
+ILL.canopy=svg=>{const o=D2();
+ o.r(-1,0,22,.8,'var(--soil)',{op:.5,st:'none'});o.l(-1,0,21,0,'var(--ink)',2);
+ o.r(0,-8,8,8,'var(--bldg)');o.l(0,-5.4,8,-5.4,'var(--mute)',1);o.r(7.6,-4.2,.4,4.2,'var(--glass)');o.tx(4,-2.2,'Lobby',{b:1});
+ o.r(8,-5.25,10,.5,'var(--conc)');o.r(8,-5.6,10,.35,'var(--wood)',{op:.7});
+ o.r(8.6,-.1,.35,.1,'var(--dark)');o.r(9.2,-.15,11,.15,'var(--stone)');
+ o.pg([[10,-1.45],[10.4,-1.95],[12,-1.95],[12.4,-1.45],[12.4,-.35],[10,-.35]],'var(--court)');o.c(10.6,-.32,.32,'var(--ink)');o.c(11.9,-.32,.32,'var(--ink)');
+ o.r(13.3,-4.4,2.6,4.1,'none',{st:'var(--red)',dash:'5 4'});o.tx(14.6,-2.6,'Fire',{s:.7,c:'var(--red)'});o.tx(14.6,-1.9,'engine',{s:.7,c:'var(--red)'});
+ o.dv(17.3,0,-4.75,'≥ 4.5 m');o.dh(8,18,-6.4,'Cantilever');
+ o.r(18.6,-.55,2,.55,'var(--water)');o.l(19.6,-.55,19.6,-1.9,'var(--stone)',5);o.c(19.6,-2.2,.45,'var(--light)');
+ o.man(9.2,0,1.65);o.tag(1,12,-7.6);o.tag(2,16.3,-5.6);o.tag(3,8.2,-1.2);o.tag(4,8.75,1.6);o.tag(5,19.6,-3.4);o.render(svg)};
+
+ILL.trash=svg=>{const o=D2();
+ o.r(-4,40,62,7,'var(--stone)',{st:'none'});o.r(58,-4,7,51,'var(--stone)',{st:'none'});o.tx(15,44,'Main street',{c:'var(--mute)'});o.tx(61.5,10,'Side street',{c:'var(--mute)',r:-90});
+ o.r(0,0,58,40,'var(--grass)',{st:'var(--red)',sw:2,dash:'8 5'});
+ o.r(5,5,20,14,'var(--bldg)');o.r(33,5,20,14,'var(--bldg)');o.r(25,8,8,8,'var(--bldg)');o.tx(29,12.5,'Lobby',{s:.8,b:1});
+ o.r(26,20,6,20,'var(--stone)');o.c(29,22,5,'var(--stone)');o.c(29,22,2,'var(--grassd)');
+ o.r(44,24,14,6,'var(--stone)');o.r(44,19,8,5,'var(--amberbg)');o.tx(48,21.8,'Refuse',{s:.75});
+ o.pg([[44,30],[44,36],[52,36],[52,30]],'var(--stone)');o.r(45,30.6,8.5,2.5,'var(--amber)',{op:.55});
+ o.pl([[29,46],[29,26]],'var(--blue)',3);o.pl([[63,27],[50,27],[46,29],[46,34],[58,34],[63,34]],'var(--amber)',3,'6 4');
+ o.tag(1,23,37);o.tag(2,56,24);o.tag(3,48,16.5);o.tag(4,42,33);o.render(svg)};
+
+ILL.setts=svg=>{const o=D2();const W=3,e=4;
+ o.r(-.2,.62*e,W+.8,.25*e,'var(--soil)',{op:.5,st:'none'});
+ o.r(0,.42*e,W,.2*e,'var(--stone)',{op:.6});o.hatch(0,.42*e,W,.2*e,'var(--mute)',.12);
+ o.r(0,.24*e,W,.18*e,'var(--conc)');o.hatch(0,.24*e,W,.18*e,'var(--mute)',.08);
+ o.r(0,.1*e,W,.14*e,'var(--rubber3)',{op:.5});
+ for(let x=0;x<W-.05;x+=.11)o.r(x,0,.1,.1*e,'var(--dark)',{op:.85});
+ o.r(W,-.12*e,.16,.74*e,'var(--stone)');o.r(W+.16,.02*e,.4,.08*e,'var(--conc)');
+ o.tag(1,-.3,.05*e);o.tag(2,-.3,.17*e);o.tag(3,-.3,.33*e);o.tag(4,-.3,.52*e);o.tag(5,W+.08,-.3*e);
+ o.dv(W+.85,0,.1*e,'100');o.dv(W+.85,.1*e,.24*e,'30–50',{s:.7});o.dv(W+.85,.24*e,.42*e,'150–200');o.dv(W+.85,.42*e,.62*e,'200');
+ o.tx(W/2,.82*e,'Vertical scale ×4, mm',{s:.7,c:'var(--mute)'});o.render(svg,{F:.15})};
+ILL.fence=svg=>{const o=Iso(12);
+ o.flat(-1,-.5,17,6.5,'var(--stone)');o.tree(2,-2.2,5,1.6);o.tree(9,-2.4,5.5,1.8);
+ o.box(0,0,0,15,.3,1.0,'var(--stone)');for(let x=0;x<15;x+=.45)o.box(x,.08,1,.14,.16,1.4,'var(--wood)');
+ o.box(0,.3,0,4.2,.8,1.7,'var(--grassd)');
+ o.box(5,.4,0,4,.75,.5,'var(--stone)');o.basin(5.1,.5,3.8,.55,'var(--water)',.5,{k:30});o.box(6.85,.15,.95,.25,.45,.08,'var(--dark)',{k:31});
+ o.bench(10,1.3,3);o.box(10,1.3,.45,3,.12,.4,'var(--wood)');
+ o.box(4.3,2.4,0,.6,.6,.7,'var(--stone)');o.pol;o.add(9,o.pol([o.p(4.6,2.7,.7),o.p(4.2,2.7,1.7),o.p(4.9,2.7,2.4),o.p(5.1,2.7,1.5)],'var(--light)'));
+ o.post(14.6,.6,0,3,'var(--dark)',1.4);o.box(14.4,.5,3,.4,.3,.25,'var(--ink)');
+ o.bush(12.5,3.5,.5);o.bush(1,4,.5);o.man(8,3.5);
+ o.tag(1,1,-.4,3.2);o.tag(2,2,1.5,2.4);o.tag(3,7,1,1.6);o.tag(4,11.5,1.8,1.6);o.tag(5,4.6,2.7,3.2);o.tag(6,14.6,.6,4);o.render(svg)};
+
+ILL.compo=svg=>{const o=Iso(9);
+ o.slab(0,0,43,30,'var(--deck)',.6,-.6);
+ o.basin(3,15.5,25,10,'var(--water)',0,{lanes:4});
+ o.box(29.5,21.5,0,4,4,.45,'var(--stone)');o.basin(29.9,21.9,3.2,3.2,'var(--waterd)',.45,{k:57});
+ o.basin(30,2.5,8,6,'var(--rubber2)');o.flat(30,10,11,6,'var(--rubber)');o.box(33,11.5,0,1.6,1.6,2.2,'var(--rubber3)');o.box(32.8,11.3,2.2,2,2,.25,'var(--red)');o.box(36.5,12,0,2.5,.7,.6,'var(--light)');
+ o.box(2,2,0,7.5,6,3.2,'var(--bldg)');o.box(10.5,2,0,9,6,3.4,'var(--glass)');o.box(20.5,2,0,6,6,3.2,'var(--okbg)');
+ o.box(36,18.5,0,6,8,.15,'var(--wood)');[[36.2,18.7],[41.8,18.7],[36.2,26.3],[41.8,26.3]].forEach(([x,y])=>o.post(x,y,.15,2.8));o.box(36.4,19,.15,.7,6,.9,'var(--stone)');o.box(38.3,20.5,.15,2.4,1,.75,'var(--wood)');o.box(38.3,23.5,.15,2.4,1,.75,'var(--wood)');o.box(35.7,18.2,2.95,6.6,8.6,.25,'var(--dark)',{op:.22,k:900});
+ o.box(.4,16,0,2.4,5,.12,'var(--wood)');[[.5,16.1],[2.7,16.1],[.5,20.9],[2.7,20.9]].forEach(([x,y])=>o.post(x,y,.12,2.6));o.box(.2,15.8,2.72,2.8,5.4,.22,'var(--wood)',{op:.35,k:900});
+ for(let x=6;x<26;x+=2.6)o.lounger(x,26.6);
+ [[10,10.5],[16,11],[22,10.5],[28,12.5],[29,28],[1,28],[42,28.5],[42,1.5]].forEach(([x,y],i)=>i%2?o.palm(x,y,5.5):o.tree(x,y,4.5,1.6));
+ o.man(12,20,-.6,'var(--blue)');o.man(20,18,-.6,'var(--red)');o.man(33,6,-.2,'var(--red)',1.1);o.man(34,14,0,'var(--blue)',1.2);o.man(39,22,.15,'var(--red)');o.man(8,27.5,0,'var(--blue)');
+ o.tag(1,15,20.5,1.2);o.tag(2,31.5,23.5,2);o.tag(3,34,5.5,1.2);o.tag(4,1.6,18.5,4.3);o.tag(5,5.7,5,4.6);o.tag(6,15,5,4.8);o.tag(7,23.5,5,4.6);o.tag(8,36,13,3.6);o.tag(9,39,22.5,4.5);
+ o.render(svg)};
+
+ILL.privacy=svg=>{const o=D2();
+ o.r(-32,0,70,.8,'var(--soil)',{op:.4,st:'none'});o.l(-32,0,38,0,'var(--ink)',2);
+ o.r(-30,-26,10,26,'var(--bldg)');for(let y=-24;y<0;y+=3.2)o.r(-20.6,y,.6,1.6,'var(--glass)');o.tx(-25,-27.8,'Neighbouring building',{s:.8});
+ o.r(-14,-.2,13,.2,'var(--stone)');o.man(-6,0);o.tx(-7,1.8,'Street',{s:.8,c:'var(--mute)'});
+ o.r(0,-12,30,12,'var(--bldg)');o.r(9,-12,13,1.4,'var(--water)');o.tx(15.5,-10.9,'Pool',{s:.8,b:1});
+ o.r(0,-13,2.2,1,'var(--soil)');o.r(.1,-15.3,2,2.3,'var(--grassd)',{rx:.6});
+ o.r(23,-40,9,28,'var(--bldg)');o.tx(27.5,-41.5,'Own tower',{s:.8});
+ [[7,-12],[16,-12]].forEach(([x,y])=>o.l(x,y,x,y-3.4,'var(--wood)',3));o.r(6,-15.7,11,.35,'var(--wood)');
+ o.l(-6,-1.6,1,-13.6,'var(--red)',1.6,'6 4');o.l(1,-13.6,9,-12.1,'var(--red)',1,'2 4');o.tx(1.6,-16.6,'✕',{c:'var(--red)',b:1,s:1.3});
+ o.l(-20,-21,7,-15.8,'var(--red)',1.6,'6 4');o.l(7,-15.8,12,-12,'var(--red)',1,'2 4');
+ o.tag(1,15.5,-8);o.tag(2,-1.6,-16);o.tag(3,11.5,-18);o.tag(4,-3.2,-7);o.tag(5,25,-14);o.render(svg)};
+
+ILL.kidpool=svg=>{const o=D2();
+ o.r(-3.5,0,19,1.9,'var(--conc)');o.l(-3.5,0,15.5,0,'var(--ink)',2);
+ o.pg([[0,0],[6,0],[6,.45],[2,.32],[0,0]],'var(--water)');
+ o.pg([[8,0],[15.5,0],[15.5,1.3],[8,1.3]],'var(--water)');o.tx(11.8,.75,'Main pool',{s:.8,b:1});
+ o.l(7,0,7,-1.2,'var(--dark)',2.2);o.l(6.6,-1.2,7.4,-1.2,'var(--dark)',2);for(let x=6.6;x<7.5;x+=.2)o.l(x,0,x,-1.2,'var(--dark)',.8);
+ o.pg([[-.6,-3.4],[6.6,-2.9],[6.2,-3.7],[0,-3.6]],'var(--bg)',{op:.9});o.l(-.6,-3.4,-.6,0,'var(--dark)',2);o.l(6.6,-2.9,6.6,0,'var(--dark)',2);
+ o.r(-3.2,-.45,1.6,.45,'var(--wood)');o.man(-2.4,-.45,1.6,'var(--blue)');o.man(3.4,.35,1.05,'var(--red)');
+ o.dv(6.4,0,.45,'0.45');o.dh(0,2,1.2,'Beach entry');o.dv(7.9,0,-1.2,'~1.2 m');
+ o.tag(1,.9,-.8);o.tag(2,4.3,-1.6);o.tag(3,7.9,-2);o.tag(4,3,-4.6);o.tag(5,-2.4,-2.6);o.render(svg)};
+
+ILL.sky=svg=>{const o=D2();
+ for(let i=0;i<6;i++){const h=.8+((i*7)%5)*.35;o.r(15.5+i*.9,-.5-h,.6,h,'var(--glass)',{op:.6,st:'var(--mute)'})}o.tx(18,-3.4,'Open view',{s:.75,c:'var(--mute)'});
+ o.r(-1,0,16,.5,'var(--conc)');o.hatch(-1,0,16,.5);o.r(-1,.5,16,3.4,'var(--paper)',{st:'var(--mute)',dash:'4 3'});o.tx(3,2.4,'Plant room',{s:.8,c:'var(--mute)'});
+ o.pg([[-1,-1.6],[2,-1.6],[2,-.25],[11.7,-.25],[11.7,-1.5],[11.8,-1.5],[11.8,-.95],[12.9,-.95],[12.9,-1.3],[13.1,-1.3],[13.1,0],[-1,0]],'var(--conc)');
+ o.pg([[2,-1.5],[11.75,-1.5],[11.75,-.25],[2,-.25]],'var(--water)');o.r(11.85,-1.15,.98,.2,'var(--water)');
+ o.path('M11.75,-1.5 q.08,.2 .1,.5','none',{st:'var(--waterd)',sw:2});
+ o.r(13.2,-2.9,.12,1.6,'var(--glass)',{st:'var(--blue)'});
+ o.r(9.5,.9,3,1.9,'var(--water)');o.tx(11,3.3,'Balance tank',{s:.75});o.l(12.35,-.95,12.35,.9,'var(--blue)',2,'4 3');
+ o.man(.6,-1.6);o.dv(14.1,-1.5,-2.9,'1.4');o.dv(1.5,-1.5,-.25,'1.25');
+ o.tag(1,6.5,.6);o.tag(2,11.2,-2.6);o.tag(3,12.4,-.15);o.tag(4,8.6,1.8);o.tag(5,13.8,-3.8);o.tag(6,-.2,1.3);o.render(svg)};
+
+ILL.poollight=svg=>{const o=D2();
+ o.r(-6,0,18,1.9,'var(--conc)');o.l(-6,0,12,0,'var(--ink)',2);o.r(0,0,10,1.45,'var(--water)');
+ [[.15,.75],[.15,.75]].forEach(()=>{});o.pg([[.2,.75],[4,.2],[4,1.35]],'var(--light)',{op:.35,st:'none'});o.c(.2,.75,.14,'var(--light)');
+ o.r(-5.8,.4,1.4,1,'var(--rubber3)');o.tx(-5.1,-.5,'Transformer',{s:.7});o.pl([[-4.4,.9],[-.2,.9],[.1,.75]],'var(--dark)',1.4,'4 3');
+ o.l(-1.6,0,-1.6,-.9,'var(--dark)',4);o.pg([[-1.6,-.9],[-2.4,0],[-.8,0]],'var(--light)',{op:.25,st:'none'});
+ o.r(0,-2.5,10,2.5,'none',{st:'var(--red)',dash:'5 4'});o.r(-2,-2.5,2,2.5,'none',{st:'var(--amber)',dash:'5 4'});o.tx(5,-2.9,'Zone 0 and 1',{s:.75,c:'var(--red)'});o.tx(-1,-2.9,'Zone 2',{s:.75,c:'var(--amber)'});
+ o.l(-4.4,1.6,10,1.6,'var(--ok)',1.6,'2 3');
+ o.tag(1,.9,1.8);o.tag(2,-5.1,1.8);o.tag(3,-1.6,-1.7);o.tag(4,7,2.2);o.render(svg)};
+
+ILL.playzones=svg=>{const o=Iso(11);
+ o.flat(-1,-1,28,21,'var(--grass)');
+ o.flat(1,1,7,7,'var(--rubber2)',0,{ord:1});o.flat(9,1,8,8,'var(--rubber3)',0,{ord:1});o.flat(18,1,8,10,'var(--rubber)',0,{ord:1});
+ o.box(3,3,0,1.6,1.2,.55,'var(--light)');o.box(5.2,4.8,0,1,1,.4,'var(--rubber)');o.box(2.5,6,0,1.4,1,.25,'var(--stone)');
+ o.box(11,3,0,2,2,1.4,'var(--rubber)');[[11,3],[13,3],[11,5],[13,5]].forEach(([x,y])=>o.post(x,y,1.4,1.1));o.box(10.8,2.8,2.5,2.4,2.4,.2,'var(--red)');
+ o.add(20,o.pol([o.p(13,3.5,1.4),o.p(13,4.4,1.4),o.p(16,4.4,0),o.p(16,3.5,0)],'var(--light)'));
+ [[19,3],[24,3],[19,8],[24,8]].forEach(([x,y])=>o.post(x,y,0,2.6,'var(--dark)',1.6));
+ for(let i=0;i<=5;i++){o.line([[19+i,3,2.6],[19+i,8,2.6]],'var(--wood)',.8,{k:30});}for(let j=0;j<=5;j++)o.line([[19,3+j,2.6],[24,3+j,2.6]],'var(--wood)',.8,{k:30});
+ o.line([[19,8,0],[19,8,2.6],[24,8,2.6],[24,8,0]],'var(--wood)',1.2,{k:40});for(let x=19.5;x<24;x+=.8)o.line([[x,8,0],[x,8,2.6]],'var(--wood)',.5,{k:40});
+ o.add(500,o.pol([o.p(1,1,3.1),o.p(8,1.5,2.6),o.p(7.5,8,3.2),o.p(1.5,7,2.6)],'var(--bg)',{op:.8}));[[1,1,3.1],[8,1.5,2.6],[7.5,8,3.2],[1.5,7,2.6]].forEach(([x,y,z])=>o.post(x,y,0,z,'var(--dark)',.8));
+ o.bench(9,13,3);o.bench(14,13,3);o.box(9,13.4,.45,3,.1,.4,'var(--wood)');o.tree(12,16.5,5,2.2);o.tree(25,15,5,2);
+ o.fence(0,0,27,12,1.1,'var(--dark)',1.8,0,'nw');o.fence(0,0,27,12,1.1,'var(--dark)',1.8,0,'e');
+ o.line([[0,12,1.1],[10,12,1.1]],'var(--dark)',1.1,{k:1e4});o.line([[13,12,1.1],[27,12,1.1]],'var(--dark)',1.1,{k:1e4});for(let x=0;x<=27;x+=1.8){if(x>10&&x<13)continue;o.vline(x,12,0,1.1,'var(--dark)',1.1,1e4+x)}
+ o.man(4,4.5,0,'var(--blue)',.95);o.man(12,4,1.4,'var(--red)',1.15);o.man(21,6,0,'var(--blue)',1.4);o.man(10.5,13.6,0,'var(--mute)');
+ o.tag(1,2,7,1.3);o.tag(2,12,4,4);o.tag(3,21.5,5.5,4);o.tag(4,17.5,10.5,.5);o.tag(5,7,1.5,4.2);o.tag(6,11,13.6,2);o.tag(7,27,7,2.2);o.render(svg)};
+
+ILL.kidfit=svg=>{const o=Iso(12);
+ o.flat(0,0,15,10,'var(--rubber)');o.flat(-1,-1,17,12,'var(--grass)',0,{ord:-1});
+ [[1,2],[1,3],[5,2],[5,3]].forEach(([x,y])=>o.post(x,y,0,1.8,'var(--dark)',1.6));o.line([[1,2,1.8],[5,2,1.8]],'var(--dark)',1.4,{k:6});o.line([[1,3,1.8],[5,3,1.8]],'var(--dark)',1.4,{k:6});for(let x=1.4;x<5;x+=.4)o.line([[x,2,1.8],[x,3,1.8]],'var(--light)',1.1,{k:6.1});
+ o.box(7,2.2,0,4.5,.18,.3,'var(--wood)');
+ for(let i=0;i<8;i++){const a=i/8*Math.PI*2;o.box(10+Math.cos(a)*2-.2,6.5+Math.sin(a)*2-.2,0,.4,.4,.2+(i%4)*.12,'var(--rubber3)')}
+ o.box(1,6,0,3.5,.3,2,'var(--rubber2)');[[1.5,6.3,.5],[2.5,6.3,1.1],[3.6,6.3,.7],[2,6.3,1.6],[3.3,6.3,1.5]].forEach(([x,y,z])=>{const p=o.p(x,y,z);o.add(9,`<circle cx="${n2(p[0])}" cy="${n2(p[1])}" r="2.2" fill="var(--red)"/>`)});
+ o.post(13.5,1,0,1.6,'var(--dark)',1.2);o.box(13.1,1,1.6,.8,.05,.5,'var(--bg)');
+ o.man(3,2.5,.4,'var(--blue)',1.3);o.man(9,2.3,.3,'var(--red)',1.2);o.man(11.8,6.5,0,'var(--blue)',1.1);
+ o.tag(1,3,2.5,3);o.tag(2,9.2,2.3,2.2);o.tag(3,10,6.5,1.7);o.tag(4,2.7,6.2,3.2);o.tag(5,13.5,1,3);o.render(svg)};
+
+ILL.seating=svg=>{const o=Iso(12);
+ o.flat(0,0,12,9,'var(--stone)');o.flat(-1.5,-1.5,15,12,'var(--grass)',0,{ord:-1});
+ o.bench(3,3,2.2);o.box(3,3,.45,2.2,.1,.4,'var(--wood)');o.bench(3,5.6,2.2);o.box(3,6,.45,2.2,.1,.4,'var(--wood)');o.box(6,4.2,0,1,1,.45,'var(--stone)');
+ [[2,2],[2,7],[9,2],[9,7]].forEach(([x,y])=>o.post(x,y,0,2.7,'var(--wood)',2));
+ for(let x=1.8;x<9.4;x+=.55)o.box(x,1.8,2.7,.12,5.4,.16,'var(--wood)',{k:500});
+ [[3,2.2],[6,2.4],[8.5,6.5],[2.4,6.8]].forEach(([x,y])=>{const p=o.p(x,y,2.95);o.add(510,`<ellipse cx="${n2(p[0])}" cy="${n2(p[1])}" rx="11" ry="6" fill="var(--grassd)" fill-opacity=".85"/>`)});
+ o.box(10.3,1,0,1.2,7,.45,'var(--stone)',{top:'var(--grassd)'});o.tree(-.5,5,5.5,2);
+ [[1,8.5],[6,8.5],[11.5,8.5]].forEach(([x,y])=>{o.box(x,y,0,.18,.18,.9,'var(--dark)');});
+ o.man(4,3.6,0,'var(--blue)',1.3);o.man(7.5,4.5,0,'var(--red)');
+ o.tag(1,5.5,4.5,3.6);o.tag(2,4,6,1.6);o.tag(3,11,4.5,1.4);o.tag(4,-.5,5,7.5);o.tag(5,6,8.5,1.7);o.render(svg)};
+
+ILL.bbq=svg=>{const o=Iso(12);
+ o.flat(-1,-1,16,12,'var(--deck)');
+ o.box(1,1,0,8,6,.15,'var(--wood)');
+ o.box(1.4,1.4,.15,6,.65,.9,'var(--stone)');o.box(2,1.48,1.05,1.3,.5,.06,'var(--ink)');o.box(4.4,1.52,1.05,.6,.42,.04,'var(--water)');
+ o.box(1.8,4,.15,2.6,1,.75,'var(--wood)');o.bench(1.8,3.3,2.6,0,.15);o.bench(1.8,5.2,2.6,0,.15);
+ o.box(5.4,4,.15,2.6,1,.75,'var(--wood)');o.bench(5.4,3.3,2.6,0,.15);o.bench(5.4,5.2,2.6,0,.15);
+ o.box(8.2,1.5,.15,.3,.3,.7,'var(--red)');o.box(7.6,1.5,.15,.5,.5,.8,'var(--dark)');
+ [[1.1,1.1],[8.9,1.1],[1.1,6.9],[8.9,6.9]].forEach(([x,y])=>o.post(x,y,.15,3.3,'var(--dark)',2));
+ o.box(.7,.7,3.45,8.6,6.6,.25,'var(--dark)',{op:.2,k:900});
+ const s0=o.p(2.6,1.7,1.2);o.add(950,`<path d="M${n2(s0[0])},${n2(s0[1])} q8,-12 0,-22 q-8,-10 2,-22 q10,-12 2,-20" fill="none" stroke="var(--mute)" stroke-width="2.4" stroke-linecap="round" opacity=".6"/>`);
+ o.tree(12.5,-1.5,5,1.8);o.man(2.6,2.4,.15,'var(--red)');o.man(6,6.4,.15,'var(--blue)');o.man(3,6.2,.15,'var(--blue)',1.2);
+ o.tag(1,9,7,3.9);o.tag(2,2.6,1.7,2.4);o.tag(3,4.7,1.7,2);o.tag(4,6.5,1.7,1.6);o.tag(5,6.7,4.5,1.9);o.tag(6,8.2,1.6,2);o.render(svg)};
+
+ILL.bbqplan=svg=>{const o=D2();
+ o.r(-7.5,-1.5,1.3,7,'var(--bldg)');for(let y=-1;y<5;y+=1.6)o.r(-6.25,y,.15,.9,'var(--glass)');o.tx(-6.85,6.2,'Windows',{s:.75});
+ o.r(0,0,3,.65,'var(--stone)');o.r(.15,.08,1.1,.5,'var(--dark)');o.r(1.55,.12,.55,.4,'var(--water)');
+ o.r(.3,2.85,2.4,1,'var(--wood)');for(let x=.5;x<2.6;x+=.6){o.r(x,2.25,.45,.45,'var(--paper)');o.r(x,4.0,.45,.45,'var(--paper)')}
+ o.c(7.5,1.2,1.5,'var(--tree)',{st:'var(--treed)',op:.8});
+ o.dh(0,3,-.6,'3.0 m');o.dv(3.6,.65,1.85,'1.2');o.dv(3.6,2.85,3.85,'1.0');o.dv(-.5,0,.65,'0.65');o.dh(-6.2,0,5.5,'≥ 6 m');o.dh(3,6,1.4,'3 m');
+ o.tag(1,1.5,-1.7);o.tag(2,1.5,1.25);o.tag(3,1.5,5.2);o.tag(4,-3,4.6);o.tag(5,7.5,3.3);o.render(svg)};
+
+ILL.water=svg=>{const o=D2();
+ o.r(-1,0,9.2,1.6,'var(--conc)');o.r(-1,-.06,1,.06,'var(--stone)');
+ o.r(0,-.02,6,.3,'var(--water)');o.r(0,.28,6,.06,'var(--dark)');
+ o.r(6,0,.08,.3,'var(--stone)');o.r(6.08,.02,.5,.28,'var(--paper)');for(let x=6.12;x<6.55;x+=.08)o.l(x,0,x,.04,'var(--dark)',1.2);
+ o.r(6.08,.4,1.2,1,'var(--water)',{op:.6});o.r(6.4,.8,.5,.45,'var(--dark)');o.tx(6.7,1.65,'Pump sump',{s:.75});
+ o.c(1.2,.26,.08,'var(--light)');o.pg([[1.2,.24],[.6,-1],[1.8,-1]],'var(--light)',{op:.25,st:'none'});
+ o.r(7.3,-.06,1,.06,'var(--stone)');o.man(-.4,-.06,1.6,'var(--mute)');
+ o.dv(-.25,-.02,.28,'200–300');o.dh(0,6,-1.4,'Reflecting pool');
+ o.tag(1,3,.15);o.tag(2,6.3,-.55);o.tag(3,6.7,.6);o.tag(4,1.2,-1.6);o.tag(5,4.5,.62);o.render(svg)};
+
+ILL.joss=svg=>{const o=Iso(14);
+ o.flat(-14,-4,24,12,'var(--grass)',0,{ord:-1});o.flat(0,0,6,5,'var(--stone)');
+ o.box(-14,-3,0,6,9,8,'var(--bldg)');for(let z=1.5;z<8;z+=2.6)o.box(-8.05,0,z,.05,3,1.2,'var(--glass)');
+ o.box(2,1.8,0,1.2,1.2,1.1,'var(--dark)');o.box(2.35,2.15,1.1,.5,.5,2.8,'var(--dark)');o.box(2.25,2.05,3.9,.7,.7,.12,'var(--ink)');
+ [[1,1],[5,1],[1,4.6],[5,4.6]].forEach(([x,y])=>o.post(x,y,0,2.8,'var(--wood)',1.8));o.box(.8,.8,2.8,4.4,4,.15,'var(--wood)',{op:.3,k:900});
+ o.box(4.6,3.8,0,.25,.25,.6,'var(--red)');o.box(4,4,0,.4,.4,.35,'var(--rubber3)');
+ o.line([[-8,2.5,.05],[0,2.5,.05]],'var(--blue)',1.4,{dash:'5 3',k:-3e4});o.lab('≥ 6 m',-4,2.5,.6,{c:'var(--blue)',b:1});
+ o.tree(8,-1.5,4.5,1.6);o.man(1.5,3.2,0,'var(--red)');
+ o.tag(1,2.6,2.4,1.6);o.tag(2,2.6,2.4,4.6);o.tag(3,4.5,1,3.6);o.tag(4,5.5,4.5,.4);o.tag(5,4.7,3.9,1.3);o.tag(6,-8,2,4);o.render(svg)};
+
+ILL.gym=svg=>{const o=D2();
+ o.r(-5,0,5,10,'var(--paper)');o.l(-5,5,0,5,'var(--ink)',1);o.tx(-2.5,2.5,'Changing M',{s:.75});o.tx(-2.5,7.5,'Changing F',{s:.75});
+ o.r(0,0,16,10,'var(--bg)',{sw:2.4});o.r(11,0,5,5,'var(--rubber)',{op:.35,st:'none'});o.l(0,10,16,10,'var(--blue)',4);
+ o.r(16,0,6,10,'var(--okbg)',{sw:2.4});o.l(16,0,16,10,'var(--blue)',3,'6 4');o.tx(19,5,'Studio',{b:1,s:.9});
+ for(let i=0;i<7;i++)o.r(1.2+i*1.35,7.6,1,2,'var(--court)',{rx:.2});o.tx(5.5,7.1,'Cardio, facing the view',{s:.7,c:'var(--mute)'});
+ for(let i=0;i<5;i++)o.r(3+i*1.6,1,1.1,1.8,'var(--dark)',{op:.75});
+ o.r(14.6,.5,.9,3.5,'var(--dark)');o.r(12,1,1.6,.6,'var(--dark)',{op:.6});o.r(12,2.6,1.6,.6,'var(--dark)',{op:.6});
+ for(let i=0;i<4;i++)o.r(11.6+i*1.1,6,.8,1.8,'var(--rubber2)',{rx:.1});
+ o.r(0,0,1.6,1.6,'var(--rubber3)');o.l(0,1.6,0,3.2,'var(--bg)',4);
+ o.dh(0,16,-1,'16.0 m');o.dh(16,22,-1,'6.0 m');o.dv(23,0,10,'10.0 m');
+ o.tag(1,.8,.8);o.tag(2,5,5.8);o.tag(3,6.5,3.6);o.tag(4,13.5,4);o.tag(5,13.5,8.6);o.tag(6,19,7.6);o.tag(7,-2.5,5);o.render(svg)};
+
+ILL.community=svg=>{const o=D2();
+ o.r(0,0,14,9,'var(--bg)',{sw:2.4});o.l(7,0,7,9,'var(--amber)',2.2,'5 3');
+ [[2,2.2],[5,2.2],[2,6.4],[5,6.4],[9.5,2.2],[12,2.2],[9.5,6.4],[12,6.4]].forEach(([x,y])=>{o.c(x,y,.6,'var(--wood)');for(let a=0;a<6;a++)o.c(x+Math.cos(a)*1,y+Math.sin(a)*1,.18,'var(--paper)')});
+ o.r(14,0,4,4,'var(--paper)');o.r(14.2,.2,3.6,.6,'var(--stone)');o.tx(16,2.4,'Pantry',{s:.8});
+ o.r(14,4,4,2.5,'var(--paper)');o.tx(16,5.25,'Store',{s:.8});o.r(14,6.5,4,2.5,'var(--paper)');o.tx(16,7.75,'WC',{s:.8});
+ o.r(0,9,14,3,'var(--grass)',{dash:'5 3'});for(let x=.5;x<14;x+=3)o.r(x,11,2,.7,'var(--grassd)');o.l(4,9,10,9,'var(--blue)',4);
+ o.dh(0,18,-1,'18.0 m');o.dv(-1,0,9,'9.0 m');o.tx(3.5,4.3,'Hall A',{b:1,s:.9});o.tx(10.5,4.3,'Hall B',{b:1,s:.9});
+ o.tag(1,7,-.2);o.tag(2,16,1.4);o.tag(3,17.2,4.6);o.tag(4,17.2,7.2);o.tag(5,7,11.4);o.render(svg)};
+
+ILL.cowork=svg=>{const o=Iso(12);
+ o.flat(0,0,16,11,'var(--deck)');
+ o.box(0,-.15,0,16,.15,2.8,'var(--glass)',{op:.55});o.box(-.15,0,0,.15,11,2.8,'var(--glass)',{op:.55});
+ o.box(1,1,0,2.6,.6,1,'var(--conc)');o.box(1.6,1.1,1,.9,.4,.35,'var(--dark)');
+ o.box(4.5,1,0,2.6,.9,.45,'var(--rubber2)');o.box(4.5,1,.45,2.6,.2,.4,'var(--rubber2)');o.box(5.3,2.3,0,1,.6,.4,'var(--wood)');
+ o.box(12.3,.8,0,1.2,1.2,2.3,'var(--glass)',{op:.7});o.box(14,.8,0,1.2,1.2,2.3,'var(--glass)',{op:.7});
+ for(const yy of [4.2,7.6]){o.box(1.5,yy,0,6.5,1.2,.75,'var(--wood)');for(let x=2;x<8;x+=1.3){o.box(x,yy-.55,0,.45,.45,.45,'var(--dark)');o.box(x,yy+1.3,0,.45,.45,.45,'var(--dark)')}}
+ o.box(11,7,0,3,1.4,.75,'var(--wood)');o.box(10,6,0,5,4,2.6,'var(--glass)',{op:.35});
+ o.man(3,3.9,0,'var(--blue)');o.man(6.5,9.3,0,'var(--red)');o.man(12.9,1.4,0,'var(--blue)');o.man(12,7.5,0,'var(--red)');
+ o.tag(1,4.7,8.2,1.8);o.tag(2,13.5,1.4,3.2);o.tag(3,12.5,8,3.4);o.tag(4,2.3,1.3,2.2);o.tag(5,5.8,1.5,1.6);o.render(svg)};
+
+ILL.kinder=svg=>{const o=Iso(8);
+ o.flat(-1,-1,36,25,'var(--grass)');o.flat(0,20,34,3.5,'var(--stone)',0,{ord:1});
+ o.box(2,2,0,14,10,7,'var(--rubber3)');for(let x=3;x<15;x+=2.4){o.box(x,11.97,1,1.6,.05,1.6,'var(--glass)',{k:30});o.box(x,11.97,4.4,1.6,.05,1.6,'var(--glass)',{k:30})}
+ o.box(18,2,0,12,10,7,'var(--bldg)');o.box(19,3,7,10,8,18,'var(--bldg)');
+ o.flat(2,13,14,6.5,'var(--rubber)',0,{ord:2});o.fence(2,13,14,6.5,1.1,'var(--dark)',1.6,0,'sew');
+ o.box(5,15,0,1.5,1.5,1.4,'var(--light)');o.box(10,16,0,2.5,1,.5,'var(--rubber2)');o.tree(14,15,4,1.4);
+ o.box(7,12,2.8,4,1.5,.2,'var(--red)');o.box(17,20.3,0,3,1.6,.1,'var(--stone)');o.box(17,20.3,2.4,3,1.6,.15,'var(--dark)',{op:.5});
+ o.box(30,5,3,1.5,4,.2,'var(--dark)');o.car(23,20.6,'var(--court)');
+ o.man(9,12.6,0,'var(--blue)');o.man(18,21,0,'var(--red)');o.man(6,17,0,'var(--blue)',1.1);
+ o.tag(1,9,7,9);o.tag(2,9,12.7,4.5);o.tag(3,9,17,2.5);o.tag(4,18.5,21,3.8);o.tag(5,31,7,5);o.render(svg)};
+
+ILL.clinic=svg=>{const o=D2();
+ o.r(0,0,8,6.5,'var(--bg)',{sw:2.4});o.l(0,6.5,8,6.5,'var(--blue)',4);
+ o.r(0,0,3,3.5,'var(--paper)');o.r(.2,.2,.5,.4,'var(--water)');o.r(1,1.2,1.4,.7,'var(--wood)');o.tx(1.5,2.8,'Consult',{s:.75});
+ o.r(0,3.5,2.2,2,'var(--paper)');o.tx(1.1,4.6,'WC',{s:.75});
+ o.r(4,4.6,3.5,.6,'var(--stone)');o.r(4.6,0,3,.4,'var(--wood)');
+ for(let i=0;i<6;i++)o.r(3.3+i*.75,1.6,.55,.55,'var(--rubber2)');o.tx(5.5,1.1,'Waiting',{s:.75});
+ o.dh(0,8,-.8,'8.0 m');o.dv(9,0,6.5,'6.5 m');o.tag(1,5.75,5.6);o.tag(2,5,2.6);o.tag(3,1.5,.9);o.tag(4,1.1,5.6);o.render(svg)};
+
+ILL.shop=svg=>{const o=D2();
+ o.r(0,0,10,9,'var(--bg)',{sw:2.4});o.l(0,9,7,9,'var(--blue)',4);o.l(7.2,9,8.8,9,'var(--bg)',4);
+ o.r(0,0,7,.8,'var(--glass)');o.tx(3.5,1.3,'Chillers',{s:.7});
+ for(let i=0;i<3;i++)o.r(.6,2.3+i*1.9,5.2,.6,'var(--wood)');
+ o.r(7,6.6,2.4,1,'var(--stone)');o.r(7.5,0,2.5,3,'var(--paper)');o.tx(8.75,1.6,'Store',{s:.75});o.l(10,1,10,2.4,'var(--bg)',4);
+ o.dh(0,10,-.8,'10.0 m');o.dv(11,0,9,'9.0 m');
+ o.tag(1,8,9.9);o.tag(2,3.2,4.2);o.tag(3,3.5,-.6);o.tag(4,8.2,7.1);o.tag(5,9.1,3.6);o.render(svg)};
+
+ILL.lockers=svg=>{const o=Iso(12);
+ o.flat(-.5,-.5,16,9,'var(--conc)');
+ o.box(0,0,0,6,.6,2.1,'var(--rubber2)');
+ for(let x=.6;x<6;x+=.6)o.line([[x,.6,0],[x,.6,2.1]],'var(--ink)',.5,{k:5});[.35,.7,1.2,1.7].forEach(z=>o.line([[0,.6,z],[6,.6,z]],'var(--ink)',.5,{k:5}));
+ o.box(2.7,.6,1.05,.6,.06,.45,'var(--ink)',{k:6});
+ o.box(6.3,0,0,1.6,.6,2.1,'var(--glass)');o.line([[7.1,.6,0],[7.1,.6,2.1]],'var(--ink)',.5,{k:8});
+ o.box(9,0,0,2.4,2.4,2.2,'var(--conc)',{op:.35});o.box(11.6,0,0,2.4,2.4,2.2,'var(--conc)',{op:.35});
+ for(let i=0;i<5;i++){const x=1+i*1.3;o.box(x,5,0,.08,1.8,1,'var(--dark)');const p=o.p(x+.4,5.4,.4),q=o.p(x+.4,6.4,.4);o.add(20+i,`<ellipse cx="${n2(p[0])}" cy="${n2(p[1])}" rx="4" ry="6" fill="none" stroke="var(--ink)" stroke-width="1.2"/><ellipse cx="${n2(q[0])}" cy="${n2(q[1])}" rx="4" ry="6" fill="none" stroke="var(--ink)" stroke-width="1.2"/>`)}
+ o.box(10,5,0,3,1,1.5,'var(--ok)');o.man(4,2,0,'var(--blue)');
+ o.tag(1,3,.6,2.8);o.tag(2,7.1,.6,2.8);o.tag(3,11.5,1,3);o.tag(4,3,6,1.8);o.tag(5,11.5,5.5,2.2);o.render(svg)};
+
+ILL.office=svg=>{const o=D2();
+ o.r(0,0,10,7,'var(--bg)',{sw:2.4});o.r(0,4.5,4,2.5,'var(--paper)');o.r(.5,4.9,2.8,.6,'var(--wood)');o.tx(2,6.3,'Reception',{s:.75});
+ o.r(4,4.5,3,2.5,'var(--paper)');o.tx(5.5,5.8,'Office, CCTV',{s:.7});o.r(7,0,3,4,'var(--amberbg)');o.r(7.2,.2,1.2,.5,'var(--water)');o.tx(8.5,2.3,'Workshop',{s:.75});
+ o.r(7,4,3,1.5,'var(--paper)');o.tx(8.5,4.85,'Store',{s:.7});o.r(7,5.5,3,1.5,'var(--paper)');o.tx(8.5,6.35,'Staff WC',{s:.7});
+ o.r(0,0,7,4.5,'var(--paper)',{op:.5});o.tx(3.5,2.2,'Meeting and files',{s:.75,c:'var(--mute)'});
+ o.dh(0,10,-.8,'10.0 m');o.dv(11,0,7,'7.0 m');o.tag(1,2,7.9);o.tag(2,5.5,7.9);o.tag(3,8.5,3.2);o.tag(4,9.6,4.75);o.tag(5,9.6,6.3);o.render(svg)};
+
+ILL.soil=svg=>{const o=D2();
+ o.r(0,0,20,.35,'var(--conc)');o.hatch(0,0,20,.35);o.r(0,-.05,20,.05,'var(--ink)',{sw:.6});o.r(0,-.17,20,.12,'var(--water)',{op:.6});o.r(0,-.25,20,.08,'var(--paper)');
+ o.pg([[0,-.25],[4,-.25],[4,-.55],[0,-.55]],'var(--soil)');o.pg([[4,-.25],[8,-.25],[8,-.85],[4,-.85]],'var(--soil)');o.pg([[8,-.25],[13,-.25],[13,-1.25],[8,-1.25]],'var(--soil)');o.pg([[13,-.25],[20,-.25],[20,-1.75],[13,-1.75]],'var(--soil)');
+ o.r(0,-.55,4,.05,'var(--grassd)');o.c(5,-1.15,.5,'var(--grassd)');o.c(6.5,-1.2,.55,'var(--grassd)');
+ o.tree(10.5,-1.25,4.5,1.4);o.tree(16.5,-1.75,7,2.4);
+ o.dv(-.4,-.55,-.25,'0.3');o.dv(3.6,-.85,-.25,'0.45–0.6');o.dv(7.6,-1.25,-.25,'1.0');o.dv(20.5,-1.75,-.25,'1.2–1.5');
+ o.tag(1,2,-1.2);o.tag(2,5.8,-2.1);o.tag(3,10.5,-6.2);o.tag(4,16.5,-9.5);o.tag(5,14,.6);o.tag(6,10,.75);o.tag(7,4,.9);o.render(svg,{F:.75})};
+
+ILL.divide=svg=>{const o=Iso(11);
+ o.flat(-1,-1,26,15,'var(--grass)');o.flat(0,5.5,24,2.5,'var(--stone)',0,{ord:1});
+ o.box(0,4.6,0,11,.8,1.2,'var(--grassd)');o.box(0,0,0,24,4.5,.45,'var(--deck)',{k:-2e3});
+ o.box(14,8.5,0,8,1,.6,'var(--stone)',{top:'var(--grassd)'});
+ o.box(12,4.6,0,2,1,.15,'var(--stone)');o.box(12,4.6,.15,2,.6,.15,'var(--stone)');
+ [3,10,17].forEach(x=>o.tree(x,9.5,5,1.8));
+ o.add(-4e4,o.pol([o.p(1,9,0),o.p(8,9,0),o.p(8,12.5,.9),o.p(1,12.5,.9)],'var(--grassd)',{sw:.4}));
+ o.bench(4,1.5,2.5,0,.45);o.man(16,2,.45,'var(--red)');o.man(18,3,.45,'var(--blue)');o.man(6,6.5,0,'var(--blue)');
+ o.tag(1,5,5,2.5);o.tag(2,4,11,2);o.tag(3,18,9,1.6);o.tag(4,13,5,1.2);o.tag(5,10,9.5,7.4);o.render(svg)};
+
+ILL.planters=svg=>{const o=D2();
+ o.r(-.5,0,15,.3,'var(--conc)');o.l(-.5,0,14.5,0,'var(--ink)',1.6);
+ o.r(0,0,3,.9,'var(--soil)');o.r(.3,-.04,2.4,.04,'var(--dark)');o.tree(1.5,0,3.2,1);o.dv(3.25,0,.9,'0.9');
+ o.r(5,-.45,3.6,.45,'var(--stone)');o.r(5.1,-.45,3.4,.45,'var(--soil)');o.r(5,-.52,3.6,.08,'var(--wood)');o.c(6.8,-.8,.35,'var(--grassd)');o.dv(4.7,0,-.45,'0.45');o.man(8.2,-.52,1.25,'var(--mute)');
+ o.r(10.3,-.85,3.4,.85,'var(--stone)');o.r(10.45,-.85,3.1,.8,'var(--soil)');o.c(12,-1.25,.5,'var(--grassd)');o.dv(14,0,-.85,'0.6–0.9');o.c(10.38,-.05,.04,'var(--blue)');
+ o.tag(1,1.5,1.4);o.tag(2,6.8,1.1);o.tag(3,12,1.1);o.tag(4,10,.6);o.render(svg,{F:.42})};
+
+ILL.steps=svg=>{const o=D2();
+ const pts=[[0,0]];for(let i=0;i<6;i++){pts.push([i*.32,-i*.15-.15]);pts.push([(i+1)*.32,-i*.15-.15])}pts.push([3.2,-.9],[3.2,.3],[0,.3]);o.pg(pts,'var(--stone)');
+ for(let i=0;i<6;i++)o.l(i*.32,-(i+1)*.15,i*.32+.05,-(i+1)*.15,'var(--amber)',3);
+ o.pl([[-.2,-.9],[0,-.9],[1.92,-1.8],[2.2,-1.8]],'var(--blue)',2.2);
+ o.pg([[4,0],[9.4,-.45],[9.4,.3],[4,.3]],'var(--conc)');o.pl([[4,-.9],[9.4,-1.35]],'var(--blue)',2.2);o.l(9.4,-.6,9.4,.4,'var(--mute)',1,'3 2');
+ o.r(3.2,-.92,.6,.02,'var(--light)');o.dv(-.6,0,-.9,'0.9');o.dh(0,.32,.65,'300');o.dv(2.1,-.6,-.75,'150',{s:.7});o.tx(7,.05,'1:12',{b:1,c:'var(--blue)'});
+ o.man(1.2,-.6,1.65);o.tag(1,1.4,.05);o.tag(2,.9,-1.2);o.tag(3,1,-2.2);o.tag(4,7,-1.7);o.tag(5,3.5,-1.4);o.render(svg,{F:.5})};
+
+ILL.rail=svg=>{const o=D2();
+ o.r(0,0,10,.3,'var(--conc)');o.hatch(0,0,10,.3);o.r(0,-.06,10,.06,'var(--stone)');
+ o.r(3.9,-1.4,.03,1.34,'var(--glass)',{st:'var(--blue)'});o.r(3.85,-1.45,.13,.06,'var(--dark)');o.r(3.85,-.1,.15,.1,'var(--dark)');
+ o.r(1.5,-.5,1,.44,'var(--stone)');o.c(2,-.7,.22,'var(--grassd)');
+ o.r(7,-1.4,.25,1.34,'var(--conc)');o.r(7.4,-1.4,.02,1.34,'var(--dark)');for(let i=0;i<6;i++)o.l(7.45+i*.1,-1.35,7.45+i*.1,-.06,'var(--dark)',.8);
+ o.man(.8,-.06,1.7,'var(--mute)');o.man(5.6,-.06,1.05,'var(--red)');
+ o.dv(4.4,-.06,-1.45,'1.4 m');o.dh(7.45,7.55,-1.6,'≤ 100 mm',{s:.6});o.dh(2.5,3.9,-.7,'Set back',{s:.6});
+ o.tag(1,3.92,-1.9);o.tag(2,4.9,-.4);o.tag(3,7.6,-2.2);o.tag(4,6.2,-1.4);o.tag(5,2,-1.3);o.render(svg,{F:.34})};
+
+ILL.light=svg=>{const o=D2();
+ o.r(-1,0,24,.5,'var(--soil)',{op:.4,st:'none'});o.l(-1,0,23,0,'var(--ink)',1.6);
+ o.l(1,0,1,-5,'var(--dark)',3);o.l(1,-5,1.8,-5,'var(--dark)',3);o.pg([[1.8,-5],[-.5,0],[4.5,0]],'var(--light)',{op:.2,st:'none'});
+ o.l(6,0,6,-.9,'var(--dark)',5);o.pg([[6,-.8],[4.8,0],[7.2,0]],'var(--light)',{op:.3,st:'none'});
+ o.pg([[8.5,0],[9,0],[9,-.15],[9.5,-.15],[9.5,-.3],[10.5,-.3],[10.5,.3],[8.5,.3]],'var(--stone)');o.c(9.05,-.08,.04,'var(--light)');o.pg([[9.05,-.08],[9.5,-.15],[9.4,-.05]],'var(--light)',{op:.5,st:'none'});
+ o.tree(13,0,4.5,1.6);o.pg([[12.6,0],[11.4,-3.6],[14.6,-3.6]],'var(--light)',{op:.22,st:'none'});o.c(12.6,-.06,.08,'var(--light)');
+ o.r(16,0,6,1.3,'var(--water)');o.pg([[16.15,.6],[19,.1],[19,1.2]],'var(--light)',{op:.35,st:'none'});o.c(16.15,.6,.09,'var(--light)');
+ o.man(3,0,1.65,'var(--mute)');
+ o.tag(1,1.8,-5.8);o.tag(2,6,-1.6);o.tag(3,9.3,-.9);o.tag(4,12.6,-1.1);o.tag(5,16.2,1.7);o.tag(6,20,-2);o.render(svg,{F:.75})};
+
+/* ---- trend illustrations ---- */
+ILL.pickle=svg=>{const o=Iso(11);
+ o.flat(-1,-1,20.3,11.1,'var(--grass)',0,{ord:-1});o.flat(0,0,18.3,9.1,'var(--court2)');const x0=2.44,y0=1.52,L=13.41,W=6.1;o.flat(x0,y0,L,W,'var(--court)',0,{ord:1});
+ const ln=(a,b)=>o.line([a,b],'#fff',1.4,{k:-3e4});ln([x0,y0],[x0+L,y0]);ln([x0,y0+W],[x0+L,y0+W]);ln([x0,y0],[x0,y0+W]);ln([x0+L,y0],[x0+L,y0+W]);
+ ln([x0+L/2-2.13,y0],[x0+L/2-2.13,y0+W]);ln([x0+L/2+2.13,y0],[x0+L/2+2.13,y0+W]);ln([x0,y0+W/2],[x0+L/2-2.13,y0+W/2]);ln([x0+L/2+2.13,y0+W/2],[x0+L,y0+W/2]);
+ o.box(x0+L/2-.03,y0-.3,0,.06,W+.6,.91,'var(--ink)',{op:.45});
+ o.fence(0,0,18.3,9.1,3,'var(--dark)',3,'var(--ok)');
+ o.man(5,4,0,'var(--blue)');o.man(13.5,3,0,'var(--red)');o.man(13,6.5,0,'var(--red)');o.man(5.5,6.5,0,'var(--blue)');
+ o.tag(1,9.15,1,2.2);o.tag(2,0,4.5,3.6);o.render(svg)};
+ILL.petpark=svg=>{const o=Iso(11);
+ o.flat(-1,-1,19,14,'var(--stone)',0,{ord:-1});o.flat(0,0,16,11,'var(--grass)');
+ [[3,3],[5,3],[7,3]].forEach(([x,y])=>{o.post(x,y,0,.6,'var(--red)',1.4);o.post(x,y+1.2,0,.6,'var(--red)',1.4);o.line([[x,y,.45],[x,y+1.2,.45]],'var(--light)',1.6,{k:x+y+1})});
+ o.box(9,3,0,3,.9,.8,'var(--rubber3)');o.add(14,o.pol([o.p(3,7,0),o.p(5,7,1),o.p(5,8.2,1),o.p(3,8.2,0)],'var(--wood)'));o.add(15,o.pol([o.p(5,7,1),o.p(7,7,0),o.p(7,8.2,0),o.p(5,8.2,1)],'var(--wood)'));
+ o.box(12,7.5,0,3,2,1,'var(--stone)');o.basin(12.2,7.7,2.6,1.6,'var(--water)',1,{k:20});o.post(14.6,7.6,1,.6,'var(--dark)',1.4);
+ o.post(1,10,0,1,'var(--ok)',2.4);o.tree(13,1,4.5,1.6);o.bench(8,9.5,2.5);
+ const dog=(x,y,c)=>{o.box(x,y,0,.8,.28,.45,c);o.box(x+.65,y,.35,.3,.28,.3,c)};dog(6,5,'var(--wood)');dog(10.5,5.5,'var(--dark)');
+ o.fence(0,0,16,11,1.2,'var(--dark)',2,0);o.flat(-2.2,4,2.2,2.2,'var(--stone)',0,{ord:1});o.fence(-2.2,4,2.2,2.2,1.2,'var(--dark)',1.1,0,'nsw');
+ o.man(9,9,0,'var(--blue)');
+ o.tag(1,5,3.5,1.8);o.tag(2,13.5,8.5,2.4);o.tag(3,-1.1,5.1,2.2);o.render(svg)};
+ILL.ev=svg=>{const o=Iso(11);
+ o.flat(-1,-1,19,11,'var(--conc)');for(let i=0;i<=6;i++)o.line([[i*2.6,1,0],[i*2.6,6,0]],'#fff',1.4,{k:-3e4});
+ [0,1,2,3,4,5].forEach(i=>{o.box(i*2.6+1,.1,0,.4,.3,1.4,'var(--ok)');if(i%2==0)o.car(i*2.6+.38,1.3,i?'var(--court)':'var(--red)',1)});
+ [0,5.2,10.4,15.6].forEach(x=>o.post(x,-.4,0,3.2,'var(--dark)',2));o.box(-.5,-.8,3.2,16.6,5,.15,'var(--glass)',{op:.55,k:900});
+ o.box(16.4,1,0,.6,.4,1.2,'var(--red)');o.line([[0,7,0],[16,7,0]],'var(--red)',2,{dash:'8 5',k:-2e4});o.man(8.5,6.5,0,'var(--blue)');
+ o.tag(1,1.2,.3,2.2);o.tag(2,8,1,4.6);o.tag(3,16.7,1.2,2.2);o.render(svg)};
+ILL.wellness=svg=>{const o=Iso(11);
+ o.flat(-1,-1,18,12,'var(--deck)');
+ for(let x=0;x<16;x+=.5)o.post(x,-.6,0,2.4,'var(--grassd)',2.2);
+ o.box(1,1,0,3,2.5,2.3,'var(--wood)');o.box(2.2,3.5,0,.8,.05,1.9,'var(--glass)',{k:8});o.box(4.6,1,0,3,2.5,2.3,'var(--glass)',{op:.6});
+ o.box(9,1.2,0,2.4,1.8,.6,'var(--stone)');o.basin(9.2,1.4,2,1.4,'var(--rubber2)',.6,{k:30});o.box(12.2,1.2,0,2.4,2.4,.6,'var(--stone)');o.basin(12.4,1.4,2,2,'var(--water)',.6,{k:32});
+ o.flat(8.5,5,7,5,'var(--wood)',0,{ord:1});[[9,5.6],[11.2,5.6],[13.4,5.6],[9,7.8],[11.2,7.8],[13.4,7.8]].forEach(([x,y])=>{o.flat(x,y,1.8,.7,'var(--rubber2)',0,{ord:2});o.man(x+.9,y+.35,0,'var(--blue)',1.3)});
+ o.lounger(1,6.5);o.lounger(1,8);o.tree(6,8,4.5,1.5);
+ o.tag(1,2.5,2,3.2);o.tag(2,6,2,3.2);o.tag(3,10.2,2,1.6);o.tag(4,12,7.5,2.2);o.render(svg)};
+ILL.skygarden=svg=>{const o=Iso(9);
+ o.box(0,0,-10,18,16,16,'var(--bldg)');for(let z=-9;z<6;z+=3.2){o.box(0,15.98,z,18,.05,1.6,'var(--glass)',{k:40});o.box(17.98,0,z,.05,16,1.6,'var(--glass)',{k:40})}
+ o.L=1;o.flat(1,1,8,6,'var(--grass)',6);o.basin(1,9.5,14,4.5,'var(--water)',6,{k:-4e4});o.flat(10,8,7,1,'var(--deck)',6);
+ o.box(10.5,1,6,6,6,3,'var(--glass)',{op:.5});o.box(10.3,.8,9,6.4,6.4,.2,'var(--dark)',{op:.6});
+ [[3,3],[6.5,2.5],[2,6]].forEach(([x,y])=>o.tree(x,y,3.5,1.2,6));[[1.5,8.6],[4,8.6],[7,8.6]].forEach(([x])=>o.box(x,8.4,6,1.8,.6,.35,'var(--bg)'));
+ [[[0,0],[18,0],-1e4],[[0,0],[0,16],-1e4],[[0,16],[18,16],1e4],[[18,0],[18,16],1e4]].forEach(([a,c,kk])=>{o.add(kk,o.pol([o.p(a[0],a[1],6),o.p(c[0],c[1],6),o.p(c[0],c[1],7.4),o.p(a[0],a[1],7.4)],'var(--glass)',{op:.35,sw:.5,st:'var(--blue)'}))});o.man(8,8.2,6,'var(--red)');o.man(13,9,6,'var(--blue)');
+ o.tag(1,4,4,10.5);o.tag(2,13.5,4,10.5);o.tag(3,8,12,7);o.tag(4,18,9,8);o.render(svg)};
+ILL.jog=svg=>{const o=Iso(8);
+ o.flat(-2,-2,30,20,'var(--grass)');
+ const ring=(r)=>{const p=[];for(let i=0;i<=24;i++){const a=Math.PI/2+i/24*Math.PI;p.push([6+Math.cos(a)*r,8+Math.sin(a)*r])}for(let i=0;i<=24;i++){const a=-Math.PI/2+i/24*Math.PI;p.push([20+Math.cos(a)*r,8+Math.sin(a)*r])}return p};
+ o.fpoly(ring(7.5),'var(--rubber)',0,{ord:1});o.fpoly(ring(5.5),'var(--grass)',0,{ord:2});o.line(ring(6.5),'#fff',.8,{dash:'4 4',k:-3e4});
+ [[8,8],[13,6],[18,9.5],[13,11]].forEach(([x,y])=>o.tree(x,y,4,1.4));[[0,0],[26,0],[0,16],[26,16]].forEach(([x,y])=>o.tree(x,y,4.5,1.6));
+ o.man(6,1.2,0,'var(--blue)');o.man(20,15,0,'var(--red)');o.man(-.8,8,0,'var(--blue)');o.bench(11,16.5,2.5);
+ [[13,.5],[13,15.5]].forEach(([x,y])=>o.post(x,y,0,1,'var(--amber)',2));
+ o.tag(1,13,.6,2.4);o.tag(2,13,8.5,6);o.render(svg)};
+ILL.kidsclub=svg=>{const o=Iso(12);
+ o.flat(0,0,14,10,'var(--rubber2)');o.box(0,-.15,0,14,.15,2.8,'var(--glass)',{op:.5});o.box(-.15,0,0,.15,10,2.8,'var(--glass)',{op:.5});
+ o.box(1,1,0,3.2,3.2,.55,'var(--rubber3)');for(let i=0;i<14;i++){const p=o.p(1.3+(i*1.7)%2.8,1.3+(i*1.3)%2.8,.56);o.add(9,`<circle cx="${n2(p[0])}" cy="${n2(p[1])}" r="2.4" fill="${['var(--red)','var(--blue)','var(--ok)','var(--amber)'][i%4]}"/>`)}
+ o.box(5,1,0,2,2,1.2,'var(--rubber)');o.box(5,1,1.2,2,2,1,'var(--light)');o.add(12,o.pol([o.p(7,1.6,1.2),o.p(7,2.4,1.2),o.p(9,2.4,0),o.p(9,1.6,0)],'var(--red)'));
+ o.box(9.5,.3,0,4,.4,1.6,'var(--wood)');[[10,3],[12,3.5]].forEach(([x,y])=>{const p=o.p(x,y,.3);o.add(x+y,`<ellipse cx="${n2(p[0])}" cy="${n2(p[1])}" rx="9" ry="6" fill="var(--rubber)" stroke="var(--ink)" stroke-width=".6"/>`)});
+ o.box(3,6.5,0,2.5,1.2,.5,'var(--wood)');o.bench(9,8,3);o.man(2.5,2.5,.5,'var(--red)',1);o.man(6,7.2,0,'var(--blue)',1);o.man(10.5,8.4,0,'var(--mute)');
+ o.tag(1,2.6,2.6,1.8);o.tag(2,6,2,3.2);o.tag(3,11.5,.5,2.6);o.tag(4,10.5,8.2,2.2);o.render(svg)};
+ILL.cinema=svg=>{const o=Iso(10);
+ o.flat(-1,-1,16,18,'var(--grass)');
+ o.box(2.5,.4,.6,9,.2,4.2,'var(--bg)');o.post(2.6,.5,0,4.8,'var(--dark)',2);o.post(11.4,.5,0,4.8,'var(--dark)',2);
+ [[4,4],[6,4.5],[8,4],[10,4.6]].forEach(([x,y])=>{const p=o.p(x,y,.25);o.add(x+y,`<ellipse cx="${n2(p[0])}" cy="${n2(p[1])}" rx="8" ry="5" fill="var(--rubber3)" stroke="var(--ink)" stroke-width=".6"/>`)});
+ for(let i=0;i<4;i++)o.box(1,7+i*1.6,0,12,1.6,(i+1)*.45,'var(--stone)',{top:i%2?'var(--grassd)':'var(--stone)'});
+ o.post(7,14.5,1.8,1.5,'var(--dark)',2);o.box(6.7,14.2,3.3,.6,.6,.3,'var(--ink)');
+ o.line([[0,6,3],[14,6,3]],'var(--light)',1,{dash:'2 5',k:1e3});o.man(5,9,.9,'var(--blue)');o.man(9,10.5,1.35,'var(--red)');
+ o.tag(1,7,.5,5.6);o.tag(2,7,10,3);o.tag(3,7,14.5,4.4);o.render(svg)};
+ILL.farm=svg=>{const o=Iso(12);
+ o.flat(-1,-1,16,12,'var(--deck)');
+ for(let i=0;i<3;i++)for(let j=0;j<3;j++){const x=1+i*3.2,y=1+j*3;o.box(x,y,0,2.6,1.2,.6,'var(--wood)',{top:'var(--soil)'});for(let t=0;t<4;t++)o.bush(x+.4+t*.6,y+.6,.22,.6)}
+ o.box(11,6.5,0,2.5,2,2.2,'var(--wood)');o.box(11.3,1,0,1.2,1.2,1.8,'var(--rubber2)');o.box(11.3,3,0,.9,.9,.8,'var(--dark)');
+ o.man(4,6.6,0,'var(--blue)');o.man(7.5,3.6,0,'var(--red)');
+ o.tag(1,4.3,4.6,1.6);o.tag(2,12,7.5,3.2);o.tag(3,11.9,1.6,2.8);o.render(svg)};
+ILL.padel=svg=>{const o=Iso(11);
+ o.flat(-1,-1,22,12,'var(--stone)',0,{ord:-1});o.flat(0,0,20,10,'var(--court)');
+ const ln=(a,b)=>o.line([a,b],'#fff',1.4,{k:-3e4});ln([3,0],[3,10]);ln([17,0],[17,10]);ln([3,5],[17,5]);
+ o.box(9.97,0,0,.06,10,.88,'var(--ink)',{op:.45});
+ o.fence(0,0,20,10,4,'var(--dark)',2.5,'var(--glass)');o.man(5,3,0,'var(--blue)');o.man(15,7,0,'var(--red)');
+ o.tag(1,10,5,1.8);o.tag(2,0,5,4.8);o.render(svg)};
+ILL.golf=svg=>{const o=Iso(13);
+ o.flat(0,0,9,7,'var(--court2)');o.box(0,-.2,0,9,.2,3,'var(--bg)');o.box(-.2,0,0,.2,7,3,'var(--paper)');
+ o.flat(3.5,3.2,2,1.5,'var(--grassd)',0,{ord:1});o.box(4.2,6.3,2.6,.6,.4,.3,'var(--ink)',{k:900});o.box(6.5,5.6,0,2.2,.9,.45,'var(--rubber2)');
+ o.man(4.5,4,0,'var(--blue)');o.tag(1,4.5,0,3.6);o.tag(2,4.5,4,2.4);o.render(svg)};
+ILL.sensory=svg=>{const o=Iso(11);
+ o.flat(-1,-1,18,13,'var(--grass)');o.flat(0,4.5,16,2,'var(--stone)',0,{ord:1});o.flat(7,0,2,11,'var(--stone)',0,{ord:1});
+ [[1,1],[10,1],[1,7.5],[10,8]].forEach(([x,y],i)=>{o.box(x,y,0,5,2.3,.75,'var(--stone)',{top:'var(--grassd)'});for(let t=0;t<4;t++)o.bush(x+.7+t*1.2,y+1.1,.3,.75,i%2?'var(--rubber2)':'var(--light)')});
+ o.line([[0,6.6,.9],[7,6.6,.9]],'var(--dark)',1.4,{k:1e3});o.box(7.6,5,0,.8,.8,.7,'var(--stone)');o.basin(7.7,5.1,.6,.6,'var(--water)',.7,{k:20});
+ o.bench(12,4,2.5);o.box(12,4,.45,.1,.5,.25,'var(--wood)');o.man(4,5.5,0,'var(--blue)');o.man(13,4.2,0,'var(--mute)');o.tree(15,11,4,1.4);
+ o.tag(1,3.5,2,1.8);o.tag(2,3.5,6.6,1.8);o.tag(3,8,5.4,1.6);o.tag(4,13,4.2,2.2);o.render(svg)};
+ILL.bikehub=svg=>{const o=Iso(12);
+ o.flat(-.5,-.5,15,8,'var(--conc)');
+ for(let i=0;i<6;i++){const x=1+i*1.1;o.box(x,0,0,.08,.08,2.2,'var(--dark)');[.4,1.6].forEach(z=>{const p=o.p(x+.3,.8,z),q=o.p(x+.3,1.8,z);o.add(x+2,`<ellipse cx="${n2(p[0])}" cy="${n2(p[1])}" rx="3.5" ry="5.5" fill="none" stroke="var(--ink)" stroke-width="1.1"/><ellipse cx="${n2(q[0])}" cy="${n2(q[1])}" rx="3.5" ry="5.5" fill="none" stroke="var(--ink)" stroke-width="1.1"/>`)})}
+ o.post(9,2,0,1.3,'var(--dark)',2);o.box(8.6,1.8,1.3,.8,.4,.1,'var(--red)');o.box(11,0,0,3,1.2,1.8,'var(--ok)');o.box(10.8,-.2,2.4,3.4,1.8,.12,'var(--dark)',{op:.5,k:900});
+ o.man(7.5,4,0,'var(--blue)');o.tag(1,3.5,1,3);o.tag(2,9,2,2.2);o.tag(3,12.5,.6,3.2);o.render(svg)};
+
+/* ---- trend cards ---- */
+const TRN=[
+ {id:'pickle',c:'sport',b:'hot',t:'Pickleball courts',s:[['Court','13.41 × 6.10 m'],['Overall','18.3 × 9.1 m'],['Fence','3 m, acoustic screen']],ol:['Kitchen (non-volley zone) 2.13 m each side of the net','Acoustic fence or screen on sides facing homes'],p:'The fastest-growing sport in Vietnam since 2024. Two courts fit on one tennis court. Courts in residential areas, and those used early morning or at night, are now a priority for HCMC inspections, so plan booking hours and distance to bedrooms.'},
+ {id:'cowork',c:'work',b:'hot',t:'Co-working lounge',s:[['Seat','4 to 6 m²'],['Seats','2 to 4% of apartments'],['Booths','1 per 15 seats']],ol:['Long shared tables','Phone booths','Meeting room','Print and post','Lounge and coffee'],p:'Replaces the old business centre. Needs strong Wi-Fi, power at every seat, acoustic ceiling and booking. Put it near the lobby so couriers and guests do not go deeper into the building.'},
+ {id:'wellness',c:'well',b:'hot',t:'Wellness and spa deck',s:[['Sauna','2 × 2 m per 4 users'],['Cold plunge','0.9 to 1.2 m deep'],['Yoga','3 to 4 m² per mat']],ol:['Sauna','Steam room','Cold plunge','Yoga deck'],p:'Wellness is the main theme of 2026 launches in HCMC and Hanoi: sauna, steam, contrast bathing and a yoga or meditation deck next to the pool changing rooms. Wet floors need slip-resistant finishes and drains.'},
+ {id:'skygarden',c:'well',b:'hot',t:'Sky garden and sky lounge',s:[['Guard','1.4 m'],['Soil','0.6 to 1.2 m'],['Load','planting + people + water']],ol:['Planted terraces','Glass sky lounge','Sky pool','Glass guard 1.4 m'],p:'Turns the roof into the most valuable amenity. A used roof changes the fire height counted under QCVN 04:2021/BXD 1.4.12 and needs protected escape; wind on tall roofs limits tree size and loose furniture.'},
+ {id:'petpark',c:'fam',b:'new',t:'Pet park and wash station',s:[['Area','100 m² or more'],['Fence','1.2 m, double gate'],['Wash','raised tub, hot water']],ol:['Agility hurdles, tunnel and ramp','Wash station with drain and hair trap','Double-gate entry'],p:'The uploaded standard lists pet amenities. Pet ownership in Vietnamese cities is rising and the building rules let the management board set pet rules; give pets their own lift or lift times, and a route that avoids the pool and playground.'},
+ {id:'ev',c:'daily',b:'new',t:'EV charging hub',s:[['Priority','outdoors first'],['Fire','separate compartment'],['Monitoring','24/7']],ol:['Charger at each bay','Solar canopy','Fire cabinet and cut-off'],p:'From 15 Dec 2026 Amendment 01:2026 to QCVN 04 sets the order outdoors, ground level, semi-basement, basement 1; a separate fire compartment for indoor charging; and 24-hour monitoring. See the Parking Explorer for bay counts.'},
+ {id:'lockers',c:'daily',b:'new',t:'Smart parcel and cold lockers',s:[['Lockers','15 to 25 per 100 units'],['Cold','10% of lockers'],['Place','lobby, 24h access']],ol:['Smart lockers','Chilled locker','Storage cages','Bike racks','E-bike charging'],p:'Online shopping and food delivery mean dozens of couriers a day. Lockers by the lobby keep couriers out of the lift lobbies, which also helps security.'},
+ {id:'jog',c:'sport',b:'',t:'Jogging loop',s:[['Lane','1.5 to 2.0 m'],['Loop','200 to 500 m'],['Surface','EPDM rubber']],ol:['Distance markers every 50 m','Shaded by trees inside the loop'],p:'A loop round the podium garden or the site edge, with shade and lighting for 5 am and evening use. Keep it off the pool deck and away from the playground entrance.'},
+ {id:'kidsclub',c:'fam',b:'',t:'Indoor kids club',s:[['Area','60 to 150 m²'],['Ratio','1 adult zone per room'],['Floor','soft, washable']],ol:['Ball pit','Soft play with slide','Books and reading nook','Parents\' bench with view'],p:'A rain-proof play space for the monsoon months and midday heat. Ground or podium level, near WCs and the lobby café, with a glass wall so parents can see in.'},
+ {id:'cinema',c:'work',b:'',t:'Outdoor cinema and amphitheatre',s:[['Step','0.45 m rise, 1.5 m deep'],['Screen','8 × 4.5 m'],['Seats','about 0.5 m² each']],ol:['Screen or projection wall','Grass and stone terraces','Projector post'],p:'Doubles as a stage for community events and Tết celebrations. Check noise and lighting on nearby apartments; end evening shows by 10 pm.'},
+ {id:'farm',c:'fam',b:'',t:'Community farm',s:[['Bed','1.2 × 2.6 m'],['Height','0.6 to 0.75 m'],['Water','rain tank + tap']],ol:['Raised beds','Tool shed','Rainwater tank and compost'],p:'Raised beds on the podium or roof, rented to households. Good for older residents and children, and it shows the green credentials buyers ask about.'},
+ {id:'padel',c:'sport',b:'new',t:'Padel court',s:[['Court','20 × 10 m'],['Walls','3 m glass + mesh to 4 m'],['Clear height','6 m or more']],ol:['Net at mid-court','Glass end walls and mesh'],p:'Popular in high-end projects across Asia. Smaller than tennis and playable in doubles, but the glass enclosure costs more and needs a firm base.'},
+ {id:'golf',c:'sport',b:'',t:'Golf simulator and games room',s:[['Room','5 × 6 m or more'],['Height','3.0 m or more'],['Screen','impact screen']],ol:['Impact screen and projector','Hitting mat'],p:'An indoor amenity that works at night and in rain. Pair it with a games or e-sports room and booking.'},
+ {id:'sensory',c:'well',b:'',t:'Sensory and healing garden',s:[['Planter','0.75 m high'],['Path','1.5 m, firm'],['Rails','along paths']],ol:['Raised scented planters','Handrail along the path','Water bowl','Benches with arms'],p:'For an ageing population and for children with special needs: scent, texture, the sound of water, shade and seats every 30 m. Step-free routes follow QCVN 10:2024/BXD.'},
+ {id:'bikehub',c:'daily',b:'',t:'Bike and e-scooter hub',s:[['Rack','two-tier'],['Repair','stand + pump'],['Charging','outdoor lockers']],ol:['Two-tier racks','Repair stand','Charging lockers outdoors'],p:'Fires from e-bike batteries in apartment basements have led to stricter rules. Charge outdoors or in a separate compartment, never in corridors or the main basement.'}
+];
+
+/* ================= PLANNER ================= */
+const PP={s:{N:300,R:3,S:5000},m:{N:1000,R:3,S:15000},l:{N:2500,R:3,S:35000},t:{N:6000,R:3,S:90000}};
+function planCalc(){
+ const N=num('pN'),R=num('pR'),S=num('pS'),m=+segV('pSeg'),hi=$('pHi').checked,kg=$('pKg').checked,P=N*R;
+ const r={N,R,S,m,hi,kg,P};
+ r.comm=.8*N;r.green=.2*S;r.kSeats=kg?Math.ceil(P*50/1000):0;r.kLo=r.kSeats*6;r.kHi=r.kSeats*8;
+ r.pLo=Math.round(P*65/1000);r.pHi=Math.round(P*80/1000);r.hLo=Math.max(20,40*N/1000);r.hHi=Math.max(30,60*N/1000);r.shop=80;
+ r.gym=Math.max(100,.2*N*m);r.pool=clamp(.35*N*m,120,1500);r.kpool=r.pool*.12;r.play=Math.max(100,.15*N*m);
+ r.club=N>=500?clamp(.08*N*m,60,250):0;r.bbq=Math.max(2,Math.ceil(N*m/175));r.seats=Math.max(8,Math.round(.03*N*m));r.cow=r.seats*5;
+ r.pet=N>=300?Math.max(100,Math.round(.1*N)):0;r.lock=Math.ceil(N*.2);r.courts=Math.max(1,Math.floor(N*m/700));r.change=Math.max(40,r.pool*.2);
+ r.indoor=r.comm+r.gym+(kg?r.kHi:0)+r.hHi+r.shop+r.cow+r.club+r.change;
+ r.outdoor=r.pool+r.kpool+r.play+r.bbq*30+r.pet+r.courts*167;
+ r.gp=2*P;return r}
+function planUI(){
+ const r=planCalc();store.set('am-plan',{N:r.N,R:r.R,S:r.S,m:r.m});
+ $('pBig').textContent=f0(r.indoor+r.outdoor)+' m²';
+ $('pVer').innerHTML=`of amenity space for <b>${f0(r.N)}</b> apartments and about <b>${f0(r.P)}</b> residents: <b>${f0(r.indoor)} m²</b> indoors and <b>${f0(r.outdoor)} m²</b> outdoors.`;
+ $('pKv').innerHTML=kv([['Community room (legal minimum)',f0(r.comm)+' m²'],['Planted area, 20% of the lot',f0(r.green)+' m²'],['Pool water area',f0(r.pool)+' m²'],['Kindergarten places',r.kg?f0(r.kSeats):'outside the project'],['Pickleball courts',f0(r.courts)],['BBQ stations',f0(r.bbq)]]);
+ const c=[];
+ c.push(li('ok',`Community room at least ${f0(r.comm)} m² (0.8 m² × ${f0(r.N)} apartments).`,'QCVN 04:2021/BXD 2.2.7a'));
+ c.push(li('ref','With several buildings, one shared room is allowed only within 300 m of every lobby.','QCVN 04:2021/BXD 2.2.7b'));
+ c.push(li(r.hi?'ok':'inf',r.hi?`Plant at least ${f0(r.green)} m² of the ${f0(r.S)} m² lot (20%).`:`Lower buildings: check the planting share in QCVN 01:2026/BXD Table 11 for the lot's use.`,'QCVN 01:2026/BXD 2.5.5, Table 11 (from 1 Jan 2027)'));
+ c.push(li('inf',`At the residential-unit level the plan needs about ${f0(r.gp)} m² of public green land (2 m² per person). Most of it sits outside the lot, in the area plan.`,'QCVN 01:2026/BXD 2.2.3.1'));
+ if(r.kg)c.push(li('ref',`Kindergarten for ${f0(r.kSeats)} children needs its own entrance and play yard if it sits in the podium.`,'QCVN 01:2026/BXD 2.6.2.2'));
+ c.push(li('inf',`Primary school places: ${f0(r.pLo)} to ${f0(r.pHi)} (65 to 80 per 1,000 people), usually provided in the area plan, not in the lot.`,'Uploaded standard; QCVN 01:2026/BXD Table 6'));
+ if(r.N>=1500)c.push(li('ref','Large project: split amenities into two clusters so no lobby is more than 300 m from the community room and pool.','Office practice'));
+ $('pChk').innerHTML=c.join('');
+ const rows=[
+  ['Community room',f0(r.comm)+' m²','0.8 m² per apartment, QCVN 04:2021/BXD 2.2.7',TR],
+  ['Planted area in the lot',f0(r.green)+' m²','20% of the lot, QCVN 01:2026/BXD Table 11',TR],
+  ['Kindergarten',r.kg?`${f0(r.kSeats)} places, ${f0(r.kLo)}–${f0(r.kHi)} m²`:'Outside','50 per 1,000 people, 6 to 8 m² per child',TP],
+  ['Primary school (area plan)',`${f0(r.pLo)}–${f0(r.pHi)} places`,'65 to 80 per 1,000 people',TP],
+  ['Clinic and pharmacy',`${f0(r.hLo)}–${f0(r.hHi)} m²`,'40 to 60 m² per 1,000 apartments',TP],
+  ['Convenience shop','≥ 80 m²','Ground floor, raw handover',TP],
+  ['Gym and studio',f0(r.gym)+' m²','0.2 m² per apartment × segment, 100 m² minimum',TB],
+  ['Changing, showers, sauna',f0(r.change)+' m²','About 20% of pool water area',TB],
+  ['Main pool (water)',f0(r.pool)+' m²','0.35 m² per apartment × segment',TB],
+  ['Children\'s pool (water)',f0(r.kpool)+' m²','About 12% of the main pool',TB],
+  ['Playground',f0(r.play)+' m²','0.15 m² per apartment × segment, 100 m² minimum',TB],
+  ['Indoor kids club',r.club?f0(r.club)+' m²':'Optional','From 500 apartments',TB],
+  ['Co-working lounge',`${f0(r.seats)} seats, ${f0(r.cow)} m²`,'3% of apartments, 5 m² per seat',TB],
+  ['BBQ stations',f0(r.bbq),'1 per about 175 apartments × segment',TB],
+  ['Pickleball courts',f0(r.courts)+` (${f0(r.courts*167)} m²)`,'1 per 700 apartments × segment; 18.3 × 9.1 m each',TB],
+  ['Pet park',r.pet?f0(r.pet)+' m²':'Optional','From 300 apartments, 0.1 m² per apartment',TB],
+  ['Parcel lockers',f0(r.lock)+' compartments','20 per 100 apartments',TB]];
+ $('progB').innerHTML=rows.map(a=>`<tr><td data-l="Amenity">${a[0]}</td><td data-l="Size">${a[1]}</td><td data-l="Basis">${a[2]}</td><td data-l="Status">${a[3]}</td></tr>`).join('');
+ drawPlan(r)}
+function drawPlan(r){const o=D2();const F=2.9,FH=6,D=-2*FH-.4,BW=110;
+ const Z=(x,y,w,h,st,t,a)=>{const f={r:'var(--redbg)',a:'var(--amberbg)',b:'var(--bluebg)',g:'var(--paper)'}[st],s={r:'var(--red)',a:'var(--amber)',b:'var(--blue)',g:'var(--mute)'}[st];o.r(x,y,w,h,f,{st:s,sw:1.4});o.tx(x+w/2,y+h/2-(a?1.3:0),t,{s:.78,b:1});if(a)o.tx(x+w/2,y+h/2+1.3,a,{s:.72,c:s})};
+ o.r(-26,0,164,5,'var(--soil)',{op:.35,st:'none'});o.l(-26,0,138,0,'var(--ink)',2);
+ Z(0,.4,84,4.4,'b','Basement: parking, EV charging, bikes','');Z(84,.4,26,4.4,'g','Pool plant','');
+ const row=(arr,y)=>{const tot=arr.reduce((a,b)=>a+b[0],0);let x=0;arr.forEach(([w,st,t,a])=>{if(!w)return;const ww=w*BW/tot;Z(x,y,ww,FH,st,t,a);x+=ww})};
+ row([[r.kg?18:0,'a','Kindergarten',r.kg?f0(r.kHi/2)+' m²':''],[16,'b','Lobby, lockers',f0(r.lock)+' lockers'],[12,'a','Shop','≥ 80 m²'],[11,'a','Clinic',f0(r.hHi)+' m²'],[9,'g','Office',''],[14,'b','Co-working',f0(r.cow)+' m²']],-FH);
+ row([[r.kg?18:0,'a','Kindergarten',r.kg?f0(r.kHi/2)+' m²':''],[18,'r','Community',f0(r.comm)+' m²'],[16,'b','Gym',f0(r.gym)+' m²'],[r.club?14:0,'b','Kids club',f0(r.club)+' m²'],[14,'g','Changing',f0(r.change)+' m²']],-2*FH);
+ o.r(0,D,BW,.4,'var(--conc)');
+ o.r(2,D-1.2,27,1.2,'var(--water)');o.tx(15.5,D-3.2,'Pool '+f0(r.pool)+' m²',{s:.8,b:1,c:'var(--blue)'});
+ o.r(31,D-.6,7,.6,'var(--water)');o.tx(34.5,D-7.6,'Kids pool',{s:.75,c:'var(--blue)'});
+ o.r(40,D-.3,11,.3,'var(--rubber)');o.tx(45.5,D-3.2,'Play '+f0(r.play)+' m²',{s:.75,b:1});
+ o.r(53,D-.3,9,.3,'var(--wood)');o.l(53.5,D,53.5,D-3,'var(--dark)',2);o.l(61.5,D,61.5,D-3,'var(--dark)',2);o.r(53,D-3.3,9,.3,'var(--dark)');o.tx(57.5,D-7.6,r.bbq+' BBQ',{s:.75,b:1});
+ o.r(64,D-.3,15,.3,'var(--court)');for(let xx=64;xx<=79;xx+=3)o.l(xx,D,xx,D-3,'var(--dark)',1);o.l(64,D-3,79,D-3,'var(--dark)',1);o.tx(71.5,D-5.2,r.courts+' pickleball',{s:.75,b:1});
+ [30,39.5].forEach(xx=>o.tree(xx,D,4.5,1.4));
+ const tx0=83,tw=26,top=D-26;o.r(tx0,top,tw,26,'var(--bldg)',{op:.85});for(let y=D-3.2;y>top;y-=3.2)o.l(tx0,y,tx0+tw,y,'var(--mute)',.6);
+ o.tx(tx0+tw/2,D-13,'Residential floors',{s:.75,c:'var(--mute)'});
+ o.r(tx0,top-.4,tw,.4,'var(--conc)');o.r(tx0+1.5,top-1.6,11,1.2,'var(--grass)',{st:'var(--treed)'});o.tree(tx0+4,top-.4,4,1.3);o.tree(tx0+9,top-.4,3.6,1.2);o.r(tx0+14,top-3.6,10,3.2,'var(--glass)');o.tx(tx0+tw/2,top-7.4,'Sky garden, sky lounge',{s:.8,b:1});
+ o.r(-24,-.2,20,.2,'var(--grass)');o.pl([[-24,0],[-24,-1.3],[-4,-1.3],[-4,0]],'var(--dark)',1.2);o.tree(-21,0,3,1.1);o.tx(-14,-7.2,r.pet?'Pet park':'Pet park (opt.)',{s:.75,b:1});if(r.pet)o.tx(-14,-5,f0(r.pet)+' m²',{s:.72});
+ o.r(114,-.25,22,.25,'var(--rubber)');o.tree(120,0,4.5,1.6);o.tree(130,0,4.5,1.6);o.tx(125,-9.4,'Jogging, garden',{s:.75,b:1});o.tx(125,-7.2,f0(r.green)+' m² planted',{s:.72,c:'var(--ok)'});
+ o.render($('svP'),{F})}
+
+/* ================= POOL ================= */
+const WP={lap:{L:25,W:12.5,S:1.0,D:1.4,K:.45,loc:'p',inf:0,kid:1},res:{L:30,W:14,S:0.9,D:1.3,K:.4,loc:'g',inf:0,kid:1},sky:{L:30,W:6,S:1.2,D:1.3,K:.4,loc:'r',inf:1,kid:0},sm:{L:16,W:7,S:0.9,D:1.3,K:.4,loc:'p',inf:0,kid:1}};
+function poolUI(){
+ const L=num('wL'),W=num('wW');let S=num('wS'),D=num('wD');const K=num('wK'),loc=segV('wLoc'),inf=$('wInf').checked,kid=$('wKid').checked;
+ if(D<S){D=S;setPair('wD',D)}
+ store.set('am-pool',{L,W,S,D,K,loc,inf,kid});
+ const area=L*W,avg=(S+D)/2,vol=area*avg,diff=D-S,lim=L>=25?1:.5;
+ const x1=S>1?0:(D<=1?L:(1-S)/(D-S)*L);const shA=x1*W,dpA=area-shA;
+ const cap=Math.floor(shA/1+dpA/2),lg=Math.max(1,Math.ceil(area/200)),lanes=Math.floor(W/2.5);
+ const kA=kid?area*.12:0,flow=vol/5,load=D*9.81;
+ $('wBig').textContent=f0(area)+' m²';
+ $('wVer').innerHTML=`of water, <b>${f0(vol)} m³</b>, average depth <b>${f2(avg)} m</b>${lanes?`, ${lanes} lanes of 2.5 m`:''}.`;
+ $('wKv').innerHTML=kv([['Lifeguards (1 per 200 m²)',f0(lg)],['Bathers at once (density rule) '+V,f0(cap)],['Non-swimmer zone (≤ 1.0 m)',f1(x1)+' m from shallow end'],['Water load at deep end',f1(load)+' kN/m²'],['Filtration at 5 h turnover',f0(flow)+' m³/h'],kid?['Children\'s pool',f0(kA)+' m², '+f2(K)+' m deep']:['Children\'s pool','none'],inf?['Balance tank (surge) '+V,f1(L*.05+cap*.075)+' m³']:['Overflow','skimmer or perimeter gutter']]);
+ const c=[];
+ c.push(li(L>=12&&W>=6||area>=72?'ok':'bad',`Pool at least 6 × 12 m or the same area: ${f1(L)} × ${f1(W)} m.`,'Circular 03/2018/TT-BVHTTDL, pools run as a sports service'));
+ c.push(li(diff<=lim+1e-9?'ok':'bad',`Depth difference ${f2(diff)} m; limit ${lim} m for a pool ${L>=25?'25 m or longer':'shorter than 25 m'}, floor sloped evenly.`,'Circular 03/2018/TT-BVHTTDL'));
+ c.push(li(x1>=2?'ok':'ref',x1>=2?`Non-swimmer area up to 1.0 m deep: the first ${f1(x1)} m.`:'Little or no area 1.0 m deep or less: weak swimmers have nowhere to stand. Start the shallow end at 0.9 m or less, or add a children\'s pool.','Circular 03/2018/TT-BVHTTDL'));
+ c.push(li('ref',D<1.4?'Mark the whole pool "No diving" (depth under 1.4 m).':'Mark "No diving" where the depth is under 1.4 m.','Circular 03/2018/TT-BVHTTDL '+V));
+ if(D<1.35)c.push(li('inf','No starting blocks: they need 1.35 m of water or more.','Circular 03/2018/TT-BVHTTDL'));
+ c.push(li('ref','6 rescue poles (2.5 m, red and white), 6 lifebuoys, lifeguard chair 1.5 m above the water, 300 lux over the water.','Circular 03/2018/TT-BVHTTDL'));
+ if(kid)c.push(li(K<=.6?'ok':'bad',`Children's pool ${f2(K)} m deep; keep it 0.3 to 0.6 m and fence it off from the main pool.`,'Office practice '+V));
+ if(loc!=='g')c.push(li('ref',`Structure under the pool carries about ${f1(load)} kN/m² of water plus the shell and finishes; check deflection and crack width for watertightness.`,'Structural engineer'));
+ if(loc==='r')c.push(li('ref','A used roof counts toward the fire height and needs a protected escape route from the deck; guard at least 1.4 m.','QCVN 04:2021/BXD 1.4.12, 2.2.12; QCVN 06:2022/BXD'));
+ if(inf)c.push(li('inf','Vanishing edge: level the weir to ±2 mm, catch trough 0.6 m or wider, balance tank on the floor below.','Office practice'));
+ $('wChk').innerHTML=c.join('');
+ drawPoolS(L,S,D,K,kid,inf,loc,x1);drawPoolP(L,W,kid,kA,lg)}
+function drawPoolS(L,S,D,K,kid,inf,loc,x1){const o=D2(),e=3;
+ const kx=kid?-9:0;
+ o.r(kx-1.5,-.02,L-kx+(inf?3.5:2.5),.02,'var(--deck)');
+ const bot=D*e+1;o.pg([[kx-1.5,0],[L+(inf?3:2),0],[L+(inf?3:2),bot],[kx-1.5,bot]],'var(--conc)');
+ if(loc!=='g'){o.r(kx-1.5,bot,L-kx+(inf?4.5:3.5),.6,'var(--conc)');o.hatch(kx-1.5,bot,L-kx+(inf?4.5:3.5),.6);}
+ o.pg([[0,0],[L,0],[L,D*e],[0,S*e]],'var(--water)');
+ if(x1>0)o.r(0,-.9,x1,.5,'var(--okbg)',{st:'var(--ok)',sw:1});if(x1>0)o.tx(x1/2,-.65,'Non-swimmer ≤ 1.0 m',{s:.75,c:'var(--ok)'});
+ const xd=D<1.4?L:(S>=1.4?0:(1.4-S)/(D-S)*L);if(xd>0)o.r(0,-1.7,xd,.5,'var(--redbg)',{st:'var(--red)',sw:1});if(xd>0)o.tx(xd/2,-1.45,'No diving',{s:.75,c:'var(--red)'});
+ if(inf){o.r(L,-.1,.3,.1,'var(--stone)');o.r(L+.3,.3,1.4,1,'var(--water)',{op:.7});o.tx(L+1,2.2,'Trough',{s:.7})}
+ if(kid){o.pg([[kx,0],[kx+7,0],[kx+7,K*e],[kx+2,K*e*.7],[kx,0]],'var(--water)');o.l(kx+8,0,kx+8,-1.2*1,'var(--dark)',2);o.tx(kx+3.5,-1,'Kids',{s:.75,b:1})}
+ o.dh(0,L,-2.6,f1(L)+' m');o.dv(-.6,0,S*e,f2(S));o.dv(L+.6,0,D*e,f2(D));
+ o.man(L*.25,S*e*.7+.1,1.7*e*.5,'var(--mute)');
+ o.tx(L/2,D*e+(loc!=='g'?2.1:1.6),'Vertical scale ×3',{s:.7,c:'var(--mute)'});
+ o.render($('svPS'),{F:Math.max(1,(L+12)/40)})}
+function drawPoolP(L,W,kid,kA,lg){const o=D2(),dk=2;
+ o.r(-dk,-dk,L+2*dk,W+2*dk,'var(--deck)');o.r(0,0,L,W,'var(--water)');for(let y=2.5;y<W-.5;y+=2.5)o.l(.5,y,L-.5,y,'var(--waterd)',1.5,'8 6');
+ if(kid){const kl=clamp(Math.sqrt(kA*1.4),3,12),kw=kA/kl;o.r(-dk-kl-4,0,kl+4,Math.max(kw+4,W),'var(--deck)');o.r(-dk-kl-2,2,kl,kw,'var(--water)');o.l(-dk-1,0,-dk-1,Math.max(kw+4,W),'var(--dark)',2,'2 2');o.tx(-dk-2-kl/2,2+kw/2,'Kids',{s:.8,b:1})}
+ for(let i=0;i<lg;i++){const x=L*(i+1)/(lg+1);o.r(x-.4,W+dk*.35,.8,.8,'var(--red)')}
+ o.dh(0,L,-dk-.8,f1(L)+' m');o.dv(L+dk+.8,0,W,f1(W)+' m');o.tx(L/2,W+dk+1.4,'Lifeguard posts (red)',{s:.7,c:'var(--red)'});
+ o.render($('svPP'),{F:Math.max(.9,(L+16)/42)})}
+
+/* ================= COURTS ================= */
+const CT={pk:{n:'Pickleball',L:13.41,W:6.10,OL:18.29,OW:9.14,f:'3 m mesh; acoustic panels facing homes',lx:'200–300 lux',src:'USA Pickleball'},
+ bd:{n:'Badminton',L:13.40,W:6.10,OL:17.4,OW:10.1,f:'Indoors preferred; outdoors needs wind shelter',lx:'300 lux',src:'BWF Laws; TCVN 4205:2012'},
+ tn:{n:'Tennis',L:23.77,W:10.97,OL:36.57,OW:18.29,f:'3 to 3.6 m mesh',lx:'300 lux',src:'ITF Rules of Tennis'},
+ bh:{n:'Basketball half court',L:14,W:15,OL:16,OW:19,f:'Ball-stop 3 m behind the basket',lx:'200 lux',src:'FIBA (half of 28 × 15 m)'},
+ bf:{n:'Basketball full court',L:28,W:15,OL:32,OW:19,f:'Ball-stop 3 m at both ends',lx:'200 lux',src:'FIBA Official Basketball Rules'},
+ pd:{n:'Padel',L:20,W:10,OL:21,OW:11,f:'3 m glass ends and mesh to 4 m',lx:'300 lux',src:'FIP regulations'},
+ fs:{n:'5-a-side football',L:30,W:18,OL:32,OW:20,f:'4 to 6 m ball-stop netting',lx:'200 lux',src:'FIFA Futsal Laws: 25–42 × 16–25 m'},
+ tt:{n:'Table tennis',L:2.74,W:1.525,OL:8,OW:4,f:'Outdoor steel or concrete table, wind shelter',lx:'300 lux',src:'ITTF; competition area 14 × 7 m'}};
+function courtFit(c,A,B){const a=Math.floor(A/c.OL)*Math.floor(B/c.OW),b=Math.floor(A/c.OW)*Math.floor(B/c.OL);return a>=b?{n:a,rot:0}:{n:b,rot:1}}
+function courtUI(){const k=segV('cSp'),c=CT[k],A=num('cA'),B=num('cB');store.set('am-court',{k,A,B});
+ const f=courtFit(c,A,B);$('cBig').textContent=f.n+(f.n===1?' court':' courts');$('cBig').classList.toggle('zero',f.n>0);
+ $('cVer').innerHTML=f.n?`${c.n} fit${f.n===1?'s':''} in ${f1(A)} × ${f1(B)} m${f.rot?' (turned 90°)':''}.`:`${c.n} needs ${f1(c.OL)} × ${f1(c.OW)} m; the area is too small.`;
+ $('cKv').innerHTML=kv([['Playing area',`${f2(c.L)} × ${f2(c.W)} m`],['Overall with run-off',`${f2(c.OL)} × ${f2(c.OW)} m`],['Area per court',f0(c.OL*c.OW)+' m²'],['Fence',c.f],['Lighting',c.lx]]);
+ const ch=[li(f.n?'ok':'bad',f.n?`Fits with full run-off.`:'Does not fit with full run-off.',c.src),li('inf','Long axis north to south (±20°) so the low sun is not in the players\' eyes.','Office practice; TCVN 4205:2012'),li('inf','Fall to drain 0.5 to 1% across the court, never along the playing direction.','Office practice '+V)];
+ if(k==='pk'||k==='pd')ch.push(li('ref','Hard paddles are loud: keep 30 m or more from bedroom windows or add acoustic fencing, and set booking hours.','Office practice '+V));
+ $('cChk').innerHTML=ch.join('');drawCourt(c,k,A,B,f)}
+function courtLines(o,k,x,y,L,W){const w='#fff',lw=1.6,ln=(a,b,c,d)=>o.l(a,b,c,d,w,lw);
+ o.r(x,y,L,W,'var(--court)',{st:w,sw:lw});const mx=x+L/2;
+ if(k==='pk'){ln(mx,y,mx,y+W);ln(mx-2.13,y,mx-2.13,y+W);ln(mx+2.13,y,mx+2.13,y+W);ln(x,y+W/2,mx-2.13,y+W/2);ln(mx+2.13,y+W/2,x+L,y+W/2)}
+ if(k==='bd'){ln(mx,y,mx,y+W);ln(mx-1.98,y,mx-1.98,y+W);ln(mx+1.98,y,mx+1.98,y+W);ln(x+.76,y,x+.76,y+W);ln(x+L-.76,y,x+L-.76,y+W);ln(x,y+.46,x+L,y+.46);ln(x,y+W-.46,x+L,y+W-.46);ln(x,y+W/2,mx-1.98,y+W/2);ln(mx+1.98,y+W/2,x+L,y+W/2)}
+ if(k==='tn'){ln(mx,y,mx,y+W);ln(x,y+1.37,x+L,y+1.37);ln(x,y+W-1.37,x+L,y+W-1.37);ln(mx-6.4,y+1.37,mx-6.4,y+W-1.37);ln(mx+6.4,y+1.37,mx+6.4,y+W-1.37);ln(mx-6.4,y+W/2,mx+6.4,y+W/2)}
+ if(k==='pd'){ln(mx,y,mx,y+W);ln(mx-6.95,y,mx-6.95,y+W);ln(mx+6.95,y,mx+6.95,y+W);ln(mx-6.95,y+W/2,mx+6.95,y+W/2)}
+ if(k==='bh'||k==='bf'){const key=(bx,dir)=>{o.r(dir>0?bx:bx-5.8,y+W/2-2.45,5.8,4.9,'var(--rubber)',{st:w,sw:lw,op:.6});o.path(`M${bx},${y+.9} L${bx+dir*1.6},${y+.9} A6.75,6.75 0 0 ${dir>0?1:0} ${bx+dir*1.6},${y+W-.9} L${bx},${y+W-.9}`,'none',{st:w,sw:lw})};key(x,1);if(k==='bf'){key(x+L,-1);ln(mx,y,mx,y+W);o.c(mx,y+W/2,1.8,'none',{st:w,sw:lw})}else o.path(`M${x+L},${y+W/2-1.8} A1.8,1.8 0 0 0 ${x+L},${y+W/2+1.8}`,'none',{st:w,sw:lw})}
+ if(k==='fs'){ln(mx,y,mx,y+W);o.c(mx,y+W/2,3,'none',{st:w,sw:lw});o.r(x,y+W/2-4,6,8,'none',{st:w,sw:lw});o.r(x+L-6,y+W/2-4,6,8,'none',{st:w,sw:lw})}
+ if(k==='tt'){o.r(x,y,L,W,'var(--court)',{st:w,sw:lw});ln(mx,y-.15,mx,y+W+.15)}}
+function drawCourt(c,k,A,B,f){const o=D2();o.r(0,0,A,B,'var(--grass)',{dash:'6 4'});
+ const OL=f.rot?c.OW:c.OL,OW=f.rot?c.OL:c.OW,nx=Math.floor(A/OL),ny=Math.floor(B/OW),n=Math.min(f.n,12);let i=0;
+ const draw=(x,y)=>{o.r(x,y,OL,OW,'var(--court2)');if(f.rot){const g=D2();}const L=f.rot?c.W:c.L,W=f.rot?c.L:c.W;
+  if(f.rot){o.s.push(`<g transform="rotate(90 ${n2(x+OL/2)} ${n2(y+OW/2)})">`);const t=D2();courtLines(t,k,x+OL/2-c.L/2,y+OW/2-c.W/2,c.L,c.W);o.s.push(t.s.join(''));o.s.push('</g>')}
+  else courtLines(o,k,x+(OL-c.L)/2,y+(OW-c.W)/2,c.L,c.W)};
+ if(n===0){draw(0,0)}else{outer:for(let a=0;a<ny;a++)for(let b=0;b<nx;b++){if(i>=n)break outer;draw(b*OL,a*OW);i++}}
+ o.dh(0,OL,-1.2,f2(OL)+' m');o.dv(-1.2,0,OW,f2(OW)+' m');o.dh(0,A,B+1.6,'Available '+f1(A)+' m');
+ o.tx(Math.max(A,OL)+1.2,1,'N ↑',{a:'start',b:1,s:.9});
+ o.render($('svC'),{F:Math.max(.5,Math.max(A,OL)/36)})}
+
+/* ================= PLAYGROUND ================= */
+function playUI(){const H=num('yH'),ag=+segV('yAge');store.set('am-play',{H,ag});
+ const z=H<=1.5?1.5:2/3*H+.5;$('yBig').textContent=f2(z)+' m';
+ $('yVer').innerHTML=`impact area around the equipment for a free fall height of <b>${f1(H)} m</b>.`;
+ const sur=[['Grass or topsoil',H<=1.0],['Concrete, stone or asphalt',H<=.6],['Bark or wood chip 300 mm',H<=3],['Sand or fine gravel 300 mm',H<=3],['Wet-pour rubber or tiles',true]];
+ const t=[1.4,3.5,6][ag],fy=(2+2*z)**2;
+ $('yKv').innerHTML=kv([['Impact area beyond each side',f2(z)+' m'],['Footprint for a 2 × 2 m item',f0(fy)+' m²'],['Allowed surfacing',sur.filter(a=>a[1]).map(a=>a[0].split(' ')[0]).join(', ')]]);
+ const c=[li('ok',`Keep ${f2(z)} m free of obstacles and hard edges all round.`,'TCVN 12721-1:2020 / EN 1176-1 '+V)];
+ sur.forEach(([n,okk])=>c.push(li(okk?'ok':'bad',`${n}${n.startsWith('Wet')?`: tested to a critical fall height of ${f1(H)} m or more`:''}`,n.startsWith('Wet')?'TCVN 12722:2020 / EN 1177':'EN 1176-1 Table 4 '+V)));
+ const lim=[.6,1.5,3][ag];c.push(li(H<=lim?'ok':'bad',`Fall height ${f1(H)} m for ${['under 3s','3 to 6 year olds','6 to 12 year olds'][ag]}; keep it to ${f1(lim)} m or less.`,'Office practice '+V));
+ $('yChk').innerHTML=c.join('');drawPlay(H,z,ag)}
+function drawPlay(H,z,ag){const o=D2(),w=2;
+ o.r(-z-1.5,0,w+2*z+3,.5,'var(--soil)',{op:.4,st:'none'});o.r(-z,0,w+2*z,.3,'var(--rubber)');o.r(-z-1.5,0,1.5,.12,'var(--grass)');o.r(w+z,0,1.5,.12,'var(--grass)');
+ o.l(0,0,0,-H-1,'var(--dark)',3);o.l(w,0,w,-H-1,'var(--dark)',3);o.r(0,-H-.08,w,.08,'var(--wood)');o.l(0,-H-.7,w,-H-.7,'var(--dark)',2);
+ o.pl([[w,-H],[w+H*1.3,-.05]],'var(--light)',5);o.man(w*.5,-H,[.95,1.15,1.45][ag],'var(--red)');
+ o.dv(-.4,0,-H,f1(H)+' m');o.dh(-z,0,.9,f2(z)+' m');o.dh(w,w+z,.9,f2(z)+' m');
+ o.l(-z,-.05,-z,-1.2,'var(--red)',1.6,'4 3');o.l(w+z,-.05,w+z,-1.2,'var(--red)',1.6,'4 3');o.ext(w/2,-H-2.4);o.tx(w/2,-H-1.6,'Free height of fall',{s:.8,c:'var(--mute)'});
+ o.render($('svY'),{F:Math.max(.22,(w+2*z+3)/34)})}
+
+/* ================= DATA TABLES ================= */
+const SRC=[
+ ['Drop-off, pick-up and the residents\' car park entrance inside the security gate; 24-hour guards, smart access, CCTV (1.1, 1.2).','Matches QCVN 04:2021/BXD 2.1.9 (monitoring of shared spaces) and, for EV areas, 24-hour monitoring under Amendment 01:2026 (clause 3.5).','ok','Current'],
+ ['Welcome signage on the drop-off: water feature or sculpture (1.3).','Design principle; no rule. Keep the fire engine route and 4.5 m clear height past it.','inf','Principle'],
+ ['Drop-off canopy for convenient circulation (1.4).','Design principle. If the drop-off lane is a fire engine route, QCVN 06:2022/BXD clear height applies.','inf','Principle '+V],
+ ['Trash truck access separate from residence access (1.5).','Good practice; supports QCVN 04:2021/BXD 2.7 (waste stored no more than 1 day, bins moved the same day).','ok','Current'],
+ ['Internal roads in cubic stone to slow vehicles (1.6).','Design principle; check load and waterproofing on podium decks.','inf','Principle'],
+ ['Security fence that also adds privacy and mood (1.7).','Design principle; fence height and openness are set by the city architecture rules (HCMC 81/2026, Hanoi 73/2024).','ref','Check city rules '+V],
+ ['Ideal composition: pool, kids pool, jacuzzi, pavilion, BBQ, playground, gym, yoga, changing (2.1).','Office practice; the plan on this page follows it.','inf','Principle'],
+ ['Pool cannot be seen or reached by outsiders (2.2 privacy).','Principle; no numeric rule. Check sightlines from public paths and neighbouring windows.','inf','Principle'],
+ ['Open-view pools encouraged; sky pools (2.3, 2.6, 2.7).','A used roof counts toward fire height (QCVN 04:2021/BXD 1.4.12) and needs escape; guard height 1.4 m (2.2.12 and QCXDVN 05:2008).','ref','Add fire and guard checks'],
+ ['"To have a children\'s pool is a must" (2.4).','Developer rule, stricter than law. Circular 03/2018/TT-BVHTTDL governs pools run as a sports service.','ok','Keep'],
+ ['Chapters 3 to 5 (courts, playground, BBQ, joss paper burner, planting, finishes, lighting) listed in the contents.','The PDF pages for these chapters are not included. This page fills them from current Vietnamese standards (TCVN 4205:2012, TCVN 12721-1:2020, QCVN 10:2024/BXD) and office practice.','ref','Filled in here'],
+ ['Kindergarten: 50 children per 1,000 people.','Same figure as the place norm used under QCVN 01:2021/BXD '+V+'. QCVN 01:2026/BXD (from 1 Jan 2027) sets land per person instead: 0.60 m² per person for kindergartens.','ref','Update for 2027'],
+ ['Kindergarten 6 to 8 m² per child.','Reads as building floor area. TCVN 3907:2011 sets land area per child (lower in cities) '+V+'; check both. A draft revision of TCVN 3907 was published in 2025.','ref','Clarify'],
+ ['Kindergarten on floors 1 and 2; TCVN 3907:2011.','QCVN 01:2026/BXD 2.6.2.2 allows floors 1 and 2 of another building in existing areas if there is a separate play yard and entrance. TCVN 3907:2011 is still the current design standard '+V+'.','ok','Current'],
+ ['Primary school 65 to 80 places per 1,000 people; building ≤ 40%, garden ≥ 40%, traffic ≥ 20%.','65 per 1,000 is the planning norm in QCVN 01:2021/BXD '+V+'; QCVN 01:2026/BXD uses 0.65 m² of land per person. The 40/40/20 split follows the primary school design standard (TCVN 8793:2011) '+V+'.','ref','Update for 2027'],
+ ['Healthcare 40 to 60 m² per 1,000 apartments, pharmacy brand.','Developer standard; no national rule for a clinic inside a project. QCVN 01:2026/BXD groups health stations with other services at 0.20 m² per person in the residential unit.','inf','Developer standard'],
+ ['Commercial at least 80 m², ground floor, raw handover, grade A brand.','Developer standard. Commercial area in a mixed-use apartment building must match the approved planning and investment decision.','inf','Developer standard'],
+ ['Internal amenities: fitness, pool, community room, business centre, outdoor spaces, pet amenities, temporary parking, security, storage, maintenance, convenience shop.','Only the community room has a legal minimum: 0.8 m² per apartment (QCVN 04:2021/BXD 2.2.7). EV parking and charging follow Amendment 01:2026 from 15 Dec 2026.','ok','Add legal minimum'],
+ ['"Business centre" with computers and printers.','Replaced in today\'s market by a co-working lounge; see Trending amenities.','inf','Update']];
+const INT=[['Fitness centre','Exercise equipment and facilities for physical health.','Glass onto the pool; rubber floor for weights; 0.2 m² per apartment as a start.'],['Swimming pool','A way to cool off and relax on hot days.','Circular 03/2018 rules if run as a service; children\'s pool required by the developer.'],['Community room','Socialising, events, community activities.','Legal minimum 0.8 m² per apartment (QCVN 04:2021/BXD 2.2.7).'],['Business centre','Computers, printers, office equipment.','Now a co-working lounge with booths and booking.'],['Outdoor spaces','Courtyards, rooftop decks, gardens.','20% of the lot planted (QCVN 01:2026/BXD Table 11).'],['Pet amenities','Dog park, pet washing station.','Double-gate entry, wash station, separate route from pool and play.'],['Temporary parking','Convenient and secure parking.','Short-stay bays inside the security line; see Parking Explorer.'],['Security','Gated access, cameras, on-site guards.','QCVN 04:2021/BXD 2.1.9; 24-hour monitoring of EV areas.'],['Storage','Bike storage, storage lockers.','E-bike charging outdoors or in a separate fire compartment.'],['Maintenance services','On-site repair and upkeep.','Workshop on the service route next to the refuse room.'],['Convenience shop','Daily needs on site.','At least 80 m², ground floor, deliveries kept off residents\' routes.']];
+const NEEDS=[['Population and household size taken from the approved planning or investment decision','Sets every per-person figure'],['Share of families with children under 12','Sizes playground, kids pool, kids club, kindergarten'],['Share of residents over 60','Sizes sensory garden, seating, step-free routes'],['Pet ownership survey or market data','Pet park and pet lift rules'],['Work-from-home share','Co-working seats and booths'],['Car, motorbike, EV and e-bike ownership','Parking, EV charging and bike hub'],['Podium roof and roof areas available, with structural capacity','Where pools and soil can go'],['Operating budget and who runs each amenity','Avoids amenities that close after handover'],['Booking, access and opening hours agreed with the future management board','Noise and security'],['Local climate: shade by 9 am, rain cover for routes between amenities','Use through the monsoon and dry season']];
+const TPL=[['Amenity brief (copy and fill in)',`AMENITY BRIEF
+Project: ............................  Apartments: ......  Residents (approved): ......
+Segment: Affordable / Mid-range / High-end / Luxury
+Legal minimums
+- Community room: 0.8 m² × apartments = ...... m² (QCVN 04:2021/BXD 2.2.7)
+- Planted area: 20% of lot = ...... m² (QCVN 01:2026/BXD Table 11, from 1 Jan 2027)
+- EV charging: per Amendment 01:2026 to QCVN 04 (from 15 Dec 2026)
+Developer standard
+- Kindergarten: ...... places (50 per 1,000 people), ...... m²
+- Clinic and pharmacy: ...... m² (40 to 60 m² per 1,000 apartments)
+- Convenience shop: ...... m² (at least 80 m²)
+- Children's pool: yes
+Amenities chosen
+- Pool ...... m², lap lanes ......, location ground / podium / roof
+- Gym ...... m², studio ...... m²
+- Courts: pickleball ...... , other ......
+- Playground ...... m², kids club ...... m²
+- BBQ stations ......, co-working seats ......, pet park ...... m², lockers ......
+Operations
+- Operator: ......  Booking system: ......  Opening hours: ......`],['Pool safety checklist',`POOL SAFETY CHECKLIST (Circular 03/2018/TT-BVHTTDL for pools run as a sports service)
+[ ] Pool at least 6 × 12 m or the same area
+[ ] Floor slope even; depth difference within 1 m (25 m and longer) or 0.5 m (shorter)
+[ ] Signs: non-swimmer area (up to 1.0 m), swimmer area, no-diving area
+[ ] Starting blocks only where water is 1.35 m deep or more
+[ ] 1 lifeguard per 200 m² of water; chair 1.5 m above the water
+[ ] 6 rescue poles 2.5 m long, red and white; 6 lifebuoys
+[ ] 300 lux or more over the whole water surface
+[ ] Smooth, cleanable walls and floor; non-slip surrounds and changing floors
+[ ] Underwater lights at safety extra-low voltage; equipotential bonding`]];
+const QZ=[
+ ['How much community room does QCVN 04:2021/BXD require for 1,200 apartments?',['480 m²','960 m²','1,200 m²','No minimum'],1,'Clause 2.2.7a: 0.8 m² of usable area per apartment, so 0.8 × 1,200 = 960 m².'],
+ ['Two towers share one community room. How far may it be from each lobby?',['100 m','300 m','500 m','1 km'],1,'Clause 2.2.7b allows sharing in a group of buildings if the room is no more than 300 m from each building lobby.'],
+ ['Under QCVN 01:2026/BXD, what planted share is needed in a lot of apartment buildings 16 m or taller?',['10%','20%','30%','40%'],1,'Table 11 (clause 2.5.5): 20% for apartment, mixed-use apartment and service buildings 16 m or taller. Public service lots need 30%.'],
+ ['A 20 m long pool is 1.0 m deep at the shallow end. What is the deepest it can be under Circular 03/2018/TT-BVHTTDL?',['1.5 m','1.8 m','2.0 m','No limit'],0,'For pools shorter than 25 m the depth difference is at most 0.5 m, so 1.0 + 0.5 = 1.5 m, with an even slope.'],
+ ['How many lifeguards does a 25 × 12 m pool need?',['1','2','3','4'],1,'One lifeguard per 200 m² of water: 300 m² needs 2.'],
+ ['What illuminance does Circular 03/2018 require over a pool\'s water surface?',['100 lux','200 lux','300 lux','500 lux'],2,'At least 300 lux at every point of the water surface.'],
+ ['Where do EV charging areas go first under Amendment 01:2026 to QCVN 04?',['Basement 2','Basement 1','Outdoors','Podium roof'],2,'The order is outdoors, ground level, semi-basement, then basement 1, with a separate fire compartment for indoor charging.'],
+ ['What is the playing area of a pickleball court?',['13.41 × 6.10 m','13.40 × 5.18 m','20 × 10 m','10.97 × 23.77 m'],0,'13.41 × 6.10 m (44 × 20 ft), the same as a badminton doubles court. Allow about 18.3 × 9.1 m overall.'],
+ ['A climbing frame has a free fall height of 2.4 m. How far does the impact area extend?',['1.5 m','2.1 m','2.4 m','3.0 m'],1,'Above 1.5 m the EN 1176-1 rule used by TCVN 12721-1 is 2/3 × fall height + 0.5 m: 2/3 × 2.4 + 0.5 = 2.1 m.'],
+ ['Which surface may NOT be used under a 1.2 m fall height?',['Wet-pour rubber tested to 1.2 m','Bark 300 mm','Grass','Sand 300 mm'],2,'Grass and topsoil are accepted only up to 1.0 m of fall.'],
+ ['In existing areas short of land, QCVN 01:2026/BXD allows a kindergarten in another building on which floors?',['Ground floor only','Floors 1 and 2','Up to floor 3','Any floor with a lift'],1,'Clause 2.6.2.2: floors 1 and 2, with its own play yard and entrance, meeting safety, hygiene and fire rules.'],
+ ['A rooftop sky pool is planned. Which check does it add?',['None, roofs are outside the rules','The used roof counts toward fire height and needs escape','Only waterproofing','Only a 1.1 m guard'],1,'QCVN 04:2021/BXD 1.4.12 counts a used roof in the fire height; the deck needs protected escape and edge guards.']];
+
+/* ================= TRENDS ================= */
+function trendCards(){$('trC').innerHTML=TRN.map(t=>`<figure class="ill" data-c="${t.c}"><h3>${t.b?`<span class="badge ${t.b}">${t.b==='hot'?'Top trend':'Rising'}</span>`:''}${t.t}</h3><div class="sv"><svg data-ill="${t.id}" role="img" aria-label="Axonometric drawing: ${esc(t.t)}"></svg></div><div class="spec">${t.s.map(s=>`<span>${s[0]}: <b>${s[1]}</b></span>`).join('')}</div><ol class="co">${t.ol.map(x=>`<li>${x}</li>`).join('')}</ol><p class="cap">${t.p}</p></figure>`).join('');
+ $('trF').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('trF').querySelectorAll('button').forEach(x=>x.classList.toggle('dark',x===b));document.querySelectorAll('#trC .ill').forEach(f=>f.hidden=!(b.dataset.f==='all'||f.dataset.c===b.dataset.f))})}
+
+function tables(){
+ $('srcBody').innerHTML=SRC.map(a=>`<tr><td data-l="PDF says">${a[0]}</td><td data-l="Finding">${a[1]}</td><td data-l="Status"><span class="tag ${a[2]==='ok'?'typ':a[2]==='ref'?'pdf':'typ'}">${a[3]}</span></td></tr>`).join('');
+ $('intB').innerHTML=INT.map(a=>`<tr><td data-l="Amenity"><b>${a[0]}</b></td><td data-l="Purpose">${a[1]}</td><td data-l="Design note">${a[2]}</td></tr>`).join('');
+ const nd=store.get('am-needs',{});$('needs').innerHTML=NEEDS.map((a,i)=>`<li><label><input type="checkbox" data-i="${i}" ${nd[i]?'checked':''}><span>${a[0]} <span class="why">(${a[1]})</span></span></label></li>`).join('');
+ $('needs').addEventListener('change',e=>{const s=store.get('am-needs',{});s[e.target.dataset.i]=e.target.checked;store.set('am-needs',s)});
+ $('tpls').innerHTML=TPL.map((t,i)=>`<details><summary>${t[0]}</summary><pre id="tp${i}">${esc(t[1])}</pre><button class="btn" data-cp="${i}">Copy</button> <span class="why" id="tm${i}"></span></details>`).join('');
+ $('tpls').addEventListener('click',async e=>{const b=e.target.closest('[data-cp]');if(!b)return;const i=b.dataset.cp;try{await navigator.clipboard.writeText(TPL[i][1]);$('tm'+i).textContent='Copied.'}catch(er){$('tm'+i).textContent='Copy is blocked here; select the text and copy it.'}setTimeout(()=>{$('tm'+i).textContent=''},2500)});
+ $('cTbl').querySelector('tbody').innerHTML=Object.values(CT).map(c=>`<tr><td data-l="Sport"><b>${c.n}</b></td><td data-l="Playing area">${f2(c.L)} × ${f2(c.W)} m</td><td data-l="Overall">${f2(c.OL)} × ${f2(c.OW)} m</td><td data-l="Fence">${c.f}</td><td data-l="Lighting">${c.lx} ${V}</td><td data-l="Source">${c.src}</td></tr>`).join('')}
+
+/* ================= QUIZ ================= */
+let qi=0,qs=0;
+function quiz(){const q=QZ[qi];$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;$('qP').style.width=(qi/QZ.length*100)+'%';$('qQ').textContent=q[0];$('qF').innerHTML='';$('qNext').hidden=true;$('qNext').textContent='Next question';
+ $('qO').innerHTML=q[1].map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}
+$('qO').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=QZ[qi],i=+b.dataset.i;$('qO').querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===q[2])x.classList.add('right')});if(i===q[2])qs++;else b.classList.add('wrong');$('qF').innerHTML=`<div class="fb"><b>${i===q[2]?'Right.':'Not quite.'}</b> ${esc(q[3])}</div>`;$('qNext').hidden=false;$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`});
+$('qNext').addEventListener('click',()=>{qi++;if(qi>=QZ.length){$('qP').style.width='100%';$('qN').textContent='Finished';$('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;$('qO').innerHTML='';$('qF').innerHTML='';$('qNext').hidden=false;$('qNext').textContent='Start again';qi=-1;qs=0;return}quiz()});
+
+/* ================= WIRING ================= */
+function wire(){
+ const sp=store.get('am-plan',null);if(sp){setPair('pN',sp.N);setPair('pR',sp.R);setPair('pS',sp.S);segSet('pSeg',sp.m)}
+ ['pN','pR','pS'].forEach(i=>pair(i,planUI));seg('pSeg',planUI);$('pHi').addEventListener('change',planUI);$('pKg').addEventListener('change',planUI);
+ $('pPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PP[b.dataset.p];setPair('pN',p.N);setPair('pR',p.R);setPair('pS',p.S);planUI()});
+ const wp=store.get('am-pool',null);const setW=p=>{setPair('wL',p.L);setPair('wW',p.W);setPair('wS',p.S);setPair('wD',p.D);setPair('wK',p.K);segSet('wLoc',p.loc);$('wInf').checked=!!p.inf;$('wKid').checked=!!p.kid};if(wp)setW(wp);
+ ['wL','wW','wS','wD','wK'].forEach(i=>pair(i,poolUI));seg('wLoc',poolUI);$('wInf').addEventListener('change',poolUI);$('wKid').addEventListener('change',poolUI);
+ $('wPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setW(WP[b.dataset.p]);poolUI()});
+ const cp=store.get('am-court',null);if(cp&&CT[cp.k]){segSet('cSp',cp.k);setPair('cA',cp.A);setPair('cB',cp.B)}
+ ['cA','cB'].forEach(i=>pair(i,courtUI));seg('cSp',courtUI);
+ const yp=store.get('am-play',null);if(yp){setPair('yH',yp.H);segSet('yAge',yp.ag)}pair('yH',playUI);seg('yAge',playUI)}
+
+const done=new Set();
+function drawIll(sec){sec.querySelectorAll('svg[data-ill]').forEach(s=>{if(done.has(s))return;const f=ILL[s.dataset.ill];if(!f)return;try{f(s);done.add(s)}catch(er){console.error(s.dataset.ill,er)}})}
+const NAMES=['plan','proc','access','pool','courts','play','leisure','indoor','trends','planting','finish','check','docs','quiz'];
+function show(id){if(!NAMES.includes(id))id='plan';document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);drawIll($(id))}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+trendCards();tables();wire();planUI();poolUI();courtUI();playUI();quiz();show(location.hash.slice(1)||'plan');
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>
