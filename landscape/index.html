@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Landscape design explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical design-office guide; calm, exact, no hype.
+   IDEA: landscape design on a drawing sheet: meaning and history, scales, elements and principles drawn live, Vietnamese green-space rules as calculators, tropical plant palette.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red, construction blue, amber for cautions, leaf greens; Arial 23px, same family as the series.
+   LAYOUT: full width; wrapped tabs. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}h3{font-size:25px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 21px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+@media(max-width:600px){#fig{height:360px}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:21px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:88px;font:21px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:21px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.btn{font:bold 20px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(51px,5vw,74px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:21px}
+.fact b{display:block;font-size:17px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:21px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:23px;margin-bottom:6px}.term p{font-size:21px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+td[data-r]{cursor:pointer;font-weight:bold;font-size:25px;white-space:nowrap}
+td[data-r]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+td.v0{color:var(--ok)}td.v3,td.v4{color:var(--amber);background:var(--amberbg)}td.v6{color:var(--red);background:var(--redbg)}
+td.hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fact.w{border-color:var(--red);background:var(--redbg)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:21px}.cmp thead th:first-child{width:22%}
+.bars{display:grid;gap:10px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:34px;line-height:34px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--blue)}.bar span.x{background:var(--amber)}
+.tl{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl li{position:relative;padding:22px 16px 0 0}.tl li::before{content:"";position:absolute;top:-13px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}.tl li.now::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block;font-size:21px}.tl span{font-size:20px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 200px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:20px;background:var(--bg)}
+.flow.house li{border-top-color:var(--red)}.flow.plan li{border-top-color:var(--ok)}
+.flow li b{display:block;font-size:21px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.check{list-style:none;padding:0;margin:10px 0}.check li{border-bottom:1px solid var(--line)}.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:21px}.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.tag{font-size:15px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+.codes td,.codes th{text-align:left;font-size:20px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:30px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}.lay h3{margin-bottom:4px}.lay .fig{height:400px;margin:10px 0}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:20px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:20px;margin:10px 0 0}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:23px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}.lk li:last-child{border:0}
+.tpls{display:grid;gap:12px}.tpls details{border:1px solid var(--line);border-radius:10px;padding:0 16px}.tpls summary{cursor:pointer;font-weight:bold;padding:14px 0;min-height:44px}
+.tpls pre{white-space:pre-wrap;font:20px/1.6 Arial,sans-serif;background:var(--paper);padding:14px;border-radius:8px;margin:0 0 10px}.tpls .btn{margin-bottom:14px}
+.mini table{font-size:18px}.mini th,.mini td{padding:6px 8px}.mini td[data-r]{font-size:21px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:16px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.zones{display:grid;gap:14px}
+.zone{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.zone h3{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.key{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:21px}
+.k1{background:var(--red)}.k2{background:var(--amber)}.k3{background:var(--blue)}.k4{background:var(--ink);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:20px 0 0;border-left:4px solid var(--line)}
+.steps li{position:relative;padding:0 0 26px 28px}
+.steps li::before{content:"";position:absolute;left:-13px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.quiz{max-width:900px}
+.q{font-size:28px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:23px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:20px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){body{font-size:21px}.big{font-size:51px}th,td{padding:8px}td[data-r]{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+
+[hidden]{display:none!important}
+.ctl label.tog{justify-content:flex-start;font-weight:normal;margin:0}
+@media(min-width:1101px){.fa{position:sticky;top:76px}}
+.bar div span,.pair .tr span{color:light-dark(#fff,#0b0f14)!important}
+.gauge{display:grid;gap:8px;margin:12px 0}.gauge .bar{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+.bar span.r{background:var(--red)}.bar span.g{background:var(--ok)}.bar span.k{background:var(--mute)}
+.formula{font-size:clamp(23px,2.4vw,32px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.formula sub{font-size:.65em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+.work{font-size:21px;background:var(--bg);border-left:6px solid var(--blue);padding:12px 16px;margin:10px 0;border-radius:4px}
+.work code{font:21px Arial,sans-serif;font-weight:bold}
+td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.heat td[data-t]{cursor:pointer;font-size:22px}.heat td[data-t]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+.heat td[data-t]:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tblpick{margin:0 0 14px}
+.st{font-size:16px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:21px}.src td:last-child{white-space:nowrap}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:16px}
+.cnt ul{list-style:none;padding:0;margin:0}.cnt li{padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative;font-size:21px}
+.cnt li::before{position:absolute;left:4px;top:8px;font-weight:bold;font-size:25px}
+.cnt .yes li::before{content:"✓";color:var(--red)}.cnt .no li::before{content:"✕";color:var(--ok)}
+.pair{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px;margin:8px 0}
+.pair .tr{display:grid;gap:3px}.pair .tr div{background:var(--paper);border-radius:4px;overflow:hidden}
+.pair .tr span{display:block;height:24px;line-height:24px;padding:0 8px;color:#fff;font-weight:bold;font-size:17px;white-space:nowrap}
+.sel{font:21px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.why{font-size:18px;color:var(--mute)}
+.fact b:not(.ft){display:inline;font-size:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stk th,.stk td{padding:6px 8px;font-size:18px}.stk td input{width:100%;min-width:80px}.stk .sel{min-width:170px}.stk .btn{padding:6px 12px}
+.gfat td,.gfat th{font-size:20px}
+.btn:disabled{opacity:.45;cursor:default}
+
+
+.sib{font-size:20px;margin:14px 0 0}
+#fcA .ctl,#fcX .ctl,#fcM .ctl{margin-bottom:10px}
+#fcA input,#fcX input,#fcM input{height:36px}
+.gauge .bar>span:first-child{font-size:18px}
+
+
+
+/* ---- this page ---- */
+:root{--leaf:light-dark(#4f9a52,#4a9a50);--leaf2:light-dark(#2e7438,#2f7a3a);--leaf3:light-dark(#9fcf7a,#6aa64e);--trunk:light-dark(#7a5634,#a07850);--water:light-dark(#a9d6ee,#2b6283);--pave:light-dark(#ddd6c8,#4c4840);--lawn:light-dark(#c7e3a9,#2f4f27);--mulch:light-dark(#c9a77d,#6a5238)}
+svg text{fill:var(--ink)}
+svg .tm{fill:var(--mute)}svg .tr{fill:var(--red)}svg .tb{fill:var(--blue)}svg .tg{fill:var(--ok)}svg .ta{fill:var(--amber)}
+.sk{stroke:var(--ink);fill:none}.skm{stroke:var(--mute);fill:none}.skr{stroke:var(--red);fill:none}.skb{stroke:var(--blue);fill:none}.ska{stroke:var(--amber);fill:none}.skg{stroke:var(--ok);fill:none}
+.fi{fill:var(--ink)}.fp{fill:var(--paper)}.fbg{fill:var(--bg)}.fbl{fill:var(--bldg);stroke:var(--ink)}.fso{fill:var(--soil)}.frd{fill:var(--road)}.fr{fill:var(--red)}.fb{fill:var(--blue)}.fa{fill:var(--amber)}.fg{fill:var(--ok)}
+.lf{fill:var(--leaf)}.lf2{fill:var(--leaf2)}.lf3{fill:var(--leaf3)}.tk{fill:var(--trunk)}.wt{fill:var(--water)}.pv{fill:var(--pave)}.lw{fill:var(--lawn)}.mu{fill:var(--mulch)}
+.sfig{border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden;margin:10px 0}
+.sfig svg{display:block;width:100%;height:auto}
+.cap{font-size:18px;color:var(--mute);margin:4px 0 16px}
+.pl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px;margin-top:16px}
+.pl{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg);display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start}
+.pl svg{width:96px;height:110px;background:var(--paper);border-radius:8px}
+.pl h3{font-size:22px;margin-bottom:2px}.pl i{color:var(--mute);font-size:18px}.pl p{font-size:18px;margin:6px 0 0}
+.pl .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.pl .tags span{font-size:15px;border:1px solid var(--line);border-radius:4px;padding:0 6px;color:var(--mute)}
+.pl .tags span.n{border-color:var(--ok);color:var(--ok)}.pl .tags span.x{border-color:var(--red);color:var(--red)}
+.pl .w{color:var(--red)}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;align-items:end}
+.filters label{font-weight:bold;font-size:20px;display:block;margin-bottom:4px}
+.forms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px;margin-top:14px}
+.forms div{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center;font-size:19px}.forms svg{width:100%;height:130px}
+.forms b{display:block;font-size:20px}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px;margin-top:16px}
+.pcard{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg)}.pcard svg{width:100%;height:auto;display:block;background:var(--paper);border-radius:8px;margin-bottom:10px}
+.pcard h3{font-size:23px;margin-bottom:4px}.pcard p{font-size:20px;margin:0 0 6px}
+.wheel{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
+.togs{display:flex;flex-wrap:wrap;gap:4px 18px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:20px;margin:8px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:bold}
+.bar>.bl{font-style:normal;font-size:18px}
+nav.tabs{flex-wrap:wrap;overflow-x:visible;gap:0 2px;padding-top:4px;padding-bottom:2px}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Landscape design explorer</h1>
+  <p>What landscape architecture is, where it came from, and how its elements and principles shape a site, rebuilt for Vietnamese projects. Draw lines, forms, textures and colours on a live plan; check green space against QCVN 01:2021/BXD; space street trees by the Ministry of Construction guidance; size podium soil and rain gardens; and choose from a tropical Vietnamese plant palette. The source PDF is kept, corrected where it is wrong or out of date. Every rule cited is the one in force on 6 Dec 2026.</p>
+  <div class="chips"><span class="chip">QCVN 01:2021/BXD construction planning</span><span class="chip">Decree 258/2025/NĐ-CP parks, trees and water surfaces (replaces Decree 64/2010)</span><span class="chip">Circular 20/2005/TT-BXD urban trees (consolidated 82/VBHN-BXD, 2026)</span><span class="chip">TCVN 9257:2012 public green space</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Sister pages: <a href="../landscape-elements/" target="_blank" rel="noopener noreferrer">Landscape Elements</a>, <a href="../amenities/" target="_blank" rel="noopener noreferrer">Amenities Design</a>, <a href="../siteplan/" target="_blank" rel="noopener noreferrer">Site Plan</a>, <a href="../lighting/" target="_blank" rel="noopener noreferrer">Architectural Lighting</a>, <a href="../materials/" target="_blank" rel="noopener noreferrer">Architectural Materials</a>, <a href="../masterplan/" target="_blank" rel="noopener noreferrer">Urban Master Planning</a>, <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation and Orientation</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="about" aria-selected="true">Meaning and history</button>
+ <button role="tab" data-tab="scope" aria-selected="false">Scope and scale</button>
+ <button role="tab" data-tab="relevance" aria-selected="false">Building and city</button>
+ <button role="tab" data-tab="elements" aria-selected="false">Elements</button>
+ <button role="tab" data-tab="principles" aria-selected="false">Principles</button>
+ <button role="tab" data-tab="hardsoft" aria-selected="false">Hardscape and softscape</button>
+ <button role="tab" data-tab="plants" aria-selected="false">Plant palette</button>
+ <button role="tab" data-tab="street" aria-selected="false">Street trees</button>
+ <button role="tab" data-tab="rules" aria-selected="false">Green space rules</button>
+ <button role="tab" data-tab="water" aria-selected="false">Water and climate</button>
+ <button role="tab" data-tab="check" aria-selected="false">PDF check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Standards and links</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ ABOUT ============ -->
+<section class="tab on" id="about" role="tabpanel">
+ <div class="two">
+  <div>
+   <h2>What landscape architecture is</h2>
+   <p>Landscape architecture applies artistic and scientific principles to the research, planning, design and management of natural and built environments. Its practitioners arrange natural and built elements on the land, with care for the conservation of natural, built and human resources, so that the result is useful, beautiful, safe and enjoyable.</p>
+   <p>Its aim is to create and sustain places for people and other living things in ways that respect ecological processes, cultural values and the meaning a place holds for its community.</p>
+   <div class="facts">
+    <div class="fact g"><b class="ft">Four kinds of knowledge</b>Art (composition), science (soils, plants, water, climate), engineering (grading, drainage, structure) and culture (how people use and value a place).</div>
+    <div class="fact b"><b class="ft">Two families of material</b><b class="ft">Softscape</b> is living: trees, shrubs, groundcover, lawn, water plants and the soil they need. <b>Hardscape</b> is built: paving, walls, steps, pergolas, water features, furniture and lighting.</div>
+    <div class="fact a"><b class="ft">In Vietnam</b>Landscape work sits inside construction planning: green space quotas come from QCVN 01:2021/BXD, park management and tree work from Decree 258/2025/NĐ-CP, and street planting from Circular 20/2005/TT-BXD. Landscape design for a building project is normally part of the architectural or detailed planning (1/500) package.</div>
+   </div>
+  </div>
+  <div>
+   <div class="sfig"><svg viewBox="0 0 640 420" role="img" aria-label="Diagram: landscape architecture overlaps art, science, engineering and culture">
+    <circle cx="250" cy="160" r="120" class="lf3" opacity=".55"/><circle cx="390" cy="160" r="120" fill="var(--water)" opacity=".65" style="fill:var(--water)"/><circle cx="250" cy="280" r="120" style="fill:var(--mulch)" opacity=".55"/><circle cx="390" cy="280" r="120" style="fill:var(--bldg)" opacity=".8"/>
+    <text x="190" y="120" font-size="24" font-weight="bold">Art</text><text x="400" y="120" font-size="24" font-weight="bold">Science</text><text x="150" y="340" font-size="24" font-weight="bold">Culture</text><text x="400" y="340" font-size="24" font-weight="bold">Engineering</text>
+    <circle cx="320" cy="220" r="52" class="fbg" stroke="var(--red)" style="stroke:var(--red)" stroke-width="4"/><text x="320" y="214" text-anchor="middle" font-size="18" font-weight="bold">Landscape</text><text x="320" y="236" text-anchor="middle" font-size="18" font-weight="bold">architecture</text>
+    <text x="20" y="405" font-size="16" class="tm">Composition · ecology and soils · grading and drainage · use, memory, identity</text>
+   </svg></div>
+   <p class="cap">The discipline sits where four bodies of knowledge overlap. Drop any one and the place fails: beautiful but flooded, or ecological but unused.</p>
+  </div>
+ </div>
+
+ <h2 class="sub">Origin and milestones</h2>
+ <ol class="tl">
+  <li><b>1828</b><span>Scottish writer Gilbert Laing Meason coins "landscape architecture" in his book on the buildings in Italian landscape painting.</span></li>
+  <li><b>1858</b><span>Frederick Law Olmsted and Calvert Vaux win the Central Park competition with the Greensward Plan; separated paths, sunken transverse roads and pastoral scenery set the model for city parks.</span></li>
+  <li><b>1864</b><span>Saigon Zoo and Botanical Gardens (Thảo Cầm Viên) founded, one of the oldest public gardens in Southeast Asia.</span></li>
+  <li><b>1899</b><span>American Society of Landscape Architects founded; the profession is named and organised.</span></li>
+  <li><b>1948</b><span>International Federation of Landscape Architects (IFLA) founded; Geoffrey Jellicoe its first president.</span></li>
+  <li><b>1975</b><span>Geoffrey and Susan Jellicoe publish <i>The Landscape of Man</i>, a world history of designed landscape.</span></li>
+  <li class="now"><b>2021 to 2025</b><span>QCVN 01:2021/BXD sets green space quotas; Decree 258/2025/NĐ-CP sets rules for parks, trees and water surfaces.</span></li>
+ </ol>
+
+ <div class="two">
+  <div>
+   <h2 class="sub">Landscape architect or garden designer?</h2>
+   <p>Both plan and design outdoor space and share much of the same knowledge, the way doctors and vets do. The difference is mainly scale and client, not skill.</p>
+   <div class="scroll"><table class="cmp"><thead><tr><th></th><th>Landscape architect</th><th>Garden designer</th></tr></thead><tbody>
+    <tr><th>Typical client</th><td>Developers, public bodies, businesses, design teams</td><td>Home owners, small businesses</td></tr>
+    <tr><th>Scale</th><td>From a podium garden to a park, a corridor, a new town or a region</td><td>A private garden, a courtyard, a roof terrace</td></tr>
+    <tr><th>Work</th><td>Site analysis, master planning, grading and drainage, planting design, construction drawings, contract supervision, long-term management</td><td>Concept, planting plans, small hardscape, installation and upkeep</td></tr>
+    <tr><th>Team</th><td>Architects, planners, civil, MEP and structural engineers, ecologists, arborists</td><td>Contractor and nursery</td></tr>
+   </tbody></table></div>
+   <p class="why">The PDF says landscape architects "normally" work for public clients. In practice many work for private developers; the real split is scale and the depth of technical work.</p>
+  </div>
+  <div>
+   <h2 class="sub">Vietnamese landscape heritage</h2>
+   <div class="zones">
+    <div class="zone"><h3><span class="key k3">1</span>Huế garden houses (nhà vườn)</h3><p style="margin:0;font-size:21px">A house set back behind a screen wall (bình phong) and a pond, inside a garden of fruit trees and flowers, all within a hedge. Feng shui orientation, water in front and hills behind.</p></div>
+    <div class="zone"><h3><span class="key k1">2</span>Imperial tombs and lakes</h3><p style="margin:0;font-size:21px">The Tự Đức tomb in Huế composes lake, pavilions, pines and hills into one landscape, a reference for picturesque Asian design.</p></div>
+    <div class="zone"><h3><span class="key k2">3</span>Village landscape</h3><p style="margin:0;font-size:21px">The banyan tree, the well and the communal house yard (cây đa, giếng nước, sân đình), bamboo hedges and ponds: shade, water and gathering in one composition.</p></div>
+    <div class="zone"><h3><span class="key k4">4</span>Lake cities</h3><p style="margin:0;font-size:21px">Hà Nội's lakes and tree-lined streets (sấu, xà cừ, sao đen, hoa sữa) and Hồ Chí Minh City's dầu and sao avenues are landscape infrastructure that defines each city.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ SCOPE ============ -->
+<section class="tab" id="scope" role="tabpanel">
+ <p class="lead">Landscape work runs from a single planter to a river basin. Move the slider to change the scale: the drawing, the usual Vietnamese planning level and the drawing scale change with it.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figSc"><svg id="svSc" role="img" aria-label="Drawing of the chosen landscape scale"></svg></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="scR">Scale <span id="scN"></span></label><div class="row"><input type="range" id="scR" min="0" max="6" step="1" value="2"></div></div>
+   <div class="result">
+    <div class="big" id="scBig" style="font-size:clamp(32px,2.8vw,46px)"></div>
+    <div class="verdict" id="scV"></div>
+    <div class="facts" id="scF"></div>
+   </div>
+  </div>
+  <div class="ta">
+   <h2 class="sub">What landscape architects work on</h2>
+   <div class="cols3">
+    <div class="lk"><h3>Urban</h3><ul><li>Urban design and new urban areas</li><li>Streetscapes and squares</li><li>Mixed-use and housing projects</li><li>New towns and green towns</li></ul></div>
+    <div class="lk"><h3>Open space</h3><ul><li>Public parks and gardens</li><li>Botanical gardens and arboretums</li><li>Greenways, cycleways and nature reserves</li><li>Playgrounds, sports grounds, golf courses, theme parks</li></ul></div>
+    <div class="lk"><h3>Infrastructure and land</h3><ul><li>Highways, bridges, transit corridors</li><li>Reservoirs, water storage and river restoration</li><li>Quarries and mineral extraction restoration</li><li>Forestry and landscape planning</li></ul></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ RELEVANCE ============ -->
+<section class="tab" id="relevance" role="tabpanel">
+ <p class="lead">A strong design comes from reading the whole site, buildings and landscape together, so that it works as one system. Switch each landscape move on and off to see what it does to the building section, then test shade from trees at your latitude.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figRl"><svg id="svRl" role="img" aria-label="Section through a building and its landscape"></svg></div>
+   <div class="legend"><span><b style="background:var(--leaf)"></b>Planting</span><span><b style="background:var(--water)"></b>Water</span><span><b style="background:var(--pave)"></b>Paving</span><span><i style="color:var(--blue)"></i>Rainwater path</span><span><i style="color:var(--amber)"></i>Afternoon sun</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><b>Landscape moves</b><div id="rlT" style="margin-top:6px"></div></div>
+   <div class="result"><div class="big" id="rlBig"></div><div class="verdict" id="rlV"></div><div class="facts" id="rlF"></div></div>
+  </div>
+ </div>
+
+ <h2 class="sub">Shade trees: where does the shadow fall?</h2>
+ <p class="lead">The PDF says to shield buildings on the west and south. In Vietnam the west is right everywhere; the south is only partly right. In the south of the country the summer sun is in the northern sky, and at noon the sun is nearly overhead, so trees shade walls mainly in the morning and afternoon. Pick a city, a date and a time.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figSh"><svg id="svSh" role="img" aria-label="Plan of a building, a tree and its shadow"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>City</label><div class="seg" id="shC" role="radiogroup"></div></div>
+   <div class="ctl"><label for="shM">Month <span id="shMn"></span></label><div class="row"><input type="range" id="shM" min="1" max="12" step="1" value="6"></div></div>
+   <div class="ctl"><label for="shH">Solar time <span id="shHn"></span></label><div class="row"><input type="range" id="shH" min="6" max="18" step="0.5" value="15"></div></div>
+   <div class="ctl"><label for="shT">Tree height, m <span id="shTn"></span></label><div class="row"><input type="range" id="shT" min="4" max="25" step="1" value="12"></div></div>
+   <div class="result"><div class="big" id="shBig"></div><div class="verdict" id="shV"></div><div class="facts" id="shF"></div></div>
+  </div>
+ </div>
+ <div class="cols3">
+  <div class="lk"><h3>To the building</h3><ul><li>One site, one system: buildings and landscape read as a whole</li><li>Cooler walls and outdoor rooms through shade</li><li>Rainwater slowed and soaked in on site</li><li>Visual interest and identity</li><li>Better views and privacy from inside</li></ul></div>
+  <div class="lk"><h3>To urban planning</h3><ul><li>Planning tied to ecological processes: rivers, flood land, habitat corridors</li><li>A clear edge between public footpath and private ground</li><li>Pedestrian comfort: shade, seats, safe crossings</li><li>A recognisable neighbourhood identity</li></ul></div>
+  <div class="lk"><h3>Related pages</h3><ul><li><a href="../siteplan/" target="_blank" rel="noopener noreferrer">Site Plan</a>: site analysis and stormwater</li><li><a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation and Orientation</a>: sun and wind</li><li><a href="../amenities/" target="_blank" rel="noopener noreferrer">Amenities Design</a>: pools, play and courts</li><li><a href="../lighting/" target="_blank" rel="noopener noreferrer">Architectural Lighting</a>: landscape lighting</li></ul></div>
+ </div>
+</section>
+
+<!-- ============ ELEMENTS ============ -->
+<section class="tab" id="elements" role="tabpanel">
+ <p class="lead">The visual elements are line, form, texture and colour. They are the vocabulary; the principles in the next tab are the grammar. Highlight each kind of line on the garden plan and change the style of the bed edge.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figLn"><svg id="svLn" role="img" aria-label="Garden plan showing bed lines, hardscape lines and plant lines"></svg></div>
+   <div class="legend"><span><i style="color:var(--red);border-top-style:solid"></i>Bed lines</span><span><i style="color:var(--blue);border-top-style:solid"></i>Hardscape lines</span><span><i style="color:var(--amber);border-top-style:solid"></i>Plant lines</span></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Bed edge style</label><div class="seg" id="lnS" role="radiogroup"></div></div>
+   <div class="ctl"><label>Highlight</label><div class="seg" id="lnH" role="radiogroup"></div></div>
+   <div class="result"><div class="verdict" id="lnV"></div><div class="facts" id="lnF"></div></div>
+  </div>
+ </div>
+
+ <h2 class="sub">Form</h2>
+ <p>Form is the shape and outline of plants and built elements. It is the strongest element for organising space and often sets the style of a garden. Form also comes from the voids between plants. Keep most forms related for unity and use one or two strongly different forms for contrast and emphasis.</p>
+ <div class="forms" id="formsG"></div>
+
+ <h2 class="sub">Texture</h2>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figTx" style="height:clamp(320px,44vh,480px)"><svg id="svTx" role="img" aria-label="Coarse, medium and fine textures seen from a distance"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label for="txD">Viewing distance, m <span id="txDn"></span></label><div class="row"><input type="range" id="txD" min="2" max="30" step="1" value="5"></div></div>
+   <div class="verdict" id="txV"></div>
+  </div>
+ </div>
+ <div class="scroll"><table class="cmp"><thead><tr><th>Texture</th><th>Softscape</th><th>Hardscape</th><th>Use it to</th></tr></thead><tbody>
+  <tr><th>Coarse</th><td>Large leaves, irregular edges, deep veins, variegation, thick twigs, thorns: chuối (banana), bàng, ráy, lá dừa, monstera</td><td>Rough-cut stone, rough brick, unfinished timber, weathered old materials, gabions</td><td>Bring a space closer, make a focal point, fill a large space</td></tr>
+  <tr><th>Medium</th><td>Medium-size simple leaves with smooth edges, rounded or mounding forms: mẫu đơn, hồng lộc, ngọc lan</td><td>Standard flagstone, broom-finished concrete, finished timber</td><td>Background that links coarse and fine</td></tr>
+  <tr><th>Fine</th><td>Small foliage, thin leaves, grasses, thin stems, dense twigs, vines, small flowers: cỏ nhung, chuỗi ngọc, trúc, cẩm tú mai</td><td>Smooth stone, glazed pots, glass, still water, polished terrazzo</td><td>Make a small space look larger, calm a busy composition</td></tr>
+ </tbody></table></div>
+
+ <h2 class="sub">Colour</h2>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figCo" style="height:clamp(320px,44vh,480px)"><svg id="svCo" role="img" aria-label="Colour wheel and a planting bed in the chosen scheme"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Scheme</label><div class="seg" id="coS" role="radiogroup"></div></div>
+   <div class="ctl"><label for="coH">Main hue <span id="coHn"></span></label><div class="row"><input type="range" id="coH" min="0" max="11" step="1" value="0"></div></div>
+   <div class="verdict" id="coV"></div>
+   <div class="facts"><div class="fact g"><b class="ft">Foliage first</b>Leaves give the background colour for most of the year; flowers come and go. Use colour to point to lasting qualities such as form and texture.</div><div class="fact a"><b class="ft">Tropical light</b>Strong overhead sun washes out pale pastels at noon; saturated colours and white read better. White and pale flowers also glow at dusk under landscape lighting.</div></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ PRINCIPLES ============ -->
+<section class="tab" id="principles" role="tabpanel">
+ <p class="lead">Principles are guidelines for arranging the elements. The PDF lists proportion, order, repetition, unity, balance, variety and simplicity, and leaves the last three blank; they are completed here, with emphasis, rhythm and sequence added. Then test proportion with the path and seating tool.</p>
+ <div class="pcards" id="prG"></div>
+ <h2 class="sub">Balance: formal or informal</h2>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figBa" style="height:clamp(320px,46vh,500px)"><svg id="svBa" role="img" aria-label="Plan of a forecourt with symmetrical or asymmetrical balance"></svg></div></div>
+  <div class="pa panel"><div class="ctl"><label>Balance</label><div class="seg" id="baS" role="radiogroup"></div></div><div class="verdict" id="baV"></div></div>
+ </div>
+ <h2 class="sub">Proportion: path width and seating for people</h2>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figPr" style="height:clamp(320px,46vh,500px)"><svg id="svPr" role="img" aria-label="Section through a path with people and a bench"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label for="prN">People walking side by side <span id="prNn"></span></label><div class="row"><input type="range" id="prN" min="1" max="4" step="1" value="2"></div></div>
+   <label class="tog"><input type="checkbox" id="prW" checked> Wheelchair users pass</label>
+   <label class="tog"><input type="checkbox" id="prB"> Cycles share the path</label>
+   <div class="result"><div class="big" id="prBig"></div><div class="verdict" id="prV"></div><div class="facts" id="prF"></div></div>
+  </div>
+ </div>
+ <div class="note"><b>Patterns, layout and composition.</b> The elements (line, form, texture, colour) and the principles (proportion, order, repetition, unity, balance, variety, simplicity, emphasis) together create spaces, link them and make them pleasing to the eye. Begin with function and circulation, then structure (trees, walls, levels), then the planting layers.</div>
+</section>
+
+<!-- ============ HARDSCAPE / SOFTSCAPE ============ -->
+<section class="tab" id="hardsoft" role="tabpanel">
+ <p class="lead">Softscape lives and grows; hardscape is built. Good design sizes the soil the plants need before it draws the paving. Use the podium planter tool to check soil depth, soil volume and the load on the slab.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figPd"><svg id="svPd" role="img" aria-label="Section through a planter on a podium slab"></svg></div>
+   <div class="legend"><span><b style="background:var(--soil)"></b>Growing medium</span><span><b style="background:var(--pave)"></b>Drainage and filter layer</span><span><b style="background:var(--bldg)"></b>Slab</span></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Plant</label><div class="seg" id="pdP" role="radiogroup"></div></div>
+   <div class="ctl"><label>Growing medium</label><div class="seg" id="pdM" role="radiogroup"></div></div>
+   <div class="ctl"><label for="pdD">Soil depth, mm <span id="pdDn"></span></label><div class="row"><input type="range" id="pdD" min="200" max="1800" step="50" value="1000"></div></div>
+   <div class="result"><div class="big" id="pdBig"></div><div class="verdict" id="pdV"></div><div class="facts" id="pdF"></div></div>
+  </div>
+ </div>
+ <h2 class="sub">Hardscape and softscape compared</h2>
+ <div class="scroll"><table class="cmp"><thead><tr><th></th><th>Softscape</th><th>Hardscape</th></tr></thead><tbody>
+  <tr><th>Includes</th><td>Trees, palms, shrubs, hedges, groundcover, lawn, climbers, water plants, soil and mulch</td><td>Paving, kerbs, walls, steps, ramps, pergolas, shade structures, water features, furniture, play equipment, lighting, fences</td></tr>
+  <tr><th>Changes over time</th><td>Grows for 5 to 30 years; design for the mature size</td><td>Weathers and stains; design for cleaning and replacement</td></tr>
+  <tr><th>Cost pattern</th><td>Lower to build, steady upkeep (watering, pruning, replacing)</td><td>Higher to build, lower upkeep</td></tr>
+  <tr><th>Climate role</th><td>Shade, evaporative cooling, rain interception, habitat</td><td>Heats up in sun unless light-coloured or shaded; sheds water unless permeable</td></tr>
+  <tr><th>Vietnamese issues</th><td>Typhoon-proof species and staking; nồm humidity in the north; salt near the coast; dry season watering in the south</td><td>Slip resistance in heavy rain, algae in shade, heat on dark stone, ground settlement on soft soils</td></tr>
+ </tbody></table></div>
+ <h2 class="sub">Common paving and how much water it lets through</h2>
+ <div class="bars" id="pvBars"></div>
+ <p class="why">Runoff coefficients are typical design values for the rational method; use the values your drainage engineer adopts. See also <a href="../materials/" target="_blank" rel="noopener noreferrer">Architectural Materials</a> for stone, tile and timber, and <a href="../landscape-elements/" target="_blank" rel="noopener noreferrer">Landscape Elements</a> for details of each element.</p>
+</section>
+
+<!-- ============ PLANTS ============ -->
+<section class="tab" id="plants" role="tabpanel">
+ <p class="lead">A working palette for Vietnamese projects. QCVN 01:2021/BXD asks planners to favour native species typical of the region (cl. 1.5.5). Filter by layer, region and use. Heights are typical mature sizes in cities and vary with soil and pruning. <span class="tag typ">Native</span> marks species native to Vietnam.</p>
+ <div class="filters">
+  <div><label for="plL">Layer</label><select class="sel" id="plL"></select></div>
+  <div><label for="plR">Region</label><select class="sel" id="plR"></select></div>
+  <div><label for="plU">Use</label><select class="sel" id="plU"></select></div>
+  <div><label class="tog"><input type="checkbox" id="plN"> Native only</label><label class="tog"><input type="checkbox" id="plX"> Hide species with cautions</label></div>
+ </div>
+ <p id="plC" class="why" style="margin-top:12px"></p>
+ <div class="pl-grid" id="plG"></div>
+ <div class="warn"><b>Banned and restricted species.</b> Circular 20/2005/TT-BXD (consolidated 82/VBHN-BXD) defines banned trees as poisonous or dangerous to people, vehicles or buildings, and restricted trees as fruit trees and trees with smells harmful to health, which may go in public places only under an approved plan or project. Each province publishes its own lists, so check the list of the province where you build <span class="flag">Verify</span>.</div>
+</section>
+
+<!-- ============ STREET ============ -->
+<section class="tab" id="street" role="tabpanel">
+ <p class="lead">Street tree spacing and clearances from Circular 20/2005/TT-BXD as consolidated in 2026. Set the footpath width and the length of the street frontage; the tool picks the tree class, spaces the trees and keeps clear of corners, hydrants, lamps and manholes.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figSt"><svg id="svSt" role="img" aria-label="Plan of a footpath with street trees and clearances"></svg></div>
+   <div class="legend"><span><b style="background:var(--leaf)"></b>Tree canopy</span><span><b style="background:var(--red)"></b>Hydrant</span><span><b style="background:var(--amber)"></b>Lamp</span><span><b style="background:var(--mute)"></b>Manhole</span></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label for="stW">Footpath width, m <span id="stWn"></span></label><div class="row"><input type="range" id="stW" min="2" max="10" step="0.5" value="5.5"></div></div>
+   <div class="ctl"><label for="stL">Frontage length, m <span id="stLn"></span></label><div class="row"><input type="range" id="stL" min="30" max="200" step="5" value="100"></div></div>
+   <div class="ctl"><label>Tree class</label><div class="seg" id="stC" role="radiogroup"></div></div>
+   <label class="tog"><input type="checkbox" id="stK" checked> Street corner at the start</label>
+   <div class="result"><div class="big" id="stBig"></div><div class="verdict" id="stV"></div><div class="facts" id="stF"></div></div>
+  </div>
+ </div>
+ <div class="scroll"><table class="cmp"><thead><tr><th>Item</th><th>Class 1 small (under 10 m)</th><th>Class 2 medium (10 to 15 m)</th><th>Class 3 large (over 15 m)</th></tr></thead><tbody>
+  <tr><th>Footpath</th><td>3 to 5 m</td><td colspan="2">over 5 m</td></tr>
+  <tr><th>From kerb edge</th><td>0.6 m</td><td>0.8 m</td><td>1.0 m</td></tr>
+  <tr><th>Between trees</th><td>4 to 8 m</td><td>8 to 12 m</td><td>12 to 15 m</td></tr>
+  <tr><th>Size at planting</th><td>height ≥ 2.0 m, trunk ≥ 4 cm at 1.3 m</td><td colspan="2">height ≥ 3.0 m, trunk ≥ 5 cm at 1.3 m</td></tr>
+  <tr><th>Clearances (all)</th><td colspan="3">Street corner 5 to 8 m from the kerb line of the junction; fire hydrant 2 to 3 m; lamp posts and manholes 1 to 2 m; underground water, drainage and power lines 1 to 2 m; overhead lines: keep the safety corridor of the power-grid rules.</td></tr>
+  <tr><th>Footpath under 3 m</th><td colspan="3">Keep existing trees, plant only where space allows, or use climbers and planters.</td></tr>
+ </tbody></table></div>
+ <p class="why">Tree class heights (small under 10 m, medium 10 to 15 m, large over 15 m) follow the usual reading of the circular <span class="flag">Verify</span>. Provinces may set their own street tree lists and spacings.</p>
+</section>
+
+<!-- ============ RULES ============ -->
+<section class="tab" id="rules" role="tabpanel">
+ <p class="lead">QCVN 01:2021/BXD sets three kinds of green space quota: a minimum green share inside each building lot, public green space inside a residential unit, and public green space for the whole city. Decree 258/2025/NĐ-CP adds the make-up of a park.</p>
+ <h2 class="sub">1. Green share inside the lot (QCVN 01:2021, Table 2.11)</h2>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figGr"><svg id="svGr" role="img" aria-label="Lot plan with building, paving and green areas"></svg></div>
+   <div class="legend"><span><b style="background:var(--bldg)"></b>Building footprint</span><span><b style="background:var(--lawn)"></b>Green on natural ground</span><span><b style="background:var(--leaf3)"></b>Green on decks and roofs</span><span><b style="background:var(--pave)"></b>Paving and roads</span></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Lot use</label><select class="sel" id="grU"></select></div>
+   <div class="ctl"><label for="grA">Lot area, m² <span id="grAn"></span></label><div class="row"><input type="range" id="grA" min="1000" max="50000" step="500" value="10000"></div></div>
+   <div class="ctl"><label for="grB">Building footprint, % <span id="grBn"></span></label><div class="row"><input type="range" id="grB" min="10" max="70" step="1" value="40"></div></div>
+   <div class="ctl"><label for="grG">Green on natural ground, % <span id="grGn"></span></label><div class="row"><input type="range" id="grG" min="0" max="60" step="1" value="15"></div></div>
+   <div class="ctl"><label for="grD">Green on podium decks and roofs, % of lot <span id="grDn"></span></label><div class="row"><input type="range" id="grD" min="0" max="40" step="1" value="8"></div></div>
+   <label class="tog"><input type="checkbox" id="grC"> Count deck and roof green</label>
+   <div class="result"><div class="big" id="grBig"></div><div class="verdict" id="grV"></div><div class="facts" id="grF"></div></div>
+  </div>
+ </div>
+
+ <h2 class="sub">2. Public green in a residential unit, and in the city</h2>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figUn" style="height:clamp(340px,48vh,520px)"><svg id="svUn" role="img" aria-label="Bars comparing required and provided public green space"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label for="unP">Population of the project <span id="unPn"></span></label><div class="row"><input type="range" id="unP" min="500" max="20000" step="100" value="8000"></div></div>
+   <label class="tog"><input type="checkbox" id="unM"> Mountain town (unit threshold 2,800 people)</label>
+   <div class="ctl"><label for="unG">Public green provided, m² <span id="unGn"></span></label><div class="row"><input type="range" id="unG" min="0" max="60000" step="500" value="14000"></div></div>
+   <div class="ctl"><label for="unK">Largest park or garden, m² <span id="unKn"></span></label><div class="row"><input type="range" id="unK" min="0" max="20000" step="250" value="6000"></div></div>
+   <div class="ctl"><label>City class (for the city-wide quota)</label><div class="seg" id="unC" role="radiogroup"></div></div>
+   <div class="result"><div class="big" id="unBig" style="font-size:clamp(40px,3.6vw,54px)"></div><div class="why">m² of public green per person</div><div class="verdict" id="unV"></div><div class="facts" id="unF"></div></div>
+  </div>
+ </div>
+
+ <h2 class="sub">3. Make-up of a public park (Decree 258/2025/NĐ-CP)</h2>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figPk" style="height:clamp(320px,44vh,480px)"><svg id="svPk" role="img" aria-label="Park land shares"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label for="pkA">Park area, ha <span id="pkAn"></span></label><div class="row"><input type="range" id="pkA" min="1" max="100" step="1" value="20"></div></div>
+   <div class="ctl"><label for="pkT">Trees, lawn and water, % <span id="pkTn"></span></label><div class="row"><input type="range" id="pkT" min="40" max="90" step="1" value="68"></div></div>
+   <div class="ctl"><label for="pkB">Business land, % <span id="pkBn"></span></label><div class="row"><input type="range" id="pkB" min="0" max="30" step="1" value="12"></div></div>
+   <div class="result"><div class="big" id="pkBig"></div><div class="verdict" id="pkV"></div><div class="facts" id="pkF"></div></div>
+  </div>
+ </div>
+ <div class="note"><b>Also in QCVN 01:2021/BXD.</b> Green belts at least 10 m wide around industrial parks, warehouses and industrial clusters, and green space of at least 10 % of an industrial park (cl. 2.5, Table 2.6). Water inside parks may count toward city green space up to 50 %. In existing urban areas that cannot add public green, detailed plans must add green and open space inside the lots (cl. 2.7.3). Public green must be easy for everyone to reach (cl. 2.4).</div>
+</section>
+
+<!-- ============ WATER ============ -->
+<section class="tab" id="water" role="tabpanel">
+ <p class="lead">Landscape is the cheapest stormwater system a site has: it slows runoff, soaks it in and cleans it. Change the surfaces of a site and watch the peak flow change, then size a rain garden for the first flush.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figRo"><svg id="svRo" role="img" aria-label="Bars of site surfaces and peak runoff before and after"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label for="roA">Site area, m² <span id="roAn"></span></label><div class="row"><input type="range" id="roA" min="500" max="30000" step="500" value="5000"></div></div>
+   <div class="ctl"><label for="roI">Rain intensity, mm/h <span id="roIn"></span></label><div class="row"><input type="range" id="roI" min="40" max="200" step="5" value="100"></div></div>
+   <div id="roS"></div>
+   <div class="result"><div class="big" id="roBig"></div><div class="verdict" id="roV"></div><div class="facts" id="roF"></div></div>
+  </div>
+ </div>
+ <h2 class="sub">Rain garden sizing</h2>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figRg"><svg id="svRg" role="img" aria-label="Section through a rain garden"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label for="rgA">Hard area draining to it, m² <span id="rgAn"></span></label><div class="row"><input type="range" id="rgA" min="50" max="5000" step="50" value="800"></div></div>
+   <div class="ctl"><label for="rgR">Rain to capture, mm <span id="rgRn"></span></label><div class="row"><input type="range" id="rgR" min="10" max="60" step="5" value="25"></div></div>
+   <div class="ctl"><label for="rgP">Ponding depth, mm <span id="rgPn"></span></label><div class="row"><input type="range" id="rgP" min="100" max="300" step="25" value="200"></div></div>
+   <div class="result"><div class="big" id="rgBig"></div><div class="verdict" id="rgV"></div><div class="facts" id="rgF"></div></div>
+  </div>
+ </div>
+ <div class="cols3">
+  <div class="lk"><h3>Soak it in</h3><ul><li>Rain gardens and bioswales beside paths and car parks</li><li>Permeable paving on light-traffic areas</li><li>Tree pits linked under paving (structural soil or soil cells)</li></ul></div>
+  <div class="lk"><h3>Slow it down</h3><ul><li>Green roofs on low roofs and podiums</li><li>Detention lawns and sunken plazas that flood safely</li><li>Ponds with a permanent pool and room to rise</li></ul></div>
+  <div class="lk"><h3>Cool it down</h3><ul><li>Canopy over paving, parking and west walls</li><li>Light-coloured paving under sun</li><li>Water and planting upwind of outdoor rooms</li></ul></div>
+ </div>
+</section>
+
+<!-- ============ CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <p class="lead">Each claim in the source PDF checked against current standards and practice. <span class="st ok">Correct</span> agrees; <span class="st fix">Corrected</span> the PDF is wrong, incomplete or misleading; <span class="st up">Added</span> the PDF omits something important; <span class="st ver">Verify</span> not confirmed against an official text.</p>
+ <div class="scroll"><table class="src"><thead><tr><th>PDF says</th><th>Correct statement</th><th>Status</th></tr></thead><tbody id="srcBody"></tbody></table></div>
+</section>
+
+<!-- ============ DOCS ============ -->
+<section class="tab" id="docs" role="tabpanel">
+ <p class="lead">The Vietnamese rules for landscape and green space, and where to read them.</p>
+ <div class="scroll"><table class="codes"><thead><tr><th>Document</th><th>What it controls</th><th>Status on 6 Dec 2026</th></tr></thead><tbody>
+  <tr><td><a href="https://thuvienphapluat.vn/van-ban/Xay-dung-Do-thi/Thong-tu-01-2021-TT-BXD-QCVN-01-2021-BXD-Quy-chuan-ky-thuat-quoc-gia-ve-Quy-hoach-xay-dung-474747.aspx" target="_blank" rel="noopener noreferrer">QCVN 01:2021/BXD</a></td><td>Green space per person in residential units (≥ 2 m²/person, a park or garden ≥ 5,000 m², play gardens within 300 m), city-wide public green (4 to 7 m²/person by city class), green share in lots (Table 2.11), industrial green belts, native species priority.</td><td>In force (Circular 01/2021/TT-BXD). A revision is in draft <span class="flag">Verify</span>.</td></tr>
+  <tr><td><a href="https://thuvienphapluat.vn/van-ban/Xay-dung-Do-thi/Nghi-dinh-258-2025-ND-CP-quan-ly-cay-xanh-cong-vien-do-thi-638692.aspx" target="_blank" rel="noopener noreferrer">Decree 258/2025/NĐ-CP</a></td><td>Management of parks, trees and water surfaces: park land shares (trees and water ≥ 65 %, business land ≤ 15 % and under 5 ha), tree felling and relocation, no entry fees for public parks.</td><td>In force from 9 Oct 2025; Decree 64/2010/NĐ-CP is no longer in force.</td></tr>
+  <tr><td><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/82-vbhn-bxd.signed.pdf" target="_blank" rel="noopener noreferrer">Circular 20/2005/TT-BXD (82/VBHN-BXD)</a></td><td>Urban tree guidance: street tree classes, spacing and clearances, size at planting, protection of retained trees (fence radius ≥ 10 × trunk diameter), banned and restricted tree definitions.</td><td>In force as amended by Circulars 20/2009 and 05/2021; consolidated text 2026.</td></tr>
+  <tr><td><a href="https://caselaw.vn/van-ban-phap-luat/251173-tieu-chuan-quoc-gia-tcvn-9257-2012-ve-quy-hoach-cay-xanh-su-dung-cong-cong-trong-cac-do-thi-tieu-chuan-thiet-ke-nam-2012" target="_blank" rel="noopener noreferrer">TCVN 9257:2012</a></td><td>Planning of public green space in cities: park types and sizes, land use inside parks, street planting. Voluntary standard; QCVN 01 governs where they differ.</td><td>Current national standard <span class="flag">Verify</span> for later revisions.</td></tr>
+  <tr><td>QCVN 10:2024/BXD</td><td>Accessible routes, ramps and seating in outdoor space for people with disabilities.</td><td>Current accessibility regulation; check route widths and slopes in the text <span class="flag">Verify</span>.</td></tr>
+  <tr><td>TCVN 7957 (drainage, external networks)</td><td>Rainfall intensity and runoff coefficients for storm drainage design.</td><td>Use the edition your drainage engineer cites <span class="flag">Verify</span>.</td></tr>
+  <tr><td>Law 47/2024/QH15 on urban and rural planning</td><td>Planning levels (general, zoning, detailed) into which landscape plans fit.</td><td>In force from 1 Jul 2025.</td></tr>
+ </tbody></table></div>
+ <h2 class="sub">Related pages in this series</h2>
+ <div class="links">
+  <div class="lk"><h3>Landscape</h3><ul><li><a href="../landscape-elements/" target="_blank" rel="noopener noreferrer">Landscape Elements</a></li><li><a href="../amenities/" target="_blank" rel="noopener noreferrer">Amenities Design: pools, play, courts, BBQ</a></li><li><a href="../lighting/" target="_blank" rel="noopener noreferrer">Architectural Lighting: landscape and facade lighting</a></li></ul></div>
+  <div class="lk"><h3>Site and planning</h3><ul><li><a href="../siteplan/" target="_blank" rel="noopener noreferrer">Site Plan: analysis, fire access, stormwater</a></li><li><a href="../masterplan/" target="_blank" rel="noopener noreferrer">Urban Master Planning</a></li><li><a href="../density/" target="_blank" rel="noopener noreferrer">Density Explorer</a></li><li><a href="../setback/" target="_blank" rel="noopener noreferrer">Setback Explorer</a></li></ul></div>
+  <div class="lk"><h3>Building</h3><ul><li><a href="../materials/" target="_blank" rel="noopener noreferrer">Architectural Materials: stone, timber, paving</a></li><li><a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation and Orientation</a></li><li><a href="../basement/" target="_blank" rel="noopener noreferrer">Basement Design: podium slabs</a></li><li><a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a></li></ul></div>
+ </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz"><div class="why" id="qN"></div><div class="progress"><div id="qP"></div></div><div class="q" id="qQ"></div><div id="qO"></div><div id="qF"></div><button class="btn dark" id="qNext" hidden>Next question</button></div>
+</section>
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> Source PDF "Landscape Design: General"; QCVN 01:2021/BXD (Circular 01/2021/TT-BXD); Decree 258/2025/NĐ-CP; Circular 20/2005/TT-BXD consolidated as 82/VBHN-BXD (2026); TCVN 9257:2012; QCVN 10:2024/BXD; Law 47/2024/QH15; J. Urban, <i>Up by Roots</i> (soil volume rule); NOAA solar position equations. Links in Standards and links.</p>
+ <p style="margin:0">Checked on 6 Dec 2026. This page is a learning aid, not a design calculation. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text. Drawings are schematic unless they show dimensions.</p>
+</div></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const f1=v=>(Math.round(v*10)/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=v=>(Math.round(v*100)/100).toFixed(2);
+const VER='<span class="flag">Verify</span>',PRA='<span class="tag typ">Practice</span>',REQ=t=>`<span class="tag req">${t}</span>`;
+const svg=(id,w,h,s)=>{const e=$(id);e.setAttribute('viewBox',`0 0 ${w} ${h}`);e.setAttribute('preserveAspectRatio','xMidYMid meet');e.innerHTML=s};
+const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o}>${t}</text>`;
+const H=(x,y,t,o='')=>`<text x="${x}" y="${y}" class="halo" ${o}>${t}</text>`;
+const fact=(c,b,t)=>`<div class="fact ${c}"><b class="ft">${b}</b>${t}</div>`;
+function seg(id,opts,val,cb){const e=$(id);e.innerHTML=opts.map(o=>`<button role="radio" data-v="${o[0]}" aria-checked="${o[0]==val}">${o[1]}</button>`).join('');e.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;e.querySelectorAll('button').forEach(q=>q.setAttribute('aria-checked',q===b));cb(b.dataset.v)})}
+function rng(id,fmt,cb){const r=$(id),n=$(id+'n');const u=()=>{if(n)n.textContent=fmt(+r.value);cb&&cb()};r.addEventListener('input',u);u()}
+/* plan tree: circle canopy */
+const ptree=(x,y,r,c='lf')=>`<circle cx="${x}" cy="${y}" r="${r}" class="${c}" opacity=".88" style="stroke:var(--leaf2)" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${Math.max(2,r*.12)}" class="tk"/>`;
+/* section silhouette: x centre, b ground y, h height px, w width px */
+function sil(f,x,b,h,w){const tr=(th,tw=Math.max(3,w*.07))=>`<rect x="${x-tw/2}" y="${b-th}" width="${tw}" height="${th}" class="tk"/>`;
+ switch(f){
+ case'round':return tr(h*.45)+`<ellipse cx="${x}" cy="${b-h*.62}" rx="${w/2}" ry="${h*.38}" class="lf"/>`;
+ case'spread':return tr(h*.55)+`<ellipse cx="${x}" cy="${b-h*.72}" rx="${w/2}" ry="${h*.28}" class="lf"/>`;
+ case'column':return tr(h*.2)+`<ellipse cx="${x}" cy="${b-h*.58}" rx="${w*.22}" ry="${h*.42}" class="lf2"/>`;
+ case'pyramid':return tr(h*.25)+`<path d="M${x} ${b-h} L${x+w*.38} ${b-h*.15} L${x-w*.38} ${b-h*.15}Z" class="lf2"/>`;
+ case'vase':return tr(h*.35)+`<path d="M${x-w*.12} ${b-h*.35} Q${x-w*.55} ${b-h*.8} ${x-w*.45} ${b-h} L${x+w*.45} ${b-h} Q${x+w*.55} ${b-h*.8} ${x+w*.12} ${b-h*.35}Z" class="lf"/>`;
+ case'weep':{let s=tr(h*.6)+`<ellipse cx="${x}" cy="${b-h*.7}" rx="${w*.45}" ry="${h*.3}" class="lf3"/>`;for(let i=-3;i<=3;i++)s+=`<path d="M${x+i*w*.12} ${b-h*.75} Q${x+i*w*.17} ${b-h*.5} ${x+i*w*.15} ${b-h*.25}" class="skg" stroke-width="3" style="stroke:var(--leaf2)"/>`;return s}
+ case'tier':{let s=tr(h*.95);for(let i=0;i<4;i++){const yy=b-h*(.38+i*.18),ww=w*(.5-i*.09);s+=`<ellipse cx="${x}" cy="${yy}" rx="${ww}" ry="${h*.05}" class="lf"/>`}return s}
+ case'palm':{let s=`<path d="M${x-3} ${b} Q${x+w*.05} ${b-h*.5} ${x} ${b-h*.86} L${x+5} ${b-h*.86} Q${x+w*.1} ${b-h*.5} ${x+5} ${b}Z" class="tk"/>`;for(let i=0;i<7;i++){const a=-Math.PI*(0.05+i*0.15),ex=x+Math.cos(a)*w*.5,ey=b-h*.86+Math.sin(a)*h*.18;s+=`<path d="M${x+2} ${b-h*.88} Q${(x+ex)/2} ${b-h*1.02} ${ex} ${ey+h*.1}" stroke-width="${Math.max(3,w*.05)}" fill="none" style="stroke:var(--leaf2)"/>`}return s}
+ case'shrub':return `<path d="M${x-w/2} ${b} Q${x-w/2} ${b-h} ${x} ${b-h} Q${x+w/2} ${b-h} ${x+w/2} ${b}Z" class="lf"/>`;
+ case'hedge':return `<rect x="${x-w/2}" y="${b-h}" width="${w}" height="${h}" rx="6" class="lf2"/>`;
+ case'ground':{let s='';for(let i=0;i<7;i++)s+=`<ellipse cx="${x-w/2+w*(i+.5)/7}" cy="${b-h*.4}" rx="${w/10}" ry="${h*.45}" class="lf3"/>`;return s}
+ case'grass':{let s='';for(let i=0;i<11;i++){const xx=x-w/2+w*i/10;s+=`<path d="M${x} ${b} Q${(x+xx)/2} ${b-h*.6} ${xx} ${b-h*(.7+.3*Math.abs(Math.sin(i)))}" fill="none" stroke-width="3" style="stroke:var(--leaf)"/>`}return s}
+ case'climb':{let s=`<rect x="${x-w/2}" y="${b-h}" width="${w}" height="${h}" fill="none" class="skm" stroke-width="2"/><path d="M${x-w/2} ${b-h/2}H${x+w/2}M${x} ${b-h}V${b}" class="skm"/>`;for(let i=0;i<9;i++)s+=`<circle cx="${x-w/2+(i*37%100)/100*w}" cy="${b-h+((i*53)%100)/100*h}" r="${w*.12}" class="lf"/>`;return s}
+ case'aqua':return `<rect x="${x-w/2}" y="${b-h*.3}" width="${w}" height="${h*.3}" class="wt"/><ellipse cx="${x-w*.2}" cy="${b-h*.32}" rx="${w*.18}" ry="${h*.05}" class="lf"/><ellipse cx="${x+w*.22}" cy="${b-h*.32}" rx="${w*.15}" ry="${h*.04}" class="lf"/><path d="M${x} ${b-h*.3} V${b-h*.9}" class="skg" stroke-width="3" style="stroke:var(--leaf2)"/><ellipse cx="${x}" cy="${b-h*.92}" rx="${w*.12}" ry="${h*.08}" class="fr" opacity=".8"/>`;
+ case'reed':{let s=`<rect x="${x-w/2}" y="${b-h*.15}" width="${w}" height="${h*.15}" class="wt"/>`;for(let i=0;i<8;i++){const xx=x-w*.35+w*.7*i/7;s+=`<path d="M${xx} ${b-h*.15} L${xx+(i%2?6:-6)} ${b-h*(.75+(i%3)*.08)}" stroke-width="3" style="stroke:var(--leaf2)"/>`}return s}
+ case'bamboo':{let s='';for(let i=0;i<6;i++){const xx=x-w*.25+w*.1*i;s+=`<path d="M${xx} ${b} Q${xx+(i-2.5)*w*.06} ${b-h*.6} ${xx+(i-2.5)*w*.16} ${b-h*(.85+.03*i)}" fill="none" stroke-width="4" style="stroke:var(--leaf2)"/>`}return s+`<ellipse cx="${x}" cy="${b-h*.75}" rx="${w*.45}" ry="${h*.22}" class="lf3" opacity=".7"/>`}
+ }return ''}
+const man=(x,b,s=1,c='fi')=>`<circle cx="${x}" cy="${b-170*s}" r="${11*s}" class="${c}"/><path d="M${x} ${b-158*s}V${b-80*s}M${x} ${b-80*s}L${x-12*s} ${b}M${x} ${b-80*s}L${x+12*s} ${b}M${x-20*s} ${b-130*s}L${x} ${b-145*s}L${x+20*s} ${b-130*s}" stroke-width="${7*s}" stroke-linecap="round" class="sk"/>`;
+const scalebar=(x,y,px,label)=>`<path d="M${x} ${y}h${px}M${x} ${y-6}v12M${x+px} ${y-6}v12M${x+px/2} ${y-4}v8" class="sk" stroke-width="2.5"/>`+H(x+px/2,y-12,label,'text-anchor="middle" font-size="18"');
+const north=(x,y)=>`<path d="M${x} ${y-22} L${x+10} ${y+10} L${x} ${y+3} L${x-10} ${y+10}Z" class="fi"/>`+T(x,y-28,'N','text-anchor="middle" font-size="18" font-weight="bold"');
+
+/* ================= SCOPE: SCALE LADDER ================= */
+const SC=[
+ {n:'Private garden',s:'1:50 to 1:100',lv:'Building permit drawings',d:'Planting plan, setting-out, paving and drainage details, plant schedule.',who:'Garden designer or landscape architect',bar:[100,'5 m']},
+ {n:'Courtyard and podium',s:'1:100 to 1:200',lv:'Detailed design of a building project',d:'Podium landscape: pool deck, play, planters over slab, soil depths and loads, irrigation.',who:'Landscape architect with architect and structural engineer',bar:[120,'20 m']},
+ {n:'Streetscape',s:'1:200 to 1:500',lv:'Detailed planning 1/500 and road design',d:'Footpath zones, street trees, crossings, lighting, furniture, utilities coordination.',who:'Landscape architect with road and utility engineers',bar:[150,'20 m']},
+ {n:'Park',s:'1:500 to 1:1,000',lv:'Park project; Decree 258/2025 land shares',d:'Master plan, grading, water bodies, paths, planting structure, buildings within the park.',who:'Landscape architect leading a multi-discipline team',bar:[150,'100 m']},
+ {n:'Neighbourhood',s:'1:500 to 1:2,000',lv:'Detailed planning 1/500; zoning plan 1/2,000',d:'Green space quota of QCVN 01:2021: ≥ 2 m²/person and a park ≥ 5,000 m² per residential unit.',who:'Urban planners and landscape architects',bar:[150,'200 m']},
+ {n:'City',s:'1:10,000 to 1:25,000',lv:'General urban plan',d:'Green and blue network: river corridors, city parks (4 to 7 m²/person), green belts, buffers.',who:'Planners, ecologists, landscape planners',bar:[150,'2 km']},
+ {n:'Region',s:'1:25,000 and smaller',lv:'Provincial and regional planning',d:'Watersheds, forests, flood land, quarries, reservoirs, transport corridors and their restoration.',who:'Landscape planners with environmental agencies',bar:[150,'20 km']}];
+function scope(){const i=+$('scR').value,c=SC[i];$('scN').textContent=c.n;$('scBig').textContent=c.s;
+ $('scV').innerHTML=`<b>${c.n}.</b> ${c.d}`;$('scF').innerHTML=fact('b','Vietnamese planning level',c.lv)+fact('g','Who leads',c.who);
+ const W=1000,Hh=620;let s=`<rect width="${W}" height="${Hh}" class="lw" opacity=".55"/>`;
+ if(i===0){s+=`<rect x="300" y="40" width="400" height="170" class="fbl" stroke-width="3"/>${T(500,130,'House','text-anchor="middle" font-size="22"')}<rect x="400" y="210" width="200" height="110" class="pv" style="stroke:var(--ink)"/>${T(500,272,'Terrace','text-anchor="middle" font-size="18"')}
+  <path d="M120 230 Q120 560 340 560 L660 560 Q880 560 880 230 L760 230 Q760 470 600 470 L400 470 Q240 470 240 230Z" class="mu" opacity=".8"/>`;
+  for(let k=0;k<9;k++){const a=Math.PI*(k/8),x=500-Math.cos(a)*300,y=300+Math.sin(a)*190;s+=ptree(x,y,26+(k%3)*8,k%2?'lf':'lf3')}
+  s+=`<path d="M500 320 V600" stroke-dasharray="30 18" stroke-width="40" style="stroke:var(--pave)"/>`+ptree(170,560,55,'lf2')+ptree(840,560,48,'lf2');}
+ if(i===1){s+=`<rect x="40" y="40" width="250" height="250" class="fbl" stroke-width="3"/><rect x="710" y="40" width="250" height="250" class="fbl" stroke-width="3"/><rect x="40" y="410" width="920" height="170" class="fbl" stroke-width="3"/>${T(165,170,'Tower A','text-anchor="middle" font-size="22"')}${T(835,170,'Tower B','text-anchor="middle" font-size="22"')}${T(500,500,'Clubhouse and retail','text-anchor="middle" font-size="22"')}
+  <rect x="360" y="90" width="280" height="110" rx="20" class="wt" style="stroke:var(--blue)"/>${T(500,152,'Pool','text-anchor="middle" font-size="20"')}<rect x="330" y="230" width="140" height="140" rx="70" class="pv"/>${T(400,306,'Play','text-anchor="middle" font-size="18"')}<rect x="520" y="240" width="150" height="120" class="lw" style="stroke:var(--leaf2)"/>${T(595,306,'Lawn','text-anchor="middle" font-size="18"')}`;
+  [[320,70],[680,70],[320,390],[680,390],[300,220],[700,230],[500,385]].forEach(p=>s+=ptree(p[0],p[1],28));}
+ if(i===2){s+=`<rect x="0" y="230" width="${W}" height="160" class="frd"/><path d="M0 310H${W}" stroke="#fff" stroke-width="4" stroke-dasharray="40 30"/><rect x="0" y="150" width="${W}" height="80" class="pv"/><rect x="0" y="390" width="${W}" height="80" class="pv"/><rect x="0" y="40" width="${W}" height="110" class="fbl"/><rect x="0" y="470" width="${W}" height="110" class="fbl"/>`;
+  for(let x=60;x<W;x+=150){s+=ptree(x,205,40)+ptree(x+75,415,40)}s+=`<path d="M420 230v160" stroke="#fff" stroke-width="60" stroke-dasharray="10 10" opacity=".85"/>`+H(500,110,'Building frontage','text-anchor="middle" font-size="20"')+H(500,320,'Carriageway','text-anchor="middle" font-size="20" fill="#fff"');}
+ if(i===3){s+=`<path d="M380 180 Q520 90 690 200 Q800 300 650 380 Q480 450 360 360 Q260 270 380 180Z" class="wt" style="stroke:var(--blue)" stroke-width="2"/><path d="M200 120 Q500 0 820 140 Q960 300 800 480 Q500 600 200 480 Q60 300 200 120Z" fill="none" stroke-width="14" style="stroke:var(--pave)"/>`;
+  for(let k=0;k<26;k++){const a=k*0.62,rr=330+((k*47)%90);const x=510+Math.cos(a)*rr*1.15,y=300+Math.sin(a)*rr*.68;if(x>30&&x<970&&y>30&&y<590)s+=ptree(x,y,18+(k%4)*6,k%3?'lf':'lf2')}
+  s+=`<rect x="120" y="270" width="70" height="50" class="fbl"/>`+H(155,345,'Café','text-anchor="middle" font-size="16"')+H(520,290,'Lake','text-anchor="middle" font-size="22"');}
+ if(i===4){for(let r=0;r<4;r++)for(let c2=0;c2<6;c2++){const x=40+c2*160,y=40+r*140;if((r===1||r===2)&&(c2===2||c2===3))continue;s+=`<rect x="${x}" y="${y}" width="130" height="110" class="fbl" stroke-width="1.5"/>`}
+  s+=`<rect x="360" y="180" width="290" height="250" class="lf3" opacity=".9" style="stroke:var(--leaf2)"/>`+H(505,312,'Park ≥ 5,000 m²','text-anchor="middle" font-size="20"')+`<rect x="40" y="320" width="130" height="110" class="fa" opacity=".5"/>`+H(105,382,'School','text-anchor="middle" font-size="16"');
+  s+=`<circle cx="105" cy="95" r="300" fill="none" class="skg" stroke-width="3" stroke-dasharray="10 8"/>`+H(260,220,'Play garden within 300 m','font-size="16" class="tg"');}
+ if(i===5){s+=`<path d="M0 420 Q250 330 420 380 Q600 440 760 300 Q880 200 1000 230" fill="none" stroke-width="40" style="stroke:var(--water)"/><path d="M0 420 Q250 330 420 380 Q600 440 760 300 Q880 200 1000 230" fill="none" stroke-width="90" style="stroke:var(--leaf3)" opacity=".5"/>`;
+  [[200,180,90],[520,160,120],[820,460,100],[330,520,70]].forEach(d=>s+=`<circle cx="${d[0]}" cy="${d[1]}" r="${d[2]}" class="fbl" opacity=".7"/>`);
+  [[360,250],[640,280],[600,520],[150,320]].forEach(p=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="34" class="lf"/>`);s+=`<path d="M360 250L520 160L640 280L820 460M360 250L150 320L330 520L600 520" fill="none" stroke-width="10" stroke-dasharray="4 10" style="stroke:var(--leaf2)"/>`+H(500,600,'River corridor, city parks and green links','text-anchor="middle" font-size="20"');}
+ if(i===6){for(let k=0;k<6;k++)s+=`<path d="M${k*180-40} 200 L${k*180+60} 60 L${k*180+170} 200Z" class="lf2" opacity=".75"/>`;s+=`<rect x="0" y="200" width="${W}" height="420" class="lf3" opacity=".35"/><path d="M80 200 Q200 320 380 330 Q560 340 640 430 Q760 560 1000 580" fill="none" stroke-width="14" style="stroke:var(--water)"/><path d="M300 200 Q340 280 380 330M700 200 Q660 360 640 430" fill="none" stroke-width="6" style="stroke:var(--water)"/><ellipse cx="460" cy="250" rx="80" ry="34" class="wt"/>`+H(460,300,'Reservoir','text-anchor="middle" font-size="18"')+`<path d="M0 470 L1000 380" stroke-width="10" class="sk" stroke-dasharray="20 8"/>`+H(820,370,'Highway corridor','font-size="18"')+`<rect x="760" y="470" width="120" height="70" class="fa" opacity=".45"/>`+H(820,515,'Quarry restoration','text-anchor="middle" font-size="16"')+H(140,110,'Forest','font-size="20"');}
+ s+=scalebar(40,Hh-24,c.bar[0],c.bar[1])+north(W-50,60);svg('svSc',W,Hh,s)}
+
+/* ================= RELEVANCE: SITE SECTION ================= */
+const RL=[['shade','Shade trees on the west'],['roof','Green roof'],['rain','Rain garden'],['perm','Permeable paving'],['buf','Planted buffer to the street']];
+const rl={shade:true,roof:false,rain:true,perm:false,buf:true};
+function relUI(){$('rlT').innerHTML=RL.map(r=>`<label class="tog"><input type="checkbox" data-k="${r[0]}" ${rl[r[0]]?'checked':''}> ${r[1]}</label>`).join('');$('rlT').addEventListener('change',e=>{rl[e.target.dataset.k]=e.target.checked;relevance()})}
+function relevance(){const W=1000,Hh=620,g=470;let s=`<rect width="${W}" height="${Hh}" class="fp"/>`;
+ s+=H(30,40,'WEST','font-size="20" font-weight="bold" class="ta"')+H(W-30,40,'EAST','text-anchor="end" font-size="20" font-weight="bold"');
+ s+=`<rect x="0" y="${g}" width="${W}" height="${Hh-g}" class="fso"/>`;
+ // street and footpath
+ s+=`<rect x="0" y="${g-6}" width="130" height="6" class="frd"/>`+H(65,g+40,'Street','text-anchor="middle" font-size="17"');
+ s+=`<rect x="130" y="${g-10}" width="110" height="10" class="pv"/>`+H(185,g+40,'Footpath','text-anchor="middle" font-size="17"');
+ if(rl.buf){s+=sil('hedge',275,g,46,50)+sil('shrub',250,g,28,30)+H(275,g+64,'Buffer','text-anchor="middle" font-size="17" class="tg"')+`<path d="M240 ${g-90}V${g+80}" class="skr" stroke-width="2" stroke-dasharray="8 6"/>`+H(244,g-96,'public | private','text-anchor="middle" font-size="16" class="tr"')}
+ // building
+ const bx=420,bw=300,bh=300;s+=`<rect x="${bx}" y="${g-bh}" width="${bw}" height="${bh}" class="fbl" stroke-width="3"/>`;for(let f=1;f<4;f++)s+=`<path d="M${bx} ${g-f*75}h${bw}" class="skm"/>`;
+ s+=H(bx+bw/2,g-bh/2,'Building','text-anchor="middle" font-size="22"');
+ // sun
+ s+=`<circle cx="60" cy="90" r="26" class="fa"/>`;
+ if(rl.shade){s+=sil('round',360,g,230,140);s+=`<path d="M80 105 L300 260" class="ska" stroke-width="3" stroke-dasharray="10 6"/>`+H(220,180,'blocked','font-size="16" class="ta"')}
+ else s+=`<path d="M80 105 L${bx} ${g-200}" class="ska" stroke-width="3" stroke-dasharray="10 6"/>`+H(bx-12,g-206,'hot west wall','text-anchor="end" font-size="17" class="tr"');
+ // roof
+ if(rl.roof){s+=`<rect x="${bx}" y="${g-bh-16}" width="${bw}" height="16" class="fso"/>`+sil('ground',bx+bw/2,g-bh-16,20,bw-20)+sil('shrub',bx+60,g-bh-16,30,46)+sil('grass',bx+230,g-bh-16,34,40)+H(bx+bw/2,g-bh-48,'Green roof','text-anchor="middle" font-size="17" class="tg"')}
+ // downpipe and rain path
+ s+=`<path d="M${bx+bw+8} ${g-bh} V${g-10} H${rl.rain?800:W}" class="skb" stroke-width="4" stroke-dasharray="${rl.roof?'4 10':'14 6'}"/>`;
+ // paving east
+ s+=`<rect x="${bx+bw}" y="${g-10}" width="${W-bx-bw}" height="10" class="pv"/>`;
+ if(rl.perm){for(let x=bx+bw+10;x<W;x+=40)s+=`<path d="M${x} ${g+4}v28m-6 -8l6 8l6-8" class="skb" stroke-width="2"/>`;s+=H(940,g+60,'Soaks in','text-anchor="end" font-size="16" class="tb"')}
+ else s+=`<path d="M${bx+bw} ${g-18} H${W-10}" class="skb" stroke-width="3"/><path d="M${W-24} ${g-26}l14 8l-14 8" class="skb" stroke-width="3"/>`+H(W-20,g-34,'Runs off','text-anchor="end" font-size="16" class="tb"');
+ if(rl.rain){s+=`<path d="M780 ${g} Q840 ${g+60} 900 ${g}Z" class="wt"/>`+sil('reed',840,g+14,60,60)+H(840,g+90,'Rain garden','text-anchor="middle" font-size="17" class="tb"')}
+ // composite C
+ const C=.35*(rl.roof?.5:.95)+.35*(rl.perm?.4:.9)+.30*.2,cc=rl.rain?C*.75:C;
+ const n=Object.values(rl).filter(Boolean).length;
+ $('rlBig').textContent='C = '+f2(cc);$('rlBig').classList.toggle('zero',cc<.5);
+ $('rlV').innerHTML=`Site runoff coefficient with ${n} of 5 moves (roof 35 %, paving 35 %, planting 30 %${rl.rain?'; rain garden taking the first flush':''}). An all-hard site is about 0.90. ${PRA}`;
+ const F=[];if(rl.shade)F.push(fact('a','West shade','Afternoon sun from the west is the hottest load on a Vietnamese building. Trees 3 to 8 m from the wall shade it without roots or leaves damaging it.'));
+ if(rl.roof)F.push(fact('g','Green roof','Holds part of each rain, cools the roof slab and gives usable outdoor space. Needs waterproofing, root barrier, drainage layer and structural capacity.'));
+ if(rl.rain)F.push(fact('b','Rain garden','A planted hollow that collects roof and paving water, lets it soak in and cleans it. Overflow goes to the drain.'));
+ if(rl.perm)F.push(fact('b','Permeable paving','Pavers on open-graded gravel let rain through. Best on footpaths, plazas and parking; check the soil drains and the water table is low.'));
+ if(rl.buf)F.push(fact('r','Buffer','A planted strip, hedge or low wall marks where the public footpath ends and private ground begins, adds privacy and filters dust.'));
+ if(!F.length)F.push(fact('w','No landscape moves','The site sheds almost all its rain and the west wall takes the full afternoon sun.'));
+ $('rlF').innerHTML=F.join('');svg('svRl',W,Hh,s)}
+
+/* ================= SUN AND SHADE ================= */
+const CITY=[['hn','Hà Nội',21.03],['dn','Đà Nẵng',16.05],['hcm','TP.HCM',10.78]];let shC='hn';
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function sunPos(lat,month,hr){const n=[17,47,75,105,135,162,198,228,258,288,318,344][month-1];const d=23.45*Math.sin(2*Math.PI*(284+n)/365)*Math.PI/180,p=lat*Math.PI/180,h=15*(hr-12)*Math.PI/180;
+ const sa=Math.sin(p)*Math.sin(d)+Math.cos(p)*Math.cos(d)*Math.cos(h),alt=Math.asin(sa);let ca=(Math.sin(d)-sa*Math.sin(p))/(Math.cos(alt)*Math.cos(p));ca=clamp(ca,-1,1);let az=Math.acos(ca)*180/Math.PI;if(h>0)az=360-az;return{alt:alt*180/Math.PI,az}}
+function shade(){const lat=CITY.find(c=>c[0]===shC)[2],m=+$('shM').value,hr=+$('shH').value,Ht=+$('shT').value;const sp=sunPos(lat,m,hr);
+ const W=1000,Hh=620,k=14,cx=560,cy=320,bs=16*k;let s=`<rect width="${W}" height="${Hh}" class="lw" opacity=".5"/>`;
+ s+=`<rect x="${cx-bs/2}" y="${cy-bs/2}" width="${bs}" height="${bs}" class="fbl" stroke-width="3"/>`+H(cx,cy,'Building 16 × 16 m','text-anchor="middle" font-size="18"');
+ const tx=cx-bs/2-6*k,ty=cy,r=Ht*.3*k;
+ let res,cls='',hit=false;
+ if(sp.alt<=2){res='Sun down';s+=H(500,60,'Sun below the horizon','text-anchor="middle" font-size="22"')}
+ else{const L=(Ht*.65)/Math.tan(sp.alt*Math.PI/180),a=(sp.az+180)*Math.PI/180;const dx=Math.sin(a)*L*k,dy=-Math.cos(a)*L*k;
+  const sx=tx+dx,sy=ty+dy;s+=`<defs><clipPath id="shc"><rect width="${W}" height="${Hh}"/></clipPath></defs><g clip-path="url(#shc)"><path d="M${tx} ${ty} L${sx} ${sy}" stroke-width="5" style="stroke:#000" opacity=".35"/><ellipse cx="${sx}" cy="${sy}" rx="${r}" ry="${r}" fill="#000" opacity=".28"/></g>`;
+  hit=sx+r>cx-bs/2&&sx-r<cx+bs/2&&sy+r>cy-bs/2&&sy-r<cy+bs/2;
+  const ax=Math.sin(sp.az*Math.PI/180),ay=-Math.cos(sp.az*Math.PI/180);s+=`<circle cx="${cx+ax*280}" cy="${cy+ay*270}" r="20" class="fa"/><path d="M${cx+ax*250} ${cy+ay*240} L${cx+ax*190} ${cy+ay*180}" class="ska" stroke-width="4"/>`;
+  res=`${f0(sp.alt)}° high`;}
+ s+=ptree(tx,ty,r)+H(tx,ty+r+24,`Tree ${Ht} m, 6 m west`,'text-anchor="middle" font-size="17"')+north(60,70)+scalebar(40,Hh-24,10*k,'10 m');
+ $('shMn').textContent=MON[m-1];$('shHn').textContent=`${Math.floor(hr)}:${hr%1?'30':'00'}`;$('shTn').textContent=Ht;
+ $('shBig').textContent=res;$('shBig').classList.toggle('zero',hit);
+ $('shV').innerHTML=sp.alt>2?`Sun azimuth ${f0(sp.az)}° from north. The canopy shadow ${hit?'<b>falls on the building</b>':'misses the building'}.`:'No direct sun.';
+ const noonAz=sunPos(lat,m,12.01).az;
+ $('shF').innerHTML=fact('a','West is always right','After about 14:00 the sun is low in the west all year in every Vietnamese city. Tall trees west of a building and west of outdoor rooms are the most effective shade.')+fact('b','South is only partly right',`At noon in ${MON[m-1]} the sun at ${CITY.find(c=>c[0]===shC)[1]} is in the ${noonAz>90&&noonAz<270?'south':'north'}ern sky. Between the equinoxes in summer the sun passes north of the zenith in all of Vietnam, so north walls and outdoor spaces also take sun. Short overhangs shade south walls well; trees do more on east and west.`);
+ svg('svSh',W,Hh,s)}
+
+/* ================= ELEMENTS: LINE ================= */
+let lnS='curve',lnH='all';
+function lines(){const W=1000,Hh=620;let s=`<rect width="${W}" height="${Hh}" class="lw" opacity=".7"/>`;
+ const on=k=>lnH==='all'||lnH===k;
+ s+=`<rect x="280" y="20" width="440" height="150" class="fbl" stroke-width="3"/>`+H(500,100,'House','text-anchor="middle" font-size="22"');
+ // beds
+ let bedL,bedR;
+ if(lnS==='curve'){bedL='M40 40 L240 40 L240 170 Q240 300 160 360 Q80 420 120 560 L40 560Z';bedR='M960 40 L760 40 L760 170 Q760 280 860 340 Q960 400 880 560 L960 560Z'}
+ else if(lnS==='straight'){bedL='M40 40 L240 40 L240 300 L150 300 L150 560 L40 560Z';bedR='M960 40 L760 40 L760 300 L850 300 L850 560 L960 560Z'}
+ else{bedL='M40 40 L240 40 L240 200 L130 320 L200 440 L120 560 L40 560Z';bedR='M960 40 L760 40 L760 200 L870 320 L800 440 L880 560 L960 560Z'}
+ s+=`<path d="${bedL}" class="mu"/><path d="${bedR}" class="mu"/>`;
+ [[100,90],[180,120],[90,200],[150,260],[80,330],[90,450],[70,520]].forEach((p,i)=>{s+=ptree(p[0],p[1],18+(i%3)*6,i%2?'lf3':'lf');s+=ptree(1000-p[0],p[1],18+((i+1)%3)*6,i%2?'lf':'lf3')});
+ // patio and path
+ s+=`<rect x="360" y="170" width="280" height="140" class="pv"/><path d="M480 310 h40 v250 h-40Z" class="pv"/>`;
+ for(let y=330;y<560;y+=50)s+=`<path d="M480 ${y}h40" class="skm"/>`;
+ s+=H(500,250,'Terrace','text-anchor="middle" font-size="18"');
+ // hedge along bottom (plant line) + tree row
+ s+=`<rect x="40" y="565" width="420" height="30" rx="12" class="lf2"/><rect x="540" y="565" width="420" height="30" rx="12" class="lf2"/>`;
+ // highlights
+ if(on('bed'))s+=`<path d="${bedL}" class="skr" stroke-width="6" stroke-linejoin="round"/><path d="${bedR}" class="skr" stroke-width="6" stroke-linejoin="round"/>`;
+ if(on('hard'))s+=`<path d="M360 170 V310 H480 V560 M520 560 V310 H640 V170" class="skb" stroke-width="6"/><path d="M40 600 H460 M540 600 H960" class="skb" stroke-width="4" stroke-dasharray="14 6"/>`+(lnH==='hard'?H(500,612,'boundary wall','text-anchor="middle" font-size="16" class="tb"'):'');
+ if(on('plant')){s+=`<path d="M40 580 H460 M540 580 H960" class="ska" stroke-width="6"/>`;s+=`<path d="M100 90 L180 120 L90 200 L150 260 L80 330 L90 450 L70 520" class="ska" stroke-width="3" stroke-dasharray="6 6"/>`}
+ const V={all:'All three kinds of line together. Lines lead the eye and the feet: they should connect the planting to the house and to the paving.',bed:'<b>Bed lines</b> are where the edge of a planting bed meets another surface: lawn, gravel or paving. Curved lines feel informal and slow the eye; straight and angular lines feel formal and direct.',hard:'<b>Hardscape lines</b> are the edges of built elements: terrace, path, steps, walls and fences. They set out the structure of the garden.',plant:'<b>Plant lines</b> are made by plants themselves: a hedge, a row of trees, the edge of a canopy or the rhythm of tall plants in a bed. They can be horizontal (hedge tops) or vertical (trunks, columnar trees).'};
+ $('lnV').innerHTML=V[lnH];
+ $('lnF').innerHTML=fact('a','PDF corrected','The PDF says plant lines are "created by long and narrow materials, such as a fence or wall". A fence or wall makes a hardscape line; plant lines come from hedges, tree rows and canopy edges.')+fact('g','Tip','Make bed lines bold and simple. Many small wiggles look busy and are hard to mow and edge.');
+ svg('svLn',W,Hh,s)}
+
+/* ================= FORMS ================= */
+const FORMS=[['round','Rounded','Ngọc lan, sấu, long não'],['spread','Spreading','Phượng vĩ, me tây, lim xẹt'],['column','Columnar','Hoàng nam (Polyalthia), bách tán'],['pyramid','Pyramidal','Thông, tùng, sao đen when young'],['vase','Vase','Bằng lăng, muồng hoàng yến'],['weep','Weeping','Liễu, si (Ficus benjamina)'],['tier','Tiered','Bàng, bàng Đài Loan'],['palm','Palm','Cau vua, dừa, cau trắng'],['shrub','Mounding shrub','Mẫu đơn, hồng lộc, dâm bụt'],['grass','Upright grass','Cỏ vetiver, cỏ đuôi chồn'],['bamboo','Clumping bamboo','Trúc cần câu, tre'],['hedge','Clipped hedge','Chuỗi ngọc, xanh hồng lộc']];
+function formsUI(){$('formsG').innerHTML=FORMS.map(f=>`<div><svg viewBox="0 0 200 130" role="img" aria-label="${f[1]} form"><rect y="120" width="200" height="10" class="fso"/>${sil(f[0],100,120,f[0]==='shrub'||f[0]==='hedge'?60:f[0]==='grass'?80:112,f[0]==='column'?110:f[0]==='hedge'?150:130)}</svg><b>${f[1]}</b>${f[2]}</div>`).join('')}
+
+/* ================= TEXTURE ================= */
+function texture(){const d=+$('txD').value;$('txDn').textContent=d;const W=1000,Hh=440;let s='<defs>';
+ const TX=[['Coarse',0.35,'lf2'],['Medium',0.09,'lf'],['Fine',0.02,'lf3']];
+ TX.forEach((t,i)=>{const px=t[1]*900/d,sz=Math.max(px*1.25,1);if(px>=3)s+=`<pattern id="tx${i}" width="${sz}" height="${sz}" patternUnits="userSpaceOnUse"><rect width="${sz}" height="${sz}" style="fill:var(--leaf2)" opacity=".5"/><ellipse cx="${sz/2}" cy="${sz/2}" rx="${px/2}" ry="${px/4}" transform="rotate(${30+i*25} ${sz/2} ${sz/2})" class="${t[2]}"/><ellipse cx="0" cy="0" rx="${px/2.4}" ry="${px/5}" transform="rotate(-30)" class="${t[2]}"/></pattern>`});
+ s+='</defs>';
+ TX.forEach((t,i)=>{const x=30+i*325,px=t[1]*900/d;s+=`<rect x="${x}" y="40" width="300" height="300" rx="8" ${px>=3?`fill="url(#tx${i})"`:`class="${t[2]}"`} style="stroke:var(--line)"/>`+H(x+150,30,t[0],'text-anchor="middle" font-size="22" font-weight="bold"')+H(x+150,372,px>=3?`leaf ≈ ${f0(t[1]*100)} cm reads clearly`:'reads as a smooth tone','text-anchor="middle" font-size="18"')});
+ s+=H(500,420,`Seen from ${d} m`,'text-anchor="middle" font-size="20" class="tm"');svg('svTx',W,Hh,s);
+ $('txV').innerHTML=d<=6?'Close up, every texture reads. Fine textures suit small courtyards and spaces seen at arm’s length.':d<=15?'At this distance fine textures blur into a tone while coarse leaves still stand out. Coarse plants seem closer than they are; put them in front or at focal points.':'From far away only coarse texture and form remain. Plant large-scale, bold groups for spaces seen from a road or a tower.'}
+
+/* ================= COLOUR ================= */
+const HUES=['Red','Red-orange','Orange','Yellow-orange','Yellow','Yellow-green','Green','Blue-green','Blue','Blue-violet','Violet','Red-violet'];
+const HDEG=[0,18,32,42,55,80,120,170,215,250,280,320];let coS='comp';
+const SCH={mono:['Monochromatic',[0]],ana:['Analogous',[-1,0,1]],comp:['Complementary',[0,6]],split:['Split complementary',[0,5,7]],tri:['Triadic',[0,4,8]]};
+const FLOW={0:'dâm bụt, mẫu đơn đỏ, phượng',1:'hoa giấy cam, trang',2:'huỳnh anh cam, cúc vạn thọ',3:'lim xẹt (bud)',4:'muồng hoàng yến, huỳnh anh, lim xẹt',5:'lá màu xanh vàng',6:'foliage',7:'lá cẩm, tai tượng xanh',8:'thanh tú (Plumbago), chuỗi ngọc hoa',9:'thanh tú, bìm bìm',10:'bằng lăng, ngũ sắc tím',11:'hoa giấy tím hồng, ti-gôn'};
+function colour(){const h=+$('coH').value;$('coHn').textContent=HUES[h];const set=SCH[coS][1].map(o=>(h+o+12)%12);
+ const W=1000,Hh=440,cx=210,cy=220;let s='';
+ for(let i=0;i<12;i++){const a0=(i*30-105)*Math.PI/180,a1=((i+1)*30-105)*Math.PI/180,r1=170,r0=80;const p=`M${cx+Math.cos(a0)*r0} ${cy+Math.sin(a0)*r0}L${cx+Math.cos(a0)*r1} ${cy+Math.sin(a0)*r1}A${r1} ${r1} 0 0 1 ${cx+Math.cos(a1)*r1} ${cy+Math.sin(a1)*r1}L${cx+Math.cos(a1)*r0} ${cy+Math.sin(a1)*r0}A${r0} ${r0} 0 0 0 ${cx+Math.cos(a0)*r0} ${cy+Math.sin(a0)*r0}Z`;
+  s+=`<path d="${p}" fill="hsl(${HDEG[i]} 75% 52%)" opacity="${set.includes(i)?1:.25}" stroke="${set.includes(i)?'var(--ink)':'none'}" style="stroke:${set.includes(i)?'var(--ink)':'none'}" stroke-width="3"/>`}
+ s+=H(cx,cy+6,SCH[coS][0],'text-anchor="middle" font-size="16" font-weight="bold"');
+ s+=`<rect x="430" y="60" width="540" height="320" rx="40" class="lf2"/>`;
+ let k=0;for(let r=0;r<5;r++)for(let c=0;c<9;c++){const x=470+c*58+(r%2)*26,y=95+r*62,hu=set[(k++)%set.length],L=coS==='mono'?[40,55,68,80][(r+c)%4]:52;s+=`<circle cx="${x}" cy="${y}" r="${16+((r*c)%3)*3}" fill="hsl(${HDEG[hu]} 78% ${L}%)"/>`}
+ s+=H(700,415,'Planting bed in the chosen scheme','text-anchor="middle" font-size="18" class="tm"');svg('svCo',W,Hh,s);
+ $('coV').innerHTML=`<b>${SCH[coS][0]}</b>: ${set.map(i=>HUES[i]).join(', ')}. Vietnamese plants in these hues: ${set.map(i=>FLOW[i]).join('; ')}. `+(coS==='mono'?'One hue in tints and shades: calm and unified.':coS==='ana'?'Neighbouring hues: harmonious, easy to get right.':coS==='comp'?'Opposite hues: strong contrast, use one as the main colour and the other as accent.':'Three spread hues: lively; let one dominate.')+' Warm colours advance and suit focal points; cool colours recede and make a space feel larger.'}
+
+/* ================= PRINCIPLES ================= */
+const PR=[
+ ['Proportion','Size of plants and built elements relative to people, to each other and to the buildings. Benches, tables, paths, arbours and pavilions work best at human scale.',()=>{let s=`<rect y="150" width="340" height="20" class="fso"/>`+`<rect x="200" y="30" width="110" height="120" class="fbl"/>`+sil('round',110,150,120,90)+man(60,150,.55)+man(170,150,.55);return s}],
+ ['Order and sequence','Group features that are alike, then arrange the groups around a space or along a route so that one space leads to the next.',()=>{let s=`<rect y="150" width="340" height="20" class="fso"/>`;[40,95,150].forEach(x=>s+=sil('shrub',x,150,36,44));[220,280].forEach(x=>s+=sil('column',x,150,120,70));return s}],
+ ['Repetition and rhythm','Repeat an element or material to form a pattern. Vary size, texture or colour a little to keep interest.',()=>{let s=`<rect y="150" width="340" height="20" class="fso"/>`;for(let i=0;i<6;i++)s+=sil('round',30+i*56,150,90+(i%2)*14,46);return s}],
+ ['Unity','Link elements and features so the whole has one consistent character, usually through a theme or style.',()=>{let s=`<rect y="150" width="340" height="20" class="fso"/><rect x="20" y="138" width="300" height="12" class="pv"/>`;[60,170,280].forEach(x=>s+=sil('vase',x,138,100,80));return s}],
+ ['Balance','Equal visual weight on both sides of an axis. Formal (symmetrical) or informal (asymmetrical): see the forecourt below.',()=>{let s=`<rect y="150" width="340" height="20" class="fso"/><path d="M170 20V150" class="skr" stroke-dasharray="6 6" stroke-width="2"/>`+sil('round',70,150,120,100)+sil('shrub',230,150,40,40)+sil('shrub',280,150,50,50)+sil('column',310,150,90,40);return s}],
+ ['Variety','Enough difference in form, texture and colour to hold interest, within the order set by unity. Too little is dull; too much is chaos.',()=>{let s=`<rect y="150" width="340" height="20" class="fso"/>`+sil('palm',50,150,130,90)+sil('shrub',120,150,40,50)+sil('pyramid',185,150,110,70)+sil('grass',250,150,60,40)+sil('weep',300,150,100,70);return s}],
+ ['Simplicity','Fewer species in bigger groups, clear lines and a limited palette of materials. Easier to read, cheaper to maintain.',()=>{let s=`<rect y="150" width="340" height="20" class="fso"/><rect x="20" y="120" width="300" height="30" rx="10" class="lf2"/>`;[80,170,260].forEach(x=>s+=sil('round',x,120,100,70));return s}],
+ ['Emphasis','A focal point: one specimen tree, a sculpture, a water feature or a plant isolated in a container. Only one or two per view.',()=>{let s=`<rect y="150" width="340" height="20" class="fso"/>`+sil('ground',170,150,14,320)+`<rect x="140" y="110" width="60" height="40" class="fa" opacity=".7"/>`+sil('spread',170,110,100,150);return s}]];
+function prUI(){$('prG').innerHTML=PR.map(p=>`<div class="pcard"><svg viewBox="0 0 340 170" role="img" aria-label="${p[0]}">${p[2]()}</svg><h3>${p[0]}</h3><p>${p[1]}</p></div>`).join('')}
+let baS='sym';
+function balance(){const W=1000,Hh=520;let s=`<rect width="${W}" height="${Hh}" class="lw" opacity=".6"/><rect x="300" y="20" width="400" height="110" class="fbl" stroke-width="3"/>`+H(500,85,'Entrance','text-anchor="middle" font-size="20"')+`<rect x="460" y="130" width="80" height="390" class="pv"/>`;
+ if(baS==='sym'){s+=`<path d="M500 130V520" class="skr" stroke-width="2" stroke-dasharray="10 8"/><circle cx="500" cy="300" r="60" class="wt" style="stroke:var(--blue)"/>`;[[340,200],[340,330],[340,460]].forEach(p=>{s+=ptree(p[0],p[1],40)+ptree(1000-p[0],p[1],40)});s+=`<rect x="120" y="170" width="120" height="320" class="lf2" rx="10"/><rect x="760" y="170" width="120" height="320" class="lf2" rx="10"/>`}
+ else{s+=ptree(300,320,120,'lf2')+`<rect x="640" y="380" width="120" height="30" class="fa" opacity=".6"/>`+ptree(640,220,40)+ptree(730,250,34,'lf3')+ptree(820,200,30)+ptree(860,330,40,'lf3')+ptree(700,460,30)+`<path d="M560 300 Q660 330 700 395" fill="none" stroke-width="20" style="stroke:var(--pave)"/>`+H(700,435,'Bench','text-anchor="middle" font-size="16"')+`<path d="M500 130V520" class="skm" stroke-width="1.5" stroke-dasharray="4 10"/>`}
+ svg('svBa',W,Hh,s);$('baV').innerHTML=baS==='sym'?'<b>Formal balance</b>: each side mirrors the other across the axis. Dignified and clear; suits entrances, civic spaces and classical or modern formal styles.':'<b>Informal balance</b>: one large tree on one side is balanced by a group of smaller trees, a bench and a path on the other. Feels natural and relaxed; harder to get right.'}
+function proportion(){const n=+$('prN').value,w=$('prW').checked,b=$('prB').checked;$('prNn').textContent=n;
+ let wd=n*0.75;if(w)wd=Math.max(wd,n>=2?1.8:1.2);if(b)wd=Math.max(wd+1.5,3);wd=Math.round(wd*10)/10;
+ const W=1000,Hh=520,g=430,k=120;let s=`<rect y="${g}" width="${W}" height="${Hh-g}" class="fso"/>`;const x0=500-wd*k/2;
+ s+=`<rect x="${x0}" y="${g-8}" width="${wd*k}" height="8" class="pv" style="stroke:var(--ink)"/>`;
+ for(let i=0;i<n;i++)s+=man(x0+(i+.5)*Math.min(.75,wd/n)*k,g-8,.9);
+ if(w)s+=`<circle cx="${x0+wd*k-50}" cy="${g-38}" r="30" fill="none" class="sk" stroke-width="5"/><path d="M${x0+wd*k-60} ${g-60}v-50h30" class="sk" stroke-width="5"/>`;
+ // bench at right
+ const bx=x0+wd*k+60;s+=`<rect x="${bx}" y="${g-0.45*k}" width="${0.45*k}" height="10" class="tk"/><rect x="${bx+0.45*k-8}" y="${g-0.85*k}" width="8" height="${0.85*k}" class="tk"/><path d="M${bx+6} ${g-.45*k}V${g}" class="sk" stroke-width="4"/>`+H(bx+30,g-0.9*k-10,'Bench seat 0.40–0.45 m','font-size="16"');
+ s+=`<path d="M${x0} ${g+30}h${wd*k}M${x0} ${g+20}v20M${x0+wd*k} ${g+20}v20" class="skr" stroke-width="2"/>`+H(500,g+64,`${f1(wd)} m clear`,'text-anchor="middle" font-size="22" class="tr"');
+ s+=sil('round',x0-140,g,330,220);svg('svPr',W,Hh,s);
+ $('prBig').textContent=f1(wd)+' m';$('prV').innerHTML=`Clear path width for ${n} ${n>1?'people':'person'} abreast${w?' with wheelchair users passing':''}${b?' and cycles':''}. ${PRA}`;
+ $('prF').innerHTML=fact('b','Rule of thumb','About 0.75 m per person walking abreast; 1.2 m lets a wheelchair user pass a walker; 1.8 m lets two wheelchairs pass; shared foot and cycle paths 3.0 m or more.')+fact('a','Check the law','Accessible route widths, slopes and rest seats come from QCVN 10:2024/BXD; confirm the figures there before you dimension '+VER)+fact('g','Seats','Seat height 0.40 to 0.45 m, with backs and arms for older people; seats in shade every 50 to 100 m along long paths. '+PRA)}
+
+/* ================= PODIUM PLANTER ================= */
+const PDP=[['lawn','Lawn',300,0,0],['shrub','Shrubs',600,0,0],['small','Small tree',1000,4,5],['med','Medium tree',1200,7,15],['large','Large tree',1500,10,30]];
+const PDM=[['top','Topsoil',19],['lite','Lightweight mix',11]];let pdP='med',pdM='lite';
+function podium(){const p=PDP.find(x=>x[0]===pdP),m=PDM.find(x=>x[0]===pdM),D=+$('pdD').value;$('pdDn').textContent=f0(D);
+ const load=D/1000*m[2]+0.5,ok=D>=p[2],can=p[3]?Math.PI*(p[3]/2)**2:0,vol=can*0.6,foot=vol?vol/(D/1000):0;
+ $('pdBig').textContent=f1(load)+' kN/m²';$('pdBig').classList.toggle('zero',ok&&load<15);
+ $('pdV').innerHTML=`Saturated soil (${m[2]} kN/m³ × ${f2(D/1000)} m) plus 0.5 kN/m² for drainage and filter layers${p[4]?`, plus about ${p[4]} kN for the mature ${p[1].toLowerCase()} as a point load`:''}. ${PRA}`;
+ $('pdF').innerHTML=fact(ok?'g':'w',ok?'Depth is enough':'Too shallow',`${p[1]} needs at least ${f0(p[2])} mm of growing medium.`)+(p[3]?fact('b','Soil volume',`Mature canopy about ${p[3]} m across needs about ${f1(vol)} m³ of soil (0.6 m³ per m² of canopy). At ${f0(D)} mm deep that is a planter of about ${f1(foot)} m², or connected trenches. ${PRA}`):'')+fact('a','Structure','The slab must be designed for this load, plus the trees and wind on them. Agree depths with the structural engineer before planning the layout '+VER);
+ const W=1000,Hh=620,top=110,k=0.26;let s='';const slabY=470,soilH=D*k;
+ s+=`<rect x="40" y="${slabY}" width="920" height="60" class="fbl" stroke-width="2"/>`+H(500,slabY+38,'Podium slab with waterproofing and root barrier','text-anchor="middle" font-size="18"');
+ s+=`<rect x="100" y="${slabY-26}" width="800" height="26" class="pv"/>`+H(920,slabY-8,'Drainage','text-anchor="end" font-size="16"');
+ s+=`<rect x="100" y="${slabY-26-soilH}" width="800" height="${soilH}" class="fso"/>`;
+ s+=`<rect x="80" y="${slabY-26-soilH-20}" width="20" height="${soilH+46}" class="fbl"/><rect x="900" y="${slabY-26-soilH-20}" width="20" height="${soilH+46}" class="fbl"/>`;
+ const gy=slabY-26-soilH,need=p[2]*k;s+=`<path d="M130 ${slabY-26}v${-need}h90" class="skr" stroke-width="2" stroke-dasharray="6 4"/>`+H(226,slabY-26-need+6,`min ${f0(p[2])} mm`,'font-size="16" class="tr"');
+ s+=`<path d="M960 ${slabY-26}V${gy}M950 ${slabY-26}h20M950 ${gy}h20" class="sk" stroke-width="2"/>`+H(955,gy-10,f0(D)+' mm','text-anchor="end" font-size="18"');
+ const hp=Math.min(pdP==='lawn'?14:pdP==='shrub'?70:pdP==='small'?230:pdP==='med'?300:360,gy-20),wp=pdP==='lawn'?760:pdP==='shrub'?120:pdP==='small'?180:pdP==='med'?280:360;
+ if(pdP==='lawn')s+=sil('ground',500,gy,hp,wp);else if(pdP==='shrub')[260,420,580,740].forEach(x=>s+=sil('shrub',x,gy,hp,wp));else{s+=sil('round',500,gy,hp,wp);s+=`<ellipse cx="500" cy="${gy+Math.min(soilH,need)*.5}" rx="${wp*.4}" ry="${Math.min(soilH,need)*.45}" fill="none" style="stroke:var(--trunk)" stroke-width="3" stroke-dasharray="6 5"/>`}
+ if(!ok)s+=H(500,600,'Roots cannot develop: tree will stay stunted or blow over','text-anchor="middle" font-size="20" class="tr"');
+ svg('svPd',W,Hh,s)}
+const PAV=[['Asphalt and concrete',0.90],['Stone or tile on mortar bed',0.85],['Concrete pavers, sand joints',0.70],['Gravel',0.50],['Permeable pavers on open gravel',0.35],['Grass pavers',0.30],['Lawn and planting beds',0.20]];
+function pavBars(){$('pvBars').innerHTML=PAV.map(p=>`<div class="bar"><em class="bl">${p[0]}</em><div><span class="${p[1]>=.7?'x':p[1]<=.35?'g':''}" style="width:${p[1]*100}%">C ≈ ${f2(p[1])}</span></div></div>`).join('')}
+
+/* ================= PLANT PALETTE ================= */
+/* p(vn, botanical, layer, form, height, regions N C S, sun f/p/s, uses: st street, pk park, pd podium, co coast, rg rain garden, sc screen, n native, note, caution) */
+const PL=[];const p=(vn,bot,l,f,h,r,sun,u,n,note,w)=>PL.push({vn,bot,l,f,h,r,sun,u:u.split(' '),n,note,w:w||''});
+p('Sao đen','Hopea odorata','tree','pyramid','25–35 m','CS','f','st pk',1,'Straight evergreen trunk, deep roots, long-lived. Classic large street tree in the south.');
+p('Dầu rái','Dipterocarpus alatus','tree','column','30–40 m','S','f','st pk',1,'Very tall, deep-rooted; needs wide verges and big parks. Large winged seeds.');
+p('Giáng hương','Pterocarpus macrocarpus','tree','round','15–25 m','CS','f','st pk',1,'Yellow fragrant flowers in the dry season; valuable timber.');
+p('Lim xẹt','Peltophorum pterocarpum','tree','spread','12–18 m','NCS','f','st pk co',1,'Fast, tough, bright yellow flowers; tolerates poor soil.');
+p('Bằng lăng nước','Lagerstroemia speciosa','tree','vase','10–15 m','NCS','f','st pk rg',1,'Purple flowers in summer; tolerates wet soil. Medium street tree.');
+p('Muồng hoàng yến','Cassia fistula','tree','vase','8–12 m','CS','f','st pk',1,'Hanging yellow flower chains around Tết in the south. Small to medium street tree.');
+p('Sấu','Dracontomelon duperreanum','tree','round','20–30 m','N','f','st pk',1,'Hà Nội street tree, dense crown, edible sour fruit.','Fruit drop on footpaths and cars.');
+p('Sưa','Dalbergia tonkinensis','tree','spread','10–15 m','N','f','pk',1,'Endemic, fine white spring flowers.','Endangered and valuable: theft risk; use in secure places.');
+p('Gạo','Bombax ceiba','tree','tier','15–25 m','NC','f','pk',1,'Red flowers on bare branches in March; landmark tree.','Cotton fluff in spring; thorny trunk when young.');
+p('Lộc vừng','Barringtonia acutangula','tree','round','5–10 m','NCS','f','pk rg',1,'Red hanging flower strings; loves lake edges and wet ground.');
+p('Tràm','Melaleuca cajuputi','tree','column','10–20 m','CS','f','pk rg co',1,'Wetland and acid-soil specialist of the Mekong; good for swales and ponds.');
+p('Bàng','Terminalia catappa','tree','tier','10–20 m','NCS','f','pk co',1,'Tiered, salt-tolerant, red leaves before leaf fall. Coastal workhorse.','Big leaves block drains in leaf fall.');
+p('Long não','Cinnamomum camphora','tree','round','15–20 m','N','f','st pk',0,'Evergreen, dense, aromatic; long-lived in the north.');
+p('Ngọc lan trắng','Magnolia × alba','tree','round','10–15 m','NCS','f','pk pd',0,'Very fragrant white flowers; good near seating.');
+p('Hoàng nam','Monoon longifolium','tree','column','8–12 m','NCS','f','st sc pd',0,'Narrow column, good screen on tight frontages.');
+p('Bàng Đài Loan','Terminalia mantaly','tree','tier','8–15 m','CS','f','st pd',0,'Elegant tiers, small leaves, light shade; popular on podiums.','Brittle branches in strong wind; prune and stake.');
+p('Phượng vĩ','Delonix regia','tree','spread','10–15 m','NCS','f','pk',0,'Red summer flowers, Hải Phòng symbol, wide umbrella crown.','Brittle wood and shallow roots: falls in storms; keep away from busy paths.');
+p('Xà cừ','Khaya senegalensis','tree','round','25–30 m','NS','f','pk',0,'Old Hà Nội and HCMC street tree.','Surface roots lift paving and brittle limbs fall; cities are replacing it on streets.');
+p('Hoa sữa','Alstonia scholaris','tree','tier','15–25 m','N','f','pk',1,'Tiered native tree, autumn flowering.','Very strong scent causes complaints; keep well away from homes.');
+p('Phi lao','Casuarina equisetifolia','tree','pyramid','15–25 m','NCS','f','co sc',0,'Coastal windbreak on sand.','Shallow roots; not for streets.');
+p('Đa, si','Ficus spp.','tree','weep','10–25 m','NCS','f','pk',1,'Village landmark (cây đa), huge shade.','Aggressive roots: keep far from buildings, pipes and paving.');
+p('Cau vua','Roystonea regia','palm','palm','15–20 m','CS','f','st pk',0,'Formal avenue palm with smooth grey trunk.','Heavy fronds fall; little shade.');
+p('Dừa','Cocos nucifera','palm','palm','15–25 m','CS','f','co pk',0,'Coastal icon, salt tolerant.','Falling nuts: remove fruit or keep away from paths and play.');
+p('Cau trắng','Adonidia merrillii','palm','palm','5–7 m','CS','f','pd pk',0,'Compact palm for podiums and courtyards; light rootball.');
+p('Kè bạc','Bismarckia nobilis','palm','palm','8–12 m','CS','f','pk',0,'Silver fan leaves; strong focal plant.');
+p('Chà là cảnh','Phoenix roebelenii','palm','palm','2–3 m','NCS','f','pd',0,'Small palm for planters.','Sharp spines at the leaf base.');
+p('Trúc cần câu','Thyrsostachys siamensis','shrub','bamboo','6–12 m','NCS','f','sc pd',1,'Clumping bamboo: tall screen without running roots.');
+p('Hồng lộc','Syzygium campanulatum','shrub','shrub','1–3 m','NCS','f','pd sc st',0,'Red new leaves; clips well into hedges and topiary.');
+p('Mẫu đơn','Ixora coccinea','shrub','shrub','0.5–1.5 m','NCS','fp','pd st pk',0,'Red, orange or pink flower heads almost all year.');
+p('Dâm bụt','Hibiscus rosa-sinensis','shrub','shrub','1–3 m','NCS','f','sc pk',0,'Traditional hedge of Vietnamese villages; big flowers.');
+p('Chuỗi ngọc','Duranta erecta','shrub','hedge','0.3–1 m','NCS','f','pd st',0,'Low clipped hedges, lime or green forms.','Berries are poisonous.');
+p('Trúc bách hợp','Dracaena reflexa','shrub','column','1–3 m','NCS','fp','pd',0,'Upright accent, tolerates shade under podium canopies.');
+p('Trúc đào','Nerium oleander','shrub','shrub','2–4 m','NCS','f','co st',0,'Tough, salt and drought tolerant, long flowering.','All parts very poisonous: not near play areas or schools.');
+p('Cỏ vetiver','Chrysopogon zizanioides','ground','grass','1–1.5 m','NCS','f','rg co',0,'Roots to 3 m deep: holds slopes and swale sides, filters water.');
+p('Dong riềng đỏ','Canna spp.','shrub','grass','1–1.5 m','NCS','f','rg',0,'Takes wet and dry spells; colourful rain garden plant.');
+p('Thủy trúc','Cyperus involucratus','aquatic','reed','1–1.5 m','NCS','fp','rg',0,'Umbrella sedge for pond edges and wetlands.');
+p('Sen','Nelumbo nucifera','aquatic','aqua','1–1.5 m','NCS','f','rg',1,'National flower; ponds 0.5 to 1.5 m deep.');
+p('Súng','Nymphaea spp.','aquatic','aqua','surface','NCS','f','rg',1,'Water lily for shallow ponds; flowers float.');
+p('Cỏ lá gừng','Axonopus compressus','ground','ground','lawn','NCS','fp','pk pd',0,'Hard-wearing broad-leaf lawn that takes part shade.');
+p('Cỏ nhung Nhật','Zoysia matrella','ground','ground','lawn','NCS','f','pd pk',0,'Fine-textured lawn; slow but dense.');
+p('Cỏ đậu','Arachis pintoi','ground','ground','0.1–0.2 m','CS','fp','pd st',0,'Flowering groundcover that fixes nitrogen; walkable lightly.');
+p('Lan chi','Chlorophytum comosum','ground','ground','0.2 m','NCS','ps','pd',0,'Edging and shady groundcover.');
+p('Rau muống biển','Ipomoea pes-caprae','ground','ground','0.1 m','CS','f','co',1,'Binds dune sand on coastal sites.');
+p('Cẩm tú mai','Cuphea hyssopifolia','ground','ground','0.3 m','NCS','fp','pd st',0,'Fine texture, purple flowers; easy edging.');
+p('Hoa giấy','Bougainvillea spp.','climber','climb','2–8 m','NCS','f','sc co pd',0,'Most reliable flowering climber in sun; drought tolerant.','Thorns: keep from paths at hand height.');
+p('Huỳnh anh','Allamanda cathartica','climber','climb','2–5 m','NCS','f','sc pd',0,'Big yellow trumpet flowers on fences.','Milky sap is poisonous.');
+p('Sử quân tử','Combretum indicum','climber','climb','3–8 m','NCS','f','sc',1,'Fragrant white-pink-red flower clusters on pergolas.');
+p('Thiên lý','Telosma cordata','climber','climb','2–4 m','NCS','f','sc',1,'Edible fragrant flowers on trellis; village classic.');
+const LAY=[['all','All layers'],['tree','Trees'],['palm','Palms'],['shrub','Shrubs and bamboo'],['ground','Groundcover and lawn'],['climber','Climbers'],['aquatic','Water plants']];
+const REG=[['all','All Vietnam'],['N','North'],['C','Centre'],['S','South']];
+const USE=[['all','Any use'],['st','Street'],['pk','Park'],['pd','Podium and planter'],['co','Coastal and salt'],['rg','Rain garden and wet'],['sc','Screen and hedge']];
+const UN=Object.fromEntries(USE);
+function plantsUI(){$('plL').innerHTML=LAY.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');$('plR').innerHTML=REG.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');$('plU').innerHTML=USE.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');['plL','plR','plU','plN','plX'].forEach(i=>$(i).addEventListener('change',plants));plants()}
+function plants(){const L=$('plL').value,R=$('plR').value,U=$('plU').value,N=$('plN').checked,X=$('plX').checked;
+ const list=PL.filter(q=>(L==='all'||q.l===L)&&(R==='all'||q.r.includes(R))&&(U==='all'||q.u.includes(U))&&(!N||q.n)&&(!X||!q.w));
+ $('plC').textContent=`${list.length} of ${PL.length} species`;
+ $('plG').innerHTML=list.map(q=>{const hh=q.l==='tree'?96:q.l==='palm'?96:q.l==='climber'?80:q.l==='aquatic'?80:q.l==='ground'?(q.f==='grass'?70:22):q.f==='bamboo'?96:q.f==='column'?90:56;const ww=q.l==='ground'&&q.f!=='grass'?84:q.f==='column'?62:q.f==='hedge'?80:q.l==='climber'?70:80;
+  return `<div class="pl"><svg viewBox="0 0 96 110" role="img" aria-label="${esc(q.vn)} silhouette"><rect y="102" width="96" height="8" class="fso"/>${sil(q.f,48,102,hh,ww)}</svg><div><h3>${esc(q.vn)}</h3><i>${esc(q.bot)}</i> · ${esc(q.h)}<p>${esc(q.note)}</p>${q.w?`<p class="w"><b>Caution:</b> ${esc(q.w)}</p>`:''}<div class="tags">${q.n?'<span class="n">Native</span>':''}<span>${q.r.split('').map(c=>({N:'North',C:'Centre',S:'South'}[c])).join(', ')}</span><span>${q.sun.includes('s')?'Shade':q.sun.includes('p')?'Sun or part shade':'Full sun'}</span>${q.u.map(u=>`<span>${UN[u]}</span>`).join('')}</div></div></div>`}).join('')||'<p>No species match. Relax a filter.</p>'}
+
+/* ================= STREET TREES ================= */
+const STC=[[1,'Class 1 small',0.6,4,8,2.0,4],[2,'Class 2 medium',0.8,8,12,3.0,5],[3,'Class 3 large',1.0,12,15,3.0,5]];let stC=2;
+function street(){const w=+$('stW').value,L=+$('stL').value,corner=$('stK').checked;$('stWn').textContent=f1(w);$('stLn').textContent=L;
+ const allowed=w<3?[]:w<=5?[1]:[1,2,3];let cls=stC;let warn='';if(!allowed.length){warn='Footpath under 3 m: no new street trees. Keep existing trees, plant only at wider points, or use climbers and planters.'}else if(!allowed.includes(cls)){warn=`Class ${cls} needs a footpath over 5 m; using class 1.`;cls=1}
+ const c=STC[cls-1];
+ const hyd=[L*.37],lamps=[];for(let x=15;x<L;x+=30)lamps.push(x);const mh=[L*.62];
+ const clear=(x)=>hyd.every(h=>Math.abs(h-x)>=3)&&lamps.every(l=>Math.abs(l-x)>=2)&&mh.every(m=>Math.abs(m-x)>=2);
+ const trees=[];if(allowed.length){const sp=(c[3]+c[4])/2;let x=corner?8:sp/2;while(x<=L-1){let y=x;while(!clear(y)&&y<x+(c[4]-sp)+0.01)y+=0.5;if(!clear(y)){y=x;while(!clear(y)&&y>x-(sp-c[3]))y-=0.5}if(clear(y)&&(!trees.length||y-trees[trees.length-1]>=c[3]-0.01)){trees.push(y);x=y+sp}else x+=0.5}}
+ const W=1000,Hh=560,k=920/L,x0=40,road=60,kerb=200,pw=Math.min(w,10)*24;let s=`<rect width="${W}" height="${Hh}" class="fp"/><rect x="0" y="${road}" width="${W}" height="${kerb-road}" class="frd"/><path d="M0 ${road+70}H${W}" stroke="#fff" stroke-width="3" stroke-dasharray="30 24"/><rect x="0" y="${kerb}" width="${W}" height="${pw}" class="pv"/><path d="M0 ${kerb}H${W}" class="sk" stroke-width="3"/><rect x="0" y="${kerb+pw}" width="${W}" height="${Hh-kerb-pw}" class="fbl"/>`;
+ s+=H(W-20,road+40,'Carriageway','text-anchor="end" font-size="18" fill="#fff"')+H(W-20,kerb+pw+30,'Building frontage','text-anchor="end" font-size="18"');
+ if(corner)s+=`<rect x="0" y="${kerb}" width="${x0}" height="${pw}" class="frd"/>`+`<path d="M${x0} ${kerb+pw+12}h${8*k}" class="skr" stroke-width="2"/>`+H(x0+4*k,kerb+pw+56,'≥ 8 m from corner','text-anchor="middle" font-size="15" class="tr"');
+ const ty=kerb+c[2]*24+10;
+ trees.forEach((t,i)=>{const r=Math.min(cls===1?3:cls===2?4.5:6,(c[3]+c[4])/4)*k;s+=`<rect x="${x0+t*k-14}" y="${ty-14}" width="28" height="28" class="mu"/>`+ptree(x0+t*k,ty,Math.max(r,10))});
+ hyd.forEach(h=>s+=`<circle cx="${x0+h*k}" cy="${kerb+12}" r="9" class="fr"/>`+H(x0+h*k,kerb-10,'Hydrant','text-anchor="middle" font-size="14" class="tr"'));
+ lamps.forEach(l=>s+=`<circle cx="${x0+l*k}" cy="${kerb+8}" r="7" class="fa"/>`);
+ mh.forEach(m=>s+=`<rect x="${x0+m*k-9}" y="${kerb+pw-40}" width="18" height="18" style="fill:var(--mute)"/>`);
+ if(trees.length>1){const a=x0+trees[0]*k,b=x0+trees[1]*k;s+=`<path d="M${a} ${ty+48}H${b}M${a} ${ty+40}v16M${b} ${ty+40}v16" class="skr" stroke-width="2"/>`+H((a+b)/2,ty+76,f1(trees[1]-trees[0])+' m','text-anchor="middle" font-size="16" class="tr"')}
+ s+=scalebar(40,Hh-20,10*k,'10 m');svg('svSt',W,Hh,s);
+ $('stBig').textContent=allowed.length?`${trees.length} trees`:'No trees';$('stBig').classList.toggle('zero',!!allowed.length);
+ $('stV').innerHTML=warn?`<b>${warn}</b>`:`${c[1]} at ${c[3]} to ${c[4]} m spacing, trunks ${f1(c[2])} m from the kerb edge, along ${L} m of frontage.`;
+ $('stF').innerHTML=allowed.length?fact('g','Plant at least',`Height ${f1(c[5])} m, trunk ${c[6]} cm across at 1.3 m, straight trunk, balanced crown, free of pests.`)+fact('r','Clearances used','Hydrant 3 m, lamp posts and manholes 2 m (upper values of the 2–3 m and 1–2 m ranges), corner 8 m.')+fact('b','Tree pit','Give each tree at least 1.2 × 1.2 m of open pit or a grille, and link pits under the paving with structural soil where the footpath is busy. '+PRA):fact('a','Alternatives','Climbers on walls and fences, planters at building entrances, trees in the parking lane between bays.');
+ $('stC').querySelectorAll('button').forEach(b=>b.disabled=allowed.length?!allowed.includes(+b.dataset.v):true)}
+
+/* ================= GREEN RULES ================= */
+const GU=[['apt','Apartment group or mixed-use with housing',20],['edu','Education',30],['hea','Health',30],['cul','Culture',30],['fac','Factory',20]];
+function green(){const u=GU.find(g=>g[0]===$('grU').value),A=+$('grA').value,B=+$('grB').value,G=+$('grG').value,D=+$('grD').value,cnt=$('grC').checked;
+ $('grAn').textContent=f0(A);$('grBn').textContent=B;$('grGn').textContent=G;$('grDn').textContent=D;
+ const Gm=Math.min(G,100-B),Dm=Math.min(D,B),tot=Gm+(cnt?Dm:0),ok=tot>=u[2];
+ $('grBig').textContent=f0(tot)+' %';$('grBig').classList.toggle('zero',ok);
+ $('grV').innerHTML=`${ok?'Meets':'<b>Below</b>'} the minimum of <b>${u[2]} %</b> for ${u[1].toLowerCase()} (${f0(A*u[2]/100)} m² of ${f0(A)} m²). ${REQ('QCVN 01:2021 Table 2.11')}`;
+ $('grF').innerHTML=fact(ok?'g':'w','Green provided',`${f0(A*Gm/100)} m² on natural ground${cnt?` + ${f0(A*Dm/100)} m² on decks and roofs`:''}. ${ok?'':`Short by ${f0(A*(u[2]-tot)/100)} m².`}`)+fact('a','Decks and roofs','Whether planting on podiums and roofs counts toward the lot green share depends on the approved detailed plan and the local planning authority. Some provinces count it in part. Plan to meet the minimum on natural ground where you can '+VER)+(G>100-B?fact('w','Check inputs','Green on natural ground cannot exceed the area not covered by building.'):'');
+ const W=1000,Hh=620;let s=`<rect x="40" y="40" width="920" height="540" class="pv" style="stroke:var(--ink)" stroke-width="3"/>`;
+ const bw=920*B/100;s+=`<rect x="40" y="40" width="${bw}" height="540" class="fbl"/>`+H(40+bw/2,310,`Building ${B} %`,'text-anchor="middle" font-size="20"');
+ const gw=920*Gm/100;s+=`<rect x="${40+bw}" y="40" width="${gw}" height="540" class="lw" style="stroke:var(--leaf2)"/>`;for(let y=80;y<580&&gw>40;y+=90)s+=ptree(40+bw+gw/2,y,Math.min(30,gw/2-4));
+ if(gw>60)s+=H(40+bw+gw/2,610,`${Gm} % ground`,'text-anchor="middle" font-size="18" class="tg"');
+ const dh=540*Dm/Math.max(B,1);if(Dm>0)s+=`<rect x="40" y="40" width="${bw}" height="${dh}" class="lf3" opacity="${cnt?.9:.45}"/>`+H(40+bw/2,40+Math.max(dh/2,16),`${Dm} % deck/roof${cnt?'':' (not counted)'}`,'text-anchor="middle" font-size="17"');
+ const rx=Math.min(960,40+bw+920*u[2]/100);s+=`<path d="M${rx} 30V590" class="skr" stroke-width="3" stroke-dasharray="10 6"/>`+H(rx-6,24,`required ${u[2]} % green`,'text-anchor="end" font-size="17" class="tr"');
+ svg('svGr',W,Hh,s)}
+const UC=[['sp','Special',7],['12','I and II',6],['34','III and IV',5],['5','V',4]];let unC='12';
+function unit(){const P=+$('unP').value,G=+$('unG').value,K=+$('unK').value,mt=$('unM').checked;$('unPn').textContent=f0(P);$('unGn').textContent=f0(G);$('unKn').textContent=f0(K);
+ const th=mt?2800:4000,isU=P>=th,rate=isU?2:1,req=P*rate,ok1=G>=req,ok2=!isU||K>=5000,c=UC.find(x=>x[0]===unC);
+ $('unBig').textContent=f1(G/P)+' m²/p';$('unBig').classList.toggle('zero',ok1&&ok2);
+ $('unV').innerHTML=`${isU?`A residential unit (≥ ${f0(th)} people) needs at least <b>2 m²/person</b> = ${f0(req)} m², and a park or garden of at least 5,000 m².`:`Below the unit threshold of ${f0(th)} people, the project needs at least <b>1 m²/person</b> = ${f0(req)} m².`} ${REQ('QCVN 01:2021 cl. 2.2')}`;
+ $('unF').innerHTML=fact(ok1?'g':'w','Quantity',ok1?`Met with ${f0(G-req)} m² to spare.`:`Short by ${f0(req-G)} m².`)+(isU?fact(ok2?'g':'w','Largest park',ok2?`${f0(K)} m² meets the 5,000 m² minimum.`:`${f0(K)} m² is below 5,000 m².`):'')+fact('b','Within reach','Every housing group needs a garden or play space within 300 m.')+fact('a',`City-wide (class ${c[1]})`,`Outside residential units the city must provide at least ${c[2]} m²/person of public green, which for this population is ${f0(P*c[2])} m². Water in parks can count up to 50 %. ${REQ('Table 2.5')}`);
+ const W=1000,Hh=520,mx=Math.max(req,G,P*c[2],K,5000)*1.1,bw=v=>v/mx*700;let s='';
+ [['Required in unit',req,'r'],['Provided',G,ok1?'g':'a'],['Largest park',K,ok2?'g':'a'],['Park minimum',isU?5000:0,'k'],['City-wide quota',P*c[2],'b']].forEach((b,i)=>{const y=40+i*92;s+=H(20,y+30,b[0],'font-size="19"')+`<rect x="260" y="${y}" width="${Math.max(bw(b[1]),2)}" height="50" rx="4" style="fill:var(${{r:'--red',g:'--ok',a:'--amber',k:'--mute',b:'--blue'}[b[2]]})"/>`+H(270+bw(b[1]),y+32,f0(b[1])+' m²','font-size="19"')});
+ svg('svUn',W,Hh,s)}
+function park(){const A=+$('pkA').value,Tp=+$('pkT').value,Bp=+$('pkB').value;$('pkAn').textContent=A;$('pkTn').textContent=Tp;$('pkBn').textContent=Bp;
+ const Op=Math.max(0,100-Tp-Bp),bad=Tp+Bp>100,bha=A*Bp/100,ok=Tp>=65&&Bp<=15&&bha<5&&!bad;
+ $('pkBig').textContent=ok?'Complies':'Check';$('pkBig').classList.toggle('zero',ok);
+ $('pkV').innerHTML=`Trees, lawn and water ${Tp} % (minimum 65 %); business land ${Bp} % = ${f1(bha)} ha (maximum 15 % and under 5 ha); roads, squares and services ${Op} %. ${REQ('Decree 258/2025')}`;
+ $('pkF').innerHTML=(bad?fact('w','Inputs','Shares add up to more than 100 %.'):'')+(Tp<65?fact('w','Green too low',`Add ${65-Tp} % of trees, lawn or water.`):'')+(Bp>15?fact('w','Business land','Over 15 % of the park.'):'')+(bha>=5?fact('w','Business land','Must be under 5 ha even when 15 % allows more.'):'')+fact('b','Allowed on business land','Sport and culture buildings and light services such as cafés, flower and bonsai markets and kiosks; no housing.');
+ const W=1000,Hh=440;let s='',x=40;[[Tp,'lf','Trees, lawn, water'],[Bp,'fa','Business'],[Op,'pv','Paths and services']].forEach(b=>{const w=920*b[0]/100;if(w>0){s+=`<rect x="${x}" y="80" width="${w}" height="200" class="${b[1]}" style="stroke:var(--ink)"/>`;if(w>90)s+=H(x+w/2,190,`${b[0]} %`,'text-anchor="middle" font-size="24" font-weight="bold"')+H(x+w/2,310,b[2],'text-anchor="middle" font-size="17"')}x+=w});
+ s+=`<path d="M${40+920*.65} 60V300" class="skr" stroke-width="3" stroke-dasharray="8 6"/>`+H(40+920*.65,50,'65 % minimum green','text-anchor="middle" font-size="17" class="tr"');svg('svPk',W,Hh,s)}
+
+/* ================= RUNOFF AND RAIN GARDEN ================= */
+const RO=[['roof','Roof',0.95,35],['groof','Green roof',0.50,0],['pave','Hard paving and roads',0.90,35],['perm','Permeable paving',0.35,0],['plant','Planting and lawn',0.20,30]];
+function roUI(){$('roS').innerHTML=RO.map(r=>`<div class="ctl"><label for="ro_${r[0]}">${r[1]}, % <span id="ro_${r[0]}n"></span></label><div class="row"><input type="range" id="ro_${r[0]}" min="0" max="100" step="5" value="${r[3]}"></div></div>`).join('');RO.forEach(r=>$('ro_'+r[0]).addEventListener('input',runoff));['roA','roI'].forEach(i=>$(i).addEventListener('input',runoff))}
+function runoff(){const A=+$('roA').value,I=+$('roI').value;$('roAn').textContent=f0(A);$('roIn').textContent=I;
+ const v=RO.map(r=>+$('ro_'+r[0]).value),sum=v.reduce((a,b)=>a+b,0)||1;RO.forEach((r,i)=>$('ro_'+r[0]+'n').textContent=v[i]);
+ const C=RO.reduce((a,r,i)=>a+r[2]*v[i]/sum,0),Q=C*I*A/3600,Q0=0.9*I*A/3600;
+ $('roBig').textContent=f0(Q)+' L/s';$('roBig').classList.toggle('zero',C<.5);
+ $('roV').innerHTML=`Peak runoff Q = C × i × A = ${f2(C)} × ${I} mm/h × ${f0(A)} m² ÷ 3,600. An all-hard site gives ${f0(Q0)} L/s; this mix cuts the peak by <b>${f0((1-Q/Q0)*100)} %</b>. ${PRA}`;
+ $('roF').innerHTML=(Math.abs(sum-100)>0.5?fact('a','Shares',`Shares add up to ${sum} %; they are scaled to 100 %.`):'')+fact('b','Design rain','Use the design intensity from the drainage standard and the local rainfall record for the return period your drain is sized for '+VER)+fact('g','Next step','Send the first flush to rain gardens and swales before it reaches the drain; see the sizing tool below and the <a href="../siteplan/" target="_blank" rel="noopener noreferrer">Site Plan</a> page.');
+ const W=1000,Hh=620;let s='';RO.forEach((r,i)=>{const y=30+i*70,w=v[i]/sum*600;s+=H(20,y+30,r[1],'font-size="18"')+`<rect x="300" y="${y}" width="${Math.max(w,2)}" height="44" rx="4" class="${r[2]>=.9?'fa':r[2]>=.5?'fb':'lf'}"/>`+H(310+w,y+30,`${f0(v[i]/sum*100)} % · C ${f2(r[2])}`,'font-size="17"')});
+ const mx=Q0;[['All-hard site',Q0,'fr'],['This site',Q,'fg']].forEach((b,i)=>{const y=420+i*80,w=b[1]/mx*600;s+=H(20,y+32,b[0],'font-size="19" font-weight="bold"')+`<rect x="300" y="${y}" width="${Math.max(w,2)}" height="50" rx="4" class="${b[2]}"/>`+H(310+w,y+34,f0(b[1])+' L/s','font-size="19"')});
+ svg('svRo',W,Hh,s)}
+function rain(){const A=+$('rgA').value,R=+$('rgR').value,P=+$('rgP').value;$('rgAn').textContent=f0(A);$('rgRn').textContent=R;$('rgPn').textContent=P;
+ const V=A*R/1000,st=P/1000+0.6*0.3+0.3*0.35,ar=V/st;
+ $('rgBig').textContent=f0(ar)+' m²';$('rgBig').classList.toggle('zero',true);
+ $('rgV').innerHTML=`Captures ${f1(V)} m³ (${R} mm on ${f0(A)} m²). Each m² of rain garden stores ${f0(st*1000)} L: ${P} mm ponding + 600 mm soil × 30 % voids + 300 mm gravel × 35 % voids. Area is <b>${f1(ar/A*100)} %</b> of the area it drains. ${PRA}`;
+ $('rgF').innerHTML=fact('b','Typical size','Rain gardens are usually 5 to 10 % of the hard area they serve; on clay soils add an underdrain to the drain.')+fact('g','Plants','Use plants that take both flooding and drought: vetiver, canna, umbrella sedge, lộc vừng and bằng lăng at the edges. See the plant palette.')+fact('a','Keep clear','At least 3 m from building foundations and basements, with an overflow to the storm drain. '+PRA);
+ const W=1000,Hh=520,g=200;let s=`<rect y="${g}" width="${W}" height="${Hh-g}" class="fso"/>`;
+ s+=`<path d="M150 ${g} L250 ${g+60} L750 ${g+60} L850 ${g}Z" class="fbg"/><path d="M200 ${g+30} L250 ${g+60} L750 ${g+60} L800 ${g+30}Z" class="wt"/>`+H(500,g+50,`${P} mm ponding`,'text-anchor="middle" font-size="18" class="tb"');
+ s+=`<rect x="250" y="${g+60}" width="500" height="120" fill="#8a6d4b" opacity=".75"/>`+H(500,g+128,'600 mm sandy soil mix','text-anchor="middle" font-size="18"')+`<rect x="250" y="${g+180}" width="500" height="60" class="pv"/>`+H(500,g+218,'300 mm gravel with underdrain','text-anchor="middle" font-size="18"')+`<circle cx="500" cy="${g+228}" r="10" fill="none" class="sk" stroke-width="3"/>`;
+ [300,420,580,700].forEach((x,i)=>s+=sil(i%2?'grass':'reed',x,g+60,i%2?90:110,70));s+=sil('round',90,g,170,130);
+ s+=`<path d="M860 ${g-40} Q840 ${g-10} 820 ${g+20}" class="skb" stroke-width="4"/><path d="M812 ${g+8}l8 14l12-10" class="skb" stroke-width="3"/>`+H(990,g-50,'From roof and paving','text-anchor="end" font-size="17" class="tb"');
+ s+=`<path d="M800 ${g+20} H960" class="skb" stroke-width="3" stroke-dasharray="8 6"/>`+H(960,g+46,'Overflow to drain','text-anchor="end" font-size="16" class="tb"');
+ svg('svRg',W,Hh,s)}
+
+/* ================= PDF CHECK ================= */
+const SRC=[
+ ['Landscape architecture applies artistic and scientific principles to research, planning, design and management of natural and built environments.','Correct; this is the IFLA-style definition.','ok'],
+ ['In 1858 Frederick Law Olmsted Sr., "Father of Landscape Architecture", initiated Central Park.','Central Park was designed by Olmsted with Calvert Vaux (Greensward Plan, 1858); the park itself was set up by New York State in 1853 and its competition held in 1857 to 1858.','fix'],
+ ['The name "landscape architecture" was invented by a Scotsman in 1828.','Correct: Gilbert Laing Meason, <i>On the Landscape Architecture of the Great Painters of Italy</i> (1828).','ok'],
+ ['Jellicoe, The Landscape of Man (1975): "only in the present century the collective landscape has emerged…"; "Landscape architecture is set fair to become the mother of the arts".','The book is by Geoffrey and Susan Jellicoe. The "mother of the arts" sentence is commentary from other writers, not a quote from the book.','ver'],
+ ['Landscape architects normally work for public clients, garden designers for homeowners.','Many landscape architects work for private developers; the real differences are scale and technical depth.','fix'],
+ ['Reduce sun glare on buildings by shielding the west and south sides.','West is right everywhere in Vietnam. In summer the sun passes north of the zenith across Vietnam, and in the south most of the year, so the south is not always the sunny side; trees work best on east and west, overhangs on north and south.','fix'],
+ ['Plant lines are created by long and narrow materials, such as a fence or wall.','Fences and walls make hardscape lines. Plant lines are made by hedges, tree rows and canopy edges.','fix'],
+ ['Principles: balance, variety, simplicity listed with no text; "Emphasis by isolation of plant material in a container" under simplicity.','Balance, variety and simplicity are now defined. Isolation in a container is a way to create emphasis, a separate principle.','up'],
+ ['Order/Sequense; soft cape.','Spelling: sequence, softscape.','fix'],
+ ['Maximise infiltration: rain gardens, green roofs, groundwater recharge, treatment wetlands, slow runoff.','Correct. Added runoff and rain garden tools with typical coefficients.','ok'],
+ ['No reference to Vietnamese regulations.','Added QCVN 01:2021/BXD green quotas (lot share 20 to 30 %, 2 m²/person in units, park ≥ 5,000 m², city 4 to 7 m²/person), Decree 258/2025/NĐ-CP (replacing Decree 64/2010) and Circular 20/2005/TT-BXD street tree rules.','up'],
+ ['No plant palette.','Added 48 tropical species for Vietnamese regions with cautions for brittle, toxic and root-aggressive trees.','up'],
+ ['Texture and colour descriptions.','Correct; Vietnamese plant examples added.','ok']];
+const SST={ok:['ok','Correct'],fix:['fix','Corrected'],up:['up','Added'],ver:['ver','Verify']};
+$('srcBody').innerHTML=SRC.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td><span class="st ${SST[r[2]][0]}">${SST[r[2]][1]}</span></td></tr>`).join('');
+
+/* ================= QUIZ ================= */
+const QZ=[
+ ['Under QCVN 01:2021/BXD, what is the minimum public green space inside a residential unit?',['2 m² per person','1 m² per person','5 m² per person','7 m² per person'],0,'At least 2 m²/person, with at least one park or garden of 5,000 m² or more.'],
+ ['Minimum green share inside an apartment-group lot (Table 2.11)?',['20 %','10 %','30 %','40 %'],0,'20 % for apartment groups and factories; 30 % for education, health and culture.'],
+ ['Which decree now governs parks, trees and water surfaces?',['Decree 258/2025/NĐ-CP','Decree 64/2010/NĐ-CP','Decree 15/2021/NĐ-CP','Decree 175/2024/NĐ-CP'],0,'Decree 258/2025/NĐ-CP, in force from 9 Oct 2025; Decree 64/2010 is no longer in force.'],
+ ['In a public park, trees, lawn and water must cover at least…',['65 %','50 %','40 %','80 %'],0,'Decree 258/2025: at least 65 %; business land at most 15 % and under 5 ha.'],
+ ['A 4 m wide footpath can take street trees of which class?',['Class 1 small','Class 2 medium','Class 3 large','None'],0,'Footpaths of 3 to 5 m take class 1; over 5 m take classes 2 and 3.'],
+ ['How far from a fire hydrant should a street tree be?',['2 to 3 m','0.5 m','1 m','10 m'],0,'Circular 20/2005/TT-BXD: 2 to 3 m from hydrants, 1 to 2 m from lamps and manholes.'],
+ ['Which side of a building benefits most from shade trees everywhere in Vietnam?',['West','South','North','None'],0,'Low afternoon sun from the west is the hardest heat load; in summer the noon sun is in the northern sky.'],
+ ['Who coined the term "landscape architecture" in 1828?',['Gilbert Laing Meason','Frederick Law Olmsted','Geoffrey Jellicoe','Capability Brown'],0,'The Scottish writer Gilbert Laing Meason, in a book about Italian painting.'],
+ ['A fence or wall in a garden creates which kind of line?',['Hardscape line','Plant line','Bed line','Sight line only'],0,'Built edges make hardscape lines; plant lines come from hedges and tree rows.'],
+ ['Coarse-textured plants seen from a distance appear…',['Closer','Further away','Smaller','Paler'],0,'Coarse texture advances; fine texture recedes and makes a space feel larger.'],
+ ['Which tree is a poor choice beside a busy path because of brittle wood and shallow roots?',['Phượng vĩ','Sao đen','Giáng hương','Long não'],0,'Phượng vĩ often fails in storms. Sao đen is deep-rooted.'],
+ ['Roughly how much soil volume does a tree need per m² of mature canopy?',['0.6 m³','0.1 m³','2 m³','5 m³'],0,'About 0.6 m³ per m² of canopy projection is a widely used rule.'],
+ ['Which surface has the lowest runoff coefficient?',['Lawn and planting','Permeable pavers','Asphalt','Roof'],0,'Planting about 0.2, permeable pavers about 0.35, asphalt 0.9, roofs 0.95.']];
+let qi=0,qs=0;
+function quiz(){const q=QZ[qi];$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;$('qP').style.width=(100*qi/QZ.length)+'%';$('qQ').textContent=q[0];$('qF').innerHTML='';$('qNext').hidden=true;
+ const ord=q[1].map((t,i)=>i).sort(()=>Math.random()-0.5);$('qO').innerHTML=ord.map(i=>`<button class="opt" data-i="${i}">${esc(q[1][i])}</button>`).join('')}
+$('qO').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=QZ[qi],ok=+b.dataset.i===q[2];if(ok)qs++;$('qO').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.classList.add('right')});if(!ok)b.classList.add('wrong');$('qF').innerHTML=`<div class="fb"><b>${ok?'Correct.':'Not quite.'}</b> ${esc(q[3])}</div>`;$('qNext').hidden=false;$('qNext').textContent=qi===QZ.length-1?'See result':'Next question'});
+$('qNext').addEventListener('click',()=>{qi++;if(qi>=QZ.length){$('qP').style.width='100%';$('qN').textContent='Finished';$('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;$('qO').innerHTML='';$('qF').innerHTML='';$('qNext').hidden=false;$('qNext').textContent='Start again';qi=-1;qs=0;return}quiz()});
+
+/* ================= SETUP AND TABS ================= */
+relUI();formsUI();prUI();plantsUI();pavBars();roUI();
+seg('shC',CITY.map(c=>[c[0],c[1]]),shC,v=>{shC=v;shade()});['shM','shH','shT'].forEach(i=>$(i).addEventListener('input',shade));
+$('scR').addEventListener('input',scope);
+seg('lnS',[['curve','Curved'],['straight','Straight'],['angle','Angular']],lnS,v=>{lnS=v;lines()});
+seg('lnH',[['all','All'],['bed','Bed'],['hard','Hardscape'],['plant','Plant']],lnH,v=>{lnH=v;lines()});
+$('txD').addEventListener('input',texture);
+seg('coS',Object.entries(SCH).map(e=>[e[0],e[1][0]]),coS,v=>{coS=v;colour()});$('coH').addEventListener('input',colour);
+seg('baS',[['sym','Formal'],['asym','Informal']],baS,v=>{baS=v;balance()});['prN','prW','prB'].forEach(i=>$(i).addEventListener('input',proportion));
+seg('pdP',PDP.map(x=>[x[0],x[1]]),pdP,v=>{pdP=v;podium()});seg('pdM',PDM.map(x=>[x[0],x[1]]),pdM,v=>{pdM=v;podium()});$('pdD').addEventListener('input',podium);
+seg('stC',STC.map(c=>[c[0],c[1]]),stC,v=>{stC=+v;street()});['stW','stL','stK'].forEach(i=>$(i).addEventListener('input',street));
+$('grU').innerHTML=GU.map(g=>`<option value="${g[0]}">${g[1]} (${g[2]} %)</option>`).join('');['grU','grA','grB','grG','grD','grC'].forEach(i=>$(i).addEventListener('input',green));
+seg('unC',UC.map(c=>[c[0],c[1]]),unC,v=>{unC=v;unit()});['unP','unG','unK','unM'].forEach(i=>$(i).addEventListener('input',unit));
+['pkA','pkT','pkB'].forEach(i=>$(i).addEventListener('input',park));
+['rgA','rgR','rgP'].forEach(i=>$(i).addEventListener('input',rain));
+const NAMES=['about','scope','relevance','elements','principles','hardsoft','plants','street','rules','water','check','docs','quiz'];
+const redraw=()=>{const on=document.querySelector('section.tab.on')?.id;if(on==='scope')scope();if(on==='relevance'){relevance();shade()}if(on==='elements'){lines();texture();colour()}if(on==='principles'){balance();proportion()}if(on==='hardsoft')podium();if(on==='street')street();if(on==='rules'){green();unit();park()}if(on==='water'){runoff();rain()}};
+function show(id){if(!NAMES.includes(id))id='about';document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);requestAnimationFrame(redraw)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+quiz();show(location.hash.slice(1)||'about');
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>
