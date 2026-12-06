@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Urban master planning explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical design-office guide; calm, exact, no hype.
+   IDEA: a planning sheet set, from the planning hierarchy down to the site, where each rule is a live, to-scale drawing.
+   PICTURE: hierarchy, sheet coverage, Gantt, concept master plan, residential unit, road grid, building section, fire section, swimlanes, sheet index.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red, construction blue, access amber, land-use colours; Arial 23px, same family as the series.
+   LAYOUT: full width; wrapped tabs. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}h3{font-size:25px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 21px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+@media(max-width:600px){#fig{height:360px}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:21px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:88px;font:21px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:21px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.btn{font:bold 20px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(51px,5vw,74px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:21px}
+.fact b{display:block;font-size:17px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:21px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:23px;margin-bottom:6px}.term p{font-size:21px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+td[data-r]{cursor:pointer;font-weight:bold;font-size:25px;white-space:nowrap}
+td[data-r]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+td.v0{color:var(--ok)}td.v3,td.v4{color:var(--amber);background:var(--amberbg)}td.v6{color:var(--red);background:var(--redbg)}
+td.hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fact.w{border-color:var(--red);background:var(--redbg)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:21px}.cmp thead th:first-child{width:22%}
+.bars{display:grid;gap:10px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:34px;line-height:34px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--blue)}.bar span.x{background:var(--amber)}
+.tl{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl li{position:relative;padding:22px 16px 0 0}.tl li::before{content:"";position:absolute;top:-13px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}.tl li.now::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block;font-size:21px}.tl span{font-size:20px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 200px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:20px;background:var(--bg)}
+.flow.house li{border-top-color:var(--red)}.flow.plan li{border-top-color:var(--ok)}
+.flow li b{display:block;font-size:21px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.check{list-style:none;padding:0;margin:10px 0}.check li{border-bottom:1px solid var(--line)}.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:21px}.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.tag{font-size:15px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+.codes td,.codes th{text-align:left;font-size:20px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:30px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}.lay h3{margin-bottom:4px}.lay .fig{height:400px;margin:10px 0}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:20px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:20px;margin:10px 0 0}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:23px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}.lk li:last-child{border:0}
+.tpls{display:grid;gap:12px}.tpls details{border:1px solid var(--line);border-radius:10px;padding:0 16px}.tpls summary{cursor:pointer;font-weight:bold;padding:14px 0;min-height:44px}
+.tpls pre{white-space:pre-wrap;font:20px/1.6 Arial,sans-serif;background:var(--paper);padding:14px;border-radius:8px;margin:0 0 10px}.tpls .btn{margin-bottom:14px}
+.mini table{font-size:18px}.mini th,.mini td{padding:6px 8px}.mini td[data-r]{font-size:21px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:16px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.zones{display:grid;gap:14px}
+.zone{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.zone h3{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.key{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:21px}
+.k1{background:var(--red)}.k2{background:var(--amber)}.k3{background:var(--blue)}.k4{background:var(--ink);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:20px 0 0;border-left:4px solid var(--line)}
+.steps li{position:relative;padding:0 0 26px 28px}
+.steps li::before{content:"";position:absolute;left:-13px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.quiz{max-width:900px}
+.q{font-size:28px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:23px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:20px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){body{font-size:21px}.big{font-size:51px}th,td{padding:8px}td[data-r]{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+
+[hidden]{display:none!important}
+.ctl label.tog{justify-content:flex-start;font-weight:normal;margin:0}
+@media(min-width:1101px){.fa{position:sticky;top:76px}}
+.bar div span,.pair .tr span{color:light-dark(#fff,#0b0f14)!important}
+.gauge{display:grid;gap:8px;margin:12px 0}.gauge .bar{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+.bar span.r{background:var(--red)}.bar span.g{background:var(--ok)}.bar span.k{background:var(--mute)}
+.formula{font-size:clamp(23px,2.4vw,32px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.formula sub{font-size:.65em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+.work{font-size:21px;background:var(--bg);border-left:6px solid var(--blue);padding:12px 16px;margin:10px 0;border-radius:4px}
+.work code{font:21px Arial,sans-serif;font-weight:bold}
+td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.heat td[data-t]{cursor:pointer;font-size:22px}.heat td[data-t]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+.heat td[data-t]:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tblpick{margin:0 0 14px}
+.st{font-size:16px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:21px}.src td:last-child{white-space:nowrap}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:16px}
+.cnt ul{list-style:none;padding:0;margin:0}.cnt li{padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative;font-size:21px}
+.cnt li::before{position:absolute;left:4px;top:8px;font-weight:bold;font-size:25px}
+.cnt .yes li::before{content:"✓";color:var(--red)}.cnt .no li::before{content:"✕";color:var(--ok)}
+.pair{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px;margin:8px 0}
+.pair .tr{display:grid;gap:3px}.pair .tr div{background:var(--paper);border-radius:4px;overflow:hidden}
+.pair .tr span{display:block;height:24px;line-height:24px;padding:0 8px;color:#fff;font-weight:bold;font-size:17px;white-space:nowrap}
+.sel{font:21px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.why{font-size:18px;color:var(--mute)}
+.fact b:not(.ft){display:inline;font-size:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stk th,.stk td{padding:6px 8px;font-size:18px}.stk td input{width:100%;min-width:80px}.stk .sel{min-width:170px}.stk .btn{padding:6px 12px}
+.gfat td,.gfat th{font-size:20px}
+.btn:disabled{opacity:.45;cursor:default}
+
+
+.sib{font-size:20px;margin:14px 0 0}
+#fcA .ctl,#fcX .ctl,#fcM .ctl{margin-bottom:10px}
+#fcA input,#fcX input,#fcM input{height:36px}
+.gauge .bar>span:first-child{font-size:18px}
+
+
+/* ---- this page ---- */
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:20px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.chk li i{font-style:normal;font-weight:bold;font-size:23px;line-height:1.2}
+.chk li.ok{border-color:var(--ok)}.chk li.ok i{color:var(--ok)}
+.chk li.bad{border-color:var(--red);background:var(--redbg)}.chk li.bad i{color:var(--red)}
+.chk li.ref{border-color:var(--amber)}.chk li.ref i{color:var(--amber)}
+.chk li.inf{border-color:var(--blue)}.chk li.inf i{color:var(--blue)}
+.chk small{display:block;color:var(--mute);font-size:16px}
+.sel2{font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dims{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:20px;color:var(--mute);margin:6px 0 12px}.dims b{color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-bottom:8px}.card ul{font-size:21px;margin:0}.card p{font-size:21px}
+.card .fix{border-left:4px solid var(--red);padding:6px 10px;background:var(--redbg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:20px;border-radius:4px;margin-top:10px}
+.cnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:10px 0 16px}
+.cn{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper)}
+.cn b{display:block;font-size:clamp(34px,3.4vw,48px);line-height:1.05;color:var(--blue)}.cn span{font-size:17px;color:var(--mute)}
+.cn.acc b{color:var(--red)}
+.hrow td:first-child{text-align:left;font-weight:bold}.hrow td{font-size:20px}.hrow td:nth-child(2){white-space:nowrap;font-weight:bold}.hrow td:nth-child(3),.hrow td:nth-child(4){text-align:left}
+.hrow tr.on td{background:var(--bluebg)}
+#elev,#pl{touch-action:pan-y}
+.fig.short{height:clamp(340px,50vh,540px)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}
+.unit{white-space:nowrap}
+.ctl>input[type=range]{width:100%;display:block}
+.bar>.bl{font-style:normal;font-size:18px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:normal}.stack td:empty{display:none}}
+
+.cnum{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.cn b{font-size:clamp(28px,2.6vw,37px)}
+#lay button{flex:0 1 auto}
+.chk li span{min-width:0}
+.check .tag{margin-left:4px}
+#sBars .bar,#stBars .bar{grid-template-columns:minmax(0,230px) minmax(0,1fr)}
+#sBars .bar em b{font-size:17px}
+
+/* tabs: all visible, wrapping, no scroll bar */
+nav.tabs{flex-wrap:wrap;overflow-x:visible;gap:0 2px;padding-top:4px;padding-bottom:2px}
+nav.tabs button{padding:10px 12px 8px;font-size:19px}
+
+/* ---- parking page ---- */
+.big.sm{font-size:clamp(40px,4vw,60px)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:20px;margin:10px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:bold;text-align:right;white-space:nowrap}
+.tbln td,.tbln th{font-size:20px}.tbln td:first-child,.tbln th:first-child{text-align:left}
+.svgfoot{font-size:18px;color:var(--mute);margin-top:6px}
+@media(max-width:600px){#figL,#figR,#figM{height:280px}#figT{height:340px}}
+.inline-num{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* ---- master planning page ---- */
+.big.sm{font-size:clamp(40px,4vw,60px)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:20px;margin:10px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:bold;text-align:right;white-space:nowrap}
+.tbln td,.tbln th{font-size:20px}.tbln td:first-child,.tbln th:first-child{text-align:left}
+.svgfoot{font-size:18px;color:var(--mute);margin-top:6px}
+.chk li small{display:block;color:var(--mute);font-size:17px}
+.sib{font-size:19px;margin-top:12px}
+#uPN,#sLN,#sWN{width:110px}
+#svH [data-n]:focus-visible rect:first-child{stroke:var(--blue);stroke-width:5}
+.lk .tag{font-size:13px}
+@media(max-width:600px){.fig{height:360px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Urban master planning explorer</h1>
+  <p>Find which plan a project needs, how long approval takes, and what goes in the dossier. Size a residential unit, a road grid and building spacing to scale, and test the planning principles on a concept master plan. The source PDF quotes 2010 decrees and Ho Chi Minh City district procedures; every figure here is the rule in force on 6 Dec 2026, with QCVN 01:2026/BXD shown because it applies from 1 Jan 2027.</p>
+  <div class="chips"><span class="chip">Urban and Rural Planning Law 47/2024/QH15, amended by Law 144/2025/QH15</span><span class="chip">Decree 178/2025/NĐ-CP, amended by Decree 34/2026/NĐ-CP</span><span class="chip">Circular 16/2025/TT-BXD, amended by 43/2025 and 24/2026</span><span class="chip">QCVN 01:2021/BXD (to 31 Dec 2026)</span><span class="chip">QCVN 01:2026/BXD (from 1 Jan 2027)</span><span class="chip">QCVN 06:2022/BXD fire safety</span><span class="chip">MOC Decision 898/QĐ-BXD (2026) procedures</span></div>
+  <p class="sib">Series index: <a href="../guidelines/">Project execution guidelines</a>. Sister pages: <a href="../siteplan/">Site Plan</a>, <a href="../setback/">Setback</a>, <a href="../density/">Density</a>, <a href="../far/">Flexible FAR</a>, <a href="../parking/">Parking</a>, <a href="../architecture-design/">Architecture Design</a>, <a href="../">all explorers</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="levels" aria-selected="true">Planning levels</button>
+ <button role="tab" data-tab="route" aria-selected="false">Route and timeline</button>
+ <button role="tab" data-tab="princ" aria-selected="false">Planning principles</button>
+ <button role="tab" data-tab="unit" aria-selected="false">Residential unit</button>
+ <button role="tab" data-tab="roads" aria-selected="false">Road grid</button>
+ <button role="tab" data-tab="space" aria-selected="false">Building spacing</button>
+ <button role="tab" data-tab="site" aria-selected="false">Site rules and fire access</button>
+ <button role="tab" data-tab="flow" aria-selected="false">Approval flow</button>
+ <button role="tab" data-tab="dossier" aria-selected="false">Dossiers</button>
+ <button role="tab" data-tab="check" aria-selected="false">Source check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Documents</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ LEVELS ============ -->
+<section class="tab on" id="levels" role="tabpanel">
+ <h2>Three planning levels, then the project</h2>
+ <p class="lead">Since 1 July 2025 the Urban and Rural Planning Law 47/2024 has one system for cities and the countryside: general plan, zoning plan, detailed plan. The PDF's "Detail plan 1/2000" is today's zoning plan, its "Detail plan 1/500" is the detailed plan, and its "Master plan 1/500 and architecture concept" is the master site plan (tổng mặt bằng). Click a box.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figH"><svg id="svH" role="img" aria-label="Planning hierarchy diagram"></svg></div>
+   <div class="legend"><span><b style="background:var(--red)"></b>Selected</span><span><b style="background:var(--bluebg);border:1px solid var(--blue)"></b>Statutory plan</span><span><b style="background:var(--okbg);border:1px solid var(--ok)"></b>Simplified route</span><span><b style="background:var(--amberbg);border:1px solid var(--amber)"></b>Project stage (Construction Law)</span></div>
+  </div>
+  <div class="pa panel" id="hInfo" aria-live="polite"></div>
+ </div>
+
+ <h2 class="sub">What one drawing sheet covers at each scale</h2>
+ <p class="lead">The scale decides the detail. At 1/500 one millimetre on paper is half a metre on site, enough for lots, buildings and kerbs; at 1/5000 it is five metres, enough for blocks and main roads. Enter the site size; everything below is drawn to one scale.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig short" id="figS"><svg id="svS" role="img" aria-label="Sheet coverage at three scales, to scale"></svg></div>
+   <div class="legend"><span><b style="background:var(--red)"></b>Your site</span><span><b style="border:2px solid var(--ok)"></b>Sheet at 1/500</span><span><b style="border:2px solid var(--blue)"></b>Sheet at 1/2000</span><span><b style="border:2px solid var(--amber)"></b>Sheet at 1/5000</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="sL">Site length <span>m</span></label><div class="row"><input type="range" id="sL" min="50" max="4000" step="10" value="600"><input type="number" id="sLN" min="50" max="4000" step="10" value="600" aria-label="Site length"></div></div>
+   <div class="ctl"><label for="sW">Site width <span>m</span></label><div class="row"><input type="range" id="sW" min="50" max="3000" step="10" value="400"><input type="number" id="sWN" min="50" max="3000" step="10" value="400" aria-label="Site width"></div></div>
+   <div class="ctl"><label>Sheet size</label><div class="seg" id="sSh"><button data-v="A0" aria-pressed="false">A0</button><button data-v="A1" aria-pressed="true">A1</button><button data-v="A3" aria-pressed="false">A3</button></div></div>
+   <div class="result"><div class="big sm" id="sBig"></div><p class="verdict" id="sVer"></p><dl class="kv" id="sKv"></dl></div>
+   <p class="why" style="font-size:19px;color:var(--mute)">Sheet drawn with a 20 mm border. Circular 16/2025 asks for drawings "at a suitable scale"; 1/500 for detailed plans and 1/2000 or 1/5000 for zoning plans are the established practice. <span class="flag">Verify</span></p>
+  </div>
+ </div>
+</section>
+
+<!-- ============ ROUTE ============ -->
+<section class="tab" id="route" role="tabpanel">
+ <h2>Which plan does my project need, and how long?</h2>
+ <p class="lead">Decree 178/2025 (Article 10) lets a small project inside an approved zoning plan skip the detailed-plan task and appraisal and prepare a master site plan instead. Everything else needs a detailed plan 1/500. The bar chart is drawn to scale in days, using the maximum periods the law allows.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figG"><svg id="svG" role="img" aria-label="Timeline bar chart to scale in days"></svg></div>
+   <div class="legend"><span><b style="background:var(--blue)"></b>Investor or organising agency works</span><span><b style="background:var(--amber)"></b>Consultation</span><span><b style="background:var(--red)"></b>Authority appraises or accepts</span><span><b style="background:var(--mute)"></b>Zoning plan first (authority)</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>Project type</label><div class="seg" id="rT"><button data-v="apt" aria-pressed="true">Apartments</button><button data-v="oth" aria-pressed="false">Housing, mixed, other</button><button data-v="ind" aria-pressed="false">Factory, school, utility</button></div></div>
+   <div class="ctl"><label for="rA">Site area <span>ha</span></label><div class="row"><input type="range" id="rA" min="0.2" max="30" step="0.1" value="1.6"><input type="number" id="rAN" min="0.2" max="30" step="0.1" value="1.6" aria-label="Site area"></div></div>
+   <label class="tog"><input type="checkbox" id="rZ" checked> Inside an approved zoning plan (or a general plan that needs no zoning plan)</label>
+   <label class="tog"><input type="checkbox" id="rI" checked> One investor, or one state agency, carries out the whole site</label>
+   <div class="ctl" style="margin-top:12px"><label for="rC">Community consultation <span>days, 20 to 30</span></label><div class="row"><input type="range" id="rC" min="20" max="30" step="1" value="30"><input type="number" id="rCN" min="20" max="30" step="1" value="30" aria-label="Consultation days"></div></div>
+   <div class="result"><div class="big sm" id="rBig" style="font-size:clamp(34px,3vw,46px);white-space:normal"></div><p class="verdict" id="rVer"></p><ul class="chk" id="rChk"></ul></div>
+  </div>
+ </div>
+ <div class="note"><b>Days are calendar days</b> unless marked working days. The law sets maximums: task appraisal 15 days and plan appraisal 20 days (Law 47/2024, Article 40.4); task preparation 1 month and detailed plan 6 months (Decree 178/2025, Article 4.3); master site plan acceptance 15 days (Article 10.6c). Law 19/2026 amends Article 40.4 from 1 March 2027; the new periods were not confirmed here. <span class="flag">Verify</span></div>
+</section>
+
+<!-- ============ PRINCIPLES ============ -->
+<section class="tab" id="princ" role="tabpanel">
+ <h2>The six planning principles on a concept master plan</h2>
+ <p class="lead">The PDF opens with six principles for a two-site development: one site an urban sub-centre, the other a quiet neighbourhood. Pick a principle to see where it shows on the plan. The plan is a concept, drawn at an approximate scale.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figP" style="height:clamp(420px,66vh,720px)"><svg id="svP" role="img" aria-label="Concept master plan of two sites"></svg></div>
+   <div class="legend"><span><b style="background:#e8a33d"></b>Mixed use, retail</span><span><b style="background:#f3d27a"></b>Housing</span><span><b style="background:#7cc38b"></b>Park, green core</span><span><b style="background:#9cc9ea"></b>Water</span><span><b style="background:#c96b6b"></b>Civic, school, community</span><span><b style="background:var(--road)"></b>Roads</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="seg" id="pSel" style="margin-bottom:14px"><button data-v="all" aria-pressed="true">All</button><button data-v="id" aria-pressed="false">Identities</button><button data-v="ch" aria-pressed="false">Characters</button><button data-v="or" aria-pressed="false">Orientation</button><button data-v="lu" aria-pressed="false">Land use</button><button data-v="os" aria-pressed="false">Open space</button><button data-v="am" aria-pressed="false">Amenities</button></div>
+   <div id="pInfo" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ UNIT ============ -->
+<section class="tab" id="unit" role="tabpanel">
+ <h2>Size a residential unit (đơn vị ở)</h2>
+ <p class="lead">The residential unit is the building block of a zoning plan: a neighbourhood served by its own preschool, primary and junior secondary schools, green space and daily services. Enter the population; the land budget and the walking reach are drawn to scale.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figU"><svg id="svU" role="img" aria-label="Residential unit to scale with catchment circles"></svg></div>
+   <div class="legend"><span><b style="background:#f3d27a"></b>Housing and other land</span><span><b style="background:#7cc38b"></b>Unit green, at least 2 m² per person</span><span><b style="background:#c96b6b"></b>Schools and services, 2 m² per person</span><span><b style="background:var(--road)"></b>Roads</span><span><i style="border-color:var(--blue)"></i>1 km service reach</span><span><i style="border-color:var(--ok)"></i>400 m garden reach</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="uP">Population <span>residents</span></label><div class="row"><input type="range" id="uP" min="1000" max="30000" step="500" value="12000"><input type="number" id="uPN" min="1000" max="30000" step="500" value="12000" aria-label="Population"></div></div>
+   <div class="ctl"><label>Urban class</label><div class="seg" id="uC"><button data-v="1" aria-pressed="true">Special, I</button><button data-v="2" aria-pressed="false">II</button><button data-v="3" aria-pressed="false">III</button></div></div>
+   <div class="ctl"><label for="uM">Land per resident <span>m² per person</span></label><div class="row"><input type="range" id="uM" min="15" max="55" step="1" value="25"><input type="number" id="uMN" min="15" max="55" step="1" value="25" aria-label="Land per resident"></div></div>
+   <label class="tog"><input type="checkbox" id="uMt"> Mountainous urban area</label>
+   <div class="result"><div class="big sm" id="uBig"></div><p class="verdict" id="uVer"></p><dl class="kv" id="uKv"></dl><ul class="chk" id="uChk"></ul></div>
+  </div>
+ </div>
+ <h2 class="sub">Public services land per resident</h2>
+ <div class="split">
+  <div class="scroll"><table class="tbln stack"><thead><tr><th>Facility</th><th>m² per person</th><th>For your population</th><th>Clause</th></tr></thead><tbody id="uTbl"></tbody></table></div>
+  <div><div class="bars" id="uBars"></div><p class="svgfoot">District level land (3.0 m² per person, plus 5 m² green) sits outside the unit and serves several units. Facilities within 2 km can make up a unit's shortfall (Table 6, Note 4).</p></div>
+ </div>
+</section>
+
+<!-- ============ ROADS ============ -->
+<section class="tab" id="roads" role="tabpanel">
+ <h2>Road grid, network density and road land</h2>
+ <p class="lead">QCVN 01:2026 sets how far apart each class of road should be (Table 17) and the least share of land that must be road (clause 2.8.3.1). Pick a road class and a spacing; one square kilometre is drawn to scale.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figR"><svg id="svR" role="img" aria-label="One square kilometre road grid to scale"></svg></div>
+   <div class="legend"><span><b style="background:var(--road)"></b>Road reserve (red line to red line)</span><span><b style="background:#f3d27a"></b>Block</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>Road class</label><div class="seg" id="gC"><button data-v="lkv" aria-pressed="false">Inter-district</button><button data-v="ckv" aria-pressed="false">District main</button><button data-v="kv" aria-pressed="true">District</button><button data-v="pkv" aria-pressed="false">Sub-district</button></div></div>
+   <div class="ctl"><label for="gS">Spacing between roads <span>m</span></label><div class="row"><input type="range" id="gS" min="100" max="1200" step="10" value="280"><input type="number" id="gSN" min="100" max="1200" step="10" value="280" aria-label="Spacing"></div></div>
+   <div class="ctl"><label for="gW">Road reserve width <span>m</span></label><div class="row"><input type="range" id="gW" min="7" max="60" step="0.5" value="20"><input type="number" id="gWN" min="7" max="60" step="0.5" value="20" aria-label="Road width"></div></div>
+   <div class="result"><div class="big sm" id="gBig"></div><p class="verdict" id="gVer"></p><ul class="chk" id="gChk"></ul></div>
+  </div>
+ </div>
+ <div class="scroll" style="margin-top:24px"><table class="tbln stack"><thead><tr><th>Road class (QCVN 01:2026)</th><th>Network density, km/km²</th><th>Spacing, m</th><th>Least road land, counting roads down to this class</th></tr></thead><tbody id="gTbl"></tbody></table></div>
+ <p class="svgfoot">Model: a square grid of one road class. Real plans mix classes, so check the combined share. Road land includes underground roads and excludes transport stations and depots (2.8.3.1).</p>
+</section>
+
+<!-- ============ SPACING ============ -->
+<section class="tab" id="space" role="tabpanel">
+ <h2>Distance between buildings</h2>
+ <p class="lead">Clause 2.5.1 of QCVN 01:2026 (same values as QCVN 01:2021 2.6.3) sets the least distance between blocks, by the taller block's height and which faces look at each other. The section is drawn to scale.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figD"><svg id="svD" role="img" aria-label="Section through two buildings to scale"></svg></div>
+   <div class="legend"><span><b style="background:var(--bldg);border:1px solid var(--blue)"></b>Building</span><span><i style="border-color:var(--red)"></i>Least distance</span><span><i style="border-color:var(--amber);border-top-style:solid"></i>Your distance</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="dA">Building A height <span>m</span></label><div class="row"><input type="range" id="dA" min="6" max="150" step="1" value="40"><input type="number" id="dAN" min="6" max="150" step="1" value="40" aria-label="Height A"></div></div>
+   <div class="ctl"><label for="dB">Building B height <span>m</span></label><div class="row"><input type="range" id="dB" min="6" max="150" step="1" value="25"><input type="number" id="dBN" min="6" max="150" step="1" value="25" aria-label="Height B"></div></div>
+   <div class="ctl"><label>Faces that look at each other</label><div class="seg" id="dF"><button data-v="ll" aria-pressed="true">Long side to long side</button><button data-v="gl" aria-pressed="false">Gable to long side or gable</button><button data-v="rh" aria-pressed="false">Backs of row houses</button></div></div>
+   <div class="ctl"><label for="dG">Your distance <span>m</span></label><div class="row"><input type="range" id="dG" min="2" max="60" step="0.5" value="18"><input type="number" id="dGN" min="2" max="60" step="0.5" value="18" aria-label="Distance"></div></div>
+   <label class="tog"><input type="checkbox" id="dX"> Existing area (khu hiện hữu)</label>
+   <div class="result"><div class="big sm" id="dBig"></div><p class="verdict" id="dVer"></p><ul class="chk" id="dChk"></ul></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ SITE ============ -->
+<section class="tab" id="site" role="tabpanel">
+ <h2>Concept master plan: site rules and fire access</h2>
+ <p class="lead">The PDF's "Concept master plan" page mixes Vietnamese fire rules from 2010 with Australian housing guidance (driveway grades, letterboxes, clotheslines). Each card shows what the PDF says and what applies in Vietnam today.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figF"><svg id="svF" role="img" aria-label="Section through fire truck road, hardstand and building, to scale"></svg></div>
+   <div class="legend"><span><b style="background:var(--okbg);border:1px solid var(--ok)"></b>QCVN 06:2022 band 2 to 10 m</span><span><b style="background:var(--redbg);border:1px solid var(--red)"></b>PDF band (QCVN 06:2010 wording)</span><span><b style="background:var(--road)"></b>Fire truck road or hardstand</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="fH">Fire safety height <span>m</span></label><div class="row"><input type="range" id="fH" min="6" max="150" step="1" value="45"><input type="number" id="fHN" min="6" max="150" step="1" value="45" aria-label="Fire safety height"></div></div>
+   <div class="ctl"><label for="fD">Façade to road or hardstand edge <span>m</span></label><div class="row"><input type="range" id="fD" min="0" max="14" step="0.5" value="6"><input type="number" id="fDN" min="0" max="14" step="0.5" value="6" aria-label="Distance"></div></div>
+   <div class="ctl"><label for="fW">Road clear width <span>m</span></label><div class="row"><input type="range" id="fW" min="2.5" max="8" step="0.1" value="6"><input type="number" id="fWN" min="2.5" max="8" step="0.1" value="6" aria-label="Width"></div></div>
+   <div class="ctl"><label for="fC">Lowest clear height over the road <span>m</span></label><div class="row"><input type="range" id="fC" min="3" max="6" step="0.1" value="4.5"><input type="number" id="fCN" min="3" max="6" step="0.1" value="4.5" aria-label="Clear height"></div></div>
+   <div class="result"><ul class="chk" id="fChk"></ul></div>
+   <p class="svgfoot">Simplified from QCVN 06:2022 section 6.2 for an apartment block (F1.3). The full checker with plan and turnarounds is in the <a href="../siteplan/#fire">Site Plan Explorer</a>.</p>
+  </div>
+ </div>
+ <div class="cards" id="siteCards"></div>
+</section>
+
+<!-- ============ FLOW ============ -->
+<section class="tab" id="flow" role="tabpanel">
+ <h2>Who does what, step by step</h2>
+ <p class="lead">Pick a procedure. Each row is one party; each box is a step, placed in order. Since 1 July 2025 district People's Committees no longer exist: a commune or ward People's Committee approves plans wholly inside it if it has the capacity, otherwise the provincial People's Committee does (Law 47/2024, Article 41, as amended).</p>
+ <div class="seg" id="wSel" style="max-width:1100px;margin-bottom:14px"><button data-v="task" aria-pressed="true">Planning task</button><button data-v="plan" aria-pressed="false">Detailed or zoning plan</button><button data-v="tmb" aria-pressed="false">Master site plan</button><button data-v="adj" aria-pressed="false">Local adjustment</button></div>
+ <div class="fig" id="figW" style="height:clamp(440px,62vh,640px)"><svg id="svW" role="img" aria-label="Swimlane diagram of the approval procedure"></svg></div>
+ <p class="svgfoot" id="wFoot"></p>
+ <h2 class="sub">The PDF's 2010 procedure against today's</h2>
+ <div class="scroll"><table class="cmp stack"><thead><tr><th>Item</th><th>PDF (Decree 37/2010, Circular 10/2010, HCMC)</th><th>Now</th></tr></thead><tbody id="wCmp"></tbody></table></div>
+</section>
+
+<!-- ============ DOSSIER ============ -->
+<section class="tab" id="dossier" role="tabpanel">
+ <h2>Dossier checklists</h2>
+ <p class="lead">Tick items as you prepare them; ticks are kept in this browser. <span class="tag req">Required</span> items are named in Decree 178/2025, Circular 16/2025 or MOC Decision 898/QĐ-BXD. <span class="tag typ">Typical</span> items come from the PDF and current practice. Paper sets, a digital set and GIS data are now prepared together (Circular 16/2025, Article 2).</p>
+ <div class="seg" id="kSel" style="max-width:1100px;margin-bottom:14px"><button data-v="task" aria-pressed="true">Detailed plan task</button><button data-v="plan" aria-pressed="false">Detailed plan 1/500</button><button data-v="tmb" aria-pressed="false">Master site plan</button><button data-v="adj" aria-pressed="false">Local adjustment</button></div>
+ <div class="split">
+  <div><div class="progress"><div id="kBar" style="width:0"></div></div><p id="kCount" style="color:var(--mute);font-size:20px"></p><ul class="check" id="kList"></ul><button class="btn" id="kReset">Clear ticks</button></div>
+  <div><div class="fig short" id="figK"><svg id="svK" role="img" aria-label="Drawing set sheet list"></svg></div><p class="svgfoot">The drawing set for the selected dossier, as a sheet index. Hover a sheet to see its scale.</p></div>
+ </div>
+</section>
+
+<!-- ============ CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <h2>Source check: what the PDF says and what applies now</h2>
+ <p class="lead">The PDF was written around Decree 37/2010 and Ho Chi Minh City practice of the early 2010s, with some Australian housing rules. These are the points corrected on this page.</p>
+ <div class="scroll"><table class="cmp stack"><thead><tr><th>PDF says</th><th>Status</th><th>Current rule</th></tr></thead><tbody id="cTbl"></tbody></table></div>
+</section>
+
+<!-- ============ DOCS ============ -->
+<section class="tab" id="docs" role="tabpanel">
+ <h2>Laws, codes and portals</h2>
+ <p class="lead">Official sources first. Links marked Secondary go to legal databases.</p>
+ <div class="links" id="dLinks"></div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz">
+  <h2 style="margin-bottom:6px">Self-test</h2>
+  <p id="qN" style="color:var(--mute);margin:0"></p>
+  <div class="progress"><div id="qP"></div></div>
+  <p class="q" id="qQ"></p>
+  <div id="qO"></div><div id="qF" aria-live="polite"></div>
+  <button class="btn dark" id="qNext" hidden style="margin-top:14px">Next question</button>
+ </div>
+</section>
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+
+<footer><div class="wrap">
+ <p><b>Sources.</b> Urban and Rural Planning Law 47/2024/QH15 (consolidated 157/VBHN-VPQH, 2026) and Law 144/2025/QH15; Decree 178/2025/NĐ-CP (consolidated 18/VBHN-BXD, 2026) and Decree 34/2026/NĐ-CP; Circular 16/2025/TT-BXD, 43/2025/TT-BXD and 24/2026/TT-BXD; MOC Decision 898/QĐ-BXD (2026); QCVN 01:2021/BXD; QCVN 01:2026/BXD (Circular 46/2026/TT-BXD); QCVN 06:2022/BXD (consolidated 92/VBHN-BXD); Construction Law 135/2025/QH15. Links in Documents.</p>
+ <p style="margin:0">Checked on 6 Dec 2026. This page is a learning aid, not a planning approval. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text. Drawings marked "to scale" redraw from the values you enter.</p>
+</div></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const f1=v=>(Math.round(v*10)/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=v=>(Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const V='<span class="flag">Verify</span>';
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function seg(id,cb){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.v)})}
+const segV=id=>$(id).querySelector('[aria-pressed=true]').dataset.v;
+function segSet(id,v){$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===String(v)))}
+function pair(r,cb){const R=$(r),N=$(r+'N');R.addEventListener('input',()=>{N.value=R.value;cb()});N.addEventListener('change',()=>{const v=clamp(+N.value||0,+N.min,+N.max);N.value=v;R.value=v;cb()})}
+function setPair(r,v){$(r).value=v;$(r+'N').value=v}
+const num=id=>+$(id).value;
+const li=(c,t,r)=>`<li class="${c}"><i>${{ok:'✓',bad:'✕',ref:'!',inf:'i'}[c]}</i><span>${t}${r?`<small>${r}</small>`:''}</span></li>`;
+const T=(x,y,t,o={})=>`<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" font-size="${o.s||15}" text-anchor="${o.a||'middle'}" fill="${o.c||'var(--ink)'}" ${o.b?'font-weight="bold"':''} class="halo" ${o.r?`transform="rotate(${o.r} ${(+x).toFixed(1)} ${(+y).toFixed(1)})"`:''} ${o.op!=null?`opacity="${o.op}"`:''}>${t}</text>`;
+function box(svg){const r=svg.getBoundingClientRect();const W=Math.max(300,r.width||600),H=Math.max(240,r.height||400);svg.setAttribute('viewBox',`0 0 ${W.toFixed(0)} ${H.toFixed(0)}`);return [W,H]}
+const defs=p=>`<defs><marker id="${p}ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--blue)"/></marker><marker id="${p}ak" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--ink)"/></marker><marker id="${p}ar2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--red)"/></marker><pattern id="${p}hat" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--mute)" stroke-width="1.2"/></pattern></defs>`;
+function dimH(p,x1,x2,y,t,c,s){c=c||'var(--blue)';return `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${c}" stroke-width="1.6" marker-start="url(#${p}${c.includes('red')?'ar2':'ar'})" marker-end="url(#${p}${c.includes('red')?'ar2':'ar'})"/>${T((x1+x2)/2,y-7,t,{s:s||15,c,b:1})}`}
+function dimV(p,x,y1,y2,t,c,s){c=c||'var(--blue)';return `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${c}" stroke-width="1.6" marker-start="url(#${p}ar)" marker-end="url(#${p}ar)"/>${T(x-8,(y1+y2)/2,t,{s:s||15,c,b:1,r:-90})}`}
+function scaleBar(x,y,k,m,s){const w=m*k;return `<g><rect x="${x}" y="${y}" width="${w/2}" height="7" fill="var(--ink)"/><rect x="${x+w/2}" y="${y}" width="${w/2}" height="7" fill="var(--bg)" stroke="var(--ink)"/>${T(x,y-6,'0',{s:s||13,a:'start'})}${T(x+w,y-6,m>=1000?(m/1000)+' km':m+' m',{s:s||13,a:'end'})}</g>`}
+function wrapT(t,n){const w=t.split(' ');const L=[];let c='';w.forEach(x=>{if((c+' '+x).trim().length>n&&c){L.push(c);c=x}else c=(c+' '+x).trim()});if(c)L.push(c);return L}
+const C={house:'#f3d27a',mix:'#e8a33d',green:'#7cc38b',water:'#9cc9ea',civic:'#c96b6b'};
+
+/* ================= LEVELS ================= */
+const NODES={
+ gen:{x:.5,y:.1,t:'General plan',vn:'Quy hoạch chung',sc:'1/5,000 to 1/50,000',k:'s'},
+ zon:{x:.5,y:.34,t:'Zoning plan',vn:'Quy hoạch phân khu',sc:'1/2000 or 1/5000',k:'s'},
+ det:{x:.18,y:.6,t:'Detailed plan',vn:'Quy hoạch chi tiết',sc:'1/500',k:'s'},
+ tmb:{x:.5,y:.6,t:'Master site plan',vn:'Tổng mặt bằng',sc:'1/500',k:'g'},
+ ud:{x:.82,y:.6,t:'Urban design',vn:'Thiết kế đô thị riêng',sc:'street or block',k:'g'},
+ prj:{x:.5,y:.88,t:'Project and permit',vn:'Dự án, giấy phép xây dựng',sc:'1/100 to 1/500',k:'p'}};
+const EDG=[['gen','zon'],['zon','det'],['zon','tmb'],['zon','ud'],['det','prj'],['tmb','prj'],['ud','prj',1],['gen','det',1]];
+const NINFO={
+ gen:{pdf:'"Urban and master plan" (top box of the PDF chart)',rows:[['Covers','A city, an urban area or a commune'],['Task / plan time','1 to 3 months / 9 to 15 months'],['Appraisal','Task 15 days, plan 20 days'],['Approves','Prime Minister, province or commune, by area (Art. 41)']],fix:'Development direction, population, land-use structure, main roads and utilities. Drawn at 1/25,000 to 1/50,000 for a whole city and 1/5,000 to 1/10,000 for an urban area or commune (Circular 16/2025, Articles 10 to 12).',src:'Law 47/2024 Art. 3, 40, 41; Decree 178/2025 Art. 4.1'},
+ zon:{pdf:'"Detail plan 1/2000" and its task and adjustment',rows:[['Required where','The city general plan or its implementation plan calls for it (Decree 178, Art. 8)'],['Task / plan time','1 month / 9 months'],['Appraisal','Task 15 days, plan 20 days'],['Approves','Commune or ward if wholly inside it and able; otherwise the province']],fix:'Land use and indicators for each block, population, density, FAR and height ranges, residential units, red lines of main roads, public facilities and the utility network.',src:'Law 47/2024 Art. 3.5, 40.4, 41; Decree 178/2025 Art. 4.2, 8'},
+ det:{pdf:'"Detail plan 1/500" and its task and adjustment',rows:[['Required where','Inside a zoning plan, or a general plan needing no zoning plan, to carry out projects (Art. 9.1)'],['Task / plan time','1 month / 6 months'],['Appraisal','Task 15 days, plan 20 days'],['Organised by','The authority, or the investor for its project']],fix:'Lot lines and indicators for every lot, red lines and construction lines, ground levels, architecture and landscape rules, every utility network and its connections.',src:'Law 47/2024 Art. 3.6; Decree 178/2025 Art. 4.3, 9'},
+ tmb:{pdf:'"Master plan 1/500 and architecture concept" (HCMC Decision 50/2011)',rows:[['Allowed for','One investor; under 2 ha for apartments, 10 ha for factories, schools and non-linear utilities, 5 ha for all else; inside an approved zoning plan'],['Task','None, and no appraisal'],['Consultation','Community consulted before submission'],['Acceptance','In writing within 15 days of a complete dossier']],fix:'Spatial, architecture and landscape requirements, technical indicators, position and size of each building, architectural form and utility connections (Art. 10.4).',src:'Decree 178/2025 Art. 9.2, 10 (as amended by Decree 34/2026)'},
+ ud:{pdf:'Not in the PDF',rows:[['Allowed for','Blocks or streets in stable urban areas marked for preservation or limited development'],['Condition','An approved zoning or general plan already covers them'],['Effect','Urban design replaces the detailed plan there'],['Since','1 January 2026 (Law 144/2025)']],fix:'Street-wall height, setbacks, façades, materials and public realm for an existing street or block. Drawing scale is not fixed in the law. '+V,src:'Law 47/2024 Art. 3.7, added by Law 144/2025'},
+ prj:{pdf:'Building permit list in the PDF (forms under Decree 15/2021)',rows:[['Law','Construction Law 135/2025, Decree 217/2026 (from 1 Jul 2026)'],['Stages','Investment policy, basic design, fire design, permit or exemption'],['Must match','The lot\'s indicators in the detailed plan or master site plan'],['Forms','Decree 15/2021 forms are replaced; see the Setback Explorer']],fix:'Building design at 1/100 to 1/500. A 1/500 plan alone no longer exempts a building from a permit (Construction Law 135/2025, Article 43).',src:'Construction Law 135/2025; Decree 217/2026'}};
+let hSel=store.get('mp-h','zon');
+function drawH(){const s=$('svH');const [W,H]=box(s);const bw=Math.min(W*0.3,300),bh=Math.min(104,H*0.17),fs=W<560?12:16;
+ const P=k=>[NODES[k].x*W,NODES[k].y*H];let g=defs('h');
+ EDG.forEach(([a,b,d])=>{const [x1,y1]=P(a),[x2,y2]=P(b);let sx=x1,sy=y1+bh/2,ex=x2,ey=y2-bh/2;if(a==='gen'&&b==='det'){sx=x1-bw/2;sy=y1;ex=x2;ey=y2-bh/2;g+=`<path d="M${sx},${sy} H${ex} V${ey-4}" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#hak)"/>`+T(ex+8,sy+(ey-sy)*0.35,'where no zoning plan is needed',{s:fs-1,a:'start',c:'var(--mute)'});return}
+  const my=(sy+ey)/2;g+=`<path d="M${sx},${sy} V${my} H${ex} V${ey-4}" fill="none" stroke="${d?'var(--mute)':'var(--ink)'}" stroke-width="2" ${d?'stroke-dasharray="6 5"':''} marker-end="url(#hak)"/>`});
+ Object.entries(NODES).forEach(([k,n])=>{const [x,y]=P(k);const on=k===hSel;const fill={s:'var(--bluebg)',g:'var(--okbg)',p:'var(--amberbg)'}[n.k],st={s:'var(--blue)',g:'var(--ok)',p:'var(--amber)'}[n.k];
+  g+=`<g data-n="${k}" tabindex="0" role="button" aria-label="${n.t}" style="cursor:pointer"><rect x="${x-bw/2}" y="${y-bh/2}" width="${bw}" height="${bh}" rx="10" fill="${fill}" stroke="${on?'var(--red)':st}" stroke-width="${on?4:2}"/>`+T(x,y-bh/2+fs+8,n.t,{s:fs+2,b:1})+(W<600?'':T(x,y-bh/2+2*fs+12,n.vn,{s:fs,c:'var(--mute)'}))+`<rect x="${x-Math.min(bw*0.4,90)}" y="${y+bh/2-fs-14}" width="${Math.min(bw*0.8,180)}" height="${fs+8}" rx="${(fs+8)/2}" fill="var(--bg)" stroke="${st}"/>`+T(x,y+bh/2-12,n.sc,{s:fs-1,c:st,b:1})+`</g>`});
+ g+=T(10,H-10,'Dashed: alternative path. Not to scale.',{s:fs-1,a:'start',c:'var(--mute)'});
+ s.innerHTML=g}
+function hUI(){const n=NODES[hSel],i=NINFO[hSel];store.set('mp-h',hSel);
+ $('hInfo').innerHTML=`<h3 style="margin-bottom:4px">${n.t}</h3><p style="color:var(--mute);margin:0 0 8px">${n.vn} · ${n.sc}</p><div class="fact a"><b style="display:block">Name in the PDF</b>${i.pdf}</div><dl class="kv" style="grid-template-columns:auto minmax(0,1fr)">${i.rows.map(r=>`<dt>${r[0]}</dt><dd style="text-align:left;white-space:normal">${r[1]}</dd>`).join('')}</dl><div class="hint"><b>What it fixes.</b> ${i.fix}</div><p class="svgfoot">${i.src}</p>`;drawH()}
+$('svH').addEventListener('click',e=>{const g=e.target.closest('[data-n]');if(g){hSel=g.dataset.n;hUI()}});
+$('svH').addEventListener('keydown',e=>{const g=e.target.closest('[data-n]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();hSel=g.dataset.n;hUI();const n=$('svH').querySelector(`[data-n="${hSel}"]`);n&&n.focus()}});
+
+const SHEET={A0:[1189,841],A1:[841,594],A3:[420,297]},SCL=[[500,'var(--ok)'],[2000,'var(--blue)'],[5000,'var(--amber)']];
+function cover(sh,d){const [a,b]=SHEET[sh];return [(a-40)/1000*d,(b-40)/1000*d]}
+const fits=(L,Wd,c)=>(L<=c[0]&&Wd<=c[1])||(L<=c[1]&&Wd<=c[0]);
+function sUI(){const L=num('sL'),Wd=num('sW'),sh=segV('sSh');store.set('mp-s',{L,Wd,sh});
+ const best=SCL.find(([d])=>fits(L,Wd,cover(sh,d)));
+ $('sBig').textContent=best?'1/'+f0(best[0]):'Several sheets';$('sBig').style.color=best?best[1]:'var(--red)';
+ $('sVer').innerHTML=best?`The most detailed scale that fits your ${f0(L)} × ${f0(Wd)} m site on one ${sh} sheet.`:`Even 1/5000 needs more than one ${sh} sheet; split the plan into a key plan and sheets.`;
+ $('sKv').innerHTML=SCL.map(([d])=>{const c=cover(sh,d);return `<dt>${sh} at 1/${f0(d)} covers</dt><dd>${c[0]>=1000?f2(c[0]/1000)+' × '+f2(c[1]/1000)+' km':f0(c[0])+' × '+f0(c[1])+' m'}</dd>`}).join('')+`<dt>1 mm on paper at 1/500 · 1/2000 · 1/5000</dt><dd>0.5 · 2 · 5 m</dd><dt>Site area</dt><dd>${f1(L*Wd/10000)} ha</dd>`;
+ drawS()}
+function drawS(){const s=$('svS');const [W,H]=box(s);const L=num('sL'),Wd=num('sW'),sh=segV('sSh');const big=cover(sh,5000);const ext=[Math.max(big[0],L),Math.max(big[1],Wd)];const k=Math.min((W-40)/ext[0],(H-60)/ext[1]);const cx=W/2,cy=(H+14)/2;let g=defs('s');
+ [...SCL].reverse().forEach(([d,c])=>{const [a,b]=cover(sh,d);g+=`<rect x="${cx-a*k/2}" y="${cy-b*k/2}" width="${a*k}" height="${b*k}" fill="none" stroke="${c}" stroke-width="2.5"/>`+(d===500?T(cx+a*k/2+6,cy-b*k/2+4,`${sh} at 1/${f0(d)}`,{s:15,a:'start',c,b:1}):T(cx-a*k/2+6,cy-b*k/2+20,`${sh} at 1/${f0(d)}`,{s:15,a:'start',c,b:1}))});
+ g+=`<rect x="${cx-L*k/2}" y="${cy-Wd*k/2}" width="${Math.max(2,L*k)}" height="${Math.max(2,Wd*k)}" fill="var(--redbg)" stroke="var(--red)" stroke-width="2"/>`;
+ g+=T(cx,cy+Wd*k/2+18,`Site ${f0(L)} × ${f0(Wd)} m`,{s:14,c:'var(--red)',b:1});
+ const sb=[100,200,500,1000,2000].find(m=>m*k>70)||2000;g+=scaleBar(16,H-18,k,sb);g+=T(W-10,H-10,'To scale',{s:13,a:'end',c:'var(--mute)'});
+ s.innerHTML=g}
+
+/* ================= ROUTE ================= */
+const THR={apt:[2,'apartment projects'],oth:[5,'housing, mixed-use and other projects'],ind:[10,'factories, schools and non-linear utilities']};
+let G=[];
+function rUI(){const t=segV('rT'),A=num('rA'),Z=$('rZ').checked,I=$('rI').checked,Cd=num('rC');store.set('mp-r',{t,A,Z,I,Cd});
+ const thr=THR[t][0],small=A<thr,tmb=small&&Z&&I;G=[];let d=0;const add=(l,dur,k,o={})=>{G.push({l,s:o.at!=null?o.at:d,d:dur,k,n:o.n});if(o.at==null)d+=dur};
+ if(!Z){add('Zoning plan task (authority)',30,'z');add('Task appraisal',15,'z');add('Zoning plan preparation',270,'z');add('Zoning plan appraisal',20,'z')}
+ if(tmb){add('Prepare master site plan',60,'b',{n:'assumed'});const c0=d-Cd;G.push({l:'Community consultation',s:c0,d:Cd,k:'c'});add('Written acceptance',15,'r')}
+ else{add('Prepare task',30,'b');add('Agencies comment on task (7 working days)',9,'c');add('Task appraisal',15,'r');G.push({l:'Task approved',s:d,d:0,k:'m'});add('Prepare detailed plan',180,'b');const c0=d-Cd;G.push({l:'Community consultation',s:c0,d:Cd,k:'c'});add('Plan appraisal',20,'r');G.push({l:'Plan approved',s:d,d:0,k:'m'});add('Publish',15,'c')}
+ $('rBig').textContent=tmb?'Master site plan':'Detailed plan 1/500';$('rBig').style.color=tmb?'var(--ok)':'var(--blue)';
+ $('rVer').innerHTML=`About <b>${f0(d)} days</b> (${f1(d/30.4)} months) at the legal maximums${tmb?', with 60 days assumed for drawing the plan':''}.${!Z?' The zoning plan is organised by the authority, not the investor, so it is usually much longer.':''}`;
+ const c=[];
+ c.push(small?li('ok',`${f1(A)} ha is under the ${thr} ha limit for ${THR[t][1]}`,'Decree 178/2025, Art. 10.3a'):li('bad',`${f1(A)} ha is not under the ${thr} ha limit for ${THR[t][1]}: a detailed plan is needed`,'Decree 178/2025, Art. 10.3a'));
+ c.push(Z?li('ok','Inside an approved zoning plan, or a general plan needing none','Art. 10.3b'):li('bad','No approved zoning plan yet: it must come first','Decree 178/2025, Art. 8, 9'));
+ c.push(I?li('ok','One investor or state agency','Art. 10.3c'):li('bad','Several investors: the master site plan route is not available','Art. 10.3c'));
+ if(tmb)c.push(li('inf','No planning task, no appraisal. The body that approves detailed plans accepts it in writing within 15 days.','Art. 9.2, 10.6'));
+ else c.push(li('inf','Task appraisal at most 15 days; plan appraisal at most 20 days.','Law 47/2024, Art. 40.4'));
+ c.push(li('ref','Community consultation lasts 20 to 30 days from public notice; agencies and experts have 15 days.','Law 47/2024, Art. 37'));
+ $('rChk').innerHTML=c.join('');drawG()}
+function drawG(){const s=$('svG');s.parentNode.style.height=Math.max(280,90+G.length*(innerWidth<600?44:60))+'px';const [W,H]=box(s);const lw=Math.min(360,W*0.42),fs=W<560?13:17;const tot=Math.max(...G.map(x=>x.s+x.d));const x0=lw+10,x1=W-24,k=(x1-x0)/tot;const rh=Math.min(64,(H-70)/G.length);let g=defs('g');
+ for(let m=0;m<=tot;m+=30){const x=x0+m*k;g+=`<line x1="${x}" y1="30" x2="${x}" y2="${30+G.length*rh}" stroke="var(--line)"/>`;if((m/30)%(tot>300?2:1)===0)g+=T(x,22,(m/30)+' mo',{s:fs-2,c:'var(--mute)'})}
+ const col={b:'var(--blue)',c:'var(--amber)',r:'var(--red)',z:'var(--mute)'};
+ G.forEach((r,i)=>{const y=30+i*rh+rh/2;g+=T(lw,y+5,r.l+(r.n?' *':''),{s:fs,a:'end',b:r.k==='m'});
+  if(r.k==='m'){const x=x0+r.s*k;g+=`<path d="M${x},${y-10} L${x+10},${y} L${x},${y+10} L${x-10},${y} z" fill="var(--ok)"/>`}
+  else{const x=x0+r.s*k,w=Math.max(3,r.d*k);g+=`<rect x="${x}" y="${y-rh*0.32}" width="${w}" height="${rh*0.64}" rx="4" fill="${col[r.k]}"/>`;const lab=r.d+' d';g+=w>44?T(x+w/2,y+5,lab,{s:fs-1,c:'#fff',b:1}).replace('class="halo"',''):T(x+w+6,y+5,lab,{s:fs-1,a:'start',c:'var(--ink)'})}});
+ g+=T(10,H-12,'Bars to scale in calendar days. * not a legal limit.',{s:fs-2,a:'start',c:'var(--mute)'});s.innerHTML=g}
+
+/* ================= PRINCIPLES ================= */
+const PR={
+ all:['All six together','A two-site plan: the west site is an urban sub-centre around a civic plaza; the east site is a quiet neighbourhood of clusters around green cores, linked across the river by the main spine.',['Each principle below maps to a measurable rule in QCVN 01 and the approved zoning plan.']],
+ id:['Distinct identities','Make one site an urban sub-centre and destination for the region, and keep the other a quiet, tranquil neighbourhood.',['Fix each site\'s role and population in the zoning plan before the detailed plan.','Give the sub-centre mixed use and higher FAR; keep the neighbourhood lower and greener, within the zoning plan\'s ranges.','Each residential unit holds 4,000 to 20,000 people (QCVN 01:2026, 2.2.2.2).']],
+ ch:['Unique characters','Use open space as the centre of each cluster, and use the natural resources on and around the site.',['Keep rivers, lakes and existing trees as the structure of the plan.','Each new residential unit needs one park of at least 5,000 m², or two of at least 2,500 m² (2.2.3.2).','Gardens and play areas within 400 m of most homes (2.2.3.3).']],
+ or:['Orientation','Propose efficient transport spines that improve access to the district.',['Space roads by class: district main roads 300 to 500 m apart, district roads 250 to 300 m (Table 17).','Road land at least 13% counting down to district roads, 18% down to sub-district roads (2.8.3.1).','See the Road grid tab.']],
+ lu:['Land use','Use land efficiently, following the authority\'s approvals and regulations.',['Stay within the zoning plan\'s land use, population, density and FAR for each block.','Gross density of residential areas at most 60% (2.5.4.1).','Land per resident 15 to 55 m² in a residential unit, by urban class (Table 4).']],
+ os:['Public open space','Pedestrian links, a civic plaza and parks.',['Unit green at least 2 m² per resident; district green at least 5 m² per resident (2.2.3.1, 2.4.3).','At least 20% of an apartment lot and 30% of a public-service lot green (QCVN 01:2021 2.6.5, kept in 2026).','Link greens by continuous, shaded walking routes.']],
+ am:['Public amenities','Kindergarten, community centre, shops, a distinct gateway and a landmark.',['Unit services 2.0 m² per resident: preschool 0.6, primary 0.65, junior secondary 0.55, other 0.2 (Table 6).','Unit services within 1 km of most residents (2.3.3.1).','Place the landmark on the plaza and axis where it is seen from the spine.']]};
+function drawP(){const s=$('svP');const pw=s.parentNode.getBoundingClientRect().width;s.parentNode.style.setProperty('height',pw<700?(pw*0.667+60)+'px':'clamp(420px,66vh,720px)','important');const [W,H]=box(s);const sel=segV('pSel');const k=Math.min((W-20)/1200,(H-40)/800),ox=(W-1200*k)/2,oy=10;const X=v=>ox+v*k,Y=v=>oy+v*k;
+ const op=t=>sel==='all'||t.split(' ').includes(sel)?1:0.15;let g=defs('p');
+ const R=(x,y,w,h,f,t,o='')=>`<rect x="${X(x)}" y="${Y(y)}" width="${w*k}" height="${h*k}" fill="${f}" opacity="${op(t)}" ${o}/>`;
+ g+=`<rect x="${X(0)}" y="${Y(0)}" width="${1200*k}" height="${800*k}" fill="var(--paper)" stroke="var(--line)"/>`;
+ // river and lake
+ g+=`<path d="M${X(560)},${Y(0)} C${X(620)},${Y(200)} ${X(540)},${Y(420)} ${X(610)},${Y(800)} L${X(680)},${Y(800)} C${X(610)},${Y(420)} ${X(690)},${Y(200)} ${X(630)},${Y(0)} z" fill="${C.water}" opacity="${op('ch')}"/>`;
+ g+=`<ellipse cx="${X(960)}" cy="${Y(620)}" rx="${80*k}" ry="${55*k}" fill="${C.water}" opacity="${op('ch')}"/>`;
+ // riverside parks
+ g+=`<path d="M${X(520)},${Y(40)} C${X(580)},${Y(220)} ${X(500)},${Y(420)} ${X(570)},${Y(760)} L${X(600)},${Y(760)} C${X(530)},${Y(420)} ${X(610)},${Y(220)} ${X(555)},${Y(40)} z" fill="${C.green}" opacity="${op('ch os')}"/>`;
+ g+=`<path d="M${X(668)},${Y(40)} C${X(720)},${Y(220)} ${X(640)},${Y(420)} ${X(700)},${Y(760)} L${X(730)},${Y(760)} C${X(670)},${Y(420)} ${X(750)},${Y(220)} ${X(700)},${Y(40)} z" fill="${C.green}" opacity="${op('ch os')}"/>`;
+ // site A blocks (sub-centre)
+ [[60,90,90,110,'h'],[170,90,90,110,'m'],[310,90,90,110,'m'],[420,90,80,110,'h'],[60,220,90,150,'m'],[170,220,90,150,'m'],[320,220,180,150,'m'],[60,440,90,130,'h'],[170,440,90,130,'m'],[320,440,90,130,'m'],[430,440,70,130,'h'],[60,590,200,150,'h'],[320,590,90,150,'h'],[430,590,70,150,'h']].forEach(b=>{g+=R(b[0],b[1],b[2],b[3],b[4]==='m'?C.mix:C.house,'lu id','rx="3"')});
+ g+=R(170,600,90,120,C.green,'ch os','rx="6"');
+ // plaza and landmark
+ g+=R(270,370,60,60,C.civic,'os am','rx="4"');g+=`<circle cx="${X(300)}" cy="${Y(400)}" r="${14*k+3}" fill="var(--ink)" opacity="${op('am id')}"/>`;
+ // site B clusters
+ const cl=[[830,170],[1050,170],[830,420],[1060,400]];
+ cl.forEach(([cx,cy])=>{[[-95,-85],[25,-85],[-95,25],[25,25]].forEach(([dx,dy])=>{g+=R(cx+dx,cy+dy,70,60,C.house,'lu id','rx="3"')});g+=`<circle cx="${X(cx)}" cy="${Y(cy)}" r="${34*k}" fill="${C.green}" opacity="${op('ch os')}"/>`});
+ g+=R(790,560,100,80,C.house,'lu','rx="3"');g+=R(1080,520,90,70,C.house,'lu','rx="3"');
+ g+=R(900,280,60,40,C.civic,'am','rx="3"');g+=R(940,520,60,40,C.civic,'am','rx="3"');g+=R(790,660,100,80,C.civic,'am','rx="3"');
+ // pedestrian links
+ const pl=`M${X(830)},${Y(170)} L${X(1050)},${Y(170)} L${X(1060)},${Y(400)} L${X(830)},${Y(420)} z M${X(830)},${Y(420)} L${X(690)},${Y(470)} M${X(1060)},${Y(400)} L${X(960)},${Y(620)} M${X(300)},${Y(400)} L${X(215)},${Y(660)} M${X(300)},${Y(400)} L${X(530)},${Y(300)}`;
+ g+=`<path d="${pl}" fill="none" stroke="#2f8f4e" stroke-width="${Math.max(2,4*k)}" stroke-dasharray="${8*k+2} ${6*k+2}" opacity="${op('os ch')}"/>`;
+ // roads
+ const rd=(d,w,t)=>`<path d="${d}" fill="none" stroke="var(--road)" stroke-width="${Math.max(2,w*k)}" stroke-linecap="round" opacity="${op(t)}"/>`;
+ g+=rd(`M${X(0)},${Y(400)} H${X(1200)}`,24,'or id');g+=rd(`M${X(300)},${Y(20)} V${Y(780)}`,18,'or');
+ g+=rd(`M${X(40)},${Y(60)} H${X(510)} M${X(40)},${Y(760)} H${X(520)} M${X(40)},${Y(60)} V${Y(760)} M${X(720)},${Y(60)} H${X(1170)} V${Y(760)} H${X(740)}`,10,'or');
+ g+=rd(`M${X(160)},${Y(80)} V${Y(760)} M${X(410)},${Y(80)} V${Y(760)} M${X(60)},${Y(210)} H${X(500)} M${X(60)},${Y(580)} H${X(500)}`,6,'or');
+ g+=rd(`M${X(920)},${Y(60)} V${Y(760)}`,8,'or');
+ // gateway
+ g+=`<g opacity="${op('am id')}"><rect x="${X(14)}" y="${Y(372)}" width="${10*k+3}" height="${16*k+3}" fill="var(--red)"/><rect x="${X(14)}" y="${Y(412)}" width="${10*k+3}" height="${16*k+3}" fill="var(--red)"/></g>`;
+ // labels
+ const fs=W<560?12:16,lb=(x,y,t,tag,o={})=>T(X(x),Y(y),t,Object.assign({s:fs,b:1,op:op(tag)},o));
+ const nw=W<600;g+=lb(270,40,nw?'A · SUB-CENTRE':'SITE A · URBAN SUB-CENTRE','id',{s:fs+2,c:'var(--red)'})+lb(940,40,nw?'B · NEIGHBOURHOOD':'SITE B · QUIET NEIGHBOURHOOD','id',{s:fs+2,c:'var(--blue)'});
+ g+=lb(300,355,'Civic plaza + landmark','os am')+(nw?'':lb(75,355,'Gateway','am',{a:'start'})+lb(1110,392,'Transport spine','or',{a:'end'}))+lb(300,795,'Avenue','or')+lb(215,665,'Park','os ch')+lb(600,600,'River park','ch os',{r:-80})+lb(960,625,'Lake','ch')+lb(930,272,'Kindergarten','am')+lb(970,512,'Community centre','am')+lb(840,705,'School','am')+lb(830,175,'Green core','ch os')+(nw?'':lb(240,300,'Mixed use, retail','lu')+lb(160,520,'Pedestrian link','os',{c:'#2f8f4e'}));
+ g+=scaleBar(X(20),Y(800)+24,k,200);g+=T(W-10,H-8,'Concept, approximate scale',{s:12,a:'end',c:'var(--mute)'});
+ s.innerHTML=g;
+ const p=PR[sel];$('pInfo').innerHTML=`<h3 style="margin-bottom:6px">${p[0]}</h3><div class="fact b"><b style="display:block">PDF</b>${p[1]}</div><h3 style="margin:14px 0 6px;font-size:21px">How to test it in a Vietnamese plan</h3><ul style="font-size:21px">${p[2].map(x=>`<li>${x}</li>`).join('')}</ul>`}
+
+/* ================= UNIT ================= */
+const UR={1:[15,35],2:[25,45],3:[35,55]};
+const P6=[['Preschool',0.6],['Primary school',0.65],['Junior secondary school',0.55],['Service point, health station, cultural house, market',0.2]];
+const P5=[['Senior high school',0.6],['Health',0.4],['Culture and sport',1.6],['Other public services',0.4]];
+let U={};
+function uUI(fromClass){const cls=segV('uC'),r=UR[cls];$('uM').min=$('uMN').min=r[0];$('uM').max=$('uMN').max=r[1];if(fromClass||num('uM')<r[0]||num('uM')>r[1])setPair('uM',clamp(num('uM'),r[0],r[1]));
+ const P=num('uP'),m=num('uM'),mt=$('uMt').checked;store.set('mp-u',{P,cls,m,mt});
+ const A=P*m,sv=2*P,gr=2*P,rd=A*0.18,hs=A-sv-gr-rd;U={P,m,A,sv,gr,rd,hs};
+ $('uBig').textContent=f1(A/10000)+' ha';$('uVer').innerHTML=`for ${f0(P)} residents at ${m} m² each: ${f0(10000/m)} people per hectare.`;
+ $('uKv').innerHTML=[['Schools and unit services (2.0 m²/p)',f0(sv)+' m²'],['Unit green, at least (2 m²/p)',f0(gr)+' m²'],['Roads, at 18% for scale',f0(rd)+' m²'],['Housing and other land',f0(hs)+' m²'],['District services outside the unit (3.0 m²/p)',f0(3*P)+' m²'],['District green outside the unit (5 m²/p)',f0(5*P)+' m²']].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+ const c=[],mn=mt?2800:4000,side=Math.sqrt(A),reach=side/Math.SQRT2;
+ c.push(P<mn?li('bad',`${f0(P)} residents is below the ${f0(mn)} minimum for a unit`,'QCVN 01:2026, 2.2.2.2'):P>20000?li('bad',`${f0(P)} residents is over 20,000: split into ${Math.ceil(P/20000)} units`,'2.2.2.2'):li('ok',`${f0(P)} residents is within ${f0(mn)} to 20,000`,'2.2.2.2'));
+ c.push(li('ok',`${m} m² per resident is within ${r[0]} to ${r[1]} for this urban class`,'Table 4'));
+ c.push(reach<=1000?li('ok',`Every corner is within ${f0(reach)} m of the centre: unit services can reach all residents within 1 km`,'2.3.3.1'):li('ref',`Corners are ${f0(reach)} m from the centre: spread services so most residents stay within 1 km`,'2.3.3.1'));
+ c.push(gr>=5000?li('ok',`Green land ${f0(gr)} m² allows one park of 5,000 m², or two of 2,500 m²`,'2.2.3.2'):li('ref',`Green land at the minimum is ${f0(gr)} m²; provide more to fit one 5,000 m² park or two of 2,500 m²`,'2.2.3.2'));
+ c.push(li('inf',`About ${Math.max(1,Math.ceil(A/(Math.PI*400*400)*1.3))} gardens or play areas keep most homes within 400 m`,'2.2.3.3'));
+ if(P>20000)c.push(li('inf','Over 20,000 people in the district: plan at least one senior high school','Table 5, Note 1'));
+ $('uChk').innerHTML=c.join('');
+ $('uTbl').innerHTML=[...P6.map(x=>[x[0],x[1],'Table 6, unit']),['Unit total',2.0,''],...P5.map(x=>[x[0],x[1],'Table 5, district']),['District total',3.0,'']].map(r=>`<tr${r[2]?'':' style="font-weight:bold"'}><td style="text-align:left">${r[0]}</td><td>${r[1].toFixed(2)}</td><td>${f0(r[1]*P)} m²</td><td>${r[2]}</td></tr>`).join('');
+ const mx=Math.max(hs,rd,sv,gr);$('uBars').innerHTML=[['Housing, other',hs,C.house],['Roads',rd,'var(--road)'],['Unit green',gr,C.green],['Unit services',sv,C.civic]].map(([l,v,c])=>`<div class="bar"><em class="bl">${l}</em><div><span style="width:${Math.max(4,100*v/mx)}%;background:${c};color:#14181f!important">${f1(100*v/A)}%</span></div></div>`).join('');
+ drawU()}
+function drawU(){const s=$('svU');const [W,H]=box(s);const {A,sv,gr,P}=U;const side=Math.sqrt(A);const ext=Math.max(side*1.3,1000);const k=Math.min((W-20)/ext,(H-50)/ext);const cx=W/2,cy=(H-30)/2+6,S=side*k,x0=cx-S/2,y0=cy-S/2;let g=defs('u')+`<clipPath id="uclip"><rect x="0" y="0" width="${W}" height="${H}"/></clipPath>`;
+ g+=`<rect x="${x0}" y="${y0}" width="${S}" height="${S}" fill="${C.house}" stroke="var(--ink)" stroke-width="2"/>`;
+ const w=0.0472*S,bw=(S-2*w)/3;const bx=i=>x0+i*(bw+w),by=j=>y0+j*(bw+w);
+ for(let i=1;i<3;i++){g+=`<rect x="${bx(i)-w}" y="${y0}" width="${w}" height="${S}" fill="var(--road)"/><rect x="${x0}" y="${by(i)-w}" width="${S}" height="${w}" fill="var(--road)"/>`}
+ const fill=(order,area,col,lab)=>{let a=area*k*k,out='';for(const [i,j] of order){if(a<=0)break;const ba=bw*bw,use=Math.min(a,ba),h=use/bw;out+=`<rect x="${bx(i)}" y="${by(j)+(bw-h)/2}" width="${bw}" height="${h}" fill="${col}" stroke="var(--ink)" stroke-width=".6"/>`;a-=use}return out};
+ g+=fill([[1,1],[1,0],[1,2]],gr,C.green);g+=fill([[2,1],[0,1],[2,0],[0,2]],sv,C.civic);
+ g+=`<circle cx="${cx}" cy="${cy}" r="${1000*k}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-dasharray="10 7"/><circle cx="${cx}" cy="${cy}" r="${400*k}" fill="none" stroke="var(--ok)" stroke-width="2.5" stroke-dasharray="8 6"/>`;
+ const R1=1000*k,vis=cy-R1>14;g+=vis?T(cx,cy-R1-6,'1 km service reach',{s:15,c:'var(--blue)',b:1}):T(cx+R1*0.42,Math.max(cy-R1*0.9,30),'1 km service reach',{s:15,c:'var(--blue)',b:1,a:'start'});g+=W<640?T(cx,cy+400*k+20,'400 m garden reach',{s:14,c:'var(--ok)',b:1}):T(cx+400*k*0.74+6,cy+400*k*0.74+16,'400 m garden reach',{s:15,c:'var(--ok)',b:1,a:'start'});
+ g+=dimH('u',x0,x0+S,y0+S+20,f0(side)+' m',null,14);
+ g+=T(14,22,`${f0(P)} residents · ${f1(A/10000)} ha`,{s:16,b:1,a:'start'});
+ const sb=[100,200,500,1000].find(m=>m*k>60)||1000;g+=scaleBar(14,H-14,k,sb);g+=T(W-10,H-8,'To scale; layout schematic',{s:12,a:'end',c:'var(--mute)'});
+ s.innerHTML=g}
+
+/* ================= ROADS ================= */
+const RC={exp:['Expressway (cao tốc đô thị)',[0.25,0.4],[4800,8000],null],tc:['Main axis (trục chính đô thị)',[0.5,0.83],[2400,4000],null],ch:['Main road (chính đô thị)',[1.0,1.5],[1200,2000],null],lkv:['Inter-district (liên khu vực)',[2.0,3.3],[600,1000],6],ckv:['District main (chính khu vực)',[4.0,6.5],[300,500],9],kv:['District (khu vực)',[6.5,8.0],[250,300],13],pkv:['Sub-district (phân khu vực)',[10,13.3],[150,250],18]};
+function gUI(){const c=segV('gC'),sp=num('gS'),w=num('gW');store.set('mp-g',{c,sp,w});const r=RC[c];const den=2000/sp,sh=100*(1-Math.pow(1-w/sp,2));
+ $('gBig').textContent=f1(sh)+'% road';$('gBig').style.color=sh>=r[3]?'var(--ok)':'var(--amber)';
+ $('gVer').innerHTML=`Network density <b>${f2(den)} km/km²</b>; blocks ${f0(sp-w)} × ${f0(sp-w)} m.`;
+ const ch=[];ch.push(sp>=r[2][0]&&sp<=r[2][1]?li('ok',`Spacing ${f0(sp)} m is within ${r[2][0]} to ${r[2][1]} m`,'QCVN 01:2026, Table 17'):li('ref',`Spacing ${f0(sp)} m is outside ${r[2][0]} to ${r[2][1]} m for ${r[0]} roads`,'Table 17'));
+ ch.push(den>=r[1][0]-0.05&&den<=r[1][1]+0.05?li('ok',`Density ${f2(den)} km/km² is within ${r[1][0]} to ${r[1][1]}`,'Table 17'):li('ref',`Density ${f2(den)} km/km² is outside ${r[1][0]} to ${r[1][1]}`,'Table 17'));
+ ch.push(sh>=r[3]?li('ok',`Road land ${f1(sh)}% meets the ${r[3]}% minimum counted down to this class`,'2.8.3.1'):li('bad',`Road land ${f1(sh)}% is under the ${r[3]}% minimum counted down to this class`,'2.8.3.1'));
+ if(w>=sp*0.4)ch.push(li('bad','The roads take almost the whole block: widen the spacing'));
+ $('gChk').innerHTML=ch.join('');
+ $('gTbl').innerHTML=Object.entries(RC).map(([k,v])=>`<tr${k===c?' style="background:var(--bluebg)"':''}><td style="text-align:left">${v[0]}</td><td>${v[1][1]} to ${v[1][0]}</td><td>${f0(v[2][0])} to ${f0(v[2][1])}</td><td>${v[3]?v[3]+'%':'–'}</td></tr>`).join('');
+ drawR()}
+function drawR(){const s=$('svR');const [W,H]=box(s);const sp=num('gS'),w=num('gW');const k=Math.min((W-30)/1000,(H-70)/1000),x0=(W-1000*k)/2,y0=24;let g=defs('r');
+ g+=`<clipPath id="rclip"><rect x="${x0}" y="${y0}" width="${1000*k}" height="${1000*k}"/></clipPath><rect x="${x0}" y="${y0}" width="${1000*k}" height="${1000*k}" fill="${C.house}"/><g clip-path="url(#rclip)">`;
+ const n=Math.floor(1000/sp),st=(1000-n*sp)/2;for(let i=0;i<=n;i++){const p=st+i*sp;g+=`<rect x="${x0+(p-w/2)*k}" y="${y0}" width="${w*k}" height="${1000*k}" fill="var(--road)"/><rect x="${x0}" y="${y0+(p-w/2)*k}" width="${1000*k}" height="${w*k}" fill="var(--road)"/>`}
+ g+=`</g><rect x="${x0}" y="${y0}" width="${1000*k}" height="${1000*k}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+ if(n>=1){const a=st+w/2,b=st+sp-w/2;g+=dimH('r',x0+a*k,x0+b*k,y0+(st+sp/2)*k,f0(sp-w)+' m',null,14);g+=dimH('r',x0+st*k,x0+(st+sp)*k,y0+1000*k+26,'spacing '+f0(sp)+' m',null,15)}
+ g+=T(x0+500*k,y0-8,'1 km × 1 km',{s:14,b:1});g+=scaleBar(14,H-12,k,100);g+=T(W-10,H-6,'To scale',{s:12,a:'end',c:'var(--mute)'});s.innerHTML=g}
+
+/* ================= SPACING ================= */
+function dReq(){const a=num('dA'),b=num('dB'),f=segV('dF');const h=Math.max(a,b);let req,why;
+ if(f==='rh'){req=4;why='Backs of row houses on the same lot: at least 4 m'}
+ else if(h>=46){req=f==='ll'?25:15;why=f==='ll'?'46 m or taller, long sides facing: at least 25 m':'46 m or taller, a gable involved: at least 15 m'}
+ else if(f==='ll'){req=Math.max(h/2,7);why=`Under 46 m, long sides facing: half the taller height (${f1(h/2)} m), at least 7 m`}
+ else{req=Math.max(h/3,4);why=`Under 46 m, a gable involved: a third of the taller height (${f1(h/3)} m), at least 4 m`}
+ return {a,b,f,h,req,why}}
+function dUI(){const r=dReq(),gap=num('dG'),ex=$('dX').checked;store.set('mp-d',{a:r.a,b:r.b,f:r.f,gap,ex});const ok=gap>=r.req-1e-9;
+ $('dBig').textContent=f1(r.req)+' m';$('dBig').style.color='var(--red)';$('dVer').innerHTML=`least distance. ${r.why}.`;
+ const c=[ok?li('ok',`Your ${f1(gap)} m meets the ${f1(r.req)} m minimum`,'QCVN 01:2026, 2.5.1'):li('bad',`Your ${f1(gap)} m is ${f1(r.req-gap)} m short of ${f1(r.req)} m`,'QCVN 01:2026, 2.5.1')];
+ c.push(li('inf','Blocks of different heights: the rule of the taller block applies','2.5.1.3'));
+ if(ex)c.push(li('ref','Existing area: the distance may be reduced if fire safety is met and the fire access road is at least 4 m wide','QCVN 01:2026, 2.6.5'));
+ if(r.h>=46&&r.f!=='rh')c.push(li('inf','Towers: also check daylight, privacy and the fire hardstand between blocks'));
+ $('dChk').innerHTML=c.join('');drawD()}
+function drawD(){const s=$('svD');const [W,H]=box(s);const r=dReq(),gap=num('dG');const wa=r.f==='ll'?18:12,wb=wa;const span=wa+Math.max(gap,r.req)+wb+12,hh=Math.max(r.a,r.b)+8;const k=Math.min((W-60)/span,(H-80)/hh);const gy=H-44,x0=(W-span*k)/2+6;let g=defs('d');
+ g+=`<line x1="10" y1="${gy}" x2="${W-10}" y2="${gy}" stroke="var(--ink)" stroke-width="2"/><rect x="10" y="${gy}" width="${W-20}" height="10" fill="url(#dhat)"/>`;
+ const bA=x0,bB=x0+wa*k+gap*k;
+ const bld=(x,w,h,l)=>{let o=`<rect x="${x}" y="${gy-h*k}" width="${w*k}" height="${h*k}" fill="var(--bldg)" stroke="var(--blue)" stroke-width="1.5"/>`;const fl=Math.floor(h/3.3);for(let i=1;i<fl;i++){const y=gy-i*3.3*k;if(k*3.3>5)o+=`<line x1="${x}" y1="${y}" x2="${x+w*k}" y2="${y}" stroke="var(--blue)" stroke-opacity=".25"/>`}return o+T(x+w*k/2,gy-h*k-8,`${l} · ${f0(h)} m`,{s:14,b:1})};
+ g+=bld(bA,wa,r.a,'A')+bld(bB,wb,r.b,'B');
+ const ok=gap>=r.req-1e-9;
+ g+=`<line x1="${bA+wa*k}" y1="${gy-14}" x2="${bA+wa*k+r.req*k}" y2="${gy-14}" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 4"/>`+`<line x1="${bA+wa*k+r.req*k}" y1="${gy-30}" x2="${bA+wa*k+r.req*k}" y2="${gy}" stroke="var(--red)" stroke-width="2"/>`+T(bA+wa*k+r.req*k/2,gy-20,'min '+f1(r.req)+' m',{s:14,c:'var(--red)',b:1});
+ g+=dimH('d',bA+wa*k,bB,gy+28,f1(gap)+' m '+(ok?'✓':'✕'),ok?'var(--ok)':'var(--red)',14);
+ const sb=[5,10,20,50].find(m=>m*k>50)||50;g+=scaleBar(14,22,k,sb);g+=T(W-10,18,'Section, to scale',{s:12,a:'end',c:'var(--mute)'});s.innerHTML=g}
+
+/* ================= FIRE / SITE ================= */
+function fUI(){const h=num('fH'),d=num('fD'),w=num('fW'),c=num('fC');store.set('mp-f',{h,d,w,c});const st=Math.ceil(h/3.3);const need=h>15;const L=[];
+ L.push(w>=(need?6:3.5)?li('ok',`Clear width ${f1(w)} m ≥ ${need?'6 m (hardstand)':'3.5 m'}`,need?'QCVN 06:2022, 6.2.2.2':'QCVN 06:2022, 6.2.1.1'):li('bad',`Clear width ${f1(w)} m is under ${need?'6 m for a hardstand':'3.5 m'}`,'QCVN 06:2022, 6.2'));
+ L.push(c>=4.5?li('ok',`Clear height ${f1(c)} m ≥ 4.5 m`,'QCVN 06:2022, 6.2.1.3'):li('bad',`Clear height ${f1(c)} m is under 4.5 m`,'QCVN 06:2022, 6.2.1.3'));
+ if(need)L.push(d>=2&&d<=10?li('ok',`Hardstand ${f1(d)} m from the façade is within 2 to 10 m`,'QCVN 06:2022, 6.2.2.2, Table 14'):li('bad',`Hardstand ${f1(d)} m from the façade is outside 2 to 10 m`,'QCVN 06:2022, 6.2.2.2'));
+ else L.push(li('ok','Up to 15 m: a fire road within 60 m of every point of the plan is enough; no hardstand band','QCVN 06:2022, 6.2.2.1'));
+ const pb=st<=10?[5,8]:[8,10];L.push(d>=pb[0]&&d<=pb[1]?li('inf',`Also inside the PDF's ${pb[0]} to ${pb[1]} m band for ${st<=10?'up to':'over'} 10 storeys (old wording)`):li('inf',`The PDF's ${pb[0]} to ${pb[1]} m band (${st} storeys) is the 2010 wording; QCVN 06:2022 decides`));
+ $('fChk').innerHTML=L.join('');drawF()}
+function drawF(){const s=$('svF');const [W,H]=box(s);const h=num('fH'),d=num('fD'),w=num('fW'),c=num('fC');const st=Math.ceil(h/3.3);const cap=Math.min(h,22),bwid=12;const span=Math.max(d,10)+w+6+bwid;const k=Math.min((W-60)/span,(H-120)/(cap+4));const gy=H-70;const fx=W-24-bwid*k;let g=defs('f');
+ g+=`<line x1="10" y1="${gy}" x2="${W-10}" y2="${gy}" stroke="var(--ink)" stroke-width="2"/><rect x="10" y="${gy}" width="${W-20}" height="8" fill="url(#fhat)"/>`;
+ g+=`<rect x="${fx-10*k}" y="${gy+10}" width="${8*k}" height="12" fill="var(--okbg)" stroke="var(--ok)"/>`+T(fx-6*k,gy+38,'QCVN 06:2022 band 2–10 m',{s:15,c:'var(--ok)',b:1});
+ const pb=st<=10?[5,8]:[8,10];g+=`<rect x="${fx-pb[1]*k}" y="${gy+44}" width="${(pb[1]-pb[0])*k}" height="10" fill="var(--redbg)" stroke="var(--red)"/>`+T(W<600?Math.max(fx-pb[1]*k-6,W*0.6):fx-pb[1]*k-6,gy+64,`PDF ${pb[0]}–${pb[1]} m (${st<=10?'≤':'>'} 10 storeys)`,{s:14,c:'var(--red)',a:'end',b:1});
+ const bh=cap*k;g+=`<rect x="${fx}" y="${gy-bh}" width="${bwid*k}" height="${bh}" fill="var(--bldg)" stroke="var(--blue)" stroke-width="1.5"/>`;for(let i=1;i*3.3<cap;i++)g+=`<line x1="${fx}" y1="${gy-i*3.3*k}" x2="${fx+bwid*k}" y2="${gy-i*3.3*k}" stroke="var(--blue)" stroke-opacity=".3"/>`;
+ if(h>cap)g+=`<path d="M${fx-6},${gy-bh+14} l${bwid*k/2+6},-14 l${bwid*k/2+6},14" fill="var(--paper)" stroke="var(--blue)" stroke-width="2"/>`;
+ g+=T(fx+bwid*k/2,gy-bh-14,`${f0(h)} m${h>cap?', drawn cut':''}`,{s:15,b:1});
+ const rx=fx-d*k-w*k;g+=`<rect x="${rx}" y="${gy-4}" width="${w*k}" height="8" fill="var(--road)"/>`;
+ const tl=Math.min(w,2.5)*k,tx=rx+(w*k-tl)/2,th=3.2*k;g+=`<rect x="${tx}" y="${gy-th}" width="${tl}" height="${th*0.8}" rx="3" fill="var(--red)"/><circle cx="${tx+tl*0.25}" cy="${gy-th*0.15}" r="${0.45*k}" fill="var(--ink)"/><circle cx="${tx+tl*0.75}" cy="${gy-th*0.15}" r="${0.45*k}" fill="var(--ink)"/>`;
+ const lx=tx+tl/2,ly=gy-th,ty=gy-bh+Math.min(bh*0.25,40);g+=`<line x1="${lx}" y1="${ly}" x2="${fx-3}" y2="${ty}" stroke="var(--red)" stroke-width="4" stroke-dasharray="3 4"/>`+T((lx+fx)/2-8,(ly+ty)/2-8,'aerial ladder',{s:14,c:'var(--red)',a:'end'});
+ g+=`<line x1="${rx-8}" y1="${gy-c*k}" x2="${rx+w*k+8}" y2="${gy-c*k}" stroke="${c>=4.5?'var(--ok)':'var(--red)'}" stroke-width="3"/>`+T(rx-12,gy-c*k+5,`clear ${f1(c)} m`,{s:15,a:'end',c:c>=4.5?'var(--ok)':'var(--red)',b:1});
+ g+=dimH('f',rx,rx+w*k,gy-c*k-14,'road '+f1(w)+' m',null,15);
+ g+=dimH('f',fx-d*k,fx,gy-12,f1(d)+' m',null,15);
+ g+=scaleBar(14,24,k,5);g+=T(W-10,20,'Section, to scale',{s:13,a:'end',c:'var(--mute)'});s.innerHTML=g}
+const SC=[
+ ['General requirements','Australian housing guidance: 1-bedroom "high yield" apartments, low-maintenance landscape and fencing, siting for falls and orientation, "following detail plan approvals".','Design to the lot indicators of the approved detailed plan or master site plan. At least 20% of an apartment lot and 30% of a public-service lot is green (QCVN 01). Apartments follow QCVN 04:2021/BXD.','fix'],
+ ['Drainage and stormwater','"Disposal to a council designated stormwater system."','Connect to the area drainage network in the approved plan; the plan sets the ground levels and stormwater routes. Technical infrastructure follows QCVN 07:2023/BXD. See the <a href="../siteplan/#storm">Site Plan stormwater tab</a>.','fix'],
+ ['Vehicle and pedestrian access','Driveway at most 1:15 from carport to letterbox; visitor space on the driveway; paths to bins and clothesline. These are Australian state housing rules.','No national driveway grade for houses. Car ramps follow QCVN 13:2018/BXD (see <a href="../parking/#ramp">Parking ramps</a>); pedestrian ramps follow QCVN 10:2024/BXD. A fire hardstand may slope at most 1:15 (QCVN 06:2022, 6.2.4).','fix'],
+ ['Road for fire trucks','Clear width at least 3.5 m; clear height at least 4.5 m.','Still correct: QCVN 06:2022/BXD, 6.2.1.1 and 6.2.1.3.','ok'],
+ ['Access from all sides','Buildings of 10,000 m² footprint or over 100 m wide need fire truck access from all sides.','The 2022 code organises access by fire safety height and use. Check section 6.2 for the large-building rule before relying on this figure. '+V,'upd'],
+ ['Road edge to wall distance','5 to 8 m up to 10 storeys; 8 to 10 m over 10 storeys; no fences, overhead lines or rows of tall trees in that band.','QCVN 06:2022: apartment blocks over 15 m need a hardstand at least 6 m wide along a whole façade, 2 to 10 m from it, kept clear of obstructions (6.2.2.2, Table 14). Use the drawing above.','fix'],
+ ['Indoor and outdoor connection','Living room should open directly to private outdoor space, not through laundry or kitchen.','Good practice for the climate, not a planning rule. Balconies and logias follow QCVN 04:2021; see the <a href="../ventilation/">Ventilation Explorer</a>.','upd']];
+$('siteCards').innerHTML=SC.map(c=>`<div class="card"><h3>${c[0]} ${c[3]==='ok'?'<span class="tag typ" style="background:var(--okbg);color:var(--ok)">Still correct</span>':c[3]==='fix'?'<span class="tag req">Corrected</span>':'<span class="tag typ">Updated</span>'}</h3><p><b>PDF:</b> ${c[1]}</p><div class="${c[3]==='ok'?'vn':'fix'}" style="${c[3]==='ok'?'':'border-color:var(--blue);background:var(--bluebg)'}"><b>Vietnam now:</b> ${c[2]}</div></div>`).join('');
+
+/* ================= FLOW ================= */
+const LANES=['Organising agency or investor','Agencies, experts, community','Appraisal body','Approving People\'s Committee'];
+const FL={
+ task:{s:[[0,'Prepare the task (≤ 1 month)'],[1,'Agencies comment (7 working days)'],[0,'Revise; submit 1 set + digital + GIS'],[2,'Appraise (≤ 15 days)'],[3,'Approve the task'],[0,'Select planning consultant']],f:'Law 47/2024 Art. 36, 38, 40.4; Decree 178/2025 Art. 4, 11; MOC Decision 898/QĐ-BXD (task appraisal for investor-proposed plans: 15 days, 1 set). Not needed for a master site plan.'},
+ plan:{s:[[0,'Prepare the plan (zoning ≤ 9, detailed ≤ 6 months)'],[1,'Agencies and experts (15 days)'],[1,'Community (20 to 30 days)'],[0,'Revise; submit dossier'],[2,'Appraise (≤ 20 days)'],[3,'Approve the plan'],[3,'Publish within 15 days'],[0,'Mark boundaries; review every 5 years']],f:'Law 47/2024 Art. 37, 40.4, 41, 43, 50; Decree 178/2025 Art. 4. A commune approves plans wholly inside it if it has the capacity; otherwise the province.'},
+ tmb:{s:[[0,'Prepare master site plan with the project'],[1,'Community consultation'],[0,'Submit to the detailed-plan approver'],[3,'Accept in writing (≤ 15 days)'],[0,'Basic design, fire design, permit']],f:'Decree 178/2025 Art. 9.2 and 10 (as amended by Decree 34/2026): no task, no appraisal. Only under 2 ha (apartments), 5 ha (other) or 10 ha (factories, schools, non-linear utilities), one investor, inside an approved zoning plan.'},
+ adj:{s:[[0,'Review finds an Article 45 ground'],[0,'Prepare adjustment dossier (no task)'],[1,'Consult residents in and next to the area'],[2,'Appraise'],[3,'Approve the adjustment'],[3,'Publish; update database']],f:'Law 47/2024 Art. 45 to 47. Conditions: the area\'s nature, function, boundary and main solutions do not change; no overload of roads and services; QCVN still met. Lot-level changes in a detailed plan may skip the review (Art. 46.2a).'}};
+function drawW(){const s=$('svW');const p=FL[segV('wSel')];const col=['var(--blue)','var(--amber)','var(--red)','var(--ok)'];
+ if(s.parentNode.getBoundingClientRect().width<700){const bh=76;s.parentNode.style.height=(p.s.length*(bh+26)+20)+'px';const [W]=box(s);let g=defs('w');
+  p.s.forEach(([l,t],i)=>{const y=10+i*(bh+26),x=10,bw=W-20;if(i)g+=`<line x1="${W/2}" y1="${y-24}" x2="${W/2}" y2="${y-3}" stroke="var(--ink)" stroke-width="1.8" marker-end="url(#wak)"/>`;
+   g+=`<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="8" fill="var(--bg)" stroke="${col[l]}" stroke-width="2.5"/><rect x="${x}" y="${y}" width="8" height="${bh}" rx="3" fill="${col[l]}"/>`+T(x+18,y+20,(i+1)+'. '+LANES[l],{s:13,a:'start',c:col[l],b:1});
+   wrapT(t,Math.floor(bw/8.5)).slice(0,2).forEach((tt,j)=>{g+=T(x+18,y+42+j*19,tt,{s:16,a:'start'})})});
+  s.innerHTML=g;$('wFoot').textContent=p.f;return}
+ s.parentNode.style.height='';const [W,H]=box(s);const lw=Math.min(220,W*0.22),n=p.s.length,top=10,lh=(H-top-10)/4,cw=(W-lw-10)/n,fs=W<700?13:17;let g=defs('w');
+ LANES.forEach((l,i)=>{const y=top+i*lh;g+=`<rect x="0" y="${y}" width="${W}" height="${lh}" fill="${i%2?'var(--bg)':'var(--paper)'}" stroke="var(--line)"/>`;wrapT(l,Math.max(10,Math.floor(lw/9))).forEach((t,j,a)=>{g+=T(10,y+lh/2+(j-(a.length-1)/2)*(fs+4)+5,t,{s:fs,a:'start',b:1,c:'var(--mute)'})})});
+ let prev=null;
+ p.s.forEach(([l,t],i)=>{const bw=cw*0.86,bh=lh*0.7,x=lw+i*cw+(cw-bw)/2,y=top+l*lh+(lh-bh)/2;
+  if(prev){const [px,py,pl]=prev;const sx=px,sy=py,ex=x,ey=y+bh/2;g+=`<path d="M${sx},${sy} H${(sx+ex)/2} V${ey} H${ex-3}" fill="none" stroke="var(--ink)" stroke-width="1.8" marker-end="url(#wak)"/>`}
+  g+=`<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="8" fill="var(--bg)" stroke="${col[l]}" stroke-width="2.5"/><rect x="${x}" y="${y}" width="${bw}" height="6" rx="3" fill="${col[l]}"/>`;
+  const lines=wrapT(t,Math.max(8,Math.floor(bw/(fs*0.55))));lines.slice(0,5).forEach((tt,j,a)=>{g+=T(x+bw/2,y+bh/2+(j-(a.length-1)/2)*(fs+3)+5,tt,{s:fs})});
+  g+=`<circle cx="${x+12}" cy="${y+18}" r="10" fill="${col[l]}"/>`+T(x+12,y+23,String(i+1),{s:12,c:'#fff',b:1}).replace('class="halo"','');
+  prev=[x+bw,y+bh/2,l]});
+ s.innerHTML=g;$('wFoot').textContent=p.f}
+$('wCmp').innerHTML=[
+ ['Legal basis','Decree 37/2010/NĐ-CP, Circular 10/2010/TT-BXD, HCMC Decisions 28/2011 and 50/2011','Law 47/2024/QH15 (amended by Law 144/2025), Decree 178/2025 (amended by Decree 34/2026), Circular 16/2025 (amended by 43/2025 and 24/2026). Decree 37/2010 ended on 1 Jul 2025.'],
+ ['Plan names','Detail plan 1/2000; detail plan 1/500; master plan and architecture 1/500','Zoning plan (phân khu); detailed plan (chi tiết); master site plan (tổng mặt bằng)'],
+ ['Where to file','HCMC Department of Planning and Architecture, 168 Pasteur, in person; decision by post','Online on the National Public Service Portal or at the provincial public service centre. HCMC merged the department into the Department of Construction in 2025 and re-established it about seven months later. '+V],
+ ['Who approves','HCMC People\'s Committee; District People\'s Committee for 1/500','Province, or a commune or ward for plans wholly inside it if able (Art. 41). District level abolished from 1 Jul 2025.'],
+ ['Time','20, 25 or 30 working days; master plan 10, 15 or 20 by project group','Task appraisal ≤ 15 days, plan appraisal ≤ 20 days (Art. 40.4); master site plan acceptance ≤ 15 days'],
+ ['Number of sets','17 sets of report and drawings, plus a CD','Paper sets as the appraiser asks (1 set for task appraisal in Decision 898) plus a digital dossier and GIS data built during preparation (Circular 16/2025, Art. 2)'],
+ ['Community opinion','Required, no period stated','At least 20, at most 30 days from public notice (Art. 37.7b)'],
+ ['Planning permit','"Urban planning permit" step in the performance chart','Not in Law 47/2024; small projects use the master site plan route instead. '+V]
+].map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+
+/* ================= DOSSIER ================= */
+const KD={
+ task:{i:[['Submission letter requesting appraisal and approval (Form 01, Appendix III, Circular 43/2025)',1],['Explanatory report of the task (thuyết minh nhiệm vụ)',1],['Draft approval decision',1],['Summary of comments from agencies, and the responses',1],['Copy of the approved zoning or general plan decision for the area',1],['Investor documents: investment policy approval, investor selection or land allocation',0],['Consultant documents: business registration and practice certificates of the planners',0],['Digital dossier: drawing and text files, scanned legal files, GIS data',1]],sh:[['Location diagram','from zoning plan'],['Boundary and scope','1/500 to 1/2000'],['Existing state on topo base','1/500'],['Approved land use extract','1/2000']]},
+ plan:{i:[['Submission letter and draft approval decision',1],['Explanatory report with A3 drawings, land-use plan in colour',1],['Draft planning management regulation (quy định quản lý)',1],['Copy of the approved task decision',1],['Summary of agency, expert and community comments, with responses',1],['Consultant capability and practice certificates',0],['Strategic environmental assessment content where required',0],['Digital dossier: files, scanned legal documents, GIS data',1]],sh:[['Location and limits','1/2000 or 1/5000'],['Existing landscape and land assessment','1/500'],['Existing roads','1/500'],['Existing levels and drainage','1/500'],['Existing power, water, sewer, telecom','1/500'],['Land-use plan','1/500'],['Space, architecture, landscape','1/500'],['Traffic, red lines, construction lines','1/500'],['Levels and stormwater','1/500'],['Power and lighting','1/500'],['Water supply','1/500'],['Wastewater and solid waste','1/500'],['Telecom','1/500'],['Combined utility lines','1/500'],['Environment','1/500']]},
+ tmb:{i:[['Written request for acceptance of the master site plan',1],['Master site plan with building positions, sizes and indicators',1],['Architecture scheme: form of buildings, at least two site elevations',0],['Utility connection plan to the area networks',1],['Technical indicators table (density, FAR, height, green, parking)',1],['Summary of community consultation',1],['Investment policy approval or investor recognition; land documents',0],['Planning information for the site',0],['Current topographic survey 1/500',0]],sh:[['Location from zoning plan','1/2000'],['Topographic survey','1/500'],['Master site plan','1/500'],['Site elevations (2 min.)','1/200 to 1/500'],['Utility connections','1/500']]},
+ adj:{i:[['Request with reasons, content and adjustment proposal',1],['Review report showing the Article 45 ground',1],['Copy of the approved plan decision being adjusted',1],['Summary of opinions of residents in and next to the area',1],['Impact assessment: no overload of roads and services, QCVN met',1],['Topographic and cadastral map of the lot, 1/200 to 1/500 (lot-level change)',0],['Digital dossier and GIS update',1]],sh:[['Approved plan extract','plan scale'],['Location of adjusted area','plan scale'],['Adjusted land use','plan scale'],['Adjusted infrastructure (if affected)','plan scale'],['Lot topo and cadastre','1/200 to 1/500']]}};
+let kT=store.get('mp-kt',{});
+function kUI(){const v=segV('kSel'),d=KD[v];const t=kT[v]||[];
+ $('kList').innerHTML=d.i.map((x,i)=>`<li><label><input type="checkbox" data-i="${i}" ${t.includes(i)?'checked':''}><span>${x[0]} <span class="tag ${x[1]?'req':'typ'}">${x[1]?'Required':'Typical'}</span></span></label></li>`).join('');
+ const n=t.length;$('kBar').style.width=(100*n/d.i.length)+'%';$('kCount').textContent=`${n} of ${d.i.length} ready`;drawK()}
+$('kList').addEventListener('change',e=>{const c=e.target.closest('input');if(!c)return;const v=segV('kSel');const t=new Set(kT[v]||[]);c.checked?t.add(+c.dataset.i):t.delete(+c.dataset.i);kT[v]=[...t];store.set('mp-kt',kT);kUI()});
+$('kReset').addEventListener('click',()=>{kT[segV('kSel')]=[];store.set('mp-kt',kT);kUI()});
+function drawK(){const s=$('svK');const [W,H]=box(s);const d=KD[segV('kSel')].sh;const n=d.length;let cols=Math.max(1,Math.round(Math.sqrt(n*W/H*0.7)));cols=Math.min(cols,n);const rows=Math.ceil(n/cols);const gw=(W-20)/cols,gh=(H-20)/rows;const sw=Math.min(gw-12,(gh-12)*1.414),shh=sw/1.414,fs=clamp(sw/11,11,16);let g='';
+ d.forEach((x,i)=>{const cx=10+(i%cols)*gw+gw/2,cy=10+Math.floor(i/cols)*gh+gh/2,x0=cx-sw/2,y0=cy-shh/2;
+  g+=`<g><title>${esc(x[0])} · ${esc(x[1])}</title><rect x="${x0+3}" y="${y0+3}" width="${sw}" height="${shh}" fill="var(--line)"/><rect x="${x0}" y="${y0}" width="${sw}" height="${shh}" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.2"/><line x1="${x0}" y1="${y0+shh-fs-12}" x2="${x0+sw}" y2="${y0+shh-fs-12}" stroke="var(--mute)"/>`;
+  g+=T(x0+8,y0+fs+6,'P-'+String(i+1).padStart(2,'0'),{s:fs,a:'start',b:1,c:'var(--red)'});
+  wrapT(x[0],Math.max(8,Math.floor(sw/(fs*0.56)))).slice(0,3).forEach((t,j)=>{g+=T(x0+8,y0+2*fs+12+j*(fs+3),t,{s:fs,a:'start'})});
+  g+=T(x0+sw-8,y0+shh-8,x[1],{s:fs-1,a:'end',c:'var(--blue)',b:1})+`</g>`});
+ s.innerHTML=g}
+/* ================= SOURCE CHECK ================= */
+const CK=[
+ ['Legal basis Decree 37/2010/NĐ-CP and Circular 10/2010/TT-BXD','Replaced','Law 47/2024/QH15 from 1 Jul 2025 (amended by Law 144/2025 from 1 Jan 2026); Decree 178/2025 (amended by Decree 34/2026); Circular 16/2025 (amended by 43/2025, 24/2026).'],
+ ['Procedure chart: "Detail plan 1/2000", "Detail plan 1/500", "Master plan 1/500"','Renamed','Zoning plan, detailed plan, master site plan (tổng mặt bằng). See Planning levels.'],
+ ['Performance chart: "Rual project → urban planning permit → urban planning permit"','Corrected','Typo for "rural"; the box is repeated. Planning permits are not part of Law 47/2024; the master site plan route covers small single-investor sites. '+V],
+ ['Submit to the HCMC Department of Planning and Architecture, 168 Pasteur, District 1','Updated','District 1 no longer exists as a district after the July 2025 reform. File online or at the city public service centre; the department was re-established after a 2025 merger. '+V],
+ ['Approval by District People\'s Committee for 1/500 plans','Corrected','District level abolished on 1 Jul 2025. Commune or ward, or province (Art. 41).'],
+ ['Appraisal 20, 25, 30 working days','Corrected','Task ≤ 15 days, plan ≤ 20 days (Art. 40.4). Changes from 1 Mar 2027 under Law 19/2026. '+V],
+ ['17 sets of report and drawings with a CD','Corrected','Paper sets plus a digital dossier and GIS data (Circular 16/2025, Art. 2).'],
+ ['Master plan approval in 10, 15 or 20 days by project group A, B, C (Decision 50/2011)','Corrected','Master site plan accepted in writing within 15 days (Decree 178/2025, Art. 10.6c).'],
+ ['Investor documents under Decree 71/2010 and HCMC Decision 19/2008','Replaced','Investment policy approval under the Investment Law; investor recognition under the Housing Law 2023; land documents under the Land Law 2024. '+V],
+ ['Building permit form "Mẫu số 01 – NĐ 15/2021"','Replaced','Decree 15/2021 was replaced by Decree 175/2024, then by Decree 217/2026 from 1 Jul 2026. See the Setback Explorer.'],
+ ['Fire truck road 3.5 m wide, 4.5 m clear height','Correct','QCVN 06:2022/BXD, 6.2.1.1 and 6.2.1.3.'],
+ ['Road edge to wall 5 to 8 m (≤ 10 storeys), 8 to 10 m (> 10 storeys)','Corrected','QCVN 06:2022: hardstand 2 to 10 m from the façade for buildings over 15 m (6.2.2.2).'],
+ ['Access from all sides for 10,000 m² or 100 m wide buildings','Check','Rule from the 2010 code; confirm in QCVN 06:2022, 6.2. '+V],
+ ['Driveway 1:15, letterbox, clothesline, 1-bedroom "high yield"','Foreign','Australian state housing guidance, not Vietnamese law. See Site rules.'],
+ ['Planning principles (identities, characters, orientation, land use, open space, amenities)','Correct','Sound principles; now tied to QCVN 01:2026 measures in the Planning principles tab.']];
+$('cTbl').innerHTML=CK.map(r=>`<tr><td>${r[0]}</td><td><b style="color:${r[1]==='Correct'?'var(--ok)':r[1]==='Check'?'var(--amber)':'var(--red)'}">${r[1]}</b></td><td>${r[2]}</td></tr>`).join('');
+
+/* ================= DOCS ================= */
+const DL=[
+ ['Planning law',[['Urban and Rural Planning Law 47/2024/QH15 (PDF)','https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/01/luat47.pdf','Official'],['Consolidated law 157/VBHN-VPQH, 2026 (PDF)','https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/157-vbhn-vpqh.signed.pdf','Official'],['Law 144/2025/QH15 amending it (PDF)','https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/01/luat144.2025..pdf','Official'],['Law 47/2024 in English','https://thuvienphapluat.vn/van-ban/EN/Xay-dung-Do-thi/Law-47-2024-QH15-Urban-and-Rural-Planning/647693/tieng-anh.aspx','Secondary']]],
+ ['Decrees and circulars',[['Decree 178/2025/NĐ-CP (PDF)','https://vpubnd.daklak.gov.vn/CMS/Content/VanBan/2025/THANG 7/178_2025_ND-CP_01072025_1-signed.pdf','Official'],['Consolidated Decree 178, 18/VBHN-BXD 2026 (PDF)','https://moc.gov.vn/Images/FileVanBan/BXD_18-VBHN-BXD_24032026.pdf','Official'],['Decree 178/2025 in English','https://thuvienphapluat.vn/van-ban/EN/Xay-dung-Do-thi/Decree-178-2025-ND-CP-elaborating-the-Law-on-Urban-and-Rural-Planning/666811/tieng-anh.aspx','Secondary'],['Circular 16/2025/TT-BXD (PDF)','https://vpubnd.daklak.gov.vn/CMS/Content/VanBan/2025/THANG 7/16.2025.TT-BXD.pdf','Official'],['Circular 43/2025/TT-BXD forms appendix (PDF)','https://moc.gov.vn/Images/FileVanBan/BXD_43-2025-TT-BXD_09122025_Phuluc.pdf','Official'],['MOC Decision 898/QĐ-BXD, planning procedures (PDF)','https://moc.gov.vn/Images/editor/files/Nam%202026/Quyet%20dinh%20898Q%C4%90-BX%20TTHC%20Quy%20hoach.pdf','Official']]],
+ ['Codes',[['QCVN 01:2026/BXD planning (PDF)','https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/46-bxd-kem.pdf','Official'],['QCVN 01:2021/BXD','https://thuvienphapluat.vn/TCVN/Xay-dung/QCVN-01-2021-BXD-quy-hoach-xay-dung-919063.aspx','Secondary'],['QCVN 06:2022/BXD consolidated 92/VBHN-BXD (PDF)','https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/92-vbhn-bxd.signed.pdf','Official'],['QCVN 13:2018/BXD garages','https://thuvienphapluat.vn/TCVN/Xay-dung/QCVN-13-2018-BXD-ve-Gara-o-to-917827.aspx','Secondary']]],
+ ['Portals',[['National Public Service Portal','https://dichvucong.gov.vn','Official'],['HCMC planning map','https://thongtinquyhoach.hochiminhcity.gov.vn/ban-do-quy-hoach','Official'],['Hanoi planning portal','https://quyhoach.hanoi.vn','Official'],['Ministry of Construction legal documents','https://moc.gov.vn/vn/Pages/Vanbanphapluat.aspx','Official']]]];
+$('dLinks').innerHTML=DL.map(([h,l])=>`<div class="lk"><h3>${h}</h3><ul>${l.map(x=>`<li><a href="${encodeURI(x[1]).replace(/%25/g,'%')}" target="_blank" rel="noopener noreferrer">${esc(x[0])}</a> <span class="tag ${x[2]==='Official'?'typ':'req'}">${x[2]}</span></li>`).join('')}</ul></div>`).join('');
+
+/* ================= QUIZ ================= */
+const QZ=[
+ ['What is the PDF\'s "Detail plan 1/2000" called under Law 47/2024?',['General plan','Zoning plan (quy hoạch phân khu)','Detailed plan','Urban design'],1,'The three levels are general, zoning and detailed. Zoning plans are drawn at 1/2000 or 1/5000.'],
+ ['Longest time the appraisal body may take on a detailed plan (not its task)?',['15 days','20 days','25 working days','30 working days'],1,'Law 47/2024, Article 40.4: task 15 days, plan 20 days, from a complete dossier.'],
+ ['A single investor plans 1.8 ha of apartments inside an approved zoning plan. What does it prepare?',['A planning permit','A master site plan (tổng mặt bằng)','A zoning plan','A detailed plan task first'],1,'Decree 178/2025, Article 10.3: under 2 ha for apartments. No task and no appraisal; written acceptance within 15 days.'],
+ ['The same investor has 3 ha of apartments. Now?',['Master site plan','Detailed plan 1/500 with a task','No plan needed','Urban design'],1,'3 ha is not under the 2 ha apartment limit, so a detailed plan is needed.'],
+ ['How long does community consultation on a plan last?',['7 working days','15 days','20 to 30 days','60 days'],2,'Law 47/2024, Article 37.7b.'],
+ ['Who approves a detailed plan wholly inside one ward that has the capacity?',['District People\'s Committee','Ward People\'s Committee','Prime Minister','Ministry of Construction'],1,'Article 41 as amended. Districts were abolished on 1 July 2025.'],
+ ['Population range of a residential unit (đơn vị ở) in the plains?',['1,000 to 10,000','4,000 to 20,000','20,000 to 50,000','No limit'],1,'QCVN 01:2026, 2.2.2.2; 2,800 minimum in mountainous areas.'],
+ ['Least public green space inside a residential unit?',['1 m² per person','2 m² per person','5 m² per person','10% of land'],1,'2.2.3.1. District-level green is a further 5 m² per person (2.4.3).'],
+ ['Two 30 m blocks face long side to long side. Least distance?',['7 m','10 m','15 m','25 m'],2,'Under 46 m: half the taller height, at least 7 m. 30 / 2 = 15 m.'],
+ ['The PDF puts the fire road 5 to 8 m from a 9-storey wall. What does QCVN 06:2022 ask for a 30 m apartment block?',['5 to 8 m','8 to 10 m','A hardstand 2 to 10 m from the façade','No rule'],2,'QCVN 06:2022, 6.2.2.2: blocks over 15 m need a hardstand at least 6 m wide, 2 to 10 m from a whole façade.'],
+ ['Least road land, counting roads down to sub-district class?',['6%','9%','13%','18%'],3,'QCVN 01:2026, 2.8.3.1.'],
+ ['How often must an approved plan be reviewed?',['Every year','Every 5 years','Every 10 years','Only when adjusted'],1,'Law 47/2024, Article 43.2.']];
+let qi=0,qs=0;
+function quiz(){const q=QZ[qi];$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;$('qP').style.width=(100*qi/QZ.length)+'%';$('qQ').textContent=q[0];$('qF').innerHTML='';$('qNext').hidden=true;$('qNext').textContent='Next question';
+ $('qO').innerHTML=q[1].map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}
+$('qO').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=QZ[qi],i=+b.dataset.i;$('qO').querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===q[2])x.classList.add('right')});if(i===q[2])qs++;else b.classList.add('wrong');$('qF').innerHTML=`<div class="fb"><b>${i===q[2]?'Right.':'Not quite.'}</b> ${esc(q[3])}</div>`;$('qNext').hidden=false;$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`});
+$('qNext').addEventListener('click',()=>{qi++;if(qi>=QZ.length){$('qP').style.width='100%';$('qN').textContent='Finished';$('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;$('qO').innerHTML='';$('qF').innerHTML='';$('qNext').hidden=false;$('qNext').textContent='Start again';qi=-1;qs=0;return}quiz()});
+
+/* ================= WIRING ================= */
+const sv=store.get('mp-s',null);if(sv){setPair('sL',sv.L);setPair('sW',sv.Wd);segSet('sSh',sv.sh)}
+pair('sL',sUI);pair('sW',sUI);seg('sSh',sUI);
+const rv=store.get('mp-r',null);if(rv){segSet('rT',rv.t);setPair('rA',rv.A);$('rZ').checked=rv.Z;$('rI').checked=rv.I;setPair('rC',rv.Cd)}
+seg('rT',rUI);pair('rA',rUI);pair('rC',rUI);$('rZ').addEventListener('change',rUI);$('rI').addEventListener('change',rUI);
+seg('pSel',drawP);
+const uv=store.get('mp-u',null);if(uv){setPair('uP',uv.P);segSet('uC',uv.cls);$('uM').min=$('uMN').min=UR[uv.cls][0];$('uM').max=$('uMN').max=UR[uv.cls][1];setPair('uM',uv.m);$('uMt').checked=uv.mt}
+pair('uP',()=>uUI());pair('uM',()=>uUI());seg('uC',()=>uUI(true));$('uMt').addEventListener('change',()=>uUI());
+const gv=store.get('mp-g',null);if(gv){segSet('gC',gv.c);setPair('gS',gv.sp);setPair('gW',gv.w)}
+seg('gC',v=>{const r=RC[v][2];setPair('gS',Math.round((r[0]+r[1])/2/10)*10);gUI()});pair('gS',gUI);pair('gW',gUI);
+const dv=store.get('mp-d',null);if(dv){setPair('dA',dv.a);setPair('dB',dv.b);segSet('dF',dv.f);setPair('dG',dv.gap);$('dX').checked=dv.ex}
+pair('dA',dUI);pair('dB',dUI);pair('dG',dUI);seg('dF',dUI);$('dX').addEventListener('change',dUI);
+const fv=store.get('mp-f',null);if(fv){setPair('fH',fv.h);setPair('fD',fv.d);setPair('fW',fv.w);setPair('fC',fv.c)}
+pair('fH',fUI);pair('fD',fUI);pair('fW',fUI);pair('fC',fUI);
+seg('wSel',drawW);seg('kSel',kUI);
+
+const NAMES=['levels','route','princ','unit','roads','space','site','flow','dossier','check','docs','quiz'];
+function redraw(){const on=document.querySelector('section.tab.on');if(!on)return;({levels:()=>{drawH();drawS()},route:drawG,princ:drawP,unit:drawU,roads:drawR,space:drawD,site:drawF,flow:drawW,dossier:drawK}[on.id]||(()=>{}))()}
+function show(id){if(!NAMES.includes(id))id='levels';document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);requestAnimationFrame(redraw)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const ro=new ResizeObserver(()=>requestAnimationFrame(redraw));document.querySelectorAll('.fig').forEach(f=>ro.observe(f));
+new MutationObserver(()=>requestAnimationFrame(redraw)).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+hUI();sUI();rUI();uUI();gUI();dUI();fUI();kUI();quiz();show(location.hash.slice(1)||'levels');
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>
