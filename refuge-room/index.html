@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Refuge floor and refuge area explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical design-office guide; calm, exact, no hype.
+   IDEA: a to-scale fire-safety drawing sheet for a tall tower, where refuge floors, refuge areas, openings and doors redraw as the numbers change.
+   PICTURE: live tower section with refuge floors and served-floor brackets; live refuge-area plan with one dot per person; live facade elevation with the opening keep-clear zone; core plan with good and bad layouts; through-section; sign elevation; technical-floor split.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red (fire walls, limits), construction blue (openings, air), refuge amber; Arial 23px, same family as the series.
+   LAYOUT: full width; tower planner first; wrapped tabs for sizing, ventilation, access, equipment and signs, FAR, source check, international, documents, quiz. */
+
+
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}h3{font-size:25px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 21px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+@media(max-width:600px){#fig{height:360px}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:21px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:88px;font:21px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:21px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.btn{font:bold 20px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(51px,5vw,74px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:21px}
+.fact b{display:block;font-size:17px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:21px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:23px;margin-bottom:6px}.term p{font-size:21px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+td[data-r]{cursor:pointer;font-weight:bold;font-size:25px;white-space:nowrap}
+td[data-r]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+td.v0{color:var(--ok)}td.v3,td.v4{color:var(--amber);background:var(--amberbg)}td.v6{color:var(--red);background:var(--redbg)}
+td.hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fact.w{border-color:var(--red);background:var(--redbg)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:21px}.cmp thead th:first-child{width:22%}
+.bars{display:grid;gap:10px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:34px;line-height:34px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--blue)}.bar span.x{background:var(--amber)}
+.tl{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl li{position:relative;padding:22px 16px 0 0}.tl li::before{content:"";position:absolute;top:-13px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}.tl li.now::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block;font-size:21px}.tl span{font-size:20px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 200px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:20px;background:var(--bg)}
+.flow.house li{border-top-color:var(--red)}.flow.plan li{border-top-color:var(--ok)}
+.flow li b{display:block;font-size:21px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.check{list-style:none;padding:0;margin:10px 0}.check li{border-bottom:1px solid var(--line)}.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:21px}.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.tag{font-size:15px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+.codes td,.codes th{text-align:left;font-size:20px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:30px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}.lay h3{margin-bottom:4px}.lay .fig{height:400px;margin:10px 0}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:20px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:20px;margin:10px 0 0}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:23px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}.lk li:last-child{border:0}
+.tpls{display:grid;gap:12px}.tpls details{border:1px solid var(--line);border-radius:10px;padding:0 16px}.tpls summary{cursor:pointer;font-weight:bold;padding:14px 0;min-height:44px}
+.tpls pre{white-space:pre-wrap;font:20px/1.6 Arial,sans-serif;background:var(--paper);padding:14px;border-radius:8px;margin:0 0 10px}.tpls .btn{margin-bottom:14px}
+.mini table{font-size:18px}.mini th,.mini td{padding:6px 8px}.mini td[data-r]{font-size:21px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:16px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.zones{display:grid;gap:14px}
+.zone{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.zone h3{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.key{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:21px}
+.k1{background:var(--red)}.k2{background:var(--amber)}.k3{background:var(--blue)}.k4{background:var(--ink);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:20px 0 0;border-left:4px solid var(--line)}
+.steps li{position:relative;padding:0 0 26px 28px}
+.steps li::before{content:"";position:absolute;left:-13px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.quiz{max-width:900px}
+.q{font-size:28px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:23px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:20px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){body{font-size:21px}.big{font-size:51px}th,td{padding:8px}td[data-r]{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+
+[hidden]{display:none!important}
+.ctl label.tog{justify-content:flex-start;font-weight:normal;margin:0}
+@media(min-width:1101px){.fa{position:sticky;top:76px}}
+.bar div span,.pair .tr span{color:light-dark(#fff,#0b0f14)!important}
+.gauge{display:grid;gap:8px;margin:12px 0}.gauge .bar{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+.bar span.r{background:var(--red)}.bar span.g{background:var(--ok)}.bar span.k{background:var(--mute)}
+.formula{font-size:clamp(23px,2.4vw,32px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.formula sub{font-size:.65em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+.work{font-size:21px;background:var(--bg);border-left:6px solid var(--blue);padding:12px 16px;margin:10px 0;border-radius:4px}
+.work code{font:21px Arial,sans-serif;font-weight:bold}
+td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.heat td[data-t]{cursor:pointer;font-size:22px}.heat td[data-t]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+.heat td[data-t]:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tblpick{margin:0 0 14px}
+.st{font-size:16px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:21px}.src td:last-child{white-space:nowrap}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:16px}
+.cnt ul{list-style:none;padding:0;margin:0}.cnt li{padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative;font-size:21px}
+.cnt li::before{position:absolute;left:4px;top:8px;font-weight:bold;font-size:25px}
+.cnt .yes li::before{content:"✓";color:var(--red)}.cnt .no li::before{content:"✕";color:var(--ok)}
+.pair{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px;margin:8px 0}
+.pair .tr{display:grid;gap:3px}.pair .tr div{background:var(--paper);border-radius:4px;overflow:hidden}
+.pair .tr span{display:block;height:24px;line-height:24px;padding:0 8px;color:#fff;font-weight:bold;font-size:17px;white-space:nowrap}
+.sel{font:21px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.why{font-size:18px;color:var(--mute)}
+.fact b:not(.ft){display:inline;font-size:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stk th,.stk td{padding:6px 8px;font-size:18px}.stk td input{width:100%;min-width:80px}.stk .sel{min-width:170px}.stk .btn{padding:6px 12px}
+.gfat td,.gfat th{font-size:20px}
+.btn:disabled{opacity:.45;cursor:default}
+
+
+.sib{font-size:20px;margin:14px 0 0}
+#fcA .ctl,#fcX .ctl,#fcM .ctl{margin-bottom:10px}
+#fcA input,#fcX input,#fcM input{height:36px}
+.gauge .bar>span:first-child{font-size:18px}
+
+
+/* ---- this page ---- */
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:20px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.chk li i{font-style:normal;font-weight:bold;font-size:23px;line-height:1.2}
+.chk li.ok{border-color:var(--ok)}.chk li.ok i{color:var(--ok)}
+.chk li.bad{border-color:var(--red);background:var(--redbg)}.chk li.bad i{color:var(--red)}
+.chk li.ref{border-color:var(--amber)}.chk li.ref i{color:var(--amber)}
+.chk li.inf{border-color:var(--blue)}.chk li.inf i{color:var(--blue)}
+.chk small{display:block;color:var(--mute);font-size:16px}
+.sel2{font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dims{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:20px;color:var(--mute);margin:6px 0 12px}.dims b{color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-bottom:8px}.card ul{font-size:21px;margin:0}.card p{font-size:21px}
+.card .fix{border-left:4px solid var(--red);padding:6px 10px;background:var(--redbg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:20px;border-radius:4px;margin-top:10px}
+.cnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:10px 0 16px}
+.cn{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper)}
+.cn b{display:block;font-size:clamp(34px,3.4vw,48px);line-height:1.05;color:var(--blue)}.cn span{font-size:17px;color:var(--mute)}
+.cn.acc b{color:var(--red)}
+.hrow td:first-child{text-align:left;font-weight:bold}.hrow td{font-size:20px}.hrow td:nth-child(2){white-space:nowrap;font-weight:bold}.hrow td:nth-child(3),.hrow td:nth-child(4){text-align:left}
+.hrow tr.on td{background:var(--bluebg)}
+#elev,#pl{touch-action:pan-y}
+.fig.short{height:clamp(340px,50vh,540px)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}
+.unit{white-space:nowrap}
+.ctl>input[type=range]{width:100%;display:block}
+.bar>.bl{font-style:normal;font-size:18px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:normal}.stack td:empty{display:none}}
+
+.cnum{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.cn b{font-size:clamp(28px,2.6vw,37px)}
+#lay button{flex:0 1 auto}
+.chk li span{min-width:0}
+.check .tag{margin-left:4px}
+#sBars .bar,#stBars .bar{grid-template-columns:minmax(0,230px) minmax(0,1fr)}
+#sBars .bar em b{font-size:17px}
+
+/* tabs: all visible, wrapping, no scroll bar */
+nav.tabs{flex-wrap:wrap;overflow-x:visible;gap:0 2px;padding-top:4px;padding-bottom:2px}
+nav.tabs button{padding:10px 12px 8px;font-size:19px}
+
+/* ---- shared ---- */
+.big.sm{font-size:clamp(40px,4vw,60px)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:20px;margin:10px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:bold;text-align:right;white-space:nowrap}
+.tbln td,.tbln th{font-size:20px}.tbln td:first-child,.tbln th:first-child{text-align:left}
+.svgfoot{font-size:18px;color:var(--mute);margin-top:6px}
+.inline-num{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* ---- refuge page ---- */
+.sfig{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:10px;margin:14px 0}
+.sfig svg{display:block;width:100%;height:auto}
+.sfig figcaption{font-size:18px;color:var(--mute);margin:8px 4px 2px}
+@media(max-width:600px){#figT{height:520px}#figR,#figV,#figA{height:360px}}
+#figT{height:clamp(520px,78vh,900px)}
+.kv{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.kv dd{white-space:normal}
+.big.sm{font-size:clamp(34px,3vw,48px);white-space:normal}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Refuge floor and refuge area explorer</h1>
+  <p>Plan refuge floors in a tall tower, size each refuge area for the people it must hold, check its openings, doors and fire walls, and see what goes inside. Every figure is the Vietnamese rule in force on 6 Dec 2026. The source PDF follows the Indian National Building Code (refuge areas from 24 m, every 15 m); this page corrects it to QCVN 06:2022/BXD and shows the PDF rule beside it for comparison.</p>
+  <div class="chips"><span class="chip">QCVN 06:2022/BXD fire safety (in force 16 Jan 2023)</span><span class="chip">Amendment 1:2023, Circular 09/2023/TT-BXD (from 1 Dec 2023)</span><span class="chip">Consolidated text 92/VBHN-BXD (28 Sep 2026)</span><span class="chip">QCVN 01:2021/BXD planning (FAR)</span><span class="chip">QCVN 10:2024/BXD accessibility</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Sister pages: <a href="../fire/" target="_blank" rel="noopener noreferrer">Fire Protection Design</a> (its <a href="../fire/#lift" target="_blank" rel="noopener noreferrer">fire lifts and refuge areas</a> tab), <a href="../architecture-design/" target="_blank" rel="noopener noreferrer">Architecture Design Explorer</a>, <a href="../unit-design/" target="_blank" rel="noopener noreferrer">Apartment Unit Design</a>, <a href="../components/" target="_blank" rel="noopener noreferrer">Building Components</a>, <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation</a>, <a href="../far/" target="_blank" rel="noopener noreferrer">Flexible FAR</a>, <a href="../parking/" target="_blank" rel="noopener noreferrer">Parking</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="tower" aria-selected="true">Refuge floors in a tower</button>
+ <button role="tab" data-tab="size" aria-selected="false">Sizing the refuge area</button>
+ <button role="tab" data-tab="vent" aria-selected="false">Openings and ventilation</button>
+ <button role="tab" data-tab="access" aria-selected="false">Access, stairs and lifts</button>
+ <button role="tab" data-tab="equip" aria-selected="false">Equipment and signs</button>
+ <button role="tab" data-tab="far" aria-selected="false">Use, technical floors and FAR</button>
+ <button role="tab" data-tab="check" aria-selected="false">PDF vs Vietnamese code</button>
+ <button role="tab" data-tab="intl" aria-selected="false">International codes</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Documents and forms</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ TOWER ============ -->
+<section class="tab on" id="tower" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figT"><svg id="svT" role="img" aria-label="Section through a tower showing refuge floors and the floors each one serves"></svg></div>
+   <div class="legend"><span><b style="background:var(--amber)"></b>Refuge floor</span><span><b style="background:var(--bldg)"></b>Normal floor</span><span><b style="background:var(--blue);opacity:.5"></b>Smoke-free stair</span><span><b style="background:var(--red);opacity:.4"></b>Fire lift</span><span><i style="color:var(--red)"></i>100 m and 150 m limits</span><span><b style="background:var(--mute)"></b>PDF (Indian NBC) refuge level</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="tN">Storeys above ground <span>incl. refuge floors</span></label><div class="row"><input type="range" id="tN" min="10" max="60" step="1" value="45"><input type="number" id="tNN" min="10" max="60" step="1" value="45" aria-label="Storeys"></div></div>
+   <div class="ctl"><label for="tH">Floor-to-floor height <span>m</span></label><div class="row"><input type="range" id="tH" min="2.8" max="4.5" step="0.05" value="3.3"><input type="number" id="tHN" min="2.8" max="4.5" step="0.05" value="3.3" aria-label="Floor-to-floor height"></div></div>
+   <div class="ctl"><label for="tP">People per normal floor <span>design occupant load</span></label><div class="row"><input type="range" id="tP" min="5" max="300" step="1" value="28"><input type="number" id="tPN" min="5" max="300" step="1" value="28" aria-label="People per floor"></div></div>
+   <div class="presets" id="tPre"><button class="btn" data-p="28">Apartments: 8 × 3.5</button><button class="btn" data-p="100">Offices: 1,000 m² ÷ 10</button><button class="btn" data-p="48">Hotel: 24 rooms × 2</button></div>
+   <div class="ctl"><label for="tK">Spacing between refuge floors <span>storeys, max 20</span></label><div class="row"><input type="range" id="tK" min="8" max="24" step="1" value="20"><input type="number" id="tKN" min="8" max="24" step="1" value="20" aria-label="Refuge floor spacing"></div></div>
+   <label class="tog"><input type="checkbox" id="tPdf" checked> Show the PDF's rule (Indian NBC: 24 m, then every 15 m)</label>
+   <div class="result">
+    <div class="big" id="tBig">0</div><div class="verdict" id="tVer"></div>
+    <dl class="kv" id="tKv"></dl>
+    <ul class="chk" id="tChk"></ul>
+    <button class="btn" id="tCopy" style="margin-top:14px">Copy calculation</button> <span id="tMsg" class="why" role="status"></span>
+   </div>
+  </div>
+  <div class="ta">
+   <div class="note"><b>How to read it.</b> The section is to scale. Fire height (chiều cao PCCC) is measured from the lowest road a fire engine can reach to the bottom of the highest opening in the external wall of the top storey, not counting a top technical floor. Here it is taken as (storeys − 1) × floor height + 0.9 m sill. Each refuge floor holds everyone from the floors above it up to the next refuge floor or the top. Floors below the first refuge floor go down the stairs to the ground.</div>
+   <div class="terms">
+    <div class="term"><h3>Refuge floor (tầng lánh nạn)</h3><p>A floor for temporary evacuation in a building with a fire height over 100 m. It holds one or more refuge areas. Definitions in clause 1.4 of QCVN 06:2022 (consolidated 92/VBHN-BXD).</p></div>
+    <div class="term"><h3>Refuge area (gian lánh nạn)</h3><p>The part of the refuge floor where people wait during a fire. Sized at 0.3 m² per person and walled off with REI 150 construction. Appendix A, clause A.3.2.1.</p></div>
+    <div class="term"><h3>Spacing</h3><p>Refuge floors no more than 20 storeys apart, the first no higher than the 21st storey. This page counts 20 as the step from one refuge floor to the next (21, 41, 61), which is the safe reading. <span class="flag">Verify</span> with the fire authority if you plan 20 full storeys between them.</p></div>
+    <div class="term"><h3>Above 150 m</h3><p>QCVN 06:2022 covers apartment and public buildings up to 150 m fire height (clause 1.1.2). Taller buildings need project-specific technical fire requirements approved by the authority; refuge floors are then set by that document.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ SIZE ============ -->
+<section class="tab" id="size" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figR"><svg id="svR" role="img" aria-label="To-scale plan of a refuge area with one dot per person"></svg></div>
+   <div class="legend"><span><b style="background:var(--ink)"></b>One person, 0.3 m²</span><span><b style="background:var(--blue)"></b>Fixed opening on an external wall</span><span><b style="background:var(--red)"></b>REI 150 fire wall</span><span><b style="background:var(--bluebg);border:1px solid var(--blue)"></b>Wheelchair space 0.76 × 1.22 m</span><span><b style="background:var(--amberbg);border:1px solid var(--amber)"></b>Smoke-free stair and fire lift lobby</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="rP">People to hold <span>from the floors served</span></label><div class="row"><input type="range" id="rP" min="10" max="1500" step="1" value="560"><input type="number" id="rPN" min="10" max="1500" step="1" value="560" aria-label="People to hold"></div></div>
+   <button class="btn" id="rUse" style="margin:-6px 0 16px">Use the largest from the tower tab</button>
+   <div class="ctl"><label for="rL">Length along the facade <span>m</span></label><div class="row"><input type="range" id="rL" min="8" max="45" step="0.5" value="20"><input type="number" id="rLN" min="8" max="45" step="0.5" value="20" aria-label="Length along facade"></div></div>
+   <div class="ctl"><label for="rD">Depth <span>m</span></label><div class="row"><input type="range" id="rD" min="3" max="16" step="0.5" value="9"><input type="number" id="rDN" min="3" max="16" step="0.5" value="9" aria-label="Depth"></div></div>
+   <div class="ctl"><label for="rO">Share of the two external walls left open <span>% of length</span></label><div class="row"><input type="range" id="rO" min="10" max="100" step="1" value="70"><input type="number" id="rON" min="10" max="100" step="1" value="70" aria-label="Open share"></div></div>
+   <div class="ctl"><label for="rH">Height of the openings <span>m, sill to head</span></label><div class="row"><input type="range" id="rH" min="0.6" max="3" step="0.05" value="2.4"><input type="number" id="rHN" min="0.6" max="3" step="0.05" value="2.4" aria-label="Opening height"></div></div>
+   <label class="tog"><input type="checkbox" id="rW" checked> Add wheelchair spaces, 1 per 200 people (good practice)</label>
+   <div class="result">
+    <div class="big" id="rBig">0</div><div class="verdict" id="rVer"></div>
+    <dl class="kv" id="rKv"></dl>
+    <ul class="chk" id="rChk"></ul>
+   </div>
+  </div>
+  <div class="ta">
+   <h2 class="sub">The sizing rule</h2>
+   <div class="formula">A<sub>refuge</sub> ≥ 0.3 m² × N<sub>people</sub> &nbsp;&nbsp;&nbsp; N = people on the floors it serves</div>
+   <div class="work">Example: refuge on floor 21 serving floors 22 to 40 (19 floors) at 28 people a floor: <code>19 × 28 = 532 people → 532 × 0.3 = 159.6 m²</code>. The PDF's method (two consecutive floors, 15 m² minimum) would give only <code>max(15, 2 × 28 × 0.3) = 16.8 m²</code>, about a tenth of what QCVN 06 asks.</div>
+   <div class="cols3">
+    <div class="card"><h3>0.3 m² a person</h3><p>About 0.55 × 0.55 m: people standing close. It is a holding density, not a comfort density; keep it for the people count only and add room for doors, columns and the wheelchair spaces.</p></div>
+    <div class="card"><h3>Who counts</h3><p>Use the same occupant load as the fire-safety design basis: apartments by persons per flat, offices and hotels by the density chosen in the escape calculation. The refuge floor itself has no residents. <span class="flag">Verify</span> the load with the fire design basis of the project.</p></div>
+    <div class="card"><h3>Wheelchair spaces</h3><p>QCVN 06 sets no wheelchair allowance inside a refuge area. The PDF's "0.9 m² per 200 occupants" is the US IBC wheelchair space (30 × 48 in, 760 × 1,220 mm, one per 200 occupants). Adding it is good practice for QCVN 10:2024 accessible buildings.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ VENT ============ -->
+<section class="tab" id="vent" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figV"><svg id="svV" role="img" aria-label="Facade elevation of a refuge floor with the opening keep-clear zone"></svg></div>
+   <div class="legend"><span><b style="background:var(--blue)"></b>Refuge opening (fixed, unglazed)</span><span><b style="background:var(--redbg);border:1px dashed var(--red)"></b>Keep-clear zone</span><span><b style="background:var(--ok)"></b>Unprotected opening outside the zone</span><span><b style="background:var(--red)"></b>Inside the zone</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="vP">Total opening area <span>% of refuge floor area</span></label><div class="row"><input type="range" id="vP" min="10" max="80" step="1" value="30"><input type="number" id="vPN" min="10" max="80" step="1" value="30" aria-label="Opening share"></div></div>
+   <div class="ctl"><label for="vH">Opening height <span>m</span></label><div class="row"><input type="range" id="vH" min="0.6" max="3" step="0.05" value="1.5"><input type="number" id="vHN" min="0.6" max="3" step="0.05" value="1.5" aria-label="Opening height"></div></div>
+   <div class="ctl"><label for="vV">Vertical gap down to an unprotected opening <span>m</span></label><div class="row"><input type="range" id="vV" min="0.3" max="5" step="0.1" value="2.4"><input type="number" id="vVN" min="0.3" max="5" step="0.1" value="2.4" aria-label="Vertical gap"></div></div>
+   <div class="ctl"><label for="vX">Horizontal gap to an unprotected opening <span>m</span></label><div class="row"><input type="range" id="vX" min="0" max="4" step="0.1" value="1.8"><input type="number" id="vXN" min="0" max="4" step="0.1" value="1.8" aria-label="Horizontal gap"></div></div>
+   <div class="result">
+    <div class="big" id="vBig">0</div><div class="verdict" id="vVer"></div>
+    <ul class="chk" id="vChk"></ul>
+   </div>
+  </div>
+  <div class="ta">
+   <h2 class="sub">What clause A.3.2.1 asks for the openings</h2>
+   <div class="zones">
+    <div class="zone"><h3><span class="key k3">1</span>Natural ventilation through fixed openings on two external walls</h3><p>Fixed means always open: louvres or open grilles, no glazing, no shutters that a fire could leave shut. Two walls let wind push smoke through and out. A corner position or a through-floor band does it.</p></div>
+    <div class="zone"><h3><span class="key k3">2</span>Total opening area at least 25% of the refuge area</h3><p>Measured as the free area of the openings. A louvre with 50% free area needs twice the gross face size.</p></div>
+    <div class="zone"><h3><span class="key k3">3</span>Each opening at least 1.2 m high, sill to head</h3><p>Low slots do not clear smoke from head height. Keep the sill low enough that the opening covers the breathing zone.</p></div>
+    <div class="zone"><h3><span class="key k1">4</span>Away from unprotected openings: 1.5 m sideways, 3.0 m vertically</h3><p>Measured to unprotected openings at the same level or below, so smoke from a fire in the floor below cannot pour into the refuge. The 3.0 m may drop to 1.5 m when the openings total at least 50% of the refuge area.</p></div>
+   </div>
+   <figure class="sfig"><svg viewBox="0 0 900 360" role="img" aria-label="Plan diagram of cross ventilation through openings on two external walls">
+    <rect x="0" y="0" width="900" height="360" fill="var(--paper)"/>
+    <text x="20" y="30" font-size="18" font-weight="bold" fill="var(--ink)">Plan: wind across a corner refuge area</text>
+    <rect x="220" y="80" width="440" height="220" fill="var(--amberbg)" stroke="var(--ink)" stroke-width="2"/>
+    <line x1="220" y1="80" x2="660" y2="80" stroke="var(--ink)" stroke-width="8"/><line x1="220" y1="80" x2="220" y2="300" stroke="var(--ink)" stroke-width="8"/>
+    <line x1="660" y1="80" x2="660" y2="300" stroke="var(--red)" stroke-width="8"/><line x1="220" y1="300" x2="660" y2="300" stroke="var(--red)" stroke-width="8"/>
+    <g stroke="var(--blue)" stroke-width="8"><line x1="250" y1="80" x2="330" y2="80"/><line x1="370" y1="80" x2="450" y2="80"/><line x1="490" y1="80" x2="570" y2="80"/><line x1="220" y1="110" x2="220" y2="170"/><line x1="220" y1="210" x2="220" y2="270"/></g>
+    <g fill="none" stroke="var(--blue)" stroke-width="3" marker-end="url(#vAr)"><path d="M120,140 C200,150 300,170 420,150 C520,130 560,100 590,40"/><path d="M120,240 C220,240 330,220 430,170 C480,140 500,100 520,40"/><path d="M300,20 C320,80 340,140 380,200"/></g>
+    <defs><marker id="vAr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--blue)"/></marker></defs>
+    <text x="440" y="200" font-size="20" font-weight="bold" text-anchor="middle" fill="var(--ink)" class="halo">REFUGE AREA</text>
+    <text x="440" y="226" font-size="16" text-anchor="middle" fill="var(--mute)" class="halo">openings ≥ 25% of floor area</text>
+    <text x="40" y="200" font-size="16" fill="var(--blue)" font-weight="bold">Wind</text>
+    <text x="680" y="190" font-size="16" fill="var(--red)" font-weight="bold">REI 150 walls</text><text x="680" y="212" font-size="16" fill="var(--red)">to the rest of the floor</text>
+    <text x="440" y="330" font-size="16" text-anchor="middle" fill="var(--mute)">Two external walls with fixed openings (blue); internal walls fire-rated (red)</text>
+   </svg><figcaption>Openings on two walls give cross ventilation in any wind direction. An open-air refuge on one side only, as in the PDF, does not meet clause A.3.2.1.</figcaption></figure>
+  </div>
+ </div>
+</section>
+
+<!-- ============ ACCESS ============ -->
+<section class="tab" id="access" role="tabpanel">
+ <div class="split">
+  <div>
+   <div class="seg" id="aMode" style="margin-bottom:12px"><button data-v="good" aria-pressed="true">Compliant layout</button><button data-v="bad" aria-pressed="false">Common mistakes</button></div>
+   <div class="fig" id="figA"><svg id="svA" role="img" aria-label="Plan of a refuge floor core: stairs, lobbies, lifts and the refuge area"></svg></div>
+   <div class="legend"><span><b style="background:var(--amberbg);border:1px solid var(--amber)"></b>Refuge area</span><span><b style="background:var(--bluebg)"></b>Smoke-free stair and pressurised lobby</span><span><b style="background:var(--redbg)"></b>Fire lift and its lobby</span><span><b style="background:var(--paper);border:1px solid var(--mute)"></b>Rest of the floor</span></div>
+  </div>
+  <div>
+   <h2 style="margin-bottom:10px" id="aTitle">Compliant layout</h2>
+   <ul class="chk" id="aChk"></ul>
+  </div>
+ </div>
+ <h2 class="sub">Through-section at a refuge floor</h2>
+ <figure class="sfig"><svg viewBox="0 0 1000 560" role="img" aria-label="Section through a refuge floor showing the stair, lobby, refuge area and fire lift">
+  <defs><pattern id="hS" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--blue)" stroke-width="2"/></pattern><marker id="sAr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--ink)"/></marker><marker id="sArR" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--red)"/></marker></defs>
+  <rect width="1000" height="560" fill="var(--paper)"/>
+  <!-- slabs -->
+  <g fill="var(--ink)"><rect x="40" y="60" width="800" height="14"/><rect x="40" y="200" width="800" height="14"/><rect x="40" y="380" width="800" height="14"/><rect x="40" y="520" width="800" height="14"/></g>
+  <text x="852" y="140" font-size="17" fill="var(--ink)">Floor 22</text><text x="852" y="300" font-size="17" fill="var(--amber)" font-weight="bold">Floor 21</text><text x="852" y="322" font-size="17" fill="var(--amber)" font-weight="bold">REFUGE</text><text x="852" y="460" font-size="17" fill="var(--ink)">Floor 20</text>
+  <!-- fire lift shaft -->
+  <rect x="60" y="74" width="80" height="446" fill="var(--redbg)" stroke="var(--red)" stroke-width="2"/>
+  <rect x="72" y="240" width="56" height="110" fill="var(--bg)" stroke="var(--red)" stroke-width="2"/><text x="100" y="300" font-size="15" text-anchor="middle" fill="var(--red)" font-weight="bold">car</text>
+  <text x="100" y="545" font-size="15" text-anchor="middle" fill="var(--red)" font-weight="bold">Fire lift</text>
+  <!-- stair shaft -->
+  <rect x="160" y="74" width="170" height="446" fill="url(#hS)" opacity=".35"/><rect x="160" y="74" width="170" height="446" fill="none" stroke="var(--blue)" stroke-width="2"/>
+  <g stroke="var(--ink)" stroke-width="3" fill="none"><path d="M175,200 L315,130 L315,74"/><path d="M175,380 L315,290 L315,214"/><path d="M175,520 L315,450 L315,394"/></g>
+  <text x="245" y="545" font-size="15" text-anchor="middle" fill="var(--blue)" font-weight="bold">Smoke-free stair (pressurised)</text>
+  <!-- lobby -->
+  <rect x="340" y="214" width="110" height="166" fill="var(--bluebg)" stroke="var(--blue)" stroke-width="2"/>
+  <text x="395" y="250" font-size="15" text-anchor="middle" fill="var(--blue)" font-weight="bold">Smoke-stop</text><text x="395" y="268" font-size="15" text-anchor="middle" fill="var(--blue)" font-weight="bold">lobby</text>
+  <!-- refuge -->
+  <rect x="460" y="214" width="360" height="166" fill="var(--amberbg)"/>
+  <line x1="455" y1="214" x2="455" y2="380" stroke="var(--red)" stroke-width="8"/>
+  <text x="640" y="270" font-size="20" text-anchor="middle" fill="var(--ink)" font-weight="bold">REFUGE AREA</text><text x="640" y="294" font-size="15" text-anchor="middle" fill="var(--mute)">0.3 m² a person · REI 150 enclosure</text>
+  <g fill="var(--ink)"><circle cx="520" cy="355" r="7"/><circle cx="545" cy="355" r="7"/><circle cx="570" cy="355" r="7"/><circle cx="595" cy="355" r="7"/><circle cx="620" cy="355" r="7"/><circle cx="645" cy="355" r="7"/><circle cx="670" cy="355" r="7"/><circle cx="695" cy="355" r="7"/><circle cx="720" cy="355" r="7"/></g>
+  <g stroke="var(--red)" stroke-width="2"><line x1="540" y1="214" x2="540" y2="226"/><line x1="640" y1="214" x2="640" y2="226"/><line x1="740" y1="214" x2="740" y2="226"/></g>
+  <g fill="var(--red)"><circle cx="540" cy="228" r="5"/><circle cx="640" cy="228" r="5"/><circle cx="740" cy="228" r="5"/></g>
+  <text x="760" y="244" font-size="14" fill="var(--red)">sprinklers</text>
+  <!-- facade louvre -->
+  <rect x="820" y="214" width="16" height="166" fill="var(--bg)" stroke="var(--ink)"/>
+  <g stroke="var(--blue)" stroke-width="3"><line x1="820" y1="250" x2="836" y2="262"/><line x1="820" y1="270" x2="836" y2="282"/><line x1="820" y1="290" x2="836" y2="302"/><line x1="820" y1="310" x2="836" y2="322"/><line x1="820" y1="330" x2="836" y2="342"/></g>
+  <line x1="845" y1="244" x2="845" y2="350" stroke="var(--blue)" stroke-width="1.5"/><text x="885" y="370" font-size="14" fill="var(--blue)" text-anchor="middle">fixed louvre</text><text x="885" y="388" font-size="14" fill="var(--blue)" text-anchor="middle">≥ 1.2 m high</text>
+  <!-- routes -->
+  <path d="M300,160 C300,200 250,240 250,330 L330,330 L450,330 L520,330" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="8 5" marker-end="url(#sAr)"/>
+  <text x="250" y="190" font-size="15" fill="var(--ink)" font-weight="bold" class="halo">people from 22 to 40</text>
+  <path d="M100,500 L100,420" stroke="var(--red)" stroke-width="3" marker-end="url(#sArR)"/>
+  <path d="M140,300 L160,300" stroke="var(--red)" stroke-width="3" marker-end="url(#sArR)"/>
+  <text x="100" y="40" font-size="15" text-anchor="middle" fill="var(--red)" font-weight="bold">firefighters arrive by fire lift,</text><text x="100" y="56" font-size="15" text-anchor="middle" fill="var(--red)">landing door on the refuge floor</text>
+  <!-- pressurisation fan -->
+  <circle cx="245" cy="44" r="16" fill="var(--bg)" stroke="var(--blue)" stroke-width="2"/><path d="M245,32 L251,44 L245,56 L239,44 z" fill="var(--blue)"/><text x="270" y="40" font-size="14" fill="var(--blue)">stair pressurisation fan</text>
+ </svg><figcaption>The stair carries on past the refuge floor. People from the floors above step off at the refuge level, through the pressurised smoke-stop lobby, into the refuge area; firefighters reach the same floor by the fire lift. Schematic, not to scale.</figcaption></figure>
+ <h2 class="sub">Order of movement in a fire</h2>
+ <ol class="flow">
+  <li><b>Alarm</b>Evacuation PA message, floor by floor. Pressurisation fans start in stairs and lobbies.</li>
+  <li><b>Down the smoke-free stair</b>People above the refuge floor walk down. Those below the first refuge floor keep going to the ground.</li>
+  <li><b>Into the refuge area</b>Through the smoke-stop lobby or fire lift lobby. Rest, regroup, help people who cannot continue.</li>
+  <li><b>Onward when told</b>Continue down the stair, or wait for the fire service, who can take people with reduced mobility down by the fire lift.</li>
+ </ol>
+</section>
+
+<!-- ============ EQUIP ============ -->
+<section class="tab" id="equip" role="tabpanel">
+ <div class="two">
+  <div>
+   <h2 style="margin-bottom:10px">What goes in a refuge area</h2>
+   <p class="lead">Ticks are saved on this device. <span class="tag req">QCVN</span> is required by clause A.3.2.1 of QCVN 06:2022; <span class="tag typ">Practice</span> is good practice, including items from the PDF that the Vietnamese code does not ask for.</p>
+   <ul class="check" id="eChk"></ul>
+   <p class="why" id="eCnt"></p>
+  </div>
+  <div>
+   <h2 style="margin-bottom:10px">The refuge sign</h2>
+   <figure class="sfig"><svg viewBox="0 0 640 620" role="img" aria-label="Elevation of the stair door with the refuge sign at 1500 mm">
+    <defs><marker id="eAr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--blue)"/></marker></defs>
+    <rect width="640" height="620" fill="var(--paper)"/>
+    <rect x="60" y="40" width="540" height="500" fill="var(--bg)" stroke="var(--line)"/>
+    <rect x="60" y="540" width="540" height="14" fill="var(--ink)"/>
+    <text x="330" y="580" font-size="15" text-anchor="middle" fill="var(--mute)">finished floor level, refuge storey</text>
+    <!-- door 1000 x 2100 at 1:? scale 0.2 px/mm -->
+    <rect x="110" y="120" width="200" height="420" fill="var(--bluebg)" stroke="var(--ink)" stroke-width="3"/>
+    <rect x="150" y="160" width="120" height="70" fill="var(--bg)" stroke="var(--ink)"/>
+    <line x1="280" y1="330" x2="300" y2="330" stroke="var(--ink)" stroke-width="4"/>
+    <text x="210" y="390" font-size="15" text-anchor="middle" fill="var(--ink)" font-weight="bold">Stair door</text><text x="210" y="410" font-size="14" text-anchor="middle" fill="var(--mute)">fire door, self-closing</text>
+    <!-- sign centre at 1500 mm: y=540-300=240 -->
+    <rect x="340" y="206" width="230" height="68" rx="4" fill="#1d6b3f" stroke="var(--ink)"/>
+    <text x="455" y="234" font-size="19" text-anchor="middle" fill="#fff" font-weight="bold">GIAN LÁNH NẠN</text>
+    <text x="455" y="258" font-size="12" text-anchor="middle" fill="#fff" font-weight="bold">FIRE EMERGENCY HOLDING AREA</text>
+    <line x1="590" y1="240" x2="590" y2="540" stroke="var(--blue)" stroke-width="1.5" marker-start="url(#eAr)" marker-end="url(#eAr)"/>
+    <text x="602" y="395" font-size="17" fill="var(--blue)" font-weight="bold" transform="rotate(-90 602 395)" text-anchor="middle">1,500 mm</text>
+    <line x1="335" y1="240" x2="580" y2="240" stroke="var(--blue)" stroke-dasharray="4 4"/>
+    <line x1="350" y1="221" x2="350" y2="236" stroke="var(--red)" stroke-width="2"/>
+    <text x="350" y="196" font-size="15" fill="var(--red)" font-weight="bold" text-anchor="start">letters ≥ 50 mm</text>
+    <text x="330" y="80" font-size="16" text-anchor="middle" fill="var(--ink)" font-weight="bold">Inside the stair enclosure and on its outer wall, at the refuge floor</text>
+    <text x="330" y="604" font-size="14" text-anchor="middle" fill="var(--mute)">Door 1,000 × 2,100 mm drawn to the same scale. Colours here are illustrative.</text>
+   </svg><figcaption>QCVN 06:2022 A.3.2.1: sign text "GIAN LÁNH NẠN/FIRE EMERGENCY HOLDING AREA", 1,500 mm above finished floor, letters at least 50 mm high; other languages may be added. The PDF's "REFUGE AREA" in 75 mm letters is the Indian rule.</figcaption></figure>
+   <div class="warn"><b>Glow and direction signs.</b> QCVN 06 does not say the sign must glow. Use a photoluminescent or lit sign so it reads when power fails, and add direction signs on the floors above that point down the stair to the refuge level.</div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ FAR ============ -->
+<section class="tab" id="far" role="tabpanel">
+ <div class="two">
+  <div>
+   <h2 style="margin-bottom:10px">What a refuge floor may hold</h2>
+   <div class="cnt">
+    <div class="no"><h3 style="margin-bottom:8px">Allowed</h3><ul>
+     <li>Children's play area or exercise space inside the refuge area, if everything in it is non-combustible</li>
+     <li>Public or shared functions on the rest of the refuge floor, behind REI 150 walls</li>
+     <li>A technical floor, or part of one, used as the refuge area if it meets the area, opening, door and equipment rules</li>
+    </ul></div>
+    <div class="yes"><h3 style="margin-bottom:8px">Not allowed</h3><ul>
+     <li>Apartments or any part of an apartment anywhere on the refuge floor</li>
+     <li>Offices on the refuge floor</li>
+     <li>Shops, kiosks or any trading inside the refuge area</li>
+     <li>Storage, plant or combustible furniture inside the refuge area</li>
+    </ul></div>
+   </div>
+   <figure class="sfig"><svg viewBox="0 0 900 420" role="img" aria-label="Plan of a refuge floor shared with a technical plant zone">
+    <rect width="900" height="420" fill="var(--paper)"/>
+    <text x="20" y="30" font-size="18" font-weight="bold" fill="var(--ink)">Refuge floor shared with plant: plan</text>
+    <rect x="60" y="60" width="780" height="320" fill="var(--bg)" stroke="var(--ink)" stroke-width="6"/>
+    <rect x="63" y="63" width="380" height="150" fill="var(--amberbg)"/>
+    <text x="253" y="130" font-size="20" font-weight="bold" text-anchor="middle" fill="var(--ink)" class="halo">REFUGE AREA</text><text x="253" y="154" font-size="15" text-anchor="middle" fill="var(--mute)" class="halo">excluded from GFA and FAR</text>
+    <g stroke="var(--blue)" stroke-width="7"><line x1="90" y1="60" x2="170" y2="60"/><line x1="210" y1="60" x2="290" y2="60"/><line x1="330" y1="60" x2="410" y2="60"/><line x1="60" y1="90" x2="60" y2="190"/></g>
+    <path d="M443,63 L443,213 L63,213" fill="none" stroke="var(--red)" stroke-width="7"/>
+    <text x="452" y="140" font-size="15" fill="var(--red)" font-weight="bold">REI 150</text>
+    <rect x="330" y="240" width="190" height="110" fill="var(--bluebg)" stroke="var(--blue)" stroke-width="2"/><text x="425" y="290" font-size="15" text-anchor="middle" fill="var(--blue)" font-weight="bold">Core: stairs,</text><text x="425" y="308" font-size="15" text-anchor="middle" fill="var(--blue)" font-weight="bold">fire lift lobby</text>
+    <rect x="540" y="63" width="297" height="314" fill="url(#hP)"/>
+    <defs><pattern id="hP" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="10" stroke="var(--mute)" stroke-width="1.5" opacity=".5"/></pattern></defs>
+    <line x1="540" y1="63" x2="540" y2="377" stroke="var(--red)" stroke-width="7"/>
+    <text x="690" y="210" font-size="18" font-weight="bold" text-anchor="middle" fill="var(--ink)" class="halo">PLANT ZONE</text><text x="690" y="234" font-size="15" text-anchor="middle" fill="var(--mute)" class="halo">tanks, pumps, AHUs, transfer</text>
+    <rect x="80" y="240" width="230" height="120" fill="var(--paper)" stroke="var(--mute)" stroke-dasharray="6 4"/><text x="195" y="295" font-size="15" text-anchor="middle" fill="var(--ink)" font-weight="bold">Shared amenity</text><text x="195" y="314" font-size="14" text-anchor="middle" fill="var(--mute)">gym, club room (no flats)</text>
+    <text x="450" y="405" font-size="14" text-anchor="middle" fill="var(--mute)">Schematic. Refuge area on a corner for two open walls; plant and other uses walled off REI 150.</text>
+   </svg></figure>
+  </div>
+  <div>
+   <div class="panel">
+    <h2 style="margin-bottom:10px">FAR effect</h2>
+    <div class="ctl"><label for="fS">Site area <span>m²</span></label><div class="row"><input type="range" id="fS" min="1000" max="20000" step="100" value="5000"><input type="number" id="fSN" min="1000" max="20000" step="100" value="5000" aria-label="Site area"></div></div>
+    <div class="ctl"><label for="fG">Floor area above ground, all floors <span>m²</span></label><div class="row"><input type="range" id="fG" min="5000" max="200000" step="500" value="60000"><input type="number" id="fGN" min="5000" max="200000" step="500" value="60000" aria-label="Floor area"></div></div>
+    <div class="ctl"><label for="fR">Refuge floors <span>number</span></label><div class="row"><input type="range" id="fR" min="0" max="5" step="1" value="2"><input type="number" id="fRN" min="0" max="5" step="1" value="2" aria-label="Refuge floors"></div></div>
+    <div class="ctl"><label for="fA">Refuge area on each <span>m²</span></label><div class="row"><input type="range" id="fA" min="0" max="1000" step="5" value="180"><input type="number" id="fAN" min="0" max="1000" step="5" value="180" aria-label="Refuge area per floor"></div></div>
+    <button class="btn" id="fUse" style="margin-bottom:14px">Use the tower tab result</button>
+    <div class="big sm" id="fBig">0</div><div class="verdict" id="fVer"></div>
+    <dl class="kv" id="fKv"></dl>
+   </div>
+   <div class="note"><b>Rule.</b> QCVN 06:2022 A.3.2.1 says the refuge area is not counted in the land-use coefficient (FAR) or the building's floor area. QCVN 01:2021/BXD also leaves floor area for technical systems, fire protection, refuge areas and parking out of the FAR definition <span class="flag">Verify</span> clause number in QCVN 01:2026, in force from 1 Jan 2027.</div>
+   <div class="warn"><b>The PDF says excess refuge area counts toward FAR.</b> That is a Mumbai rule. In Vietnam, only the refuge area itself is excluded; the rest of the refuge floor (amenity, plant) follows the normal FAR rules. Whether area well above 0.3 m² a person is still excluded is not stated <span class="flag">Verify</span> with the planning authority.</div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <p class="lead">Each line of the PDF checked against the Vietnamese code in force on 6 Dec 2026. <span class="st ok">Matches</span> agrees with QCVN; <span class="st fix">Corrected</span> the PDF figure is foreign or wrong for Vietnam; <span class="st up">Practice</span> not a Vietnamese rule but worth keeping; <span class="st ver">Verify</span> not confirmed against an official text.</p>
+ <div class="scroll"><table class="src stack"><thead><tr><th>PDF says</th><th>Vietnamese rule</th><th>Source</th><th>Status</th></tr></thead><tbody id="cTb"></tbody></table></div>
+</section>
+
+<!-- ============ INTL ============ -->
+<section class="tab" id="intl" role="tabpanel">
+ <p class="lead">How far apart refuge floors are, in metres, for a tower with 3.3 m storeys. Codes that count storeys are turned into metres at that height. The PDF's rule is the Indian one.</p>
+ <div class="gauge" id="iBars"></div>
+ <div class="scroll"><table class="cmp stack"><thead><tr><th>Code</th><th>When required</th><th>Spacing</th><th>Size</th><th>Notes</th></tr></thead><tbody>
+  <tr><td><b>Vietnam</b> QCVN 06:2022 A.3.2.1</td><td>Fire height over 100 m, up to 150 m</td><td>≤ 20 storeys; first ≤ floor 21</td><td>0.3 m² a person, all floors served</td><td>REI 150; openings on two walls ≥ 25%; door to smoke-free stair and fire lift</td></tr>
+  <tr><td><b>India</b> NBC 2016 Part 4 (the PDF)</td><td>Buildings over 24 m</td><td>At 24 m, then every 15 m</td><td>0.3 m² a person for two floors; min 15 m²</td><td>Open on one side with railings; Mumbai adds balcony exemption and 60 m / 30 m spacing <span class="flag">Verify</span></td></tr>
+  <tr><td><b>China</b> GB 50016-2014 (2018) 5.5.23 and 5.5.31</td><td>Public and residential buildings over 100 m</td><td>First ≤ 50 m above the fire-engine level, then ≤ 50 m</td><td>5 people a m² (0.2 m² a person)</td><td>Can share a plant floor with fire separation <span class="flag">Verify</span></td></tr>
+  <tr><td><b>Hong Kong</b> Code of Practice for Fire Safety in Buildings 2011</td><td>Over 25 storeys</td><td>≤ 25 storeys apart; ≤ 20 in some uses</td><td>≥ 50% of the floor as holding area, 2.3 m clear height</td><td><span class="flag">Verify</span> against the current edition</td></tr>
+  <tr><td><b>Singapore</b> Fire Code 2023</td><td>Residential over 40 storeys; others by habitable height</td><td>About every 20 storeys</td><td>Holding area from occupant load of floors served</td><td><span class="flag">Verify</span> clause and thresholds</td></tr>
+  <tr><td><b>USA</b> IBC 2024 1009 and NFPA 101</td><td>No refuge floors</td><td>—</td><td>Areas of refuge: one wheelchair space 760 × 1,220 mm per 200 occupants</td><td>Source of the PDF's "0.9 m² per 200 occupants"; tall buildings use occupant evacuation lifts instead</td></tr>
+  <tr><td><b>UK</b> Approved Document B and BS 9991 / 9999</td><td>No refuge floors</td><td>—</td><td>Wheelchair refuge 900 × 1,400 mm in each protected stair or lobby</td><td>Evacuation lifts in tall residential buildings</td></tr>
+ </tbody></table></div>
+ <div class="note">Use the international rows to understand intent, not to design. A Vietnamese project follows QCVN 06:2022; a foreign code may only be applied for items QCVN does not cover, with appraisal by the fire authority.</div>
+</section>
+
+<!-- ============ DOCS ============ -->
+<section class="tab" id="docs" role="tabpanel">
+ <div class="links">
+  <div class="lk"><h3>Vietnamese regulations</h3><ul>
+   <li><a href="https://thuvienphapluat.vn/van-ban/Xay-dung-Do-thi/Circular-06-2022-TT-BXD-the-QCVN-06-2022-BXD-on-fire-safety-of-buildings-and-constructions-552945.aspx" target="_blank" rel="noopener noreferrer">Circular 06/2022/TT-BXD issuing QCVN 06:2022/BXD (English)</a></li>
+   <li><a href="https://thuvienphapluat.vn/van-ban/Tai-nguyen-Moi-truong/Thong-tu-09-2023-TT-BXD-sua-doi-1-2023-QCVN-06-2022-BXD-an-toan-chay-cho-nha-cong-trinh-583536.aspx" target="_blank" rel="noopener noreferrer">Circular 09/2023/TT-BXD: Amendment 1:2023</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/92-vbhn-bxd.signed.pdf" target="_blank" rel="noopener noreferrer">92/VBHN-BXD: consolidated QCVN 06:2022 with Amendment 1 (PDF)</a></li>
+   <li><a href="https://moc.gov.vn/Images/editor/files/Tailieu/Tai%20lieu%20Hoi%20thao%20Sua%20doi%201_2023%20QCVN%2006-2022_22_4_2024.pdf" target="_blank" rel="noopener noreferrer">Ministry of Construction workshop notes on Amendment 1:2023 (PDF)</a></li>
+  </ul></div>
+  <div class="lk"><h3>Sister pages</h3><ul>
+   <li><a href="../fire/" target="_blank" rel="noopener noreferrer">Fire Protection Design Explorer</a></li>
+   <li><a href="../architecture-design/" target="_blank" rel="noopener noreferrer">Architecture Design Explorer</a></li>
+   <li><a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines index</a></li>
+   <li><a href="../unit-design/" target="_blank" rel="noopener noreferrer">Apartment Unit Design Standard</a></li>
+   <li><a href="../far/" target="_blank" rel="noopener noreferrer">Flexible FAR Explorer</a></li>
+   <li><a href="../components/" target="_blank" rel="noopener noreferrer">Building Components Explorer</a></li>
+  </ul></div>
+ </div>
+ <h2 class="sub">Sample forms to copy</h2>
+ <div class="tpls" id="tpls"></div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz"><div class="why" id="qN"></div><div class="progress"><div id="qP"></div></div><div class="q" id="qQ"></div><div id="qO"></div><div id="qF"></div><button class="btn dark" id="qNext" hidden>Next question</button></div>
+</section>
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> QCVN 06:2022/BXD (Circular 06/2022/TT-BXD), clause 1.1.2, definitions in 1.4 and Appendix A clause A.3.2.1; Amendment 1:2023 (Circular 09/2023/TT-BXD); consolidated text 92/VBHN-BXD (2026); QCVN 01:2021/BXD; QCVN 10:2024/BXD; India NBC 2016; GB 50016-2014; Hong Kong CoP Fire Safety 2011; Singapore Fire Code 2023; IBC 2024; Approved Document B. Links in Documents and forms.</p>
+ <p style="margin:0">Checked on 6 Dec 2026. This page is a learning aid, not a fire engineering design. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text. Live drawings are to scale from the values you enter; the static section is schematic.</p>
+</div></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const f1=v=>(Math.round(v*10)/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=v=>(Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const V='<span class="flag">Verify</span>';
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function seg(id,cb){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.v)})}
+const segV=id=>$(id).querySelector('[aria-pressed=true]').dataset.v;
+function pair(r,cb){const R=$(r),N=$(r+'N');R.addEventListener('input',()=>{N.value=R.value;cb()});N.addEventListener('change',()=>{const v=clamp(+N.value||0,+N.min,+N.max);N.value=v;R.value=v;cb()})}
+function setPair(r,v){$(r).value=v;$(r+'N').value=v}
+const num=id=>+$(id).value;
+const li=(c,t,r)=>`<li class="${c}"><i>${{ok:'✓',bad:'✕',ref:'!',inf:'i'}[c]}</i><span>${t}${r?`<small>${r}</small>`:''}</span></li>`;
+const kv=rows=>rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+async function copy(txt,msg){try{await navigator.clipboard.writeText(txt);$(msg).textContent='Copied.'}catch(e){$(msg).textContent='Copy is blocked here; select the text and copy it.'}setTimeout(()=>{$(msg).textContent=''},2500)}
+const T=(x,y,t,o={})=>`<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" font-size="${o.s||16}" text-anchor="${o.a||'middle'}" fill="${o.c||'var(--ink)'}" ${o.b?'font-weight="bold"':''} class="halo" ${o.r?`transform="rotate(${o.r} ${(+x).toFixed(1)} ${(+y).toFixed(1)})"`:''}>${t}</text>`;
+const R_=(x,y,w,h,f,s,o='')=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(0,w).toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" fill="${f}" ${s?`stroke="${s}"`:''} ${o}/>`;
+const L_=(x1,y1,x2,y2,s,w=1.5,o='')=>`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${s}" stroke-width="${w}" ${o}/>`;
+function box(sv){const r=sv.getBoundingClientRect();if(!r.width)return null;const W=r.width,H=r.height;sv.setAttribute('viewBox',`0 0 ${W} ${H}`);return {W,H}}
+function scaleBar(x,y,k,m){const w=m*k;return `<g>${R_(x,y,w/2,6,'var(--ink)')}${R_(x+w/2,y,w/2,6,'var(--bg)','var(--ink)')}${T(x,y-6,'0',{s:13,a:'start'})}${T(x+w,y-6,m+' m',{s:13,a:'end'})}</g>`}
+const DEFS=p=>`<defs><marker id="${p}ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--blue)"/></marker><marker id="${p}ak" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--ink)"/></marker><marker id="${p}ar2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--red)"/></marker><pattern id="${p}hat" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--blue)" stroke-width="2"/></pattern><pattern id="${p}hr" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="var(--red)" stroke-width="2"/></pattern></defs>`;
+const dimH=(p,x1,x2,y,t)=>`<line x1="${x1.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--blue)" stroke-width="1.5" marker-start="url(#${p}ar)" marker-end="url(#${p}ar)"/>${T((x1+x2)/2,y-7,t,{s:15,c:'var(--blue)',b:1})}`;
+const dimV=(p,x,y1,y2,t)=>`<line x1="${x.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--blue)" stroke-width="1.5" marker-start="url(#${p}ar)" marker-end="url(#${p}ar)"/>${T(x-8,(y1+y2)/2,t,{s:15,c:'var(--blue)',b:1,r:-90})}`;
+
+/* ================= TOWER ================= */
+const SILL=0.9;
+let TW=null;
+function towerCalc(){
+ const N=num('tN'),h=num('tH'),P=num('tP'),k=num('tK'),pdf=$('tPdf').checked;
+ const fireH=(N-1)*h+SILL, need=fireH>100, over=fireH>150;
+ const R=[];for(let f=k+1;f<N;f+=k)R.push(f);
+ const serve=R.map((f,i)=>{const a=f+1,b=(i+1<R.length?R[i+1]-1:N);const fl=Math.max(0,b-a+1);return {f,a,b,fl,people:fl*P,area:fl*P*0.3,level:(f-1)*h}});
+ const maxS=serve.reduce((m,s)=>s.area>m.area?s:m,{area:0,people:0,f:0});
+ // PDF / Indian NBC: first floor at or above 24 m, then every 15 m
+ const nbc=[];if((N-1)*h>24){let next=24;for(let f=2;f<N;f++){const lv=(f-1)*h;if(lv>=next-1e-9){nbc.push(f);next=lv+15}}}
+ const nbcArea=Math.max(15,2*P*0.3);
+ return {N,h,P,k,pdf,fireH,need,over,R,serve,maxS,nbc,nbcArea};
+}
+function towerUI(){
+ const c=towerCalc();TW=c;store.set('rf-tower',{N:c.N,h:c.h,P:c.P,k:c.k,pdf:c.pdf});
+ const big=$('tBig');
+ if(c.need){big.textContent=c.R.length+(c.R.length===1?' refuge floor':' refuge floors');big.className='big sm'}
+ else{big.textContent='Not required';big.className='big sm zero'}
+ $('tVer').innerHTML=c.need?(c.over?`Fire height ${f1(c.fireH)} m is above 150 m: outside QCVN 06:2022. Refuge floors shown are the 100 to 150 m rule carried up; the project needs its own approved fire requirements.`:`Fire height ${f1(c.fireH)} m is over 100 m, so QCVN 06:2022 A.3.2.1 applies: refuge floors on ${c.R.map(f=>'floor '+f).join(', ')}.`):`Fire height ${f1(c.fireH)} m is 100 m or less: QCVN 06:2022 does not ask for refuge floors. Other tall-building rules (smoke-free stairs, fire lifts, sprinklers) still apply.`;
+ const rows=[['Fire height (approx.)',f1(c.fireH)+' m'],['Top storey floor level',f1((c.N-1)*c.h)+' m'],['People per normal floor',f0(c.P)]];
+ c.serve.forEach(s=>rows.push([`Floor ${s.f} serves ${s.fl?`${s.a}–${s.b}`:'none'}`,`${f0(s.people)} people · ${f1(s.area)} m²`]));
+ if(c.need)rows.push(['Largest refuge area',f1(c.maxS.area)+' m²'],['Openings for it (25%)','≥ '+f1(c.maxS.area*0.25)+' m²']);
+ if(c.pdf)rows.push(['PDF rule (India): refuge floors',c.nbc.length?c.nbc.length+' ('+c.nbc.join(', ')+')':'none'],['PDF rule: area each',f1(c.nbcArea)+' m²']);
+ $('tKv').innerHTML=kv(rows);
+ const ch=[];
+ if(c.k>20)ch.push(li('bad',`Spacing ${c.k} storeys is more than 20.`,'QCVN 06:2022 A.3.2.1: refuge floors no more than 20 storeys apart.'));
+ else ch.push(li('ok',`Spacing ${c.k} storeys: within 20.`,'QCVN 06:2022 A.3.2.1.'));
+ if(c.R.length&&c.R[0]>21)ch.push(li('bad',`First refuge floor is floor ${c.R[0]}: higher than the 21st.`,'A.3.2.1: first refuge floor no higher than floor 21.'));
+ else if(c.R.length)ch.push(li('ok',`First refuge floor on floor ${c.R[0]}.`,'No higher than floor 21.'));
+ if(c.need&&c.serve.length&&c.serve[c.serve.length-1].fl>c.k)ch.push(li('bad','The top group of floors is larger than the spacing.','Add a refuge floor higher up.'));
+ if(c.need)ch.push(li('inf',`Each refuge area enclosed by REI 150 walls and floors; openings on two external walls ≥ 25% of its area.`,'A.3.2.1.'));
+ if(c.over)ch.push(li('ref','Over 150 m: write project-specific fire requirements and get them approved.','QCVN 06:2022 clause 1.1.2 scope.'));
+ if(c.pdf&&c.nbc.length)ch.push(li('ref',`The PDF rule would give ${c.nbc.length} refuge levels of ${f1(c.nbcArea)} m² each.`,'Indian NBC; not used in Vietnam.'));
+ $('tChk').innerHTML=ch.join('');
+ drawT();
+}
+function drawT(){
+ const sv=$('svT'),b=box(sv);if(!b)return;const {W,H}=b,c=TW,p='t';
+ const top=40,bot=46,span=Math.max(c.N*c.h,112),ky=(H-top-bot)/span,Y=m=>H-bot-m*ky;
+ const ax=48,tw=clamp(W*0.22,70,220),x0=ax+(W<560?52:86),xr=x0+tw;
+ let s=DEFS(p);
+ s+=R_(0,Y(0),W,bot,'var(--soil)','', 'opacity=".35"');
+ const st=span>180?20:10;
+ for(let m=0;m<=span+0.01;m+=st){s+=L_(ax-5,Y(m),ax,Y(m),'var(--mute)',1)+T(ax-8,Y(m)+5,m,{s:13,a:'end',c:'var(--mute)'})}
+ s+=L_(ax,Y(0),ax,Y(span),'var(--mute)',1)+T(ax,top-14,'m',{s:13,c:'var(--mute)'});
+ // floors
+ const showN=ky*c.h>=11;
+ for(let f=1;f<=c.N;f++){
+  const y1=Y(f*c.h),y2=Y((f-1)*c.h),isR=c.R.includes(f)&&c.need;
+  s+=R_(x0,y1,tw,y2-y1,isR?'var(--amber)':(c.R.includes(f)?'var(--amberbg)':'var(--bldg)'),'var(--line)','stroke-width=".6"');
+  if((f%5===0||f===1)&&(showN||f%10===0||f===1))s+=T(x0+5,y2-Math.min(3,(y2-y1)/4),f,{s:11,a:'start',c:'var(--mute)'});
+ }
+ // cores
+ const sx=x0+tw*0.56,sw=tw*0.14,lx=x0+tw*0.76,lw=tw*0.1;
+ s+=R_(sx,Y(c.N*c.h),sw,Y(0)-Y(c.N*c.h),`url(#${p}hat)`,'var(--blue)','opacity=".75"');
+ s+=R_(lx,Y(c.N*c.h),lw,Y(0)-Y(c.N*c.h),'var(--red)','var(--red)','fill-opacity=".3"');
+ s+=R_(x0,Y(c.N*c.h),tw,Y(0)-Y(c.N*c.h),'none','var(--ink)','stroke-width="2"');
+ // limit lines
+ [[100,'100 m · refuge floors above this'],[150,'150 m · end of QCVN 06 scope']].forEach(([m,t])=>{if(m<=span){s+=L_(ax,Y(m),W-6,Y(m),'var(--red)',1.5,'stroke-dasharray="8 6"')+T(W-8,Y(m)-6,t,{s:13,a:'end',c:'var(--red)',b:1})}});
+ // fire height dim
+ s+=dimV(p,x0-16,Y(0),Y(c.fireH),'Fire height '+f1(c.fireH)+' m');
+ // served brackets
+ const bx=xr+10,lab=W-xr-30>130;
+ if(c.R.length){const a=2,b2=c.R[0]-1;if(b2>=a){const yA=Y(b2*c.h),yB=Y((a-1)*c.h);s+=L_(bx,yA+2,bx,yB-2,'var(--blue)',2)+L_(bx,yA+2,bx-5,yA+2,'var(--blue)',2)+L_(bx,yB-2,bx-5,yB-2,'var(--blue)',2);s+=T(bx+8,(yA+yB)/2+5,W<560?`${a}–${b2}: to ground`:`Floors ${a}–${b2}: down to ground`,{s:13,a:'start',c:'var(--blue)',b:1})}}
+ c.serve.forEach(sv2=>{
+  const yR=Y((sv2.f-0.5)*c.h);
+  if(c.need&&ky*c.h>=12)s+=T(x0+tw*0.28,yR+4,'REFUGE',{s:Math.min(13,ky*c.h*0.8),c:'var(--ink)',b:1});
+  if(!sv2.fl)return;
+  const yA=Y(sv2.b*c.h),yB=Y(sv2.a*c.h-c.h);
+  s+=L_(bx,yA+2,bx,yB-2,'var(--amber)',2.5)+L_(bx,yA+2,bx-5,yA+2,'var(--amber)',2.5);
+  s+=`<path d="M${bx},${(yB-2).toFixed(1)} L${bx},${(yR).toFixed(1)} L${(xr+2).toFixed(1)},${yR.toFixed(1)}" fill="none" stroke="var(--amber)" stroke-width="2.5" marker-end="url(#${p}ak)"/>`;
+  {const my=(yA+yB)/2,nw=W<560;s+=T(bx+8,my-4,nw?`${sv2.a}–${sv2.b} → ${sv2.f}`:`Floors ${sv2.a}–${sv2.b} → floor ${sv2.f}`,{s:13,a:'start',b:1})+T(bx+8,my+13,nw?`${f1(sv2.area)} m²`:`${f0(sv2.people)} people · ${f1(sv2.area)} m²`,{s:13,a:'start',c:'var(--amber)',b:1})}
+ });
+ // PDF markers
+ if(c.pdf)c.nbc.forEach((f,i)=>{const y=Y((f-0.5)*c.h);s+=`<path d="M${(x0-4).toFixed(1)},${y.toFixed(1)} l-9,-6 l0,12 z" fill="var(--mute)"/>`;if(i===0)s+=T(x0-30,y-8,'PDF',{s:12,c:'var(--mute)',b:1})});
+ // ground and truck
+ s+=L_(0,Y(0),W,Y(0),'var(--ink)',2);
+ s+=T(x0+tw/2,Y(0)+20,'Fire-engine access level ±0.00',{s:13,c:'var(--ink)'});
+ s+=scaleBar(W-110,H-14,ky,20);
+ sv.innerHTML=s;
+}
+['tN','tH','tP','tK'].forEach(r=>pair(r,towerUI));$('tPdf').addEventListener('change',towerUI);
+$('tPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setPair('tP',+b.dataset.p);towerUI()});
+$('tCopy').addEventListener('click',()=>{const c=TW;const L=[`REFUGE FLOORS (QCVN 06:2022/BXD A.3.2.1)`,`Storeys ${c.N}, floor height ${c.h} m, fire height ≈ ${f1(c.fireH)} m (≤100 m: not required; >150 m: outside scope)`,`Spacing ${c.k} storeys (max 20), first refuge floor ≤ floor 21`];c.serve.forEach(s=>L.push(`Floor ${s.f}: serves ${s.a}–${s.b} = ${s.fl} floors × ${c.P} = ${s.people} people × 0.3 = ${f1(s.area)} m²; openings ≥ ${f1(s.area*0.25)} m²`));copy(L.join('\n'),'tMsg')});
+
+/* ================= SIZE ================= */
+let RC=null;
+function sizeCalc(){
+ const P=num('rP'),L=num('rL'),D=num('rD'),O=num('rO')/100,Oh=num('rH'),wc=$('rW').checked;
+ const nW=wc?Math.ceil(P/200):0,Aw=nW*0.76*1.22;
+ const Areq=P*0.3+Aw,Ap=L*D,Aopen=(L+D)*O*Oh,need=0.25*Ap;
+ return {P,L,D,O,Oh,wc,nW,Aw,Areq,Ap,Aopen,need,cap:Math.floor((Ap-Aw)/0.3)};
+}
+function sizeUI(){
+ const c=sizeCalc();RC=c;store.set('rf-size',{P:c.P,L:c.L,D:c.D,O:c.O*100,Oh:c.Oh,wc:c.wc});
+ const ok=c.Ap>=c.Areq;
+ $('rBig').textContent=f1(c.Areq)+' m²';$('rBig').className='big sm'+(ok?' zero':'');
+ $('rVer').innerHTML=ok?`Needed for ${f0(c.P)} people${c.nW?` and ${c.nW} wheelchair space${c.nW>1?'s':''}`:''}. The room gives ${f1(c.Ap)} m²: enough.`:`Needed for ${f0(c.P)} people. The room gives only ${f1(c.Ap)} m²: ${f1(c.Areq-c.Ap)} m² short. Make it about ${f1(c.Areq/c.D)} m long at this depth.`;
+ $('rKv').innerHTML=kv([['People × 0.3 m²',f1(c.P*0.3)+' m²'],['Wheelchair spaces',c.nW?`${c.nW} × 0.93 = ${f1(c.Aw)} m²`:'not added'],['Room area L × D',f1(c.Ap)+' m²'],['People it can hold',f0(Math.max(0,c.cap))],['Openings needed (25%)',f1(c.need)+' m²'],['Openings provided',f1(c.Aopen)+' m²'],['Openings as share of area',f0(100*c.Aopen/c.Ap)+'%']]);
+ const ch=[];
+ ch.push(ok?li('ok','Area is enough at 0.3 m² a person.','A.3.2.1 b.'):li('bad','Area too small for the people served.','A.3.2.1 b: 0.3 m² a person.'));
+ ch.push(c.Aopen>=c.need?li('ok',`Openings ${f1(c.Aopen)} m² ≥ 25% of the area.`,'A.3.2.1 c.'):li('bad',`Openings ${f1(c.Aopen)} m² < 25% of the area (${f1(c.need)} m²).`,'Open more of the two walls or make openings taller.'));
+ ch.push(c.Oh>=1.2?li('ok','Openings at least 1.2 m high.'):li('bad',`Openings ${f2(c.Oh)} m high: under 1.2 m.`,'A.3.2.1 c.'));
+ ch.push(c.Aopen>=0.5*c.Ap?li('inf','Openings ≥ 50% of the area: vertical gap to unprotected openings below may drop to 1.5 m.'):li('inf','Keep unprotected openings 3.0 m below and 1.5 m beside these openings.','See the Openings tab.'));
+ if(c.D>12)ch.push(li('ref','Deeper than 12 m: the back of the room ventilates poorly.','Practice; prefer a long, shallow refuge along the facade.'));
+ $('rChk').innerHTML=ch.join('');
+ drawR();
+}
+function drawR(){
+ const sv=$('svR'),b=box(sv);if(!b)return;const {W,H}=b,c=RC,p='r';
+ const mL=2.2,mT=2.2,coreH=6.6,extW=c.L+mL+0.8,extH=c.D+mT+coreH+0.8;
+ const k=Math.min((W-20)/extW,(H-20)/extH),ox=(W-extW*k)/2+mL*k,oy=(H-extH*k)/2+mT*k;
+ const X=x=>ox+x*k,Y=y=>oy+y*k;
+ let s=DEFS(p);
+ // outside label
+ s+=T(X(c.L/2),Y(-1.45),'OUTSIDE AIR',{s:13,c:'var(--blue)',b:1});
+ s+=R_(X(0),Y(0),c.L*k,c.D*k,'var(--amberbg)');
+ // core boxes
+ const cx=Math.max(0,c.L-6.4);
+ s+=R_(X(cx),Y(c.D+0.25),3*k,6*k,`url(#${p}hat)`,'var(--blue)','fill-opacity=".4" stroke-width="2"');
+ s+=T(X(cx+1.5),Y(c.D+3.2),'Smoke-free',{s:12,c:'var(--blue)',b:1})+T(X(cx+1.5),Y(c.D+3.2)+15,'stair',{s:12,c:'var(--blue)',b:1});
+ s+=R_(X(cx+3.2),Y(c.D+0.25),3*k,3*k,'var(--redbg)','var(--red)','stroke-width="2"');
+ s+=T(X(cx+4.7),Y(c.D+1.9),'Fire lift',{s:12,c:'var(--red)',b:1})+T(X(cx+4.7),Y(c.D+1.9)+14,'lobby',{s:12,c:'var(--red)',b:1});
+ s+=R_(X(cx+3.4),Y(c.D+3.45),2.6*k,2.4*k,'var(--red)','var(--red)','fill-opacity=".25"')+T(X(cx+4.7),Y(c.D+4.8),'car',{s:11,c:'var(--red)'});
+ // people dots
+ const pp=Math.sqrt(0.3),cols=Math.floor((c.L-0.2)/pp),rows=Math.floor((c.D-0.2)/pp);
+ const wcR=[];for(let i=0;i<c.nW;i++){const x=0.3+i*0.95,y=c.D-1.22-0.15;if(x+0.76<c.L)wcR.push([x,y])}
+ const doorZ=[[cx+0.5-0.2,c.D-1.4,1.6,1.4],[cx+3.6-0.2,c.D-1.4,1.6,1.4]];
+ const inR=(x,y)=>wcR.some(r=>x>r[0]-0.2&&x<r[0]+0.96&&y>r[1]-0.2&&y<r[1]+1.42)||doorZ.some(r=>x>r[0]&&x<r[0]+r[2]&&y>r[1]&&y<r[1]+r[3]);
+ let n=0;const rr=Math.max(1.2,Math.min(pp*k*0.32,6));let dots='';
+ for(let j=0;j<rows&&n<c.P;j++)for(let i=0;i<cols&&n<c.P;i++){const x=0.1+pp*(i+0.5),y=0.1+pp*(j+0.5);if(inR(x,y))continue;dots+=`<circle cx="${X(x).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="${rr.toFixed(1)}"/>`;n++}
+ s+=`<g fill="var(--ink)" opacity=".8">${dots}</g>`;
+ wcR.forEach(r=>{s+=R_(X(r[0]),Y(r[1]),0.76*k,1.22*k,'var(--bluebg)','var(--blue)','stroke-width="1.5"');if(k>22)s+=T(X(r[0]+0.38),Y(r[1]+0.7),'W',{s:11,c:'var(--blue)',b:1})});
+ // sprinklers
+ if(k*3>=16){let sp='';for(let x=1.5;x<c.L;x+=3)for(let y=1.5;y<c.D;y+=3)sp+=`<circle cx="${X(x).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="4" fill="var(--bg)" stroke="var(--red)" stroke-width="1.5"/><line x1="${(X(x)-4).toFixed(1)}" y1="${Y(y).toFixed(1)}" x2="${(X(x)+4).toFixed(1)}" y2="${Y(y).toFixed(1)}" stroke="var(--red)" stroke-width="1.5"/>`;s+=sp}
+ // walls
+ const wt=Math.max(4,0.25*k);
+ s+=L_(X(0),Y(0),X(c.L),Y(0),'var(--ink)',wt)+L_(X(0),Y(0),X(0),Y(c.D),'var(--ink)',wt);
+ s+=L_(X(c.L),Y(0),X(c.L),Y(c.D),'var(--red)',wt)+L_(X(0),Y(c.D),X(c.L),Y(c.D),'var(--red)',wt);
+ // openings
+ const op=(len,f)=>{const n2=Math.max(1,Math.round(len/3)),pit=len/n2,w=pit*c.O;const out=[];for(let i=0;i<n2;i++){const m=pit*(i+0.5);out.push([m-w/2,m+w/2])}return out};
+ op(c.L).forEach(([a,b2])=>{s+=L_(X(a),Y(0),X(b2),Y(0),'var(--blue)',wt+2)});
+ op(c.D).forEach(([a,b2])=>{s+=L_(X(0),Y(a),X(0),Y(b2),'var(--blue)',wt+2)});
+ // doors
+ [[cx+0.5,'stair'],[cx+3.6,'lobby']].forEach(([x])=>{s+=L_(X(x),Y(c.D),X(x+1.0),Y(c.D),'var(--amberbg)',wt+2)+`<path d="M${X(x).toFixed(1)},${Y(c.D).toFixed(1)} L${X(x).toFixed(1)},${Y(c.D-1.0).toFixed(1)} A${k.toFixed(1)},${k.toFixed(1)} 0 0 1 ${X(x+1.0).toFixed(1)},${Y(c.D).toFixed(1)}" fill="none" stroke="var(--ink)" stroke-width="1.2"/>`});
+ // hydrant + sign
+ const hx=Math.max(0.3,cx-1.4);
+ s+=R_(X(hx),Y(c.D-0.35),0.8*k,0.3*k,'var(--red)');
+ if(k>14)s+=T(X(hx+0.4),Y(c.D-0.6),'Hydrant',{s:11,c:'var(--red)',b:1});
+ s+=T(X(c.L)+6,Y(c.D/2),'REI 150',{s:13,c:'var(--red)',b:1,r:90});
+ // dims
+ s+=dimH(p,X(0),X(c.L),Y(-0.6),'L = '+f1(c.L)+' m');
+ s+=dimV(p,X(-0.7),Y(0),Y(c.D),'D = '+f1(c.D)+' m');
+ const short=c.Ap<c.Areq?Math.ceil((c.Areq-c.Ap)/0.3):0;
+ s+=T(X(c.L/2),Y(c.D/2),short>0?`about ${f0(short)} people do not fit`:`${f0(c.P)} people`,{s:short>0?20:17,c:short>0?'var(--red)':'var(--ink)',b:1});
+ s+=scaleBar(X(0),Y(c.D+coreH+0.5),k,5);
+ sv.innerHTML=s;
+}
+['rP','rL','rD','rO','rH'].forEach(r=>pair(r,sizeUI));$('rW').addEventListener('change',sizeUI);
+$('rUse').addEventListener('click',()=>{if(TW&&TW.maxS.people){setPair('rP',clamp(TW.maxS.people,10,1500));sizeUI()}});
+
+/* ================= VENT ================= */
+let VC=null;
+function ventUI(){
+ const P=num('vP'),Oh=num('vH'),vg=num('vV'),hg=num('vX'),req=P>=50?1.5:3.0;
+ VC={P,Oh,vg,hg,req};store.set('rf-vent',VC);
+ const pass=[P>=25,Oh>=1.2,vg>=req,hg>=1.5],n=pass.filter(Boolean).length;
+ $('vBig').textContent=`${n} of 4`;$('vBig').className='big sm'+(n===4?' zero':'');
+ $('vVer').innerHTML=n===4?'All four opening checks pass.':'Some checks fail: see below.';
+ $('vChk').innerHTML=[
+  pass[0]?li('ok',`Openings ${P}% of the refuge area: at least 25%.`):li('bad',`Openings ${P}%: below 25%.`,'A.3.2.1 c.'),
+  pass[1]?li('ok',`Openings ${f2(Oh)} m high: at least 1.2 m.`):li('bad',`Openings ${f2(Oh)} m high: below 1.2 m.`),
+  pass[2]?li('ok',`Vertical gap ${f1(vg)} m ≥ ${f1(req)} m.`,P>=50?'Reduced to 1.5 m because openings are ≥ 50%.':'Raise openings to ≥ 50% of the area to allow 1.5 m.'):li('bad',`Vertical gap ${f1(vg)} m < ${f1(req)} m.`,P>=50?'':'With openings ≥ 50% of the area, 1.5 m would be enough.'),
+  pass[3]?li('ok',`Horizontal gap ${f1(hg)} m ≥ 1.5 m.`):li('bad',`Horizontal gap ${f1(hg)} m < 1.5 m.`,'Move the opening or make the neighbouring one fire-protected.')
+ ].join('');
+ drawV();
+}
+function drawV(){
+ const sv=$('svV'),b=box(sv);if(!b)return;const {W,H}=b,c=VC,p='v';
+ const fh=4.0,ob=Math.max(0.3,(fh-c.Oh)/2),ot=ob+c.Oh,oL=2.5,oR=7.5;
+ const wbTop=ob-c.vg,wbBot=wbTop-1.5,bx1=oR+c.hg,bx2=bx1+1.6;
+ const zmin=Math.min(wbBot-0.8,-3.6-0.4),zmax=fh+3.3+0.2,xmax=Math.max(13,bx2+1.8);
+ const k=Math.min((W-60)/(xmax+0.6),(H-40)/(zmax-zmin)),ox=50,oy=20+zmax*k;
+ const X=x=>ox+x*k,Y=z=>oy-z*k;
+ let s=DEFS(p);
+ // storeys
+ const lv=[fh+3.3,fh,0];for(let z=-3.6;z>zmin;z-=3.6)lv.push(z);
+ s+=R_(X(0),Y(zmax),xmax*k,(zmax-zmin)*k,'var(--bg)');
+ s+=R_(X(0),Y(fh),xmax*k,fh*k,'var(--amberbg)');
+ lv.forEach(z=>{s+=R_(X(0),Y(z)-3,xmax*k,6,'var(--ink)')});
+ s+=T(X(0)-8,Y(fh/2),'Refuge floor',{s:13,a:'middle',c:'var(--amber)',b:1,r:-90});
+ // keep-clear zone
+ s+=R_(X(oL-1.5),Y(ot),(oR-oL+3)*k,(ot-(ob-c.req))*k,'var(--redbg)','var(--red)','stroke-dasharray="6 4" stroke-width="1.5" fill-opacity=".7"');
+ // refuge opening (louvre)
+ s+=R_(X(oL),Y(ot),(oR-oL)*k,c.Oh*k,'var(--bg)','var(--blue)','stroke-width="2.5"');
+ let lou='';for(let z=ob+0.15;z<ot;z+=0.2)lou+=L_(X(oL),Y(z),X(oR),Y(z),'var(--blue)',1.5);s+=lou;
+ // window below
+ const inB=wbTop>ob-c.req-1e-9;
+ s+=R_(X(4),Y(wbTop),2*k,1.5*k,inB?'var(--red)':'var(--ok)','var(--ink)','fill-opacity=".35" stroke-width="1.5"');
+ s+=T(X(5),Y(wbBot)+16,'window below',{s:12,c:inB?'var(--red)':'var(--ok)',b:1});
+ // window beside
+ const inX=bx1<oR+1.5-1e-9;
+ s+=R_(X(bx1),Y(ot),1.6*k,c.Oh*k,inX?'var(--red)':'var(--ok)','var(--ink)','fill-opacity=".35" stroke-width="1.5"');
+ s+=T(X(bx1+0.8),Y(ot)-6,'opening beside',{s:12,c:inX?'var(--red)':'var(--ok)',b:1});
+ // dims
+ s+=dimV(p,X(3.4),Y(ob),Y(wbTop),f1(c.vg)+' m');
+ s+=dimH(p,X(oR),X(bx1),Y(ob)+22,f1(c.hg)+' m');
+ s+=dimV(p,X(oL)-14,Y(ob),Y(ot),f2(c.Oh)+' m');
+ s+=T(X((oL+oR)/2),Y(ot)-8,'fixed louvre',{s:13,c:'var(--blue)',b:1});
+ s+=T(X(oL-1.5)+4,Y(ob-c.req)+16,`keep-clear: 1.5 m sideways, ${f1(c.req)} m down`,{s:12,a:'start',c:'var(--red)',b:1});
+ s+=scaleBar(X(xmax)-70,H-10,k,2);
+ sv.innerHTML=s;
+}
+['vP','vH','vV','vX'].forEach(r=>pair(r,ventUI));
+
+/* ================= ACCESS ================= */
+const ACC={
+ good:[['ok','Refuge area on a corner: fixed openings on two external walls.','A.3.2.1 c.'],['ok','Door from the smoke-free stair into the refuge area, through a pressurised smoke-stop lobby.','A.3.2.1 e: direct exit to a smoke-free stair; entry through a smoke-stop lobby, fire lift lobby or side corridor.'],['ok','Door from the fire lift lobby into the refuge area.','A.3.2.1 e: firefighters reach the refuge by the fire lift.'],['ok','REI 150 walls between the refuge area and the rest of the floor.','A.3.2.1.'],['ok','Passenger lifts open into their own lobby, away from the refuge area.','Good practice: smoke can travel down a lift shaft.'],['ok','Rest of the floor: plant or shared amenity, no flats or offices.','A.3.2.1.'],['inf','Second stair serves the rest of the floor.','Two exits per floor as for any storey.']],
+ bad:[['bad','Openings on one wall only (the PDF\'s "open on one side").','A.3.2.1 c asks for two external walls.'],['bad','Passenger lifts open straight into the refuge area.','Smoke in a lift shaft reaches the people waiting. Give the lifts their own lobby.'],['bad','The stair opens into a plant room; people reach the refuge only through it.','A.3.2.1 e: a direct route via smoke-stop lobby, fire lift lobby or corridor.'],['bad','No door from the fire lift lobby to the refuge area.','A.3.2.1 e.'],['bad','Storage and combustible furniture inside the refuge area.','A.3.2.1 d: everything inside non-combustible.'],['bad','Light partition, not REI 150, toward the plant room.','A.3.2.1.']]
+};
+function accUI(){const m=segV('aMode');$('aTitle').textContent=m==='good'?'Compliant layout':'Common mistakes';$('aChk').innerHTML=ACC[m].map((a,i)=>li(a[0],(m==='bad'?`<b>${i+1}.</b> `:'')+a[1],a[2])).join('');drawA()}
+function drawA(){
+ const sv=$('svA'),b=box(sv);if(!b)return;const {W,H}=b,p='a',bad=segV('aMode')==='bad';
+ const PW=40,PH=26,k=Math.min((W-30)/PW,(H-40)/PH),ox=(W-PW*k)/2,oy=(H-PH*k)/2+6;
+ const X=x=>ox+x*k,Y=y=>oy+y*k,RR=(x,y,w,h,f,st,o)=>R_(X(x),Y(y),w*k,h*k,f,st,o);
+ let s=DEFS(p);
+ s+=RR(0,0,PW,PH,'var(--paper)','var(--ink)','stroke-width="4"');
+ const rx0=bad?4:0;
+ s+=RR(rx0,0,24-rx0,9,'var(--amberbg)');
+ s+=T(X((rx0+24)/2),Y(4.2),'REFUGE AREA',{s:Math.min(18,k*0.9),b:1})+T(X((rx0+24)/2),Y(4.2)+18,'0.3 m² a person',{s:13,c:'var(--mute)'});
+ if(bad)s+=RR(0,0,4,9,'url(#'+p+'hr)','var(--mute)','fill-opacity=".2"')+T(X(2),Y(4.5),'plant',{s:12,c:'var(--mute)',b:1});
+ // openings top
+ for(let x=rx0+1;x<23;x+=4)s+=L_(X(x),Y(0),X(x+2.5),Y(0),'var(--blue)',7);
+ if(!bad)for(let y=1;y<8;y+=3.5)s+=L_(X(0),Y(y),X(0),Y(y+2.2),'var(--blue)',7);
+ // refuge enclosure
+ const wcol=bad?'var(--mute)':'var(--red)';
+ s+=`<path d="M${X(24)},${Y(0)} L${X(24)},${Y(9)} L${X(rx0)},${Y(9)}" fill="none" stroke="${wcol}" stroke-width="${bad?3:6}" ${bad?'stroke-dasharray="6 4"':''}/>`;
+ if(bad)s+=L_(X(4),Y(0),X(4),Y(9),'var(--mute)',3,'stroke-dasharray="6 4"');
+ // smoke-stop lobby / corridor
+ s+=RR(10,9,10,2,'var(--bluebg)','var(--blue)','stroke-width="1.5"');s+=T(X(15),Y(10.3),'smoke-stop lobby',{s:12,c:'var(--blue)',b:1});
+ // stair A
+ s+=RR(10,11,3,6,`url(#${p}hat)`,'var(--blue)','fill-opacity=".45" stroke-width="2"');s+=T(X(11.5),Y(18.2),'Stair A',{s:12,c:'var(--blue)',b:1});
+ // fire lift lobby + car
+ s+=RR(15,11,4,3,'var(--redbg)','var(--red)','stroke-width="2"');s+=T(X(17),Y(12.7),'fire lift lobby',{s:11,c:'var(--red)',b:1});
+ s+=RR(15.5,14,3,2.6,'var(--red)','var(--red)','fill-opacity=".3"');s+=T(X(17),Y(15.5),'fire lift',{s:11,c:'var(--red)',b:1});
+ // passenger lifts
+ for(let i=0;i<4;i++)s+=RR(22+i*2,11,2,2.4,'var(--bg)','var(--ink)','stroke-width="1.2"');
+ s+=T(X(26),Y(12.4),'lifts',{s:12,b:1});
+ s+=RR(22,bad?9:13.4,8,bad?2:3,'var(--paper)','var(--ink)','stroke-width="1" stroke-dasharray="4 3"');
+ s+=T(X(26),Y(bad?10.3:15.2),'lift lobby',{s:12,c:'var(--mute)'});
+ // stair B
+ s+=RR(32,13,3,6,`url(#${p}hat)`,'var(--blue)','fill-opacity=".45" stroke-width="2"');s+=T(X(33.5),Y(20.2),'Stair B',{s:12,c:'var(--blue)',b:1});
+ // other uses
+ s+=T(X(7),Y(20),bad?'storage':'shared amenity',{s:13,c:'var(--mute)',b:1});s+=T(X(30),Y(5),'plant zone',{s:13,c:'var(--mute)',b:1});
+ // doors & routes
+ const door=(x,y,c2='var(--ink)')=>`<circle cx="${X(x).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="5" fill="${c2}"/>`;
+ if(!bad){
+  s+=door(11.5,11)+door(13,9)+door(17,11)+door(18.5,9);
+  s+=`<path d="M${X(11.5)},${Y(15)} L${X(11.5)},${Y(10)} L${X(13)},${Y(10)} L${X(13)},${Y(6.5)}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="7 4" marker-end="url(#${p}ak)"/>`;
+  s+=`<path d="M${X(17)},${Y(15)} L${X(17)},${Y(10)} L${X(18.5)},${Y(10)} L${X(18.5)},${Y(6.5)}" fill="none" stroke="var(--red)" stroke-width="2.5" marker-end="url(#${p}ar2)"/>`;
+  s+=T(X(12),Y(7.3),'people',{s:12,a:'end',b:1})+T(X(19.5),Y(7.3),'firefighters',{s:12,a:'start',c:'var(--red)',b:1});
+ }else{
+  // lift lobby opens into refuge
+  s+=L_(X(22),Y(9),X(24),Y(9),'var(--amberbg)',8);
+  s+=`<path d="M${X(26)},${Y(10.5)} L${X(23)},${Y(6.5)}" fill="none" stroke="var(--red)" stroke-width="2.5" marker-end="url(#${p}ar2)"/>`;
+  // stair to plant
+  s+=`<path d="M${X(11.5)},${Y(15)} L${X(11.5)},${Y(10)} L${X(6)},${Y(10)} L${X(3)},${Y(6)} L${X(6)},${Y(5)}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="7 4" marker-end="url(#${p}ak)"/>`;
+  // boxes
+  for(let i=0;i<4;i++)s+=RR(19+i*0.9,1.2,0.8,0.8,'var(--amber)','var(--ink)','stroke-width="1"');
+  const mk=(n,x,y)=>`<circle cx="${X(x).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="13" fill="var(--red)"/><text x="${X(x).toFixed(1)}" y="${(Y(y)+5).toFixed(1)}" font-size="14" font-weight="bold" text-anchor="middle" fill="#fff">${n}</text>`;
+  s+=mk(1,1.2,-0.9+1.9)+mk(2,24.8,7.6)+mk(3,3,7.6)+mk(4,17,8)+mk(5,21,3)+mk(6,4.6,4.5);
+ }
+ s+=scaleBar(X(0),Y(PH)+22,k,5);
+ sv.innerHTML=s;
+}
+seg('aMode',accUI);
+
+/* ================= EQUIP ================= */
+const EQ=[
+ ['req','Indoor fire hydrant (họng nước chữa cháy trong nhà)'],['req','Automatic sprinklers over the whole refuge area'],['req','Emergency lighting'],['req','Telephone line to the outside'],['req','Evacuation public-address (PA) loudspeaker'],['req','All fittings and equipment non-combustible'],['req','Sign "GIAN LÁNH NẠN/FIRE EMERGENCY HOLDING AREA" in the stair, 1,500 mm high, letters ≥ 50 mm'],['req','Door to a smoke-free stair and door to the fire lift lobby'],
+ ['typ','Portable extinguishers near each door'],['typ','Two-way fire-service talk-back intercom (the PDF\'s "fireman talk-back")'],['typ','First-aid box and drinking water'],['typ','Floor drain or falls toward the louvres for rain blown in'],['typ','Ramp ≤ 1:12 instead of steps for any level change (QCVN 10:2024) '],['typ','Photoluminescent way-finding and refuge location signs on the floors above'],['typ','Seating for people who cannot stand, kept clear of the doors'],['typ','CCTV view to the fire control room']
+];
+function eqUI(){const st=store.get('rf-eq',{});$('eChk').innerHTML=EQ.map((e,i)=>`<li><label><input type="checkbox" data-i="${i}" ${st[i]?'checked':''}><span>${esc(e[1])}<span class="tag ${e[0]}">${e[0]==='req'?'QCVN':'Practice'}</span>${i===12?V:''}</span></label></li>`).join('');eqCnt()}
+function eqCnt(){const st=store.get('rf-eq',{});const r=EQ.filter((e,i)=>e[0]==='req'&&st[i]).length,t=EQ.filter(e=>e[0]==='req').length;$('eCnt').textContent=`${r} of ${t} required items ticked; ${Object.values(st).filter(Boolean).length} of ${EQ.length} in all.`}
+$('eChk').addEventListener('change',e=>{const i=e.target.dataset.i;if(i==null)return;const st=store.get('rf-eq',{});st[i]=e.target.checked;store.set('rf-eq',st);eqCnt()});
+
+/* ================= FAR ================= */
+function farUI(){
+ const S=num('fS'),G=num('fG'),n=num('fR'),A=num('fA'),ex=n*A,g=G/S,nt=(G-ex)/S;
+ $('fBig').textContent='FAR '+f2(nt);$('fVer').innerHTML=`Refuge areas take ${f0(ex)} m² out of the counted floor area.`;
+ $('fKv').innerHTML=kv([['FAR if refuge counted',f2(g)],['FAR with refuge excluded',f2(nt)],['Difference',f2(g-nt)],['Floor area counted',f0(G-ex)+' m²']]);
+}
+['fS','fG','fR','fA'].forEach(r=>pair(r,farUI));
+$('fUse').addEventListener('click',()=>{if(!TW)return;setPair('fR',clamp(TW.need?TW.R.length:0,0,5));setPair('fA',clamp(Math.round(TW.maxS.area/5)*5,0,1000));farUI()});
+
+/* ================= CHECK ================= */
+const CK=[
+ ['A secure zone for temporary use in emergencies.','Refuge floor (tầng lánh nạn) and refuge area (gian lánh nạn) for temporary evacuation in a fire.','QCVN 06:2022 clause 1.4','ok'],
+ ['Required in buildings taller than 24 m.','Required when fire height is over 100 m, up to 150 m. Above 150 m: project-specific approved requirements.','A.3.2.1; clause 1.1.2','fix'],
+ ['At every 15 m above the first 24 m.','No more than 20 storeys apart; the first no higher than the 21st storey.','A.3.2.1','fix'],
+ ['Sized for the occupants of two consecutive floors.','Sized for everyone on the floors above it up to the next refuge floor or the top.','A.3.2.1 b','fix'],
+ ['0.3 m² per person.','0.3 m² per person.','A.3.2.1 b','ok'],
+ ['Plus 0.9 m² per 200 occupants for wheelchairs, or 15 m² minimum.','No such figures in QCVN 06. 0.9 m² per 200 comes from the US IBC wheelchair space; keep it as good practice.','IBC 2024 1009','up'],
+ ['On the perimeter, open to air on at least one side, with railings.','Natural ventilation through fixed openings on two external walls; total ≥ 25% of the area; each ≥ 1.2 m high; 1.5 m sideways and 3.0 m (or 1.5 m if ≥ 50%) vertically from unprotected openings.','A.3.2.1 c','fix'],
+ ['Luminous sign "REFUGE AREA", letters ≥ 75 mm.','"GIAN LÁNH NẠN/FIRE EMERGENCY HOLDING AREA" inside the stair and on its outer wall at the refuge floor, 1,500 mm above floor, letters ≥ 50 mm.','A.3.2.1 g','fix'],
+ ['Lifts may not open into refuge areas.','The refuge area must have a door to the fire lift (lobby). Keeping passenger lifts out is good practice only.','A.3.2.1 e','fix'],
+ ['First aid, extinguishers, PA, fireman talk-back, emergency lighting, drinking water.','Required: indoor hydrant, sprinklers, emergency lighting, outside telephone, evacuation PA. The rest is good practice.','A.3.2.1 f','fix'],
+ ['Connects to firefighting shafts without passing through other spaces.','Direct exit to a smoke-free stair and to the fire lift lobby; entry via smoke-stop lobby, fire lift lobby or side corridor.','A.3.2.1 e','ok'],
+ ['Kept clear of storage and combustibles.','All fittings non-combustible; no trading; children\'s play or exercise allowed.','A.3.2.1 b, d','ok'],
+ ['Sprinklers throughout.','Sprinklers required.','A.3.2.1 f','ok'],
+ ['Drainage for stormwater.','Not in QCVN 06; needed in practice because of the open louvres.','Practice','up'],
+ ['Ramps no steeper than 1:12.','Accessible ramps up to 1:12 under QCVN 10:2024.','QCVN 10:2024','ver'],
+ ['Excess refuge area counts toward FAR.','The refuge area is excluded from FAR and floor area. Treatment of area far above 0.3 m² a person is not stated.','A.3.2.1 h; QCVN 01:2021','fix'],
+ ['Apartments with balconies may skip refuge areas; over 60 m, refuge at 60 m then every 30 m.','No balcony exemption in Vietnam. These are Mumbai rules.','—','fix'],
+ ['Should face the main road for fire engines.','Not a QCVN 06 rule for the refuge; fire-engine access is set for the building. Facing the access side helps rescue.','Practice','up'],
+ ['(Not in the PDF.)','Refuge area enclosed by fire walls and floors of at least REI 150. No flats or offices on the refuge floor.','A.3.2.1','fix']
+];
+const STN={ok:'Matches',fix:'Corrected',up:'Practice',ver:'Verify'};
+$('cTb').innerHTML=CK.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td><span class="st ${r[3]}">${STN[r[3]]}</span></td></tr>`).join('');
+
+/* ================= INTL ================= */
+const IB=[['Vietnam',20*3.3,'≤ 20 storeys ≈ 66 m'],['China',50,'≤ 50 m'],['Hong Kong',25*3.3,'≤ 25 storeys ≈ 83 m'],['Singapore',20*3.3,'≈ 20 storeys ≈ 66 m'],['India (PDF)',15,'15 m']];
+$('iBars').innerHTML=IB.map((r,i)=>`<div class="bar"><span>${r[0]}</span><div><span class="${i===0?'r':i===4?'x':''}" style="width:${(100*r[1]/90).toFixed(1)}%">${r[2]}</span></div></div>`).join('');
+
+/* ================= DOCS ================= */
+const TPL=[
+ ['Refuge floor design checklist',`REFUGE FLOOR DESIGN CHECKLIST (QCVN 06:2022/BXD, A.3.2.1)
+[ ] Fire height ____ m (> 100 m: refuge floors required; > 150 m: project fire requirements approved)
+[ ] Refuge floors on storeys ____ (≤ 20 storeys apart; first ≤ storey 21)
+[ ] Each refuge area: people served ____ × 0.3 m² = ____ m²; provided ____ m²
+[ ] No apartments or offices on the refuge floor; no trading in the refuge area
+[ ] Refuge area enclosed by REI 150 walls and floors
+[ ] Fixed openings on two external walls: ____ m² (≥ 25% of area); height ≥ 1.2 m
+[ ] Unprotected openings ≥ 1.5 m sideways, ≥ 3.0 m below (1.5 m if openings ≥ 50%)
+[ ] Door to smoke-free stair; door to fire lift lobby; entry via smoke-stop lobby / fire lift lobby / corridor
+[ ] Hydrant, sprinklers, emergency lighting, outside telephone, evacuation PA
+[ ] All fittings non-combustible
+[ ] Sign "GIAN LÁNH NẠN/FIRE EMERGENCY HOLDING AREA" at 1,500 mm, letters ≥ 50 mm, in stair and outside wall
+[ ] Refuge area excluded from FAR and GFA in the area schedule`],
+ ['Note to the fire safety appraisal',`REFUGE FLOORS: FIRE SAFETY SUMMARY
+Building: ____ ; storeys above ground ____ ; fire height ____ m
+Refuge floors: storeys ____ ; spacing ____ storeys (≤ 20); first on storey ____ (≤ 21)
+Occupant load basis: ____ people per floor (source: ____)
+Refuge area per floor: ____ m² for ____ people (0.3 m²/person)
+Enclosure: REI ____ (≥ 150); openings ____ m² = ____ % (≥ 25%), height ____ m (≥ 1.2 m)
+Access: smoke-free stair type ____ ; fire lift ____ ; smoke-stop lobby pressurised ____ Pa
+Equipment: hydrant / sprinklers / emergency lighting / telephone / PA
+Signage: as A.3.2.1 g
+FAR: refuge area ____ m² excluded (A.3.2.1 h)`]
+];
+$('tpls').innerHTML=TPL.map((t,i)=>`<details><summary>${esc(t[0])}</summary><pre id="tp${i}">${esc(t[1])}</pre><button class="btn" data-i="${i}">Copy</button> <span class="why" id="tm${i}" role="status"></span></details>`).join('');
+$('tpls').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)copy(TPL[+b.dataset.i][1],'tm'+b.dataset.i)});
+
+/* ================= QUIZ ================= */
+const QZ=[
+ ['Under QCVN 06:2022, refuge floors are needed when the fire height is…',['over 24 m','over 50 m','over 100 m','over 150 m'],2,'Over 100 m, up to 150 m (A.3.2.1). Above 150 m the project needs approved specific requirements. 24 m is the Indian rule in the PDF.'],
+ ['How far apart may refuge floors be?',['15 m','10 storeys','20 storeys, first no higher than floor 21','30 m'],2,'A.3.2.1: no more than 20 storeys apart, first no higher than the 21st.'],
+ ['Area allowance per person in a refuge area?',['0.2 m²','0.3 m²','0.5 m²','1.0 m²'],1,'0.3 m² per person (A.3.2.1 b). China uses 5 people a m² (0.2 m²).'],
+ ['A refuge on floor 21 serves floors 22 to 40 with 30 people a floor. Minimum area?',['18 m²','171 m²','180 m²','15 m²'],1,'19 floors × 30 = 570 people × 0.3 = 171 m².'],
+ ['Fire resistance of the refuge area enclosure?',['EI 60','REI 90','REI 120','REI 150'],3,'At least REI 150.'],
+ ['Openings for natural ventilation must be…',['on one wall, ≥ 10%','on two external walls, ≥ 25% of the area','mechanical only','glazed and openable'],1,'Fixed openings on two external walls, total at least 25% of the refuge area.'],
+ ['Minimum height of each opening?',['0.9 m','1.2 m','1.5 m','2.1 m'],1,'1.2 m from bottom edge to top edge.'],
+ ['When may the 3.0 m vertical gap to unprotected openings below drop to 1.5 m?',['Never','When sprinklers are fitted','When openings are at least 50% of the refuge area','Above 150 m'],2,'A.3.2.1 c.'],
+ ['Letter height on the refuge sign?',['≥ 25 mm','≥ 50 mm','≥ 75 mm','≥ 100 mm'],1,'≥ 50 mm, sign at 1,500 mm. The PDF\'s 75 mm is the Indian rule.'],
+ ['Which use is allowed inside the refuge area?',['A café','A children\'s play area','Storage','One apartment'],1,'Play or exercise, with non-combustible fittings. No trading, flats or offices.'],
+ ['The PDF says lifts may not open into refuge areas. QCVN 06 says…',['the same','the refuge area must have a door to the fire lift','no lifts at all on the refuge floor','lifts must stop one floor below'],1,'A.3.2.1 e: door to the smoke-free stair and to the fire lift.'],
+ ['How is the refuge area treated in FAR?',['Counted in full','Counted at 50%','Excluded','Only the excess is counted'],2,'Excluded from FAR and floor area (A.3.2.1 h).']
+];
+let qi=0,qs=0;
+function quiz(){const q=QZ[qi];$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;$('qP').style.width=(100*qi/QZ.length)+'%';$('qQ').textContent=q[0];$('qF').innerHTML='';$('qNext').hidden=true;$('qNext').textContent='Next question';
+ $('qO').innerHTML=q[1].map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}
+$('qO').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=QZ[qi],i=+b.dataset.i;$('qO').querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===q[2])x.classList.add('right')});if(i===q[2])qs++;else b.classList.add('wrong');$('qF').innerHTML=`<div class="fb"><b>${i===q[2]?'Right.':'Not quite.'}</b> ${esc(q[3])}</div>`;$('qNext').hidden=false;$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`});
+$('qNext').addEventListener('click',()=>{qi++;if(qi>=QZ.length){$('qP').style.width='100%';$('qN').textContent='Finished';$('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;$('qO').innerHTML='';$('qF').innerHTML='';$('qNext').hidden=false;$('qNext').textContent='Start again';qi=-1;qs=0;return}quiz()});
+
+/* ================= TABS ================= */
+const NAMES=['tower','size','vent','access','equip','far','check','intl','docs','quiz'];
+function redraw(){drawT();drawR();drawV();drawA()}
+function show(id){if(!NAMES.includes(id))id='tower';document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);requestAnimationFrame(redraw)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const ro=new ResizeObserver(()=>requestAnimationFrame(redraw));['svT','svR','svV','svA'].forEach(i=>ro.observe($(i)));
+new MutationObserver(()=>requestAnimationFrame(redraw)).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+// restore
+{const t=store.get('rf-tower',null);if(t){setPair('tN',t.N);setPair('tH',t.h);setPair('tP',t.P);setPair('tK',t.k);$('tPdf').checked=!!t.pdf}
+ const r=store.get('rf-size',null);if(r){setPair('rP',r.P);setPair('rL',r.L);setPair('rD',r.D);setPair('rO',r.O);setPair('rH',r.Oh);$('rW').checked=!!r.wc}
+ const v=store.get('rf-vent',null);if(v){setPair('vP',v.P);setPair('vH',v.Oh);setPair('vV',v.vg);setPair('vX',v.hg)}}
+towerUI();sizeUI();ventUI();accUI();eqUI();farUI();quiz();show(location.hash.slice(1)||'tower');
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>
