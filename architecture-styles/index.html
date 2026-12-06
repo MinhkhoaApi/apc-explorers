@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<title>Architectural styles explorer: classical and modern</title>
+<style>
+/* VOICE: clear, practical design-office guide; calm, exact, no hype.
+   IDEA: a drawing sheet that takes classical architecture apart, then follows it into modern and Vietnamese architecture.
+   PICTURE: live annotated temple front; live to-scale orders builder; live facade proportion checker; classical-to-modern morph; 22 style elevations on a timeline.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red, construction blue, stone amber; Arial 23px, same family as the series.
+   LAYOUT: full width; wrapped tabs. */
+
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}h3{font-size:25px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 21px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+@media(max-width:600px){#fig{height:360px}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:21px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:88px;font:21px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:21px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.btn{font:bold 20px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(51px,5vw,74px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:21px}
+.fact b{display:block;font-size:17px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:21px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:23px;margin-bottom:6px}.term p{font-size:21px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+td[data-r]{cursor:pointer;font-weight:bold;font-size:25px;white-space:nowrap}
+td[data-r]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+td.v0{color:var(--ok)}td.v3,td.v4{color:var(--amber);background:var(--amberbg)}td.v6{color:var(--red);background:var(--redbg)}
+td.hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fact.w{border-color:var(--red);background:var(--redbg)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:21px}.cmp thead th:first-child{width:22%}
+.bars{display:grid;gap:10px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:34px;line-height:34px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--blue)}.bar span.x{background:var(--amber)}
+.tl{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl li{position:relative;padding:22px 16px 0 0}.tl li::before{content:"";position:absolute;top:-13px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}.tl li.now::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block;font-size:21px}.tl span{font-size:20px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 200px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:20px;background:var(--bg)}
+.flow.house li{border-top-color:var(--red)}.flow.plan li{border-top-color:var(--ok)}
+.flow li b{display:block;font-size:21px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.check{list-style:none;padding:0;margin:10px 0}.check li{border-bottom:1px solid var(--line)}.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:21px}.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.tag{font-size:15px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+.codes td,.codes th{text-align:left;font-size:20px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:30px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}.lay h3{margin-bottom:4px}.lay .fig{height:400px;margin:10px 0}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:20px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:20px;margin:10px 0 0}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:23px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}.lk li:last-child{border:0}
+.tpls{display:grid;gap:12px}.tpls details{border:1px solid var(--line);border-radius:10px;padding:0 16px}.tpls summary{cursor:pointer;font-weight:bold;padding:14px 0;min-height:44px}
+.tpls pre{white-space:pre-wrap;font:20px/1.6 Arial,sans-serif;background:var(--paper);padding:14px;border-radius:8px;margin:0 0 10px}.tpls .btn{margin-bottom:14px}
+.mini table{font-size:18px}.mini th,.mini td{padding:6px 8px}.mini td[data-r]{font-size:21px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:16px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.zones{display:grid;gap:14px}
+.zone{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.zone h3{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.key{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:21px}
+.k1{background:var(--red)}.k2{background:var(--amber)}.k3{background:var(--blue)}.k4{background:var(--ink);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:20px 0 0;border-left:4px solid var(--line)}
+.steps li{position:relative;padding:0 0 26px 28px}
+.steps li::before{content:"";position:absolute;left:-13px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.quiz{max-width:900px}
+.q{font-size:28px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:23px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:20px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){body{font-size:21px}.big{font-size:51px}th,td{padding:8px}td[data-r]{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+
+[hidden]{display:none!important}
+.ctl label.tog{justify-content:flex-start;font-weight:normal;margin:0}
+@media(min-width:1101px){.fa{position:sticky;top:76px}}
+.bar div span,.pair .tr span{color:light-dark(#fff,#0b0f14)!important}
+.gauge{display:grid;gap:8px;margin:12px 0}.gauge .bar{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+.bar span.r{background:var(--red)}.bar span.g{background:var(--ok)}.bar span.k{background:var(--mute)}
+.formula{font-size:clamp(23px,2.4vw,32px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.formula sub{font-size:.65em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+.work{font-size:21px;background:var(--bg);border-left:6px solid var(--blue);padding:12px 16px;margin:10px 0;border-radius:4px}
+.work code{font:21px Arial,sans-serif;font-weight:bold}
+td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.heat td[data-t]{cursor:pointer;font-size:22px}.heat td[data-t]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+.heat td[data-t]:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tblpick{margin:0 0 14px}
+.st{font-size:16px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:21px}.src td:last-child{white-space:nowrap}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:16px}
+.cnt ul{list-style:none;padding:0;margin:0}.cnt li{padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative;font-size:21px}
+.cnt li::before{position:absolute;left:4px;top:8px;font-weight:bold;font-size:25px}
+.cnt .yes li::before{content:"✓";color:var(--red)}.cnt .no li::before{content:"✕";color:var(--ok)}
+.pair{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px;margin:8px 0}
+.pair .tr{display:grid;gap:3px}.pair .tr div{background:var(--paper);border-radius:4px;overflow:hidden}
+.pair .tr span{display:block;height:24px;line-height:24px;padding:0 8px;color:#fff;font-weight:bold;font-size:17px;white-space:nowrap}
+.sel{font:21px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.why{font-size:18px;color:var(--mute)}
+.fact b:not(.ft){display:inline;font-size:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stk th,.stk td{padding:6px 8px;font-size:18px}.stk td input{width:100%;min-width:80px}.stk .sel{min-width:170px}.stk .btn{padding:6px 12px}
+.gfat td,.gfat th{font-size:20px}
+.btn:disabled{opacity:.45;cursor:default}
+
+
+.sib{font-size:20px;margin:14px 0 0}
+#fcA .ctl,#fcX .ctl,#fcM .ctl{margin-bottom:10px}
+#fcA input,#fcX input,#fcM input{height:36px}
+.gauge .bar>span:first-child{font-size:18px}
+
+
+/* ---- this page ---- */
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:20px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.chk li i{font-style:normal;font-weight:bold;font-size:23px;line-height:1.2}
+.chk li.ok{border-color:var(--ok)}.chk li.ok i{color:var(--ok)}
+.chk li.bad{border-color:var(--red);background:var(--redbg)}.chk li.bad i{color:var(--red)}
+.chk li.ref{border-color:var(--amber)}.chk li.ref i{color:var(--amber)}
+.chk li.inf{border-color:var(--blue)}.chk li.inf i{color:var(--blue)}
+.chk small{display:block;color:var(--mute);font-size:16px}
+.sel2{font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dims{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:20px;color:var(--mute);margin:6px 0 12px}.dims b{color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-bottom:8px}.card ul{font-size:21px;margin:0}.card p{font-size:21px}
+.card .fix{border-left:4px solid var(--red);padding:6px 10px;background:var(--redbg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:20px;border-radius:4px;margin-top:10px}
+.cnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:10px 0 16px}
+.cn{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper)}
+.cn b{display:block;font-size:clamp(34px,3.4vw,48px);line-height:1.05;color:var(--blue)}.cn span{font-size:17px;color:var(--mute)}
+.cn.acc b{color:var(--red)}
+.hrow td:first-child{text-align:left;font-weight:bold}.hrow td{font-size:20px}.hrow td:nth-child(2){white-space:nowrap;font-weight:bold}.hrow td:nth-child(3),.hrow td:nth-child(4){text-align:left}
+.hrow tr.on td{background:var(--bluebg)}
+#elev,#pl{touch-action:pan-y}
+.fig.short{height:clamp(340px,50vh,540px)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}
+.unit{white-space:nowrap}
+.ctl>input[type=range]{width:100%;display:block}
+.bar>.bl{font-style:normal;font-size:18px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:normal}.stack td:empty{display:none}}
+
+.cnum{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.cn b{font-size:clamp(28px,2.6vw,37px)}
+#lay button{flex:0 1 auto}
+.chk li span{min-width:0}
+.check .tag{margin-left:4px}
+#sBars .bar,#stBars .bar{grid-template-columns:minmax(0,230px) minmax(0,1fr)}
+#sBars .bar em b{font-size:17px}
+
+/* tabs: all visible, wrapping, no scroll bar */
+nav.tabs{flex-wrap:wrap;overflow-x:visible;gap:0 2px;padding-top:4px;padding-bottom:2px}
+nav.tabs button{padding:10px 12px 8px;font-size:19px}
+
+/* ---- parking page ---- */
+.big.sm{font-size:clamp(40px,4vw,60px)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:20px;margin:10px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:bold;text-align:right;white-space:nowrap}
+.tbln td,.tbln th{font-size:20px}.tbln td:first-child,.tbln th:first-child{text-align:left}
+.svgfoot{font-size:18px;color:var(--mute);margin-top:6px}
+@media(max-width:600px){#figL,#figR,#figM{height:280px}#figT{height:340px}}
+.inline-num{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+
+/* ---- styles page ---- */
+:root{--stone:light-dark(#f1e9da,#3a3427);--stone2:light-dark(#e2d5bd,#4a4231);--conc:light-dark(#d9dbde,#3a3f46);--green:light-dark(#cfe8d2,#1f3a26);--vio:light-dark(#6b3fa0,#b892f0);--viobg:light-dark(#efe6fa,#2a1f3a);--glass:light-dark(#d4e9f7,#16324a)}
+.fig.tall{height:clamp(440px,64vh,700px)}
+.fig.mid{height:clamp(360px,50vh,540px)}
+.fig.auto{height:auto}.fig.auto>svg{position:static;display:block;width:100%;height:auto}
+svg .ln{stroke:var(--ink);fill:none;stroke-width:2}
+svg .ln1{stroke:var(--ink);fill:none;stroke-width:1}
+svg .fl{fill:var(--bg);stroke:var(--ink);stroke-width:1.6}
+svg .st{fill:var(--stone);stroke:var(--ink);stroke-width:1.4}
+svg .st2{fill:var(--stone2);stroke:var(--ink);stroke-width:1.4}
+svg .cn{fill:var(--conc);stroke:var(--ink);stroke-width:1.4}
+svg .gl{fill:var(--glass);stroke:var(--blue);stroke-width:1.4}
+svg .gr{fill:var(--green);stroke:var(--ok);stroke-width:1.4}
+svg .dk{fill:var(--ink);stroke:none}
+svg .ac{fill:var(--amberbg);stroke:var(--amber);stroke-width:1.6}
+svg .acr{fill:var(--redbg);stroke:var(--red);stroke-width:1.6}
+svg .acb{fill:var(--bluebg);stroke:var(--blue);stroke-width:1.6}
+svg .acv{fill:var(--viobg);stroke:var(--vio);stroke-width:1.6}
+svg .gnd{stroke:var(--ink);stroke-width:2.5}
+svg .dim{stroke:var(--mute);stroke-width:1.3;fill:none}
+svg .dimr{stroke:var(--red);stroke-width:1.8;fill:none}
+svg .ext{stroke:var(--mute);stroke-width:1;stroke-dasharray:4 4;fill:none}
+svg .ax{stroke:var(--red);stroke-width:1.5;stroke-dasharray:14 5 3 5;fill:none}
+svg .gold{stroke:var(--amber);stroke-width:2.5;fill:none}
+svg .tx{fill:var(--ink)}svg .tm{fill:var(--mute)}svg .tr{fill:var(--red)}svg .tb{fill:var(--blue)}svg .tg{fill:var(--ok)}svg .ta{fill:var(--amber)}svg .tv{fill:var(--vio)}
+svg .bold{font-weight:bold}
+svg .halo2{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+svg .hot{fill:transparent;stroke:transparent;stroke-width:2;cursor:pointer}
+svg .hot:hover{fill:var(--bluebg);fill-opacity:.55;stroke:var(--blue)}
+svg .hot.on{fill:var(--redbg);fill-opacity:.6;stroke:var(--red);stroke-width:3}
+svg .hot:focus-visible{outline:none;stroke:var(--blue);stroke-width:4}
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:22px;margin-top:16px}
+.gal figure{margin:0;border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg)}
+.gal figure svg{display:block;width:100%;height:auto;background:var(--paper);border-radius:6px}
+.gal figcaption{font-size:21px;margin-top:10px}.gal figcaption b{display:block;font-size:23px;margin-bottom:2px}
+.sgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px;margin-top:16px}
+.scard{border:1px solid var(--line);border-top:6px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg);cursor:pointer;text-align:left;font:inherit;color:inherit}
+.scard:hover{border-color:var(--ink)}.scard.on{box-shadow:0 0 0 3px var(--blue)}
+.scard svg{display:block;width:100%;height:auto;background:var(--paper);border-radius:6px}
+.scard b{display:block;font-size:22px;margin-top:8px}.scard span{font-size:18px;color:var(--mute)}
+.f-cl{border-top-color:var(--amber)!important}.f-md{border-top-color:var(--red)!important}.f-rv{border-top-color:var(--vio)!important}.f-mo{border-top-color:var(--blue)!important}.f-ct{border-top-color:var(--ok)!important}
+.sd{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start;border:1px solid var(--line);border-radius:10px;padding:18px;margin-top:18px;background:var(--bg)}
+@media(max-width:1000px){.sd{grid-template-columns:minmax(0,1fr)}}
+.sd svg{display:block;width:100%;height:auto;background:var(--paper);border-radius:8px}
+.sd h3{font-size:30px;margin-bottom:4px}.sd .when{color:var(--mute);margin-bottom:10px}
+.sd ul{font-size:21px}
+.fam{display:inline-block;font-size:16px;font-weight:bold;border-radius:999px;padding:1px 10px;margin-right:6px;vertical-align:middle;background:var(--paper);border:1px solid var(--line)}
+.feat{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.feat label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:19px;cursor:pointer;min-height:44px;background:var(--paper)}
+.feat input{width:20px;height:20px;accent-color:var(--red)}
+.feat label:has(input:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.match{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.match svg{width:150px;height:auto;background:var(--paper);border-radius:6px;display:block}
+.match .mb{height:12px;border-radius:6px;background:var(--paper);overflow:hidden;margin:6px 0}.match .mb span{display:block;height:100%;background:var(--ok)}
+.match small{display:block;font-size:17px;color:var(--mute)}
+.info h3{font-size:28px;margin-bottom:2px}.info .vn{color:var(--mute);font-style:italic;margin-bottom:10px}
+.partlist{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 16px}.partlist button{font:bold 17px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:40px;cursor:pointer}
+.partlist button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.stage{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0 14px}
+.stage button{font:bold 17px Arial,sans-serif;min-height:52px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer;padding:6px}
+.stage button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:600px){.stage{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cmp td,.cmp th{text-align:left;vertical-align:top;font-size:21px}
+.cmp tr.on td{background:var(--bluebg)}
+.ladder{display:grid;gap:10px;margin-top:12px}
+.ladder button{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;text-align:left;font:21px/1.45 Arial,sans-serif;color:var(--ink);border:1px solid var(--line);border-left:8px solid var(--line);border-radius:8px;padding:10px 14px;background:var(--bg);cursor:pointer}
+.ladder button b{font-size:23px}.ladder button i{font-style:normal;font-weight:bold;font-size:26px;color:var(--mute)}
+.ladder button[aria-pressed=true]{border-left-color:var(--red);background:var(--redbg)}
+.q{font-size:25px;font-weight:bold;margin:12px 0}
+.opt{display:block;width:100%;text-align:left;font:21px Arial,sans-serif;padding:12px 16px;margin:8px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:52px}
+.opt:hover:not(:disabled){border-color:var(--ink)}.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.fb{margin:12px 0;padding:12px 16px;border-radius:8px;background:var(--paper);font-size:21px}
+.progress{height:10px;background:var(--paper);border-radius:5px;overflow:hidden;margin:8px 0}.progress div{height:100%;background:var(--red)}
+.sib{font-size:19px;margin:4px 0 0}
+.tl2 text{cursor:pointer}.tl2 .bar{cursor:pointer}
+.tl2 g.row:hover rect.bar{stroke-width:3}
+.tl2 g.row.on rect.bar{stroke:var(--ink);stroke-width:3.5}
+.fact b:not(.ft){display:block;font-size:18px;color:var(--mute)}
+#mBtns{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:600px){.fig.tall{height:400px}.fig.mid{height:360px}}
+</style>
+</head>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll(".stack td:not([data-l])")){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest("table").rows[0].cells[i]?.textContent||""}}).observe(document,{childList:true,subtree:true})</script>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Architectural styles explorer: classical and modern</h1>
+  <p>Take a classical facade apart piece by piece, size the five orders of columns to real dimensions, test symmetry and proportion, then follow how classical architecture became modern architecture. A timeline of 22 styles, from Greek temples to parametric and Vietnamese tropical buildings, sits beside a style identifier and a self-test. Built from the source PDF "Classical &amp; Modern Architecture", checked and extended on 6 Dec 2026.</p>
+  <div class="chips"><span class="chip">Vitruvius, De architectura (c. 30–15 BC)</span><span class="chip">Vignola, Regola delli cinque ordini (1562)</span><span class="chip">Le Corbusier, Five points (1927)</span><span class="chip">Venice Charter (1964)</span><span class="chip">Law 45/2024/QH15 on Cultural Heritage</span></div>
+  <p class="sib">Series index: <a href="../guidelines/">Project execution guidelines</a>. Sister pages: <a href="../architecture-design/">Architecture Design Explorer</a>, <a href="../components/">Building Components</a>, <a href="../lowrise/">Low-rise Building</a>, <a href="../siteplan/">Site Plan</a>, <a href="../ventilation/">Ventilation and Orientation</a> (tropical shading and airflow).</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="anatomy" aria-selected="true">Elements of a classical facade</button>
+ <button role="tab" data-tab="orders" aria-selected="false">Orders builder</button>
+ <button role="tab" data-tab="principles" aria-selected="false">Principles and proportion</button>
+ <button role="tab" data-tab="types" aria-selected="false">Greek, Roman, Renaissance</button>
+ <button role="tab" data-tab="revival" aria-selected="false">Revival and modern classical</button>
+ <button role="tab" data-tab="compare" aria-selected="false">Classical vs modern</button>
+ <button role="tab" data-tab="styles" aria-selected="false">Styles timeline</button>
+ <button role="tab" data-tab="identify" aria-selected="false">Style identifier</button>
+ <button role="tab" data-tab="vietnam" aria-selected="false">Styles in Vietnam</button>
+ <button role="tab" data-tab="preserve" aria-selected="false">Preservation</button>
+ <button role="tab" data-tab="check" aria-selected="false">Source check</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ ANATOMY ============ -->
+<section class="tab on" id="anatomy" role="tabpanel">
+ <h2>Elements of a classical facade</h2>
+ <p class="lead">The PDF names five key elements: columns, pediments, friezes, cornices and entablatures. Tap any part of the temple front, or pick it from the list, to see what it is and what it does. Switch the order to see how the frieze, capital and cornice change.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig tall"><svg id="svA" role="img" aria-label="Annotated temple front with clickable parts"></svg></div>
+   <div class="legend"><span><b style="background:var(--stone);border:1px solid var(--ink)"></b>Stone</span><span><b style="background:var(--redbg);border:1px solid var(--red)"></b>Selected part</span><span><i style="border-color:var(--mute)"></i>Bracket = group of parts</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>Order shown</label><div class="seg" id="aOrd"><button aria-checked="true" data-v="doric">Doric</button><button aria-checked="false" data-v="ionic">Ionic</button><button aria-checked="false" data-v="corinthian">Corinthian</button></div></div>
+   <div class="partlist" id="aList"></div>
+   <div class="info" id="aInfo"></div>
+  </div>
+ </div>
+ <h2 class="sub">The entablature in three layers</h2>
+ <div class="two">
+  <div class="fig auto"><svg id="svEnt" viewBox="0 0 900 400" role="img" aria-label="Exploded entablature: cornice, frieze and architrave above a capital"></svg></div>
+  <div>
+   <p>The PDF describes the entablature as the horizontal band that sits on the columns and carries the roof. From the bottom up:</p>
+   <ul>
+    <li><b>Architrave</b>: the beam that spans from column to column. In stone it is the structural lintel.</li>
+    <li><b>Frieze</b>: the middle band. Doric friezes alternate triglyphs (grooved blocks) and metopes (panels, often carved). Ionic and Corinthian friezes are a continuous band, often with relief sculpture.</li>
+    <li><b>Cornice</b>: the projecting crown. It throws rainwater clear of the wall and casts a shadow line that ends the facade. Dentils (small teeth) and modillions (brackets) are its usual ornaments.</li>
+   </ul>
+   <div class="note"><b>Why it still matters.</b> The same three-part logic survives in modern facades: a ground-floor base, a regular middle and a strong top edge or parapet. You can see it in the Classical vs modern tab.</div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ ORDERS ============ -->
+<section class="tab" id="orders" role="tabpanel">
+ <h2>Orders builder</h2>
+ <p class="lead">An order is a full system: base, shaft, capital and entablature, all sized from one module, the lower diameter of the column. Choose an order and a column height, and the portico redraws to scale using Vignola's rules (1562), the rule book most classical drawings still follow.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig tall"><svg id="svO" role="img" aria-label="To-scale portico elevation for the chosen order"></svg></div>
+   <div class="legend"><span><i style="border-color:var(--red)"></i>Central axis</span><span><b style="background:var(--stone);border:1px solid var(--ink)"></b>Stone order</span><span><b style="background:var(--blue)"></b>Person 1.75 m for scale</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>Order</label><div class="seg" id="oOrd"><button aria-checked="false" data-v="tuscan">Tuscan</button><button aria-checked="true" data-v="doric">Doric</button><button aria-checked="false" data-v="ionic">Ionic</button><button aria-checked="false" data-v="corinthian">Corinthian</button><button aria-checked="false" data-v="composite">Composite</button></div></div>
+   <div class="ctl"><label for="oH">Column height <span>m, base to top of capital</span></label><div class="row"><input type="range" id="oHr" min="2.4" max="20" step="0.1"><input type="number" id="oH" min="2.4" max="20" step="0.1"></div></div>
+   <div class="ctl"><label for="oN">Number of columns <span>2 to 10</span></label><div class="row"><input type="range" id="oNr" min="2" max="10" step="1"><input type="number" id="oN" min="2" max="10" step="1"></div></div>
+   <div class="ctl"><label>Spacing (Vitruvius) <span>clear gap in diameters</span></label><div class="seg" id="oSp"><button aria-checked="false" data-v="1.5">Pycno 1½D</button><button aria-checked="false" data-v="2">Systyle 2D</button><button aria-checked="true" data-v="2.25">Eustyle 2¼D</button><button aria-checked="false" data-v="3">Diastyle 3D</button><button aria-checked="false" data-v="4">Araeo 4D</button></div></div>
+   <label class="tog"><input type="checkbox" id="oPed"> Put the columns on pedestals</label>
+   <label class="tog"><input type="checkbox" id="oPd" checked> Add a pediment</label>
+   <div class="result">
+    <div style="font-size:19px;color:var(--mute)">Lower diameter D (the module)</div>
+    <div class="big" id="oBig">–</div>
+    <div class="verdict" id="oVer"></div>
+    <div class="facts" id="oFacts"></div>
+   </div>
+  </div>
+ </div>
+ <h2 class="sub">The five orders side by side</h2>
+ <div class="fig auto"><svg id="svO5" viewBox="0 0 1200 640" role="img" aria-label="Tuscan, Doric, Ionic, Corinthian and Composite orders at the same diameter"></svg></div>
+ <div class="scroll"><table class="cmp" style="margin-top:16px">
+  <thead><tr><th>Order</th><th>Column height</th><th>Capital</th><th>Frieze and cornice</th><th>Character</th></tr></thead>
+  <tbody>
+   <tr><th>Tuscan</th><td>7 D</td><td>Plain round echinus and square abacus</td><td>Plain frieze, simple cornice</td><td>Roman. Sturdy and rustic, for gates, stables, ground floors</td></tr>
+   <tr><th>Doric</th><td>8 D (Roman); about 5½ D in Greek temples</td><td>Cushion-like echinus, square abacus</td><td>Triglyphs and metopes; mutules under the cornice</td><td>Greek origin. Strong, plain, "masculine" in Vitruvius's words</td></tr>
+   <tr><th>Ionic</th><td>9 D</td><td>Two scroll volutes</td><td>Three fascias on the architrave, continuous frieze, dentils</td><td>Greek origin. Slimmer and more refined</td></tr>
+   <tr><th>Corinthian</th><td>10 D</td><td>Bell of acanthus leaves with small corner scrolls</td><td>Fascias, continuous frieze, dentils and modillions</td><td>Greek invention, Roman favourite. The richest order</td></tr>
+   <tr><th>Composite</th><td>10 D</td><td>Ionic volutes on top of Corinthian leaves</td><td>As Corinthian</td><td>Roman. Used on triumphal arches, such as the Arch of Titus</td></tr>
+  </tbody></table></div>
+ <div class="warn"><b>Ratios are teaching values.</b> Vignola's column heights (7 to 10 D), entablature at ¼ of the column and pedestal at ⅓ are the standard rules. Real buildings vary: the Parthenon's Doric columns are about 10.4 m high on a 1.9 m diameter, roughly 5.5 D. Sub-divisions of the entablature on this page are rounded.</div>
+</section>
+
+<!-- ============ PRINCIPLES ============ -->
+<section class="tab" id="principles" role="tabpanel">
+ <h2>Principles and proportion</h2>
+ <p class="lead">The PDF lists five principles: symmetry, proportion, order, harmony and balance. The tool below lets you design a classical facade and checks two rules of thumb at once: the overall width-to-height ratio and the odd number of bays that puts the door on the axis.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig mid"><svg id="svP" role="img" aria-label="Facade proportion and symmetry checker"></svg></div>
+   <div class="legend"><span><i style="border-color:var(--red)"></i>Axis of symmetry</span><span><i style="border-color:var(--amber)"></i>Reference ratio rectangle</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="pW">Facade width <span>m</span></label><div class="row"><input type="range" id="pWr" min="6" max="60" step="0.5"><input type="number" id="pW" min="6" max="60" step="0.5"></div></div>
+   <div class="ctl"><label for="pH">Facade height <span>m, to top of cornice</span></label><div class="row"><input type="range" id="pHr" min="4" max="40" step="0.5"><input type="number" id="pH" min="4" max="40" step="0.5"></div></div>
+   <div class="ctl"><label for="pB">Bays <span>window or door openings across</span></label><div class="row"><input type="range" id="pBr" min="2" max="13" step="1"><input type="number" id="pB" min="2" max="13" step="1"></div></div>
+   <div class="ctl"><label>Overlay ratio</label><div class="seg" id="pRat"><button aria-checked="false" data-v="1">1:1</button><button aria-checked="false" data-v="1.3333">3:4</button><button aria-checked="false" data-v="1.4142">1:√2</button><button aria-checked="true" data-v="1.618">Golden 1:1.618</button><button aria-checked="false" data-v="2">1:2</button></div></div>
+   <label class="tog"><input type="checkbox" id="pPed" checked> Central pediment over three bays</label>
+   <div class="result">
+    <div style="font-size:19px;color:var(--mute)">Width : height</div>
+    <div class="big" id="pBig">–</div>
+    <div class="verdict" id="pVer"></div>
+    <div class="facts" id="pFacts"></div>
+   </div>
+  </div>
+ </div>
+ <h2 class="sub">The five principles in drawings</h2>
+ <div class="gal" id="galP"></div>
+ <h2 class="sub">Spacing of columns: Vitruvius's five types</h2>
+ <div class="fig auto"><svg id="svIC" viewBox="0 0 1200 300" role="img" aria-label="Five intercolumniation types drawn at the same column diameter"></svg></div>
+ <p style="margin-top:12px">Vitruvius (Book III) names five spacings by the clear gap between columns, measured in lower diameters. He recommends eustyle (2¼ D, with a wider 3 D centre bay) as the best balance of beauty and use. Araeostyle is so wide that a stone architrave cannot span it: the Etruscan-Tuscan temples it describes used timber beams.</p>
+</section>
+
+<!-- ============ TYPES ============ -->
+<section class="tab" id="types" role="tabpanel">
+ <h2>Greek, Roman and Renaissance classical</h2>
+ <p class="lead">The PDF divides classical architecture into three types. Each grew from the one before, and each added something: the Greeks the orders, the Romans the arch, vault and dome, the Renaissance the rules of perspective and a revived theory of proportion.</p>
+ <div class="cards">
+  <div class="card f-cl" style="border-top:6px solid"><h3>Greek classical</h3><p><b>When:</b> the Classical period, c. 480–323 BC, after the Archaic period that invented the Doric and Ionic orders.</p><ul><li>Post-and-lintel stone construction</li><li>Temples on a stepped base, columns all round (peripteral)</li><li>Optical refinements: entasis, curved stylobate, inclined columns</li></ul><p><b>Examples:</b> Parthenon, Athens (447–432 BC); Erechtheion; Temple of Hephaestus.</p><div class="fix">The PDF also lists the Temple of Olympian Zeus. It was begun in the 6th century BC and only finished under the Roman emperor Hadrian in AD 131/132, so it is a weak Greek Classical example. See Source check.</div></div>
+  <div class="card f-cl" style="border-top:6px solid"><h3>Roman classical</h3><p><b>When:</b> the PDF says from the 1st century BC, the age of Vitruvius and Augustus. Roman building is older, but its mature classical language dates from then.</p><ul><li>Arches, barrel and groin vaults, domes</li><li>Roman concrete (opus caementicium) faced with brick or stone</li><li>Orders applied to walls, stacked by storey</li><li>Building types for use: baths, basilicas, amphitheatres, aqueducts</li></ul><p><b>Examples:</b> Colosseum (AD 70–80); Pantheon (c. AD 113–125).</p></div>
+  <div class="card f-cl" style="border-top:6px solid"><h3>Renaissance classical</h3><p><b>When:</b> Florence from the early 15th century, then all Italy and Europe.</p><ul><li>Revival of Roman orders, arches and domes</li><li>Proportion from simple ratios and geometry (Alberti, Palladio)</li><li>Palazzo facades: rusticated base, string courses, crowning cornice</li><li>Pilasters and pediments over windows</li></ul><p><b>Examples:</b> Florence Cathedral dome (Brunelleschi, 1420–1436); Palazzo Medici Riccardi (Michelozzo, begun 1444); St Peter's Basilica (1506–1626).</p></div>
+ </div>
+ <h2 class="sub">Key buildings, drawn</h2>
+ <div class="gal" id="galT"></div>
+ <h2 class="sub">Roman engineering: from lintel to dome</h2>
+ <div class="fig auto"><svg id="svArch" viewBox="0 0 1200 340" role="img" aria-label="Post and lintel, arch, barrel vault, groin vault and dome"></svg></div>
+ <p style="margin-top:12px">A stone lintel works in bending and stone is weak in tension, so Greek spans between columns stayed short. An arch turns the load into compression along its curve, so it can span far wider. Push an arch along a line and you get a barrel vault; cross two barrel vaults and you get a groin vault; spin an arch around its centre and you get a dome. That is why the PDF says Roman arches, vaults and domes "allowed for larger and more complex buildings".</p>
+</section>
+
+<!-- ============ REVIVAL ============ -->
+<section class="tab" id="revival" role="tabpanel">
+ <h2>Revival and modern classical</h2>
+ <p class="lead">Classical architecture kept coming back. The PDF describes three revivals. Pick one to see a typical facade and its traits.</p>
+ <div class="stage" id="rvSel" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button aria-pressed="true" data-v="0">Neo-classical</button><button aria-pressed="false" data-v="1">Classical Revival / Beaux-Arts</button><button aria-pressed="false" data-v="2">Classical Modern</button></div>
+ <div class="sd" id="rvBox"></div>
+ <h2 class="sub">The three compared</h2>
+ <div class="scroll"><table class="cmp">
+  <thead><tr><th></th><th>Neo-classical</th><th>Classical Revival / Beaux-Arts</th><th>Classical Modern</th></tr></thead>
+  <tbody>
+   <tr><th>Period</th><td>c. 1750–1850 (PDF: 18th and 19th centuries)</td><td>c. 1880–1930 (PDF: late 19th, early 20th)</td><td>From the 1920s to today</td></tr>
+   <tr><th>Driver</th><td>Enlightenment, archaeology of Pompeii and Greece</td><td>The École des Beaux-Arts, Paris; 1893 Chicago World's Fair in the US</td><td>Wish for tradition and stability with modern materials</td></tr>
+   <tr><th>Ornament</th><td>Restrained, archaeologically correct</td><td>Rich: sculpture, paired columns, cartouches</td><td>Minimal: columns become plain piers</td></tr>
+   <tr><th>Typical use</th><td>Museums, government buildings, libraries</td><td>Banks, courthouses, stations, opera houses</td><td>Museums, government buildings, universities</td></tr>
+   <tr><th>Examples</th><td>Panthéon, Paris; British Museum; US Capitol</td><td>Palais Garnier, Paris; Grand Central Terminal, New York; Hanoi Opera House</td><td>Folger Library, Washington; Palais de Tokyo, Paris; many civic halls</td></tr>
+  </tbody></table></div>
+</section>
+
+<!-- ============ COMPARE ============ -->
+<section class="tab" id="compare" role="tabpanel">
+ <h2>Classical vs modern</h2>
+ <p class="lead">Move the slider to turn a classical temple front into a modern building, one step at a time. The table under the drawing highlights the row that applies. The PDF names four differences: materials, aesthetics, functionality and design principles.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig tall"><svg id="svM" role="img" aria-label="Facade morphing from classical to modern"></svg></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="mS">Stage <span>drag or tap a step</span></label><input type="range" id="mS" min="0" max="3" step="1" value="0"></div>
+   <div class="stage" id="mBtns"><button aria-pressed="true" data-v="0">Classical</button><button aria-pressed="false" data-v="1">Classical modern</button><button aria-pressed="false" data-v="2">Modern</button><button aria-pressed="false" data-v="3">Contemporary</button></div>
+   <div class="info" id="mInfo"></div>
+  </div>
+ </div>
+ <div class="scroll"><table class="cmp" id="mTab" style="margin-top:18px">
+  <thead><tr><th>Stage</th><th>Structure and materials</th><th>Aesthetics</th><th>Function and plan</th><th>Design principle</th></tr></thead>
+  <tbody>
+   <tr data-s="0"><th>Classical</th><td>Load-bearing stone, marble, brick, timber roof</td><td>Orders, pediment, ornament, symmetry</td><td>Rooms around courtyards and atriums; fixed walls</td><td>Rules refined over centuries: symmetry, proportion, order, harmony, balance</td></tr>
+   <tr data-s="1"><th>Classical modern</th><td>Steel or concrete frame dressed in stone</td><td>Classical massing and rhythm, ornament stripped away</td><td>Modern services inside a formal shell</td><td>Tradition and stability, simplified</td></tr>
+   <tr data-s="2"><th>Modern</th><td>Reinforced concrete frame, steel, glass</td><td>Clean lines, simple shapes, no ornament</td><td>Free plan: partitions independent of structure, easy to change</td><td>Innovation; "form follows function" (Sullivan, 1896)</td></tr>
+   <tr data-s="3"><th>Contemporary</th><td>Frame plus high-performance glass, shading, planting, low-carbon materials</td><td>Expressive or quiet; climate shapes the facade</td><td>Flexible, mixed-use, adaptable</td><td>Sustainability and energy use (the PDF's note on eco-friendly materials belongs here)</td></tr>
+  </tbody></table></div>
+ <h2 class="sub">The four differences, drawn</h2>
+ <div class="gal" id="galC"></div>
+ <h2 class="sub">Le Corbusier's five points (1927)</h2>
+ <div class="two">
+  <div class="fig auto"><svg id="sv5" viewBox="0 0 1000 460" role="img" aria-label="Load-bearing wall house versus Dom-ino frame with the five points"></svg></div>
+  <div><p>The frame changed everything. Once a concrete slab-and-column frame (the "Dom-ino" system, 1914) carries the floors, walls no longer hold anything up. Le Corbusier drew five consequences:</p>
+   <ol><li><b>Pilotis</b>: columns lift the building off the ground.</li><li><b>Free plan</b>: inner walls go where use needs them.</li><li><b>Free facade</b>: the skin is independent of structure.</li><li><b>Ribbon window</b>: long horizontal glazing, since no wall needs to bear.</li><li><b>Roof garden</b>: the flat roof gives back the ground the building took.</li></ol>
+   <p>Villa Savoye, Poissy (1928–1931) shows all five.</p></div>
+ </div>
+</section>
+
+<!-- ============ STYLES ============ -->
+<section class="tab" id="styles" role="tabpanel">
+ <h2>Styles timeline</h2>
+ <p class="lead">Twenty-two styles from 700 BC to today. Tap a bar or a card to see the style drawn, its traits and key buildings. The time axis is compressed before AD 1700 so the busy 20th century has room. Dates are the usual textbook ranges; styles overlap and fade rather than start and stop.</p>
+ <div class="seg" id="sFam" style="margin-bottom:10px"><button aria-checked="true" data-v="all">All</button><button aria-checked="false" data-v="cl">Classical</button><button aria-checked="false" data-v="md">Medieval</button><button aria-checked="false" data-v="rv">Revivals</button><button aria-checked="false" data-v="mo">Modern</button><button aria-checked="false" data-v="ct">Contemporary and Vietnam</button></div>
+ <div class="fig auto"><svg id="svTL" class="tl2" role="img" aria-label="Timeline of architectural styles"></svg></div>
+ <div class="sd" id="sDet"></div>
+ <h2 class="sub">All styles</h2>
+ <div class="sgal" id="sGal"></div>
+</section>
+
+<!-- ============ IDENTIFY ============ -->
+<section class="tab" id="identify" role="tabpanel">
+ <h2>Style identifier</h2>
+ <p class="lead">Standing in front of a building? Tick what you see. The list ranks the styles whose usual traits match best. It is a learning aid: real buildings mix styles, and the date and place matter as much as the look.</p>
+ <div class="feat" id="iFeat"></div>
+ <div class="row" style="gap:10px;margin-bottom:16px;flex-wrap:wrap"><button class="btn" id="iClr">Clear all</button><button class="btn" id="iEx1">Example: Hanoi Opera House</button><button class="btn" id="iEx2">Example: Villa Savoye</button><button class="btn" id="iEx3">Example: Notre-Dame de Paris</button></div>
+ <div id="iRes"></div>
+</section>
+
+<!-- ============ VIETNAM ============ -->
+<section class="tab" id="vietnam" role="tabpanel">
+ <h2>Styles in Vietnam</h2>
+ <p class="lead">Classical and modern architecture reached Vietnam through French colonial building from the 1860s, then mixed with local climate and craft. Four waves are easy to read in Hanoi and Ho Chi Minh City.</p>
+ <ul class="tl" id="vnTl"></ul>
+ <div class="gal" id="galV"></div>
+ <div class="note"><b>Climate changes the classical rules.</b> In Vietnam deep verandas, louvred shutters, high ceilings, ventilated roofs and wide eaves were added to French classical buildings. The Indochine style of the 1920s–1940s made this mix deliberate, and Saigon modernism of 1955–1975 turned it into concrete sun-breakers and breeze-block walls (bông gió). The <a href="../ventilation/">Ventilation and Orientation</a> page covers the climate side.</div>
+</section>
+
+<!-- ============ PRESERVE ============ -->
+<section class="tab" id="preserve" role="tabpanel">
+ <h2>Preservation</h2>
+ <p class="lead">The PDF ends with three reasons to preserve classical architecture: it is cultural heritage that links us to the past, it shows how architecture evolved, and its beauty and function are still valued. Conservation practice adds a fourth point: how much you change a building matters as much as whether you keep it.</p>
+ <div class="two">
+  <div>
+   <h3 style="margin-bottom:6px">Ladder of intervention</h3>
+   <p style="font-size:20px;color:var(--mute)">From the lightest touch to the heaviest. Tap a step.</p>
+   <div class="ladder" id="lad"></div>
+  </div>
+  <div>
+   <div class="fig auto"><svg id="svL" viewBox="0 0 640 420" role="img" aria-label="Facade drawing for the chosen intervention"></svg></div>
+   <div class="info" id="ladInfo" style="margin-top:12px"></div>
+  </div>
+ </div>
+ <h2 class="sub">Rules that guide the work</h2>
+ <div class="cards">
+  <div class="card"><h3>Venice Charter, 1964</h3><ul><li>Keep the building in use; use helps conservation</li><li>Restoration stops where conjecture begins</li><li>New work must be distinguishable from the old, yet in harmony with it</li><li>Respect valid contributions of all periods</li></ul></div>
+  <div class="card"><h3>Vietnam: Law on Cultural Heritage</h3><ul><li>Law 45/2024/QH15, in force from 1 Jul 2025, replaced the 2001 law and its 2009 amendment</li><li>Classifies relics (di tích) at provincial, national and special national level</li><li>Work on a relic needs a project or technical report approved by the competent authority</li></ul><p style="font-size:19px">Amended since; consolidated texts 66/VBHN-VPQH (2025) and 51/VBHN-VPQH (2026) were published <span class="flag">Verify</span></p></div>
+  <div class="card"><h3>Practical checklist</h3><ul class="check" id="pCheck"></ul></div>
+ </div>
+</section>
+
+<!-- ============ CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <h2>Source check</h2>
+ <p class="lead">Every statement in the PDF was compared with standard architectural history sources. Most are right. The table lists what was corrected or sharpened on this page.</p>
+ <div class="scroll"><table class="cmp stack">
+  <thead><tr><th>The PDF says</th><th>Check</th><th>This page uses</th></tr></thead>
+  <tbody id="chkT"></tbody></table></div>
+ <div class="warn"><b>Items marked <span class="flag" style="margin:0">Verify</span></b> could not be confirmed against a primary source on 6 Dec 2026. Dates of buildings are the commonly cited construction periods.</div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <h2>Self-test</h2>
+ <p class="lead">Fifteen questions on the orders, principles and styles.</p>
+ <div class="panel" id="quizBox" style="max-width:900px"></div>
+</section>
+</main>
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> Source PDF "Classical &amp; Modern Architecture" (APC, 6 pages). Vitruvius, <i>De architectura</i>, Books III–IV; Vignola, <i>Regola delli cinque ordini d'architettura</i> (1562); Serlio, <i>Regole generali</i> (1537); Le Corbusier, "Five points towards a new architecture" (1927); Summerson, <i>The Classical Language of Architecture</i>; ICOMOS Venice Charter (1964); Vietnam Law 45/2024/QH15 on Cultural Heritage.</p>
+ <p style="margin:0">Checked on 6 Dec 2026. This page is a learning aid. Drawings are diagrams, not surveys of the buildings named. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text.</p>
+</div></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const f1=v=>(Math.round(v*10)/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=v=>(Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const V='<span class="flag">Verify</span>';
+
+/* ---------- svg helpers ---------- */
+const DEFS=`<defs>
+<marker id="arD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9" style="fill:none;stroke:var(--mute);stroke-width:1.5"/></marker>
+<marker id="arR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9" style="fill:none;stroke:var(--red);stroke-width:1.5"/></marker>
+<pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" style="stroke:var(--mute);stroke-width:1.5"/></pattern>
+<pattern id="rust" width="40" height="14" patternUnits="userSpaceOnUse"><rect width="40" height="14" style="fill:var(--stone)"/><path d="M0 13.5H40M20 0V14" style="stroke:var(--ink);stroke-width:1;opacity:.6"/></pattern>
+<pattern id="board" width="10" height="6" patternUnits="userSpaceOnUse"><rect width="10" height="6" style="fill:var(--conc)"/><path d="M0 5.5H10" style="stroke:var(--mute);stroke-width:.7"/></pattern>
+</defs>`;
+const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.fs||16}" text-anchor="${o.a||'middle'}" class="${o.c||'tx'}${o.b?' bold':''}${o.h===false?'':' halo2'}"${o.r?` transform="rotate(${o.r} ${x} ${y})"`:''}>${s}</text>`;
+const R=(x,y,w,h,c,e='')=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" class="${c}" ${e}/>`;
+const L=(x1,y1,x2,y2,c,e='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${c}" ${e}/>`;
+const P=(d,c,e='')=>`<path d="${d}" class="${c}" ${e}/>`;
+const C=(x,y,r,c,e='')=>`<circle cx="${x}" cy="${y}" r="${r}" class="${c}" ${e}/>`;
+const dimH=(x1,x2,y,txt,c='dim',tc='tm',fs=15)=>L(x1,y,x2,y,c,'marker-start="url(#arD)" marker-end="url(#arD)"')+L(x1,y-7,x1,y+7,c)+L(x2,y-7,x2,y+7,c)+T((x1+x2)/2,y-6,txt,{fs,c:tc});
+const dimV=(x,y1,y2,txt,c='dim',tc='tm',fs=15,side=-1)=>L(x,y1,x,y2,c,'marker-start="url(#arD)" marker-end="url(#arD)"')+L(x-7,y1,x+7,y1,c)+L(x-7,y2,x+7,y2,c)+T(x+side*8,(y1+y2)/2,txt,{fs,c:tc,a:side<0?'end':'start'});
+const person=(x,yG,h)=>{const hd=h*0.13;return `<g style="fill:var(--blue);stroke:none">${`<circle cx="${x}" cy="${yG-h+hd/2}" r="${hd/2}"/>`}<rect x="${x-h*0.11}" y="${yG-h+hd*1.05}" width="${h*0.22}" height="${h*0.42}" rx="${h*0.05}"/><rect x="${x-h*0.1}" y="${yG-h*0.47}" width="${h*0.085}" height="${h*0.47}"/><rect x="${x+h*0.015}" y="${yG-h*0.47}" width="${h*0.085}" height="${h*0.47}"/></g>`};
+function sizeOf(svg){const r=svg.getBoundingClientRect();return [Math.max(300,r.width||800),Math.max(260,r.height||560)]}
+function seg(id,fn){const el=$(id);el.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b));fn(b.dataset.v)}))}
+const segVal=id=>$(id).querySelector('[aria-checked=true]').dataset.v;
+function bind(id,fn){const n=$(id),r=$(id+'r');r.value=n.value;r.addEventListener('input',()=>{n.value=r.value;fn()});n.addEventListener('input',()=>{r.value=n.value;fn()});n.addEventListener('change',()=>{const v=clamp(+n.value||+n.min,+n.min,+n.max);n.value=v;r.value=v;fn()})}
+
+/* ---------- the orders ---------- */
+const OR={tuscan:{k:7,ent:[1,1.17,1.33],cap:1,name:'Tuscan'},doric:{k:8,ent:[1,1.5,1.5],cap:1,name:'Doric'},ionic:{k:9,ent:[1.25,1.5,1.75],cap:2/3,name:'Ionic'},corinthian:{k:10,ent:[1.5,1.5,2],cap:7/3,name:'Corinthian'},composite:{k:10,ent:[1.5,1.5,2],cap:7/3,name:'Composite'}};
+function leaves(cx,y,w,h,n){let s='';const lw=w/n;for(let i=0;i<n;i++){const x=cx-w/2+i*lw;s+=P(`M${x} ${y}Q${x+lw*0.05} ${y-h*1.05} ${x+lw/2} ${y-h}Q${x+lw*0.95} ${y-h*1.05} ${x+lw} ${y}`,'ac')+L(x+lw/2,y,x+lw/2,y-h*0.85,'ln1','style="stroke:var(--amber)"')}return s}
+function volute(x,y,r,dir=1){return C(x,y,r,'st')+P(`M${x} ${y-r*0.62}A${r*0.62} ${r*0.62} 0 1 ${dir>0?1:0} ${x+dir*r*0.6} ${y+r*0.1}A${r*0.4} ${r*0.4} 0 0 ${dir>0?1:0} ${x} ${y+r*0.3}`,'ln1')+C(x,y,r*0.16,'dk')}
+/* column: cx centre, yb bottom of base, D lower diameter, H total column height incl. base and capital */
+function column(cx,yb,D,H,ord,greek=false){
+ const M=D/2,o=OR[ord],capH=o.cap*M,baseH=greek?0:M,top=yb-H,sTop=top+capH,sBot=yb-baseH,tw=D*5/12,mid=(sTop+sBot)/2;
+ let s='';
+ if(baseH){const ph=M*0.42;s+=R(cx-D*0.67,yb-ph,D*1.34,ph,'st');s+=R(cx-D*0.6,yb-baseH,D*1.2,baseH-ph,'st',`rx="${(baseH-ph)/2}"`)}
+ s+=P(`M${cx-D/2} ${sBot}Q${cx-D*0.53} ${mid} ${cx-tw} ${sTop}L${cx+tw} ${sTop}Q${cx+D*0.53} ${mid} ${cx+D/2} ${sBot}Z`,'st');
+ if(ord!=='tuscan'&&D>10){for(const f of [-0.3,-0.15,0,0.15,0.3])s+=L(cx+f*D,sBot-2,cx+f*D*0.84,sTop+2,'ln1','opacity=".45"')}
+ if(ord==='tuscan'||ord==='doric'){
+  s+=R(cx-tw-1,sTop-capH*0.12,2*tw+2,capH*0.12,'st');
+  s+=P(`M${cx-tw} ${sTop-capH*0.12}L${cx-D*0.6} ${top+capH*0.38}L${cx+D*0.6} ${top+capH*0.38}L${cx+tw} ${sTop-capH*0.12}Z`,'st');
+  s+=R(cx-D*0.65,top,D*1.3,capH*0.38,'st');
+  if(ord==='doric')s+=L(cx-tw*1.05,sTop-capH*0.2,cx+tw*1.05,sTop-capH*0.2,'ln1');
+ }else if(ord==='ionic'){
+  const r=D*0.27;s+=R(cx-D*0.62,top+capH*0.25,D*1.24,capH*0.75,'st');
+  s+=volute(cx-D*0.58,top+capH*0.25+r*0.9,r,-1)+volute(cx+D*0.58,top+capH*0.25+r*0.9,r,1);
+  s+=R(cx-D*0.66,top,D*1.32,capH*0.3,'st');
+ }else{
+  const bw=D*5/6,bt=D*1.05,ab=capH*0.15;
+  s+=P(`M${cx-bw/2} ${sTop}L${cx-bt/2} ${top+ab}L${cx+bt/2} ${top+ab}L${cx+bw/2} ${sTop}Z`,'st');
+  if(ord==='corinthian'){s+=leaves(cx,sTop,bw*1.05,capH*0.36,4)+leaves(cx,sTop-capH*0.3,bw*1.1,capH*0.36,3);
+   const vr=D*0.1;s+=volute(cx-D*0.55,top+ab+vr*1.2,vr,-1)+volute(cx+D*0.55,top+ab+vr*1.2,vr,1)}
+  else{s+=leaves(cx,sTop,bw*1.05,capH*0.32,4)+leaves(cx,sTop-capH*0.26,bw*1.1,capH*0.3,3);const r=D*0.24;s+=volute(cx-D*0.55,top+ab+r,r,-1)+volute(cx+D*0.55,top+ab+r,r,1)}
+  s+=P(`M${cx-D*0.74} ${top}L${cx+D*0.74} ${top}Q${cx+D*0.6} ${top+ab/2} ${cx+D*0.74} ${top+ab}L${cx-D*0.74} ${top+ab}Q${cx-D*0.6} ${top+ab/2} ${cx-D*0.74} ${top}Z`,'st');
+ }
+ return s;
+}
+/* entablature between x0,x1 sitting on y (top of capitals), total height E. axes = column x positions */
+function entab(x0,x1,y,E,ord,D,axes,relief=false){
+ const o=OR[ord],sum=o.ent[0]+o.ent[1]+o.ent[2],a=E*o.ent[0]/sum,f=E*o.ent[1]/sum,c=E*o.ent[2]/sum,ov=c*0.9;
+ const ya=y-a,yf=ya-f,yc=yf-c;let s='';
+ s+=R(x0,ya,x1-x0,a,'st');
+ if(ord==='ionic'||ord==='corinthian'||ord==='composite'){s+=L(x0,ya+a*0.36,x1,ya+a*0.36,'ln1')+L(x0,ya+a*0.7,x1,ya+a*0.7,'ln1')}
+ s+=R(x0,yf,x1-x0,f,'st');
+ if(ord==='doric'&&axes.length>1){const tw=D/2,sp=axes[1]-axes[0];const tg=[];axes.forEach((x,i)=>{tg.push(x);if(i<axes.length-1)tg.push(x+sp/2)});
+  tg.forEach(x=>{s+=R(x-tw/2,yf,tw,f,'st2')+L(x-tw/6,yf+f*0.12,x-tw/6,ya,'ln1')+L(x+tw/6,yf+f*0.12,x+tw/6,ya,'ln1');s+=R(x-tw/2,ya,tw,a*0.12,'st2')});
+  if(relief){for(let i=0;i<tg.length-1;i++){const m=(tg[i]+tg[i+1])/2;s+=C(m,yf+f*0.45,Math.min(f,tg[i+1]-tg[i]-tw)*0.22,'ac')}}}
+ else if(relief&&ord!=='tuscan'){let d=`M${x0+6} ${yf+f*0.6}`;for(let x=x0+6;x<x1-12;x+=24)d+=`q6 ${-f*0.35} 12 0t12 0`;s+=P(d,'ln1','style="stroke:var(--amber);stroke-width:2"')}
+ s+=R(x0-ov*0.4,yf-c*0.3,x1-x0+ov*0.8,c*0.3,'st');
+ if(ord==='ionic'||ord==='corinthian'||ord==='composite'){const dw=Math.max(3,c*0.16);for(let x=x0-ov*0.35;x<x1+ov*0.35-dw;x+=dw*1.8)s+=R(x,yf-c*0.3,dw,c*0.22,'st2')}
+ s+=R(x0-ov,yc+c*0.3,x1-x0+2*ov,c*0.4,'st');
+ if(ord==='corinthian'||ord==='composite'){const mw=Math.max(4,c*0.2);for(let x=x0-ov*0.7;x<x1+ov*0.7-mw;x+=mw*3)s+=R(x,yc+c*0.7-1,mw,c*0.18,'st2')}
+ s+=P(`M${x0-ov} ${yc+c*0.3}L${x0-ov*0.9} ${yc}L${x1+ov*0.9} ${yc}L${x1+ov} ${yc+c*0.3}Z`,'st');
+ return {s,ya,yf,yc,ov,a,f,c};
+}
+function pediment(x0,x1,yb,rc,relief=false){const w=x1-x0,h=w/9+rc,m=(x0+x1)/2;let s=P(`M${x0} ${yb}L${m} ${yb-h}L${x1} ${yb}Z`,'st')+P(`M${x0+rc*2.2} ${yb-0.5}L${m} ${yb-h+rc*1.1}L${x1-rc*2.2} ${yb-0.5}Z`,'fl','style="fill:var(--stone2)"');
+ if(relief){s+=C(m,yb-h*0.38,h*0.16,'ac')+P(`M${m-h*0.9} ${yb-2}q${h*0.2} ${-h*0.3} ${h*0.5} ${-h*0.25}M${m+h*0.9} ${yb-2}q${-h*0.2} ${-h*0.3} ${-h*0.5} ${-h*0.25}`,'ln1','style="stroke:var(--amber);stroke-width:2"')}
+ return {s,h,m}}
+/* full temple front in px */
+function temple(o){
+ const {cx,yG,n,D,H,ord,gap}=o;const M=D/2,sp=D*(1+gap),W=(n-1)*sp+D,x0=cx-W/2;const axes=[...Array(n)].map((_,i)=>x0+D/2+i*sp);
+ const sh=o.stepH??M*0.55,ns=o.steps??3;let s='';
+ for(let i=0;i<ns;i++){const inset=i*M*0.5;s+=R(x0-D*0.35-(ns-1)*M*0.5+inset,yG-(i+1)*sh,W+D*0.7+2*(ns-1)*M*0.5-2*inset,sh,'st')}
+ const yS=yG-ns*sh;const pedH=o.ped?H/3:0;
+ if(o.wall){s+=R(x0+D*0.2,yS-pedH-H,W-D*0.4,H+pedH,'fl','style="fill:var(--stone2);opacity:.55"');const dw=Math.min(sp-D,D*1.6)*0.9;s+=R(cx-dw/2,yS-pedH-H*0.62,dw,H*0.62,'dk','opacity=".75"')}
+ if(o.ped){axes.forEach(x=>{s+=R(x-D*0.72,yS-pedH,D*1.44,pedH,'st')+R(x-D*0.8,yS-pedH,D*1.6,pedH*0.12,'st')+R(x-D*0.78,yS-pedH*0.12,D*1.56,pedH*0.12,'st')})}
+ const yb=yS-pedH;axes.forEach(x=>s+=column(x,yb,D,H,ord,o.greek));
+ const E=H/4,yTop=yb-H;const e=entab(axes[0]-D*0.45,axes[n-1]+D*0.45,yTop,E,ord,D,axes,o.relief);s+=e.s;
+ let pd=null;if(o.pedi){pd=pediment(axes[0]-D*0.45-e.ov,axes[n-1]+D*0.45+e.ov,e.yc,e.c*0.45,o.relief);s+=pd.s;if(o.acro){s+=P(`M${pd.m-D*0.3} ${e.yc-pd.h}l${D*0.3} ${-D*0.55}l${D*0.3} ${D*0.55}Z`,'ac')}}
+ return {s,axes,x0,W,yS,yb,yTop,E,e,pd,sh,ns,pedH,sp,top:pd?e.yc-pd.h:e.yc};
+}
+
+/* ============ ANATOMY ============ */
+const PARTS=[
+ ['acroterion','Acroterion','Đế tượng đỉnh trán','A pedestal or ornament (statue, palmette, urn) set on the apex and the two lower corners of a pediment. Not in the PDF; added for completeness.'],
+ ['pediment','Pediment','Trán tường tam giác (đầu hồi)','The PDF: "a triangular structure that sits atop a building\'s façade and is supported by columns", used to give grandeur and importance, often with sculpture. Strictly it sits on the entablature, which sits on the columns. Its slope is low: Vitruvius makes the tympanum height one ninth of the cornice length.',1],
+ ['tympanum','Tympanum','Mặt phẳng trong trán tường','The flat triangular wall inside the pediment frame. This is where the "intricate sculptural details" the PDF mentions are carved, as on the Parthenon\'s east and west pediments.'],
+ ['cornice','Cornice','Gờ mái, phào đỉnh','The PDF: a horizontal projection along the top of the facade that makes the transition from wall to roof, often with elaborate moulding. Its overhang throws rainwater clear of the wall below and casts a shadow line that ends the facade.',1],
+ ['frieze','Frieze','Diềm trang trí (dải giữa)','The PDF: a decorative band along the upper facade with relief sculpture or ornament. In the entablature it sits between architrave and cornice. Doric friezes are divided into triglyphs and metopes; Ionic and Corinthian friezes are continuous.',1],
+ ['triglyph','Triglyph','Khối ba rãnh','Doric only. A block with two full vertical grooves and two half grooves, placed over every column and every intercolumniation. Thought to recall the ends of timber beams in early temples.'],
+ ['metope','Metope','Ô tấm giữa các triglyph','Doric only. The square panel between triglyphs, plain or carved. The Parthenon has 92 carved metopes.'],
+ ['architrave','Architrave','Dầm đầu cột','The lowest band of the entablature and the actual stone beam from column to column (the PDF: "sits directly on top of the columns"). Ionic and Corinthian architraves are stepped into three fascias.',1],
+ ['entablature','Entablature','Hệ mũ cột (dầm + diềm + gờ)','The PDF: the horizontal elements on top of the columns that support the roof, made of architrave, frieze and cornice. In Vignola\'s rules its height is one quarter of the column height.',1],
+ ['capital','Capital','Đầu cột','The crown of the column that spreads the load of the beam onto the shaft. It is the quickest way to tell the orders apart: Doric cushion, Ionic scrolls, Corinthian acanthus leaves.'],
+ ['shaft','Shaft','Thân cột','The main body of the column, usually fluted (vertical grooves). It tapers to about five sixths of its diameter at the top, with a slight swelling called entasis that stops it looking pinched.'],
+ ['base','Base','Chân cột','The moulded foot of the column. Greek Doric columns have no base and stand straight on the stylobate; the Roman orders all have one.'],
+ ['column','Column','Cột','The PDF: columns support the weight of the building and create a sense of verticality; the three main types are Doric, Ionic and Corinthian. The Romans added Tuscan and Composite, making five orders.',1],
+ ['bay','Intercolumniation','Khoảng cột','The clear space between two columns, measured in lower diameters. Classical porticoes have an even number of columns so that a bay, and the door, sits on the central axis. See the Principles tab.'],
+ ['stylobate','Stylobate','Bệ đặt cột (bậc trên cùng)','The top step of the platform, on which the columns stand. On the Parthenon it curves upward toward the middle by about 6 to 11 cm, one of its optical refinements.'],
+ ['crepidoma','Crepidoma','Nền bậc (bệ ba bậc)','The stepped platform of a Greek temple, usually three steps. The steps were often too tall to climb comfortably, so smaller steps were cut at the entrance.']];
+let aSel='pediment';
+function anatomy(){const svg=$('svA');const [w,h]=sizeOf(svg);const ord=segVal('aOrd');const wide=w>760;const mL=wide?Math.min(230,w*0.2):18,mR=wide?Math.min(230,w*0.2):18;
+ const avail=w-mL-mR,n=6;const gap=ord==='doric'?1.3:1.6;const k=OR[ord].k;
+ // D from width and height limits
+ const Dw=avail/((n-1)*(1+gap)+1+1.2),Dh=(h-60)/(k*1.25+(5*(1+gap)+2)*1.2/9+1.8);const D=Math.min(Dw,Dh);const H=k*D;const cx=mL+avail/2;const yG=h-24;
+ const t=temple({cx,yG,n,D,H,ord,gap,pedi:true,acro:true,relief:true,wall:true,greek:ord==='doric'});
+ let s=DEFS+L(0,yG,w,yG,'gnd')+t.s;
+ const e=t.e,x0=t.axes[0]-D*0.45,x1=t.axes[n-1]+D*0.45,pd=t.pd;const hs={};
+ const yAr=t.yTop-e.a,yFr=yAr-e.f,yCo=e.yc;
+ hs.cornice=`<rect x="${x0-e.ov}" y="${yCo}" width="${x1-x0+2*e.ov}" height="${e.c}"`;
+ hs.frieze=`<rect x="${x0}" y="${yFr}" width="${x1-x0}" height="${e.f}"`;
+ hs.architrave=`<rect x="${x0}" y="${yAr}" width="${x1-x0}" height="${e.a}"`;
+ const ax=t.axes,c1=ax[1],M=D/2;
+ if(ord==='doric'){hs.triglyph=`<rect x="${ax[2]-D/4}" y="${yFr}" width="${D/2}" height="${e.f}"`;const m1=ax[2]+D/4,m2=(ax[2]+ax[3])/2-D/4;hs.metope=`<rect x="${m1}" y="${yFr}" width="${m2-m1}" height="${e.f}"`}
+ const pm=pd.m,ph=pd.h,yb=e.yc;
+ hs.tympanum=`<path d="M${x0-e.ov+e.c*0.99} ${yb-1}L${pm} ${yb-ph+e.c*0.5}L${x1+e.ov-e.c*0.99} ${yb-1}Z"`;
+ hs.pediment=`<path d="M${x0-e.ov} ${yb}L${pm} ${yb-ph}L${x1+e.ov} ${yb}L${x1+e.ov-e.c} ${yb}L${pm} ${yb-ph+e.c*0.5}L${x0-e.ov+e.c} ${yb}Z"`;
+ hs.acroterion=`<rect x="${pm-D*0.35}" y="${yb-ph-D*0.6}" width="${D*0.7}" height="${D*0.62}"`;
+ const capH=OR[ord].cap*M,colTop=t.yTop;
+ hs.capital=`<rect x="${c1-D*0.75}" y="${colTop}" width="${D*1.5}" height="${capH+(ord==='ionic'?D*0.35:2)}"`;
+ const baseH=ord==='doric'?0:M;
+ hs.shaft=`<rect x="${c1-D*0.55}" y="${colTop+capH+(ord==='ionic'?D*0.35:2)}" width="${D*1.1}" height="${H-capH-baseH-(ord==='ionic'?D*0.35:2)-2}"`;
+ if(baseH)hs.base=`<rect x="${c1-D*0.7}" y="${t.yb-baseH}" width="${D*1.4}" height="${baseH}"`;
+ hs.bay=`<rect x="${ax[2]+D*0.55}" y="${t.yb-H*0.85}" width="${ax[3]-ax[2]-D*1.1}" height="${H*0.8}"`;
+ hs.stylobate=`<rect x="${t.x0-D*0.35}" y="${t.yS}" width="${t.W+D*0.7}" height="${t.sh}"`;
+ hs.crepidoma=`<rect x="${t.x0-D*0.35-M}" y="${t.yS+t.sh}" width="${t.W+D*0.7+2*M}" height="${2*t.sh}"`;
+ // bracket hotspots
+ const bx=x1+e.ov+14;hs.entablature=`<rect x="${bx-4}" y="${yCo}" width="${wide?24:16}" height="${t.yTop-yCo}"`;
+ const lx=t.x0-D*0.35-M-14;hs.column=`<rect x="${lx-(wide?20:12)}" y="${colTop}" width="${wide?24:16}" height="${H}"`;
+ s+=P(`M${bx} ${yCo}h8v${t.yTop-yCo}h-8`,'dim');s+=P(`M${lx} ${colTop}h-8v${H}h8`,'dim');
+ if(ord!=='doric'){delete hs.triglyph;delete hs.metope}
+ if(!hs[aSel])aSel='frieze';
+ const order=['pediment','tympanum','acroterion','cornice','frieze','triglyph','metope','architrave','entablature','column','capital','shaft','base','bay','stylobate','crepidoma'];
+ for(const k2 of order){if(!hs[k2])continue;s+=`<g tabindex="0" role="button" aria-label="${PARTS.find(p=>p[0]===k2)[1]}" data-p="${k2}">${hs[k2]} class="hot${k2===aSel?' on':''}"/></g>`}
+ // labels
+ const lab=(k2,x,y,side,tx)=>{const p=PARTS.find(q=>q[0]===k2);const on=k2===aSel;if(!wide&&!on)return '';const lxp=side<0?Math.max(8,mL-14):w-Math.max(8,mR-14);const yy=y;
+  return L(x,y,side<0?lxp+6:lxp-6,yy,on?'dimr':'dim')+T(side<0?lxp:lxp,yy+5,p[1],{a:side<0?'end':'start',fs:wide?17:16,c:on?'tr':'tx',b:on})};
+ const L1=[],R1=[];
+ R1.push(['acroterion',pm+D*0.3,yb-ph-D*0.3],['pediment',pm+(x1+e.ov-pm)*0.7,yb-ph*0.3-e.c*0.2],['tympanum',pm+ph*0.6,yb-ph*0.35],['cornice',x1+e.ov,yCo+e.c*0.5],['frieze',x1,yFr+e.f/2],['architrave',x1,yAr+e.a/2],['entablature',bx+8,(yCo+t.yTop)/2]);
+ if(ord==='doric'){L1.push(['triglyph',ax[2],yFr+e.f*0.3],['metope',(ax[2]+ax[3])/2,yFr+e.f*0.7])}
+ L1.push(['column',lx-8,colTop+H*0.08],['capital',c1-D*0.6,colTop+capH/2],['shaft',c1-D*0.45,colTop+H*0.45]);if(baseH)L1.push(['base',c1-D*0.6,t.yb-baseH/2]);
+ R1.push(['bay',ax[3]-D*0.6,t.yb-H*0.25],['stylobate',t.x0+t.W+D*0.3,t.yS+t.sh/2],['crepidoma',t.x0+t.W+D*0.3+M,t.yS+t.sh*2]);
+ // distribute label y to avoid overlap
+ const place=(arr,side)=>{arr.sort((a,b)=>a[2]-b[2]);let last=-1e9;arr.forEach(a=>{let y=Math.max(a[2],last+24);a[3]=y;last=y});arr.forEach(a=>{const p=PARTS.find(q=>q[0]===a[0]);const on=a[0]===aSel;if(!wide&&!on)return;const lxp=side<0?mL-14:w-mR+14;s+=P(`M${a[1]} ${a[2]}L${side<0?lxp+30:lxp-30} ${a[3]}H${lxp}`,on?'dimr':'dim')+T(lxp+(side<0?-4:4),a[3]+6,p[1],{a:side<0?'end':'start',fs:17,c:on?'tr':'tx',b:on})})};
+ if(wide){place(L1,-1);place(R1,1)}
+ svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=s;
+ svg.querySelectorAll('g[data-p]').forEach(g=>{const go=()=>{aSel=g.dataset.p;anatomy()};g.addEventListener('click',go);g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go()}})});
+ // list + info
+ $('aList').innerHTML=PARTS.filter(p=>hs[p[0]]).map(p=>`<button aria-pressed="${p[0]===aSel}" data-p="${p[0]}">${p[1]}</button>`).join('');
+ $('aList').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{aSel=b.dataset.p;anatomy()}));
+ const p=PARTS.find(q=>q[0]===aSel);
+ $('aInfo').innerHTML=`<h3>${p[1]}</h3><div class="vn">${p[2]}</div><p>${p[3]}</p>${p[4]?'<div class="fact b"><b>Source</b>One of the five key elements named in the PDF.</div>':''}`;
+}
+seg('aOrd',()=>anatomy());
+
+/* exploded entablature */
+(function(){const D=110,cx=250;let s=DEFS;const M=D/2;const capTop=300;s+=P(`M${cx-D*5/12} 380L${cx-D*5/12} ${capTop+M}L${cx+D*5/12} ${capTop+M}L${cx+D*5/12} 380`,'st');
+ s+=P(`M${cx-D*5/12} ${capTop+M*0.88}L${cx-D*0.6} ${capTop+M*0.38}L${cx+D*0.6} ${capTop+M*0.38}L${cx+D*5/12} ${capTop+M*0.88}Z`,'st')+R(cx-D*0.65,capTop,D*1.3,M*0.38,'st');
+ const x0=120,x1=650,a=48,f=72,c=72;const ya=capTop-14-a,yf=ya-22-f,yc=yf-22-c;
+ s+=R(x0,ya,x1-x0,a,'st')+T(x1+20,ya+a/2+6,'Architrave',{a:'start',fs:22,b:true})+T(x1+20,ya+a/2+28,'beam, column to column',{a:'start',fs:17,c:'tm'});
+ s+=R(x0,yf,x1-x0,f,'st');const ax=[cx,cx+260,cx+520];[cx,cx+130,cx+260,cx+390].forEach(x=>{if(x+D/4<x1){s+=R(x-D/4,yf,D/2,f,'st2')+L(x-D/12,yf+8,x-D/12,yf+f,'ln1')+L(x+D/12,yf+8,x+D/12,yf+f,'ln1')}});
+ s+=C(cx+65,yf+f/2,20,'ac')+C(cx+195,yf+f/2,20,'ac')+C(cx+325,yf+f/2,20,'ac');
+ s+=T(x1+20,yf+f/2+6,'Frieze',{a:'start',fs:22,b:true})+T(x1+20,yf+f/2+28,'triglyphs and metopes (Doric)',{a:'start',fs:17,c:'tm'});
+ s+=R(x0-30,yc+c*0.3,x1-x0+30,c*0.4,'st')+P(`M${x0-30} ${yc+c*0.3}L${x0-26} ${yc}L${x1} ${yc}L${x1} ${yc+c*0.3}Z`,'st')+R(x0-12,yc+c*0.7,x1-x0+12,c*0.3,'st');
+ for(let x=x0-6;x<x1-12;x+=20)s+=R(x,yc+c*0.7,10,c*0.16,'st2');
+ s+=T(x1+20,yc+c/2+6,'Cornice',{a:'start',fs:22,b:true})+T(x1+20,yc+c/2+28,'projects, sheds rain',{a:'start',fs:17,c:'tm'});
+ s+=P(`M${x0-50} ${yc}h-10v${ya+a-yc}h10`,'dimr')+T(x0-66,(yc+ya+a)/2,'Entablature',{fs:20,c:'tr',b:true,r:-90});
+ s+=T(cx,capTop+M+60,'Capital',{fs:20,b:true});
+ [[ya+a,capTop],[yf+f,ya],[yc+c,yf]].forEach(([y1,y2])=>{s+=L(x0+40,y1+2,x0+40,y2-2,'dim','marker-end="url(#arD)"')});
+ $('svEnt').innerHTML=s;})();
+
+/* ============ ORDERS BUILDER ============ */
+$('oH').value=9;$('oN').value=6;
+function builder(){const svg=$('svO');const [w,h]=sizeOf(svg);const ord=segVal('oOrd');const k=OR[ord].k;
+ const Hm=clamp(+$('oH').value||9,2.4,20),n=clamp(Math.round(+$('oN').value||6),2,10),gap=+segVal('oSp'),ped=$('oPed').checked,pedi=$('oPd').checked;
+ const Dm=Hm/k,Mm=Dm/2,Em=Hm/4,Pm=ped?Hm/3:0,spm=Dm*(1+gap),Wm=(n-1)*spm+Dm;const stepm=Math.min(0.35,Mm*0.55);
+ const corm=Em*OR[ord].ent[2]/(OR[ord].ent[0]+OR[ord].ent[1]+OR[ord].ent[2]);const Wc=Wm-Dm*0.1+2*corm*0.9;const pedHm=pedi?Wc/9+corm*0.45:0;
+ const totH=3*stepm+Pm+Hm+Em+pedHm;
+ const padL=w>700?90:30,padR=w>700?190:118,padT=40,padB=70;const sc=Math.min((w-padL-padR)/(Wm+2.5),(h-padT-padB)/(totH+0.6));
+ const D=Dm*sc,cx=padL+(w-padL-padR)/2+ (1.2*sc)/2,yG=h-padB+20;
+ const t=temple({cx,yG,n,D,H:Hm*sc,ord,gap,ped,pedi,stepH:stepm*sc,steps:3,wall:true});
+ let s=DEFS+L(0,yG,w,yG,'gnd')+t.s;
+ s+=L(cx,t.top-20,cx,yG+8,'ax');
+ // person
+ const px=t.x0-D*0.35-Mm*sc-1.2*sc;s+=person(px,yG,1.75*sc);
+ // dims
+ const dx=t.x0+t.W+D*0.35+(3)*Mm*sc*0.5+30;
+ s+=dimV(dx,t.yTop,t.yb,`${w>700?'column ':''}${f2(Hm)} m`,'dim','tm',15,1);
+ s+=dimV(dx,t.e.yc,t.yTop,`${w>700?'entabl. ':''}${f2(Em)} m`,'dimr','tr',15,1);
+ if(ped)s+=dimV(dx,t.yb,t.yS,`${w>700?'pedestal ':''}${f2(Pm)} m`,'dim','tm',15,1);
+ s+=dimH(t.axes[0]-D/2,t.axes[n-1]+D/2,yG+38,`${f2(Wm)} m across the columns`,'dim','tx',16);
+ if(n>1){const a=t.axes[Math.floor((n-1)/2)],b=t.axes[Math.floor((n-1)/2)+1];s+=dimH(a+D/2,b-D/2,t.yb-Hm*sc*0.12,`${f2(gap*Dm)} m`,'dimr','tr',14)}
+ s+=dimH(t.axes[0]-D/2,t.axes[0]+D/2,t.yb-Hm*sc*0.4,'D','dim','tx',14);
+ svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=s;
+ $('oBig').textContent=f2(Dm)+' m';
+ const odd=n%2===1;
+ $('oVer').innerHTML=`${OR[ord].name}: column height = ${k} D, so D = ${f2(Hm)} ÷ ${k} = <b>${f2(Dm)} m</b>.`;
+ let fx=`<div class="fact b"><b>Module (Vignola)</b>1 module = D/2 = ${f2(Mm)} m. Every part of the order is a multiple of it.</div>`;
+ fx+=`<div class="fact"><b>Entablature, ¼ of column</b>${f2(Em)} m (architrave + frieze + cornice)</div>`;
+ if(ped)fx+=`<div class="fact"><b>Pedestal, ⅓ of column</b>${f2(Pm)} m</div>`;
+ fx+=`<div class="fact"><b>Axis spacing</b>${f2(spm)} m; clear gap ${f2(gap*Dm)} m</div>`;
+ fx+=`<div class="fact"><b>Total height, steps to apex</b>${f2(totH)} m${pedi?` (pediment ${f2(pedHm)} m)`:''}</div>`;
+ if(odd)fx+=`<div class="fact r"><b>Odd number of columns</b>A column now stands on the central axis, where the door should be. Classical porticoes use 2, 4, 6, 8 or 10 columns.</div>`;
+ else fx+=`<div class="fact g"><b>Even number of columns</b>The central bay sits on the axis, ready for the door. ${n===4?'Tetrastyle':n===6?'Hexastyle':n===8?'Octastyle (like the Parthenon)':n===10?'Decastyle':n===2?'Distyle':''}.</div>`;
+ if(gap>=4)fx+=`<div class="fact a"><b>Araeostyle</b>Too wide for a stone architrave. Vitruvius says these temples used timber beams.</div>`;
+ if(gap<=1.5)fx+=`<div class="fact a"><b>Pycnostyle</b>Very crowded. Vitruvius notes two people cannot walk arm in arm through the gap.</div>`;
+ const clear=gap*Dm;if(clear<0.9)fx+=`<div class="fact r"><b>Gap under 0.9 m</b>Too narrow for a doorway or easy passage between columns.</div>`;
+ $('oFacts').innerHTML=fx;
+}
+seg('oOrd',()=>builder());seg('oSp',()=>builder());bind('oH',builder);bind('oN',builder);$('oPed').addEventListener('change',builder);$('oPd').addEventListener('change',builder);
+
+/* five orders static */
+(function(){const D=40;let s=DEFS;const yG=580;const names=['tuscan','doric','ionic','corinthian','composite'];
+ names.forEach((o,i)=>{const cx=130+i*235,H=OR[o].k*D,E=H/4;s+=R(cx-D*1.2,yG-10,D*2.4,10,'st');s+=column(cx,yG-10,D,H,o);const e=entab(cx-D*1.1,cx+D*1.1,yG-10-H,E,o,D,[cx-D*0.9,cx+D*0.9]);s+=e.s;
+  s+=T(cx,yG+30,OR[o].name,{fs:22,b:true})+T(cx,e.yc-14,`${OR[o].k} D`,{fs:18,c:'tr',b:true})});
+ s+=L(20,yG,1180,yG,'gnd');$('svO5').innerHTML=s;})();
+
+/* ============ STYLE SILHOUETTES (viewBox 400 x 260, ground at 232) ============ */
+const G=232;
+const cols=(x0,x1,n,yt,yb,w,cls='st')=>{let s='';for(let i=0;i<n;i++){const x=x0+(x1-x0)*i/(n-1);s+=R(x-w/2,yt,w,yb-yt,cls)+R(x-w/2-2,yt-4,w+4,4,cls)}return s};
+const archWin=(x,y,w,h,cls='dk')=>P(`M${x} ${y+h}V${y+w/2}A${w/2} ${w/2} 0 0 1 ${x+w} ${y+w/2}V${y+h}Z`,cls);
+const ptWin=(x,y,w,h,cls='dk')=>P(`M${x} ${y+h}V${y+w*0.7}Q${x} ${y+w*0.1} ${x+w/2} ${y}Q${x+w} ${y+w*0.1} ${x+w} ${y+w*0.7}V${y+h}Z`,cls);
+const ground=()=>L(10,G,390,G,'gnd');
+const DRAW={
+ greek:()=>R(62,218,276,14,'st')+R(72,208,256,10,'st')+cols(92,308,6,118,208,18)+R(80,98,240,16,'st')+(()=>{let s='';for(let i=0;i<11;i++)s+=R(86+i*21.6,98,7,10,'st2');return s})()+R(74,90,252,8,'st')+P('M74 90L200 50L326 90Z','st')+P('M92 88L200 58L308 88Z','fl','style="fill:var(--stone2)"')+ground(),
+ roman:()=>R(64,112,272,120,'st2')+P('M80 112A120 74 0 0 1 320 112Z','st')+P('M110 85Q200 52 290 85','ln1')+P('M95 98Q200 58 305 98','ln1')+R(188,36,24,6,'st')+R(112,132,176,100,'st')+cols(122,278,8,140,222,11)+R(108,124,184,12,'st')+P('M104 124L200 90L296 124Z','st')+R(104,222,192,10,'st')+ground(),
+ byzantine:()=>R(70,120,22,112,'st')+R(308,120,22,112,'st')+R(92,140,216,92,'st')+P('M92 140Q120 104 152 116L152 140Z','st')+P('M308 140Q280 104 248 116L248 140Z','st')+R(148,104,104,36,'st')+(()=>{let s='';for(let i=0;i<8;i++)s+=archWin(154+i*12.4,112,7,16);return s})()+P('M148 104A52 44 0 0 1 252 104Z','st2')+L(200,60,200,48,'ln')+L(194,52,206,52,'ln')+(()=>{let s='';for(let i=0;i<5;i++)s+=archWin(112+i*40,170,16,34);return s})()+ground(),
+ romanesque:()=>R(88,72,54,160,'st')+R(258,72,54,160,'st')+P('M88 72L115 40L142 72Z','st2')+P('M258 72L285 40L312 72Z','st2')+R(142,112,116,120,'st')+P('M142 112L200 78L258 112Z','st')+(()=>{let s='';for(let i=0;i<6;i++)s+=P(`M${150+i*17} 112a8.5 7 0 0 1 17 0`,'ln1');return s})()+P('M174 232V196A26 26 0 0 1 226 196V232Z','dk')+P('M166 232V196A34 34 0 0 1 234 196V232','ln')+archWin(108,98,14,24)+archWin(278,98,14,24)+archWin(108,150,14,24)+archWin(278,150,14,24)+C(200,140,11,'fl')+ground(),
+ gothic:()=>R(92,64,62,168,'st')+R(246,64,62,168,'st')+P('M92 64L123 8L154 64Z','st2')+P('M246 64L277 8L308 64Z','st2')+R(154,96,92,136,'st')+P('M154 96L200 56L246 96Z','st')+C(200,128,24,'fl')+(()=>{let s='';for(let i=0;i<8;i++){const a=i*Math.PI/4;s+=L(200,128,200+24*Math.cos(a),128+24*Math.sin(a),'ln1')}return s})()+C(200,128,7,'ac')+ptWin(178,176,44,56)+ptWin(108,186,30,46)+ptWin(262,186,30,46)+ptWin(112,90,10,50)+ptWin(132,90,10,50)+ptWin(266,90,10,50)+ptWin(286,90,10,50)+P('M92 64l-6-16 6 0ZM154 64l6-16-6 0ZM246 64l-6-16 6 0ZM308 64l6-16-6 0Z','st')+ground(),
+ renaissance:()=>R(70,74,260,158,'url(#rust)','style="fill:url(#rust);stroke:var(--ink);stroke-width:1.4"')+R(70,124,260,108,'st')+R(70,180,260,52,'fl','style="fill:url(#rust);stroke:var(--ink)"')+L(70,124,330,124,'ln')+L(70,180,330,180,'ln')+R(58,62,284,12,'st')+P('M58 62L64 56H336L342 62','st')+(()=>{let s='';for(let i=0;i<7;i++){const x=82+i*35;s+=archWin(x,84,20,30)+archWin(x,134,20,32)}for(let i=0;i<7;i++){if(i!==3)s+=R(86+i*35,192,12,14,'dk')}return s})()+archWin(186,192,28,40)+ground(),
+ baroque:()=>R(170,56,60,40,'st2')+P('M150 96A50 44 0 0 1 250 96Z','st2')+R(194,30,12,14,'st')+R(108,140,184,92,'st')+P('M108 140Q200 122 292 140','ln')+R(140,92,120,48,'st')+P('M108 140Q126 140 130 122Q134 100 140 96','st','style="fill:none"')+P('M292 140Q274 140 270 122Q266 100 260 96','st','style="fill:none"')+C(130,124,6,'ac')+C(270,124,6,'ac')+P('M140 92L162 74','ln')+P('M260 92L238 74','ln')+P('M162 74Q200 60 238 74','ln','style="stroke-dasharray:0"')+(()=>{let s='';[120,150,250,280].forEach(x=>s+=R(x-4,148,8,84,'st2'));[152,248].forEach(x=>s+=R(x-4,98,8,42,'st2'));return s})()+C(200,112,12,'fl')+P('M180 232V186A20 20 0 0 1 220 186V232Z','dk')+P('M170 176Q200 160 230 176','ln')+ground(),
+ neoclassical:()=>R(54,150,292,82,'st')+(()=>{let s='';for(let i=0;i<4;i++){s+=R(66+i*18,170,9,26,'dk');s+=R(280+i*18,170,9,26,'dk')}return s})()+R(150,64,100,46,'st')+(()=>{let s='';for(let i=0;i<9;i++)s+=L(154+i*11.5,66,154+i*11.5,108,'ln1');return s})()+P('M146 64A54 44 0 0 1 254 64Z','st2')+R(192,14,16,8,'st')+R(140,124,120,108,'st')+cols(150,250,6,132,224,10)+R(136,118,128,10,'st')+P('M132 118L200 92L268 118Z','st')+R(134,224,132,8,'st')+ground(),
+ gothrev:()=>R(40,120,236,112,'st')+(()=>{let s='';for(let i=0;i<10;i++){const x=48+i*23;s+=ptWin(x,140,12,34)+ptWin(x,186,12,34)+L(x-5,120,x-5,232,'ln1')+P(`M${x-8} 120l3-12 3 12Z`,'st')}return s})()+R(282,46,48,186,'st')+R(292,72,28,28,'fl')+C(306,86,10,'fl')+L(306,86,306,79,'ln1')+L(306,86,312,86,'ln1')+P('M282 46L306 4L330 46Z','st2')+P('M282 46l-4-14 6 0ZM330 46l4-14-6 0Z','st')+ptWin(300,120,12,40)+ptWin(300,176,12,40)+ground(),
+ beauxarts:()=>R(62,170,276,62,'st','style="fill:url(#rust);stroke:var(--ink)"')+(()=>{let s='';for(let i=0;i<7;i++)s+=archWin(74+i*38,182,24,50);return s})()+R(62,110,276,60,'st')+(()=>{let s='';for(let i=0;i<6;i++){const x=88+i*45;s+=R(x-9,114,6,54,'st2')+R(x+3,114,6,54,'st2')}for(let i=0;i<5;i++)s+=archWin(104+i*45,122,18,40);return s})()+R(56,98,288,12,'st')+R(62,86,276,12,'st2')+P('M70 86L92 58H308L330 86Z','st2')+(()=>{let s='';for(let i=0;i<5;i++)s+=R(120+i*38,64,12,14,'fl');return s})()+P('M160 58Q200 18 240 58Z','ac')+P('M56 98l12-14 12 14ZM320 98l12-14 12 14Z','ac')+ground(),
+ artnouveau:()=>P('M110 232V100Q110 60 150 48Q200 28 250 48Q290 60 290 100V232Z','st')+P('M150 232V170Q150 128 200 120Q250 128 250 170V232Z','gl')+P('M150 170Q200 150 250 170','ln')+P('M140 110Q160 80 200 76Q240 80 260 110','ln','style="stroke:var(--ok);stroke-width:2.5"')+P('M126 232V150Q118 120 134 100M274 232V150Q282 120 266 100','ln','style="stroke:var(--ok);stroke-width:2.5"')+P('M160 108Q170 92 184 104Q196 116 208 100Q220 86 236 106','ln','style="stroke:var(--amber);stroke-width:2"')+P('M124 150Q140 138 150 150M276 150Q260 138 250 150','ln')+C(200,92,8,'ac')+ground(),
+ artdeco:()=>R(110,170,180,62,'st')+R(132,118,136,52,'st')+R(154,62,92,56,'st')+(()=>{let s='';for(let i=0;i<7;i++)s+=L(160+i*13,62,160+i*13,232,'ln1');return s})()+P('M154 62Q200 20 246 62','st')+P('M164 62Q200 30 236 62','ln1')+P('M174 62Q200 40 226 62','ln1')+(()=>{let s='';for(let i=0;i<5;i++)s+=P(`M${172+i*12} 58l4-8 4 8Z`,'dk');return s})()+L(200,30,200,2,'ln')+P('M110 170l10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8 10-8 10 8','ln','style="stroke:var(--amber);stroke-width:2"')+P('M180 232V196H220V232Z','dk')+P('M176 196L200 178L224 196','ln','style="stroke:var(--amber)"')+ground(),
+ stripped:()=>R(60,80,280,152,'st')+R(54,70,292,12,'st')+R(60,82,280,8,'st2')+(()=>{let s='';for(let i=0;i<8;i++){const x=88+i*32;s+=R(x-6,100,12,132,'st2')}for(let i=0;i<7;i++){const x=104+i*32;s+=R(x-7,106,14,54,'dk')+R(x-7,172,14,40,'dk')}return s})()+R(60,212,280,20,'st')+R(182,186,36,46,'dk')+ground(),
+ modernism:()=>(()=>{let s='';[90,140,190,240,290].forEach(x=>s+=R(x-3,160,6,72,'cn'));return s})()+P('M120 232V184Q150 172 180 184V232Z','gl')+R(70,96,260,64,'fl')+R(82,118,236,20,'gl')+P('M180 96V74Q210 60 236 76Q250 86 270 80V96','fl')+L(70,160,330,160,'ln')+ground(),
+ brutalism:()=>R(60,152,280,80,'fl','style="fill:url(#board);stroke:var(--ink)"')+R(40,72,320,80,'fl','style="fill:url(#board);stroke:var(--ink)"')+(()=>{let s='';for(let i=0;i<9;i++){const x=56+i*34;s+=R(x,86,22,24,'dk')+R(x,120,22,22,'dk')}for(let i=0;i<4;i++)s+=R(84+i*66,170,40,40,'dk');return s})()+R(150,40,100,32,'fl','style="fill:url(#board);stroke:var(--ink)"')+R(80,152,40,80,'cn')+ground(),
+ postmodern:()=>P('M90 232V138L190 84V100H210V84L310 138V232Z','acr','style="fill:var(--amberbg);stroke:var(--ink)"')+R(190,58,20,46,'st')+P('M150 232V176H250V232','ln')+P('M150 176Q200 140 250 176','ln','style="stroke:var(--red);stroke-width:3"')+R(184,190,32,42,'dk')+R(232,190,58,18,'gl')+R(110,190,24,24,'gl')+R(124,166,20,10,'dk')+L(90,176,310,176,'ln','style="stroke:var(--red);stroke-width:2.5"')+ground(),
+ hightech:()=>R(60,60,280,172,'gl','style="fill:var(--glass);opacity:.6"')+(()=>{let s='';for(let i=0;i<=5;i++)s+=L(60+i*56,52,60+i*56,232,'ln','style="stroke-width:3"');for(let j=0;j<=4;j++)s+=L(56,60+j*43,344,60+j*43,'ln');for(let i=0;i<5;i++)for(let j=0;j<4;j++){s+=L(60+i*56,60+j*43,116+i*56,103+j*43,'ln1')+L(116+i*56,60+j*43,60+i*56,103+j*43,'ln1')}return s})()+P('M70 226L320 70','ln','style="stroke:var(--red);stroke-width:9;opacity:.75"')+(()=>{let s='';['var(--blue)','var(--ok)','var(--amber)'].forEach((c,i)=>s+=L(350+i*12,40,350+i*12,232,'ln',`style="stroke:${c};stroke-width:8"`));return s})()+ground(),
+ decon:()=>P('M70 232L84 120L190 104L178 232Z','st2','style="fill:var(--conc)"')+P('M150 232L170 60L320 92L290 232Z','fl')+P('M200 160L360 120L366 170L210 200Z','acb')+P('M96 150L170 138M100 180L172 170','ln','style="stroke-width:5"')+P('M190 90L300 112M186 120L296 140','ln1')+P('M230 170L340 144','ln','style="stroke-width:4"')+P('M250 232L262 205L300 210L296 232Z','dk')+ground(),
+ parametric:()=>P('M30 232C90 232 110 108 190 90C260 74 300 120 330 170C346 196 360 232 372 232Z','fl')+(()=>{let s='';for(let i=1;i<6;i++){const k=i/6;s+=P(`M${30+i*14} 232C${90+i*8} ${232-k*10} ${110+i*6} ${108+k*100} ${190+i*4} ${90+k*110}C${260} ${74+k*110} ${300-i*4} ${120+k*80} ${330-i*6} 232`,'ln1','style="stroke:var(--blue)"')}return s})()+P('M120 232C150 200 180 190 220 200C250 208 268 222 280 232Z','gl')+ground(),
+ indochine:()=>R(56,150,118,82,'st')+R(226,150,118,82,'st')+P('M44 150L74 122H156L186 150Z','acr','style="fill:var(--redbg);stroke:var(--ink)"')+P('M214 150L244 122H326L356 150Z','acr','style="fill:var(--redbg);stroke:var(--ink)"')+R(168,96,64,136,'st2')+P('M152 106L176 84H224L248 106Z','acr','style="fill:var(--redbg);stroke:var(--ink)"')+R(180,66,40,18,'st2')+P('M170 70L188 50H212L230 70Z','acr','style="fill:var(--redbg);stroke:var(--ink)"')+(()=>{let s='';for(let i=0;i<4;i++){s+=archWin(66+i*26,170,16,46);s+=archWin(236+i*26,170,16,46)}return s})()+(()=>{let s='';[56,174,226,344].forEach(x=>s+=P(`M${x} 150l${x<200?-8:8} -6`,'ln'));return s})()+archWin(184,170,32,62)+R(182,116,36,30,'fl')+(()=>{let s='';for(let i=0;i<5;i++)s+=L(186+i*7,118,186+i*7,144,'ln1');return s})()+ground(),
+ tropicalvn:()=>R(150,44,110,188,'fl')+(()=>{let s='';for(let j=0;j<6;j++){const y=60+j*30;s+=R(142,y,126,6,'cn')+R(140,y-12,130,12,'gr');for(let i=0;i<6;i++)s+=C(150+i*22,y-14,7,'gr')}for(let i=0;i<6;i++)s+=L(272+i*6,44,272+i*6,232,'ln1');return s})()+R(160,196,90,36,'gl')+P('M180 44Q176 18 196 20Q206 4 222 16Q244 14 238 40','gr')+L(206,44,206,26,'ln')+ground(),
+ saigonmod:()=>R(50,96,300,136,'fl')+R(40,86,320,10,'cn')+(()=>{let s='';for(let i=0;i<24;i++)s+=R(56+i*12.4,104,5,70,'cn');for(let i=0;i<24;i++)s+=R(56+i*12.4,182,5,40,'cn');return s})()+R(50,174,300,8,'cn')+R(150,212,100,20,'gl')+L(200,86,200,40,'ln')+P('M200 40h18v10h-18','acr')+ground()
+};
+const SVGS=(k,cls='')=>`<svg viewBox="0 0 400 260" ${cls} role="img" aria-label="${k} style drawing">${DEFS}${DRAW[k]()}</svg>`;
+
+/* ============ PRINCIPLES ============ */
+$('pW').value=24;$('pH').value=14;$('pB').value=7;
+function propTool(){const svg=$('svP');const [w,h]=sizeOf(svg);
+ const Wm=clamp(+$('pW').value||24,6,60),Hm=clamp(+$('pH').value||14,4,40),nb=clamp(Math.round(+$('pB').value||7),2,13),rat=+segVal('pRat'),pedi=$('pPed').checked;
+ const sc=Math.min((w-80)/Math.max(Wm,Hm*rat),(h-90)/(Hm*1.25));const fw=Wm*sc,fh=Hm*sc,x0=(w-fw)/2,yG=h-40,yT=yG-fh;
+ let s=DEFS+L(0,yG,w,yG,'gnd');
+ const baseH=fh*0.14,corH=Math.max(6,fh*0.06);const floors=Math.max(1,Math.round(Hm/4.2));
+ s+=R(x0,yT,fw,fh,'st')+R(x0,yG-baseH,fw,baseH,'fl','style="fill:url(#rust);stroke:var(--ink)"')+R(x0-corH*0.8,yT,fw+corH*1.6,corH,'st2');
+ const bw=fw/nb;const midH=fh-baseH-corH;const fl=midH/floors;
+ for(let b=0;b<nb;b++){const bx=x0+b*bw;const ww=Math.min(bw*0.44,fl*0.4);
+  for(let f=0;f<floors;f++){const wy=yT+corH+f*fl+fl*0.22;s+=R(bx+bw/2-ww/2,wy,ww,fl*0.6,'dk','opacity=".8"');if(f===0)s+=P(`M${bx+bw/2-ww*0.7} ${wy-4}L${bx+bw/2} ${wy-ww*0.35}L${bx+bw/2+ww*0.7} ${wy-4}Z`,'st2')}
+  const isMid=nb%2===1&&b===(nb-1)/2;const dw=Math.min(bw*0.5,baseH*0.7);
+  if(isMid)s+=archWin(bx+bw/2-dw/2,yG-baseH*0.92,dw,baseH*0.92,'dk');else s+=R(bx+bw/2-ww/2,yG-baseH*0.7,ww,baseH*0.45,'dk','opacity=".7"');
+  if(b>0)s+=L(bx,yT+corH,bx,yG-baseH,'ln1','opacity=".35"')}
+ if(nb%2===0){const cx=w/2;s+=R(cx-5,yG-baseH,10,baseH,'acr')+T(cx,yG+24,'pier on the axis: no central door',{fs:15,c:'tr',b:true})}
+ if(pedi&&nb>=3){const c0=nb%2===1?(nb-3)/2:nb/2-1,c1=nb%2===1?c0+3:c0+2;const px0=x0+c0*bw,px1=x0+c1*bw,ph=(px1-px0)/5;s+=P(`M${px0} ${yT}L${(px0+px1)/2} ${yT-ph}L${px1} ${yT}Z`,'st')}
+ // ratio overlay
+ const rw=fh*rat;s+=R(w/2-rw/2,yT,rw,fh,'gold');if(Math.abs(rat-1.618)<0.01){s+=L(w/2-rw/2+fh,yT,w/2-rw/2+fh,yG,'gold','style="stroke-dasharray:6 5"')}
+ s+=T(w/2+rw/2-4,yT-8,`1 : ${rat===1.618?'1.618':rat===1.4142?'√2':rat===1.3333?'4:3 →1.33':rat}`,{a:'end',fs:15,c:'ta',b:true});
+ s+=L(w/2,yT-30,w/2,yG+8,'ax');
+ s+=dimH(x0,x0+fw,yG+(nb%2===0?44:22),`${f1(Wm)} m`,'dim','tx',15);s+=dimV(x0-14,yT,yG,`${f1(Hm)} m`,'dim','tx',15,-1);
+ svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=s;
+ const r=Wm/Hm;$('pBig').textContent=f2(r)+' : 1';
+ const NAMED=[[1,'square 1:1'],[4/3,'3:4'],[Math.SQRT2,'1:√2 (paper ratio)'],[1.618,'golden ratio'],[2,'double square 1:2'],[2.5,'2:5'],[3,'triple square 1:3']];
+ let best=NAMED[0];NAMED.forEach(n=>{if(Math.abs(Math.log(r/n[0]))<Math.abs(Math.log(r/best[0])))best=n});const off=Math.abs(r/best[0]-1)*100;
+ $('pVer').innerHTML=`Closest named ratio: <b>${best[1]}</b> (${off<1?'almost exact':off.toFixed(0)+'% off'}).`;
+ let fx=`<div class="fact"><b>Bay width</b>${f2(Wm/nb)} m per bay, ${floors} storey${floors>1?'s':''} of about ${f1(Hm/floors)} m</div>`;
+ fx+=nb%2?`<div class="fact g"><b>Odd number of bays</b>The door sits on the axis. Symmetry holds.</div>`:`<div class="fact r"><b>Even number of bays</b>A pier lands on the axis and the entrance has to move off-centre. Classical facades use 3, 5, 7, 9 bays.</div>`;
+ fx+=`<div class="fact b"><b>Three-part facade</b>Base ${f1(Hm*0.14)} m, body ${f1(Hm*0.8)} m, cornice ${f1(Hm*0.06)} m: like base, shaft and capital of a column.</div>`;
+ const winR=(Hm-Hm*0.2)/floors*0.6/Math.min(Wm/nb*0.44,(Hm-Hm*0.2)/floors*0.4);fx+=`<div class="fact"><b>Window proportion</b>about 1 : ${f1(winR)} (classical windows are roughly twice as tall as wide)</div>`;
+ $('pFacts').innerHTML=fx;
+}
+bind('pW',propTool);bind('pH',propTool);bind('pB',propTool);seg('pRat',()=>propTool());$('pPed').addEventListener('change',propTool);
+
+const GP=[
+ ['Symmetry','Identical halves either side of a central axis. The door, the pediment and the dome all sit on the axis.',()=>{let s=R(70,90,260,142,'st')+P('M150 90L200 54L250 90Z','st');for(let i=0;i<5;i++){if(i!==2)s+=R(92+i*50,110,16,40,'dk')+R(92+i*50,172,16,40,'dk')}s+=archWin(186,168,28,64)+R(186,110,28,40,'dk')+L(200,30,200,244,'ax')+P('M120 70Q200 20 280 70','dim','marker-start="url(#arD)" marker-end="url(#arD)"');return s+ground()}],
+ ['Proportion','Parts relate by simple ratios. The golden rectangle (1 : 1.618) splits into a square and a smaller golden rectangle, again and again. It was used by some later theorists; claims that the Parthenon was designed on it are disputed.',()=>{const x=60,y=40,hh=190,ww=hh*1.618;let s=R(x,y,ww,hh,'gold');s+=L(x+hh,y,x+hh,y+hh,'gold');const h2=ww-hh;s+=L(x+hh,y+h2,x+ww,y+h2,'gold');const h3=hh-h2;s+=L(x+hh+h3,y+h2,x+hh+h3,y+hh,'gold');s+=P(`M${x} ${y+hh}A${hh} ${hh} 0 0 1 ${x+hh} ${y}A${h2} ${h2} 0 0 1 ${x+ww} ${y+h2}A${h3} ${h3} 0 0 1 ${x+hh+h3} ${y+hh}`,'ln','style="stroke:var(--red);stroke-width:2.5"');s+=T(x+hh/2,y+hh/2,'1',{fs:22,c:'ta',b:true})+T(x+ww,y-8,'1.618',{fs:18,c:'ta',b:true,a:'end'});return s}],
+ ['Order','A hierarchy of orders: sturdier ones below, lighter ones above, as on the Colosseum (Tuscan-Doric, Ionic, Corinthian, then Corinthian pilasters).',()=>{let s='';const ys=[[168,62,'Tuscan / Doric'],[106,62,'Ionic'],[44,62,'Corinthian']];ys.forEach(([y,hh,t],j)=>{s+=R(20,y,260,hh,'st');for(let i=0;i<5;i++){s+=archWin(31+i*50,y+12,28,hh-12,'fl')}for(let i=0;i<6;i++)s+=R(21+i*50,y,8,hh,'st2');s+=T(290,y+hh/2+5,t,{a:'start',fs:15,c:'tr',b:true,h:false})});s+=R(20,30,260,14,'st');return s+L(10,230,330,230,'gnd')}],
+ ['Harmony','The same window, the same bay and the same materials repeat across the building, so the whole reads as one.',()=>{let s=R(50,60,300,172,'st');for(let j=0;j<3;j++)for(let i=0;i<7;i++){s+=R(64+i*41,74+j*52,20,34,'dk')+P(`M${60+i*41} ${72+j*52}L${74+i*41} ${64+j*52}L${88+i*41} ${72+j*52}`,'ln1')}s+=R(44,50,312,10,'st2');for(let i=0;i<7;i++)s+=L(84+i*41-20.5+20,60,84+i*41-0.5,232,'ext');return s+ground()}],
+ ['Balance','Visual weight in equilibrium. Symmetry is the classical way; modern buildings often balance unequal masses about a point that is not the centre.',()=>{let s=P('M40 150L180 150','ln')+P('M110 150L100 170H120Z','st')+R(46,110,40,40,'st')+R(134,110,40,40,'st')+T(110,200,'symmetrical',{fs:15,c:'tm'});s+=P('M220 150L380 150','ln')+P('M270 150L260 170H280Z','st')+R(226,96,48,54,'st')+R(330,124,30,26,'st')+T(300,200,'asymmetrical',{fs:15,c:'tm'});return s+L(20,170,390,170,'ln1')}]];
+$('galP').innerHTML=GP.map(g=>`<figure><svg viewBox="0 0 400 260" role="img" aria-label="${g[0]} diagram">${DEFS}${g[2]()}</svg><figcaption><b>${g[0]}</b>${g[1]}</figcaption></figure>`).join('');
+
+/* intercolumniation */
+(function(){let s=DEFS;const D=18,yb=270,H=150;const types=[['Pycnostyle',1.5],['Systyle',2],['Eustyle',2.25],['Diastyle',3],['Araeostyle',4]];let x=40;
+ types.forEach(([n,g])=>{const sp=D*(1+g);const xs=[x+D/2,x+D/2+sp,x+D/2+2*sp];xs.forEach(c=>s+=column(c,yb,D,H,'ionic'));s+=R(xs[0]-D*0.7,yb-H-20,xs[2]-xs[0]+D*1.4,20,'st');
+  s+=dimH(xs[0]+D/2,xs[1]-D/2,yb-H*0.5,`${g} D`,'dimr','tr',14);s+=T((xs[0]+xs[2])/2,yb-H-34,n,{fs:17,b:true});x=xs[2]+D/2+42});
+ s+=L(20,yb,1180,yb,'gnd');$('svIC').innerHTML=s;})();
+
+/* ============ TYPES ============ */
+const GT=[
+ ['Parthenon, Athens (447–432 BC)','Doric octastyle: 8 columns across the front, 17 down each side. Stylobate about 30.9 × 69.5 m; columns about 10.4 m tall.',()=>{let s=R(30,214,340,18,'st')+R(40,204,320,10,'st');const xs=[];for(let i=0;i<8;i++)xs.push(56+i*41.1);xs.forEach(x=>s+=column(x,204,20,104,'doric',true));const e=entab(44,356,100,26,'doric',20,xs,true);s+=e.s;const p=pediment(44-e.ov,356+e.ov,e.yc,4,true);s+=p.s;s+=dimH(46,354,250,'about 30.9 m','dim','tm',13);return s+ground()}],
+ ['Pantheon, Rome (c. AD 113–125)','Section: the rotunda fits a perfect sphere. Interior diameter and height to the oculus are both about 43.3 m; the oculus is open to the sky.',()=>{let s=R(80,130,240,102,'st')+P('M80 130A120 120 0 0 1 320 130','st','style="fill:var(--stone2)"')+P('M96 130A104 104 0 0 1 304 130Z','fl');s+=C(200,128,104,'ln','style="stroke:var(--red);stroke-dasharray:6 5"');s+=R(184,22,32,6,'fl')+L(200,30,200,232,'ext');s+=dimH(96,304,150,'43.3 m','dimr','tr',14)+dimV(330,24,232,'43.3 m','dimr','tr',13,1);for(let d=20;d<=160;d+=14){const a=d*Math.PI/180;s+=R(200+96*Math.cos(a)-4,130-96*Math.sin(a)-4,8,8,'ln1')}return s+ground()}],
+ ['Colosseum, Rome (AD 70–80)','Four storeys about 48 m high: arcades framed by Tuscan-Doric, Ionic and Corinthian half-columns, then an attic with Corinthian pilasters. The orders rise from sturdy to light.',()=>{let s='';[[176,56],[120,56],[64,56]].forEach(([y,hh])=>{s+=R(30,y,340,hh,'st');for(let i=0;i<8;i++)s+=archWin(40+i*42,y+10,26,hh-10,'dk');for(let i=0;i<=8;i++)s+=R(30+i*42-3,y,6,hh,'st2');s+=R(26,y-4,348,5,'st')});s+=R(30,24,340,40,'st');for(let i=0;i<8;i++)s+=R(48+i*42,36,10,12,'dk');for(let i=0;i<=8;i++)s+=R(30+i*42-3,24,6,40,'st2');s+=dimV(384,24,232,'','dim','tm',13,1)+T(384,16,'≈48 m',{fs:13,c:'tm',a:'end'});return s+ground()}],
+ ['Palazzo Medici Riccardi, Florence (Michelozzo, begun 1444)','Three storeys that get smoother as they rise: heavy rusticated stone below, flat ashlar on top, all crowned by a huge classical cornice.',()=>DRAW.renaissance()],
+ ['St Peter\'s Basilica, Rome (1506–1626)','Bramante\'s plan, Michelangelo\'s dome (about 42 m across inside), Maderno\'s facade. Begun in the High Renaissance, finished in the Baroque.',()=>{let s=R(160,94,80,40,'st')+(()=>{let t='';for(let i=0;i<8;i++)t+=R(166+i*9.5,100,4,30,'st2');return t})()+P('M156 94Q156 30 200 22Q244 30 244 94Z','st2')+R(194,8,12,14,'st')+R(40,134,320,98,'st')+(()=>{let t='';for(let i=0;i<8;i++)t+=R(54+i*42,144,10,88,'st2');return t})()+R(36,126,328,10,'st')+P('M150 126L200 108L250 126Z','st')+R(40,116,320,10,'st2')+archWin(186,186,28,46);return s+ground()}]];
+$('galT').innerHTML=GT.map(g=>`<figure><svg viewBox="0 0 400 260" role="img" aria-label="${g[0]}">${DEFS}${g[2]()}</svg><figcaption><b>${g[0]}</b>${g[1]}</figcaption></figure>`).join('');
+(function(){let s=DEFS;const yG=300;const X=[30,270,510,750,990];const lab=['Post and lintel','Arch','Barrel vault','Groin vault','Dome'];
+ s+=R(X[0]+20,140,30,160,'st')+R(X[0]+150,140,30,160,'st')+R(X[0]+10,116,180,24,'st')+P(`M${X[0]+100} 150v40`,'dimr','marker-end="url(#arR)"')+T(X[0]+100,214,'bending',{fs:15,c:'tr'})+dimH(X[0]+50,X[0]+150,100,'short span','dim','tm',14);
+ s+=R(X[1]+10,150,30,150,'st')+R(X[1]+170,150,30,150,'st')+P(`M${X[1]+10} 150A95 95 0 0 1 ${X[1]+200} 150H${X[1]+170}A65 65 0 0 0 ${X[1]+40} 150Z`,'st');for(let i=1;i<9;i++){const a=Math.PI-i*Math.PI/9;s+=L(X[1]+105+65*Math.cos(a),150-65*Math.sin(a),X[1]+105+95*Math.cos(a),150-95*Math.sin(a),'ln1')}s+=P(`M${X[1]+40} 120Q${X[1]+105} 60 ${X[1]+170} 120`,'dimr','marker-end="url(#arR)"')+T(X[1]+105,215,'compression',{fs:15,c:'tr'});
+ s+=P(`M${X[2]} 300V170A80 80 0 0 1 ${X[2]+160} 170V300`,'st','style="fill:none"')+P(`M${X[2]+40} 280V150A80 80 0 0 1 ${X[2]+200} 150V280`,'st','style="fill:var(--stone2);opacity:.6"')+L(X[2],170,X[2]+40,150,'ln1')+L(X[2]+160,170,X[2]+200,150,'ln1')+P(`M${X[2]+80} 90L${X[2]+120} 70`,'ln1');
+ s+=P(`M${X[3]} 300V180A80 80 0 0 1 ${X[3]+160} 180V300`,'st','style="fill:none"')+P(`M${X[3]} 180L${X[3]+80} 140L${X[3]+160} 180M${X[3]+80} 100V140`,'ln','style="stroke:var(--red)"')+P(`M${X[3]+40} 300V160M${X[3]+120} 300V160`,'ln1')+P(`M${X[3]} 180Q${X[3]+80} 120 ${X[3]+160} 180`,'ln1');
+ s+=R(X[4]+10,200,180,100,'st')+P(`M${X[4]+10} 200A90 90 0 0 1 ${X[4]+190} 200Z`,'st2')+P(`M${X[4]+10} 200A90 30 0 0 0 ${X[4]+190} 200`,'ln1')+P(`M${X[4]+100} 110A40 90 0 0 0 ${X[4]+100} 290`,'ln1','style="opacity:.5"')+R(X[4]+88,106,24,6,'fl');
+ lab.forEach((t,i)=>s+=T(X[i]+100,330,t,{fs:19,b:true}));s+=L(10,yG,1190,yG,'gnd');$('svArch').innerHTML=s;})();
+
+/* ============ REVIVAL ============ */
+const RV=[
+ {k:'neoclassical',n:'Neo-classical',w:'c. 1750–1850',t:['Symmetrical facade, temple-front portico, often a dome on a drum','Archaeologically accurate Greek or Roman orders','Plain wall surfaces, restrained ornament','Public buildings: museums, parliaments, libraries'],e:['Panthéon, Paris (Soufflot, 1758–1790)','British Museum, London (Smirke, 1823–1852)','US Capitol, Washington (from 1793)'],vn:'In Vietnam the French built in a late neo-classical and Beaux-Arts manner, for example the Presidential Palace in Hanoi (1900–1906).'},
+ {k:'beauxarts',n:'Classical Revival / Beaux-Arts',w:'c. 1880–1930',t:['Rusticated base, grand piano nobile, attic and mansard roof','Paired columns, arched openings, rich sculpture and cartouches','Strict axial plans, grand stairs and halls','Banks, courthouses, stations, opera houses'],e:['Palais Garnier, Paris (1861–1875)','Grand Central Terminal, New York (1913)','Hanoi Opera House (1901–1911)'],vn:'The Hanoi Opera House and the Ho Chi Minh City Opera House (1900) and City Hall (1902–1908) are French Beaux-Arts buildings.'},
+ {k:'stripped',n:'Classical Modern (stripped classicism)',w:'1920s to today',t:['Classical symmetry, rhythm and tripartite massing','Columns reduced to plain piers, no capitals or bases','Flat roofline, thin cornice, little or no ornament','Modern frame inside a stone skin'],e:['Folger Shakespeare Library, Washington (Cret, 1932)','Palais de Tokyo, Paris (1937)','Many courthouses and civic halls since'],vn:'Many recent Vietnamese government and court buildings use a stripped classical frontage with tall piers and a symmetrical plan.'}];
+function revival(i){const r=RV[i];$('rvBox').innerHTML=`<div>${SVGS(r.k)}</div><div><h3>${r.n}</h3><div class="when">${r.w}</div><ul>${r.t.map(x=>`<li>${x}</li>`).join('')}</ul><p style="margin-top:12px"><b>Examples:</b> ${r.e.join('; ')}.</p><div class="note" style="margin-top:8px">${r.vn}</div></div>`;
+ $('rvSel').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==i))}
+$('rvSel').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>revival(+b.dataset.v)));revival(0);
+
+/* ============ MORPH ============ */
+const MS=[
+ ['Classical','Stone temple front: Corinthian columns, entablature, pediment, steps. Walls carry the load, so windows are tall and narrow and separated by solid masonry.',['Stone and marble','Orders and ornament','Symmetry on a central axis']],
+ ['Classical modern','The same symmetry and rhythm, but columns become plain piers, the pediment and ornament go, and a concrete or steel frame hides behind the stone.',['Frame dressed in stone','Ornament stripped','Classical massing kept']],
+ ['Modern','A white box on pilotis. The frame carries everything, so the facade is free: a ribbon window runs the full width and the ground floor is open.',['Concrete, steel, glass','Clean lines, no ornament','Free plan and facade']],
+ ['Contemporary','The facade answers the climate: high-performance glass behind sun-shading fins, planted terraces and solar panels on the roof.',['Glass, shading, planting','Climate-shaped facade','Energy and sustainability']]];
+function morph(st){const svg=$('svM');const [w,h]=sizeOf(svg);const W=1000,H=Math.max(520,1000*h/w);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);const yG=H-50;let s=DEFS+L(0,yG,W,yG,'gnd');const cx=500;
+ if(st===0){const D0=Math.min(54,(yG-60)/14);const t=temple({cx,yG,n:6,D:D0,H:D0*10*0.78,ord:'corinthian',gap:1.6,pedi:true,relief:true,wall:true,acro:true});s+=t.s;s+=T(cx,t.top-20,'pediment',{fs:22,c:'tr',b:true});}
+ else if(st===1){const x0=200,x1=800,top=yG-380;s+=R(x0-20,yG-24,x1-x0+40,24,'st')+R(x0,top,x1-x0,356,'st')+R(x0-10,top-26,x1-x0+20,26,'st2');for(let i=0;i<7;i++){const x=x0+40+i*86.6;s+=R(x-14,top+10,28,346-20,'st2')}for(let i=0;i<6;i++){const x=x0+83+i*86.6;s+=R(x-18,top+40,36,120,'dk','opacity=".8"')+R(x-18,top+200,36,100,'dk','opacity=".8"')}s+=R(cx-30,yG-120,60,96,'dk');s+=T(cx,top-40,'flat parapet, plain piers',{fs:22,c:'tr',b:true})}
+ else if(st===2){const x0=170,x1=830,yb=yG-170,top=yb-170;for(let i=0;i<6;i++){const x=x0+30+i*120;s+=R(x-6,yb,12,170,'cn')}s+=P(`M${cx-160} ${yG}V${yb+40}Q${cx-60} ${yb+10} ${cx+40} ${yb+40}V${yG}Z`,'gl');s+=R(x0,top,x1-x0,170,'fl')+R(x0+20,top+60,x1-x0-40,56,'gl');for(let i=1;i<12;i++)s+=L(x0+20+i*(x1-x0-40)/12,top+60,x0+20+i*(x1-x0-40)/12,top+116,'ln1','style="stroke:var(--blue)"');s+=P(`M${cx} ${top}V${top-60}Q${cx+80} ${top-100} ${cx+150} ${top-50}Q${cx+190} ${top-30} ${cx+230} ${top-50}V${top}`,'fl');
+  s+=T(x0+60,yb+120,'pilotis',{fs:22,c:'tr',b:true,a:'start'})+T(cx,top+150,'ribbon window',{fs:22,c:'tb',b:true})+T(cx+120,top-110,'roof garden',{fs:22,c:'tg',b:true})}
+ else{const x0=230,x1=770,top=yG-420;s+=R(x0,top,x1-x0,420,'gl');for(let j=0;j<7;j++){const y=top+j*60;s+=R(x0-10,y,x1-x0+20,8,'cn');if(j>0)s+=R(x0-30,y-18,140,18,'gr')+C(x0-10,y-24,10,'gr')+C(x0+20,y-26,12,'gr')+C(x0+60,y-24,10,'gr')}for(let i=0;i<16;i++){const x=x0+160+i*24;s+=R(x,top+8,8,404,'cn','style="fill:var(--amberbg);stroke:var(--amber)"')}s+=P(`M${x0+40} ${top}l40 -30h120l-40 30Z`,'acb')+P(`M${x0+220} ${top}l40 -30h120l-40 30Z`,'acb');
+  s+=T(x1+20,top+200,'sun-shading fins',{fs:21,c:'ta',b:true,a:'start'})+T(x0-40,top+60,'planted terraces',{fs:21,c:'tg',b:true,a:'end'})+T(x0+200,top-46,'solar panels',{fs:21,c:'tb',b:true})}
+ s+=person(st===0?cx+450:cx+360,yG,st===0?Math.min(54,(yG-60)/14)*1.37:88);
+ svg.innerHTML=s;const m=MS[st];$('mInfo').innerHTML=`<h3>${m[0]}</h3><p>${m[1]}</p><div class="facts">${m[2].map(x=>`<div class="fact b">${x}</div>`).join('')}</div>`;
+ $('mS').value=st;$('mBtns').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==st));$('mTab').querySelectorAll('tbody tr').forEach(r=>r.classList.toggle('on',r.dataset.s==st))}
+let mSt=0;$('mS').addEventListener('input',()=>{mSt=+$('mS').value;morph(mSt)});$('mBtns').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{mSt=+b.dataset.v;morph(mSt)}));
+
+const GC=[
+ ['Materials','Classical: thick load-bearing stone or brick walls, small openings. Modern: a slender frame of concrete or steel with a light glass skin.',()=>{let s='';for(let j=0;j<9;j++)for(let i=0;i<4;i++)s+=R(30+i*36+(j%2)*18-(j%2?18:0),40+j*21,36,21,'st');s+=R(66,110,36,70,'dk');s+=T(100,250,'masonry',{fs:16,b:true});s+=R(230,40,150,190,'gl');[230,305,380].forEach(x=>s+=R(x-4,40,8,190,'cn'));[40,103,166,226].forEach(y=>s+=R(226,y,158,6,'cn'));s+=T(305,250,'frame + glass',{fs:16,b:true});return s}],
+ ['Aesthetics','Classical: framed window with architrave, pediment and sill. Modern: a plain opening or a continuous ribbon, no ornament.',()=>{let s=R(30,40,160,190,'st')+R(70,96,80,110,'dk')+R(62,90,96,8,'st2')+P('M58 90L110 62L162 90Z','st2')+R(62,206,96,8,'st2')+P('M62 98V206M158 98V206','ln');s+=R(220,40,160,190,'fl')+R(220,110,160,40,'gl');for(let i=1;i<5;i++)s+=L(220+i*32,110,220+i*32,150,'ln1','style="stroke:var(--blue)"');return s}],
+ ['Functionality','Classical: rooms arranged around a courtyard or atrium, walls fixed. Modern: an open free plan on a column grid, partitions that can move.',()=>{let s=R(30,40,160,180,'st')+R(80,90,60,80,'fl','style="fill:var(--green)"');[[30,90,50],[140,90,50]].forEach(([x,y,ww])=>s+=L(x,y,x+ww,y,'ln'));s+=L(30,170,80,170,'ln')+L(140,170,190,170,'ln')+L(110,40,110,90,'ln')+L(110,170,110,220,'ln')+T(110,134,'court',{fs:14,c:'tg'});s+=R(220,40,160,180,'fl');for(let i=0;i<3;i++)for(let j=0;j<3;j++)s+=R(236+i*64-5,56+j*74-5,10,10,'dk');s+=P('M250 100H320M330 150V200M290 160Q300 130 340 120','ln','style="stroke:var(--blue);stroke-dasharray:8 5;stroke-width:2.5"');return s}],
+ ['Design principles','Classical: rules refined over centuries (symmetry, proportion, order). Modern: experiment, new forms and structures.',()=>{let s=R(40,70,140,150,'st')+P('M40 70L110 36L180 70Z','st')+L(110,24,110,236,'ax');for(let i=0;i<3;i++)s+=R(56+i*44,100,20,40,'dk')+R(56+i*44,160,20,40,'dk');s+=P('M220 220L240 90L320 60L372 120L340 220Z','fl')+P('M260 130L340 100L350 170L270 190Z','gl')+P('M240 90L300 40L320 60','ln');return s}]];
+$('galC').innerHTML=GC.map(g=>`<figure><svg viewBox="0 0 410 260" role="img" aria-label="${g[0]} comparison">${DEFS}${g[2]()}</svg><figcaption><b>${g[0]}</b>${g[1]}</figcaption></figure>`).join('');
+(function(){let s=DEFS;const yG=400;s+=T(200,40,'Load-bearing walls',{fs:22,b:true})+T(640,40,'Frame: the five points',{fs:22,b:true});
+ s+=R(60,140,280,260,'st')+R(52,128,296,14,'st2');for(let j=0;j<2;j++)for(let i=0;i<3;i++)s+=R(96+i*90,170+j*110,30,60,'dk');s+=R(60,140,24,260,'fl','style="fill:url(#hatch);stroke:var(--ink)"')+R(316,140,24,260,'fl','style="fill:url(#hatch);stroke:var(--ink)"')+T(200,430,'walls carry the floors: small windows',{fs:16,c:'tm'});
+ const x0=470,x1=830;[[x0,300],[x0,190]].forEach(()=>{});s+=R(x0,300,x1-x0,14,'cn')+R(x0,186,x1-x0,14,'cn')+R(x0,96,x1-x0,14,'cn');[500,640,780].forEach(x=>{s+=R(x-5,314,10,86,'cn')+R(x-5,200,10,100,'cn')+R(x-5,110,10,76,'cn')});
+ s+=R(x0+10,214,x1-x0-20,40,'gl')+R(x0+10,124,x1-x0-20,40,'gl');s+=P(`M560 300V260M700 186V150`,'ln','style="stroke-dasharray:7 5;stroke:var(--blue);stroke-width:2.5"');s+=C(530,82,12,'gr')+C(560,78,16,'gr')+C(760,82,12,'gr')+R(600,72,120,24,'gr');
+ const call=(n,x,y,tx,ty,t)=>C(x,y,15,'acr','style="fill:var(--red);stroke:none"')+T(x,y+6,n,{fs:16,c:'tx',h:false,b:true}).replace('class="tx','style="fill:#fff" class="x')+L(x+15,y,tx-4,ty,'dim')+T(tx,ty+5,t,{fs:16,a:'start',b:true});
+ s+=call('1',520,370,850,370,'Pilotis')+call('2',580,280,850,290,'Free plan')+call('3',x1,240,850,240,'Free facade')+call('4',650,140,850,140,'Ribbon window')+call('5',640,70,850,70,'Roof garden');
+ s+=L(20,yG,880,yG,'gnd');$('sv5').innerHTML=s;})();
+
+/* ============ STYLES ============ */
+const FEAT={cap:'Columns with capitals',ped:'Triangular pediment',dome:'Dome',round:'Round arches',point:'Pointed arches',spire:'Spires, pinnacles, flying buttresses',rose:'Rose or stained-glass window',vert:'Strong vertical lines',thick:'Thick walls, small windows',rust:'Rusticated stone base',curve:'Curving, undulating facade',orn:'Rich ornament, sculpture, gilding',sym:'Strict symmetry',mans:'Mansard roof',organic:'Plant-like curves and ironwork',zig:'Zigzags, sunbursts, stepped setbacks',piers:'Plain piers instead of columns',flat:'Flat roof',pil:'Pilotis (building lifted on columns)',ribbon:'Ribbon windows or large glass areas',white:'Smooth white walls, no ornament',raw:'Exposed raw concrete',tech:'Exposed structure, pipes and services',tilt:'Tilted, fragmented forms',flow:'Continuous flowing curves',quote:'Playful historical quotes, bold colours',hip:'Tiled hipped roofs, deep eaves',green:'Planting, louvres, sun-breakers'};
+const FAM={cl:['Classical','var(--amber)'],md:['Medieval','var(--red)'],rv:['Revival','var(--vio)'],mo:['Modern','var(--blue)'],ct:['Contemporary / Vietnam','var(--ok)']};
+const STY=[
+ {k:'greek',n:'Greek classical',fam:'cl',y:[-700,-31],w:'c. 700–31 BC (Classical peak c. 480–323 BC)',f:['cap','ped','sym'],t:['Temples of stone on a stepped base','Doric and Ionic orders; Corinthian appears late','Post-and-lintel structure','Optical refinements: entasis, curved base'],e:['Parthenon, Athens (447–432 BC)','Erechtheion, Athens (421–406 BC)','Temple of Hephaestus, Athens (c. 449–415 BC)']},
+ {k:'roman',n:'Roman classical',fam:'cl',y:[-300,476],w:'c. 300 BC – AD 476',f:['cap','ped','dome','round','sym'],t:['Arches, vaults and domes in Roman concrete','Tuscan and Composite orders added','Orders applied to walls and stacked by storey','Baths, basilicas, amphitheatres, aqueducts'],e:['Pantheon (c. AD 113–125)','Colosseum (AD 70–80)','Pont du Gard (1st c. AD)']},
+ {k:'byzantine',n:'Byzantine',fam:'md',y:[330,1453],w:'AD 330–1453',f:['dome','round','thick','orn'],t:['Central dome on pendentives over a square','Semi-domes and clustered domes','Brick outside, gold mosaics and marble inside','Greek-cross plans'],e:['Hagia Sophia, Istanbul (532–537)','San Vitale, Ravenna (547)','St Mark\'s Basilica, Venice (from 1063)']},
+ {k:'romanesque',n:'Romanesque',fam:'md',y:[1000,1200],w:'c. 1000–1200',f:['round','thick','sym'],t:['Massive walls and piers','Round arches, barrel and groin vaults','Small windows, dark interiors','Twin west towers, arcaded bands'],e:['Speyer Cathedral (1030–1106)','Durham Cathedral (1093–1133)','Pisa Cathedral (begun 1063)']},
+ {k:'gothic',n:'Gothic',fam:'md',y:[1140,1520],w:'c. 1140–1520',f:['point','spire','rose','vert','orn'],t:['Pointed arches and rib vaults','Flying buttresses carry the thrust outside','Thin walls, huge stained-glass windows','Height and light as the goal'],e:['Basilica of Saint-Denis choir (1140–1144)','Notre-Dame de Paris (1163–1345)','Chartres Cathedral (1194–1220)']},
+ {k:'renaissance',n:'Renaissance',fam:'cl',y:[1400,1600],w:'c. 1400–1600',f:['cap','ped','dome','round','rust','sym'],t:['Revival of Roman orders and domes','Proportion by simple ratios and geometry','Rusticated palazzo base, strong crowning cornice','Centrally planned churches'],e:['Florence Cathedral dome (Brunelleschi, 1420–1436)','Palazzo Medici Riccardi (begun 1444)','Villa Rotonda (Palladio, begun 1567)']},
+ {k:'baroque',n:'Baroque',fam:'cl',y:[1600,1750],w:'c. 1600–1750',f:['cap','ped','dome','curve','orn','sym'],t:['Classical orders made dramatic','Curving, convex and concave facades','Broken pediments, scrolls, ovals','Light, sculpture and painting combined'],e:['Sant\'Andrea al Quirinale (Bernini, 1658–1670)','San Carlo alle Quattro Fontane (Borromini, 1638–1641)','Palace of Versailles (1661–1710)']},
+ {k:'neoclassical',n:'Neo-classical',fam:'rv',y:[1750,1850],w:'c. 1750–1850',f:['cap','ped','dome','sym'],t:['Return to correct Greek and Roman forms','Temple-front porticoes, domes on drums','Plain walls, restrained ornament','Public and civic buildings'],e:['Panthéon, Paris (1758–1790)','British Museum (1823–1852)','US Capitol (from 1793)']},
+ {k:'gothrev',n:'Gothic Revival',fam:'rv',y:[1740,1900],w:'c. 1740–1900',f:['point','spire','vert','orn'],t:['Medieval Gothic forms on modern buildings','Pointed windows, pinnacles, towers','Often asymmetrical, picturesque','Churches, parliaments, universities'],e:['Palace of Westminster (1840–1870)','Strawberry Hill House (from 1749)','Cologne Cathedral completion (1842–1880)']},
+ {k:'beauxarts',n:'Beaux-Arts',fam:'rv',y:[1830,1920],w:'c. 1830–1920',f:['cap','rust','mans','orn','sym','round'],t:['Academic classicism of the École des Beaux-Arts','Rusticated base, paired columns, attic, mansard','Lavish sculpture and cartouches','Axial plans and grand staircases'],e:['Palais Garnier, Paris (1861–1875)','Grand Central Terminal, New York (1913)','Hanoi Opera House (1901–1911)']},
+ {k:'artnouveau',n:'Art Nouveau',fam:'mo',y:[1890,1910],w:'c. 1890–1910',f:['organic','curve','orn'],t:['Whiplash lines from plants and nature','Iron and glass used decoratively','Rejects historical copying','Total design: building, furniture, details'],e:['Hôtel Tassel, Brussels (Horta, 1893)','Casa Batlló, Barcelona (Gaudí, 1904–1906)','Paris Métro entrances (Guimard, 1900)']},
+ {k:'artdeco',n:'Art Deco',fam:'mo',y:[1920,1940],w:'c. 1920–1940',f:['zig','vert','orn','sym'],t:['Geometric ornament: zigzags, chevrons, sunbursts','Stepped setbacks on towers','Strong verticals, rich materials','Machine-age glamour'],e:['Chrysler Building, New York (1930)','Empire State Building (1931)','Da Lat Railway Station (1932–1938)']},
+ {k:'stripped',n:'Classical modern (stripped classicism)',fam:'rv',y:[1920,1960],w:'c. 1920–1960 and since',f:['piers','flat','sym'],t:['Classical symmetry and rhythm','Columns simplified to plain piers','Little ornament, thin cornice','Frame inside a stone skin'],e:['Folger Shakespeare Library (1932)','Palais de Tokyo, Paris (1937)','Many civic buildings']},
+ {k:'modernism',n:'Modernism / International Style',fam:'mo',y:[1920,1970],w:'c. 1920–1970',f:['pil','ribbon','white','flat'],t:['Form follows function','Concrete and steel frame, glass skin','No ornament, flat roofs, white walls','Free plan and free facade'],e:['Bauhaus, Dessau (Gropius, 1925–1926)','Villa Savoye, Poissy (1928–1931)','Barcelona Pavilion (Mies, 1929)']},
+ {k:'brutalism',n:'Brutalism',fam:'mo',y:[1950,1980],w:'c. 1950–1980',f:['raw','flat','thick'],t:['Raw, board-marked concrete (béton brut)','Heavy, sculptural masses','Deep-set windows, repeated units','Housing, universities, civic centres'],e:['Unité d\'Habitation, Marseille (1947–1952)','Barbican Estate, London (1965–1982)','Boston City Hall (1968)']},
+ {k:'postmodern',n:'Postmodernism',fam:'ct',y:[1965,1995],w:'c. 1965–1995',f:['quote','ped','sym'],t:['"Less is a bore" (Venturi)','Historical elements quoted with irony','Bold colour, oversized symbols','Facade as sign and message'],e:['Vanna Venturi House (1964)','Portland Building (Graves, 1982)','AT&T Building, New York (1984)']},
+ {k:'hightech',n:'High-tech',fam:'ct',y:[1970,2026],w:'c. 1970 to today',f:['tech','ribbon'],t:['Structure and services shown on the outside','Steel, glass, prefabricated parts','Flexible open floors','Industrial precision'],e:['Centre Pompidou, Paris (1977)','HSBC Building, Hong Kong (1985)','Lloyd\'s Building, London (1986)']},
+ {k:'decon',n:'Deconstructivism',fam:'ct',y:[1982,2026],w:'c. 1982 to today',f:['tilt'],t:['Fragmented, tilted and colliding volumes','Rejects harmony and right angles','Complex geometry made buildable by computers','Named by the 1988 MoMA exhibition'],e:['Vitra Fire Station (Hadid, 1993)','Guggenheim Museum Bilbao (Gehry, 1997)','Jewish Museum Berlin (Libeskind, 2001)']},
+ {k:'parametric',n:'Parametricism',fam:'ct',y:[2000,2026],w:'c. 2000 to today',f:['flow','ribbon'],t:['Forms generated by algorithms and parameters','Smooth continuous surfaces','Facade panels all slightly different','Digital fabrication'],e:['Heydar Aliyev Center, Baku (2012)','Galaxy Soho, Beijing (2012)','Many recent airports and stadiums']},
+ {k:'indochine',n:'Indochine (Vietnam)',fam:'ct',y:[1920,1945],w:'c. 1920–1945',f:['hip','sym','round','green'],t:['French classical plans with Vietnamese and Asian roofs','Layered tiled roofs, deep eaves, brackets','Verandas and louvres for the tropical climate','Promoted by Ernest Hébrard in Hanoi'],e:['Louis Finot Museum, now National Museum of Vietnamese History (1926–1932)','Indochina University, Hanoi (1926)','Many villas of the period']},
+ {k:'saigonmod',n:'Saigon modernism (Vietnam)',fam:'ct',y:[1955,1975],w:'c. 1955–1975',f:['green','flat','piers','ribbon'],t:['Modernism adapted to the tropics','Concrete sun-breakers and fins, breeze-block walls (bông gió)','Deep overhangs, cross ventilation','Vietnamese architects trained in France and at home'],e:['Independence (Reunification) Palace (Ngô Viết Thụ, 1962–1966)','Many schools, hospitals and apartment blocks in Saigon']},
+ {k:'tropicalvn',n:'Contemporary tropical (Vietnam)',fam:'ct',y:[2000,2026],w:'c. 2000 to today',f:['green','flat'],t:['Green facades and roof trees','Natural ventilation and shading instead of air conditioning','Local materials: bamboo, brick, concrete','Narrow tube-house sites turned into gardens'],e:['Bamboo Wing (Vo Trong Nghia, 2009)','Stacking Green, Ho Chi Minh City (2011)','House for Trees (2014)']}];
+const tx=y=>{const S=[[-700,0,0,0.12],[0,1000,0.12,0.3],[1000,1700,0.3,0.5],[1700,2030,0.5,1]];for(const [a,b,u,v] of S)if(y<=b)return u+(Math.max(y,a)-a)/(b-a)*(v-u);return 1};
+let sSel='greek',sFam='all';
+function timeline(){const list=STY.filter(s=>sFam==='all'||s.fam===sFam);const W=1000,x0=240,x1=980,rh=32,top=50;const H=top+list.length*rh+20;const X=y=>x0+(x1-x0)*tx(y);
+ let s=DEFS;[[-700,'700 BC'],[0,'AD 1'],[500,'500'],[1000,'1000'],[1400,'1400'],[1700,'1700'],[1800,'1800'],[1900,'1900'],[1950,'1950'],[2000,'2000']].forEach(([y,l])=>{s+=L(X(y),top-8,X(y),H-10,'ext')+T(X(y),top-16,l,{fs:15,c:'tm'})});
+ s+=L(X(2026),top-8,X(2026),H-10,'dimr')+T(X(2026)-4,H-2,'2026',{fs:14,c:'tr',a:'end'});
+ list.forEach((st,i)=>{const y=top+i*rh;const a=X(st.y[0]),b=X(st.y[1]);const on=st.k===sSel;
+  s+=`<g class="row${on?' on':''}" data-k="${st.k}" tabindex="0" role="button" aria-label="${st.n}">`+R(0,y,W,rh,'hot','style="fill:transparent;stroke:none"')+`<rect class="bar" x="${a}" y="${y+6}" width="${Math.max(6,b-a)}" height="${rh-12}" rx="4" style="fill:${FAM[st.fam][1]};stroke:var(--ink);stroke-width:${on?3:0};opacity:${on?1:.8}"/>`+T(x0-12,y+rh/2+6,st.n.replace(/ \(.*\)/,'').replace(' / International Style',''),{fs:17,a:'end',b:on,c:on?'tx':'tx'})+'</g>'});
+ const svg=$('svTL');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+ svg.querySelectorAll('g.row').forEach(g=>{const go=()=>{sSel=g.dataset.k;timeline();styleDetail();gallery()};g.addEventListener('click',go);g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go()}})})}
+function styleDetail(){const st=STY.find(x=>x.k===sSel);$('sDet').innerHTML=`<div>${SVGS(st.k)}</div><div><span class="fam" style="color:${FAM[st.fam][1]};border-color:${FAM[st.fam][1]}">${FAM[st.fam][0]}</span><h3 style="margin-top:6px">${st.n}</h3><div class="when">${st.w}</div><ul>${st.t.map(x=>`<li>${x}</li>`).join('')}</ul><p style="margin:10px 0 4px"><b>Key buildings</b></p><ul>${st.e.map(x=>`<li>${x}</li>`).join('')}</ul><p style="font-size:19px;color:var(--mute);margin-top:8px">Look for: ${st.f.map(f=>FEAT[f].toLowerCase()).join('; ')}.</p></div>`}
+function gallery(){$('sGal').innerHTML=STY.filter(s=>sFam==='all'||s.fam===sFam).map(st=>`<button class="scard f-${st.fam}${st.k===sSel?' on':''}" data-k="${st.k}">${SVGS(st.k,'aria-hidden="true"')}<b>${st.n}</b><span>${st.w}</span></button>`).join('');
+ $('sGal').querySelectorAll('.scard').forEach(b=>b.addEventListener('click',()=>{sSel=b.dataset.k;timeline();styleDetail();gallery();$('sDet').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})}))}
+seg('sFam',v=>{sFam=v;const l=STY.filter(s=>v==='all'||s.fam===v);if(!l.find(s=>s.k===sSel))sSel=l[0].k;timeline();styleDetail();gallery()});
+timeline();styleDetail();gallery();
+
+/* ============ IDENTIFIER ============ */
+$('iFeat').innerHTML=Object.entries(FEAT).map(([k,v])=>`<label><input type="checkbox" value="${k}">${v}</label>`).join('');
+function identify(){const sel=[...$('iFeat').querySelectorAll('input:checked')].map(i=>i.value);
+ if(!sel.length){$('iRes').innerHTML='<div class="hint">Tick at least one feature to see matching styles.</div>';return}
+ const sc=STY.map(st=>{const m=st.f.filter(f=>sel.includes(f)).length;return {st,m,j:m/(sel.length+st.f.length-m)}}).filter(x=>x.m>0).sort((a,b)=>b.j-a.j||b.m-a.m).slice(0,5);
+ if(!sc.length){$('iRes').innerHTML='<div class="hint">No style in this list has all of that. Try fewer features.</div>';return}
+ $('iRes').innerHTML=sc.map((x,i)=>`<div class="match">${SVGS(x.st.k,'aria-hidden="true"')}<div><b style="font-size:23px">${i+1}. ${x.st.n}</b> <span class="fam" style="color:${FAM[x.st.fam][1]};border-color:${FAM[x.st.fam][1]}">${x.st.w}</span><div class="mb"><span style="width:${Math.round(x.j*100)}%"></span></div><small>Match ${Math.round(x.j*100)}%: ${x.m} of your ${sel.length} features; the style's other traits: ${x.st.f.filter(f=>!sel.includes(f)).map(f=>FEAT[f].toLowerCase()).join('; ')||'none'}</small></div></div>`).join('')}
+$('iFeat').addEventListener('change',identify);
+const setF=a=>{$('iFeat').querySelectorAll('input').forEach(i=>i.checked=a.includes(i.value));identify()};
+$('iClr').addEventListener('click',()=>setF([]));$('iEx1').addEventListener('click',()=>setF(['cap','rust','mans','orn','sym']));$('iEx2').addEventListener('click',()=>setF(['pil','ribbon','white','flat']));$('iEx3').addEventListener('click',()=>setF(['point','spire','rose','vert']));identify();
+
+/* ============ VIETNAM ============ */
+$('vnTl').innerHTML=[['1860s–1920s','French classical and Beaux-Arts: opera houses, city halls, cathedrals, the Governor-General\'s palace'],['1920s–1945','Indochine style: French plans, Asian roofs, verandas (Hébrard)'],['1955–1975','Saigon modernism: concrete sun-breakers, breeze blocks, tropical modern'],['1986–today','Đổi Mới: international styles, high-rises, and a new green tropical architecture']].map((x,i)=>`<li${i===3?' class="now"':''}><b>${x[0]}</b><span>${x[1]}</span></li>`).join('');
+const GV=[
+ ['Hanoi Opera House (1901–1911)','Beaux-Arts, modelled on the Palais Garnier in Paris: arched loggia, paired columns, mansard roof and sculpture.',()=>DRAW.beauxarts()],
+ ['Saigon Notre-Dame Cathedral (1877–1880)','Romanesque Revival in red brick shipped from Marseille, with two bell towers; the spires were added in 1895.',()=>{let s=R(92,82,56,150,'acr','style="fill:var(--redbg);stroke:var(--ink)"')+R(252,82,56,150,'acr','style="fill:var(--redbg);stroke:var(--ink)"')+P('M92 82L120 14L148 82Z','cn')+P('M252 82L280 14L308 82Z','cn')+R(148,112,104,120,'acr','style="fill:var(--redbg);stroke:var(--ink)"')+P('M148 112L200 80L252 112Z','acr','style="fill:var(--redbg);stroke:var(--ink)"')+C(200,140,16,'fl')+P('M178 232V200A22 22 0 0 1 222 200V232Z','dk')+archWin(110,110,20,34)+archWin(270,110,20,34)+archWin(110,170,20,40)+archWin(270,170,20,40)+C(120,96,7,'fl')+C(280,96,7,'fl');return s+ground()}],
+ ['Louis Finot Museum, Hanoi (1926–1932)','Ernest Hébrard\'s Indochine landmark, now the National Museum of Vietnamese History: an octagonal hall under a layered tiled roof.',()=>DRAW.indochine()],
+ ['Da Lat Railway Station (1932–1938)','Art Deco with three steep gables said to echo the peaks of the Lang Biang plateau, and coloured glass.',()=>{let s=R(40,150,320,82,'st');[[80,'acr'],[200,'acb'],[320,'acr']].forEach(([x])=>{s+=P(`M${x-46} 150L${x} 54L${x+46} 150Z`,'st2')+P(`M${x-26} 150L${x} 96L${x+26} 150Z`,'gl')});for(let i=0;i<8;i++)s+=R(52+i*38,170,22,40,'gl');return s+ground()}],
+ ['Independence (Reunification) Palace (1962–1966)','Ngô Viết Thụ\'s tropical modernism: a screen of slender concrete fins shaped like bamboo shades the glazed floors behind.',()=>DRAW.saigonmod()],
+ ['Stacking Green, HCMC (2011)','Vo Trong Nghia Architects: a tube house whose front and back are layers of planter boxes that shade and filter the air.',()=>DRAW.tropicalvn()]];
+$('galV').innerHTML=GV.map(g=>`<figure><svg viewBox="0 0 400 260" role="img" aria-label="${g[0]}">${DEFS}${g[2]()}</svg><figcaption><b>${g[0]}</b>${g[1]}</figcaption></figure>`).join('');
+
+/* ============ PRESERVATION ============ */
+const LAD=[['Maintenance','Continuous care: clear gutters and drains, fix roof tiles, repaint. The cheapest and most effective step.','Keep water out and the building in use.'],
+ ['Preservation','Stabilise the fabric as it is and slow decay: stitch cracks, tie walls, treat damp. No attempt to make it look new.','Original material stays, scars and all.'],
+ ['Restoration','Return to a known earlier state by removing later additions or reassembling original parts. The Venice Charter says restoration stops where conjecture begins.','Only on firm evidence: drawings, photos, fragments.'],
+ ['Reconstruction','Rebuild lost parts with new material, based on documents. Justified for small missing elements or after disaster.','New work should be identifiable on close inspection.'],
+ ['Adaptive reuse','Give the building a new use that keeps its character: warehouse to gallery, villa to restaurant, factory to office.','Change the inside sensitively; keep the facade and key spaces.'],
+ ['New addition','Add a wing or storey in a clearly contemporary design that respects the old scale, rhythm and materials.','Distinguishable, reversible where possible, subordinate in scale.']];
+let lSel=2;function ladder(){$('lad').innerHTML=LAD.map((l,i)=>`<button aria-pressed="${i===lSel}" data-i="${i}"><i>${i+1}</i><span><b>${l[0]}</b><br>${l[1]}</span></button>`).join('');
+ $('lad').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{lSel=+b.dataset.i;ladder()}));
+ let s=DEFS;const yG=380;const fx=60,fw=360;s+=R(fx,150,fw,230,'st')+R(fx-8,140,fw+16,12,'st2')+P(`M${fx+90} 140L${fx+180} 96L${fx+270} 140Z`,'st');for(let i=0;i<4;i++){const x=fx+30+i*90;s+=R(x,180,40,70,'dk','opacity=".8"')+R(x,280,40,70,'dk','opacity=".8"')}
+ if(lSel===0){s+=P(`M${fx+fw} 152v40h22v188`,'ln','style="stroke:var(--blue);stroke-width:5"')+T(fx+fw+30,200,'clear gutters',{fs:16,c:'tb',a:'start',b:true})+T(fx+fw+30,224,'and drains',{fs:16,c:'tb',a:'start',b:true})}
+ if(lSel===1){s+=P(`M${fx+150} 160l10 30-8 20 12 30-6 22`,'ln','style="stroke:var(--red);stroke-width:2.5"');for(let i=0;i<4;i++)s+=L(fx+140,186+i*16,fx+176,186+i*16,'ln','style="stroke:var(--blue);stroke-width:3"');s+=T(fx+fw+20,200,'crack stitched',{fs:16,c:'tb',a:'start',b:true})}
+ if(lSel===2){s+=P(`M${fx+90} 140L${fx+180} 96L${fx+270} 140`,'ln','style="stroke:var(--ok);stroke-width:4"');for(let i=0;i<5;i++)s+=C(fx+120+i*30,128,5,'gr');s+=T(fx+fw+20,120,'missing ornament',{fs:16,c:'tg',a:'start',b:true})+T(fx+fw+20,144,'reinstated from',{fs:16,c:'tg',a:'start',b:true})+T(fx+fw+20,168,'old photos',{fs:16,c:'tg',a:'start',b:true})}
+ if(lSel===3){s+=R(fx+fw/2,150,fw/2,230,'fl','style="fill:var(--bluebg);stroke:var(--blue);stroke-dasharray:8 5;stroke-width:2.5"');s+=T(fx+fw*0.75,270,'rebuilt half',{fs:18,c:'tb',b:true})}
+ if(lSel===4){s+=R(fx+20,170,fw-40,190,'gl','style="opacity:.55;fill:var(--glass)"');for(let j=0;j<3;j++)s+=L(fx+20,230+j*45,fx+fw-20,230+j*45,'ln','style="stroke:var(--blue)"');s+=R(fx+120,356,120,24,'ac')+T(fx+180,374,'GALLERY',{fs:16,b:true,h:false})}
+ if(lSel===5){s+=R(fx+fw+20,190,150,190,'gl')+R(fx+fw+14,182,162,10,'cn');for(let i=1;i<4;i++)s+=L(fx+fw+20+i*37.5,190,fx+fw+20+i*37.5,380,'ln1','style="stroke:var(--blue)"');s+=L(fx+fw+10,150,fx+fw+10,380,'ln1','style="stroke-dasharray:4 4"')+T(fx+fw+95,170,'new glass wing',{fs:16,c:'tb',b:true})}
+ s+=L(10,yG,630,yG,'gnd');$('svL').innerHTML=s;$('ladInfo').innerHTML=`<div class="fact b"><b>${LAD[lSel][0]}</b>${LAD[lSel][2]}</div>`}
+ladder();
+$('pCheck').innerHTML=['Measure and photograph the building before any work','Research its history: original drawings, old photos, later changes','Check its legal status: listed relic, or inside a protected zone?','Assess condition: structure, damp, cracks, roof, services','State its significance: what must not be lost','Choose the lightest intervention that works','Make new work distinguishable and, where possible, reversible','Get approval from the competent authority before work on a listed relic'].map(t=>`<li><label><input type="checkbox"><span>${t}</span></label></li>`).join('');
+
+/* ============ SOURCE CHECK ============ */
+const CHK=[
+ ['"The three main types of columns are Doric, Ionic and Corinthian."','Right for the Greeks. The Romans added Tuscan and Composite; Renaissance writers (Serlio 1537, Vignola 1562) fixed the canon of five orders.','Five orders in the Orders builder; the PDF\'s three in the anatomy tab.'],
+ ['Pediment "is supported by columns".','Simplified. The pediment rests on the entablature, which rests on the columns.','Drawn on the entablature.'],
+ ['Greek Classical "emerged in the 5th century BC" and used Doric, Ionic and Corinthian.','The Classical period is c. 480–323 BC, but Doric and Ionic were developed in the Archaic period (7th–6th c. BC). Corinthian appeared late in the 5th c. BC and was rarely used outside until the Hellenistic period.','Dates and order history as checked.'],
+ ['Temple of Olympian Zeus, Athens, as a Greek Classical example.','Begun c. 520 BC, abandoned, resumed in the 2nd c. BC and completed under Hadrian in AD 131/132, with Corinthian columns. It is better described as Hellenistic-Roman.','Parthenon, Erechtheion, Temple of Hephaestus as the Greek examples.'],
+ ['Roman Classical "emerged in the 1st century BC".','Roman building is older; arches and concrete were in use by the 2nd c. BC. The 1st c. BC is the era of Vitruvius and Augustus, when the classical Roman language matured.','Kept, with that note.'],
+ ['"Palazzo Medici Riccardo".','The name is Palazzo Medici Riccardi (after the Riccardi family who bought it in 1659).','Corrected spelling.'],
+ ['St Peter\'s Basilica as Renaissance Classical.','Begun 1506 in the High Renaissance, but finished in 1626; Maderno\'s nave and facade and Bernini\'s piazza are Baroque.','Listed as Renaissance and Baroque.'],
+ ['Classical Revival "popularized during the Beaux-Arts movement in France".','Beaux-Arts is itself the academic style of the École des Beaux-Arts in Paris. In the US, the "Classical Revival" took off after the 1893 Chicago World\'s Fair, designed largely by Beaux-Arts-trained architects.','Shown together as Classical Revival / Beaux-Arts.'],
+ ['Modern architects "prioritize sustainability".','True of contemporary practice. Early modernism (1920s–1960s) relied on mechanical heating and cooling and paid little attention to energy.','Sustainability placed in the Contemporary stage of the morph.'],
+ ['Golden ratio and classical proportion.','The PDF does not claim it. Popular claims that the Parthenon was designed on the golden ratio are disputed; Vitruvius used whole-number modules.','The golden ratio is offered as one overlay among several.'],
+ ['Pantheon dimensions on this page.','Interior diameter and height both about 43.3 m is the standard figure; oculus about 8–9 m.','43.3 m drawn.'],
+ ['Law on Cultural Heritage.','Law 45/2024/QH15 was confirmed in force from 1 Jul 2025. Later consolidated texts (66/VBHN-VPQH 2025, 51/VBHN-VPQH 2026) suggest amendments whose content was not checked.','Shown with a Verify tag.'+V]];
+$('chkT').innerHTML=CHK.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+
+/* ============ QUIZ ============ */
+const QZ=[
+ ['Which three parts make up the entablature, from bottom to top?',['Cornice, frieze, architrave','Architrave, frieze, cornice','Base, shaft, capital','Frieze, architrave, pediment'],1,'Architrave on the columns, frieze in the middle, cornice on top.'],
+ ['Which order has scroll-shaped volutes on its capital?',['Doric','Tuscan','Ionic','Corinthian'],2,'Ionic. Composite also has volutes, on top of Corinthian leaves.'],
+ ['In Vignola\'s rules, a Corinthian column 10 m high has a lower diameter of about…',['0.8 m','1.0 m','1.25 m','1.43 m'],1,'Corinthian = 10 D, so D = 10 ÷ 10 = 1.0 m.'],
+ ['Why do classical porticoes have an even number of columns?',['To save stone','So a bay, not a column, sits on the central axis for the door','Because odd numbers were unlucky','To fit the triglyphs'],1,'Even columns give an odd number of bays, with the middle bay on the axis.'],
+ ['Which pair are the two orders the Romans added?',['Doric and Ionic','Tuscan and Composite','Ionic and Corinthian','Corinthian and Composite'],1,'Tuscan and Composite are Roman; the other three are Greek.'],
+ ['What let Roman buildings span far wider than Greek ones?',['Marble lintels','The arch, vault and dome in Roman concrete','Steel beams','Timber trusses only'],1,'Arches carry load in compression, which stone and concrete resist well.'],
+ ['The Pantheon\'s rotunda fits a sphere of about…',['20 m','43 m','68 m','100 m'],1,'Interior diameter and height to the oculus are both about 43.3 m.'],
+ ['Which style uses pointed arches, rib vaults and flying buttresses?',['Romanesque','Gothic','Baroque','Byzantine'],1,'Gothic, from Saint-Denis in the 1140s.'],
+ ['The Hanoi Opera House is best described as…',['Gothic Revival','Beaux-Arts','Brutalist','Art Nouveau'],1,'Beaux-Arts, modelled on the Palais Garnier in Paris.'],
+ ['Which is NOT one of Le Corbusier\'s five points?',['Pilotis','Free facade','Roof garden','Rusticated base'],3,'The five are pilotis, free plan, free facade, ribbon window and roof garden.'],
+ ['"Classical Modern" (stripped classicism) keeps…',['Full Corinthian capitals','Classical symmetry and rhythm, with plain piers','Flying buttresses','Free-form curves'],1,'It keeps the order of the facade but strips the ornament.'],
+ ['Raw board-marked concrete and heavy sculptural masses mark…',['High-tech','Brutalism','Art Deco','Parametricism'],1,'Brutalism, from béton brut, raw concrete.'],
+ ['Which building shows its structure and services on the outside?',['Villa Savoye','Centre Pompidou','Parthenon','Palazzo Medici Riccardi'],1,'The Centre Pompidou (1977), a key High-tech building.'],
+ ['In the Venice Charter, restoration must stop where…',['the budget ends','conjecture begins','the owner says','the original architect\'s drawings end'],1,'Restoration is based on evidence, not guesswork.'],
+ ['The Indochine style of 1920s–1940s Vietnam combined…',['Gothic towers with glass walls','French classical plans with Asian layered tiled roofs and verandas','Brutalist concrete with neon','Parametric curves with bamboo'],1,'Promoted by Ernest Hébrard, as at the Louis Finot Museum.']];
+let qi=0,qs=0;
+function quiz(){const box=$('quizBox');if(qi>=QZ.length){box.innerHTML=`<div class="q">You scored ${qs} of ${QZ.length}.</div><p>${qs>=12?'Excellent: you can read a facade.':qs>=8?'Good. Revisit the tabs for the ones you missed.':'Worth another look at the Orders and Styles tabs.'}</p><button class="btn dark" id="qr">Start again</button>`;$('qr').addEventListener('click',()=>{qi=qs=0;quiz()});return}
+ const [q,o,a,ex]=QZ[qi];let done=false;
+ box.innerHTML=`<div style="font-size:18px;color:var(--mute)">Question ${qi+1} of ${QZ.length} · score ${qs}</div><div class="progress"><div style="width:${qi/QZ.length*100}%"></div></div><div class="q">${q}</div>${o.map((t,i)=>`<button class="opt" data-i="${i}">${t}</button>`).join('')}<div id="qf"></div>`;
+ box.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{if(done)return;done=true;const i=+b.dataset.i;if(i===a)qs++;box.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===a)x.classList.add('right');else if(+x.dataset.i===i)x.classList.add('wrong')});
+  $('qf').innerHTML=`<div class="fb"><b>${i===a?'Right.':'Not quite.'}</b> ${ex}</div><button class="btn dark" id="qn">${qi+1<QZ.length?'Next question':'See score'}</button>`;$('qn').addEventListener('click',()=>{qi++;quiz()});$('qn').focus()}))}
+quiz();
+
+/* ============ TABS ============ */
+const NAMES=['anatomy','orders','principles','types','revival','compare','styles','identify','vietnam','preserve','check','quiz'];
+const DRAWS={anatomy,orders:builder,principles:propTool,compare:()=>morph(mSt)};
+let cur='anatomy';
+function show(id){if(!NAMES.includes(id))id='anatomy';cur=id;document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);if(DRAWS[id])DRAWS[id]()}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);const nav=document.querySelector('nav.tabs');if(scrollY>nav.offsetTop)window.scrollTo({top:nav.offsetTop})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});
+tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+const ro=new ResizeObserver(()=>{if(DRAWS[cur])DRAWS[cur]()});['svA','svO','svP','svM'].forEach(i=>ro.observe($(i)));
+show(location.hash.slice(1)||'anatomy');
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>
