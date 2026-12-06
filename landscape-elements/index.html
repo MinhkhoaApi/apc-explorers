@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Landscape elements explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical design-office guide; calm, exact, no hype.
+   IDEA: a landscape construction drawing set: every element drawn in plan or section, sized by live tools.
+   PICTURE: garden element map; live step, ramp, paving, wall, pond, pergola and planter sections; ~45 annotated details.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red, construction blue, water and planting tints; Arial 23px, same family as the series.
+   LAYOUT: full width; element map first; wrapped tabs. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}h3{font-size:25px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 21px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+@media(max-width:600px){#fig{height:360px}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:21px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:88px;font:21px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:21px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.btn{font:bold 20px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(51px,5vw,74px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:21px}
+.fact b{display:block;font-size:17px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:21px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:23px;margin-bottom:6px}.term p{font-size:21px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+td[data-r]{cursor:pointer;font-weight:bold;font-size:25px;white-space:nowrap}
+td[data-r]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+td.v0{color:var(--ok)}td.v3,td.v4{color:var(--amber);background:var(--amberbg)}td.v6{color:var(--red);background:var(--redbg)}
+td.hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fact.w{border-color:var(--red);background:var(--redbg)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:21px}.cmp thead th:first-child{width:22%}
+.bars{display:grid;gap:10px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:34px;line-height:34px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--blue)}.bar span.x{background:var(--amber)}
+.tl{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl li{position:relative;padding:22px 16px 0 0}.tl li::before{content:"";position:absolute;top:-13px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}.tl li.now::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block;font-size:21px}.tl span{font-size:20px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 200px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:20px;background:var(--bg)}
+.flow.house li{border-top-color:var(--red)}.flow.plan li{border-top-color:var(--ok)}
+.flow li b{display:block;font-size:21px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.check{list-style:none;padding:0;margin:10px 0}.check li{border-bottom:1px solid var(--line)}.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:21px}.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.tag{font-size:15px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+.codes td,.codes th{text-align:left;font-size:20px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:30px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}.lay h3{margin-bottom:4px}.lay .fig{height:400px;margin:10px 0}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:20px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:20px;margin:10px 0 0}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:23px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}.lk li:last-child{border:0}
+.tpls{display:grid;gap:12px}.tpls details{border:1px solid var(--line);border-radius:10px;padding:0 16px}.tpls summary{cursor:pointer;font-weight:bold;padding:14px 0;min-height:44px}
+.tpls pre{white-space:pre-wrap;font:20px/1.6 Arial,sans-serif;background:var(--paper);padding:14px;border-radius:8px;margin:0 0 10px}.tpls .btn{margin-bottom:14px}
+.mini table{font-size:18px}.mini th,.mini td{padding:6px 8px}.mini td[data-r]{font-size:21px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:16px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.zones{display:grid;gap:14px}
+.zone{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.zone h3{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.key{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:21px}
+.k1{background:var(--red)}.k2{background:var(--amber)}.k3{background:var(--blue)}.k4{background:var(--ink);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:20px 0 0;border-left:4px solid var(--line)}
+.steps li{position:relative;padding:0 0 26px 28px}
+.steps li::before{content:"";position:absolute;left:-13px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.quiz{max-width:900px}
+.q{font-size:28px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:23px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:20px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){body{font-size:21px}.big{font-size:51px}th,td{padding:8px}td[data-r]{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+
+[hidden]{display:none!important}
+.ctl label.tog{justify-content:flex-start;font-weight:normal;margin:0}
+@media(min-width:1101px){.fa{position:sticky;top:76px}}
+.bar div span,.pair .tr span{color:light-dark(#fff,#0b0f14)!important}
+.gauge{display:grid;gap:8px;margin:12px 0}.gauge .bar{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+.bar span.r{background:var(--red)}.bar span.g{background:var(--ok)}.bar span.k{background:var(--mute)}
+.formula{font-size:clamp(23px,2.4vw,32px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.formula sub{font-size:.65em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+.work{font-size:21px;background:var(--bg);border-left:6px solid var(--blue);padding:12px 16px;margin:10px 0;border-radius:4px}
+.work code{font:21px Arial,sans-serif;font-weight:bold}
+td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.heat td[data-t]{cursor:pointer;font-size:22px}.heat td[data-t]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+.heat td[data-t]:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tblpick{margin:0 0 14px}
+.st{font-size:16px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:21px}.src td:last-child{white-space:nowrap}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:16px}
+.cnt ul{list-style:none;padding:0;margin:0}.cnt li{padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative;font-size:21px}
+.cnt li::before{position:absolute;left:4px;top:8px;font-weight:bold;font-size:25px}
+.cnt .yes li::before{content:"✓";color:var(--red)}.cnt .no li::before{content:"✕";color:var(--ok)}
+.pair{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px;margin:8px 0}
+.pair .tr{display:grid;gap:3px}.pair .tr div{background:var(--paper);border-radius:4px;overflow:hidden}
+.pair .tr span{display:block;height:24px;line-height:24px;padding:0 8px;color:#fff;font-weight:bold;font-size:17px;white-space:nowrap}
+.sel{font:21px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.why{font-size:18px;color:var(--mute)}
+.fact b:not(.ft){display:inline;font-size:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stk th,.stk td{padding:6px 8px;font-size:18px}.stk td input{width:100%;min-width:80px}.stk .sel{min-width:170px}.stk .btn{padding:6px 12px}
+.gfat td,.gfat th{font-size:20px}
+.btn:disabled{opacity:.45;cursor:default}
+
+
+.sib{font-size:20px;margin:14px 0 0}
+#fcA .ctl,#fcX .ctl,#fcM .ctl{margin-bottom:10px}
+#fcA input,#fcX input,#fcM input{height:36px}
+.gauge .bar>span:first-child{font-size:18px}
+
+
+/* ---- this page ---- */
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:20px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.chk li i{font-style:normal;font-weight:bold;font-size:23px;line-height:1.2}
+.chk li.ok{border-color:var(--ok)}.chk li.ok i{color:var(--ok)}
+.chk li.bad{border-color:var(--red);background:var(--redbg)}.chk li.bad i{color:var(--red)}
+.chk li.ref{border-color:var(--amber)}.chk li.ref i{color:var(--amber)}
+.chk li.inf{border-color:var(--blue)}.chk li.inf i{color:var(--blue)}
+.chk small{display:block;color:var(--mute);font-size:16px}
+.sel2{font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dims{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:20px;color:var(--mute);margin:6px 0 12px}.dims b{color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-bottom:8px}.card ul{font-size:21px;margin:0}.card p{font-size:21px}
+.card .fix{border-left:4px solid var(--red);padding:6px 10px;background:var(--redbg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:20px;border-radius:4px;margin-top:10px}
+.cnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:10px 0 16px}
+.cn{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper)}
+.cn b{display:block;font-size:clamp(34px,3.4vw,48px);line-height:1.05;color:var(--blue)}.cn span{font-size:17px;color:var(--mute)}
+.cn.acc b{color:var(--red)}
+.hrow td:first-child{text-align:left;font-weight:bold}.hrow td{font-size:20px}.hrow td:nth-child(2){white-space:nowrap;font-weight:bold}.hrow td:nth-child(3),.hrow td:nth-child(4){text-align:left}
+.hrow tr.on td{background:var(--bluebg)}
+#elev,#pl{touch-action:pan-y}
+.fig.short{height:clamp(340px,50vh,540px)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}
+.unit{white-space:nowrap}
+.ctl>input[type=range]{width:100%;display:block}
+.bar>.bl{font-style:normal;font-size:18px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:normal}.stack td:empty{display:none}}
+
+.cnum{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.cn b{font-size:clamp(28px,2.6vw,37px)}
+#lay button{flex:0 1 auto}
+.chk li span{min-width:0}
+.check .tag{margin-left:4px}
+#sBars .bar,#stBars .bar{grid-template-columns:minmax(0,230px) minmax(0,1fr)}
+#sBars .bar em b{font-size:17px}
+
+/* tabs: all visible, wrapping, no scroll bar */
+nav.tabs{flex-wrap:wrap;overflow-x:visible;gap:0 2px;padding-top:4px;padding-bottom:2px}
+nav.tabs button{padding:10px 12px 8px;font-size:19px}
+
+
+/* ---- amenities page ---- */
+:root{--water:light-dark(#8fd0ee,#2b6f93);--waterd:light-dark(#3f97c4,#5fb6e0);--grass:light-dark(#cfe7b9,#2b4f30);--grassd:light-dark(#86c46f,#3f7d46);
+ --tree:light-dark(#79b86f,#2f7a3e);--treed:light-dark(#3f8a45,#7cc47a);--deck:light-dark(#ecdcbf,#5e4b33);--wood:light-dark(#a8794a,#c4956a);
+ --stone:light-dark(#dedad2,#47505b);--conc:light-dark(#e9ebee,#363f4a);--glass:light-dark(#d6ecf8,#21445a);--rubber:light-dark(#f4bda6,#7b402d);
+ --rubber2:light-dark(#b9dcf3,#2b5574);--rubber3:light-dark(#f7dc8c,#6f5a1c);--court:light-dark(#5f9fd0,#2d5f86);--court2:light-dark(#86c491,#2f6b45);
+ --dark:light-dark(#3b434d,#9aa6b4);--light:light-dark(#ffd36b,#f0b43a)}
+.tag.pdf{background:var(--amberbg);color:var(--amber)}
+.ills{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:22px;margin-top:18px}
+.ill{margin:0;border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+.ill h3{margin:0}.ill .cap{font-size:20px;margin:0}.ill .cap+.cap{margin-top:-4px}
+.sv{overflow-x:auto;border-radius:8px;background:var(--paper)}
+.sv svg{display:block;width:100%;height:auto;max-height:560px;min-width:520px}
+.sv.tall svg{max-height:680px}
+ol.co{list-style:none;counter-reset:c;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:4px 16px}
+ol.co li{counter-increment:c;position:relative;padding-left:38px;font-size:19px;margin:2px 0;line-height:1.4}
+ol.co li::before{content:counter(c);position:absolute;left:0;top:0;width:27px;height:27px;border:2px solid var(--red);border-radius:50%;color:var(--red);font-weight:bold;font-size:15px;text-align:center;line-height:24px;background:var(--bg)}
+.spec{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0}.spec span{font-size:17px;border:1px solid var(--line);border-radius:6px;padding:2px 8px;background:var(--paper)}.spec span b{color:var(--blue)}
+.tcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:20px;margin-top:18px}
+.tcards .ill .sv svg{min-width:400px}
+.badge{display:inline-block;font-size:15px;font-weight:bold;border-radius:999px;padding:2px 10px;background:var(--okbg);color:var(--ok);margin-right:6px}
+.badge.hot{background:var(--redbg);color:var(--red)}.badge.new{background:var(--bluebg);color:var(--blue)}
+.sv svg text{font-family:Arial,Helvetica,sans-serif}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:14px}
+.pc{border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:20px}.pc h3{font-size:22px;margin-bottom:4px}.pc p{margin:0;color:var(--mute);font-size:19px}
+.pc.ext{border-left-color:var(--amber)}
+#progT td,#progT th{font-size:20px;text-align:left;vertical-align:top}#progT td:nth-child(2){white-space:nowrap;font-weight:bold}
+.figw{border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow-x:auto}
+.figw svg{display:block;width:100%;height:auto;min-width:520px;max-height:620px}
+.hl{font-size:20px;color:var(--mute);margin-top:8px}
+.split .ill{height:100%}
+
+#svP{min-width:900px}
+.pa input[type=number]{width:110px}
+.big.sm{font-size:clamp(40px,4vw,60px)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:20px;margin:10px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:bold;text-align:right;white-space:nowrap}
+.kv dd .flag,.kv dt .flag{font-size:13px}
+
+/* ---- landscape elements page ---- */
+:root{--brick:light-dark(#c9735a,#9a5442);--plastic:light-dark(#2f3a33,#8fa596)}
+.tag.pdf{background:var(--amberbg);color:var(--amber)}
+#mapSvg g:focus-visible circle{stroke-width:4}
+.big.sm{font-size:clamp(32px,2.8vw,46px);white-space:normal;line-height:1.1}
+
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Landscape elements explorer</h1>
+  <p>The built pieces of a garden, drawn and checked one by one: paths, drives and paving, steps, ramps, edging, walls and fences, fountains and ponds, pergolas, arches and patios, topiary, rock gardens, planters, furniture and lights. The tools size each element to the Vietnamese rule in force on 6 Dec 2026, and the source PDF is checked line by line, with its errors corrected.</p>
+  <div class="chips"><span class="chip">QCVN 10:2024/BXD accessibility (from 1 Feb 2025)</span><span class="chip">TCVN 9257:2012 public green space</span><span class="chip">QCVN 01:2021/BXD planning (QCVN 01:2026/BXD from 1 Jan 2027)</span><span class="chip">QCVN 06:2022/BXD fire access</span></div>
+  <p class="sib">General landscape principles live on the sister page <a href="../landscape/" target="_blank" rel="noopener noreferrer">Landscape Design</a>; this page covers the elements. Also: <a href="../amenities/" target="_blank" rel="noopener noreferrer">Amenities Design</a>, <a href="../siteplan/" target="_blank" rel="noopener noreferrer">Site Plan</a>, <a href="../lighting/" target="_blank" rel="noopener noreferrer">Architectural Lighting</a>, <a href="../materials/" target="_blank" rel="noopener noreferrer">Architectural Materials</a>, <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="map" aria-selected="true">Element map</button>
+ <button role="tab" data-tab="steps" aria-selected="false">Steps</button>
+ <button role="tab" data-tab="ramps" aria-selected="false">Ramps and slopes</button>
+ <button role="tab" data-tab="paving" aria-selected="false">Paths, drives and paving</button>
+ <button role="tab" data-tab="edging" aria-selected="false">Edging</button>
+ <button role="tab" data-tab="walls" aria-selected="false">Walls and fences</button>
+ <button role="tab" data-tab="water" aria-selected="false">Fountains and ponds</button>
+ <button role="tab" data-tab="struct" aria-selected="false">Pergolas, arches and patios</button>
+ <button role="tab" data-tab="plant" aria-selected="false">Planters, topiary and rockery</button>
+ <button role="tab" data-tab="furn" aria-selected="false">Furniture and lighting</button>
+ <button role="tab" data-tab="check" aria-selected="false">PDF check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Standards and documents</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ MAP ============ -->
+<section class="tab on" id="map" role="tabpanel">
+ <p class="lead">The PDF sorts landscape elements into two phases: a <b>construction phase</b> of garden features (topiary, fountain, edging, patio, pond, arch, rock garden, pergola, trophy) and the <b>hard areas</b> (drives, paths, steps and slopes, fencing walls). Pick a number on the garden plan, or filter by phase, to see what each element does, what it is made of and the dimensions that matter.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="mapFig"><svg id="mapSvg" role="img" aria-label="Garden plan with numbered landscape elements"></svg></div>
+   <div class="legend"><span><b style="background:var(--red)"></b>Construction-phase feature</span><span><b style="background:var(--blue)"></b>Hard area</span><span><b style="background:var(--ok)"></b>Added by this page</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>Show</label><div class="seg" id="mPh"><button data-v="all" aria-pressed="true">All</button><button data-v="c" aria-pressed="false">Construction phase</button><button data-v="h" aria-pressed="false">Hard areas</button></div></div>
+   <div class="result" id="mCard"></div>
+  </div>
+  <div class="ta">
+   <h2 class="sub" style="margin-top:0">All elements at a glance</h2>
+   <div class="scroll"><table class="cmp stack" id="mTbl"><thead><tr><th>Element</th><th>Phase</th><th>Main job</th><th>Key dimension</th></tr></thead><tbody></tbody></table></div>
+  </div>
+ </div>
+ <h2 class="sub">Functions of hard landscape</h2>
+ <div class="pgrid" id="hFun"></div>
+ <div class="note"><b>How the two phases are used on a project.</b> Vietnamese practice splits the landscape package into hardscape (<i>cảnh quan cứng</i>: paving, steps, walls, water features, structures) and softscape (<i>cảnh quan mềm</i>: trees, shrubs, lawn, planters). The hardscape is drawn and priced with the external works; the softscape follows once levels, drainage and irrigation sleeves are in. Plan the sleeves, drains and lighting ducts under the paving before it is laid.</div>
+</section>
+
+<!-- ============ STEPS ============ -->
+<section class="tab" id="steps" role="tabpanel">
+ <p class="lead">Outdoor steps need lower risers and deeper treads than indoor stairs, because people walk them in a stride, in the rain and often in the dark. Enter the level change and the step you want; the checker sets an equal riser for every step, draws the flight to scale and tests it against QCVN 10:2024/BXD and outdoor practice.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig"><svg id="stSvg" role="img" aria-label="Section through the outdoor flight of steps"></svg></div>
+   <div class="legend"><span><b style="background:var(--stone)"></b>Step and landing</span><span><b style="background:var(--soil)"></b>Ground</span><span><i style="border-color:var(--red)"></i>Handrail</span><span><b style="background:var(--amber)"></b>Contrast nosing strip</span></div></div>
+  <div class="pa panel">
+   <div class="presets" id="stPre"><button class="btn" data-p="garden">Garden steps</button><button class="btn" data-p="entry">Building entrance</button><button class="btn" data-p="pdf">PDF 10 / 30 cm</button><button class="btn" data-p="log">Woodland log steps</button></div>
+   <div class="ctl"><label>Level change <span>mm</span></label><div class="row"><input type="range" id="sH" min="100" max="3000" step="10" value="600"><input type="number" id="sHN" min="100" max="3000" step="10" value="600"></div></div>
+   <div class="ctl"><label>Target riser <span>mm</span></label><div class="row"><input type="range" id="sR" min="80" max="200" step="5" value="140"><input type="number" id="sRN" min="80" max="200" step="5" value="140"></div></div>
+   <div class="ctl"><label>Tread (going) <span>mm</span></label><div class="row"><input type="range" id="sT" min="250" max="700" step="10" value="350"><input type="number" id="sTN" min="250" max="700" step="10" value="350"></div></div>
+   <div class="ctl"><label>Use</label><div class="seg" id="sUse"><button data-v="pub" aria-pressed="true">Public or accessible entrance</button><button data-v="gar" aria-pressed="false">Private garden</button></div></div>
+   <div class="result"><div class="big" id="sBig"></div><div class="verdict" id="sVer"></div><dl class="kv" id="sKv"></dl><ul class="chk" id="sChk"></ul></div>
+  </div>
+ </div>
+ <h2 class="sub">Step details</h2>
+ <div class="ills" id="stIll"></div>
+</section>
+
+<!-- ============ RAMPS ============ -->
+<section class="tab" id="ramps" role="tabpanel">
+ <p class="lead">A ramp is the step-free twin of a flight of steps. QCVN 10:2024/BXD clause 2.2.3 caps the gradient at 1:12, the clear width at no less than 1,200 mm and each run at 9,000 mm before a landing at least 1,400 mm long. Enter the level change and the checker unfolds the ramp, places landings and handrails and compares its length with steps.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig"><svg id="rpSvg" role="img" aria-label="Unfolded section through the ramp"></svg></div>
+   <div class="legend"><span><b style="background:var(--conc)"></b>Ramp run</span><span><b style="background:var(--okbg)"></b>Landing</span><span><i style="border-color:var(--red)"></i>Handrail 900 / 700 mm</span><span><i style="border-color:var(--blue)"></i>Dimension</span></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Level change <span>mm</span></label><div class="row"><input type="range" id="rH" min="50" max="2000" step="10" value="750"><input type="number" id="rHN" min="50" max="2000" step="10" value="750"></div></div>
+   <div class="ctl"><label>Gradient 1 : n <span>n</span></label><div class="row"><input type="range" id="rN" min="6" max="25" step="1" value="12"><input type="number" id="rNN" min="6" max="25" step="1" value="12"></div></div>
+   <div class="ctl"><label>Clear width <span>mm</span></label><div class="row"><input type="range" id="rW" min="800" max="3000" step="50" value="1500"><input type="number" id="rWN" min="800" max="3000" step="50" value="1500"></div></div>
+   <div class="result"><div class="big" id="rBig"></div><div class="verdict" id="rVer"></div><dl class="kv" id="rKv"></dl><ul class="chk" id="rChk"></ul></div>
+  </div>
+ </div>
+ <h2 class="sub">Gradient ladder</h2>
+ <div class="gauge" id="rLad"></div>
+ <h2 class="sub">Ramp and slope details</h2>
+ <div class="ills" id="rpIll"></div>
+</section>
+
+<!-- ============ PAVING ============ -->
+<section class="tab" id="paving" role="tabpanel">
+ <p class="lead">A path is "a piece of beauty and an architectural feature in itself", the PDF says, but it must first carry its load, drain and stay safe underfoot in the rain. Choose the use and the look; the selector ranks paving materials and draws the build-up for the load you chose.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig"><svg id="pvSvg" role="img" aria-label="Section through the paving build-up"></svg></div>
+   <div class="legend"><span><b style="background:var(--stone)"></b>Surface</span><span><b style="background:var(--deck)"></b>Bedding</span><span><b style="background:var(--conc)"></b>Base</span><span><b style="background:var(--soil)"></b>Sub-base and subgrade</span></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Use</label><div class="seg" id="pUse"><button data-v="foot" aria-pressed="true">Garden path</button><button data-v="patio" aria-pressed="false">Patio or plaza</button><button data-v="car" aria-pressed="false">Car drive</button><button data-v="fire" aria-pressed="false">Fire truck route</button></div></div>
+   <div class="ctl"><label>Look</label><div class="seg" id="pLook"><button data-v="formal" aria-pressed="true">Formal</button><button data-v="info" aria-pressed="false">Informal</button><button data-v="nat" aria-pressed="false">Natural</button></div></div>
+   <div class="ctl"><label>Budget</label><div class="seg" id="pBud"><button data-v="1" aria-pressed="false">Low</button><button data-v="2" aria-pressed="true">Medium</button><button data-v="3" aria-pressed="false">High</button></div></div>
+   <label class="tog"><input type="checkbox" id="pPerm"> Let rain soak in (permeable)</label>
+   <label class="tog"><input type="checkbox" id="pWet"> Often wet: pool deck, ramp or shade</label>
+   <div class="result"><div class="big sm" id="pBig"></div><div class="verdict" id="pVer"></div><dl class="kv" id="pKv"></dl></div>
+  </div>
+  <div class="ta"><h2 class="sub" style="margin-top:0">Ranking</h2><div class="bars" id="pRank"></div></div>
+ </div>
+ <h2 class="sub">Path types from the PDF, drawn</h2>
+ <div class="ills" id="pvIll"></div>
+ <h2 class="sub">Widths and falls</h2>
+ <div class="scroll"><table class="codes"><thead><tr><th>Item</th><th>Figure</th><th>Source</th></tr></thead><tbody id="pvTbl"></tbody></table></div>
+</section>
+
+<!-- ============ EDGING ============ -->
+<section class="tab" id="edging" role="tabpanel">
+ <p class="lead">Edging makes the clean line between bed and lawn, path and planting. It stops soil and mulch spilling, stops turf grass creeping into beds and lets the mower run along the edge. The PDF lists six edging materials; each is drawn below in section, with two that are now common on Vietnamese projects.</p>
+ <div class="split">
+  <div><div class="ctl"><label>Compare by</label><div class="seg" id="eBy"><button data-v="life" aria-pressed="true">Service life</button><button data-v="cost" aria-pressed="false">Cost</button><button data-v="curve" aria-pressed="false">Follows curves</button><button data-v="care" aria-pressed="false">Low upkeep</button></div></div><div class="bars" id="eBars"></div></div>
+  <div class="note" style="margin-top:0"><b>Uses of edging, from the PDF.</b><ul><li>Clear, definite lines between beds and other areas.</li><li>Defines flower borders, shrub beds, fountains, ponds, lawns and paths.</li><li>Holds turf grass back from beds.</li><li>Guides garden traffic.</li><li>Stops soil and mulch spilling onto lawn and paving.</li></ul>On paving, the edge restraint also stops block pavers creeping sideways: a paved surface with no edge restraint will fail.</div>
+ </div>
+ <div class="ills" id="edIll"></div>
+</section>
+
+<!-- ============ WALLS ============ -->
+<section class="tab" id="walls" role="tabpanel">
+ <p class="lead">Walls and fences protect, enclose and hold up ground. A retaining wall carries earth and water pressure, so its height drives the type, the base and whether an engineer must design it. Set the retained height and the wall type to see a proportioned section, drainage and the guard rule at the top.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig"><svg id="wSvg" role="img" aria-label="Section through the retaining wall"></svg></div>
+   <div class="legend"><span><b style="background:var(--soil)"></b>Retained soil</span><span><b style="background:var(--stone)"></b>Wall</span><span><b style="background:var(--deck)"></b>Free-draining gravel</span><span><i style="border-color:var(--blue)"></i>Dimension</span></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Retained height <span>mm</span></label><div class="row"><input type="range" id="wH" min="300" max="4000" step="50" value="1200"><input type="number" id="wHN" min="300" max="4000" step="50" value="1200"></div></div>
+   <div class="ctl"><label>Wall type</label><div class="seg" id="wTy"><button data-v="dry" aria-pressed="false">Dry stacked stone</button><button data-v="grav" aria-pressed="false">Mortared stone gravity</button><button data-v="gab" aria-pressed="false">Gabion</button><button data-v="rc" aria-pressed="true">RC cantilever</button></div></div>
+   <label class="tog"><input type="checkbox" id="wSur" checked> Path or play area at the top</label>
+   <div class="result"><div class="big sm" id="wBig"></div><div class="verdict" id="wVer"></div><dl class="kv" id="wKv"></dl><ul class="chk" id="wChk"></ul></div>
+  </div>
+ </div>
+ <h2 class="sub">Fences and garden walls</h2>
+ <div class="ills" id="wIll"></div>
+</section>
+
+<!-- ============ WATER ============ -->
+<section class="tab" id="water" role="tabpanel">
+ <p class="lead">Fountains once ran on gravity from a higher spring; pumps now recycle the water and throw it into the air. Ponds hold still water for lilies, lotus and marginal plants. Size a lined pond below: the tool draws the section with its planting shelves, and works out water volume, liner size and pump flow.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig"><svg id="pdSvg" role="img" aria-label="Section through the lined pond"></svg></div>
+   <div class="legend"><span><b style="background:var(--water)"></b>Water</span><span><b style="background:var(--soil)"></b>Ground</span><span><i style="border-color:var(--ink)"></i>Liner on underlay</span><span><b style="background:var(--stone)"></b>Coping</span></div></div>
+  <div class="pa panel">
+   <div class="presets" id="pdPre"><button class="btn" data-p="lily">Lily pond</button><button class="btn" data-p="koi">Koi pond</button><button class="btn" data-p="refl">Reflecting pool</button><button class="btn" data-p="wild">Wildlife pond</button></div>
+   <div class="ctl"><label>Length <span>m</span></label><div class="row"><input type="range" id="dL" min="1" max="30" step="0.5" value="6"><input type="number" id="dLN" min="1" max="30" step="0.5" value="6"></div></div>
+   <div class="ctl"><label>Width <span>m</span></label><div class="row"><input type="range" id="dW" min="1" max="20" step="0.5" value="4"><input type="number" id="dWN" min="1" max="20" step="0.5" value="4"></div></div>
+   <div class="ctl"><label>Deepest water <span>mm</span></label><div class="row"><input type="range" id="dD" min="150" max="1800" step="50" value="700"><input type="number" id="dDN" min="150" max="1800" step="50" value="700"></div></div>
+   <div class="ctl"><label>Water feature</label><div class="seg" id="dFx"><button data-v="none" aria-pressed="false">None</button><button data-v="bub" aria-pressed="true">Bubbler</button><button data-v="fall" aria-pressed="false">Spillway 600 mm</button></div></div>
+   <label class="tog"><input type="checkbox" id="dPub" checked> Public or children nearby</label>
+   <div class="result"><div class="big sm" id="dBig"></div><div class="verdict" id="dVer"></div><dl class="kv" id="dKv"></dl><ul class="chk" id="dChk"></ul></div>
+  </div>
+ </div>
+ <h2 class="sub">Water lilies and depth</h2>
+ <div class="scroll"><table class="cmp stack"><thead><tr><th>Plant</th><th>Water depth over the crown</th><th>Notes</th></tr></thead><tbody id="lilyT"></tbody></table></div>
+ <h2 class="sub">Fountains and pond details</h2>
+ <div class="ills" id="waIll"></div>
+</section>
+
+<!-- ============ STRUCTURES ============ -->
+<section class="tab" id="struct" role="tabpanel">
+ <p class="lead">A pergola is a row of posts carrying beams and an open roof of rafters or lattice, built to shade a walk or a seat and to hold climbers. How much shade it casts depends on the rafter depth, the gap between rafters and the sun's angle across them. Try it below, then see the pergola, arch and patio details.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig"><svg id="pgSvg" role="img" aria-label="Section across pergola rafters with sun rays"></svg></div>
+   <div class="legend"><span><b style="background:var(--wood)"></b>Rafter</span><span><b style="background:var(--light)"></b>Sun on the ground</span><span><b style="background:var(--dark)"></b>Shadow</span></div></div>
+  <div class="pa panel">
+   <div class="presets" id="pgPre"><button class="btn" data-p="noon">Noon, HCMC</button><button class="btn" data-p="pm3">3 pm</button><button class="btn" data-p="pm4">4 pm</button><button class="btn" data-p="win">Hanoi winter noon</button></div>
+   <div class="ctl"><label>Rafter depth <span>mm</span></label><div class="row"><input type="range" id="gD" min="50" max="400" step="10" value="200"><input type="number" id="gDN" min="50" max="400" step="10" value="200"></div></div>
+   <div class="ctl"><label>Rafter thickness <span>mm</span></label><div class="row"><input type="range" id="gT" min="20" max="150" step="5" value="50"><input type="number" id="gTN" min="20" max="150" step="5" value="50"></div></div>
+   <div class="ctl"><label>Spacing, centre to centre <span>mm</span></label><div class="row"><input type="range" id="gS" min="100" max="800" step="10" value="300"><input type="number" id="gSN" min="100" max="800" step="10" value="300"></div></div>
+   <div class="ctl"><label>Sun angle across the rafters <span>°</span></label><div class="row"><input type="range" id="gA" min="10" max="90" step="1" value="45"><input type="number" id="gAN" min="10" max="90" step="1" value="45"></div></div>
+   <div class="result"><div class="big" id="gBig"></div><div class="verdict" id="gVer"></div><dl class="kv" id="gKv"></dl></div>
+  </div>
+ </div>
+ <div class="hint">The sun angle here is the <b>profile angle</b>: the sun's height measured in the plane at right angles to the rafters. Run rafters east to west and the high tropical sun crosses them at a steep angle all day, so they shade less at noon but more in the low afternoon sun from the west if the beams are deep. The presets are approximate.</div>
+ <h2 class="sub">Pergolas, arches, gazebos and patios</h2>
+ <div class="ills" id="sIll"></div>
+</section>
+
+<!-- ============ PLANT ELEMENTS ============ -->
+<section class="tab" id="plant" role="tabpanel">
+ <p class="lead">Soil depth is what decides whether a planter, roof garden or podium tree survives. Pick the planting, and the tool gives the soil depth, the drainage build-up and the saturated load the slab below must carry, then draws the section. Topiary, rock garden and trophy arrangements from the PDF follow.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig"><svg id="plSvg" role="img" aria-label="Section through the planter build-up"></svg></div>
+   <div class="legend"><span><b style="background:var(--soil)"></b>Growing medium</span><span><b style="background:var(--stone)"></b>Filter fabric and drainage cell</span><span><b style="background:var(--conc)"></b>Slab and waterproofing</span></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Planting</label><div class="seg" id="lPl"><button data-v="lawn" aria-pressed="false">Lawn</button><button data-v="gc" aria-pressed="false">Ground cover</button><button data-v="sh" aria-pressed="true">Shrubs</button><button data-v="st" aria-pressed="false">Small tree</button><button data-v="mt" aria-pressed="false">Medium tree</button><button data-v="lt" aria-pressed="false">Large tree</button></div></div>
+   <div class="ctl"><label>Medium</label><div class="seg" id="lMd"><button data-v="lw" aria-pressed="true">Lightweight mix</button><button data-v="top" aria-pressed="false">Topsoil</button></div></div>
+   <div class="ctl"><label>Planter area <span>m²</span></label><div class="row"><input type="range" id="lA" min="1" max="200" step="1" value="12"><input type="number" id="lAN" min="1" max="200" step="1" value="12"></div></div>
+   <div class="result"><div class="big sm" id="lBig"></div><div class="verdict" id="lVer"></div><dl class="kv" id="lKv"></dl></div>
+  </div>
+ </div>
+ <h2 class="sub">Trees in the ground: TCVN 9257:2012</h2>
+ <div class="scroll"><table class="codes"><thead><tr><th>Item</th><th>Figure</th><th>Clause</th></tr></thead><tbody id="trT"></tbody></table></div>
+ <h2 class="sub">Topiary, rock garden, trophy and tree pit</h2>
+ <div class="ills" id="plIll"></div>
+ <h2 class="sub">Care and maintenance of a rock garden, from the PDF</h2>
+ <ul class="check" id="rgCare"></ul>
+</section>
+
+<!-- ============ FURNITURE AND LIGHTING ============ -->
+<section class="tab" id="furn" role="tabpanel">
+ <p class="lead">Seats, bins, bollards, drinking fountains and lights finish the landscape and decide how long people stay. The PDF does not cover them; the figures below are common practice, and the accessible ones follow QCVN 10:2024/BXD. Lighting is covered in depth on the <a href="../lighting/" target="_blank" rel="noopener noreferrer">Architectural Lighting</a> page.</p>
+ <div class="ills" id="fIll"></div>
+ <h2 class="sub">Outdoor lighting at a glance</h2>
+ <div class="scroll"><table class="cmp stack"><thead><tr><th>Fitting</th><th>Mounting height</th><th>Typical spacing</th><th>Use</th></tr></thead><tbody id="ltT"></tbody></table></div>
+</section>
+
+<!-- ============ PDF CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <p class="lead">Each claim in the uploaded PDF "Landscape Design: Landscape Elements", checked against the rules and references in force today. Much of the PDF is general horticulture from Indian practice; most of it holds, but some plant names are misspelt, one fountain is in the wrong state, and a few figures need a Vietnamese rule beside them.</p>
+ <div class="ctl"><label>Show</label><div class="seg" id="cF"><button data-v="all" aria-pressed="true">All</button><button data-v="ok" aria-pressed="false">Correct</button><button data-v="up" aria-pressed="false">Add Vietnamese rule</button><button data-v="fix" aria-pressed="false">Correct this</button><button data-v="ver" aria-pressed="false">Verify</button></div></div>
+ <div class="scroll"><table class="src stack"><thead><tr><th>PDF says</th><th>Finding</th><th>Status</th></tr></thead><tbody id="srcBody"></tbody></table></div>
+</section>
+
+<!-- ============ DOCS ============ -->
+<section class="tab" id="docs" role="tabpanel">
+ <div class="links">
+  <div class="lk"><h3>Vietnamese regulations and standards</h3><ul>
+   <li><a href="https://luatvietnam.vn/xay-dung/quy-chuan-qcvn-102024-bxd-xay-dung-cong-trinh-dam-bao-tiep-can-su-dung-363014-d3.html" target="_blank" rel="noopener noreferrer">QCVN 10:2024/BXD accessible construction</a> (Circular 06/2024/TT-BXD, from 1 Feb 2025)</li>
+   <li><a href="https://luatvietnam.vn/khoa-hoc/thong-tu-06-2024-tt-bxd-ban-hanh-qcvn-102024-bxd-quy-chuan-xay-dung-cong-trinh-dam-bao-tiep-can-su-dung-363013-d1.html" target="_blank" rel="noopener noreferrer">Circular 06/2024/TT-BXD issuing QCVN 10:2024</a></li>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-9257-2012-Quy-hoach-cay-xanh-su-dung-cong-cong-Tieu-chuan-thiet-ke-911133.aspx" target="_blank" rel="noopener noreferrer">TCVN 9257:2012 public green space planning</a></li>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Xay-dung/QCVN-01-2021-BXD-quy-hoach-xay-dung-919063.aspx" target="_blank" rel="noopener noreferrer">QCVN 01:2021/BXD construction planning</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/46-bxd-kem.pdf" target="_blank" rel="noopener noreferrer">QCVN 01:2026/BXD planning (from 1 Jan 2027)</a></li>
+   <li><a href="https://thuvienphapluat.vn/van-ban/EN/Xay-dung-Do-thi/Circular-20-2005-TT-BXD-on-guidelines-for-urban-forestry/358650/tieng-anh.aspx" target="_blank" rel="noopener noreferrer">Circular 20/2005/TT-BXD urban tree management (English)</a> <span class="flag">Verify</span> still in force alongside later decrees</li>
+  </ul></div>
+  <div class="lk"><h3>Sister pages in this series</h3><ul>
+   <li><a href="../landscape/" target="_blank" rel="noopener noreferrer">Landscape Design</a>: principles, composition, planting design</li>
+   <li><a href="../amenities/" target="_blank" rel="noopener noreferrer">Amenities Design</a>: pools, courts, play and BBQ</li>
+   <li><a href="../siteplan/" target="_blank" rel="noopener noreferrer">Site Plan</a>: levels, slopes, stormwater and fire access</li>
+   <li><a href="../lighting/" target="_blank" rel="noopener noreferrer">Architectural Lighting</a>: landscape and facade lighting</li>
+   <li><a href="../materials/" target="_blank" rel="noopener noreferrer">Architectural Materials</a>: stone, timber, concrete and metals</li>
+   <li><a href="../fire/" target="_blank" rel="noopener noreferrer">Fire Protection Design</a>: fire truck access and hardstands</li>
+  </ul></div>
+  <div class="lk"><h3>International references (benchmarks)</h3><ul>
+   <li><a href="https://www.access-board.gov/ada/" target="_blank" rel="noopener noreferrer">2010 ADA Standards for Accessible Design</a>: ramps, handrails, outdoor routes</li>
+   <li><a href="https://www.gov.uk/government/publications/access-to-and-use-of-buildings-approved-document-m" target="_blank" rel="noopener noreferrer">UK Approved Document M</a>: external steps and ramps</li>
+   <li><a href="https://www.gov.uk/government/publications/protection-from-falling-collision-and-impact-approved-document-k" target="_blank" rel="noopener noreferrer">UK Approved Document K</a>: guarding at changes of level</li>
+   <li><a href="https://www.rospa.com/" target="_blank" rel="noopener noreferrer">RoSPA</a>: water safety in parks and gardens</li>
+  </ul></div>
+ </div>
+ <h2 class="sub">Landscape drawing checklist</h2>
+ <ul class="check" id="dChkL"></ul>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz"><div class="why" id="qN"></div><div class="progress"><div id="qP"></div></div><div class="q" id="qQ"></div><div id="qO"></div><div id="qF"></div><button class="btn dark" id="qNext" hidden>Next question</button></div>
+</section>
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> Uploaded PDF "Landscape Design: Landscape Elements"; QCVN 10:2024/BXD (Circular 06/2024/TT-BXD); TCVN 9257:2012; QCVN 01:2021/BXD and QCVN 01:2026/BXD; QCVN 06:2022/BXD; 2010 ADA Standards; UK Approved Documents K and M. Figures marked <span class="tag typ" style="margin:0">Typical</span> are common design practice, not law. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text. Structural sizes are for early design only: walls over about 1 m, roof gardens and pergolas need an engineer's design.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const f1=v=>(Math.round(v*10)/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=v=>(Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const V='<span class="flag">Verify</span>';
+const TR='<span class="tag req">Required</span>',TP='<span class="tag pdf">PDF standard</span>',TB='<span class="tag typ">Benchmark</span>';
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function seg(id,cb){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.v)})}
+const segV=id=>$(id).querySelector('[aria-pressed=true]').dataset.v;
+function segSet(id,v){$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===String(v)))}
+function pair(r,cb){const R=$(r),N=$(r+'N');R.addEventListener('input',()=>{N.value=R.value;cb()});N.addEventListener('change',()=>{const v=clamp(+N.value||0,+N.min,+N.max);N.value=v;R.value=v;cb()})}
+function setPair(r,v){$(r).value=v;$(r+'N').value=v}
+const num=id=>+$(id).value;
+const li=(c,t,r)=>`<li class="${c}"><i>${{ok:'✓',bad:'✕',ref:'!',inf:'i'}[c]}</i><span>${t}${r?`<small>${r}</small>`:''}</span></li>`;
+const kv=a=>a.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
+const P=pts=>pts.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ');
+const n2=v=>+v.toFixed(2);
+
+/* ================= 2D ENGINE (metres, y down) ================= */
+function D2(){
+ const o={s:[],t:[],b:[1e9,1e9,-1e9,-1e9]};
+ const ext=(x,y)=>{const b=o.b;if(x<b[0])b[0]=x;if(y<b[1])b[1]=y;if(x>b[2])b[2]=x;if(y>b[3])b[3]=y};
+ const NS='vector-effect="non-scaling-stroke"';
+ o.ext=ext;
+ o.r=(x,y,w,h,f,op={})=>{ext(x,y);ext(x+w,y+h);o.s.push(`<rect x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(h)}"${op.rx?` rx="${op.rx}"`:''} fill="${f}"${op.op!=null?` fill-opacity="${op.op}"`:''} stroke="${op.st||'var(--ink)'}" stroke-width="${op.sw??1.2}" ${op.dash?`stroke-dasharray="${op.dash}"`:''} ${NS}/>`)};
+ o.pg=(pts,f,op={})=>{pts.forEach(p=>ext(p[0],p[1]));o.s.push(`<polygon points="${P(pts)}" fill="${f}"${op.op!=null?` fill-opacity="${op.op}"`:''} stroke="${op.st||'var(--ink)'}" stroke-width="${op.sw??1.2}" stroke-linejoin="round" ${op.dash?`stroke-dasharray="${op.dash}"`:''} ${NS}/>`)};
+ o.l=(x1,y1,x2,y2,c='var(--ink)',w=1.2,dash)=>{ext(x1,y1);ext(x2,y2);o.s.push(`<line x1="${n2(x1)}" y1="${n2(y1)}" x2="${n2(x2)}" y2="${n2(y2)}" stroke="${c}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''} stroke-linecap="round" ${NS}/>`)};
+ o.pl=(pts,c='var(--ink)',w=1.2,dash,f='none')=>{pts.forEach(p=>ext(p[0],p[1]));o.s.push(`<polyline points="${P(pts)}" fill="${f}" stroke="${c}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''} stroke-linejoin="round" stroke-linecap="round" ${NS}/>`)};
+ o.c=(x,y,r,f,op={})=>{ext(x-r,y-r);ext(x+r,y+r);o.s.push(`<circle cx="${n2(x)}" cy="${n2(y)}" r="${n2(r)}" fill="${f}"${op.op!=null?` fill-opacity="${op.op}"`:''} stroke="${op.st||'var(--ink)'}" stroke-width="${op.sw??1.2}" ${op.dash?`stroke-dasharray="${op.dash}"`:''} ${NS}/>`)};
+ o.path=(d,f,op={})=>{o.s.push(`<path d="${d}" fill="${f}" stroke="${op.st||'var(--ink)'}" stroke-width="${op.sw??1.2}" ${op.dash?`stroke-dasharray="${op.dash}"`:''} ${NS}/>`)};
+ o.tx=(x,y,t,op={})=>{o.t.push(['t',x,y,t,op])};
+ o.dh=(x1,x2,y,t,op={})=>{o.l(x1,y,x2,y,'var(--blue)',1.3);o.t.push(['tk',x1,y]);o.t.push(['tk',x2,y]);o.tx((x1+x2)/2,y,t,{c:'var(--blue)',b:1,dy:-.35,s:op.s||.9})};
+ o.dv=(x,y1,y2,t,op={})=>{o.l(x,y1,x,y2,'var(--blue)',1.3);o.t.push(['tk',x,y1]);o.t.push(['tk',x,y2]);o.tx(x,(y1+y2)/2,t,{c:'var(--blue)',b:1,r:-90,dy:-.35,s:op.s||.9})};
+ o.tag=(n,x,y)=>{ext(x,y);o.t.push(['g',x,y,n])};
+ o.man=(x,y,h=1.7,c='var(--mute)')=>{o.c(x,y-h+.12,.12,c,{st:'none'});o.l(x,y-h+.3,x,y-.85,c,3);o.l(x,y-.85,x-.15,y,c,2.4);o.l(x,y-.85,x+.15,y,c,2.4);o.l(x,y-h+.45,x+.25,y-1,c,2)};
+ o.tree=(x,y,h=5,r=1.8)=>{o.l(x,y,x,y-h+r*.6,'var(--wood)',4);o.c(x,y-h+r*.2,r,'var(--tree)',{st:'var(--treed)'})};
+ o.hatch=(x,y,w,h,c='var(--mute)',sp=.25)=>{let d='';for(let cc=x-h;cc<x+w;cc+=sp){let x1=cc,y1=y+h;if(x1<x){y1-=x-x1;x1=x}let x2=cc+h,y2=y;if(x2>x+w){y2+=x2-(x+w);x2=x+w}if(x2>x1)d+=`M${n2(x1)},${n2(y1)}L${n2(x2)},${n2(y2)}`}o.s.push(`<path d="${d}" stroke="${c}" stroke-width=".6" ${NS} fill="none" opacity=".6"/>`)};
+ o.render=(svg,op={})=>{const b=o.b,W0=b[2]-b[0],pad=op.pad??Math.max(W0,b[3]-b[1])*.05,W=W0+2*pad,H=b[3]-b[1]+2*pad,F=op.F||Math.max(W,H*1.6)/32;
+  let s=o.s.join('');
+  for(const a of o.t){
+   if(a[0]==='t'){const [_,x,y,t,q]=a,fs=F*(q.s||1),yy=y+(q.dy||0)*fs+fs*.35;s+=`<text x="${n2(x)}" y="${n2(yy)}" font-size="${n2(fs)}" text-anchor="${q.a||'middle'}" fill="${q.c||'var(--ink)'}" ${q.b?'font-weight="bold"':''} class="halo" style="stroke-width:${n2(fs*.3)}px" ${q.r?`transform="rotate(${q.r} ${n2(x)} ${n2(y)})"`:''}>${t}</text>`}
+   else if(a[0]==='tk'){const [_,x,y]=a,d=F*.3;s+=`<line x1="${n2(x-d)}" y1="${n2(y+d)}" x2="${n2(x+d)}" y2="${n2(y-d)}" stroke="var(--blue)" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`}
+   else{const [_,x,y,n]=a,R=F*.85;s+=`<g><circle cx="${n2(x)}" cy="${n2(y)}" r="${n2(R)}" fill="var(--bg)" stroke="var(--red)" stroke-width="2" vector-effect="non-scaling-stroke"/><text x="${n2(x)}" y="${n2(y+R*.4)}" font-size="${n2(R*1.12)}" font-weight="bold" text-anchor="middle" fill="var(--red)">${n}</text></g>`}}
+  svg.setAttribute('viewBox',`${n2(b[0]-pad)} ${n2(b[1]-pad)} ${n2(W)} ${n2(H)}`);svg.innerHTML=s};
+ return o}
+
+const TY='<span class="tag typ">Typical</span>',TF='<span class="tag typ">Foreign benchmark</span>';
+
+/* ================= ILLUSTRATIONS ================= */
+const ILL={},CARDS={};
+/* card: [title, caption, callouts[], spec[[k,v]], tag] */
+function cards(el,ids){$(el).innerHTML=ids.map(id=>{const c=CARDS[id];return `<figure class="ill"><h3>${c[0]}${c[4]||''}</h3><div class="sv"><svg data-ill="${id}" role="img" aria-label="${esc(c[0])}"></svg></div>${c[3]?`<p class="spec">${c[3].map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join('')}</p>`:''}${c[2]&&c[2].length?`<ol class="co">${c[2].map(t=>`<li>${t}</li>`).join('')}</ol>`:''}<p class="cap">${c[1]}</p></figure>`}).join('')}
+const ground=(o,x1,x2,d=.35,y=0)=>{o.r(x1,y,x2-x1,d,'var(--soil)',{op:.55,st:'none'});o.hatch(x1,y,x2-x1,d,'var(--mute)',.12);o.l(x1,y,x2,y,'var(--ink)',1.6)};
+const gravel=(o,x,y,w,h,step=.05)=>{let s='';for(let i=x+step/2;i<x+w;i+=step)for(let j=y+step/2;j<y+h;j+=step){const a=((i*97+j*61)%1)*.02;s+=`<circle cx="${n2(i+a)}" cy="${n2(j-a)}" r="${n2(step*.28)}" fill="var(--mute)" opacity=".55"/>`}o.s.push(s)};
+const plant=(o,x,y,r=.35,c='var(--tree)')=>{o.c(x,y-r*.9,r,c,{st:'var(--treed)'})};
+
+/* ---------- STEPS ---------- */
+CARDS.stepDet=['Outdoor step, section','Every step in a flight has the same riser and tread. The tread falls 1 to 2% to the front so rain runs off, the nosing is flush (QCVN 10:2024 2.2.5 bans open risers and projecting nosings on entrance steps) and a contrasting strip marks each edge.',['Riser R: entrance steps at most 150 mm','Tread T: at least 300 mm on entrance steps','Fall 1–2% to the front edge','Contrast strip 50–75 mm on the nosing','Stone or tile on 20–30 mm mortar bed','RC step on compacted sub-base'],[['R','≤ 150'],['T','≥ 300'],['2R + T','600–700']],TR];
+ILL.stepDet=svg=>{const o=D2();ground(o,-.3,1.6,.3,0);
+ const R=.15,T=.38;o.pg([[0,0],[0,-R],[T,-R],[T,-2*R],[2*T,-2*R],[2*T,-3*R],[1.4,-3*R],[1.4,0]],'var(--conc)');o.hatch(0,-3*R,1.4,3*R,'var(--mute)',.06);
+ for(let i=0;i<3;i++){const x=i*T,y=-(i+1)*R;o.r(x,y-.03,i==2?1.4-x:T,.03,'var(--stone)');o.r(x,y-.03,.06,.03,'var(--amber)',{st:'none'});o.r(x-.025,y,.025,R,'var(--stone)')}
+ o.dv(-.15,0,-R,'R');o.dh(T,2*T,-2*R-.16,'T');o.l(T+.02,-2*R-.03,2*T,-2*R-.035,'var(--blue)',1,'3 2');o.tx(1.55,-.6,'1–2%',{s:.7,c:'var(--blue)'});
+ o.tag(1,-.35,-.08);o.tag(2,.95,-.62);o.tag(3,1.1,-.42);o.tag(4,.42,-.36);o.tag(5,.6,-.24);o.tag(6,1.1,-.14);o.render(svg)};
+CARDS.logStep=['Woodland log steps','The PDF\'s "simple log steps suit a woodland garden". Timber logs or sleepers held by stakes, with compacted gravel or bark behind as the tread. Treat or choose durable timber; in Vietnam, termite-resistant hardwood or recycled sleepers.',['Log or sleeper riser 100–150 mm','Stake 600 mm long each side','Compacted gravel or bark tread','Fall to the front','Natural slope 1:2 to 1:3'],[['Riser','100–150'],['Tread','400–900'],['Slope','≤ 1:2']],TY];
+ILL.logStep=svg=>{const o=D2(),R=.15,T=.9;o.pg([[-.4,.0],[0,0],[0,-R],[T,-R],[T,-2*R],[2*T,-2*R],[2*T,-3*R],[3.1,-3*R],[3.1,.35],[-.4,.35]],'var(--soil)',{op:.45,st:'none'});o.l(-.4,0,0,0,'var(--ink)',1.6);
+ for(let i=0;i<3;i++){const x=i*T,y=-(i+1)*R;o.r(x+.08,y,i==2?3.1-x-.08:T-.08,.06,'var(--deck)',{st:'var(--mute)'});gravel(o,x+.1,y+.005,(i==2?3.1-x-.1:T-.1),.05,.03);o.c(x,y+R/2,R/2,'var(--wood)');o.l(x+.1,y+.02,x+.1,y+.6,'var(--wood)',3)}
+ o.dv(-.25,0,-R,'R');o.dh(.08,T,-R-.2,'T');o.tag(1,-.2,-.4);o.tag(2,.25,.45);o.tag(3,.5,-.5);o.tag(4,1.5,-.65);o.tag(5,2.7,-.75);o.render(svg)};
+CARDS.rail=['Handrail on steps and ramps','QCVN 10:2024 2.2.4 sets the rail at 900 mm above the finished surface, a second rail at 700 mm where provided, and extensions of at least 300 mm past the top and bottom. 2.2.5: handrails both sides when a flight has more than 3 steps.',['Top rail 900 mm','Lower rail 700 mm','Extend ≥ 300 mm at both ends','Round grip 32–50 mm','Clearance to wall 40–50 mm','Edge kerb or guard at the foot'],[['Top','900'],['Lower','700'],['Extension','≥ 300']],TR];
+ILL.rail=svg=>{const o=D2();ground(o,-.6,3,.2,0);o.pg([[0,0],[2.4,-.6],[2.4,0]],'var(--conc)');o.l(2.4,-.6,3,-.6,'var(--ink)',1.6);o.r(2.4,-.6,.6,.6,'var(--conc)');
+ o.pl([[-.3,-.9],[0,-.9],[2.4,-1.5],[2.7,-1.5]],'var(--red)',3);o.pl([[-.3,-.7],[0,-.7],[2.4,-1.3],[2.7,-1.3]],'var(--red)',2.2);
+ [0,.8,1.6,2.4].forEach(x=>o.l(x,-x*.25,x,-x*.25-.9,'var(--mute)',2));o.r(0,-.06,2.4,.0,'none');
+ o.dv(-.45,0,-.9,'900');o.dv(-.2,0,-.7,'700');o.dh(-.3,0,-1.02,'300');o.dh(2.4,2.7,-1.62,'300');
+ o.tag(1,1.2,-1.45);o.tag(2,1.6,-.85);o.tag(3,2.6,-1.85);o.tag(4,-.55,-1.25);o.tag(5,3,-1.2);o.tag(6,1.3,.15);o.render(svg)};
+CARDS.blondel=['The step formula','A comfortable outdoor step follows 2R + T = 600 to 700 mm: the length of an easy stride. Low risers need long treads. The PDF\'s 100 mm riser with 300 mm tread gives 500 mm, a short, choppy step; 120 × 380 or 150 × 350 is easier to walk.',['Steep and short: indoor stair','Comfortable outdoor band','Long and shallow: ramped steps'],[['Indoor','2R + T ≈ 600'],['Outdoor','600–700']],TY];
+ILL.blondel=svg=>{const o=D2();o.r(0,-2,4,2,'var(--paper)',{st:'var(--line)'});
+ for(let r=.1;r<=.2001;r+=.025){const tl=.6-2*r,th=.7-2*r;}
+ o.pg([[.6-2*.1,-2],[.6-2*.2,-0],[.7-2*.2,0],[.7-2*.1,-2]].map(([t,y])=>[t*8,y]),'var(--okbg)',{st:'var(--ok)'});
+ o.l(0,0,4,0,'var(--ink)',1.4);o.l(0,0,0,-2,'var(--ink)',1.4);
+ [[.3,.1,'PDF 100 × 300'],[.38,.12,'120 × 380'],[.35,.15,'150 × 350'],[.28,.175,'Indoor 175 × 280']].forEach(([t,r,n],i)=>{const x=t*8,y=-(r-.1)*20;o.c(x,y,.07,i?'var(--blue)':'var(--red)',{st:'none'});o.tx(x+.12,y-.12,n,{a:'start',s:.75})});
+ o.tx(2,.35,'Tread T (mm): 0 → 500',{s:.75,c:'var(--mute)'});o.tx(-.3,-1,'Riser 100 → 200',{s:.75,r:-90,c:'var(--mute)'});
+ o.tag(1,.4,-1.7);o.tag(2,3.2,-1.2);o.tag(3,3.7,-.2);o.render(svg)};
+
+/* ---------- RAMPS ---------- */
+CARDS.rampPlan=['Switchback ramp, plan','When a ramp turns, the landing must give a wheelchair room to turn: at least 1,400 × 1,400 mm (QCVN 10:2024 2.2.3). Each run is at most 9 m long at 1:12, so a 1.5 m rise needs two runs and a landing.',['Run 1 at 1:12, ≤ 9 m','Turning landing ≥ 1,400 × 1,400','Run 2','Clear space ≥ 1,400 × 1,400 at top and bottom','Clear width ≥ 1,200','Handrails both sides, continuous'],[['Width','≥ 1,200'],['Landing','≥ 1,400'],['Run','≤ 9,000']],TR];
+ILL.rampPlan=svg=>{const o=D2();o.r(0,0,9,1.3,'var(--conc)');o.r(0,1.5,9,1.3,'var(--conc)');o.r(9,0,1.5,2.8,'var(--okbg)',{st:'var(--ok)'});o.r(-1.5,0,1.5,1.3,'var(--okbg)',{st:'var(--ok)'});o.r(-1.5,1.5,1.5,1.3,'var(--okbg)',{st:'var(--ok)'});
+ for(let x=1;x<9;x+=1){o.l(x,.15,x+.3,.65,'var(--mute)',1);o.l(x+.3,.65,x,1.15,'var(--mute)',1)}for(let x=8;x>0;x-=1){o.l(x+.3,1.65,x,2.15,'var(--mute)',1);o.l(x,2.15,x+.3,2.65,'var(--mute)',1)}
+ o.l(0,-.05,9,-.05,'var(--red)',2.4);o.l(0,1.35,9,1.35,'var(--red)',2.4);o.l(0,1.45,9,1.45,'var(--red)',2.4);o.l(0,2.85,9,2.85,'var(--red)',2.4);
+ o.tx(4.5,.65,'UP 1:12 →',{b:1,s:.8});o.tx(4.5,2.15,'← UP 1:12',{b:1,s:.8});
+ o.dh(0,9,-.5,'≤ 9,000');o.dv(11,0,2.8,'≥ 1,400');o.dv(-1.9,0,1.3,'≥ 1,200');
+ o.tag(1,2.5,.65);o.tag(2,9.75,1.4);o.tag(3,6,2.15);o.tag(4,-.75,2.15);o.tag(5,-.75,.65);o.tag(6,7.5,-.35);o.render(svg)};
+CARDS.rampEdge=['Ramp edge and kerb','An open ramp edge needs a safety kerb or a rail low enough to stop a wheel or a cane (QCVN 10:2024 2.2.4). Walkway edges with a drop take a kerb at least 150 mm high or a warning strip (2.7.6).',['Ramp surface, slip-resistant','Edge kerb ≥ 150 mm (walkway edges)','Rails at 900 and 700 mm','Cross-fall ≤ 2% for drainage','Tactile limit strip at top and bottom'],[['Kerb','≥ 150'],['Cross-fall','≤ 2%']],TR];
+ILL.rampEdge=svg=>{const o=D2();o.r(0,-.3,1.5,.3,'var(--conc)');o.r(1.5,-.45,.15,.45,'var(--stone)');o.r(-.15,-.45,.15,.45,'var(--stone)');ground(o,-.8,2.3,.25,0);
+ [-.1,1.6].forEach(x=>{o.l(x,-.45,x,-1.25,'var(--mute)',2.4);o.c(x,-1.25,.03,'var(--red)',{st:'var(--red)'});o.c(x,-1.05,.03,'var(--red)',{st:'var(--red)'})});
+ o.dv(1.85,-.3,-.45,'≥ 150');o.dv(2.1,-.3,-1.25,'900');o.dh(0,1.5,.12,'≥ 1,200 clear');o.man(.75,-.3,1.7);
+ o.tag(1,.4,-.5);o.tag(2,1.85,-.7);o.tag(3,-.5,-1.15);o.tag(4,1.1,-.5);o.tag(5,.75,.45);o.render(svg)};
+CARDS.tactile=['Tactile limit strip at a change of level','QCVN 10:2024 2.8 and Annex B place limit (warning) tiles at the top and bottom of steps and ramps, and crossing strips where a path meets a road. The tile dimensions are given only in the Annex B figures.',['Warning tiles (dots) across the full width','Set back from the edge','Steps or ramp','Guide tiles (bars) along the route'],[['Depth','≈ 600'],['Set-back','≈ 300']],`<span class="flag">Verify</span>`];
+ILL.tactile=svg=>{const o=D2();o.r(0,0,3,2.2,'var(--stone)',{st:'var(--line)'});o.r(0,2.2,3,1.4,'var(--conc)');for(let y=2.35;y<3.6;y+=.28)o.l(0,y,3,y,'var(--ink)',1);
+ o.r(0,1.3,3,.6,'var(--light)',{op:.6});for(let x=.1;x<3;x+=.15)for(let y=1.38;y<1.9;y+=.15)o.c(x,y,.035,'var(--amber)',{st:'none'});
+ o.r(1.2,-.0,.6,1.3,'var(--light)',{op:.6});for(let y=.1;y<1.3;y+=.2)[1.32,1.5,1.68].forEach(x=>o.l(x,y,x,y+.12,'var(--amber)',3));
+ o.dv(3.3,1.3,1.9,'≈ 600');o.dv(3.3,1.9,2.2,'≈ 300');o.tx(1.5,3,'DOWN',{b:1});
+ o.tag(1,.5,1.6);o.tag(2,2.6,2.05);o.tag(3,2.6,2.9);o.tag(4,2.1,.6);o.render(svg)};
+
+/* ---------- PAVING ---------- */
+const pavers=(o,x,y,w,h,pat)=>{o.r(x,y,w,h,'var(--brick)');const s=[];
+ if(pat==='her'){for(let i=-h;i<w;i+=.2)for(let j=0;j<h;j+=.2){s.push([[x+i+j,y+j],[x+i+j+.2,y+j]])}
+  for(let k=-6;k<w*5+5;k++){const a=x+k*.2;o.pl([[a,y],[a+h,y+h]].map(p=>[Math.min(Math.max(p[0],x),x+w),p[1]]),'var(--bg)',1)}
+  for(let k=-6;k<w*5+5;k++){const a=x+k*.2;o.pl([[a+h,y],[a,y+h]].map(p=>[Math.min(Math.max(p[0],x),x+w),p[1]]),'var(--bg)',1)}}
+ else if(pat==='bw'){for(let i=0;i<w-.01;i+=.2)for(let j=0;j<h-.01;j+=.2){const v=(Math.round(i/.2)+Math.round(j/.2))%2;o.r(x+i,y+j,.2,.2,'var(--brick)',{st:'var(--bg)'});v?o.l(x+i+.1,y+j,x+i+.1,y+j+.2,'var(--bg)',1):o.l(x+i,y+j+.1,x+i+.2,y+j+.1,'var(--bg)',1)}}
+ else{for(let j=0;j<h-.01;j+=.1){o.l(x,y+j,x+w,y+j,'var(--bg)',1);for(let i=(Math.round(j/.1)%2)*.1;i<w;i+=.2)o.l(x+i,y+j,x+i,y+j+.1,'var(--bg)',1)}}};
+CARDS.brickPath=['Brick path: laying patterns','Bricks laid "as in the walls" give the formal effect the PDF describes. Herringbone locks best and is the pattern for drives; stretcher bond runs along a path; basketweave suits patios. Use paving-grade clay pavers, not wall bricks: they are harder, absorb less water and stay slip-resistant.',['Stretcher bond, along the path','Herringbone 45°, best for vehicles','Basketweave, patios','Soldier-course edge restraint'],[['Paver','200 × 100 × 50–80'],['Joint','2–5 mm sand']],TP];
+ILL.brickPath=svg=>{const o=D2();pavers(o,0,0,1.6,1.2,'st');pavers(o,1.9,0,1.6,1.2,'bw');o.r(3.8,0,1.6,1.2,'var(--brick)');
+ for(let k=-8;k<16;k++){const a=3.8+k*.14;o.l(Math.max(a,3.8),a<3.8?(3.8-a):0,Math.min(a+1.2,5.4),Math.min(a+1.2,5.4)-a,'var(--bg)',1)}for(let k=-8;k<16;k++){const a=3.8+k*.28;o.l(Math.max(a,3.8),0+(a<3.8?0:0),Math.max(a,3.8),0,'var(--bg)',1)}
+ [0,1.9,3.8].forEach(x=>{o.r(x,1.2,1.6,.1,'var(--brick)');for(let i=x;i<x+1.6;i+=.1)o.l(i,1.2,i,1.3,'var(--bg)',1)});
+ o.tag(1,.8,-.25);o.tag(2,4.6,-.25);o.tag(3,2.7,-.25);o.tag(4,.8,1.55);o.render(svg)};
+CARDS.crazy=['Crazy paving (stone path)','Irregular flat stones fitted like a jigsaw, joints 10 to 25 mm, mortared on a concrete base for a path that is walked every day, or set in sand and grass for a cottage look. It is an informal finish: the PDF calls it formal, which is the wrong way round.',['Irregular stone 30–50 mm','Mortar joint 10–25 mm, pointed','Mortar bed on 75–100 mm concrete','Kerb or edge stones larger','Large stones at the edges, small inside'],[['Joint','10–25'],['Base','75–100 concrete']],TP];
+ILL.crazy=svg=>{const o=D2();o.r(0,0,3,1.6,'var(--conc)');const P=[[[.05,.05],[.7,.05],[.8,.6],[.1,.7]],[[.8,.05],[1.6,.1],[1.5,.55],[.9,.6]],[[1.7,.08],[2.4,.05],[2.5,.6],[1.6,.65]],[[2.5,.05],[2.95,.1],[2.95,.75],[2.6,.7]],[[.1,.8],[.85,.7],[1,1.5],[.05,1.55]],[[.95,.7],[1.55,.65],[1.7,1.2],[1.1,1.25]],[[1.65,.75],[2.5,.7],[2.4,1.3],[1.8,1.25]],[[2.55,.8],[2.95,.85],[2.95,1.55],[2.5,1.5]],[[1.1,1.35],[1.75,1.3],[1.8,1.55],[1.1,1.55]],[[1.85,1.35],[2.4,1.4],[2.45,1.55],[1.9,1.55]]];
+ P.forEach(p=>o.pg(p,'var(--stone)'));ground(o,0,3,.3,2.15);o.r(0,1.85,3,.12,'var(--conc)');o.r(.1,1.73,.7,.12,'var(--stone)');o.r(.85,1.75,.8,.1,'var(--stone)');o.r(1.7,1.73,.6,.12,'var(--stone)');o.r(2.35,1.74,.6,.11,'var(--stone)');o.r(0,1.97,3,.18,'var(--soil)',{op:.4});gravel(o,0,1.97,3,.18,.06);
+ o.tag(1,.45,.35);o.tag(2,.85,.65);o.tag(3,3.2,1.9);o.tag(4,2.8,1.2);o.tag(5,1.4,1);o.render(svg)};
+CARDS.gravelPath=['Gravel path','The PDF\'s "small boulders topped with red gravel beaten firm". Today: a compacted sub-base, a geotextile and 30 to 50 mm of angular or self-binding gravel, held by a firm edge. Round pea gravel rolls underfoot and is hard for wheelchairs; self-binding gravel or resin-bound is used on accessible routes.',['Edge restraint (steel, timber or brick)','Self-binding or angular gravel 30–50 mm','Geotextile separates layers','Crushed stone sub-base 100–150 mm','Fall 2–3% to one side'],[['Gravel','6–20 mm'],['Sub-base','100–150']],TP];
+ILL.gravelPath=svg=>{const o=D2();ground(o,-.3,1.8,.15,.3);o.r(0,.15,1.5,.15,'var(--deck)');gravel(o,0,.15,1.5,.15,.05);o.r(0,.0,1.5,.15,'var(--deck)',{op:.6});gravel(o,0,0,1.5,.15,.025);o.l(0,.15,1.5,.15,'var(--ok)',1.4,'4 3');
+ o.r(-.12,-.05,.12,.4,'var(--wood)');o.r(1.5,-.05,.12,.4,'var(--wood)');o.pg([[-.3,0],[-.12,0],[-.12,.3],[-.3,.3]],'var(--grass)',{st:'none'});o.pg([[1.62,0],[1.8,0],[1.8,.3],[1.62,.3]],'var(--grass)',{st:'none'});
+ o.dh(0,1.5,-.2,'1,200–1,800');o.dv(1.95,0,.15,'50');o.dv(1.95,.15,.3,'150');
+ o.tag(1,-.06,-.25);o.tag(2,.5,.07);o.tag(3,1.1,.15);o.tag(4,.7,.24);o.tag(5,1.3,-.25);o.render(svg)};
+CARDS.stepping=['Stepping stones in lawn','Stepping stones set at an easy stride, top flush with the lawn so the mower passes over. The PDF suggests perennial grasses between stones; in Vietnam, Zoysia or Axonopus (cỏ lá gừng) fill the joints.',['Stone 400–600 mm across','Centres 600–650 mm (one stride)','Top 10–20 mm below lawn level','On 50 mm sand over compacted soil'],[['Stride','600–650'],['Thickness','≥ 40']],TY];
+ILL.stepping=svg=>{const o=D2();o.r(0,0,4.2,1.4,'var(--grass)',{st:'none'});[[.4,.7],[1.05,.55],[1.7,.8],[2.35,.6],[3,.78],[3.65,.62]].forEach(([x,y])=>o.c(x,y,.25,'var(--stone)'));
+ o.dh(.4,1.05,1.2,'600–650');ground(o,0,4.2,.2,1.95);o.r(0,1.75,4.2,.2,'var(--grass)',{st:'none'});[.4,1.05,1.7].forEach(x=>{o.r(x-.25,1.75,.5,.06,'var(--stone)');o.r(x-.25,1.81,.5,.05,'var(--deck)')});
+ o.tag(1,1.7,.3);o.tag(2,2.4,1.2);o.tag(3,.4,1.55);o.tag(4,1.05,2.2);o.render(svg)};
+CARDS.permeable=['Permeable pavers','Wider joints filled with fine open-graded stone let rain soak through the paving into a deep open-graded base that stores it. Useful where QCVN 01 or the local planning decision asks for permeable surface or stormwater retention.',['Paver with spacer lugs, joints 6–10 mm','Joint fill 2–6 mm chip, no sand','Bedding 50 mm, 2–6 mm chip','Open-graded base 100 mm, 6–20 mm','Open-graded sub-base 200–400 mm, 20–63 mm','Geotextile; subgrade infiltration or pipe'],[['Void ratio','≈ 30%'],['Base','300–500']],TY];
+ILL.permeable=svg=>{const o=D2();const W=2.4;for(let x=0;x<W;x+=.21)o.r(x,0,.2,.08,'var(--stone)');o.r(0,.08,W,.05,'var(--deck)');gravel(o,0,.08,W,.05,.02);o.r(0,.13,W,.1,'var(--deck)',{op:.7});gravel(o,0,.13,W,.1,.035);o.r(0,.23,W,.3,'var(--deck)',{op:.5});gravel(o,0,.23,W,.3,.07);ground(o,0,W,.2,.55);o.l(0,.53,W,.53,'var(--ok)',1.4,'4 3');
+ for(let x=.3;x<W;x+=.5){o.path(`M${x},-.3 l0,.25 m-.04,-.06 l.04,.06 l.04,-.06`,'none',{st:'var(--waterd)',sw:1.6});o.path(`M${x},.1 l0,.55`,'none',{st:'var(--waterd)',sw:1,dash:'3 3'})}
+ o.dv(2.6,.23,.53,'200–400');o.tag(1,.1,-.15);o.tag(2,.6,.07);o.tag(3,1.4,.11);o.tag(4,1,.18);o.tag(5,1.6,.38);o.tag(6,2,.65);o.render(svg)};
+CARDS.drive=['Drive with grass grid','Drives protect planting by keeping cars on a defined surface. Two wheel strips in setts or concrete with grass between, or a grass-reinforcement grid, soften a residential drive. A fire truck route needs a hard surface designed for the truck load (QCVN 06:2022 6.2).',['Wheel strip 600 mm, setts on concrete','Grass or ground cover between','Concrete or HDPE grass grid','Kerb or flush edge','Width 3.0 m car; ≥ 3.5 m fire route'],[['Car','≥ 3.0 m'],['Fire route','≥ 3.5 m']],TP];
+ILL.drive=svg=>{const o=D2();o.r(0,0,3.2,4,'var(--grass)',{st:'none'});o.r(.4,0,.6,4,'var(--stone)');o.r(2.2,0,.6,4,'var(--stone)');for(let y=0;y<4;y+=.12){o.l(.4,y,1,y,'var(--mute)',.8);o.l(2.2,y,2.8,y,'var(--mute)',.8)}
+ o.r(3.6,0,2,4,'var(--conc)');for(let x=3.6;x<5.6;x+=.25)for(let y=0;y<4;y+=.25)o.r(x+.04,y+.04,.17,.17,'var(--grass)',{st:'none'});
+ o.l(0,0,0,4,'var(--ink)',2);o.l(3.2,0,3.2,4,'var(--ink)',2);o.dh(0,3.2,-.3,'≥ 3,000');o.dh(.4,1,4.3,'600');
+ o.tag(1,.7,2);o.tag(2,1.6,2);o.tag(3,4.6,2);o.tag(4,3.2,1);o.tag(5,1.6,-.7);o.render(svg)};
+
+/* ---------- EDGING ---------- */
+const edgeBase=o=>{o.r(-.6,0,.6,.08,'var(--grass)',{st:'none'});o.r(.08,-.02,.6,.08,'var(--deck)',{st:'none'});gravel(o,.08,-.02,.6,.08,.03);ground(o,-.6,.68,.3,.08)};
+CARDS.eBrick=['Brick edging','"Elegant and long-lasting, brick comes in a different of styles and creates uniform look." Set bricks on edge or as a soldier course in a mortar haunch on a lean concrete footing so they cannot rock.',['Brick on edge or soldier course','Concrete haunch both sides','Lean concrete 100 mm','Lawn 10–20 mm above for mowing'],[['Life','30+ years']],TP];
+ILL.eBrick=svg=>{const o=D2();edgeBase(o);o.r(-.02,-.04,.11,.22,'var(--brick)');o.pg([[-.12,.18],[-.02,.06],[-.02,.18]],'var(--conc)');o.pg([[.09,.06],[.19,.18],[.09,.18]],'var(--conc)');o.r(-.15,.18,.37,.1,'var(--conc)');o.tag(1,.035,-.2);o.tag(2,.25,.13);o.tag(3,.03,.38);o.tag(4,-.4,-.12);o.render(svg)};
+CARDS.ePlastic=['Plastic edging','"Affordable and easy to install"; bends to any curve. Choose UV-stabilised HDPE at least 100 mm deep with an anchoring lip, pinned every 1 m; cheap thin strip heaves and cracks in the tropical sun.',['HDPE strip 100–150 mm, rolled top','Steel or plastic pin every 1 m','Anchoring lip at the base'],[['Life','5–15 years']],TP];
+ILL.ePlastic=svg=>{const o=D2();edgeBase(o);o.r(0,-.02,.012,.14,'var(--plastic)');o.c(.006,-.025,.012,'var(--plastic)');o.l(.03,0,-.05,.25,'var(--mute)',2);o.l(.012,.12,.05,.12,'var(--plastic)',2);o.tag(1,-.15,-.12);o.tag(2,.2,.2);o.tag(3,.2,.12);o.render(svg)};
+CARDS.eConc=['Concrete edging','Precast kerbs "ready to be set in place", or a slip-formed concrete curb poured to a custom curve. On paving, a concrete edge is the restraint that stops pavers spreading.',['Precast edging 50 × 150–250','Concrete haunch','Concrete bed 100 mm','Joints every 1 m'],[['Life','30+ years']],TP];
+ILL.eConc=svg=>{const o=D2();edgeBase(o);o.r(0,-.04,.05,.2,'var(--conc)');o.pg([[-.1,.16],[0,.04],[0,.16]],'var(--conc)');o.pg([[.05,.06],[.15,.16],[.05,.16]],'var(--conc)');o.r(-.12,.16,.3,.1,'var(--conc)');o.hatch(-.12,.16,.3,.1,'var(--mute)',.03);o.tag(1,.025,-.2);o.tag(2,.22,.12);o.tag(3,.03,.36);o.tag(4,.4,-.1);o.render(svg)};
+CARDS.eWood=['Timber edging','"Affordable and easy to work with in straight lines, wood adds an informal organic look." Use treated or naturally durable timber with stakes on the bed side; in Vietnam termites shorten its life unless treated.',['Board 25–50 × 150','Stake 50 × 50 × 400 at 1 m','Galvanised screws','Treated or durable timber'],[['Life','5–10 years']],TP];
+ILL.eWood=svg=>{const o=D2();edgeBase(o);o.r(0,-.04,.04,.16,'var(--wood)');o.r(.04,-.02,.05,.4,'var(--wood)',{op:.75});o.c(.045,.03,.01,'var(--mute)');o.tag(1,-.1,-.15);o.tag(2,.2,.3);o.tag(3,.2,.03);o.tag(4,.35,-.15);o.render(svg)};
+CARDS.eStone=['Stone edging','"One of the more versatile edging materials": cut granite kerb or setts in mortar for a refined line, or rough boulders laid loose for a relaxed bed edge.',['Granite sett or cut stone','Mortar bed and haunch','Concrete footing','Or: loose boulders half-buried'],[['Life','50+ years']],TP];
+ILL.eStone=svg=>{const o=D2();edgeBase(o);o.r(-.02,-.05,.12,.15,'var(--stone)');o.pg([[-.12,.1],[-.02,.02],[-.02,.1]],'var(--conc)');o.r(-.12,.1,.34,.1,'var(--conc)');o.c(.5,-.03,.11,'var(--stone)');o.tag(1,.04,-.2);o.tag(2,-.2,.02);o.tag(3,.05,.3);o.tag(4,.5,-.25);o.render(svg)};
+CARDS.eWattle=['Wattle edging','Pliable saplings such as willow, dogwood or, in Vietnam, split bamboo, woven between stakes into a low fence. Good for holding back mulch on a cottage or eco garden bed; it lasts two to four years.',['Stakes 300 mm apart','Woven saplings or split bamboo','Mulch held behind'],[['Height','150–450'],['Life','2–4 years']],TP];
+ILL.wattleDraw=null;
+ILL.eWattle=svg=>{const o=D2();o.r(0,0,2,.05,'var(--grass)',{st:'none'});for(let x=0;x<=2;x+=.3)o.l(x,.15,x,-.45,'var(--wood)',3);
+ for(let k=0;k<6;k++){const y=-.05-k*.065;let d=`M0,${y}`;for(let x=0;x<2;x+=.3)d+=` Q${x+.15},${y+(Math.round(x/.3+k)%2?.03:-.03)} ${x+.3},${y}`;o.path(d,'none',{st:'var(--wood)',sw:3})}
+ o.tag(1,.3,-.6);o.tag(2,1.05,-.22);o.tag(3,1.9,.2);o.render(svg)};
+CARDS.eSteel=['Steel or aluminium edge (added)','Not in the PDF but the usual modern edge: a thin corten or galvanised steel strip that disappears in the lawn and follows smooth curves. Rolled top edge for safety.',['Steel strip 3–5 mm × 100–150','Stake lugs every 1 m','Rolled or capped top'],[['Life','25+ years']],TY];
+ILL.eSteel=svg=>{const o=D2();edgeBase(o);o.r(0,-.02,.006,.14,'var(--dark)');o.l(.006,.06,.04,.3,'var(--dark)',2);o.tag(1,-.15,-.12);o.tag(2,.2,.25);o.tag(3,.12,-.12);o.render(svg)};
+CARDS.eMow=['Mowing strip','The PDF lists a "mowing strip" among edging types: a flat band of brick or concrete flush with the lawn, so one mower wheel runs on it and no hand trimming is needed against walls or beds.',['Flat band 200–300 mm, flush with lawn','On mortar and concrete','Wall, fence or bed beyond'],[['Width','200–300']],TP];
+ILL.eMow=svg=>{const o=D2();ground(o,-.6,.9,.3,.08);o.r(-.6,0,.6,.08,'var(--grass)',{st:'none'});o.r(0,0,.25,.06,'var(--brick)');o.r(0,.06,.25,.08,'var(--conc)');o.r(.25,-.8,.2,.88,'var(--bldg)');o.c(.1,-.09,.09,'var(--mute)',{op:.5});o.dh(0,.25,-.08,'250');o.tag(1,.12,-.25);o.tag(2,.12,.24);o.tag(3,.55,-.5);o.render(svg)};
+
+/* ---------- WALLS AND FENCES ---------- */
+CARDS.fIron=['Wrought iron fence','The PDF\'s "wrought union fence" is wrought iron. Today it is mild steel, hot-dip galvanised and powder coated; real wrought iron is only for restoration. Gaps of at most 100 mm keep small children from climbing through.',['Pickets with gaps ≤ 100 mm','Top and bottom rails','Posts 2–2.4 m apart in concrete','Plinth wall 300–600 mm'],[['Height','1.2–2.0 m'],['Gap','≤ 100']],TP];
+ILL.fIron=svg=>{const o=D2();ground(o,-.2,4.6,.3,0);o.r(-.1,-.45,4.6,.45,'var(--stone)');[0,2.2,4.4].forEach(x=>o.r(x-.06,-1.9,.12,1.45,'var(--dark)'));o.l(0,-1.7,4.4,-1.7,'var(--dark)',2.5);o.l(0,-.6,4.4,-.6,'var(--dark)',2.5);for(let x=.12;x<4.4;x+=.12)if(Math.abs(x-2.2)>.08){o.l(x,-.45,x,-1.8,'var(--dark)',1.2);o.pg([[x-.025,-1.8],[x,-1.88],[x+.025,-1.8]],'var(--dark)',{st:'none'})}
+ o.dv(4.8,0,-1.9,'1.2–2.0 m');o.tag(1,1,-1.1);o.tag(2,3.3,-1.7);o.tag(3,2.2,-2.1);o.tag(4,1,-.22);o.render(svg)};
+CARDS.fBamboo=['Bamboo fence','"A renewable source and creates a natural look." Treat the bamboo against borers, keep it off the ground on a stone or concrete kick strip and expect 5 to 8 years outdoors.',['Bamboo poles 40–60 mm lashed','Horizontal battens','Stone or concrete kick strip','Treated hardwood or steel posts'],[['Life','5–8 years']],TP];
+ILL.fBamboo=svg=>{const o=D2();ground(o,-.2,3.4,.3,0);o.r(-.1,-.15,3.4,.15,'var(--stone)');for(let x=0;x<3.2;x+=.07)o.r(x,-1.8,.06,1.65,'var(--light)',{st:'var(--wood)',sw:.8});[-.5,-1.4].forEach(y=>o.r(-.05,y,3.3,.06,'var(--wood)'));[0,1.6,3.2].forEach(x=>o.r(x-.05,-1.85,.1,1.85,'var(--wood)'));
+ o.tag(1,.8,-1.95);o.tag(2,2.3,-1.37);o.tag(3,2.3,-.08);o.tag(4,1.6,-2.1);o.render(svg)};
+CARDS.fStack=['Stacked stone wall','"A stacked stone retaining wall can perform both decorative and protective effect." Dry-laid stone up to about 1 m, battered back into the slope, with through-stones and gravel behind.',['Batter 1:6 to 1:4 into the slope','Through-stones tie the face','Free-draining gravel behind','Largest stones at the base','Capstones'],[['Height','≤ 1.0 m dry'],['Batter','1:6–1:4']],TP];
+ILL.fStack=svg=>{const o=D2();o.pg([[0,0],[.18,-1],[1.6,-1],[1.6,.3],[0,.3]],'var(--soil)',{op:.45,st:'none'});o.pg([[.15,0],[.3,-.95],[.55,-.95],[.55,0]],'var(--deck)');gravel(o,.32,-.9,.22,.88,.05);
+ let y=0;for(let k=0;k<6;k++){const h=.17-k*.01,x0=k*.03;for(let x=x0-.05;x<.35;x+=.17)o.r(x+((k%2)*.08)-.05,y-h,.16,h,'var(--stone)');y-=h}o.r(.12,-1.04,.32,.08,'var(--stone)');o.r(-.1,-.4,.55,.09,'var(--stone)');
+ ground(o,-.6,0,.3,0);o.l(0,0,.18,-1,'var(--blue)',1,'4 3');
+ o.tag(1,-.25,-.7);o.tag(2,.75,-.35);o.tag(3,.9,-.75);o.tag(4,-.25,-.1);o.tag(5,.3,-1.3);o.render(svg)};
+CARDS.fSeat=['Seat wall','A low retaining or planter wall at seat height doubles as bench seating along a path or plaza.',['Seat height 450 mm','Coping 300–450 mm deep, 50 mm overhang','Planting behind, drain at the base'],[['Seat','450'],['Coping','≥ 300']],TY];
+ILL.fSeat=svg=>{const o=D2();ground(o,-.8,1.2,.3,0);o.r(0,-.4,.25,.4,'var(--conc)');o.r(-.05,-.45,.4,.05,'var(--stone)');o.pg([[.25,-.4],[1.2,-.4],[1.2,0],[.25,0]],'var(--soil)',{op:.45,st:'none'});plant(o,.7,-.4,.18);o.man(-.35,0,1.1);o.dv(-.65,0,-.45,'450');o.dh(-.05,.35,-.6,'400');
+ o.tag(1,.12,-.2);o.tag(2,.15,-.8);o.tag(3,1,-.25);o.render(svg)};
+CARDS.fGabion=['Gabion wall','Wire baskets filled with stone: they drain freely, flex with settlement and suit a natural or industrial look. Stepped back about 150 mm per course.',['Galvanised or PVC-coated mesh baskets 1 × 1 m','Hand-packed stone 100–250 mm','Step back 150 mm per course','Geotextile behind'],[['Course','1.0 m'],['Base','≈ 0.5–0.6 H']],TY];
+ILL.fGabion=svg=>{const o=D2();o.pg([[1.6,0],[1.45,-1],[1.3,-2],[1.3,-3],[3,-3],[3,.3],[1.6,.3]],'var(--soil)',{op:.45,st:'none'});[[0,0,1.6],[.15,-1,1.3],[.3,-2,1]].forEach(([x,y,w])=>{o.r(x,y-1,w,1,'var(--stone)');for(let i=x;i<x+w;i+=.1)o.l(i,y-1,i,y,'var(--mute)',.6);for(let j=y-1;j<y;j+=.1)o.l(x,j,x+w,j,'var(--mute)',.6)});ground(o,-.6,0,.3,0);o.l(1.6,-.02,1.6,.02);o.pl([[1.6,0],[1.45,-1],[1.3,-2],[1.3,-3]],'var(--ok)',1.4,'4 3');
+ o.tag(1,.8,-.5);o.tag(2,.7,-1.5);o.tag(3,.2,-2.2);o.tag(4,1.75,-1.5);o.render(svg)};
+CARDS.fVinyl=['Vinyl privacy fence','The PDF\'s "vinyl privacy fences": solid PVC panels between posts, no painting needed. In the tropical sun choose UV-stabilised, light colours; dark vinyl warps.',['PVC board panel 1.8 m','Post 125 mm with aluminium insert','Post in concrete footing'],[['Height','1.8 m'],['Bay','1.8–2.4 m']],TP];
+ILL.fVinyl=svg=>{const o=D2();ground(o,-.2,4.2,.4,0);[0,2,4].forEach(x=>{o.r(x-.06,-1.9,.12,1.9,'var(--bg)');o.r(x-.12,0,.24,.4,'var(--conc)')});[0,2].forEach(x=>{o.r(x+.06,-1.8,1.88,1.7,'var(--bg)');for(let i=x+.06;i<x+1.94;i+=.15)o.l(i,-1.8,i,-.1,'var(--line)',1)});o.dv(4.4,0,-1.8,'1.8 m');o.tag(1,1,-1);o.tag(2,2,-2.15);o.tag(3,2,.25);o.render(svg)};
+
+/* ---------- WATER ---------- */
+CARDS.fountain=['Fountain with pump sump, section','Mechanical pumps replaced gravity: water is recycled through a sump and thrown into the air. Most of the water returns to the basin; wind blows the rest away, so the basin must be wider than about twice the jet height.',['Jet nozzle','Basin, water 300–450 mm deep','Submersible pump in a sump','Overflow and drain','Auto-fill float valve','Basin wider than 2 × jet height'],[['Basin','≥ 2 × jet'],['Depth','300–450']],TY];
+ILL.fountain=svg=>{const o=D2();ground(o,-3.2,3.2,.6,0);o.r(-2.5,-.45,5,.45,'var(--water)',{st:'none'});o.pl([[-2.6,-.55],[-2.5,-.55],[-2.5,.1],[2.5,.1],[2.5,-.55],[2.6,-.55]],'var(--ink)',2.4);o.r(-.35,.1,.7,.35,'var(--water)');
+ o.r(-.2,.15,.4,.25,'var(--dark)');o.l(0,.15,0,-.5,'var(--mute)',3);o.path('M0,-.5 C-.05,-1.5 -.1,-1.9 0,-2.1 C.1,-1.9 .05,-1.5 0,-.5','var(--water)',{st:'var(--waterd)'});
+ for(let a=-1;a<=1;a+=.5)o.path(`M0,-2.1 Q${a*.9},-2.3 ${a*1.3},-.45`,'none',{st:'var(--waterd)',sw:1,dash:'3 3'});
+ o.l(1.8,-.45,1.8,.6,'var(--mute)',2);o.c(-1.8,-.48,.06,'var(--light)');o.l(-1.8,-.42,-2.2,.4,'var(--mute)',2);
+ o.dv(-3,-.45,-2.1,'Jet H');o.dh(-2.5,2.5,.9,'Basin ≥ 2 H');
+ o.tag(1,.4,-2.1);o.tag(2,1.2,-.25);o.tag(3,.55,.3);o.tag(4,2.05,.3);o.tag(5,-1.5,-.75);o.tag(6,-2.6,1.05);o.render(svg)};
+CARDS.splash=['Splash pad (dry fountain)','Jets rise from a flush grated floor with no standing water, so children can play safely. Water drains to a hidden tank and is filtered and disinfected like pool water before it is pumped again.',['Flush jets in slip-resistant paving','Grated channel, falls 1–2%','Balance tank with filter and UV','Pump and dosing plant'],[['Water depth','0'],['Fall','1–2%']],TY];
+ILL.splash=svg=>{const o=D2();ground(o,-.5,5,.5,0);o.r(0,-.05,4.5,.05,'var(--rubber2)');[.6,1.4,2.2,3].forEach((x,i)=>{o.path(`M${x},-.05 C${x-.08},-${.8+i*.2} ${x+.08},-${.8+i*.2} ${x},-.05`,'var(--water)',{st:'var(--waterd)'})});o.man(3.7,-.05,1.1,'var(--red)');
+ o.r(1,.05,.15,.1,'var(--dark)');o.l(1.15,.1,4.6,.6,'var(--mute)',1.5,'4 3');o.r(4.6,.4,.8,.6,'var(--water)');o.r(5.6,.5,.4,.4,'var(--dark)');
+ o.tag(1,2.2,-1.3);o.tag(2,1.05,.45);o.tag(3,5,1.25);o.tag(4,5.8,.2);o.render(svg)};
+CARDS.drink=['Drinking fountain, accessible','The PDF lists drinking fountains as a type. One spout low enough for a wheelchair user with knee space below, and one higher for standing adults. QCVN 10:2024 has no drinking fountain clause; the heights below are ADA benchmarks.',['Wheelchair spout ≤ 915 mm','Knee clearance 685 mm','Standing spout 965–1,090 mm','Bottle filler','Drain and grated pad'],[['Low','≤ 915'],['High','965–1,090']],TF];
+ILL.drink=svg=>{const o=D2();ground(o,-.4,1.8,.2,0);o.r(0,-.95,.45,.95,'var(--conc)');o.r(.45,-.92,.4,.18,'var(--conc)');o.r(.85,-1.08,.12,1.08,'var(--conc)');o.r(.97,-1.08,.4,.15,'var(--conc)');o.r(.1,-.85,.25,.3,'var(--blue)',{op:.5});
+ o.dv(1.6,0,-.915,'≤ 915');o.dv(.35,0,-.685,'685');o.dv(1.5,0,-1.08,'965–1,090');
+ o.tag(1,.65,-1.05);o.tag(2,.65,-.4);o.tag(3,1.2,-1.3);o.tag(4,.22,-1.15);o.tag(5,.6,.15);o.render(svg)};
+CARDS.pondEdge=['Pond edges','Three edges for a lined pond. The liner must turn up behind the edge above water level, or the pond empties by capillary action. Coping overhangs the water by 50 mm to hide the liner.',['Stone coping on a mortar bed, 50 mm overhang','Liner turned up behind the edge','Pebble beach edge, slope 1:3','Marginal shelf 200–300 mm deep','Underlay below the liner'],[['Overhang','≈ 50'],['Shelf','200–300 deep']],TY];
+ILL.pondEdge=svg=>{const o=D2();ground(o,-2.2,2.2,.9,-.0);o.pg([[-2.2,0],[-1.2,0],[-1.2,-.0]],'none');
+ o.pg([[-1.4,.05],[-1.0,.05],[-1.0,.3],[-.5,.3],[-.5,.8],[1.6,.8],[2.2,.6],[2.2,.05],[1.6,.05]],'var(--water)',{st:'none'});
+ o.pl([[-1.45,-.08],[-1.45,.05],[-1,.05],[-1,.33],[-.5,.33],[-.5,.83],[1.6,.83],[2.25,.3],[2.4,-.05]],'var(--ink)',2.6);
+ o.r(-2.2,-.12,.9,.1,'var(--stone)');o.r(-2.2,-.02,.75,.1,'var(--conc)');for(let x=1.7;x<2.4;x+=.1)o.c(x,.35-(x-1.7)*.6,.05,'var(--stone)');plant(o,-.75,.3,.15,'var(--grassd)');o.l(-.75,.3,-.75,-.3,'var(--grassd)',2);
+ o.tag(1,-1.75,-.35);o.tag(2,-1.5,.35);o.tag(3,2.1,-.35);o.tag(4,-.75,.6);o.tag(5,.5,1.1);o.render(svg)};
+CARDS.lily=['Lily in a planting basket','Water lilies need the right depth: hardy lilies 300 to 900 mm, small varieties shallower. Plant in an aquatic basket of heavy loam topped with gravel, and raise it on bricks until the leaves reach the surface.',['Leaves float on the surface','Depth over crown 300–900 mm','Aquatic basket, loam and gravel top','Bricks to set the depth','Liner and underlay'],[['Depth','300–900']],TY];
+ILL.lily=svg=>{const o=D2();o.r(0,0,2.4,1.2,'var(--water)',{st:'none'});o.l(0,0,2.4,0,'var(--waterd)',2);o.l(0,1.2,2.4,1.2,'var(--ink)',2.6);
+ o.r(.9,.85,.6,.35,'var(--brick)');o.pg([[.85,.55],[1.55,.55],[1.5,.85],[.9,.85]],'var(--soil)');for(let x=.95;x<1.5;x+=.1)o.c(x,.58,.03,'var(--mute)');
+ [[.5,-.0],[1.2,-.0],[1.9,-.0]].forEach(([x,y],i)=>{o.l(1.2,.55,x,y,'var(--grassd)',1.6);o.path(`M${x-.25},0 a.25,.05 0 1,0 .5,0 a.25,.05 0 1,0 -.5,0`,'var(--grassd)',{st:'var(--treed)'})});o.c(1.2,-.08,.08,'var(--rubber)',{st:'var(--red)'});
+ o.dv(2.6,0,.55,'300–900');o.tag(1,.4,-.25);o.tag(2,2.85,.27);o.tag(3,1.75,.65);o.tag(4,.7,1.05);o.tag(5,1.95,1.32);o.render(svg)};
+CARDS.wallFtn=['Wall fountain','A spout or spillway on a wall over a small basin: little space, soothing sound and the right scale for a courtyard or townhouse garden.',['Spout or stainless spillway','Back wall with waterproof render','Basin 300 mm deep','Hidden pump and supply pipe','Light under the spill'],[['Basin','≥ 600 wide']],TY];
+ILL.wallFtn=svg=>{const o=D2();ground(o,-.3,2.2,.2,0);o.r(0,-2,1.9,1.55,'var(--stone)');o.r(0,-.45,1.9,.45,'var(--conc)');o.r(.08,-.38,1.74,.3,'var(--water)',{st:'none'});
+ o.r(.7,-1.5,.5,.06,'var(--dark)');o.path('M.7,-1.44 C.7,-1 .75,-.6 .75,-.38 L1.15,-.38 C1.15,-.6 1.2,-1 1.2,-1.44','var(--water)',{st:'var(--waterd)',op:.7});o.l(1.6,-.15,1.6,-1.48,'var(--mute)',2,'4 3');o.l(1.6,-1.48,1.2,-1.48,'var(--mute)',2,'4 3');o.c(.95,-.12,.06,'var(--light)');
+ o.tag(1,.4,-1.5);o.tag(2,.3,-1.85);o.tag(3,.3,-.22);o.tag(4,1.75,-.9);o.tag(5,.95,.25);o.render(svg)};
+
+/* ---------- STRUCTURES ---------- */
+CARDS.pergola=['Pergola, elevation and section','"Pillars placed on both sides of the walkway" carrying beams, rafters and climbers. Clear height 2.4 m or more lets climbers hang without catching heads.',['Post 100–150 mm timber or 200–300 mm masonry','Beam on post','Rafters 50 × 150–200 at 300–600 c/c','Wires or lattice for climbers','Climber planted at each post','Concrete footing, post base off the ground'],[['Clear height','≥ 2.4 m'],['Post spacing','2.4–3.6 m']],TP];
+ILL.pergola=svg=>{const o=D2();ground(o,-.5,7.7,.4,0);[0,3,6].forEach(x=>{o.r(x,-2.6,.15,2.6,'var(--wood)');o.r(x-.15,0,.45,.35,'var(--conc)');plant(o,x+.4,0,.25,'var(--tree)')});o.r(-.4,-2.8,7,.2,'var(--wood)');for(let x=-.3;x<6.6;x+=.45)o.r(x,-3.0,.05,.2,'var(--wood)');
+ o.path('M.1,-2.6 C.3,-2 .5,-1.6 .4,-.3','none',{st:'var(--treed)',sw:2.4});o.path('M6.1,-2.6 C5.9,-2 5.7,-1.6 6.4,-.3','none',{st:'var(--treed)',sw:2.4});for(let x=-.3;x<6.6;x+=.6)o.c(x,-2.85,.18,'var(--tree)',{op:.6,st:'none'});
+ o.dv(7.2,0,-2.6,'≥ 2.4 m');o.dh(.15,3,-3.3,'2.4–3.6 m');o.man(1.6,0,1.7);
+ o.tag(1,3.08,-1.5);o.tag(2,4.5,-2.45);o.tag(3,4.6,-3.35);o.tag(4,6.65,-1.5);o.tag(5,.7,-.5);o.tag(6,3.08,.55);o.render(svg)};
+CARDS.arch=['Garden arch','A curved gateway that links two parts of the garden, usually at an entrance, path or patio. Steel, timber, aluminium or PVC, with climbing roses, jasmine or Thunbergia.',['Arched top','Climbers trained up both legs','Width ≥ 1.2 m for two people or a wheelchair','Clear height ≥ 2.1 m','Legs in concrete footing'],[['Clear','≥ 1.2 × 2.1 m']],TP];
+ILL.arch=svg=>{const o=D2();ground(o,-.6,2.4,.3,0);o.path('M0,0 L0,-2.1 A.9,.6 0 0 1 1.8,-2.1 L1.8,0','none',{st:'var(--dark)',sw:4});o.path('M.15,0 L.15,-2.1 A.75,.48 0 0 1 1.65,-2.1 L1.65,0','none',{st:'var(--dark)',sw:2});for(let y=-.2;y>-2.1;y-=.25)o.l(0,y,.15,y,'var(--dark)',1.2),o.l(1.65,y,1.8,y,'var(--dark)',1.2);
+ [[.1,-1.2],[.05,-1.8],[.4,-2.55],[.9,-2.65],[1.4,-2.55],[1.75,-1.6]].forEach(([x,y])=>o.c(x,y,.18,'var(--tree)',{op:.75,st:'none'}));[[.2,-1.7],[1.1,-2.7],[1.7,-1.2]].forEach(([x,y])=>o.c(x,y,.06,'var(--rubber)',{st:'none'}));
+ o.r(-.08,0,.3,.3,'var(--conc)');o.r(1.6,0,.3,.3,'var(--conc)');o.dh(.15,1.65,-.4,'≥ 1,200');o.dv(2.15,0,-2.1,'≥ 2,100');
+ o.tag(1,.9,-3);o.tag(2,-.3,-1.2);o.tag(3,.9,-.75);o.tag(4,2.25,-2.6);o.tag(5,.05,.6);o.render(svg)};
+CARDS.patio=['Patio beside the house','A paved outdoor room for dining or rest that adjoins the house. It must fall away from the building and sit below the floor so rain never runs indoors.',['Floor level of the house','Patio at least 150 mm below floor, or a grated channel at the door','Fall 1:60 to 1:80 away from the house','Paving on mortar or sand bed','Planting around softens the edge'],[['Step down','≥ 150'],['Fall','1:60–1:80']],TP];
+ILL.patio=svg=>{const o=D2();ground(o,-1,5,.35,.1);o.r(-1,-.3,1,.3,'var(--bldg)');o.r(-1,-3,.15,2.7,'var(--bldg)');o.l(-1,-.3,0,-.3,'var(--ink)',2);o.pg([[0,-.15],[4,-.1],[4,0],[0,0]],'var(--stone)');o.r(0,0,4,.1,'var(--conc)');o.hatch(0,0,4,.1,'var(--mute)',.05);plant(o,4.4,.1,.35);
+ o.l(.1,-.35,3.9,-.26,'var(--blue)',1.2,'4 3');o.tx(2,-.52,'fall 1:60–1:80 →',{c:'var(--blue)',s:.8});o.dv(-.3,-.3,-.15,'≥ 150');
+ o.tag(1,-.5,-.65);o.tag(2,.25,-.75);o.tag(3,2.6,-.85);o.tag(4,1,.38);o.tag(5,4.4,-.9);o.render(svg)};
+CARDS.gazebo=['Gazebo, plan','An enclosed-roof pavilion, often octagonal, sited at a view. A 3 to 4 m diameter seats six to eight people; step-free entry follows QCVN 10:2024 when it is on an accessible route.',['Roof of tile, shingle or thatch','Bench seats on five sides','Entrance step-free or ramped','Posts at each corner'],[['Size','3–4 m'],['Height','2.4 m eaves']],TY];
+ILL.gazebo=svg=>{const o=D2();const pts=[];for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4;pts.push([1.8*Math.cos(a),1.8*Math.sin(a)])}o.pg(pts,'var(--deck)');o.pg(pts.map(([x,y])=>[x*1.25,y*1.25]),'none',{dash:'5 4'});
+ pts.forEach(([x,y])=>o.r(x-.08,y-.08,.16,.16,'var(--wood)'));for(let i=0;i<5;i++){const a=Math.PI/8+(i+2)*Math.PI/4,b=a+Math.PI/4;o.pg([[1.75*Math.cos(a),1.75*Math.sin(a)],[1.75*Math.cos(b),1.75*Math.sin(b)],[1.3*Math.cos(b),1.3*Math.sin(b)],[1.3*Math.cos(a),1.3*Math.sin(a)]],'var(--wood)',{op:.5})}
+ o.r(1.75,-.6,1.2,1.2,'var(--conc)');o.dh(-1.8,1.8,-2.6,'3,000–4,000');
+ o.tag(1,-1.9,-1.9);o.tag(2,-.9,.9);o.tag(3,2.35,0);o.tag(4,1.45,-1.15);o.render(svg)};
+
+/* ---------- PLANT ELEMENTS ---------- */
+CARDS.topiary=['Topiary shapes','"The art of shaping a hedge in ornamental forms and figures." Bushy shrubs that take frequent clipping: in Vietnam, Ficus microcarpa, Murraya (nguyệt quế), Syzygium (trâm ổi), Duranta and Casuarina; the PDF also names Cupressus and Bougainvillea.',['Cone','Ball on stem (standard)','Tiered spiral','Animal on a wire frame','Clipped hedge with batter'],[['Clip','4–8 times a year']],TP];
+ILL.topiary=svg=>{const o=D2();ground(o,-.3,7.6,.2,0);o.pg([[.2,0],[.6,-1.8],[1,0]],'var(--tree)',{st:'var(--treed)'});o.l(2,0,2,-1,'var(--wood)',3);o.c(2,-1.4,.45,'var(--tree)',{st:'var(--treed)'});
+ [[3.2,-.35,.4],[3.2,-.95,.32],[3.2,-1.45,.24],[3.2,-1.8,.14]].forEach(([x,y,r])=>o.c(x,y,r,'var(--tree)',{st:'var(--treed)'}));
+ o.path('M4.2,0 L4.3,-.6 C4.3,-1 4.9,-1 5,-.7 C5.2,-1.1 5.5,-1.1 5.55,-.8 C5.6,-.6 5.3,-.5 5.3,-.4 L5.35,0 Z','var(--tree)',{st:'var(--treed)'});o.pg([[5.9,0],[6,-.9],[7.3,-.9],[7.4,0]],'var(--tree)',{st:'var(--treed)'});
+ o.tag(1,.6,-2.1);o.tag(2,2,-2.1);o.tag(3,3.2,-2.2);o.tag(4,4.9,-1.3);o.tag(5,6.65,-1.2);o.render(svg)};
+CARDS.rock=['Rock garden, section','Rocks set with peaks and slopes, buried a third of their depth and tilted back, with crevices of free-draining soil for alpines, succulents, ferns and dwarf shrubs. The PDF suggests a fountain at a peak with a shallow pool below.',['Large rocks, one third buried, tilted into the slope','Pockets of gritty, free-draining soil','Plants in the crevices','Gravel mulch','Small cascade and shallow pool','Drainage layer on the base'],[['Rock bury','≈ 1/3'],['Slope','1:2–1:3']],TP];
+ILL.rock=svg=>{const o=D2();ground(o,-.5,6.5,.4,0);o.pg([[0,0],[1.2,-.7],[2.5,-1.6],[3.6,-1.1],[5,-.3],[6,0]],'var(--soil)',{op:.55});o.r(0,-.05,6,.05,'var(--deck)');
+ [[.8,-.45,.9,.4,-8],[1.8,-1.05,1,.5,-10],[2.6,-1.6,.9,.55,-6],[3.4,-1.2,.8,.45,10],[4.4,-.65,.9,.4,12]].forEach(([x,y,w,h,r])=>o.s.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".12" transform="rotate(${r} ${x+w/2} ${y+h/2})" fill="var(--stone)" stroke="var(--ink)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`));
+ [[1.5,-.75],[2.4,-1.25],[3.3,-1.35],[4.2,-.85],[5.3,-.3]].forEach(([x,y])=>plant(o,x,y,.13,'var(--grassd)'));o.r(4.9,-.12,.9,.12,'var(--water)');o.path('M3.1,-1.6 C3.5,-1.4 3.9,-.8 4.9,-.12','none',{st:'var(--waterd)',sw:2,dash:'4 3'});
+ o.tag(1,2.1,-1.6);o.tag(2,1.2,-.25);o.tag(3,3.3,-1.75);o.tag(4,.3,-.35);o.tag(5,5.35,-.55);o.tag(6,3,.25);o.render(svg)};
+CARDS.trophy=['Trophy (tiered pot display)','The PDF\'s "trophy" is an Indian garden term for potted plants arranged in tiers around a tree, statue or other object to draw the eye to it. Tallest plants at the back, trailing plants on the front tier.',['Focal object: statue or tree','Tier 3: tall foliage plants','Tier 2: flowering annuals','Tier 1: low and trailing plants','Stepped stand or plinths'],[['Tiers','3–4']],TP];
+ILL.trophy=svg=>{const o=D2();ground(o,-2.4,2.4,.2,0);o.r(-.25,-1.7,.5,1.7,'var(--stone)');o.c(0,-1.95,.25,'var(--stone)');[[-2.1,-.0,4.2,.25],[-1.6,-.25,3.2,.25],[-1.1,-.5,2.2,.25]].forEach(([x,y,w,h])=>o.r(x,y-h,w,h,'var(--conc)'));
+ [[-1.85,-.25,.12,'var(--rubber)'],[-1.35,-.5,.15,'var(--rubber3)'],[-.8,-.75,.22,'var(--tree)'],[.8,-.75,.22,'var(--tree)'],[1.35,-.5,.15,'var(--rubber3)'],[1.85,-.25,.12,'var(--rubber)']].forEach(([x,y,r,c])=>{o.pg([[x-.09,y],[x+.09,y],[x+.11,y-.15],[x-.11,y-.15]],'var(--brick)');o.c(x,y-.15-r,r,c,{st:'var(--treed)'})});
+ o.tag(1,0,-2.5);o.tag(2,-.8,-1.4);o.tag(3,-1.35,-1);o.tag(4,-1.85,-.7);o.tag(5,2,-.12);o.render(svg)};
+CARDS.treePit=['Street tree pit, plan and section','TCVN 9257:2012 Annex D: an unpaved opening of at least 1.2 × 1.2 m (or 1.2 m diameter) around each street tree. Structural soil cells under the paving give the roots more soil without cracking the footpath.',['Opening ≥ 1.2 × 1.2 m (TCVN 9257 D.2)','Tree grille or loose gravel, flush with paving','Kerb; tree ≥ 1.5–2 m from road edge (5.10)','Structural soil cells or root path under paving','Root barrier next to services, pipes ≥ 1–2 m away'],[['Pit','≥ 1.2 × 1.2 m'],['To building','2–5 m']],TR];
+ILL.treePit=svg=>{const o=D2();o.r(0,0,4,2.2,'var(--stone)',{st:'var(--line)'});o.r(0,2.2,4,.25,'var(--conc)');o.r(1.4,.5,1.2,1.2,'var(--soil)');for(let i=1.45;i<2.6;i+=.1)o.l(i,.5,i,1.7,'var(--dark)',.8);o.c(2,1.1,.15,'var(--wood)');o.c(2,1.1,.95,'var(--tree)',{op:.15,st:'var(--treed)',dash:'4 3'});
+ o.dh(1.4,2.6,.3,'≥ 1,200');o.dv(3,.5,1.7,'≥ 1,200');o.l(0,2.45,4,2.45,'var(--road)',4);o.tx(2,2.75,'Road',{c:'var(--mute)',s:.8});o.r(.2,.15,.6,1.9,'none',{st:'var(--ok)',dash:'4 3'});o.r(3.2,.15,.6,1.9,'none',{st:'var(--ok)',dash:'4 3'});
+ o.tag(1,1.2,1.6);o.tag(2,2.75,.85);o.tag(3,3.6,2.32);o.tag(4,.5,.4);o.tag(5,3.5,.4);o.render(svg)};
+CARDS.raised=['Raised planter with seat edge','A planter on a slab or podium: waterproofing and root barrier, drainage cell, filter fabric and the growing medium, with an overflow to a drain. A 450 mm high wall doubles as a seat.',['Wall top 450 mm, seat coping','Growing medium (see tool above)','Filter fabric','Drainage cell 20–50 mm','Root barrier and waterproofing','Outlet to a drain, never sealed'],[['Seat','450'],['Drain','every planter']],TY];
+ILL.raised=svg=>{const o=D2();o.r(-.3,0,3.2,.25,'var(--conc)');o.hatch(-.3,0,3.2,.25,'var(--mute)',.06);o.r(0,-.6,.2,.6,'var(--conc)');o.r(2.4,-.6,.2,.6,'var(--conc)');o.r(-.05,-.65,.3,.05,'var(--stone)');o.r(2.35,-.65,.3,.05,'var(--stone)');
+ o.r(.2,-.06,2.2,.06,'var(--stone)');for(let x=.25;x<2.4;x+=.12)o.l(x,-.06,x+.06,0,'var(--mute)',.8);o.l(.2,-.065,2.4,-.065,'var(--ok)',1.6,'4 3');o.r(.2,-.5,2.2,.435,'var(--soil)',{op:.7});plant(o,1.3,-.5,.3);o.l(.2,-.005,2.4,-.005,'var(--blue)',2);o.r(2.25,-.08,.1,.08,'var(--dark)');
+ o.dv(-.5,0,-.65,'450');o.tag(1,.1,-.95);o.tag(2,.8,-.28);o.tag(3,1.8,-.25);o.tag(4,.7,.18);o.tag(5,1.6,.18);o.tag(6,2.6,-.2);o.render(svg)};
+
+/* ---------- FURNITURE ---------- */
+CARDS.bench=['Bench with back and arms','Seats every 30 to 50 m on long routes help older people. Arms help people stand up; leave a 900 × 1,200 mm space beside the bench for a wheelchair (the venue space size in QCVN 10:2024 2.5.2.3).',['Seat height 430–460','Seat depth 400–450','Back to 800–850, slight recline','Armrests 200 above seat','Wheelchair space 900 × 1,200 beside'],[['Seat','430–460'],['Space','900 × 1,200']],TY];
+ILL.bench=svg=>{const o=D2();ground(o,-.3,2.6,.15,0);o.r(.1,-.45,.45,.05,'var(--wood)');o.pg([[.5,-.45],[.56,-.45],[.66,-.85],[.6,-.85]],'var(--wood)');o.l(.15,-.4,.15,0,'var(--dark)',3);o.l(.5,-.4,.5,0,'var(--dark)',3);o.l(.12,-.65,.5,-.65,'var(--dark)',3);
+ o.r(1.1,-1.2,.9,1.2,'var(--okbg)',{st:'var(--ok)',dash:'4 3'});o.tx(1.55,-.6,'900 × 1,200',{s:.7,c:'var(--ok)'});o.dv(-.15,0,-.45,'450');o.dh(.1,.55,-.97,'450');o.dv(.85,0,-.85,'850');
+ o.tag(1,-.1,-.7);o.tag(2,.3,-.35);o.tag(3,.85,-1.05);o.tag(4,.3,-.85);o.tag(5,1.55,-1.4);o.render(svg)};
+CARDS.bollard=['Bollards and light bollards','Bollards stop cars and mark paths. Keep a 1,200 mm clear gap for wheelchairs and prams, a contrasting band near the top, and lights at 0.9 to 1.1 m for path lighting.',['Fixed or removable bollard 900–1,000','Contrast band near the top','Clear gap ≥ 1,200','Light bollard 900–1,100, shielded','Footing 400 deep'],[['Gap','≥ 1,200'],['Height','900–1,100']],TY];
+ILL.bollard=svg=>{const o=D2();ground(o,-.3,4,.45,0);[0,1.4,2.8].forEach((x,i)=>{o.r(x,-.95,.15,.95,i==2?'var(--dark)':'var(--stone)');o.r(x,-.85,.15,.08,'var(--amber)',{st:'none'});o.r(x-.07,0,.29,.4,'var(--conc)')});o.r(2.8,-1.0,.15,.07,'var(--light)');o.pg([[2.82,-.93],[2.93,-.93],[3.6,0],[2.2,0]],'var(--light)',{op:.3,st:'none'});
+ o.dh(.15,1.4,-1.15,'≥ 1,200');o.dv(-.2,0,-.95,'900–1,000');o.tag(1,1.48,-1.4);o.tag(2,.6,-.8);o.tag(3,.75,-.2);o.tag(4,3.3,-1.1);o.tag(5,1.5,.65);o.render(svg)};
+CARDS.picnic=['Picnic table with wheelchair place','Extend the table top 500 to 600 mm past the bench at one end so a wheelchair user can pull in at the end with knee space.',['Table top 700–760','Bench 430–460','Overhang 500–600 at the end','Knee clearance ≥ 685'],[['Top','700–760'],['Knee','≥ 685']],TF];
+ILL.picnic=svg=>{const o=D2();ground(o,-.3,2.6,.15,0);o.r(0,-.75,2.2,.05,'var(--wood)');o.r(.1,-.45,1.5,.05,'var(--wood)');o.l(.3,-.7,.3,0,'var(--dark)',3);o.l(1.4,-.7,1.4,0,'var(--dark)',3);o.c(1.9,-.45,.3,'none',{st:'var(--mute)'});o.dh(1.6,2.2,-.95,'500–600');o.dv(2.45,0,-.75,'700–760');o.dv(-.15,0,-.45,'450');
+ o.tag(1,1,-1);o.tag(2,.85,-.25);o.tag(3,1.9,-1.25);o.tag(4,1.9,.3);o.render(svg)};
+CARDS.lights=['Landscape lighting heights','From ground uplights to pole lights. Shield every fitting so its light falls where people walk and does not glare into eyes or windows; warm white 2,700–3,000 K suits gardens.',['In-ground uplight to a tree','Step light in the riser, 300–400 above tread','Light bollard 900–1,100','Post-top light 3–4 m','Pole light 4–6 m on drives'],[['CCT','2,700–3,000 K']],TY];
+ILL.lights=svg=>{const o=D2();ground(o,-.5,9,.2,0);o.c(.3,0,.06,'var(--light)');o.pg([[.3,0],[-.4,-3],[1,-3]],'var(--light)',{op:.25,st:'none'});o.tree(.3,0,3.5,1.1);
+ o.pg([[1.6,0],[1.6,-.15],[1.9,-.15],[1.9,-.3],[2.2,-.3],[2.2,-.45],[2.6,-.45],[2.6,0]],'var(--stone)');o.r(1.62,-.1,.1,.04,'var(--light)');o.r(1.92,-.25,.1,.04,'var(--light)');
+ o.r(3.4,-1,.12,1,'var(--dark)');o.r(3.4,-1.05,.12,.07,'var(--light)');o.l(5.2,0,5.2,-3.5,'var(--dark)',3);o.c(5.2,-3.6,.18,'var(--light)');o.l(7.4,0,7.4,-5.5,'var(--dark)',3.5);o.l(7.4,-5.5,8,-5.5,'var(--dark)',3);o.r(7.8,-5.55,.3,.08,'var(--light)');
+ o.dv(3.75,0,-1,'0.9–1.1');o.dv(5.5,0,-3.6,'3–4 m');o.dv(8.5,0,-5.5,'4–6 m');
+ o.tag(1,.7,-.3);o.tag(2,2.1,-.9);o.tag(3,3.46,-1.4);o.tag(4,5.2,-4.1);o.tag(5,7.4,-6);o.render(svg)};
+CARDS.bin=['Litter bin and recycling','Bins at seats, gates and play areas, with a rain hood and a separate recycling slot. Openings 700 to 1,000 mm high are reachable from a wheelchair.',['Rain hood','Opening at 700–1,000','Recycling and general waste','Fixed to a concrete pad'],[['Opening','700–1,000']],TY];
+ILL.bin=svg=>{const o=D2();ground(o,-.3,1.8,.15,0);[0,.75].forEach((x,i)=>{o.r(x,-1,.6,1,i?'var(--ok)':'var(--dark)',{op:.8});o.r(x-.03,-1.08,.66,.08,'var(--stone)');o.r(x+.15,-.92,.3,.12,'var(--bg)')});o.dv(1.55,0,-.8,'700–1,000');o.r(-.1,0,1.55,.08,'var(--conc)');
+ o.tag(1,.3,-1.35);o.tag(2,-.25,-.85);o.tag(3,1.05,-.45);o.tag(4,.7,.3);o.render(svg)};
+
+/* ================= ELEMENT MAP ================= */
+const EL=[
+ {k:'topiary',n:'Topiary',p:'c',x:4,y:7,job:'Living sculpture: shrubs clipped into cones, balls, spirals or animals',dim:'Clip 4–8 times a year',mat:'Ficus, Murraya, Syzygium, Duranta, Casuarina, Cupressus, Bougainvillea',tab:'plant'},
+ {k:'fountain',n:'Fountain',p:'c',x:15,y:13.5,job:'Moving water for sound, cooling and a focal point',dim:'Basin ≥ 2 × jet height',mat:'Stone, concrete, stainless steel; pump and sump',tab:'water'},
+ {k:'edging',n:'Edging',p:'c',x:9.5,y:10.4,job:'Crisp line between bed, lawn and path; holds mulch and pavers',dim:'Top 10–20 mm above lawn',mat:'Brick, plastic, concrete, wood, stone, wattle, steel',tab:'edging'},
+ {k:'patio',n:'Patio',p:'c',x:15,y:5.2,job:'Paved outdoor room next to the house for dining and rest',dim:'Falls 1:60–1:80 away from the house',mat:'Stone slabs, concrete, brick, pavers, tiles',tab:'struct'},
+ {k:'pond',n:'Pond',p:'c',x:19.5,y:14.5,job:'Still water for lilies, lotus, fish and marginal plants',dim:'Lilies 300–900 mm deep',mat:'EPDM or HDPE liner, or waterproof concrete',tab:'water'},
+ {k:'arch',n:'Arch',p:'c',x:6.5,y:18.6,job:'Curved gateway linking two parts of the garden',dim:'Clear ≥ 1.2 × 2.1 m',mat:'Steel, wrought iron, timber, aluminium, PVC',tab:'struct'},
+ {k:'rock',n:'Rock garden',p:'c',x:26,y:14,job:'Rocks and crevice planting that bring the feel of the hills',dim:'Rocks one third buried',mat:'Boulders, gritty soil, succulents, ferns, alpines',tab:'plant'},
+ {k:'pergola',n:'Pergola',p:'c',x:24,y:7.5,job:'Shaded walk or seat under climbers',dim:'Clear height ≥ 2.4 m',mat:'Timber, steel, concrete; climbers',tab:'struct'},
+ {k:'trophy',n:'Trophy',p:'c',x:9,y:14,job:'Tiers of potted plants around a statue or tree',dim:'3–4 tiers',mat:'Pots, plinths, annuals, foliage plants',tab:'plant'},
+ {k:'drive',n:'Drive',p:'h',x:2,y:13,job:'Keeps vehicles to a defined, hard route',dim:'Car ≥ 3.0 m; fire route ≥ 3.5 m',mat:'Pavers, concrete, asphalt, setts, grass grid',tab:'paving'},
+ {k:'path',n:'Paths',p:'h',x:13,y:9.5,job:'Circulation on foot, linking the garden rooms',dim:'1.2–1.8 m wide',mat:'Brick, stone, gravel, concrete, stepping stones',tab:'paving'},
+ {k:'steps',n:'Steps and slopes',p:'h',x:21,y:9.8,job:'Vertical circulation over sloping ground',dim:'Riser ≤ 150, tread ≥ 300 (QCVN 10)',mat:'Stone slabs, flagstone, logs, concrete',tab:'steps'},
+ {k:'wall',n:'Fencing walls',p:'h',x:29,y:4,job:'Enclose, protect and retain ground',dim:'Engineer above ≈ 1 m retained',mat:'Iron, bamboo, vinyl, stacked stone, gabion',tab:'walls'},
+ {k:'ramp',n:'Ramp',p:'x',x:18,y:10.8,job:'Step-free route beside the steps',dim:'≤ 1:12, ≥ 1,200 wide, run ≤ 9 m',mat:'Slip-resistant concrete or stone',tab:'ramps'},
+ {k:'planter',n:'Raised planter',p:'x',x:11,y:5,job:'Planting on slabs and seat edges',dim:'Shrubs 450–600 mm soil',mat:'Concrete, masonry, drainage cell, lightweight mix',tab:'plant'},
+ {k:'furn',n:'Seats and lights',p:'x',x:21.5,y:17.5,job:'Places to stop, and safe paths after dark',dim:'Seat 450; bollard light 0.9–1.1 m',mat:'Timber, steel, concrete; LED 2,700–3,000 K',tab:'furn'}];
+const PHN={c:'Construction phase',h:'Hard area',x:'Added by this page'},PHC={c:'var(--red)',h:'var(--blue)',x:'var(--ok)'};
+let mSel='fountain';
+function drawMap(){const o=D2(),ph=segV('mPh');
+ o.r(0,0,30,20,'var(--grass)',{st:'none'});o.r(0,0,30,20,'none',{st:'var(--dark)',sw:3});
+ o.r(10,0,12,3.5,'var(--bldg)');o.tx(16,1.7,'House',{b:1});o.r(11,3.5,8,3.5,'var(--stone)');
+ o.r(0,0,3.6,20,'var(--stone)');for(let y=.5;y<20;y+=1)o.l(.4,y,3.2,y,'var(--mute)',.5);o.tx(1.8,2,'Drive',{s:.8,r:-90});
+ o.pl([[3.6,18.6],[6.5,18.6],[9,15],[13,11],[13,8],[15,7]],'var(--deck)',14);o.pl([[13,10.4],[18,10.4],[20,9.8],[22,9.8],[24,8.5]],'var(--deck)',14);
+ for(let x=20;x<22.3;x+=.4)o.l(x,9.1,x,10.5,'var(--mute)',1);o.r(16,10.9,4,.9,'var(--conc)');
+ o.c(15,13.5,1.8,'var(--water)',{st:'var(--waterd)'});o.c(15,13.5,.4,'var(--stone)');o.pg([[18,13],[21,12.5],[22.5,14.5],[21,16.5],[18.5,16]],'var(--water)',{st:'var(--waterd)'});[[19.5,14],[20.5,15.2]].forEach(([x,y])=>o.c(x,y,.35,'var(--grassd)',{st:'none'}));
+ [[24.5,13],[26,12.5],[27.5,13.5],[25.5,15],[27,15.5]].forEach(([x,y])=>o.c(x,y,.6,'var(--stone)'));
+ o.r(23,5,1.2,6,'none',{st:'var(--wood)',sw:2});for(let y=5;y<11;y+=.5)o.l(22.6,y,24.6,y,'var(--wood)',1.4);
+ [[3.5,6],[4.5,6],[3.5,8],[4.5,8]].forEach(([x,y])=>o.c(x+1,y,.45,'var(--tree)',{st:'var(--treed)'}));
+ o.c(9,14,1.3,'var(--rubber3)',{op:.5});o.c(9,14,.7,'var(--rubber)',{op:.6});o.c(9,14,.3,'var(--stone)');
+ o.path('M5.5,18.6 A1,1 0 0 1 7.5,18.6','none',{st:'var(--dark)',sw:3});
+ o.r(10,4,3,2,'var(--conc)');o.c(11.5,5,.6,'var(--tree)',{st:'var(--treed)'});
+ o.l(5,10.6,12,10.6,'var(--brick)',3);o.l(30,0,30,20,'var(--dark)',5);
+ o.r(21,17.2,1.5,.5,'var(--wood)');[[17,9.8],[13.6,12],[10,16.5]].forEach(([x,y])=>o.c(x,y,.18,'var(--light)'));
+ EL.forEach((e,i)=>o.tag(i+1,e.x,e.y));o.render($('mapSvg'));
+ const gs=$('mapSvg').querySelectorAll('svg>g');gs.forEach((g,i)=>{const e=EL[i];if(!e)return;const on=ph==='all'||e.p===ph||(ph==='c'&&e.p==='x'&&false);g.style.cursor='pointer';g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',e.n);g.style.opacity=on?1:.2;
+  const c=g.querySelector('circle');c.setAttribute('stroke',PHC[e.p]);g.querySelector('text').setAttribute('fill',PHC[e.p]);if(e.k===mSel){c.setAttribute('fill',PHC[e.p]);g.querySelector('text').setAttribute('fill','var(--bg)')}
+  const go=()=>{mSel=e.k;drawMap();mapCard()};g.addEventListener('click',go);g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go()}})})}
+function mapCard(){const e=EL.find(x=>x.k===mSel);$('mCard').innerHTML=`<h3 style="color:${PHC[e.p]}">${EL.indexOf(e)+1}. ${e.n}</h3><p class="why">${PHN[e.p]}</p><div class="facts"><div class="fact"><b class="ft">Job</b>${e.job}</div><div class="fact b"><b class="ft">Key dimension</b>${e.dim}</div><div class="fact a"><b class="ft">Materials</b>${e.mat}</div></div><p style="margin-top:14px"><button class="btn dark" data-go="${e.tab}">Open the ${$q(e.tab)} tab</button></p>`}
+const $q=t=>document.querySelector(`nav.tabs button[data-tab="${t}"]`).textContent;
+function mapTable(){$('mTbl').querySelector('tbody').innerHTML=EL.map((e,i)=>`<tr><td data-l="Element"><b>${i+1}. ${e.n}</b></td><td data-l="Phase">${PHN[e.p]}</td><td data-l="Main job">${e.job}</td><td data-l="Key dimension">${e.dim}</td></tr>`).join('');
+ $('hFun').innerHTML=[['Link buildings','Paths and paved courts join one building to the next.'],['Enclose space','Walls, fences and pergolas make outdoor rooms.'],['Create a theme','Materials and forms set the character: formal, tropical, Japanese.'],['Define private areas','Screens and level changes separate public from private.'],['Serve vehicles','Drives and hardstands carry cars, service and fire trucks.'],['Ease movement for people with disabilities','Ramps, level paths and tactile tiles (QCVN 10:2024/BXD).'],['Link to the surroundings','Paving and walls that continue the street and the neighbourhood.']].map(([h,p])=>`<div class="pc"><h3>${h}</h3><p>${p}</p></div>`).join('')}
+
+/* ================= STEPS ================= */
+const SP={garden:{H:600,R:140,T:380,u:'gar'},entry:{H:450,R:150,T:300,u:'pub'},pdf:{H:600,R:100,T:300,u:'gar'},log:{H:900,R:150,T:600,u:'gar'}};
+function stepsUI(){const H=num('sH'),R0=num('sR'),T=num('sT'),u=segV('sUse');const n=Math.max(1,Math.ceil(H/R0-1e-9)),r=H/n,go=(n-1)*T,bl=2*r+T;store.set('le-step',{H,R:R0,T,u});
+ $('sBig').textContent=`${n} × ${f0(r)} mm`;$('sBig').className='big sm'+(r<=150&&T>=300?' zero':'');
+ const c=[];
+ c.push(r<=150?li('ok',`Riser ${f0(r)} mm ≤ 150 mm`,'QCVN 10:2024 2.2.5, entrance steps'):li(u==='pub'?'bad':'ref',`Riser ${f0(r)} mm is above 150 mm`,u==='pub'?'QCVN 10:2024 2.2.5 caps entrance risers at 150 mm':'Private garden: allowed, but steep outdoors'));
+ c.push(T>=300?li('ok',`Tread ${T} mm ≥ 300 mm`,'QCVN 10:2024 2.2.5'):li('bad',`Tread ${T} mm is under 300 mm`,'QCVN 10:2024 2.2.5'));
+ c.push(bl>=600&&bl<=700?li('ok',`2R + T = ${f0(bl)} mm, an easy stride`,'Typical outdoor band 600–700'):li('ref',`2R + T = ${f0(bl)} mm`,bl<600?'Short, choppy steps: lengthen the tread or raise the riser':'Long stride: add a pace (tread 900–1,100) or shorten the tread'));
+ c.push(n===1?li('bad','A single step is a trip hazard','Use a ramp or at least two steps, and mark the edge'):li('ok',`${n} steps`));
+ if(n>3)c.push(li(u==='pub'?'ref':'inf','More than 3 steps: handrails both sides',u==='pub'?'QCVN 10:2024 2.2.5':'Recommended in private gardens too'));
+ if(n>18)c.push(li('bad','More than 18 steps in one flight','Add a landing (QCVN 10:2024 2.7.8 for overpasses; good practice everywhere)'));
+ if(u==='pub')c.push(li('inf','Also provide a ramp at 1:12 or an accessible route','QCVN 10:2024 2.2.2: a ramp wherever the level changes on the accessible route'));
+ $('sChk').innerHTML=c.join('');const bad=c.some(x=>x.includes('class="bad"'));$('sVer').innerHTML=bad?'<b style="color:var(--red)">Change the step before you draw it.</b>':'<b style="color:var(--ok)">A comfortable, compliant flight.</b>';
+ $('sKv').innerHTML=kv([['Steps',n],['Actual riser',f0(r)+' mm'],['Going (plan length)',f1(go/1000)+' m'],['Pitch',f1(Math.atan(r/T)*180/Math.PI)+'°'],['Handrails',n>3?'both sides':'optional']]);
+ const o=D2(),Rm=r/1000,Tm=T/1000,L=go/1000;ground(o,-1.2,L+1.2,.3,0);o.pg([[-1.2,0],[0,0],...Array.from({length:n},(_,i)=>[[i*Tm,-(i+1)*Rm],[(i+1)*Tm,-(i+1)*Rm]]).flat().slice(0,-1),[(n-1)*Tm+1.2,-H/1000],[(n-1)*Tm+1.2,0]].map(p=>p),'var(--soil)',{op:.35,st:'none'});
+ for(let i=0;i<n;i++){const x=i*Tm,y=-(i+1)*Rm,w=i===n-1?1.2:Tm;o.r(x,y,w,(i+1)*Rm,'var(--stone)');o.r(x,y,.06,.02,'var(--amber)',{st:'none'})}
+ if(n>3||u==='pub'){o.pl([[-.3,-Rm-.9],[0,-Rm-.9],[(n-1)*Tm,-.9-n*Rm],[(n-1)*Tm+.3,-.9-n*Rm]],'var(--red)',3)}
+ o.dv(-.25,0,-H/1000,f0(H)+' mm');o.dh(0,Tm,-Rm-.12,f0(T));o.dh(0,Math.max(L,Tm),.5,'Going '+f1(L)+' m');o.man(-.9,0,1.7);o.render($('stSvg'))}
+
+/* ================= RAMPS ================= */
+function rampUI(){const H=num('rH'),n=num('rN'),W=num('rW');store.set('le-ramp',{H,n,W});const L=H*n/1000,runs=Math.max(1,Math.ceil(L/9-1e-9)),land=runs-1,tot=L+land*1.4,steps=Math.ceil(H/150),stepL=(steps-1)*.3;
+ $('rBig').textContent=f1(tot)+' m';$('rBig').className='big sm'+(n>=12&&W>=1200?' zero':'');
+ const c=[];c.push(n>=12?li('ok',`Gradient 1:${n} (${f1(100/n)}%) is within 1:12`,'QCVN 10:2024 2.2.3'):li('bad',`Gradient 1:${n} (${f1(100/n)}%) is steeper than 1:12`,'QCVN 10:2024 2.2.3; 1:6 to 1:10 only for short service ramps off the accessible route'));
+ c.push(W>=1200?li('ok',`Clear width ${f0(W)} mm ≥ 1,200`,'QCVN 10:2024 2.2.3'):li('bad',`Clear width ${f0(W)} mm < 1,200`,'QCVN 10:2024 2.2.3'));
+ c.push(li(runs>1?'ref':'ok',runs>1?`${runs} runs of ≤ 9 m with ${land} landing${land>1?'s':''} ≥ 1,400 mm`:`One run of ${f1(L)} m (≤ 9 m)`,'QCVN 10:2024 2.2.3'));
+ c.push(li('inf','Clear space ≥ 1,400 × 1,400 at top and bottom','QCVN 10:2024 2.2.3'));
+ c.push(n>=20?li('inf','At 1:20 or flatter this is a sloped walk; many foreign codes drop the handrail rule','ADA 403/405. QCVN 10 still asks for handrails on ramps'):li('ref','Handrails both sides at 900 mm (and 700 mm), extended ≥ 300 mm','QCVN 10:2024 2.2.4'));
+ $('rChk').innerHTML=c.join('');$('rVer').innerHTML=c.some(x=>x.includes('class="bad"'))?'<b style="color:var(--red)">Not compliant as an accessible ramp.</b>':'<b style="color:var(--ok)">Compliant ramp geometry.</b>';
+ $('rKv').innerHTML=kv([['Ramp length (sloped part)',f1(L)+' m'],['Runs',runs],['Intermediate landings',land],['Total with landings',f1(tot)+' m'],['Same rise as steps',`${steps} × ${f0(H/steps)} mm = ${f1(stepL)} m`],['Ramp is longer by',f1(tot/Math.max(stepL,.3))+' ×']]);
+ const o=D2(),h=H/1000;ground(o,-1.6,tot+1.6,.25,0);let x=0,y=0;o.r(-1.4,0,1.4,.05,'var(--okbg)',{st:'var(--ok)'});
+ const per=L/runs,dh=h/runs;for(let i=0;i<runs;i++){o.pg([[x,y],[x+per,y-dh],[x+per,0],[x,0]],'var(--conc)');o.dh(x,x+per,.45,f1(per)+' m');x+=per;y-=dh;if(i<runs-1){o.r(x,y,1.4,-y,'var(--okbg)',{st:'var(--ok)'});o.tx(x+.7,y-.15,'1.4',{s:.7,c:'var(--ok)'});x+=1.4}}
+ o.r(x,y,1.4,-y,'var(--okbg)',{st:'var(--ok)'});o.pl([[-.3,-.9],[0,-.9],...(()=>{let a=[],xx=0,yy=0;for(let i=0;i<runs;i++){xx+=per;yy-=dh;a.push([xx,yy-.9]);if(i<runs-1){xx+=1.4;a.push([xx,yy-.9])}}return a})(),[x+.3,y-.9]],'var(--red)',2.6);
+ o.dv(x+1.7,0,y,f0(H)+' mm');o.man(-.7,0,1.7);o.tx(per/2,-dh/2+.25,`1:${n}`,{b:1});o.render($('rpSvg'));
+ $('rLad').innerHTML=[[6,'1:6  short service ramp only'],[8,'1:8  steeper than any accessible limit'],[10,'1:10'],[12,'1:12  QCVN 10:2024 maximum'],[15,'1:15  comfortable'],[20,'1:20  sloped walk'],[n,`1:${n}  your ramp`]].sort((a,b)=>a[0]-b[0]).map(([k,t])=>`<div class="bar"><em class="bl">${t.split('  ')[0]}</em><div><span class="${k===n&&t.includes('your')?'r':k<12?'x':''}" style="width:${Math.max(30,600/k)}%">${f1(100/k)}%  ${t.split('  ')[1]||''}</span></div></div>`).join('')}
+
+/* ================= PAVING ================= */
+const PM=[
+ {n:'Clay brick paver',use:{foot:3,patio:3,car:3,fire:1},look:{formal:3,info:3,nat:1},b:2,perm:0,wet:2,life:'40+ y'},
+ {n:'Concrete block paver 80 mm',use:{foot:3,patio:3,car:3,fire:3},look:{formal:3,info:2,nat:0},b:1,perm:0,wet:2,life:'30 y'},
+ {n:'Permeable concrete paver',use:{foot:3,patio:3,car:3,fire:2},look:{formal:3,info:2,nat:1},b:2,perm:1,wet:2,life:'25 y'},
+ {n:'Granite setts',use:{foot:2,patio:3,car:3,fire:3},look:{formal:3,info:2,nat:2},b:3,perm:0,wet:2,life:'80+ y'},
+ {n:'Flamed granite slab',use:{foot:3,patio:3,car:1,fire:0},look:{formal:3,info:1,nat:1},b:3,perm:0,wet:3,life:'60 y'},
+ {n:'Crazy paving (stone)',use:{foot:3,patio:2,car:0,fire:0},look:{formal:0,info:3,nat:3},b:2,perm:0,wet:2,life:'40 y'},
+ {n:'River pebble mosaic',use:{foot:2,patio:2,car:0,fire:0},look:{formal:1,info:3,nat:3},b:2,perm:0,wet:1,life:'30 y'},
+ {n:'Self-binding gravel',use:{foot:3,patio:1,car:1,fire:0},look:{formal:1,info:3,nat:3},b:1,perm:1,wet:2,life:'15 y'},
+ {n:'Stepping stones in lawn',use:{foot:2,patio:0,car:0,fire:0},look:{formal:1,info:3,nat:3},b:1,perm:1,wet:2,life:'40 y'},
+ {n:'Exposed-aggregate concrete',use:{foot:3,patio:3,car:3,fire:3},look:{formal:2,info:2,nat:1},b:1,perm:0,wet:3,life:'40 y'},
+ {n:'Hardwood or WPC deck',use:{foot:2,patio:3,car:0,fire:0},look:{formal:2,info:3,nat:2},b:3,perm:1,wet:1,life:'15–25 y'},
+ {n:'Grass reinforcement grid',use:{foot:1,patio:0,car:3,fire:3},look:{formal:0,info:1,nat:3},b:2,perm:1,wet:1,life:'25 y'},
+ {n:'Asphalt',use:{foot:1,patio:0,car:3,fire:3},look:{formal:1,info:0,nat:0},b:1,perm:0,wet:2,life:'15 y'}];
+const BU={foot:[['Paver or stone',60],['Bedding sand or mortar',30],['Crushed stone sub-base',100]],patio:[['Paver or slab',50],['Mortar bed',30],['Concrete base',100],['Crushed stone sub-base',150]],car:[['Paver 80 mm',80],['Bedding sand',30],['Crushed stone base',150],['Sub-base',150]],fire:[['Paver 80–100',100],['Bedding',30],['Concrete base, mesh',200],['Crushed stone sub-base',250]]};
+function pavingUI(){const u=segV('pUse'),lk=segV('pLook'),b=+segV('pBud'),pe=$('pPerm').checked,wt=$('pWet').checked;store.set('le-pave',{u,lk,b,pe,wt});
+ const sc=PM.map(m=>{let s=m.use[u]*3+m.look[lk]*2-Math.max(0,m.b-b)*2.5+(b>=m.b?1:0);if(pe)s+=m.perm?3:-2;if(wt)s+=(m.wet-2)*2.5;s+=(m.use[u]+m.look[lk])*.1+(3-Math.abs(m.b-b))*.3;if(m.use[u]===0)s=-9;return [m,s]}).sort((a,b)=>b[1]-a[1]);
+ const best=sc[0][0],mx=sc[0][1];$('pBig').textContent=best.n;$('pVer').innerHTML=`Runners-up: ${sc.slice(1,3).map(x=>x[0].n).join(', ')}.`;
+ $('pRank').innerHTML=sc.map(([m,s])=>`<div class="bar"><em class="bl">${m.n}</em><div><span class="${s<0?'k':s>=mx-2?'g':''}" style="width:${Math.max(4,Math.min(100,(s+9)/(mx+9)*100))}%">${s<0?'not for this use':f1(s)}</span></div></div>`).join('');
+ const L=BU[u];const tot=L.reduce((a,x)=>a+x[1],0);
+ $('pKv').innerHTML=kv([['Build-up depth',tot+' mm'+(u==='fire'?' (engineer to design)':'')],['Fall',u==='car'||u==='fire'?'2–2.5% cross-fall':'1.5–2.5%'],['Service life',best.life],['Permeable',best.perm?'yes':'no; drain to gullies']]);
+ const o=D2();let y=0;const W=1.1,cols=['var(--stone)','var(--deck)','var(--conc)','var(--soil)'];
+ L.forEach(([n,d],i)=>{const h=d/1000;o.r(0,y,W,h,i===L.length-1?'var(--soil)':cols[i],{op:i===L.length-1?.55:1});if(i===0)for(let x=.2;x<W;x+=.2)o.l(x,y,x,y+h,'var(--bg)',1.5);if(n.includes('stone'))gravel(o,0,y,W,h,.04);o.tx(W+.1,y+h/2,`${n} ${d}`,{a:'start',s:.8});y+=h});
+ ground(o,0,W,.15,y);o.ext(W+1.5,0);o.dv(-.12,0,y,tot+' mm');o.render($('pvSvg'),{F:.045})}
+const PVT=[['Garden path, one person','900–1,200 mm','Typical'],['Path for two people or a wheelchair','≥ 1,500 mm (passing)','Typical; ramps ≥ 1,200 clear (QCVN 10:2024 2.2.3)'],['Main park path','2,000–3,000 mm','Typical'],['Cross-fall of paving','1.5–2.5%','Typical; ≤ 2% on accessible routes (ADA 403.3)'],['Long slope of a path','≤ 1:20 (5%) walk; steeper is a ramp','ADA 402, 405 benchmark'],['Walkway edge with a drop','Kerb ≥ 150 mm or warning strip','QCVN 10:2024 2.7.6'],['Headroom over paths','≥ 2,000 mm','QCVN 10:2024 2.7.4'],['Car drive width','≥ 3.0 m one-way','Typical'],['Fire truck route','≥ 3.5 m clear, 4.25 m headroom, designed for the truck','QCVN 06:2022 6.2 (see Fire Protection page)']];
+
+/* ================= EDGING BARS ================= */
+const ED=[['Brick',3,2,1,3],['Plastic',1,3,3,2],['Concrete',3,2,2,3],['Wood',1.5,3,1,1],['Stone',3.5,1,2,3],['Wattle',.5,3,3,1],['Steel (added)',2.5,1.5,3,3]];
+function edgeUI(){const by=segV('eBy'),i={life:1,cost:2,curve:3,care:4}[by],lab={life:['Short','Long'],cost:['Costly','Cheap'],curve:['Straight only','Smooth curves'],care:['Needs care','Low upkeep']}[by];
+ $('eBars').innerHTML=ED.slice().sort((a,b)=>b[i]-a[i]).map(e=>`<div class="bar"><em class="bl">${e[0]}</em><div><span class="${e[i]>=3?'g':e[i]<1.5?'x':''}" style="width:${e[i]/3.5*100}%">${e[i]>=3?lab[1]:e[i]<1.5?lab[0]:'Medium'}</span></div></div>`).join('')}
+
+/* ================= WALLS ================= */
+const WT={dry:{n:'Dry stacked stone',b:.5,max:1000,bat:1/5},grav:{n:'Mortared stone gravity',b:.5,max:2000,bat:1/6},gab:{n:'Gabion',b:.55,max:4000,bat:.15},rc:{n:'RC cantilever',b:.6,max:4000,bat:0}};
+function wallUI(){const H=num('wH'),t=segV('wTy'),sur=$('wSur').checked,w=WT[t];store.set('le-wall',{H,t,sur});const B=Math.max(.45,w.b*H/1000),Hm=H/1000;
+ $('wBig').textContent=`Base ≈ ${f2(B)} m`;const c=[];
+ c.push(H<=w.max?li('ok',`${w.n} works to about ${f1(w.max/1000)} m`):li('bad',`${w.n} is not used above about ${f1(w.max/1000)} m`,'Pick another type or terrace the slope'));
+ c.push(H>1000?li('ref','Retained height over 1 m: structural design by an engineer','Typical; also check surcharge from cars or buildings'):li('ok','Low wall: standard detail usually enough'));
+ c.push(sur&&H>=600?li('ref',`Drop of ${f0(H)} mm at a path: guard or barrier at least 1,100 mm high, or planting buffer ≥ 1 m`,'Typical, after UK Approved Document K (guard above 600 mm) and IBC (above 762 mm); QCVN 10:2024 2.7.6 needs at least a 150 mm kerb on walkway edges'):li('ok','No guard required at this drop','Mark the edge with a kerb or contrasting strip'));
+ c.push(li('inf','Weep holes Ø 75–100 mm every 2 m, 300 mm gravel drain and a perforated pipe behind','Typical: water pressure is what topples garden walls'));
+ $('wChk').innerHTML=c.join('');$('wVer').innerHTML=`${w.n}, retained height ${f1(Hm)} m.`;
+ $('wKv').innerHTML=kv([['Base width',f2(B)+' m ('+Math.round(w.b*100)+'% of H)'],['Footing depth','≥ '+f0(Math.max(300,H*.15))+' mm below ground'],t==='rc'?['Stem','200–'+(H>2000?'350':'250')+' mm']:['Face batter',w.bat?'1:'+f0(1/w.bat):'vertical'],['Drainage','gravel 300 + pipe']]);
+ const o=D2();ground(o,-1.8,0,.4,0);const toe=B*.25;
+ o.pg([[0,-Hm],[B+2.5,-Hm],[B+2.5,.45],[0,.45]],'var(--soil)',{op:.45,st:'none'});
+ if(t==='rc'){o.pg([[-toe,0],[B-toe,0],[B-toe,.35],[-toe,.35]],'var(--conc)');o.r(0,-Hm,.25,Hm,'var(--conc)');o.hatch(-toe,0,B,.35,'var(--mute)',.08);o.r(.25,-Hm+.1,.3,Hm-.1,'var(--deck)');gravel(o,.25,-Hm+.1,.3,Hm-.1,.06)}
+ else if(t==='gab'){const k=Math.ceil(Hm);for(let i=0;i<k;i++){const h=Math.min(1,Hm-i),w2=Math.max(.6,B-i*.3),x0=i*.15;o.r(x0,-(i)-h,w2,h,'var(--stone)');for(let x=x0;x<x0+w2;x+=.1)o.l(x,-i-h,x,-i,'var(--mute)',.5)}o.r(B,-Hm,.05,Hm,'var(--ok)',{st:'none'})}
+ else{const bt=Hm*w.bat;o.pg([[0,0],[bt,-Hm],[bt+.35,-Hm],[B,0]],'var(--stone)');o.pg([[B,0],[bt+.35,-Hm],[bt+.65,-Hm],[B+.3,0]],'var(--deck)');gravel(o,bt+.35,-Hm,B-bt,Hm,.06)}
+ o.c(B*.6,-.05,.06,'var(--mute)');o.l(.1,-.15,-.2,-.15,'var(--waterd)',2);
+ if(sur&&H>=600){o.l(.1,-Hm,.1,-Hm-1.1,'var(--red)',2.5);o.l(.1,-Hm-1.1,.9,-Hm-1.1,'var(--red)',2.5);o.dv(-.25,-Hm,-Hm-1.1,'≥ 1,100')}o.man(1.4,-Hm,1.7);
+ o.dv(-.6,0,-Hm,f0(H));o.dh(t==='rc'?-toe:0,t==='rc'?B-toe:B,.7,'Base '+f2(B)+' m');o.render($('wSvg'))}
+
+/* ================= POND ================= */
+const PDP={lily:{L:6,W:4,D:700,fx:'bub'},koi:{L:8,W:5,D:1500,fx:'fall'},refl:{L:12,W:3,D:300,fx:'none'},wild:{L:5,W:4,D:600,fx:'none'}};
+function pondUI(){const L=num('dL'),W=num('dW'),D=num('dD')/1000,fx=segV('dFx'),pub=$('dPub').checked;store.set('le-pond',{L,W,D:D*1000,fx,pub});
+ const vol=L*W*D*.65,lL=L+2*D+.6,lW=W+2*D+.6,turn=vol/1.5,fall=fx==='fall'?13.4:0,pump=Math.max(turn,fall)+(fx==='bub'?1:0);
+ $('dBig').textContent=f1(vol)+' m³';$('dVer').innerHTML=`About ${f0(vol*1000)} litres of water (shape factor 0.65 for shelves and sloping sides).`;
+ $('dKv').innerHTML=kv([['Liner sheet',`${f1(lL)} × ${f1(lW)} m`],['Liner area',f0(lL*lW)+' m²'],['Pump flow',f1(pump)+' m³/h'],['Turnover','whole volume every 1–2 h'],['Shelf','200–300 mm deep, 300 wide']]);
+ const c=[];if(pub&&D>.4)c.push(li('ref',`Deep water (${f0(D*1000)} mm) where children can reach`,'Typical (RoSPA): shallow safety shelf ≥ 1 m wide at ≤ 200–300 mm, gentle edge, or a fence; Vietnam has no national pond depth rule'));else c.push(li('ok','Depth suits a public setting','Keep edges gentle and visible'));
+ if(D<.5&&L*W>15)c.push(li('ref','Shallow water heats up in the tropical sun','Algae: add shade, plants or a circulating pump'));
+ if(D>=1.2)c.push(li('inf','Koi depth: 1.2–1.8 m and a bottom drain to a filter','Typical'));
+ c.push(li('inf','Mosquitoes: keep water moving or stock fish (guppy, mosquito fish)','Typical in Vietnam'));c.push(li('inf','Overflow to a drain and an auto-fill float valve','Typical'));
+ $('dChk').innerHTML=c.join('');
+ const o=D2(),hw=L/2;ground(o,-hw-1,hw+1,D+.4,0);o.pg([[-hw,0],[-hw+.3,0],[-hw+.3,.25],[-hw+.6,.25],[-hw+.9,D],[hw-.9,D],[hw-.6,.25],[hw-.3,.25],[hw-.3,0],[hw,0]],'var(--water)',{st:'none'});
+ o.pl([[-hw-.15,-.1],[-hw,0],[-hw+.3,0],[-hw+.3,.25],[-hw+.6,.25],[-hw+.9,D],[hw-.9,D],[hw-.6,.25],[hw-.3,.25],[hw-.3,0],[hw,0],[hw+.15,-.1]],'var(--ink)',2.6);
+ o.r(-hw-.5,-.12,.65,.12,'var(--stone)');o.r(hw-.15,-.12,.65,.12,'var(--stone)');plant(o,-hw+.45,.25,.2,'var(--grassd)');o.l(-hw+.45,.25,-hw+.45,-.3,'var(--grassd)',2);
+ o.path(`M-.3,0 a.3,.05 0 1,0 .6,0 a.3,.05 0 1,0 -.6,0`,'var(--grassd)',{st:'var(--treed)'});
+ if(fx==='bub')o.path('M1,-.0 C.95,-.4 1.05,-.4 1,0','var(--water)',{st:'var(--waterd)'});if(fx==='fall'){o.r(hw-.2,-.8,.6,.7,'var(--stone)');o.path(`M${hw-.2},-.75 C${hw-.5},-.6 ${hw-.55},-.3 ${hw-.6},0`,'none',{st:'var(--waterd)',sw:3})}
+ if(pub&&D>.4)o.r(-hw-1,-1,.06,1,'var(--red)',{st:'none'});o.dv(hw+.6,0,D,f0(D*1000));o.dh(-hw,hw,-.45,f1(L)+' m');o.render($('pdSvg'))}
+const LILY=[['Hardy water lily (Nymphaea, small)','150–450 mm','Patios, tubs and small ponds'],['Hardy water lily (medium)','300–900 mm','Most garden ponds'],['Tropical lily: N. capensis, N. lotus, N. pubescens, N. rubra','300–600 mm','The PDF\'s species; warm-water, ideal in Vietnam'],['Lotus (Nelumbo nucifera, sen)','300–1,000 mm','Large leaves above the water; rich mud bottom'],['Marginal plants: Typha (reedmace), Cyperus, Iris','0–150 mm on the shelf','The PDF\'s "Read mace" is reedmace (Typha)'],['Oxygenators: Ceratophyllum, Elodea','300–900 mm','Submerged; Elodea is invasive in some regions'],['Floating: Lemna (duckweed)','any','Spreads fast; avoid in formal pools']];
+
+/* ================= PERGOLA ================= */
+const PGP={noon:80,pm3:45,pm4:30,win:45};
+function pergUI(){const d=num('gD')/1000,t=num('gT')/1000,s=num('gS')/1000,a=num('gA');store.set('le-perg',{d:d*1000,t:t*1000,s:s*1000,a});const w=t+d/Math.tan(a*Math.PI/180),f=Math.min(1,w/s);
+ $('gBig').textContent=Math.round(f*100)+'%';$('gBig').className='big'+(f>=.5?' zero':'');$('gVer').innerHTML=f>=.99?'Full shade at this sun angle.':f>=.5?'Good dappled shade.':'Light shade: add climbers, a shade sail or deeper or closer rafters.';
+ const need=Math.max(0,(s-t)*Math.tan(a*Math.PI/180));
+ $('gKv').innerHTML=kv([['Shadow width per rafter',f0(w*1000)+' mm'],['Gap between rafters',f0((s-t)*1000)+' mm'],['Depth for full shade at '+a+'°',f0(need*1000)+' mm'],['Rafters per metre',f1(1/s)]]);
+ const o=D2(),n=9,H=2.6,ta=Math.tan(a*Math.PI/180),sh=H/ta,dd=d/ta,X=(n-1)*s+t;ground(o,-.5,X+sh+.8,.2,0);
+ o.r(-.1+sh,-.04,X+.2,.04,'var(--dark)',{st:'none'});
+ for(let i=0;i<n-1;i++){const x=i*s,l=x+t+dd,r=x+s;if(r>l){o.pg([[l,-H],[r,-H],[r+sh,0],[l+sh,0]],'var(--light)',{op:.35,st:'none'});o.r(l+sh,-.04,r-l,.04,'var(--light)',{st:'none'})}}
+ for(let i=0;i<n;i++)o.r(i*s,-H-d,t,d,'var(--wood)');o.r(-.15,-H,X+.3,.08,'var(--wood)',{op:.6});
+ o.r(-.12,-H,.12,H,'var(--wood)');o.r(X,-H,.12,H,'var(--wood)');const sx=-.8,sy=-H-d-.9;o.c(sx,sy,.15,'var(--light)',{st:'var(--amber)'});o.l(sx+.15,sy+.15*ta,sx+.15+.6,sy+.15*ta+.6*ta,'var(--amber)',2.4);o.ext(0,.8);
+ o.dv(-.45,-H,-H-d,f0(d*1000));o.dh(0,s,-H-d-.2,f0(s*1000));o.tx((X+sh)/2+.3,.45,`Shade ${Math.round(f*100)}% on the ground`,{b:1,s:.85});o.man(X/2,0,1.7);o.render($('pgSvg'))}
+
+/* ================= PLANTERS ================= */
+const PLD={lawn:{n:'Lawn',d:[150,300],dr:20},gc:{n:'Ground cover',d:[200,300],dr:20},sh:{n:'Shrubs',d:[450,600],dr:30},st:{n:'Small tree (to 6 m)',d:[800,1000],dr:50,v:3},mt:{n:'Medium tree (6–12 m)',d:[1000,1200],dr:50,v:8},lt:{n:'Large tree (over 12 m)',d:[1200,1500],dr:50,v:15}};
+function plantUI(){const p=PLD[segV('lPl')],md=segV('lMd'),A=num('lA');store.set('le-pl',{p:segV('lPl'),md,A});const ds=p.d[1]/1000,gam=md==='lw'?12:19,load=ds*gam+.6+(p.v?.5:0);
+ $('lBig').textContent=`${p.d[0]}–${p.d[1]} mm soil`;$('lVer').innerHTML=`${p.n}${p.v?`, with about ${p.v} m³ of soil per tree`:''}.`;
+ $('lKv').innerHTML=kv([['Drainage cell',p.dr+' mm'],['Soil volume',f1(A*ds)+' m³'],['Saturated soil weight',`${gam} kN/m³ (${md==='lw'?'lightweight mix':'topsoil'})`],['Load on slab',f1(load)+' kPa'],['Total on '+A+' m²',f0(load*A/9.81)+' t'],['Check with','the structural engineer']]);
+ const o=D2(),W=3;o.r(-.2,0,W+.4,.25,'var(--conc)');o.hatch(-.2,0,W+.4,.25,'var(--mute)',.06);o.l(-.2,-.005,W+.2,-.005,'var(--blue)',2.4);o.r(0,-p.dr/1000,W,p.dr/1000,'var(--stone)');o.l(0,-p.dr/1000-.005,W,-p.dr/1000-.005,'var(--ok)',1.6,'4 3');
+ const top=-p.dr/1000-ds;o.r(0,top,W,ds,'var(--soil)',{op:.7});o.r(-.2,top-.1,.2,-top+.1,'var(--conc)');o.r(W,top-.1,.2,-top+.1,'var(--conc)');
+ if(p.v){o.tree(W/2,top,Math.max(3,ds*4),Math.max(1,ds*1.3));o.pl([[W/2,top],[W/2-.6,top+ds*.7],[W/2+.6,top+ds*.6]],'var(--wood)',1.4)}else if(p.n==='Shrubs'){[.6,1.5,2.4].forEach(x=>plant(o,x,top,.3))}else o.r(0,top-.04,W,.04,'var(--grassd)',{st:'none'});
+ o.dv(-.45,top,-p.dr/1000,p.d[1]+' mm');o.render($('plSvg'))}
+const TRT=[['Trees and shrubs to house walls and buildings','2–5 m','TCVN 9257:2012 5.10'],['Trees to the edge of footpaths and roads','1.5–2 m','TCVN 9257:2012 5.10'],['Trees to underground pipe networks','1–2 m','TCVN 9257:2012 5.10'],['Trees to the safety limit of power lines','4 m','TCVN 9257:2012 5.10'],['Street tree pit, unpaved opening','≥ 1.2 × 1.2 m or Ø 1.2 m','TCVN 9257:2012 Annex D.2'],['Park land: greenery and water','65–85% of a park','TCVN 9257:2012 Annex B, Table B.2'],['Park land: roads, paved areas and buildings','≈ 15–35%','TCVN 9257:2012 Annex B and C']];
+const CARE=['Thin plants periodically','Weed by hand between rocks','Add manure and fertiliser regularly','Follow a proper watering schedule (drip for crevices)','Remove diseased leaves at once','Clear dead leaves and shoots often'];
+
+/* ================= LIGHTING TABLE ================= */
+const LT=[['In-ground uplight','flush','1 per tree','Trees, walls, sculpture; glare-free louvre'],['Step or wall light','300–400 mm above tread','every 2–3 steps','Steps, ramps, seat walls'],['Light bollard','900–1,100 mm','4–6 m','Paths and edges of lawns'],['Post-top lantern','3–4 m','10–15 m','Park paths, plazas'],['Pole light','4–6 m','15–25 m','Drives and car parks'],['Underwater light','in the water','1 per jet','Fountains and ponds; 12 V SELV only']];
+
+/* ================= PDF CHECK ================= */
+const SRC=[
+ ['Elements fall into two phases: construction phase (topiary, fountain, edging, patios, ponds, arches, rock garden, pergolas, trophy) and hard areas (drives, paths, steps and slopes, fencing walls).','A horticulture textbook split. Vietnamese practice and the design contracts split hardscape and softscape; both splits are shown on the Element map.','ok'],
+ ['Topiary: Casuarina, Cupressus and Bougainvillea are suitable.','Correct. Add Vietnamese staples: Ficus microcarpa, Murraya paniculata, Syzygium, Duranta, Ixora.','ok'],
+ ['Until the 19th century most fountains ran by gravity from a higher source; pumps now recycle water.','Correct ("moist" is a typo for "most").','ok'],
+ ['Tallest fountains: King Fahd (Jeddah), World Cup Fountain (Han River, Seoul), Gateway Geyser "at Missouri", Port Fountain (Karachi), Dubai Fountain.','The Gateway Geyser is in East St. Louis, Illinois, across the river from St. Louis, Missouri. The others are right; King Fahd\'s Fountain is the tallest, at about 260 to 312 m.','fix'],
+ ['Fountain types: splash pad, musical and drinking fountain.','Correct; add wall fountains, bubblers and jets. Splash pads need pool-grade water treatment.','ok'],
+ ['"Alternant her with its bicolor leaves" for edging.','Alternanthera (rau dền cảnh), a carpet-bedding plant. Plant edging is still used on Vietnamese roundabouts and lettering beds.','fix'],
+ ['Edging materials: brick, plastic, concrete, wood, stone, wattle; types: divider, mowing strip, mulch capture, beauty edge.','Correct. "Beauty edge" and "mulch capture" are US product names. Steel edging, now the most common modern edge, is missing.','ok'],
+ ['Patio: concrete or stone slabs, bricks, block paving, tiles or cobbles.','Correct. Add: fall the patio away from the house and keep it at least 150 mm below the floor.','ok'],
+ ['Water lilies: Nymphaea capensis, N-lotus, N-pubescens, N.rubra.','Names right but written inconsistently: Nymphaea capensis, N. lotus, N. pubescens, N. rubra.','fix'],
+ ['Formal pond plants: Ceratophyllum, Elodea, "Read mace", Umbrella grass, Lemna; potted Balsam, Phlox, Table rose, "Zinma".','"Read mace" is reedmace (Typha); "Zinma" is Zinnia; "Table rose" is Portulaca. Elodea and Lemna can become invasive.','fix'],
+ ['Marsh plants "Arumlitycyperus" and certain Irises.','Arum lily (Zantedeschia) and Cyperus, run together.','fix'],
+ ['Arches of PVC, steel, timber, vinyl, cedar, wrought iron and aluminium.','Correct. Give a clear opening of at least 1.2 × 2.1 m on a path.','ok'],
+ ['Rock garden: stones keep roots cool, protect "from heavy rains, frost and wind"; also called rockery or alpine garden.','Correct in principle; frost does not apply in most of Vietnam except the far north highlands.','ok'],
+ ['Japanese rock garden, "also known as a zen garden", has moss, pruned trees, bushes, water pool and very few plants.','Partly wrong. A karesansui (dry landscape, zen) garden uses raked gravel and rocks, usually with no water at all; moss and pools belong to other Japanese garden types.','fix'],
+ ['Pergola climbers: "Attamandacatharttca, Antigononlaptopus, Bougainvillaca", Jasmine, Passiflora.','Allamanda cathartica, Antigonon leptopus, Bougainvillea. All grow well in Vietnam.','fix'],
+ ['Trophy: arrangement of potted plants around a tree or statue.','An Indian horticulture term, rarely used elsewhere. The idea, a tiered pot display around a focal point, is sound.','ok'],
+ ['Hard landscape is non-living and "dull, tough, hard and unchanging".','"Dull" is opinion. Hardscape is the non-living part; well chosen it is the main design statement.','ok'],
+ ['In formal gardens irregular flat stones or tiles are used: this is a crazy path.','Wrong way round: crazy paving is an informal finish. Formal gardens use regular cut stone.','fix'],
+ ['Coal paving can be attractive and functional where coal is plentiful.','Not recommended today: coal is combustible, dusty, stains and can leach into soil. Use crushed stone or recycled aggregate.','fix'],
+ ['Gravel path: small boulders topped with red gravel beaten firm.','Correct method. On accessible routes use self-binding or resin-bound gravel: loose gravel stops wheelchairs.','up'],
+ ['For safety, steps have tread 30 cm and riser 10 cm.','Inside the QCVN 10:2024 2.2.5 limits (riser ≤ 150, tread ≥ 300) but 2R + T = 500 mm is a short, choppy step. Outdoors use 2R + T = 600–700, for example 120 × 380 or 150 × 350. Handrails both sides above 3 steps.','up'],
+ ['Steps always of non-slippery materials; flagstone is now used for steps.','Correct. QCVN 10:2024 also bans open risers and projecting nosings on entrance steps.','up'],
+ ['Steps and slopes facilitate vertical circulation; land sliding to be considered.','Correct. Add the ramp rule: ≤ 1:12, ≥ 1,200 wide, runs ≤ 9 m, landings ≥ 1,400 (QCVN 10:2024 2.2.3).','up'],
+ ['Fencing: "wrought union fence", vinyl privacy fences, bamboo.','"Wrought union" is wrought iron. Modern fences are galvanised, powder-coated mild steel.','fix'],
+ ['Flagstones: birchwood, Wisconsin, granite and "honeycomb western stone".','US trade names of stone, not stone types. In Vietnam: granite (Bình Định, Phú Yên), bluestone (đá xanh Thanh Hóa), basalt and slate.','ver'],
+ ['Hard landscape facilitates easy movement of people with disabilities.','Correct, and now mandatory on public and apartment projects: QCVN 10:2024/BXD, in force from 1 Feb 2025.','up'],
+ ['Drives: brick, gravel, stone, concrete, timber, bitumen, glass and metal.','Glass and metal are not drive surfaces; they are trims and inserts. Fire routes must carry the fire truck (QCVN 06:2022 6.2).','fix']];
+const STL={ok:['ok','Correct'],up:['up','Add Vietnamese rule'],fix:['fix','Correct this'],ver:['ver','Verify']};
+function srcUI(){const f=segV('cF');$('srcBody').innerHTML=SRC.filter(s=>f==='all'||s[2]===f).map(s=>`<tr><td data-l="PDF says">${s[0]}</td><td data-l="Finding">${s[1]}</td><td data-l="Status"><span class="st ${STL[s[2]][0]}">${STL[s[2]][1]}</span></td></tr>`).join('')}
+const DCL=['Levels plan: spot levels at every step, ramp end and drain','Falls on all paving, arrows to gullies and channels','Paving plan with patterns, joints and edge restraints','Steps and ramps detailed: riser, tread, gradient, landings, handrails (QCVN 10:2024)','Tactile tiles at steps, ramps and crossings','Walls over 1 m: engineer\'s design and drainage','Water features: depth, liner, pump, overflow, safety edge','Planting plan with soil depths and tree pit sizes (TCVN 9257)','Sleeves for irrigation, lighting and drainage under paving','Lighting layout, fitting schedule and circuits','Furniture schedule: seats, bins, bollards, signs','Tree protection for existing trees during works'];
+
+/* ================= QUIZ ================= */
+const QZ=[
+ ['What is the maximum riser for entrance steps under QCVN 10:2024/BXD?',['100 mm','150 mm','175 mm','200 mm'],1,'Clause 2.2.5: riser at most 150 mm, tread at least 300 mm.'],
+ ['The steepest gradient allowed for an accessible ramp?',['1:8','1:10','1:12','1:20'],2,'QCVN 10:2024 2.2.3: no steeper than 1:12 (8.3%).'],
+ ['How long can one ramp run be before a landing?',['6 m','9 m','12 m','15 m'],1,'Runs of at most 9,000 mm; then a landing at least 1,400 mm long.'],
+ ['Handrail height on ramps and steps in QCVN 10:2024?',['800 mm','900 mm','1,000 mm','1,100 mm'],1,'900 mm, a second rail at 700 mm, extended at least 300 mm at each end.'],
+ ['A comfortable outdoor step follows which rule?',['R + T = 450','2R + T = 600 to 700','R × T = 45,000','T = 2R'],1,'Twice the riser plus the tread is about one stride.'],
+ ['The PDF\'s 100 mm riser with 300 mm tread gives 2R + T of…',['500 mm: a short, choppy step','650 mm: ideal','700 mm','800 mm'],0,'2 × 100 + 300 = 500, below the comfortable 600 to 700 band.'],
+ ['What is the "Gateway Geyser" error in the PDF?',['It is in Illinois, not Missouri','It is in Seoul','It is not a fountain','It was demolished'],0,'It stands in East St. Louis, Illinois.'],
+ ['Crazy paving is…',['A formal finish','An informal finish of irregular stones','Glass mosaic','Coal paving'],1,'Irregular flat stones; the PDF wrongly calls it formal.'],
+ ['Minimum unpaved tree pit for a street tree in TCVN 9257:2012?',['0.6 × 0.6 m','0.9 × 0.9 m','1.2 × 1.2 m','2.0 × 2.0 m'],2,'Annex D.2: at least 1.2 × 1.2 m, or 1.2 m diameter.'],
+ ['Trees should stand how far from house walls (TCVN 9257 5.10)?',['0.5–1 m','2–5 m','8–10 m','No rule'],1,'2 to 5 m from walls and buildings.'],
+ ['Which edging follows smooth curves best?',['Brick','Timber board','Plastic or steel strip','Cut stone'],2,'Flexible strips bend; timber and stone suit straight lines.'],
+ ['A wattle edge is made of…',['Woven pliable saplings','Recycled plastic','Precast concrete','Granite setts'],0,'Willow, dogwood or split bamboo woven between stakes.'],
+ ['Why must a pond liner turn up behind the edge above water level?',['For looks','To stop water wicking out','For fish','For the pump'],1,'Otherwise capillary action empties the pond.'],
+ ['Good depth over the crown for most water lilies?',['50 mm','300–900 mm','2 m','3 m'],1,'Small varieties shallower, vigorous ones deeper.'],
+ ['A patio next to the house should fall…',['Towards the house','Away from the house, about 1:60 to 1:80','Flat','1:10'],1,'And sit at least 150 mm below the floor.'],
+ ['A pergola\'s clear height should be at least…',['1.8 m','2.1 m','2.4 m','3.5 m'],2,'So hanging climbers clear heads.'],
+ ['Deeper rafters at the same spacing give…',['Less shade','More shade at low sun angles','No change','Only rain protection'],1,'Shadow width = thickness + depth ÷ tan(sun angle).'],
+ ['Above about what retained height does a garden wall need an engineer?',['0.3 m','1 m','3 m','Never'],1,'Typical practice: walls over about 1 m are engineered.'],
+ ['The weep holes in a retaining wall are for…',['Ventilation','Relieving water pressure','Insects','Lighting'],1,'Water pressure topples more garden walls than soil does.'],
+ ['Soil depth for shrubs on a podium?',['100 mm','450–600 mm','1.5 m','3 m'],1,'Lawn 150–300, shrubs 450–600, trees 800–1,500.'],
+ ['A "trophy" in the PDF is…',['A sports award','Tiers of potted plants around a focal object','A tall fountain','A topiary animal'],1,'An Indian horticulture term.'],
+ ['The modern replacement for "wrought iron" fences is…',['Galvanised, powder-coated mild steel','Cast aluminium only','PVC','Bamboo'],0,'True wrought iron is now used only in restoration.'],
+ ['Clear width for an accessible ramp under QCVN 10:2024?',['900 mm','1,000 mm','1,200 mm','1,500 mm'],2,'At least 1,200 mm clear.'],
+ ['A walkway edge with a drop needs at least…',['Nothing','A 150 mm kerb or a warning strip','A 2 m wall','A hedge'],1,'QCVN 10:2024 2.7.6.']];
+let qi=0,qs=0;
+function quiz(){const q=QZ[qi];$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;$('qP').style.width=(qi/QZ.length*100)+'%';$('qQ').textContent=q[0];$('qF').innerHTML='';$('qNext').hidden=true;$('qNext').textContent='Next question';
+ $('qO').innerHTML=q[1].map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}
+$('qO').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=QZ[qi],i=+b.dataset.i;$('qO').querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===q[2])x.classList.add('right')});if(i===q[2])qs++;else b.classList.add('wrong');$('qF').innerHTML=`<div class="fb"><b>${i===q[2]?'Right.':'Not quite.'}</b> ${esc(q[3])}</div>`;$('qNext').hidden=false;$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`});
+$('qNext').addEventListener('click',()=>{qi++;if(qi>=QZ.length){$('qP').style.width='100%';$('qN').textContent='Finished';$('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;$('qO').innerHTML='';$('qF').innerHTML='';$('qNext').hidden=false;$('qNext').textContent='Start again';qi=-1;qs=0;return}quiz()});
+
+/* ================= WIRING ================= */
+function wire(){
+ seg('mPh',()=>drawMap());document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){show(b.dataset.go);window.scrollTo({top:document.querySelector('nav.tabs').offsetTop})}});
+ const s=store.get('le-step',null);if(s){setPair('sH',s.H);setPair('sR',s.R);setPair('sT',s.T);segSet('sUse',s.u)}['sH','sR','sT'].forEach(i=>pair(i,stepsUI));seg('sUse',stepsUI);
+ $('stPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=SP[b.dataset.p];setPair('sH',p.H);setPair('sR',p.R);setPair('sT',p.T);segSet('sUse',p.u);stepsUI()});
+ const r=store.get('le-ramp',null);if(r){setPair('rH',r.H);setPair('rN',r.n);setPair('rW',r.W)}['rH','rN','rW'].forEach(i=>pair(i,rampUI));
+ const p=store.get('le-pave',null);if(p){segSet('pUse',p.u);segSet('pLook',p.lk);segSet('pBud',p.b);$('pPerm').checked=p.pe;$('pWet').checked=p.wt}['pUse','pLook','pBud'].forEach(i=>seg(i,pavingUI));['pPerm','pWet'].forEach(i=>$(i).addEventListener('change',pavingUI));
+ seg('eBy',edgeUI);
+ const w=store.get('le-wall',null);if(w&&WT[w.t]){setPair('wH',w.H);segSet('wTy',w.t);$('wSur').checked=w.sur}pair('wH',wallUI);seg('wTy',wallUI);$('wSur').addEventListener('change',wallUI);
+ const d=store.get('le-pond',null);const setD=q=>{setPair('dL',q.L);setPair('dW',q.W);setPair('dD',q.D);segSet('dFx',q.fx)};if(d){setD(d);$('dPub').checked=d.pub}['dL','dW','dD'].forEach(i=>pair(i,pondUI));seg('dFx',pondUI);$('dPub').addEventListener('change',pondUI);
+ $('pdPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setD(PDP[b.dataset.p]);pondUI()});
+ const g=store.get('le-perg',null);if(g){setPair('gD',g.d);setPair('gT',g.t);setPair('gS',g.s);setPair('gA',g.a)}['gD','gT','gS','gA'].forEach(i=>pair(i,pergUI));
+ $('pgPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setPair('gA',PGP[b.dataset.p]);pergUI()});
+ const l=store.get('le-pl',null);if(l&&PLD[l.p]){segSet('lPl',l.p);segSet('lMd',l.md);setPair('lA',l.A)}seg('lPl',plantUI);seg('lMd',plantUI);pair('lA',plantUI);
+ seg('cF',srcUI)}
+function tables(){mapTable();
+ $('pvTbl').innerHTML=PVT.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+ $('lilyT').innerHTML=LILY.map(r=>`<tr><td data-l="Plant"><b>${r[0]}</b></td><td data-l="Depth">${r[1]}</td><td data-l="Notes">${r[2]}</td></tr>`).join('');
+ $('trT').innerHTML=TRT.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+ $('ltT').innerHTML=LT.map(r=>`<tr><td data-l="Fitting"><b>${r[0]}</b></td><td data-l="Height">${r[1]}</td><td data-l="Spacing">${r[2]}</td><td data-l="Use">${r[3]}</td></tr>`).join('');
+ $('rgCare').innerHTML=CARE.map(t=>`<li><label><input type="checkbox"> ${t}</label></li>`).join('');
+ $('dChkL').innerHTML=DCL.map(t=>`<li><label><input type="checkbox"> ${t}</label></li>`).join('');
+ cards('stIll',['stepDet','blondel','rail','logStep']);cards('rpIll',['rampPlan','rampEdge','tactile']);cards('pvIll',['brickPath','crazy','gravelPath','stepping','permeable','drive']);
+ cards('edIll',['eBrick','ePlastic','eConc','eWood','eStone','eWattle','eSteel','eMow']);cards('wIll',['fIron','fBamboo','fStack','fGabion','fSeat','fVinyl']);
+ cards('waIll',['fountain','wallFtn','splash','drink','pondEdge','lily']);cards('sIll',['pergola','arch','gazebo','patio']);cards('plIll',['topiary','rock','trophy','treePit','raised']);
+ cards('fIll',['bench','picnic','bollard','bin','lights'])}
+
+const done=new Set();
+function drawIll(sec){sec.querySelectorAll('svg[data-ill]').forEach(s=>{if(done.has(s))return;const f=ILL[s.dataset.ill];if(!f)return;try{f(s);done.add(s)}catch(er){console.error(s.dataset.ill,er)}})}
+const NAMES=['map','steps','ramps','paving','edging','walls','water','struct','plant','furn','check','docs','quiz'];
+const UI={map:()=>{drawMap();mapCard()},steps:stepsUI,ramps:rampUI,paving:pavingUI,edging:edgeUI,walls:wallUI,water:pondUI,struct:pergUI,plant:plantUI,check:srcUI};
+function show(id){if(!NAMES.includes(id))id='map';document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);UI[id]&&UI[id]();drawIll($(id))}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+tables();wire();quiz();show(location.hash.slice(1)||'map');
+
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>
