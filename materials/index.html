@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Architectural materials explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical design-office guide; calm, exact, no hype.
+   IDEA: a materials library on a drawing sheet: pick the use, the climate and what matters, and the page ranks real interior and exterior materials, draws the build-up and explains why.
+   PICTURE: live layered sections; a live townhouse facade that re-clads itself; glass breakage and IGU sections; galvanic series; tile absorption ladder; wall carbon and U-value bars.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red, construction blue, amber for cautions, green for low carbon; Arial 23px, same family as the series.
+   LAYOUT: full width; material finder first; wrapped tabs for facade studio, floors and wet areas, compare, glass, metals, ceramics and clay, polymers, low-carbon and local, tips and facts, PDF check, documents, quiz. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}h3{font-size:25px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 21px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+@media(max-width:600px){#fig{height:360px}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:21px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:88px;font:21px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:21px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.btn{font:bold 20px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(51px,5vw,74px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:21px}
+.fact b{display:block;font-size:17px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:21px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:23px;margin-bottom:6px}.term p{font-size:21px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+td[data-r]{cursor:pointer;font-weight:bold;font-size:25px;white-space:nowrap}
+td[data-r]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+td.v0{color:var(--ok)}td.v3,td.v4{color:var(--amber);background:var(--amberbg)}td.v6{color:var(--red);background:var(--redbg)}
+td.hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fact.w{border-color:var(--red);background:var(--redbg)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:21px}.cmp thead th:first-child{width:22%}
+.bars{display:grid;gap:10px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:34px;line-height:34px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--blue)}.bar span.x{background:var(--amber)}
+.tl{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl li{position:relative;padding:22px 16px 0 0}.tl li::before{content:"";position:absolute;top:-13px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}.tl li.now::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block;font-size:21px}.tl span{font-size:20px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 200px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:20px;background:var(--bg)}
+.flow.house li{border-top-color:var(--red)}.flow.plan li{border-top-color:var(--ok)}
+.flow li b{display:block;font-size:21px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.check{list-style:none;padding:0;margin:10px 0}.check li{border-bottom:1px solid var(--line)}.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:21px}.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.tag{font-size:15px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+.codes td,.codes th{text-align:left;font-size:20px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:30px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}.lay h3{margin-bottom:4px}.lay .fig{height:400px;margin:10px 0}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:20px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:20px;margin:10px 0 0}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:23px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}.lk li:last-child{border:0}
+.tpls{display:grid;gap:12px}.tpls details{border:1px solid var(--line);border-radius:10px;padding:0 16px}.tpls summary{cursor:pointer;font-weight:bold;padding:14px 0;min-height:44px}
+.tpls pre{white-space:pre-wrap;font:20px/1.6 Arial,sans-serif;background:var(--paper);padding:14px;border-radius:8px;margin:0 0 10px}.tpls .btn{margin-bottom:14px}
+.mini table{font-size:18px}.mini th,.mini td{padding:6px 8px}.mini td[data-r]{font-size:21px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:16px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.zones{display:grid;gap:14px}
+.zone{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.zone h3{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.key{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:21px}
+.k1{background:var(--red)}.k2{background:var(--amber)}.k3{background:var(--blue)}.k4{background:var(--ink);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:20px 0 0;border-left:4px solid var(--line)}
+.steps li{position:relative;padding:0 0 26px 28px}
+.steps li::before{content:"";position:absolute;left:-13px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.quiz{max-width:900px}
+.q{font-size:28px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:23px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:20px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){body{font-size:21px}.big{font-size:51px}th,td{padding:8px}td[data-r]{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+
+[hidden]{display:none!important}
+.ctl label.tog{justify-content:flex-start;font-weight:normal;margin:0}
+@media(min-width:1101px){.fa{position:sticky;top:76px}}
+.bar div span,.pair .tr span{color:light-dark(#fff,#0b0f14)!important}
+.gauge{display:grid;gap:8px;margin:12px 0}.gauge .bar{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+.bar span.r{background:var(--red)}.bar span.g{background:var(--ok)}.bar span.k{background:var(--mute)}
+.formula{font-size:clamp(23px,2.4vw,32px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.formula sub{font-size:.65em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+.work{font-size:21px;background:var(--bg);border-left:6px solid var(--blue);padding:12px 16px;margin:10px 0;border-radius:4px}
+.work code{font:21px Arial,sans-serif;font-weight:bold}
+td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.heat td[data-t]{cursor:pointer;font-size:22px}.heat td[data-t]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+.heat td[data-t]:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tblpick{margin:0 0 14px}
+.st{font-size:16px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:21px}.src td:last-child{white-space:nowrap}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:16px}
+.cnt ul{list-style:none;padding:0;margin:0}.cnt li{padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative;font-size:21px}
+.cnt li::before{position:absolute;left:4px;top:8px;font-weight:bold;font-size:25px}
+.cnt .yes li::before{content:"✓";color:var(--red)}.cnt .no li::before{content:"✕";color:var(--ok)}
+.pair{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px;margin:8px 0}
+.pair .tr{display:grid;gap:3px}.pair .tr div{background:var(--paper);border-radius:4px;overflow:hidden}
+.pair .tr span{display:block;height:24px;line-height:24px;padding:0 8px;color:#fff;font-weight:bold;font-size:17px;white-space:nowrap}
+.sel{font:21px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.why{font-size:18px;color:var(--mute)}
+.fact b:not(.ft){display:inline;font-size:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stk th,.stk td{padding:6px 8px;font-size:18px}.stk td input{width:100%;min-width:80px}.stk .sel{min-width:170px}.stk .btn{padding:6px 12px}
+.gfat td,.gfat th{font-size:20px}
+.btn:disabled{opacity:.45;cursor:default}
+
+
+.sib{font-size:20px;margin:14px 0 0}
+#fcA .ctl,#fcX .ctl,#fcM .ctl{margin-bottom:10px}
+#fcA input,#fcX input,#fcM input{height:36px}
+.gauge .bar>span:first-child{font-size:18px}
+
+
+/* ---- this page ---- */
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:20px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.chk li i{font-style:normal;font-weight:bold;font-size:23px;line-height:1.2}
+.chk li.ok{border-color:var(--ok)}.chk li.ok i{color:var(--ok)}
+.chk li.bad{border-color:var(--red);background:var(--redbg)}.chk li.bad i{color:var(--red)}
+.chk li.ref{border-color:var(--amber)}.chk li.ref i{color:var(--amber)}
+.chk li.inf{border-color:var(--blue)}.chk li.inf i{color:var(--blue)}
+.chk small{display:block;color:var(--mute);font-size:16px}
+.sel2{font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dims{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:20px;color:var(--mute);margin:6px 0 12px}.dims b{color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-bottom:8px}.card ul{font-size:21px;margin:0}.card p{font-size:21px}
+.card .fix{border-left:4px solid var(--red);padding:6px 10px;background:var(--redbg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:20px;border-radius:4px;margin-top:10px}
+.cnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:10px 0 16px}
+.cn{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper)}
+.cn b{display:block;font-size:clamp(34px,3.4vw,48px);line-height:1.05;color:var(--blue)}.cn span{font-size:17px;color:var(--mute)}
+.cn.acc b{color:var(--red)}
+.hrow td:first-child{text-align:left;font-weight:bold}.hrow td{font-size:20px}.hrow td:nth-child(2){white-space:nowrap;font-weight:bold}.hrow td:nth-child(3),.hrow td:nth-child(4){text-align:left}
+.hrow tr.on td{background:var(--bluebg)}
+#elev,#pl{touch-action:pan-y}
+.fig.short{height:clamp(340px,50vh,540px)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}
+.unit{white-space:nowrap}
+.ctl>input[type=range]{width:100%;display:block}
+.bar>.bl{font-style:normal;font-size:18px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:normal}.stack td:empty{display:none}}
+
+.cnum{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.cn b{font-size:clamp(28px,2.6vw,37px)}
+#lay button{flex:0 1 auto}
+.chk li span{min-width:0}
+.check .tag{margin-left:4px}
+#sBars .bar,#stBars .bar{grid-template-columns:minmax(0,230px) minmax(0,1fr)}
+#sBars .bar em b{font-size:17px}
+
+/* tabs: all visible, wrapping, no scroll bar */
+nav.tabs{flex-wrap:wrap;overflow-x:visible;gap:0 2px;padding-top:4px;padding-bottom:2px}
+nav.tabs button{padding:10px 12px 8px;font-size:19px}
+
+/* ---- shared ---- */
+.big.sm{font-size:clamp(40px,4vw,60px)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:20px;margin:10px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:bold;text-align:right;white-space:nowrap}
+.tbln td,.tbln th{font-size:20px}.tbln td:first-child,.tbln th:first-child{text-align:left}
+.svgfoot{font-size:18px;color:var(--mute);margin-top:6px}
+.inline-num{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+.sfig{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:10px;margin:14px 0}
+.sfig svg{display:block;width:100%;height:auto}
+.sfig figcaption{font-size:18px;color:var(--mute);margin:8px 4px 2px}
+.kv{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.kv dd{white-space:normal}
+.big.sm{font-size:clamp(34px,3vw,48px);white-space:normal}
+
+/* ---- materials page ---- */
+@media(min-width:1101px){.fa{position:static}}
+.sw{display:inline-block;width:18px;height:18px;border-radius:3px;vertical-align:-3px;margin-right:8px;border:1px solid var(--line)}
+.rank{display:grid;gap:12px;margin-top:10px}
+.rk{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:6px 14px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg);cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.rk:hover{border-color:var(--ink)}.rk[aria-pressed=true]{border:2px solid var(--red);background:var(--paper)}
+.rk .n{font-size:30px;font-weight:bold;color:var(--mute);text-align:center}
+.rk .nm{font-weight:bold;font-size:23px}.rk .nm small{display:block;font-weight:normal;color:var(--mute);font-size:18px}
+.rk .sc{font-size:34px;font-weight:bold;color:var(--blue)}.rk .sc small{font-size:16px;color:var(--mute);font-weight:normal}
+.rk .meter{grid-column:2/4;height:10px;background:var(--paper);border-radius:5px;overflow:hidden}.rk .meter i{display:block;height:100%;background:var(--blue)}
+.rk.top .meter i{background:var(--red)}.rk.top .sc{color:var(--red)}
+.badges{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px}
+.bd{font-size:16px;font-weight:bold;border-radius:4px;padding:1px 8px;white-space:nowrap;background:var(--paper);border:1px solid var(--line)}
+.bd.g{background:var(--okbg);color:var(--ok);border-color:transparent}.bd.r{background:var(--redbg);color:var(--red);border-color:transparent}.bd.a{background:var(--amberbg);color:var(--amber);border-color:transparent}.bd.b{background:var(--bluebg);color:var(--blue);border-color:transparent}
+.pri .ctl{margin-bottom:8px}.pri .ctl label{font-size:20px;margin-bottom:0}
+.pri input[type=range]{height:34px}
+.dots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:6px 18px;font-size:20px;margin:10px 0}
+.dots div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted var(--line);padding:3px 0}.dots b{letter-spacing:2px;color:var(--blue);white-space:nowrap}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:18px;margin-top:16px}
+.mc{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.mc svg{display:block;width:100%;height:150px;background:var(--paper)}
+.mc .in{padding:14px 16px}.mc h3{margin-bottom:6px}.mc p{font-size:20px;margin:0 0 8px}.mc ul{font-size:20px;margin:0;padding-left:22px}
+.mc .tipx{border-left:4px solid var(--ok);background:var(--okbg);padding:6px 10px;border-radius:4px;font-size:19px;margin-top:8px}
+.mc .warnx{border-left:4px solid var(--red);background:var(--redbg);padding:6px 10px;border-radius:4px;font-size:19px;margin-top:8px}
+.flip{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;margin-top:14px}
+.fl{perspective:1200px;min-height:230px;border:0;padding:0;background:none;cursor:pointer;font:inherit;color:inherit;text-align:left}
+.fl{display:block;width:100%}.fl .fi{display:block;position:relative;width:100%;height:100%;min-height:230px;transition:transform .5s;transform-style:preserve-3d}
+.fl[aria-pressed=true] .fi{transform:rotateY(180deg)}
+.fl .fa2,.fl .fb2{position:absolute;inset:0;backface-visibility:hidden;border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.fl .fa2{background:var(--paper);border-top:6px solid var(--amber)}.fl .fb2{background:var(--bg);border-top:6px solid var(--ok);transform:rotateY(180deg);font-size:20px}
+.fl .fa2 b{font-size:23px}.fl .fa2 small,.fl .fb2 small{color:var(--mute);font-size:17px}
+.fl.myth .fa2{border-top-color:var(--red)}.fl.fct .fa2{border-top-color:var(--blue)}
+@media(prefers-reduced-motion:reduce){.fl .fi{transition:none}}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button{font:bold 18px Arial,sans-serif;min-height:44px;padding:6px 12px 6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:8px}
+.pick button svg{width:34px;height:34px;border-radius:4px;flex:none}
+.pick button[aria-pressed=true]{border:2px solid var(--red);background:var(--bg)}
+.zone{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.zone>b{display:block;font-size:20px;margin-bottom:6px}
+.radar{display:block;width:100%;max-width:640px;height:auto;margin:auto}
+.lyr{font-size:20px}.lyr td,.lyr th{padding:6px 10px;text-align:left}.lyr td:nth-child(2),.lyr td:nth-child(3){text-align:right;white-space:nowrap}
+.ladder{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:12px 0}
+.ladder div{padding:10px 8px;border-radius:6px;background:var(--paper);border:2px solid var(--line);font-size:18px;text-align:center}
+.ladder div b{display:block;font-size:22px}.ladder div.on{border-color:var(--red);background:var(--redbg)}
+@media(max-width:700px){.ladder{grid-template-columns:minmax(0,1fr)}}
+.gtype{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:14px}
+.gt{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg)}.gt h3{font-size:23px;margin-bottom:4px}.gt p{font-size:19px;margin:0}
+.gt svg{display:block;width:100%;height:110px;margin-bottom:8px;background:var(--paper);border-radius:6px}
+.mini2{font-size:19px}.mini2 th,.mini2 td{padding:6px 8px}
+#fsSv{touch-action:pan-y}
+.fig.tall{height:clamp(520px,80vh,880px)}
+.fig.mid{height:clamp(360px,52vh,560px)}
+@media(max-width:600px){.fig.tall{height:600px}.fig.mid{height:360px}}
+.fmt{font-variant-numeric:tabular-nums}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <pattern id="pBrick" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#b5553a"/><path d="M0 0H40M0 10H40M0 20H40M10 0V10M30 10V20" stroke="#e9d6c8" stroke-width="1.6"/></pattern>
+  <pattern id="pGlazedBrick" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#2f5d62"/><rect x="1" y="1" width="8" height="8" fill="#3f7a80"/><path d="M0 0H40M0 10H40M0 20H40M10 0V10M30 10V20" stroke="#dfe7e6" stroke-width="1.6"/></pattern>
+  <pattern id="pTerra" width="14" height="40" patternUnits="userSpaceOnUse"><rect width="14" height="40" fill="#e9dfd2"/><rect x="2" width="8" height="40" fill="#c8693f"/><rect x="2" width="3" height="40" fill="#d8875f"/></pattern>
+  <pattern id="pBreeze" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#e7e1d6"/><circle cx="20" cy="20" r="12" fill="#3c4650"/><path d="M20 8 L20 32 M8 20 L32 20" stroke="#e7e1d6" stroke-width="4"/><rect width="40" height="40" fill="none" stroke="#cfc6b6" stroke-width="2"/></pattern>
+  <pattern id="pTimber" width="16" height="40" patternUnits="userSpaceOnUse"><rect width="16" height="40" fill="#3b2a1e"/><rect x="1" width="11" height="40" fill="#a8743f"/><path d="M4 0 Q6 20 4 40 M8 0 Q10 15 8 40" stroke="#8c5e30" fill="none"/></pattern>
+  <pattern id="pPerf" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#8e98a3"/><circle cx="6" cy="6" r="3" fill="#2a3138"/></pattern>
+  <pattern id="pStone" width="60" height="30" patternUnits="userSpaceOnUse"><rect width="60" height="30" fill="#b9b4aa"/><path d="M0 0H60M0 30H60M0 0V30M30 0V30" stroke="#8d877c" stroke-width="1.5"/><circle cx="12" cy="10" r="1.5" fill="#7d776c"/><circle cx="44" cy="20" r="1.2" fill="#ddd7cc"/><circle cx="20" cy="22" r="1" fill="#6f695f"/></pattern>
+  <pattern id="pFC" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#d4d6d2"/><path d="M0 0H60M0 0V60" stroke="#8f948f" stroke-width="2"/><circle cx="6" cy="6" r="1.6" fill="#6a6f6a"/><circle cx="54" cy="6" r="1.6" fill="#6a6f6a"/></pattern>
+  <pattern id="pACP" width="80" height="50" patternUnits="userSpaceOnUse"><rect width="80" height="50" fill="#5b6773"/><path d="M0 0H80M0 0V50" stroke="#2c343c" stroke-width="3"/><path d="M5 45 L35 5" stroke="#7b8894" stroke-width="2" opacity=".5"/></pattern>
+  <pattern id="pPaint" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#efe9dc"/><circle cx="10" cy="12" r=".8" fill="#d9d1c0"/><circle cx="30" cy="28" r=".8" fill="#d9d1c0"/></pattern>
+  <pattern id="pCorten" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#8a4224"/><circle cx="10" cy="12" r="5" fill="#9c5230" opacity=".7"/><circle cx="28" cy="30" r="7" fill="#74361c" opacity=".6"/></pattern>
+  <pattern id="pBamboo" width="18" height="60" patternUnits="userSpaceOnUse"><rect width="18" height="60" fill="#2f3a24"/><rect x="2" width="12" height="60" rx="6" fill="#b9a25a"/><path d="M2 20H14M2 50H14" stroke="#857235" stroke-width="2"/></pattern>
+  <pattern id="pGFRC" width="100" height="60" patternUnits="userSpaceOnUse"><rect width="100" height="60" fill="#d9d4cb"/><path d="M0 0H100M0 0V60" stroke="#a9a397" stroke-width="2"/><path d="M10 30 Q50 10 90 30" stroke="#c3bdb1" fill="none" stroke-width="3"/></pattern>
+  <pattern id="pConc" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#a7a9a6"/><circle cx="6" cy="8" r="1.6" fill="#8a8c89"/><circle cx="20" cy="18" r="1.1" fill="#c1c3c0"/><circle cx="12" cy="24" r=".9" fill="#7d7f7c"/></pattern>
+  <pattern id="pTile" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#e3ddd3"/><path d="M0 0H30M0 0V30" stroke="#b8b0a2" stroke-width="1.4"/></pattern>
+  <pattern id="pWood" width="60" height="12" patternUnits="userSpaceOnUse"><rect width="60" height="12" fill="#b07c48"/><path d="M0 0H60M0 12H60M40 0V12" stroke="#7a522a" stroke-width="1"/><path d="M5 6 Q20 3 35 6" stroke="#946338" fill="none"/></pattern>
+  <pattern id="pTerrazzo" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#e8e2d6"/><path d="M4 5l4-1 1 3-4 1z" fill="#8a7a66"/><path d="M18 14l5 1-1 4-4-1z" fill="#4b6a63"/><circle cx="24" cy="5" r="1.6" fill="#b08b63"/><circle cx="9" cy="22" r="2" fill="#7a8a96"/><path d="M15 25l3-2 2 3z" fill="#c3a27b"/></pattern>
+  <pattern id="pEnc" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#e8dfcc"/><path d="M20 4 L36 20 L20 36 L4 20Z" fill="#2f5b70"/><circle cx="20" cy="20" r="6" fill="#c7643f"/><path d="M0 0H40M0 0V40" stroke="#bfb39a"/></pattern>
+  <pattern id="pGlass" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#9cc7df"/><path d="M8 52 L30 8" stroke="#e4f2fa" stroke-width="3" opacity=".7"/><path d="M22 56 L40 20" stroke="#e4f2fa" stroke-width="1.5" opacity=".6"/></pattern>
+  <pattern id="pInsul" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#f1e08d"/><path d="M0 10 Q5 0 10 10 T20 10" stroke="#c7ad38" fill="none" stroke-width="1.5"/></pattern>
+  <pattern id="pAAC" width="60" height="30" patternUnits="userSpaceOnUse"><rect width="60" height="30" fill="#e4e2dc"/><path d="M0 0H60M0 30H60M0 0V30M30 0V0" stroke="#b5b2a9" stroke-width="1.5"/><circle cx="12" cy="10" r="1.3" fill="#c9c6bd"/><circle cx="40" cy="20" r="1.6" fill="#c9c6bd"/><circle cx="25" cy="16" r="1" fill="#c9c6bd"/></pattern>
+  <pattern id="pEarth" width="80" height="24" patternUnits="userSpaceOnUse"><rect width="80" height="24" fill="#b8865b"/><rect y="8" width="80" height="8" fill="#a8774e"/><rect y="16" width="80" height="8" fill="#c59468"/></pattern>
+  <pattern id="pHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#c9ccc8"/><path d="M0 0V8" stroke="#7c807b" stroke-width="1.4"/></pattern>
+  <pattern id="pMetal" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#9aa4ad"/><path d="M0 0H40" stroke="#c8d0d6" stroke-width="2"/><path d="M0 10H40" stroke="#828c95" stroke-width="1"/></pattern>
+  <pattern id="pSheet" width="20" height="40" patternUnits="userSpaceOnUse"><rect width="20" height="40" fill="#3e6f95"/><rect x="0" width="5" height="40" fill="#5a8bb1"/></pattern>
+  <pattern id="pClayRoof" width="24" height="18" patternUnits="userSpaceOnUse"><rect width="24" height="18" fill="#a9452a"/><path d="M0 18 Q6 8 12 18 Q18 8 24 18" fill="#c55a37" stroke="#7d2f1b"/></pattern>
+  <pattern id="pGreen" width="30" height="20" patternUnits="userSpaceOnUse"><rect width="30" height="20" fill="#4f7d3a"/><path d="M4 20 L8 6 L12 20M16 20 L20 4 L24 20" stroke="#78a85a" stroke-width="2" fill="none"/></pattern>
+  <pattern id="pQuartz" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#f2f0ec"/><path d="M0 30 Q15 20 40 28" stroke="#c9c4bb" fill="none" stroke-width="1.5"/><circle cx="10" cy="10" r=".9" fill="#a7a197"/></pattern>
+  <pattern id="pMarble" width="80" height="60" patternUnits="userSpaceOnUse"><rect width="80" height="60" fill="#efece6"/><path d="M0 40 Q20 30 35 42 T80 30" stroke="#9fa3a7" fill="none" stroke-width="1.6"/><path d="M10 0 Q25 20 20 60" stroke="#c4c6c8" fill="none"/></pattern>
+  <pattern id="pVinyl" width="80" height="16" patternUnits="userSpaceOnUse"><rect width="80" height="16" fill="#c49a6c"/><path d="M0 0H80M0 16H80M55 0V16" stroke="#8f6c45" stroke-width="1"/><path d="M5 8 Q30 5 50 9" stroke="#b18758" fill="none"/></pattern>
+  <pattern id="pEpoxy" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#7f97a3"/><circle cx="10" cy="10" r="1" fill="#a6bac4"/><circle cx="30" cy="25" r="1" fill="#a6bac4"/></pattern>
+  <pattern id="pPaver" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#8d8a83"/><path d="M0 0H40M0 10H40M0 20H40M10 0V10M30 10V20M20 0V10M0 10V20" stroke="#5f5d58" stroke-width="1.4"/></pattern>
+  <pattern id="pWPC" width="60" height="14" patternUnits="userSpaceOnUse"><rect width="60" height="14" fill="#6e5440"/><rect y="1" width="60" height="11" fill="#8d6c50"/><path d="M0 4H60M0 8H60" stroke="#7a5d45"/></pattern>
+  <pattern id="pGypsum" width="60" height="30" patternUnits="userSpaceOnUse"><rect width="60" height="30" fill="#f4f4f1"/><path d="M0 0H60M0 0V30" stroke="#d0d0cb"/></pattern>
+  <pattern id="pAcou" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#ecebe6"/><circle cx="7" cy="7" r="1.2" fill="#b7b5ad"/><circle cx="20" cy="12" r="1.2" fill="#b7b5ad"/><circle cx="12" cy="22" r="1.2" fill="#b7b5ad"/><path d="M0 0H30M0 0V30" stroke="#c8c6be"/></pattern>
+  <pattern id="pFluted" width="16" height="40" patternUnits="userSpaceOnUse"><rect width="16" height="40" fill="#6b5a4c"/><rect x="2" width="10" height="40" rx="5" fill="#9a8370"/></pattern>
+  <pattern id="pFabric" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#7a8a7a"/><path d="M0 5H10M5 0V10" stroke="#6a7a6a"/></pattern>
+  <pattern id="pPV" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#1f3a5a"/><path d="M0 0H40M0 0V40M0 20H40M20 0V40" stroke="#8aa6c2" stroke-width="1"/></pattern>
+  <pattern id="pPoly" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#d9ecf5"/><path d="M0 0V20" stroke="#a8cde0" stroke-width="3"/></pattern>
+  <pattern id="pMembrane" width="20" height="10" patternUnits="userSpaceOnUse"><rect width="20" height="10" fill="#2b2f33"/><path d="M0 5H20" stroke="#4a5056"/></pattern>
+  <pattern id="pCLT" width="60" height="45" patternUnits="userSpaceOnUse"><rect width="60" height="45" fill="#d9b07a"/><rect y="15" width="60" height="15" fill="#c79d68"/><path d="M0 15H60M0 30H60M20 0V15M40 30V45" stroke="#a37a46" stroke-width="1"/></pattern>
+  <pattern id="pHollow" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#9b9d9a"/><rect x="4" y="4" width="13" height="12" fill="#6f716e"/><rect x="23" y="4" width="13" height="12" fill="#6f716e"/><path d="M0 0H40M0 20H40M0 0V20" stroke="#d8dad6" stroke-width="1.4"/></pattern>
+  <pattern id="pSS" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#c3c9ce"/><path d="M0 4H40M0 12H40" stroke="#e3e7ea" stroke-width="1"/><path d="M0 8H40M0 16H40" stroke="#aab1b7" stroke-width=".8"/></pattern>
+  <pattern id="pSolid" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#f3efe8"/></pattern>
+  <pattern id="pHPL" width="80" height="50" patternUnits="userSpaceOnUse"><rect width="80" height="50" fill="#8b5f3c"/><path d="M0 0H80M0 0V50" stroke="#3b2a1e" stroke-width="3"/><path d="M5 20 Q40 10 75 22M5 35 Q40 28 75 38" stroke="#a6774f" fill="none"/></pattern>
+  <pattern id="pCoolRoof" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#f6f7f4"/><circle cx="8" cy="8" r="1" fill="#d6d8d3"/></pattern>
+  <pattern id="pMineral" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#c9a86a"/><path d="M0 10 Q5 2 10 10 T20 10M0 18 Q5 12 10 18 T20 18" stroke="#a6874c" fill="none"/></pattern>
+  <pattern id="pFoam" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#f4f6f8"/><circle cx="4" cy="4" r="3" fill="none" stroke="#cfd6dc"/><circle cx="12" cy="11" r="3" fill="none" stroke="#cfd6dc"/></pattern>
+  <pattern id="pXPS" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#9fd0e8"/><circle cx="8" cy="8" r="2.5" fill="none" stroke="#7ab6d4"/></pattern>
+  <pattern id="pPIR" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#efe1a8"/><circle cx="8" cy="8" r="2.5" fill="none" stroke="#d1bd6b"/></pattern>
+  <pattern id="pFoil" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#d7dde2"/><path d="M0 8H16" stroke="#f6f8fa" stroke-width="3"/></pattern>
+  <pattern id="pUPVC" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#f4f5f2"/><path d="M0 0H20" stroke="#d7d9d3"/></pattern>
+  <pattern id="pAlu" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#4a5058"/><path d="M0 0H20" stroke="#6b737c"/></pattern>
+  <pattern id="pCaSi" width="60" height="30" patternUnits="userSpaceOnUse"><rect width="60" height="30" fill="#e6e8e4"/><path d="M0 0H60M0 0V30" stroke="#c0c3bd"/></pattern>
+  <pattern id="pAlStrip" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#d6dbe0"/><rect y="16" width="20" height="4" fill="#5b636b"/></pattern>
+  <pattern id="pSlat" width="24" height="20" patternUnits="userSpaceOnUse"><rect width="24" height="20" fill="#2a2522"/><rect width="16" height="20" fill="#b48555"/></pattern>
+  <pattern id="pLime" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#e7ddcc"/><path d="M0 25 Q20 15 40 28" stroke="#ddd0ba" fill="none" stroke-width="4"/></pattern>
+  <pattern id="pWallpaper" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#e9e4ef"/><path d="M15 5 L20 15 L15 25 L10 15Z" fill="#c9bfd8"/></pattern>
+  <pattern id="pCarpet" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#7b6f8a"/><circle cx="4" cy="4" r="1.5" fill="#6a5e79"/></pattern>
+  <pattern id="pMosaic" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#e5ebee"/><rect x="1" y="1" width="10" height="10" fill="#7fb3c4"/></pattern>
+  <pattern id="pGrass" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#9a9a94"/><rect x="5" y="5" width="12" height="12" fill="#5f8c45"/><rect x="23" y="5" width="12" height="12" fill="#5f8c45"/><rect x="5" y="23" width="12" height="12" fill="#5f8c45"/><rect x="23" y="23" width="12" height="12" fill="#5f8c45"/></pattern>
+  <pattern id="pPerm" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#7b7a74"/><path d="M0 0H40M0 10H40M10 0V10M30 10V20" stroke="#4a4944" stroke-width="3"/></pattern>
+  <pattern id="pSinter" width="120" height="60" patternUnits="userSpaceOnUse"><rect width="120" height="60" fill="#3b3d40"/><path d="M0 40 Q40 20 70 45 T120 30" stroke="#8b8e93" fill="none" stroke-width="1.4"/></pattern>
+  <pattern id="pEC" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#5f7d93"/><path d="M8 52 L30 8" stroke="#a5c0d2" stroke-width="3" opacity=".7"/></pattern>
+  <pattern id="pTint" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#6f8f86"/><path d="M8 52 L30 8" stroke="#a9c5bc" stroke-width="3" opacity=".6"/></pattern>
+  <pattern id="pRefl" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#7a95a8"/><path d="M0 60 L60 0" stroke="#d5e4ee" stroke-width="10" opacity=".55"/></pattern>
+  <pattern id="pLowE" width="60" height="60" patternUnits="userSpaceOnUse"><rect width="60" height="60" fill="#8fb5c4"/><path d="M8 52 L30 8" stroke="#e1eff5" stroke-width="3" opacity=".7"/></pattern>
+  <pattern id="pGBlock" width="30" height="30" patternUnits="userSpaceOnUse"><rect width="30" height="30" fill="#bcd9e6"/><rect x="2" y="2" width="26" height="26" fill="#d8ebf3"/><path d="M6 6 L24 24 M24 6 L6 24" stroke="#a9cbdb"/><path d="M0 0H30M0 0V30" stroke="#8a9aa3" stroke-width="2"/></pattern>
+  <pattern id="pCopper" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#b8693a"/><path d="M0 0H40" stroke="#d98b57" stroke-width="2"/><circle cx="30" cy="12" r="4" fill="#6fa28d" opacity=".55"/></pattern>
+  <pattern id="pZinc" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#7f8a90"/><path d="M8 0V20" stroke="#5c666b" stroke-width="2"/><circle cx="25" cy="8" r="3" fill="#97a2a8"/></pattern>
+  <pattern id="pLead" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#5d6268"/><path d="M0 10 Q20 6 40 10" stroke="#70767c" fill="none"/></pattern>
+  <pattern id="pTin" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#d5d8da"/><path d="M0 5H40" stroke="#eef0f1"/></pattern>
+  <pattern id="pCast" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#3f4347"/><circle cx="3" cy="3" r="1" fill="#55595e"/><circle cx="9" cy="8" r="1" fill="#2e3134"/></pattern>
+  <pattern id="pSteel" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#5f6b76"/><path d="M0 0H40" stroke="#7a8691" stroke-width="2"/></pattern>
+  <pattern id="pLaterite" width="40" height="24" patternUnits="userSpaceOnUse"><rect width="40" height="24" fill="#9c5a32"/><circle cx="8" cy="8" r="3" fill="#7a3f20"/><circle cx="26" cy="16" r="4" fill="#b5703f"/><circle cx="34" cy="5" r="2" fill="#6b351a"/><path d="M0 0H40M0 0V24" stroke="#c9a487"/></pattern>
+  <pattern id="pRattan" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#d8b97f"/><path d="M0 8H16M8 0V16" stroke="#a9884a" stroke-width="3"/><circle cx="8" cy="8" r="2.5" fill="#efe0bd"/></pattern>
+ </defs>
+</svg>
+
+<header>
+ <div class="wrap">
+  <h1>Architectural materials explorer</h1>
+  <p>Choose interior and exterior materials the way a design office does: by use, climate, budget, durability, upkeep, fire safety and carbon. The page ranks real materials for Vietnamese conditions, draws each build-up, re-clads a townhouse facade live, and explains metals, glass, ceramics, clay and polymers from the source PDF, with its errors corrected. Every rule cited is the one in force on 6 Dec 2026.</p>
+  <div class="chips"><span class="chip">QCVN 16:2023/BXD building material products (from 1 Jan 2024; consolidated 138/VBHN-BXD, Oct 2026)</span><span class="chip">QCVN 06:2022/BXD + Amendment 1:2023 fire safety of materials</span><span class="chip">QCVN 09:2017/BXD energy efficiency (QCVN 04-3:2026/BXD from 1 Feb 2027)</span><span class="chip">Decision 2171/QĐ-TTg non-fired masonry to 2030</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Sister pages: <a href="../components/" target="_blank" rel="noopener noreferrer">Building Components</a>, <a href="../architecture-design/" target="_blank" rel="noopener noreferrer">Architecture Design Explorer</a>, <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation and Orientation</a>, <a href="../bathroom/" target="_blank" rel="noopener noreferrer">Bathroom Design</a>, <a href="../kitchen/" target="_blank" rel="noopener noreferrer">Kitchen Design</a>, <a href="../lowrise/" target="_blank" rel="noopener noreferrer">Low-rise Building</a>, <a href="../unit-design/" target="_blank" rel="noopener noreferrer">Apartment Unit Design</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="finder" aria-selected="true">Material finder</button>
+ <button role="tab" data-tab="facade" aria-selected="false">Facade studio</button>
+ <button role="tab" data-tab="floors" aria-selected="false">Floors and wet areas</button>
+ <button role="tab" data-tab="compare" aria-selected="false">Compare materials</button>
+ <button role="tab" data-tab="glass" aria-selected="false">Glass</button>
+ <button role="tab" data-tab="metals" aria-selected="false">Metals</button>
+ <button role="tab" data-tab="ceramics" aria-selected="false">Ceramics and clay</button>
+ <button role="tab" data-tab="polymers" aria-selected="false">Polymers</button>
+ <button role="tab" data-tab="green" aria-selected="false">Low-carbon and local</button>
+ <button role="tab" data-tab="tips" aria-selected="false">Tips and facts</button>
+ <button role="tab" data-tab="check" aria-selected="false">PDF check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Standards and documents</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ FINDER ============ -->
+<section class="tab on" id="finder" role="tabpanel">
+ <p class="lead">Pick where the material goes, the climate it faces and what matters most. The finder scores every candidate from 0 to 100, removes the ones that fail the use, and draws the build-up of the one you select. Scores are a design-office judgement on a 1 to 5 scale, not test results.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig mid" id="figF"><svg id="svF" role="img" aria-label="Section through the build-up of the selected material"></svg></div>
+   <div class="legend" id="fLeg"></div>
+   <div id="fDet" style="margin-top:16px"></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="fApp">Where it goes</label><select class="sel" id="fApp"></select></div>
+   <div class="ctl"><label>Climate and exposure</label><div class="seg" id="fClim" role="radiogroup" aria-label="Climate"></div></div>
+   <label class="tog"><input type="checkbox" id="fCoast"> Coastal site, salt spray</label>
+   <div class="pri" id="fPri"></div>
+   <div class="presets" id="fPre"><button class="btn" data-p="budget">Tight budget</button><button class="btn" data-p="premium">Premium, long life</button><button class="btn" data-p="green">Low carbon</button><button class="btn" data-p="rental">Rental, low upkeep</button></div>
+   <div class="result">
+    <div class="why">Best match</div>
+    <div class="big sm" id="fBig">–</div>
+    <div class="verdict" id="fVer"></div>
+   </div>
+  </div>
+  <div class="ta"><h2 class="sub" style="margin-top:0">Ranking</h2><div class="rank" id="fRank"></div></div>
+ </div>
+</section>
+
+<!-- ============ FACADE ============ -->
+<section class="tab" id="facade" role="tabpanel">
+ <p class="lead">A 5 m wide Vietnamese townhouse front, drawn to scale. Re-clad each zone, choose the glass and the screen, and turn the house to face the sun. The panel estimates peak solar heat through the glass, cladding weight and embodied carbon, and lists the upkeep you are signing up for.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig tall" id="figS"><svg id="fsSv" role="img" aria-label="Front elevation of a four-storey townhouse with the chosen materials"></svg></div>
+   <div class="legend"><span><b style="background:var(--amber)"></b>Sun on the facade</span><span><i style="color:var(--red)"></i>Dimensions, m</span><span><b style="background:#9cc7df"></b>Glass</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>Facade faces</label><div class="seg" id="sOri" role="radiogroup" aria-label="Orientation"></div></div>
+   <div class="ctl"><label for="sWWR">Glass share of the facade <span>window-to-wall ratio, %</span></label><div class="row"><input type="range" id="sWWR" min="15" max="80" step="1" value="40"><input type="number" id="sWWRN" min="15" max="80" step="1" value="40" aria-label="Window-to-wall ratio"></div></div>
+   <div class="zone"><b>Ground floor base</b><div class="pick" id="zBase"></div></div>
+   <div class="zone"><b>Upper walls</b><div class="pick" id="zBody"></div></div>
+   <div class="zone"><b>Second-skin screen</b><div class="pick" id="zScr"></div></div>
+   <div class="zone"><b>Glass</b><div class="pick" id="zGl"></div></div>
+   <label class="tog"><input type="checkbox" id="sCoast"> Within about 1 km of the sea (salt spray)</label>
+   <div class="result">
+    <div class="why">Peak solar heat through the glass</div>
+    <div class="big sm" id="sBig">–</div>
+    <div class="verdict" id="sVer"></div>
+    <dl class="kv" id="sKv"></dl>
+   </div>
+  </div>
+  <div class="ta"><h2 class="sub" style="margin-top:0">Upkeep calendar for this facade</h2><div class="tl" id="sTl"></div><div id="sWarn" class="facts"></div></div>
+ </div>
+</section>
+
+<!-- ============ FLOORS ============ -->
+<section class="tab" id="floors" role="tabpanel">
+ <p class="lead">Each room needs a finish with the right slip resistance, water resistance and build-up thickness. Pick a room and a finish to see the layered section, the finished floor level above the slab and the checks. Then match two rooms to avoid a trip step at the door.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig mid" id="figL"><svg id="svL" role="img" aria-label="Section through the floor build-up"></svg></div>
+   <div class="scroll" style="margin-top:12px"><table class="lyr"><thead><tr><th>Layer, top down</th><th>mm</th><th>kg/m²</th></tr></thead><tbody id="lTb"></tbody></table></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="lRoom">Room</label><select class="sel" id="lRoom"></select></div>
+   <div class="ctl"><label>Finish</label><div class="pick" id="lFin"></div></div>
+   <label class="tog"><input type="checkbox" id="lUFH"> Lay on acoustic underlay (upper-floor apartment)</label>
+   <div class="result">
+    <div class="why">Finished floor above the structural slab</div>
+    <div class="big sm" id="lBig">–</div>
+    <ul class="chk" id="lChk" style="margin-top:12px"></ul>
+   </div>
+  </div>
+ </div>
+ <h2 class="sub">Threshold matcher</h2>
+ <p class="lead">Two rooms meet at a door. Give each a finish and the matcher tells you how much screed to add or remove so the floors meet flush, or the step a wet room should keep.</p>
+ <div class="split">
+  <div class="panel"><div class="ctl"><label for="tA">Room A finish</label><select class="sel" id="tA"></select></div><div class="ctl"><label for="tB">Room B finish</label><select class="sel" id="tB"></select></div><label class="tog"><input type="checkbox" id="tWet"> Room B is a wet room (bathroom, laundry)</label></div>
+  <div><div class="sfig"><svg id="svT" viewBox="0 0 700 260" role="img" aria-label="Section through the door threshold"></svg></div><div id="tOut"></div></div>
+ </div>
+ <h2 class="sub">Slip resistance in plain words</h2>
+ <div class="scroll"><table class="cmp"><thead><tr><th>Where</th><th>Ramp test (DIN 51130)</th><th>Pendulum (wet PTV)</th><th>What to buy</th></tr></thead><tbody>
+  <tr><td>Living rooms, bedrooms, dry corridors</td><td>R9</td><td>≥ 25 is acceptable when dry areas stay dry</td><td>Polished porcelain, wood, vinyl. Add mats at entrances.</td></tr>
+  <tr><td>Bathrooms, kitchens, laundry</td><td>R10</td><td>≥ 36 (low slip risk)</td><td>Matt or structured porcelain, honed stone, small mosaics (more grout = more grip).</td></tr>
+  <tr><td>Showers, wet balconies, pool surrounds (barefoot)</td><td>R10 to R11; barefoot class B or C (DIN 51097)</td><td>≥ 36</td><td>Textured porcelain, flamed granite, anti-slip treated tiles.</td></tr>
+  <tr><td>Outdoor paths, ramps, car park ramps</td><td>R11 to R12</td><td>≥ 36</td><td>Flamed or bush-hammered stone, textured pavers, broom-finished concrete.</td></tr>
+  <tr><td>Commercial kitchens, workshops</td><td>R12 to R13</td><td>≥ 36</td><td>Profiled quarry tiles, resin with aggregate.</td></tr>
+ </tbody></table></div>
+ <p class="why">Vietnam has no national slip-resistance rule for ordinary floors. QCVN 10:2024/BXD asks for non-slip surfaces on accessible routes and ramps. The R ratings and pendulum values above are European and UK practice (DIN 51130, DIN 51097, UK Slip Resistance Group) <span class="tag typ">Practice</span>.</p>
+</section>
+
+<!-- ============ COMPARE ============ -->
+<section class="tab" id="compare" role="tabpanel">
+ <p class="lead">Put up to three materials side by side. The radar shows the design-office scores; the table gives typical physical values. Values are typical ranges from manufacturers and the ICE embodied-carbon database, not test results for a product.</p>
+ <div class="split">
+  <div>
+   <div class="ctl"><label for="cA"><span style="color:var(--red);font-weight:bold">●</span>&nbsp;Material A</label><select class="sel" id="cA"></select></div>
+   <div class="ctl"><label for="cB"><span style="color:var(--blue);font-weight:bold">●</span>&nbsp;Material B</label><select class="sel" id="cB"></select></div>
+   <div class="ctl"><label for="cC"><span style="color:var(--ok);font-weight:bold">●</span>&nbsp;Material C</label><select class="sel" id="cC"></select></div>
+   <div class="presets" id="cPre"><button class="btn" data-p="wall">Brick vs AAC vs CLT</button><button class="btn" data-p="floor">Porcelain vs wood vs SPC</button><button class="btn" data-p="clad">ACP vs terracotta vs fibre cement</button><button class="btn" data-p="top">Granite vs quartz vs sintered stone</button></div>
+  </div>
+  <div class="sfig"><svg id="svR" class="radar" viewBox="-30 40 700 500" role="img" aria-label="Radar chart comparing the selected materials"></svg></div>
+ </div>
+ <div class="scroll"><table class="cmp" id="cTb"></table></div>
+ <h2 class="sub">Typical physical values of the base materials</h2>
+ <div class="scroll"><table class="tbln stack"><thead><tr><th>Material</th><th>Density kg/m³</th><th>Conductivity λ W/m·K</th><th>Embodied carbon kgCO₂e/kg</th><th>Typical life, years</th><th>Reaction to fire</th></tr></thead><tbody id="bTb"></tbody></table></div>
+ <p class="why">Embodied carbon is cradle-to-gate, rounded from the ICE database v3 (University of Bath and Circular Ecology); local Vietnamese products differ <span class="flag">Verify</span> with an EPD for the product you specify.</p>
+</section>
+
+<!-- ============ GLASS ============ -->
+<section class="tab" id="glass" role="tabpanel">
+ <p class="lead">The main uses of glass in buildings are facades and windows, and today's glass can control heat, light and sound. The PDF lists ten types; here each is drawn, corrected where needed, and matched to where it is safe to use.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig mid" id="figG"><svg id="svG" role="img" aria-label="Section through the selected glass make-up with heat and light arrows"></svg></div>
+   <div class="legend"><span><b style="background:var(--amber)"></b>Solar heat in</span><span><b style="background:var(--blue)"></b>Daylight in</span><span><b style="background:var(--red)"></b>Interlayer or coating</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="gLoc">Where the glass goes</label><select class="sel" id="gLoc"></select></div>
+   <div class="ctl"><label>Make-up</label><div class="pick" id="gMk"></div></div>
+   <div class="ctl"><label for="gA">Glass area <span>m²</span></label><div class="row"><input type="range" id="gA" min="1" max="40" step="0.5" value="6"><input type="number" id="gAN" min="1" max="40" step="0.5" value="6" aria-label="Glass area"></div></div>
+   <div class="result">
+    <div class="why">Peak solar heat on a west face</div>
+    <div class="big sm" id="gBig">–</div>
+    <ul class="chk" id="gChk" style="margin-top:12px"></ul>
+   </div>
+  </div>
+  <div class="ta"><h2 class="sub" style="margin-top:0">Same window, different glass</h2><div class="gauge" id="gBars"></div><p class="why">Peak solar gain = area × SHGC × 600 W/m² (an afternoon west facade in southern Vietnam, indicative). Typical SHGC and U-values for generic make-ups; get the actual figures from the processor's data sheet.</p></div>
+ </div>
+ <h2 class="sub">How each type breaks, and what that means</h2>
+ <div class="gtype" id="gTypes"></div>
+</section>
+
+<!-- ============ METALS ============ -->
+<section class="tab" id="metals" role="tabpanel">
+ <p class="lead">Ferrous metals contain iron: strong, magnetic, and they rust unless protected. Non-ferrous metals do not: lighter or more corrosion-resistant, used for roofing, gutters, pipes, frames and wiring.</p>
+ <div class="mgrid" id="mCards"></div>
+ <h2 class="sub">Galvanic corrosion checker</h2>
+ <p class="lead">Two different metals touching in rain or humid air form a battery; the more anodic one corrodes. Pick the two metals in your detail.</p>
+ <div class="split" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)">
+  <div class="panel">
+   <div class="ctl"><label for="gmA">Metal 1 (for example the fixing)</label><select class="sel" id="gmA"></select></div>
+   <div class="ctl"><label for="gmB">Metal 2 (for example the sheet or frame)</label><select class="sel" id="gmB"></select></div>
+   <div class="ctl"><label>Exposure</label><div class="seg" id="gmE" role="radiogroup" aria-label="Exposure"></div></div>
+   <div class="big sm" id="gmBig">–</div><div class="verdict" id="gmVer"></div>
+  </div>
+  <div class="sfig"><svg id="svM" viewBox="0 0 700 540" role="img" aria-label="Galvanic series bar with the two chosen metals marked"></svg><figcaption>Anodic index in volts (MIL-STD-889 style table). Allowed difference: 0.15 V harsh (outdoor, coastal), 0.25 V normal (outdoor sheltered, indoor unconditioned), 0.50 V controlled (air-conditioned, dry).</figcaption></div>
+ </div>
+</section>
+
+<!-- ============ CERAMICS ============ -->
+<section class="tab" id="ceramics" role="tabpanel">
+ <p class="lead">Ceramics are clay and minerals fired hot enough for the silica to turn glassy: denser, harder and less absorbent than brick. Water absorption is the single number that tells you where a tile can go.</p>
+ <div class="split" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)">
+  <div class="panel">
+   <div class="ctl"><label for="kW">Water absorption of the tile <span>% by mass</span></label><div class="row"><input type="range" id="kW" min="0.1" max="18" step="0.1" value="0.4"><input type="number" id="kWN" min="0.1" max="18" step="0.1" value="0.4" aria-label="Water absorption"></div></div>
+   <div class="ladder" id="kLad"></div>
+   <div id="kOut"></div>
+  </div>
+  <div class="sfig"><svg id="svK" viewBox="0 0 760 440" role="img" aria-label="Firing temperature and absorption of ceramic bodies"></svg><figcaption>Typical firing range and water absorption of each ceramic body. The hotter the firing, the more glass forms and the less water the body takes up.</figcaption></div>
+ </div>
+ <h2 class="sub">Ceramic bodies from the PDF</h2>
+ <div class="mgrid" id="kCards"></div>
+ <h2 class="sub">Clay products on a building</h2>
+ <div class="sfig"><svg id="svC" viewBox="0 0 1200 560" role="img" aria-label="House section showing where clay products are used"></svg><figcaption>Where clay products go: roof tiles on a pitched roof, brick walls, hollow clay blocks, terracotta rainscreen, ventilation blocks, glazed brick tiles and paver blocks.</figcaption></div>
+</section>
+
+<!-- ============ POLYMERS ============ -->
+<section class="tab" id="polymers" role="tabpanel">
+ <p class="lead">Polymers are very long molecules made of thousands of repeat units: plastics, rubbers, adhesives, foams, paints and sealants. They are cheap to shape, so they solve many everyday defects: leaks, cracks, corrosion and heat loss.</p>
+ <div class="split" style="grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)">
+  <div class="sfig"><svg id="svP" viewBox="0 0 700 460" role="img" aria-label="Wall elevation showing fibre mesh across the junction of a brick wall and a concrete column"></svg><figcaption>Crack control at a brick-to-concrete junction (PDF): fix a mesh strip across the joint before plastering. Fibres in the mortar resist shrinkage cracks.</figcaption></div>
+  <div>
+   <h3>Practical rules</h3>
+   <ul class="chk">
+    <li class="inf"><i>i</i><span>Mesh strip at least 150 mm each side of the joint, so 300 mm wide, pressed into the first plaster coat. Alkali-resistant fibreglass mesh lasts; plain plastic mesh is weaker. <span class="tag typ">Practice</span></span></li>
+    <li class="inf"><i>i</i><span>Polypropylene micro-fibres in plaster or screed, about 0.6 to 0.9 kg per m³, cut early plastic shrinkage cracks. They do not replace steel reinforcement. <span class="tag typ">Practice</span> <span class="flag">Verify</span> with the supplier's dosage.</span></li>
+    <li class="inf"><i>i</i><span>Plaster in two coats, cure for several days with water, and never plaster brick that is still wet or dry and dusty. <span class="tag typ">Practice</span></span></li>
+   </ul>
+  </div>
+ </div>
+ <h2 class="sub">Pipe picker</h2>
+ <div class="split">
+  <div class="panel"><div class="ctl"><label>The pipe carries</label><div class="seg" id="pUse" role="radiogroup" aria-label="Pipe use"></div></div><div id="pOut"></div></div>
+  <div class="scroll"><table class="cmp mini2"><thead><tr><th>Pipe</th><th>Max. water temperature</th><th>Joint</th><th>Best for</th></tr></thead><tbody>
+   <tr><td>uPVC</td><td>about 45 °C</td><td>Solvent cement</td><td>Cold water, drainage, rainwater</td></tr>
+   <tr><td>CPVC</td><td>about 80 to 90 °C</td><td>Solvent cement</td><td>Hot and cold water</td></tr>
+   <tr><td>PPR (PP-R)</td><td>about 70 °C continuous (PN20)</td><td>Heat fusion, one piece</td><td>Hot and cold water in walls; the common Vietnamese choice</td></tr>
+   <tr><td>HDPE</td><td>about 40 °C</td><td>Butt or electro-fusion</td><td>Buried mains, site water, black and UV-stable</td></tr>
+   <tr><td>PEX</td><td>about 90 °C</td><td>Crimp or press</td><td>Flexible runs, manifold systems</td></tr>
+  </tbody></table><p class="why">Temperatures are typical maxima at low pressure; the pressure rating falls as temperature rises. Pipes are Group 2 products under QCVN 16:2023/BXD and need a certificate of conformity.</p></div>
+ </div>
+ <h2 class="sub">Where polymers go in a building</h2>
+ <div class="mgrid" id="pCards"></div>
+ <h2 class="sub">What polymers fix</h2>
+ <div class="terms">
+  <div class="term"><h3>Seepage and leaks</h3><p>Liquid PU, polyurea or cementitious-polymer membranes on roofs, balconies and wet rooms; PVC or TPO sheet on large roofs; hydrophilic waterstops in basement joints.</p></div>
+  <div class="term"><h3>Cracks and movement</h3><p>PU and MS-polymer sealants in movement joints; fibres in mortar; mesh at junctions.</p></div>
+  <div class="term"><h3>Corrosion and chemicals</h3><p>Epoxy coatings on steel and floors; plastic pipes that cannot rust; PVDF coatings on metal cladding.</p></div>
+  <div class="term"><h3>Heat and noise</h3><p>EPS, XPS and PIR insulation; PVB interlayers in laminated glass; uPVC frames with low heat transfer.</p></div>
+  <div class="term"><h3>Lighter, faster building</h3><p>EPS-core wall panels, polycarbonate roofs, membrane structures; parts that can be taken down and moved.</p></div>
+  <div class="term"><h3>Repairing old structures</h3><p>Carbon-fibre (CFRP) sheets bonded with epoxy strengthen beams and columns of historic or under-designed buildings without adding weight.</p></div>
+ </div>
+</section>
+
+<!-- ============ GREEN ============ -->
+<section class="tab" id="green" role="tabpanel">
+ <p class="lead">About 40 % of the carbon in a new building's life comes before anyone moves in: in the cement, steel, aluminium and glass. Choosing the wall, the slab mix and the cladding is where an architect cuts it most cheaply.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="sfig" style="margin-top:0"><svg id="svW" viewBox="0 0 760 420" role="img" aria-label="Section through the selected wall with layers and heat flow"></svg></div>
+   <div class="gauge" id="wBars"></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="wT">External wall</label><select class="sel" id="wT"></select></div>
+   <div class="ctl"><label for="wI">Added insulation</label><select class="sel" id="wI"></select></div>
+   <div class="ctl"><label for="wA">Wall area <span>m²</span></label><div class="row"><input type="range" id="wA" min="20" max="2000" step="10" value="300"><input type="number" id="wAN" min="20" max="2000" step="10" value="300" aria-label="Wall area"></div></div>
+   <div class="result">
+    <div class="why">Embodied carbon of this wall</div>
+    <div class="big sm" id="wBig">–</div>
+    <dl class="kv" id="wKv"></dl>
+    <div id="wVer"></div>
+   </div>
+  </div>
+ </div>
+ <h2 class="sub">Non-fired masonry checker</h2>
+ <p class="lead">Decision 2171/QĐ-TTg (23 Dec 2021) sets the share of non-fired masonry (AAC, concrete blocks, panels) for public and state-funded works. Circular 13/2017/TT-BXD was repealed by Circular 07/2024/TT-BXD, so the Decision's targets are the reference now.</p>
+ <div class="split">
+  <div class="panel">
+   <div class="ctl"><label>Funding</label><div class="seg" id="nF" role="radiogroup" aria-label="Funding"></div></div>
+   <div class="ctl"><label for="nL">Location</label><select class="sel" id="nL"></select></div>
+   <div class="ctl"><label for="nS">Storeys above ground</label><div class="row"><input type="range" id="nS" min="1" max="60" step="1" value="12"><input type="number" id="nSN" min="1" max="60" step="1" value="12" aria-label="Storeys"></div></div>
+   <div class="ctl"><label>Period</label><div class="seg" id="nP" role="radiogroup" aria-label="Period"></div></div>
+  </div>
+  <div><div class="big" id="nBig">–</div><div class="verdict" id="nVer"></div><div class="gauge" id="nBars"></div></div>
+ </div>
+ <h2 class="sub">Vietnamese and modern materials worth knowing</h2>
+ <div class="seg" id="gFil" role="radiogroup" aria-label="Filter" style="margin-bottom:6px"></div>
+ <div class="mgrid" id="gCards"></div>
+</section>
+
+<!-- ============ TIPS ============ -->
+<section class="tab" id="tips" role="tabpanel">
+ <p class="lead">Tap a card to turn it over. Amber cards are tips from site, blue cards are facts, red cards are common myths.</p>
+ <div class="seg" id="tFil" role="radiogroup" aria-label="Filter"></div>
+ <div class="flip" id="tCards"></div>
+ <h2 class="sub">Specification checklist before you issue a material</h2>
+ <ul class="check" id="tChk"></ul>
+ <div class="why" id="tChkN"></div>
+</section>
+
+<!-- ============ CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <p class="lead">Each claim in the source PDF checked against current standards and practice. <span class="st ok">Correct</span> agrees; <span class="st fix">Corrected</span> the PDF is wrong or misleading; <span class="st up">Added</span> the PDF omits something important; <span class="st ver">Verify</span> not confirmed against an official text.</p>
+ <div class="scroll"><table class="src stack"><thead><tr><th>PDF says</th><th>Correct statement</th><th>Status</th></tr></thead><tbody id="srcBody"></tbody></table></div>
+</section>
+
+<!-- ============ DOCS ============ -->
+<section class="tab" id="docs" role="tabpanel">
+ <p class="lead">The rules that touch material choice in Vietnam, and where to read them.</p>
+ <div class="scroll"><table class="codes stack"><thead><tr><th>Document</th><th>What it controls for materials</th><th>Status on 6 Dec 2026</th></tr></thead><tbody>
+  <tr><td>QCVN 16:2023/BXD</td><td>Which building material products need a certificate and declaration of conformity (cement, aggregates, tiles, stone, bricks and blocks, roof sheets and tiles, sanitary ware, glass, paints, gypsum and wood-based boards, pipes, asbestos). Bans the five amphibole asbestos types.</td><td>In force since 1 Jan 2024 (Circular 04/2023/TT-BXD); amended by Circular 41/2026/TT-BXD from 1 Jul 2026; consolidated text 138/VBHN-BXD (8 Oct 2026).</td></tr>
+  <tr><td>QCVN 06:2022/BXD</td><td>Fire classes of materials: combustibility Ch1 to Ch4, ignitability BC1 to BC3, flame spread LT1 to LT4, smoke SK1 to SK3, toxicity ĐT1 to ĐT4, giving fire hazard classes CV0 to CV5 (cl. 2.1.3 to 2.1.8). Limits on finishes on escape routes (cl. 3.1.4, Appendix B). Protected stair finishes must be non-combustible or Ch1 and BC1 (Table 4, note 8).</td><td>In force with Amendment 1:2023 (Circular 09/2023/TT-BXD); consolidated text 92/VBHN-BXD (2026).</td></tr>
+  <tr><td>QCVN 09:2017/BXD</td><td>Envelope of buildings of 2,500 m² floor area or more: minimum thermal resistance of walls and roofs, SHGC of glass by window-to-wall ratio.</td><td>In force until QCVN 04-3:2026/BXD takes over.</td></tr>
+  <tr><td>QCVN 04-3:2026/BXD</td><td>Energy-efficient civil works, Part 3; replaces QCVN 09:2017/BXD for buildings of 2,500 m² or more.</td><td>Issued by Circular 61/2026/TT-BXD (30 Jul 2026); in force 1 Feb 2027; projects already appraised may stay on QCVN 09:2017.</td></tr>
+  <tr><td>Decision 2171/QĐ-TTg</td><td>Programme for non-fired building materials to 2030: shares of non-fired masonry by location and height.</td><td>In force; Circular 13/2017/TT-BXD repealed by Circular 07/2024/TT-BXD.</td></tr>
+  <tr><td>QCVN 10:2024/BXD</td><td>Accessibility: firm, even, non-slip surfaces on accessible routes and ramps; tactile paving.</td><td>In force since 1 Feb 2025.</td></tr>
+  <tr><td>LOTUS, EDGE</td><td>Voluntary green building ratings used in Vietnam; both reward low-embodied-energy materials, low-VOC finishes and local sourcing.</td><td>Voluntary.</td></tr>
+ </tbody></table></div>
+ <div class="links">
+  <div class="lk"><h3>Regulations</h3><ul>
+   <li><a href="https://thuvienphapluat.vn/van-ban/Xay-dung-Do-thi/Thong-tu-04-2023-TT-BXD-Quy-chuan-ky-thuat-quoc-gia-san-pham-hang-hoa-vat-lieu-xay-dung-572686.aspx" target="_blank" rel="noopener noreferrer">Circular 04/2023/TT-BXD, QCVN 16:2023/BXD</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/138-vbhn-bxd.signed.pdf" target="_blank" rel="noopener noreferrer">Consolidated text 138/VBHN-BXD (2026)</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/92-vbhn-bxd.signed.pdf" target="_blank" rel="noopener noreferrer">QCVN 06:2022/BXD consolidated, 92/VBHN-BXD</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/61-bxd.signed.pdf" target="_blank" rel="noopener noreferrer">Circular 61/2026/TT-BXD, QCVN 04-3:2026/BXD</a></li>
+   <li><a href="https://www.iea.org/policies/30504-national-technical-regulation-on-energy-efficiency-buildings-qcvn-092017bxd" target="_blank" rel="noopener noreferrer">QCVN 09:2017/BXD summary (IEA)</a></li>
+  </ul></div>
+  <div class="lk"><h3>Policy and practice</h3><ul>
+   <li><a href="https://baodauthau.vn/su-dung-vat-lieu-khong-nung-nhu-the-nao-theo-quy-dinh-post169719.html" target="_blank" rel="noopener noreferrer">Non-fired materials under Decision 2171/QĐ-TTg</a></li>
+   <li><a href="https://moc.gov.vn/tl/tin-tuc/82586/quan-ly-su-dung-amiang-trang-o-viet-nam.aspx" target="_blank" rel="noopener noreferrer">Ministry of Construction on chrysotile asbestos</a></li>
+   <li><a href="https://www.worldbank.org/en/building-green/explorecountries/vietnam" target="_blank" rel="noopener noreferrer">World Bank: green buildings in Vietnam</a></li>
+  </ul></div>
+  <div class="lk"><h3>Sister pages</h3><ul>
+   <li><a href="../components/" target="_blank" rel="noopener noreferrer">Building Components: walls, roofs, stairs</a></li>
+   <li><a href="../bathroom/" target="_blank" rel="noopener noreferrer">Bathroom Design: falls and waterproofing</a></li>
+   <li><a href="../kitchen/" target="_blank" rel="noopener noreferrer">Kitchen Design: worktops and services</a></li>
+   <li><a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation and Orientation: sun and shading</a></li>
+  </ul></div>
+ </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz"><div class="why" id="qN"></div><div class="progress"><div id="qP"></div></div><div class="q" id="qQ"></div><div id="qO"></div><div id="qF"></div><button class="btn dark" id="qNext" hidden>Next question</button></div>
+</section>
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> Source PDF "Material Architecture"; QCVN 16:2023/BXD and 138/VBHN-BXD (2026); QCVN 06:2022/BXD with Amendment 1:2023 and 92/VBHN-BXD (2026); QCVN 09:2017/BXD; QCVN 04-3:2026/BXD (Circular 61/2026/TT-BXD); Decision 2171/QĐ-TTg (2021); QCVN 10:2024/BXD; ISO 13006; EN 12150, EN 14179, EN 14449; DIN 51130 and 51097; MIL-STD-889 anodic index; ICE database v3. Links in Standards and documents.</p>
+ <p style="margin:0">Checked on 6 Dec 2026. This page is a learning aid, not a specification. Scores are design judgement; physical values are typical. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text. Drawings are schematic unless they show dimensions.</p>
+</div></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const f1=v=>(Math.round(v*10)/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=v=>(Math.round(v*100)/100).toFixed(2);
+const VER='<span class="flag">Verify</span>',PRA='<span class="tag typ">Practice</span>',REQ=t=>`<span class="tag req">${t}</span>`;
+
+/* ================= MATERIAL DATABASE =================
+ scores 1..5: [affordability, durability, low upkeep, low carbon, fire safety, water resistance, heat/sound comfort, natural look] */
+const K=['afford','durab','maint','carbon','fire','moist','insul','warm'];
+const KN=['Affordable','Durable','Low upkeep','Low carbon','Fire safe','Water resistant','Heat and sound comfort','Natural look'];
+const KS=['Budget','Durability','Low upkeep','Low carbon','Fire safety','Water resistance','Comfort','Natural look'];
+const APPS=[
+ {id:'facade',n:'Exterior wall cladding',mw:3,min:{moist:2},dr:'clad'},
+ {id:'glazing',n:'Facade glazing',mw:2,min:{},dr:'glass'},
+ {id:'roof',n:'Roof covering',mw:4,min:{moist:4},dr:'roof'},
+ {id:'floorIn',n:'Floor: living rooms and bedrooms',mw:1,min:{},dr:'floor'},
+ {id:'floorWet',n:'Floor: bathrooms and wet areas',mw:5,min:{moist:4},dr:'floorWet'},
+ {id:'paving',n:'Outdoor paving and terraces',mw:4,min:{moist:3},dr:'paving'},
+ {id:'counter',n:'Kitchen worktop',mw:3,min:{moist:2},dr:'counter'},
+ {id:'wallIn',n:'Interior wall finish',mw:1,min:{},dr:'wallIn'},
+ {id:'ceiling',n:'Ceiling',mw:1,min:{},dr:'ceiling'},
+ {id:'masonry',n:'External wall body (infill)',mw:2,min:{},dr:'masonry'},
+ {id:'insul',n:'Thermal insulation',mw:1,min:{},dr:'insul'},
+ {id:'frame',n:'Window and door frames',mw:2,min:{moist:3},dr:'frame'}];
+const AN=Object.fromEntries(APPS.map(a=>[a.id,a.n]));
+/* m(id,name,cat,pattern,scores,apps,flags,tip,warn) flags: s1/s2 salt caution/avoid, n nồm-sensitive, u UV-sensitive, w wind-fixing, v made in Vietnam, d direct-applied */
+const M=[];const m=(id,n,c,p,s,a,f,t,w)=>M.push({id,n,c,p,s,a:a.split(' '),f:f||'',t,w});
+/* facade */
+m('fcb','Fibre-cement board, asbestos-free','Composite','pFC',[4,3,4,3,5,4,2,2],'facade ceiling','v','Fix with stainless screws on a galvanised or aluminium rail and leave a 25 to 40 mm ventilated cavity behind.','Buy boards marked asbestos-free (NT). Paint the cut edges.');
+m('acp','Aluminium composite panel, A2 or FR core','Metal','pACP',[3,4,4,1,4,5,1,2],'facade','s1','PVDF-coated panels keep colour 15 to 20 years; specify the coating, not only the colour.','Never polyethylene (PE) core on a building. Ask for the fire test report of the core (A2-s1,d0 or FR).');
+m('hpl','HPL compact exterior panel','Polymer','pHPL',[2,4,4,2,2,5,2,4],'facade wallIn','u','Wood look without the upkeep; fix on an aluminium rail with sliding points for movement.','Combustible even in FR grade (typically B-s2,d0). Keep off tall facades and escape routes.');
+m('trc','Terracotta rainscreen and baguettes','Ceramic','pTerra',[2,5,5,3,5,5,2,5],'facade','v','Fired colour never fades; baguettes double as sun shading on west faces.','Specify clips that hold a cracked piece in place.');
+m('stn','Granite cladding, ventilated','Stone','pStone',[2,5,5,3,5,5,1,4],'facade','v','30 mm minimum for ventilated fixing; Vietnamese granite (Bình Định, Thanh Hóa) is competitive.','Use stainless anchors, grade 316 near the sea. Never fix heavy stone with adhesive alone.');
+m('pnt','Exterior paint on cement plaster','Coating','pPaint',[5,2,2,4,4,3,1,3],'facade','d u','Elastomeric or silicone-modified paint bridges hairline cracks. Repaint every 5 to 7 years.','Dark colours on west walls craze and fade fastest.');
+m('bzb','Ventilation blocks (gạch thông gió)','Ceramic','pBreeze',[4,4,4,3,5,4,1,5],'facade wallIn','v','A Saigon modernist classic: shade and cross-ventilation in one wall. Concrete or fired clay.','Not a rain barrier: keep a glazed or solid line behind it.');
+m('tim','Timber cladding, thermo-treated or hardwood','Timber','pTimber',[3,2,2,5,2,2,3,5],'facade','n u','Accept the silver-grey patina, or oil every 1 to 2 years.','Combustible; under strong sun it greys in months. Keep 300 mm above ground.');
+m('gfr','GFRC panels','Composite','pGFRC',[2,4,4,2,5,4,1,4],'facade','','Thin (12 to 15 mm) glass-fibre concrete moulds curves and screens at a fifth of precast weight.','Needs a sealer every 10 years and good movement joints.');
+m('cor','Weathering steel (Corten)','Metal','pCorten',[2,4,5,2,5,3,1,4],'facade','s2','The rust layer protects itself in a wet-dry cycle; no paint needed.','Never near the sea; rust run-off stains paving for the first years.');
+m('prf','Perforated or expanded aluminium screen','Metal','pPerf',[3,4,4,2,5,5,1,3],'facade','s1','Open area 30 to 50 % shades and still lets you see out.','Wash yearly, every 6 months near the sea.');
+m('bam','Treated bamboo screen','Timber','pBamboo',[4,2,2,5,1,2,2,5],'facade ceiling','v n u','Fast-growing, local and light; boron-treated poles last far longer.','Combustible and borer-prone untreated; keep under a roof overhang.');
+m('fbr','Face brick or glazed brick tile','Ceramic','pGlazedBrick',[3,5,5,3,5,4,2,5],'facade wallIn','v d','Glazed brick tiles give the brick look with a self-cleaning surface.','Thin tiles need flexible adhesive and movement joints every 3 to 4 m.');
+/* glazing */
+m('gsc','Single clear float glass 6 mm','Glass','pGlass',[5,3,4,3,4,5,1,3],'glazing','','Cheapest and clearest; fine on north faces with deep shade.','SHGC about 0.8: lets in most of the sun\'s heat on east and west faces.');
+m('gti','Tinted glass 8 mm','Glass','pTint',[4,3,4,3,4,5,1,3],'glazing','','Cuts glare and some heat; grey and green are the common tints.','Tint absorbs heat: use toughened or heat-strengthened glass against thermal breakage.');
+m('grf','Heat-reflective glass','Glass','pRefl',[4,3,4,3,4,5,2,2],'glazing','','Low SHGC at a low price.','Mirror glare on neighbours and roads; dark interiors in cloudy weather.');
+m('gle','Low-E laminated glass','Glass','pLowE',[3,4,4,3,4,5,2,3],'glazing','','Solar-control low-E with clear daylight, plus safety and noise cut from the PVB.','Coating side matters: follow the processor\'s face number.');
+m('igu','Low-E double glazing (IGU)','Glass','pLowE',[2,4,4,2,4,5,4,3],'glazing','','Best for air-conditioned rooms and noisy streets: U about 1.6 to 1.8 W/m²K.','Edge seal life 20 to 25 years; specify a warm-edge spacer.');
+m('gec','Electrochromic smart glass','Glass','pEC',[1,3,4,2,4,5,4,3],'glazing','','Tints on demand from clear to dark; no blinds needed.','Expensive; needs wiring and controls.');
+m('gpv','Photovoltaic (BIPV) glass','Glass','pPV',[1,3,3,4,4,5,3,2],'glazing roof','','Makes electricity and shades at once; semi-transparent units let 10 to 40 % of light through.','Needs ventilation behind and an electrician for every repair.');
+m('gbk','Glass blocks','Glass','pGBlock',[3,5,5,2,5,5,2,3],'glazing wallIn','','Light without view, and a fire-rated version exists.','Heavy; needs reinforcement every few courses.');
+/* roof */
+m('crt','Clay roof tiles','Ceramic','pClayRoof',[3,5,4,3,5,4,3,5],'roof','v w','Fired clay breathes and stays cooler than metal; 50+ year life.','Clip or wire every tile in typhoon areas.');
+m('cnt','Concrete roof tiles','Concrete','pTile',[4,4,4,3,5,4,3,3],'roof','w','Cheaper and stronger than clay; colour is in the body.','Heavy (about 45 kg/m²): check the rafters.');
+m('tol','Colour-coated steel sheet (tôn)','Metal','pSheet',[5,3,3,2,5,4,1,1],'roof','s1 w','Light and fast; choose AZ150 zinc-aluminium coating or better.','Hot and noisy in rain without insulation; screw every rib in storm areas.');
+m('tpu','Insulated sandwich roof panel','Composite','pSheet',[3,4,4,2,3,4,5,1],'roof','w','Steel skins with PU, PIR or rock wool core: insulation and roof in one.','Specify rock-wool core where fire spread matters.');
+m('grn','Green roof on concrete slab','Natural','pGreen',[2,4,2,4,4,5,5,5],'roof','','Cools the room below, holds storm water and adds garden space.','Needs a root-resistant membrane and 80 to 150 kg/m² extra load for an extensive roof.');
+m('cool','Cool-roof coating on concrete slab','Coating','pCoolRoof',[5,2,3,4,4,4,3,1],'roof','d','A white high-SRI coating can drop roof surface temperature by 20 °C or more.','Dirt lowers reflectance: wash and recoat every 5 to 8 years.');
+m('mbr','Bitumen or TPO membrane, flat roof','Polymer','pMembrane',[4,3,3,2,2,5,1,1],'roof','u','Simple and watertight when laid to a 1 to 2 % fall.','Protect from UV and foot traffic with tiles or gravel.');
+m('pcb','Polycarbonate sheet (skylight)','Polymer','pPoly',[4,2,3,2,1,5,2,1],'roof','u','Light and nearly unbreakable; multiwall sheet insulates.','Yellows without a UV-protected face; scratches easily.');
+/* floors */
+m('porP','Polished porcelain tile','Ceramic','pTile',[4,5,5,3,5,5,2,3],'floorIn wallIn','n v','Water absorption 0.5 % or less: the most durable everyday floor.','Slippery when wet and sweats in the northern nồm season.');
+m('porM','Matt or textured porcelain (R10 to R11)','Ceramic','pTile',[4,5,5,3,5,5,2,3],'floorIn floorWet paving','v','Same durability with grip for wet rooms and outdoors.','Textured tiles hold dirt: pick R10 indoors, R11 outdoors.');
+m('ewd','Engineered wood','Timber','pWood',[2,3,3,4,2,2,4,5],'floorIn','n','Real wood top on a stable core; moves less than solid wood in humid air.','Not in wet rooms; leave a 10 mm gap at walls.');
+m('swd','Solid hardwood','Timber','pWood',[1,4,3,4,2,2,4,5],'floorIn','n','Can be sanded several times over a long life.','Cups and gaps with humidity swings; acclimatise on site.');
+m('lam','Laminate (HDF core)','Composite','pWood',[4,2,3,3,2,1,3,4],'floorIn','n','Cheap and hard-wearing surface.','Swells if water stands. Specify E1 or lower formaldehyde.');
+m('spc','SPC rigid vinyl','Polymer','pVinyl',[4,3,4,2,2,4,3,4],'floorIn','','Waterproof core, quiet and warm underfoot; clicks over old tiles.','Not for showers; fades near big west windows.');
+m('trz','Terrazzo (đá mài)','Composite','pTerrazzo',[3,5,5,3,5,4,2,4],'floorIn floorWet counter','v','Seamless and almost everlasting; recycled glass chips lower its footprint.','Cast in place needs skilled crews and brass or plastic divider strips.');
+m('mcc','Microcement or polished concrete','Concrete','pConc',[3,3,3,3,5,4,2,3],'floorIn floorWet wallIn','d','Joint-free surfaces for floors, walls and showers.','Hairline cracks follow the screed; seal well in wet areas.');
+m('mrb','Marble','Stone','pMarble',[1,3,2,3,5,3,2,4],'floorIn wallIn counter','v','Vietnamese white marble comes from Yên Bái and Nghệ An.','Etched by lemon, vinegar and acid cleaners; soft for kitchens.');
+m('enc','Encaustic cement tile (gạch bông)','Concrete','pEnc',[3,4,3,3,5,3,2,5],'floorIn wallIn','v','Colour goes through the top 3 to 5 mm, so it wears in, not off.','Porous: seal before grouting and re-seal yearly.');
+m('bfl','Strand-woven bamboo flooring','Timber','pBamboo',[3,4,3,5,2,3,3,5],'floorIn','v n','Harder than most hardwoods; made from a grass that regrows in 4 to 5 years.','Check formaldehyde (E1 or lower).');
+m('cpt','Carpet tiles','Polymer','pCarpet',[3,2,2,2,2,1,5,4],'floorIn','n','Best for quiet offices and bedrooms; replace tile by tile.','Holds dust and mould in humid climates.');
+m('mos','Glass or porcelain mosaic','Ceramic','pMosaic',[3,4,3,3,5,5,1,3],'floorWet wallIn','','Many joints mean good grip and easy falls to the drain.','Use epoxy grout in showers.');
+m('hgr','Honed or flamed granite','Stone','pStone',[3,5,4,3,5,5,1,4],'floorWet paving counter','v','Flamed finish gives outdoor grip; honed is softer underfoot.','Polished granite is slippery when wet.');
+m('epx','Epoxy resin floor','Polymer','pEpoxy',[3,4,4,2,3,5,1,1],'floorWet','','Seamless and chemical-proof for garages, labs and kitchens.','Add aggregate for slip resistance; yellows in sun.');
+/* paving */
+m('pav','Interlocking concrete pavers','Concrete','pPaver',[5,4,4,3,5,5,1,2],'paving','','Lift and relay for services; carry cars on a proper sub-base.','Not light: 60 to 80 mm pavers weigh 130 to 180 kg/m².');
+m('prm','Permeable pavers','Concrete','pPerm',[4,4,3,3,5,5,1,2],'paving','','Rain soaks in instead of flooding the street.','Sweep and vacuum the joints so they keep draining.');
+m('grc','Grass-crete grid pavers','Concrete','pGrass',[4,3,3,4,5,5,1,4],'paving','','Green parking and fire-truck access in one.','Grass needs sun and water.');
+m('wpc','WPC composite decking','Polymer','pWPC',[3,3,4,3,2,4,2,4],'paving','u','No splinters, no oiling.','Gets hot in sun; leave expansion gaps at ends.');
+m('tcp','Terracotta pavers','Ceramic','pBrick',[3,3,3,3,5,3,2,5],'paving','v','Warm and traditional for courtyards and terraces.','Porous: seal against moss.');
+/* worktops */
+m('qtz','Engineered quartz','Composite','pQuartz',[2,4,4,2,4,5,1,3],'counter','','Even colour and non-porous.','Over 90 % crystalline silica: cutting dust causes silicosis. Australia banned it from 1 Jul 2024. Cut wet, with extraction.');
+m('sin','Sintered stone, large slab','Ceramic','pSinter',[2,5,5,2,5,5,1,3],'counter wallIn','','Heat, scratch and stain-proof; slabs up to 3.2 × 1.6 m.','Brittle edges: chamfer them and handle with a frame.');
+m('sst','Stainless steel 304','Metal','pSS',[2,5,4,1,5,5,1,1],'counter','','Hygienic, heat-proof and fully recyclable.','Scratches show; choose a brushed or textured finish.');
+m('sol','Solid surface (acrylic)','Polymer','pSolid',[3,3,4,2,2,5,1,2],'counter','','Seamless joints and integral sinks; repairable.','Scorched by hot pans; use trivets.');
+m('hplc','HPL laminate on board','Composite','pHPL',[5,2,3,3,2,2,1,3],'counter','n','Lowest cost; huge range of decors.','Swells if water reaches the board at joints or sink cut-outs.');
+m('twd','Oiled timber worktop','Timber','pWood',[3,2,2,4,2,2,2,5],'counter','n','Warm and repairable by sanding.','Oil monthly at first; keep away from the sink.');
+/* interior walls */
+m('emp','Low-VOC emulsion paint','Coating','pPaint',[5,2,3,4,4,2,1,3],'wallIn ceiling','d','Choose low-VOC paint for bedrooms; anti-mould grade for bathrooms.','Needs a dry, cured plaster: about 4 weeks.');
+m('wpp','Wallpaper','Polymer','pWallpaper',[3,2,2,3,2,1,2,4],'wallIn','n d','Fast change of character for rentals.','Mould behind vinyl wallpaper on external walls in the humid North.');
+m('wtl','Ceramic wall tile','Ceramic','pTile',[4,5,5,3,5,5,1,2],'wallIn','v d','Wall tiles may be more porous (BIII) because they carry no traffic.','Not for floors or exteriors.');
+m('wvp','Timber veneer panel','Timber','pWood',[2,3,3,3,2,2,3,5],'wallIn','n','Warm lobbies and feature walls.','Fire-retardant grade needed on escape routes.');
+m('lim','Lime plaster','Natural','pLime',[3,3,3,4,5,3,2,5],'wallIn','d','Breathes and buffers humidity: good in the nồm season.','Slow to cure; needs a skilled plasterer.');
+m('aco','Fabric acoustic panel','Polymer','pFabric',[3,2,3,3,2,1,5,4],'wallIn ceiling','n','Cuts echo in living rooms, meeting rooms and cinemas.','Specify a fire-rated fabric and core.');
+m('flu','Fluted WPC or PS panel (lam sóng)','Polymer','pFluted',[4,3,4,2,2,4,2,4],'wallIn','','Fast feature walls, popular in Vietnamese apartments.','Combustible; keep off escape routes.');
+m('exb','Exposed brick, sealed','Ceramic','pBrick',[4,5,4,3,5,3,2,5],'wallIn','v d','Cheap character; seal against dust.','Needs neat bricklaying: no plaster to hide errors.');
+/* ceilings */
+m('gyp','Gypsum board on metal frame','Mineral','pGypsum',[5,3,4,4,4,2,2,2],'ceiling','n','Standard ceiling; fire-rated boards reach 60 to 120 minutes in tested systems.','Sags and moulds if wet.');
+m('gmr','Moisture-resistant gypsum board','Mineral','pGypsum',[4,3,4,4,4,3,2,2],'ceiling','','Green-faced board for kitchens and bathrooms.','Still not for outdoor soffits.');
+m('cas','Calcium silicate board','Mineral','pCaSi',[4,4,4,3,5,4,2,2],'ceiling wallIn','','Non-combustible and water-tolerant: good for soffits and wet rooms.','Heavier than gypsum; cut with dust control.');
+m('als','Aluminium strip ceiling','Metal','pAlStrip',[3,4,5,1,5,5,1,2],'ceiling','s1','Durable for corridors, soffits and outdoor ceilings.','Can be noisy; add acoustic fleece.');
+m('tsl','Timber slat ceiling','Timber','pSlat',[2,3,3,4,2,2,3,5],'ceiling','n','Warmth and acoustic absorption with fleece behind.','Fire-retardant treatment on escape routes.');
+m('mft','Mineral fibre acoustic tile','Mineral','pAcou',[4,2,3,3,5,1,4,2],'ceiling','n','Easy access to services above.','Sags in humid unconditioned spaces.');
+/* masonry */
+m('cbr','Fired clay brick','Ceramic','pBrick',[4,5,5,2,5,4,2,4],'masonry','v','Tough and familiar to every crew.','Fired in kilns: higher carbon; public works must use mostly non-fired masonry.');
+m('aac','AAC block (autoclaved aerated concrete)','Concrete','pAAC',[4,4,4,3,5,3,5,2],'masonry','v','About a third of brick weight and four times the insulation.','Use thin-bed adhesive and AAC plaster; mesh at junctions.');
+m('cbk','Concrete hollow block','Concrete','pHollow',[5,4,4,3,5,4,2,2],'masonry','v','Cheap, fast and non-fired.','Poor insulation; shrinkage cracks without mesh.');
+m('epc','EPS-core concrete wall panel','Composite','pAAC',[4,3,4,2,3,3,4,1],'masonry','v','Light, quick partition and infill panels.','Check the fire rating of the panel system.');
+m('clt','Cross-laminated timber (CLT)','Timber','pCLT',[1,4,3,5,2,2,4,5],'masonry','n','Stores carbon; prefabricated and quiet to build.','Imported to Vietnam today; protect from termites and moisture.');
+m('ram','Stabilised rammed earth','Natural','pEarth',[3,4,4,4,5,2,3,5],'masonry','','Thermal mass and beauty from site soil plus 5 to 8 % cement.','Needs a good hat and boots: roof overhang and a stone or concrete plinth.');
+m('rcw','Reinforced concrete wall','Concrete','pConc',[3,5,5,1,5,5,1,2],'masonry','','Strong, fire-proof, and needed for cores.','High embodied carbon; use slag or fly-ash cement.');
+/* insulation */
+m('glw','Glass wool','Mineral','pInsul',[5,3,4,3,5,1,5,1],'insul','','Cheap, non-combustible and acoustic too.','Keep dry; wear masks when fitting.');
+m('rkw','Rock (stone) wool','Mineral','pMineral',[4,4,4,3,5,2,5,1],'insul','','Non-combustible to over 1,000 °C: first choice where fire matters.','Heavier than glass wool.');
+m('epi','EPS board','Polymer','pFoam',[5,3,4,2,1,3,4,1],'insul','','Cheapest per R-value.','Melts and burns; must be covered and fire-retardant grade.');
+m('xps','XPS board','Polymer','pXPS',[4,4,4,2,1,5,5,1],'insul','','Takes load and water: under roof tiles and slabs.','Combustible; protect with screed or boards.');
+m('pir','PIR or PU foam','Polymer','pPIR',[3,4,4,2,2,4,5,1],'insul','','Thinnest insulation for a given R-value.','Toxic smoke in fire; PIR is better than PU.');
+m('fol','Reflective foil or bubble foil','Polymer','pFoil',[5,2,3,3,3,4,2,1],'insul','','Under metal roofs it blocks radiant heat from the hot sheet.','Works only facing an air gap; dust kills most of the effect.');
+/* frames */
+m('upv','uPVC, steel-reinforced','Polymer','pUPVC',[4,3,4,2,2,5,4,2],'frame','u','Good seals and low heat transfer at a low price.','Choose a UV-stable profile for tropical sun.');
+m('alt','Aluminium with thermal break','Metal','pAlu',[2,5,4,1,5,5,4,2],'frame','s1','Slim, strong and long-lived; break stops heat and condensation.','Higher embodied carbon unless recycled aluminium.');
+m('alu','Aluminium, no thermal break','Metal','pAlu',[3,5,4,1,5,5,2,2],'frame','s1','The common Vietnamese system window.','Frame sweats in air-conditioned rooms.');
+m('twf','Hardwood frame','Timber','pWood',[2,3,2,5,2,2,4,5],'frame','n u','Warm and repairable.','Paint or oil every 3 to 5 years.');
+m('stf','Slim steel frame','Metal','pSteel',[2,4,3,1,5,3,2,3],'frame','s2','Very thin sightlines for a heritage look.','Rusts near the sea unless galvanised and powder-coated.');
+const MI=Object.fromEntries(M.map(x=>[x.id,x]));
+
+/* ================= CLIMATES ================= */
+const CLIM=[
+ {id:'north',n:'North',d:'Hà Nội: cold winter and the humid nồm season (Feb to Apr)'},
+ {id:'central',n:'Central coast',d:'Đà Nẵng, Huế: typhoons, salt air near the coast, fierce sun'},
+ {id:'south',n:'South',d:'HCMC: hot and humid all year, heavy monsoon rain'},
+ {id:'high',n:'Highlands',d:'Đà Lạt: cool, big day–night swings, damp'}];
+
+/* ================= BASE PHYSICAL VALUES ================= */
+const BASE=[
+ ['Structural steel (blast furnace)','7,850','50','1.5 to 2.0','100+','A1, but loses half its strength near 550 °C'],
+ ['Steel, recycled (electric arc)','7,850','50','0.4 to 0.7','100+','A1'],
+ ['Stainless steel','7,900','16','4 to 5','100+','A1'],
+ ['Aluminium, primary','2,700','160','12 to 17','60+','A1, melts near 660 °C'],
+ ['Aluminium, recycled','2,700','160','1.5 to 3','60+','A1'],
+ ['Copper','8,900','380','2.5 to 4','80+','A1'],
+ ['Zinc','7,140','116','3 to 4','80 to 100 as roofing','A1'],
+ ['Concrete C30','2,400','1.6 to 2.0','0.12 to 0.15','50 to 100','A1'],
+ ['Concrete, 50 % slag cement','2,400','1.6 to 2.0','0.07 to 0.09','50 to 100','A1'],
+ ['Fired clay brick','1,700 to 1,900','0.6 to 0.9','0.2 to 0.25','100+','A1'],
+ ['AAC block','500 to 700','0.11 to 0.18','0.3 to 0.4','80+','A1'],
+ ['Concrete block','1,800 to 2,100','0.8 to 1.1','0.07 to 0.1','80+','A1'],
+ ['Float glass','2,500','1.0','1.4 to 1.6','30 to 40; IGU seal 20 to 25','A1, but cracks in fire'],
+ ['Softwood, CLT','450 to 500','0.13','0.3 to 0.5 (stores about 1.6 biogenic)','50 to 100','D-s2,d0; chars about 0.65 mm/min'],
+ ['Hardwood','650 to 900','0.16 to 0.18','0.3 to 0.5','30 to 80','D-s2,d0'],
+ ['Granite','2,600 to 2,800','2.8 to 3.5','0.1 to 0.7','100+','A1'],
+ ['Porcelain tile','2,300','1.3','0.7 to 0.8','50+','A1'],
+ ['Gypsum board','700 to 900','0.21 to 0.25','0.4','30 to 50','A2-s1,d0'],
+ ['Glass wool','10 to 48','0.032 to 0.040','1.3 to 1.4','50','A1 to A2'],
+ ['Rock wool','30 to 150','0.034 to 0.040','1.1 to 1.2','50','A1'],
+ ['EPS','15 to 30','0.033 to 0.038','3.3','50','E: melts, must be covered'],
+ ['XPS','30 to 40','0.029 to 0.034','3.4','50','E'],
+ ['PIR','30 to 40','0.022 to 0.026','4 to 4.5','50','B to C, chars'],
+ ['uPVC','1,380','0.17','2.5 to 3.1','30 to 40','B: self-extinguishing, toxic smoke']];
+
+/* ================= FACADE STUDIO OPTIONS =================
+ [id, label, pattern, kg/m², kgCO2e/m², upkeep text, upkeep every n years, salt 0/1/2, shading factor for screens] */
+const CLAD=[
+ ['stn','Granite 30 mm','pStone',81,30,'Check anchors and joints',15,0],
+ ['fbr','Glazed brick tile','pGlazedBrick',36,9,'Re-point movement joints',15,0],
+ ['trc','Terracotta panels','pTerra',45,15,'Wash only',10,0],
+ ['pnt','Paint on plaster','pPaint',28,5,'Repaint',6,0],
+ ['fcb','Fibre-cement board','pFC',18,10,'Repaint boards',10,0],
+ ['acp','ACP, A2 core','pACP',8,40,'Re-seal joints, wash',10,1],
+ ['gfr','GFRC panels','pGFRC',35,18,'Re-apply sealer',10,0],
+ ['tim','Timber boards','pTimber',12,4,'Oil or stain',2,1],
+ ['cor','Weathering steel','pCorten',24,55,'Check drainage of run-off',10,2]];
+const SCR=[
+ ['none','No screen','pPaint',0,0,'',0,0,1],
+ ['bzb','Ventilation blocks','pBreeze',60,12,'Wash and paint',5,0,0.45],
+ ['trb','Terracotta baguettes','pTerra',30,10,'Wash',10,0,0.45],
+ ['prf','Perforated aluminium','pPerf',5,40,'Wash',1,1,0.5],
+ ['tlv','Timber louvres','pTimber',10,3,'Oil',2,1,0.45],
+ ['bam','Bamboo screen','pBamboo',8,2,'Treat, replace worn poles',3,1,0.4]];
+/* [id,label,pattern,SHGC,U,VLT] typical generic values */
+const GLZ=[
+ ['gsc','Clear 6 mm','pGlass',0.82,5.8,0.88],
+ ['gti','Tinted 8 mm','pTint',0.6,5.7,0.5],
+ ['grf','Reflective 8 mm','pRefl',0.45,5.5,0.35],
+ ['gle','Low-E laminated','pLowE',0.4,5.0,0.6],
+ ['igu','Low-E double (IGU)','pLowE',0.27,1.7,0.55],
+ ['gec','Electrochromic IGU','pEC',0.2,1.6,0.4]];
+/* peak solar irradiance on a vertical face, W/m², indicative for southern Vietnam */
+const ORI=[['E','East',600],['S','South',300],['W','West',650],['N','North',200]];
+
+/* ================= FLOORS ================= */
+/* rooms: id, name, required R, wet, outdoor */
+const ROOMS=[
+ ['liv','Living room',9,0,0],['bed','Bedroom',9,0,0],['kit','Kitchen',10,0,0],['bath','Bathroom',10,1,0],
+ ['shw','Shower zone',11,1,0],['bal','Balcony or terrace',11,1,1],['stair','Stair treads',10,0,0],['gar','Garage or ground floor',11,0,0]];
+/* finishes: id, name, pattern, R achieved, finish mm, bed [name,mm], extra layers, water ok 0/1/2(2=shower ok), outdoor ok, kg/m² finish+bed */
+const FIN=[
+ ['porP','Polished porcelain','pTile',9,10,['Tile adhesive',6],[],2,0,33],
+ ['porM','Matt porcelain R10 to R11','pTile',11,10,['Tile adhesive',6],[],2,1,33],
+ ['stn','Honed or flamed granite','pStone',10,20,['Mortar bed',30],[],2,1,114],
+ ['ewd','Engineered wood','pWood',9,15,['Foam underlay',3],[],0,0,11],
+ ['spc','SPC rigid vinyl','pVinyl',9,5,['Underlay',1],[['Self-levelling layer',4,8]],1,0,20],
+ ['trz','Terrazzo, cast in place','pTerrazzo',10,15,['Bonding bed',20],[],2,1,76],
+ ['mcc','Microcement','pConc',10,3,['Primer and mesh',1],[],2,0,8],
+ ['epx','Epoxy with aggregate','pEpoxy',11,3,['Primer',1],[],2,0,6],
+ ['mos','Mosaic','pMosaic',11,6,['Tile adhesive',5],[],2,1,22],
+ ['enc','Encaustic cement tile','pEnc',9,16,['Mortar bed',25],[],1,1,85],
+ ['cpt','Carpet tiles','pCarpet',9,7,['Adhesive',1],[],0,0,5],
+ ['wpc','WPC decking on joists','pWPC',10,25,['Aluminium joists',40],[],1,1,25]];
+
+/* ================= GLASS ================= */
+/* make-ups: id, name, SHGC, U, VLT, Rw dB, tempered, laminated, panes for drawing [type,mm] g glass, t tempered, p PVB, a air, c coating */
+const GMK=[
+ ['ann','Annealed float 6 mm',0.82,5.8,0.88,31,0,0,[['g',6]]],
+ ['tem','Toughened 10 mm',0.78,5.7,0.85,33,1,0,[['t',10]]],
+ ['lam','Laminated 8.76 (4 + 0.76 PVB + 4)',0.74,5.6,0.86,35,0,1,[['g',4],['p',0.76],['g',4]]],
+ ['ltt','Laminated toughened 13.52 (6T + 1.52 + 6T)',0.7,5.5,0.84,37,1,1,[['t',6],['p',1.52],['t',6]]],
+ ['lel','Low-E laminated 10.76',0.4,5.0,0.6,36,0,1,[['g',5],['c',0],['p',0.76],['g',5]]],
+ ['ref','Reflective toughened 8 mm',0.45,5.5,0.35,32,1,0,[['c',0],['t',8]]],
+ ['igu','Low-E double 6T + 12 air + 6T',0.27,1.7,0.55,35,1,0,[['t',6],['c',0],['a',12],['t',6]]],
+ ['igl','Low-E double, laminated inner 6T + 12 + 8.76',0.27,1.6,0.53,40,1,1,[['t',6],['c',0],['a',12],['g',4],['p',0.76],['g',4]]]];
+/* locations: id, name, needs tempered, needs laminated, note */
+const GLOC=[
+ ['win','Window, upper floor, sill 900 mm or more',0,0,'Any make-up works; at height prefer toughened or laminated so a break does not rain shards.'],
+ ['shop','Shopfront or door at ground floor',1,0,'People can walk into it: safety glass (toughened or laminated) is required by practice and standards.'],
+ ['bal','Balustrade or railing',1,1,'Must stay in place after breaking: laminated toughened, with a handrail or tested system.'],
+ ['sky','Skylight, canopy or overhead glass',0,1,'Overhead glass must be laminated so broken glass stays up; heat-strengthened laminated is the usual choice.'],
+ ['shw','Shower screen',1,0,'Toughened glass, 8 to 10 mm, with stainless fittings.'],
+ ['flr','Glass floor or stair tread',1,1,'Three-ply laminated toughened, designed by an engineer; add a slip-resistant frit.'],
+ ['fac','Curtain wall above a street',1,1,'Toughened panes should be heat-soak tested; laminated inner or outer pane keeps fragments in place.']];
+/* PDF glass types: name, svg kind, text, fix */
+const GT=[
+ ['Float glass','float','Soda-lime glass made by floating molten glass on molten tin: flat, clear and 2 to 25 mm thick. Used for shopfronts and windows, and as the base for all processed glass.','The PDF says float glass "causes glare" because it is clear. Glare comes from sun and reflections, not from flatness; any glass can glare.'],
+ ['Safety film ("shatterproof")','film','A polymer film applied to glass holds fragments together. The PDF\'s description (PVB added so it cannot form sharp pieces) is really laminated glass.','"Shatterproof" is a marketing word; nothing is shatterproof. Specify laminated or toughened safety glass.'],
+ ['Laminated glass','lam','Two or more panes bonded with PVB, EVA or SGP interlayers. When broken the pieces stick to the interlayer. Cuts 99 % of UV and improves sound insulation.','Used for balustrades, skylights, aquariums and glass bridges, but those also use toughened plies and an engineer\'s design.'],
+ ['Self-cleaning ("extra clean")','clean','A titanium-dioxide coating is photocatalytic (breaks down dirt in sunlight) and hydrophilic (rain sheets off).','Needs sun and rain to work; it reduces cleaning, it does not end it.'],
+ ['Switchable ("chromatic")','chrom','Photochromic darkens with light, thermochromic with heat, electrochromic with a small voltage. Electrochromic is the one used in buildings.','Mainly offices, meeting rooms and hospitals; costly.'],
+ ['Tinted glass','tint','Metal oxides in the melt colour the glass: iron (green), cobalt (blue), selenium (bronze), nickel and cobalt (grey).','Tint absorbs heat and can crack from thermal stress: heat-strengthen or toughen tinted panes on sunny faces.'],
+ ['Toughened (tempered) glass','temp','Heated to about 620 °C and quenched: 4 to 5 times stronger than float, and it breaks into small blunt cubes.','The PDF says it has "low visibility": wrong, it is as clear as float. It is not fire-resistant glass either. It cannot be cut after toughening.'],
+ ['Glass blocks','block','Two pressed halves fused hollow. Let light through walls and skylights while hiding the view.','Laid with reinforcement every few courses; fire-rated blocks exist.'],
+ ['Glass wool','wool','Glass melted and spun into fibres: an insulation and acoustic material, not a glass for windows.','It is non-combustible insulation, not "fire-resistant glass" as the PDF says.'],
+ ['Insulated glass unit (IGU)','igu','Two or three panes sealed around an air, argon or vacuum gap. The gap cuts heat flow; a low-E coating cuts solar heat.','Most effective in air-conditioned buildings; edge seals last about 20 to 25 years.']];
+
+/* ================= METALS ================= */
+const MC=[
+ ['Mild steel','pSteel','Ferrous','Iron with 0.05 to 0.25 % carbon. Ductile and weldable: beams, rebar, frames, roof purlins.','Rusts: hot-dip galvanise (about 85 µm on steel over 6 mm, ISO 1461) or paint.'],
+ ['Carbon steel','pSteel','Ferrous','"Carbon steel" covers all plain steels. Higher carbon (0.6 to 1.0 %) is hard and strong but brittle and hard to weld: wires, springs, tools.','The PDF calls all carbon steel "exceptionally hard": only high-carbon grades are.'],
+ ['Stainless steel','pSS','Ferrous','At least 10.5 % chromium forms a self-healing oxide film. 304 for interiors and inland; 316 (with molybdenum) near the sea and pools.','Tea staining appears on 304 in coastal air; choose 316 and a smooth finish.'],
+ ['Alloy steels','pSteel','Ferrous','Small additions of chromium, nickel, molybdenum, vanadium or manganese raise strength, toughness or heat resistance.','The PDF calls chromium and nickel "lightweight metals": they are as heavy as iron. Titanium is the light one.'],
+ ['Cast iron','pCast','Ferrous','Iron with 2 to 4 % carbon and silicon: cast into pipes, manhole covers, gratings and railings.','Hard and wear-resistant but brittle in tension; ductile iron is the modern pipe grade.'],
+ ['Aluminium','pAlu','Non-ferrous','A third of steel\'s weight; alloys such as 6063-T5/T6 are strong enough for windows, curtain walls and cladding. Anodised or powder-coated.','Pure aluminium is soft, but building alloys are not "low strength". Recycled aluminium uses about 5 % of the energy.'],
+ ['Copper','pCopper','Non-ferrous','Malleable and the best common conductor: wiring, earthing, air-conditioning pipes and roofing that turns green.','Run-off from copper corrodes zinc, aluminium and galvanised gutters below.'],
+ ['Lead','pLead','Non-ferrous','Heavy, soft and malleable: once for flashings, pipes and radiation shielding.','Toxic: no lead in water pipes or paints. Use for X-ray shielding only.'],
+ ['Tin','pTin','Non-ferrous','Soft metal used as a coating (tinplate) and in solder.','Rarely used alone in buildings.'],
+ ['Zinc','pZinc','Non-ferrous','Medium strength, low melting point. Its main job is galvanising steel; titanium-zinc sheet makes 80 to 100-year roofs.','Zinc sacrifices itself to protect steel: that is why scratches on galvanised steel do not rust at once.']];
+/* galvanic: name, anodic index V */
+const GAL=[['Gold',0],['Silver',0.15],['Nickel',0.3],['Copper',0.35],['Brass, bronze',0.4],['Stainless steel 304 / 316 (passive)',0.5],['Chromium plate, 12 % Cr steel',0.6],['Tin plate, solder',0.65],['Lead',0.7],['Aluminium 2000 series',0.75],['Mild steel, cast iron',0.85],['Aluminium 6000 series',0.9],['Cadmium plate',0.95],['Zinc, hot-dip galvanised',1.2],['Magnesium',1.75]];
+
+/* ================= CERAMICS ================= */
+const KB=[
+ ['Terracotta',900,1050,8,15,'pTerra'],['Brick',900,1100,8,20,'pBrick'],['Earthenware',1000,1150,10,15,'pTile'],['Faience',1000,1150,8,15,'pEnc'],
+ ['Stoneware',1150,1300,0.5,3,'pStone'],['Vitreous china',1200,1250,0.1,0.5,'pSolid'],['Porcelain',1200,1400,0.05,0.5,'pQuartz'],['Fireclay',1250,1400,3,10,'pHatch']];
+const KG=[[0.5,'BIa','Porcelain','Floors anywhere, outdoors, facades, pools'],[3,'BIb','Vitrified stoneware','Floors indoors and outdoors, facades'],[6,'BIIa','Semi-vitreous','Indoor floors and walls'],[10,'BIIb','Semi-porous','Indoor floors with light traffic, walls'],[99,'BIII','Earthenware (wall tile)','Indoor walls only']];
+const KC=[
+ ['Fire clays and shales','pBrick','Ordinary bricks, clay roof tiles, quarry floor tiles and pavers.','Vietnam\'s Group 2 list in QCVN 16:2023/BXD covers clay bricks, roof tiles and ceramic tiles: they need a certificate of conformity.'],
+ ['Terracotta','pTerra','"Burnt earth": yellow to red clays, finer than brick. Chimney pots, air bricks, copings, planters, and today rainscreen facades and baguettes.','Bát Tràng and Biên Hòa have centuries of terracotta and glazed ceramic craft.'],
+ ['Faience','pEnc','Glazed terracotta or stoneware, often in decorative relief panels.','Restoration of French-era buildings in Hà Nội and Huế uses faience-type tiles.'],
+ ['Fireclay','pHatch','High in kaolin and resistant to high temperature: flue linings, fire backs, refractory bricks, and heavy sanitary ware.','Fireclay sinks are thick, heavy and glazed; their body is more porous than vitreous china.'],
+ ['Stoneware','pStone','Fired hotter than fireclay with more glass: harder and absorbs 0.5 to 3 %. Floor tiles, pipes, kitchenware.','Most "ceramic floor tiles" sold in Vietnam are in this band or below.'],
+ ['Porcelain','pQuartz','Purer materials, controlled firing, absorption 0.5 % or less. Electrical insulators, porcelain tiles and slabs.','Full-body porcelain hides chips because the colour goes all the way through.'],
+ ['Earthenware','pTile','The body for glazed wall tiles and table china; absorption up to 15 %.','Fine on walls, too porous for sanitary ware or floors.'],
+ ['Vitreous china','pSolid','More glass than earthenware, absorption about 0.5 %: WC pans, basins, urinals.','Sanitary ware is a Group 2 product under QCVN 16:2023/BXD.']];
+
+/* ================= POLYMERS ================= */
+const PC=[
+ ['Flooring','pVinyl','SPC and LVT vinyl, epoxy and PU resin floors, rubber sports floors.'],
+ ['Windows','pUPVC','uPVC profiles, EPDM gaskets, polyamide thermal breaks in aluminium.'],
+ ['Cladding','pHPL','HPL panels, the core of ACP, polycarbonate and ETFE cushions.'],
+ ['Rainwater and plumbing','pPoly','uPVC, CPVC, PPR, HDPE and PEX pipes and gutters.'],
+ ['Membranes','pMembrane','Bitumen-polymer, PU, polyurea, TPO and PVC sheets for roofs, wet rooms and basements.'],
+ ['Seals and sealants','pSolid','Silicone for glass and sanitary joints, PU and MS polymer for movement joints, EPDM gaskets.'],
+ ['Glazing','pGlass','PVB, EVA and SGP interlayers; polycarbonate and acrylic sheets.'],
+ ['Insulation','pFoam','EPS, XPS, PIR and PU foams.'],
+ ['Signage and paints','pPaint','Acrylic sheet, vinyl graphics; acrylic emulsion paint is a polymer binder too.']];
+const PIPE=[
+ ['cold','Cold water','PPR PN10 or uPVC inside the building; HDPE for buried service pipes.'],
+ ['hot','Hot water','PPR PN20 (heat-fused joints, none hidden in screw fittings) or CPVC. Never uPVC.'],
+ ['drain','Drainage','uPVC drainage pipe, 1 to 2 % fall for branches; HDPE or uPVC for soil stacks. Use quiet triple-wall pipe near bedrooms.'],
+ ['rain','Rainwater','uPVC downpipes sized for the roof area; UV-stable outside or boxed in.'],
+ ['main','Buried main','HDPE PE100, butt-fused, laid on sand with a warning tape above.']];
+
+/* ================= WALLS (carbon and U) =================
+ layer: [name, mm, λ, ρ, EC kg/kg, pattern] */
+const PL=['Cement plaster',15,0.93,1800,0.2,'pPaint'];
+const WALL=[
+ ['cbr','Solid fired clay brick 220 mm',[PL,['Solid fired brick',220,0.81,1800,0.23,'pBrick'],PL]],
+ ['hbr','Hollow fired clay brick 200 mm',[PL,['Hollow fired brick',200,0.52,1300,0.23,'pBrick'],PL]],
+ ['aac','AAC block 200 mm',[['AAC plaster',10,0.5,1400,0.2,'pPaint'],['AAC block',200,0.16,600,0.33,'pAAC'],['AAC plaster',10,0.5,1400,0.2,'pPaint']]],
+ ['cbk','Concrete hollow block 190 mm',[PL,['Hollow concrete block',190,0.9,1300,0.09,'pHollow'],PL]],
+ ['rcw','Reinforced concrete 200 mm',[PL,['RC wall',200,1.75,2450,0.17,'pConc'],PL]],
+ ['clt','CLT 120 mm with boards',[['Fibre-cement board',12,0.25,1400,0.6,'pFC'],['CLT panel',120,0.13,470,0.4,'pCLT'],['Gypsum board',13,0.21,800,0.4,'pGypsum']]],
+ ['ram','Stabilised rammed earth 300 mm',[['Rammed earth, 6 % cement',300,1.1,1900,0.05,'pEarth']]]];
+const INS=[
+ ['none','No added insulation',[],0],
+ ['eps','50 mm EPS outside (ETICS render)',[['EPS',50,0.036,20,3.3,'pFoam'],['Render and mesh',6,0.9,1600,0.5,'pPaint']],1],
+ ['rkw','50 mm rock wool + ventilated fibre-cement',[['Rock wool',50,0.036,100,1.15,'pMineral'],['Air gap',30,0.18,0,0,'none'],['Fibre-cement board',12,0.25,1400,0.6,'pFC']],1],
+ ['pir','30 mm PIR outside, rendered',[['PIR board',30,0.023,32,4.3,'pPIR'],['Render and mesh',6,0.9,1600,0.5,'pPaint']],1],
+ ['glw','50 mm glass wool + gypsum lining inside',[['Glass wool',50,0.036,16,1.35,'pInsul'],['Gypsum board',13,0.21,800,0.4,'pGypsum']],0]];
+const NLOC=[
+ ['hn','Hà Nội or TP HCM',90],
+ ['dn','Đà Nẵng or Cần Thơ, urban class III or higher',80],
+ ['rr','Red River Delta, northern midlands and mountains, Southeast: urban class III+',80],
+ ['rro','Red River Delta, northern midlands and mountains, Southeast: other areas',70],
+ ['ot','Other provinces: urban class III or higher',70],
+ ['oto','Other provinces: other areas',50]];
+
+/* ================= LOCAL AND MODERN ================= */
+/* name, pattern, tags v=Vietnamese g=low-carbon t=high-tech, text, tip, warn */
+const GC=[
+ ['AAC blocks','pAAC','v g','Made in many Vietnamese plants from sand or fly ash, cement and lime, cured in steam autoclaves. A third of brick weight.','Counts toward the non-fired masonry targets of Decision 2171/QĐ-TTg.','Cracks at joints if laid with thick cement mortar: use thin-bed adhesive.'],
+ ['Bamboo','pBamboo','v g','Grows to harvest in 3 to 5 years. Vietnamese architects have built award-winning bamboo pavilions, cafés and schools.','Treat by boron soaking, keep dry and off the ground; connect with bolts and dowels, not nails.','Not accepted as a main structure in most permit reviews without engineer\'s design.'],
+ ['Terracotta and glazed ceramics','pTerra','v','Bát Tràng (Hà Nội) and Biên Hòa (Đồng Nai) craft villages supply tiles, screens and custom facade pieces.','Ask for a sample firing: colour varies batch to batch.','Hand-made pieces vary in size: allow wider joints.'],
+ ['Ventilation blocks (hoa gió)','pBreeze','v','The icon of 1960s Saigon modernism: shade, privacy and airflow in a single block.','Lay on a west or stair wall to cut heat and keep air moving.','Rain blows through: put glass or a wall behind for rooms.'],
+ ['Encaustic cement tiles (gạch bông)','pEnc','v','French-era cement tiles still pressed by hand in Vietnam; the pattern is 3 to 5 mm deep.','Seal twice before grouting so the grout does not stain the colours.','Not for showers.'],
+ ['Terrazzo (đá mài)','pTerrazzo','v g','Marble or glass chips in cement, ground smooth. Seen in old Saigon and Hà Nội villas; making a comeback in tiles and slabs.','Recycled glass or ceramic chips make it lower in carbon and unique.','Cast-in-place needs dividing strips and 2 to 3 grinding passes.'],
+ ['Laterite (đá ong)','pLaterite','v g','Iron-rich soil cut into blocks that harden in air. The walls of Đường Lâm village (Sơn Tây) are laterite.','Use for garden walls, plinths and feature walls.','Porous and rough; limited supply.'],
+ ['Vietnamese stone','pStone','v','Granite from Bình Định, Phú Yên and Thanh Hóa; white marble from Yên Bái and Nghệ An.','Local stone cuts transport carbon and cost.','Ask for slab photos: colour and veins vary between quarries.'],
+ ['Plantation timber','pWood','v g','Acacia (keo), rubberwood and eucalyptus from Vietnamese plantations go into furniture, flooring and glulam.','Ask for FSC or PEFC certified timber.','Fast-grown wood is softer; treat against termites.'],
+ ['Rattan, seagrass and water hyacinth','pRattan','v g','Woven panels for ceilings, partitions and lamps, from craft villages across the Red River and Mekong deltas.','Great for acoustic, warm interiors.','Combustible; keep off escape routes.'],
+ ['Low-clinker concrete','pConc','v g','Replacing 30 to 50 % of cement with slag (GGBS) or fly ash from Vietnamese steel and power plants cuts concrete carbon by a third or more.','Ask the ready-mix supplier for a blended-cement mix design.','Gains strength slower: plan longer curing and formwork times.'],
+ ['Recycled steel and aluminium','pSteel','g','Electric-arc steel and recycled aluminium use a fraction of the energy of new metal.','Ask suppliers for recycled content and an EPD.','Quality varies: check mill certificates.'],
+ ['CLT and glulam','pCLT','g t','Engineered timber panels and beams that store carbon and go up fast and quiet.','Best for low- and mid-rise schools, offices and resorts.','Mostly imported; needs fire design and termite protection.'],
+ ['Hempcrete and mycelium','pLime','g','Hemp shiv with lime, or panels grown from fungus: insulation that stores carbon.','Still experimental in Vietnam: use for pavilions and interiors.','No Vietnamese standard yet.'],
+ ['Cool roof coatings','pCoolRoof','g t','Reflective white coatings with high solar reflectance index (SRI).','Cheapest way to cool a top floor.','Lose reflectance as dirt builds up.'],
+ ['BIPV glass and solar tiles','pPV','g t','Glass and tiles with solar cells inside: the envelope makes power.','Face south to west, avoid shade from neighbours.','Higher cost than roof-top panels.'],
+ ['Sintered stone','pSinter','t','Minerals pressed and fired at about 1,200 °C into thin slabs up to 3.2 × 1.6 m.','Worktops, wall slabs and facades with few joints.','Brittle edges; skilled installers needed.'],
+ ['UHPC thin panels','pGFRC','t','Ultra-high-performance concrete 15 to 25 mm thick makes perforated screens and long spans.','Elegant screens with fewer joints.','Expensive and high in cement.'],
+ ['Rice-husk and recycled plastic boards','pHPL','v g','Composite boards from farm waste and recycled plastic, made in Vietnam.','Use for decking, furniture and cladding.','Check UV stability and fire class.']];
+
+/* ================= TIPS AND FACTS ================= */
+/* type t/m/f, front, back, small */
+const TIPS=[
+ ['t','Order 3 to 5 % extra tiles from the same batch','Keep them as attic stock. Colour shifts between production batches, so a repair tile from a later batch will not match.','Site practice'],
+ ['m','"Toughened glass cannot break by itself"','It can. Tiny nickel sulphide inclusions can expand and break a pane months later. Heat-soak testing (EN 14179) removes most of the risk; use it at height and above people.','Glass'],
+ ['f','Cement makes about 8 % of the world\'s CO₂','Mostly from heating limestone. Each tonne of cement saved in a mix is roughly 0.8 to 0.9 t CO₂ saved.','Carbon'],
+ ['t','Polished tiles sweat in the northern nồm','From February to April warm humid air meets cold tiles and condenses. Matt tiles, wood or lime finishes, shut windows when the south wind blows, and a dehumidifier help.','North Vietnam'],
+ ['m','"Glass is a slow liquid, that is why old windows are thicker at the bottom"','Glass is an amorphous solid. Old crown glass was uneven and glaziers put the thick edge down.','Glass'],
+ ['f','The 2017 Grenfell fire spread through PE-core cladding','Aluminium composite panels with polyethylene cores burned up the façade. Many countries now ban combustible cladding on tall buildings. Specify A2 or FR cores.','Fire'],
+ ['t','Specify stainless 316 within a kilometre or so of the sea','Grade 304 tea-stains and pits in salt air. Fixings are the first thing to fail: they are also the cheapest to upgrade.','Coastal'],
+ ['f','Australia banned engineered stone from 1 July 2024','Quartz worktops with high silica caused a silicosis epidemic among stonemasons. Sintered stone and natural stone have far less crystalline silica.','Health'],
+ ['t','West walls: shade first, then insulate','A ventilation-block or louvre screen 300 to 600 mm in front of a west wall stops the sun before it heats the wall. It beats any paint.','Heat'],
+ ['m','"Aluminium does not corrode"','It forms a protective oxide, but corrodes fast in contact with copper, steel or wet cement, and in salt. Isolate it with gaskets and coatings.','Metals'],
+ ['f','Steel is the most recycled material on earth','Structural steel can be recycled without loss of quality. Electric-arc steel from scrap emits about a third of blast-furnace steel.','Carbon'],
+ ['t','Dark paint on the west face fades and crazes','Surface temperatures pass 60 °C. Use light colours or a silicone-modified paint, and expect to repaint sooner.','Paint'],
+ ['f','Concrete keeps gaining strength after 28 days','The 28-day strength is a design convention. Slag and fly-ash concretes gain more after 28 days than plain Portland cement.','Concrete'],
+ ['t','Wet rooms: waterproof first, test before tiling','Lay the membrane, turn it up the walls, then flood-test for 24 to 48 hours before screed and tiles go on.','Bathrooms'],
+ ['m','"Bamboo is weak"','Bamboo fibres are very strong in tension for their weight. Its weaknesses are insects, moisture and splitting at joints, all solvable by treatment and design.','Natural'],
+ ['f','White roofs can be over 20 °C cooler','A high-SRI coating reflects most sunlight; a dark roof can pass 70 °C in a Vietnamese summer.','Heat'],
+ ['t','Wood-based boards: ask for E1 or E0','Formaldehyde from MDF, particleboard and plywood is a main indoor pollutant in new apartments. Air the flat before moving in.','Health'],
+ ['m','"Reflective foil is insulation"','Foil only works facing an air gap, and dust soon reduces it. It helps under hot metal roofs but does not replace insulation.','Heat'],
+ ['f','Copper roofs turn green over 10 to 20 years','The patina (copper carbonates and sulphates) protects the metal underneath.','Metals'],
+ ['t','Mock-up before you sign off a facade','A 2 × 2 m sample panel on site, in real sun, reveals colour, joints and fixings better than any rendering.','Facade']];
+const SPEC=['QCVN 16:2023/BXD Group 2 products have a certificate of conformity (CR mark) and a declaration','Fire class test report for cladding, insulation and finishes on escape routes (QCVN 06:2022/BXD)','Wood-based boards: formaldehyde class E1 or lower','Paints: low-VOC for bedrooms; anti-mould for wet rooms','Asbestos-free statement for fibre-cement products','Slip rating (R or PTV) for wet rooms, ramps and outdoor paving','Fixings: stainless grade matched to exposure (316 near the sea)','Sample or mock-up approved, with batch numbers recorded','3 to 5 % attic stock ordered from the same batch','Maintenance manual and warranty handed over','EPD or recycled content where there is a green building target (LOTUS, EDGE)'];
+
+/* ================= PDF CHECK ================= */
+const SRC=[
+ ['Ferrous metals are very durable; used in bridges, skyscrapers, railways and pipelines.','Strong, yes; durable only if protected. Iron and steel rust without galvanising, paint or concrete cover.','fix'],
+ ['Carbon steel: "even higher carbon content", "exceptionally hard metal".','Carbon steel means plain steel of any carbon content. Only high-carbon grades (0.6 to 1 %) are very hard; mild steel is soft and ductile.','fix'],
+ ['Stainless steel: alloy with chromium which protects against rust.','Correct: at least 10.5 % chromium. Grade 316 adds molybdenum for coastal and pool use.','ok'],
+ ['Alloy steels: "lightweight metals such as chromium, nickel, titanium".','Chromium and nickel are as dense as iron. They add strength and corrosion resistance, not lightness.','fix'],
+ ['Cast iron: iron, carbon, silicon; heavy, hard, wear-resistant.','Correct, and brittle in tension.','ok'],
+ ['Aluminium: lightweight, low-strength, easily shaped.','Pure aluminium is soft, but building alloys (6063, 6061) are strong enough for frames and curtain walls.','fix'],
+ ['Lead: heavy, soft, low melting point.','Correct. It is toxic: not for water pipes or paint.','up'],
+ ['Zinc: galvanising to prevent rust on iron or steel.','Correct: zinc corrodes first, sacrificially, protecting the steel.','ok'],
+ ['Polymer fibres in mortar prevent cracks; polymer mesh at wall–column junctions.','Correct as good practice. Fibres limit plastic shrinkage cracks only; mesh must cross the joint by about 150 mm each side.','ok'],
+ ['Float glass is clear and flat "so it causes glare"; 2 to 20 mm.','Glare comes from sun and reflection, not flatness. Float is made about 2 to 25 mm thick.','fix'],
+ ['Shatterproof glass: PVB added so it cannot form sharp pieces.','This describes laminated glass. No glass is shatterproof.','fix'],
+ ['Laminated glass: heavier, UV-proof and soundproof; used for aquariums and bridges.','Cuts about 99 % of UV and improves sound insulation; nothing is soundproof. Aquariums and bridges use engineered multi-ply laminated toughened glass.','fix'],
+ ['Toughened glass "has low visibility"; used for fire-resistant doors and phone screens.','It is as clear as float. Toughened glass is not fire-rated; fire-resistant glass is a separate tested product.','fix'],
+ ['Glass wool "is fire resistant glass".','Glass wool is a non-combustible insulation, not a glass for glazing.','fix'],
+ ['Insulated units: two or three panes separated by air or vacuum.','Correct; most use air or argon. Low-E coatings do more against solar heat than the gap does.','ok'],
+ ['Ceramics fired hotter than bricks so silica recrystallises into a glassy material.','Broadly right: the silica partly melts and forms a glassy phase (vitrification).','ok'],
+ ['Vitreous china: water absorption about 0.5 %.','Correct for sanitary ware. Porcelain tiles are 0.5 % or less (ISO 13006 group BIa).','ok'],
+ ['Paver blocks: "light in weight".','Concrete pavers weigh about 130 to 180 kg/m² at 60 to 80 mm thick. They are strong, not light.','fix'],
+ ['Clay roofing mainly for heavy rainfall.','Clay tiles also need clips or wire in typhoon areas; the PDF is silent on wind.','up'],
+ ['The PDF names no regulation.','In Vietnam material products fall under QCVN 16:2023/BXD; fire classes under QCVN 06:2022/BXD; envelopes under QCVN 09:2017/BXD, then QCVN 04-3:2026/BXD from 1 Feb 2027.','up'],
+ ['Chrysotile (white) asbestos is not mentioned.','QCVN 16:2023/BXD bans amphibole asbestos; chrysotile is still allowed under control in roofing sheets while the government considers ending it. Specify asbestos-free fibre cement.','ver']];
+const SST={ok:['ok','Correct'],fix:['fix','Corrected'],up:['up','Added'],ver:['ver','Verify']};
+
+/* ================= QUIZ ================= */
+const QZ=[
+ ['Which grade of stainless steel should you specify for fixings near the sea?',['316','304','201','430'],0,'316 has molybdenum, which resists chloride pitting. 304 tea-stains in salt air.'],
+ ['What happens when toughened glass breaks?',['It breaks into small blunt cubes','It holds together on a plastic film','It cracks but stays in the frame','It breaks into long shards'],0,'Toughening puts the surface in compression; failure releases it into small cubes. Laminated glass is the one that holds together.'],
+ ['Overhead skylight glass should be…',['Laminated','Annealed float','Tinted','Single toughened'],0,'Laminated glass stays in place after breaking, so fragments do not fall on people.'],
+ ['A tile absorbs 0.3 % of water. Which ISO 13006 group is it?',['BIa, porcelain','BIb','BIIa','BIII'],0,'BIa is 0.5 % or less.'],
+ ['Which pair of metals is the worst to fix together outdoors?',['Copper and galvanised steel','Stainless 316 and stainless 304','Aluminium and zinc','Mild steel and cast iron'],0,'Copper 0.35 V and zinc 1.2 V: a 0.85 V difference, far above the 0.15 V limit for harsh exposure.'],
+ ['Which regulation lists building material products that need a certificate of conformity in Vietnam?',['QCVN 16:2023/BXD','QCVN 06:2022/BXD','QCVN 01:2021/BXD','TCVN 4451'],0,'QCVN 16:2023/BXD, Circular 04/2023/TT-BXD, in force since 1 Jan 2024.'],
+ ['What fire hazard classes does QCVN 06:2022/BXD give building materials?',['CV0 to CV5','A1 to F','Class 0 to 4','R1 to R4'],0,'Clause 2.1.8: CV0 (lowest hazard) to CV5, from combustibility, ignitability, flame spread, smoke and toxicity groups.'],
+ ['Which regulation will replace QCVN 09:2017/BXD on energy efficiency, and when?',['QCVN 04-3:2026/BXD from 1 Feb 2027','QCVN 09:2025 from 1 Jan 2026','QCVN 16:2023 from 1 Jan 2024','It stays in force'],0,'Circular 61/2026/TT-BXD issued QCVN 04-3:2026/BXD, in force 1 Feb 2027.'],
+ ['Under Decision 2171/QĐ-TTg, what share of non-fired masonry is the 2030 target for public-funded works?',['100 %','90 %','80 %','50 %'],0,'100 % for public-investment works; 90 % for buildings of 9 storeys or more.'],
+ ['Why should engineered quartz be cut wet with extraction?',['Its silica dust causes silicosis','It overheats the blade','It smells','It cracks when dry'],0,'Up to 90 %+ crystalline silica. Australia banned it from 1 July 2024.'],
+ ['Which wall gives the lowest U-value at 200 mm?',['AAC block','Solid fired brick','Concrete block','Reinforced concrete'],0,'AAC has λ about 0.11 to 0.18 W/m·K, four to six times better than brick.'],
+ ['"Glass wool" is…',['A non-combustible insulation made of glass fibres','A fire-resistant glazing','A tinted glass','A glass block'],0,'The PDF wrongly calls it fire-resistant glass.']];
+
+/* ================= SVG HELPERS ================= */
+const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.fs||18}" fill="${o.c||'var(--ink)'}" text-anchor="${o.a||'start'}"${o.b?' font-weight="bold"':''}${o.h===0?'':' class="halo"'}${o.rot?` transform="rotate(${o.rot} ${x} ${y})"`:''}>${esc(s)}</text>`;
+const R=(x,y,w,h,f,o={})=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" fill="${f}" stroke="${o.s||'var(--ink)'}" stroke-width="${o.sw??1}"${o.rx?` rx="${o.rx}"`:''}${o.op?` opacity="${o.op}"`:''}/>`;
+const L=(x1,y1,x2,y2,c='var(--ink)',w=1,d='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"${d?` stroke-dasharray="${d}"`:''}/>`;
+const pf=p=>p==='none'?'var(--paper)':`url(#${p})`;
+const dims=svg=>{const r=svg.getBoundingClientRect();return [Math.max(320,r.width),Math.max(260,r.height)]};
+document.querySelector('body>svg defs').insertAdjacentHTML('beforeend',['ink','red','blue','amber','ok','mute'].map(c=>`<marker id="ah_${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--${c})"/></marker>`).join(''));
+const arrowDefs='';
+const fixArrows=()=>document.querySelectorAll('[marker-end],[marker-start]').forEach(e=>{const c=(e.getAttribute('stroke')||'').match(/--(\w+)/);const id=`url(#ah_${c?c[1]:'ink'})`;['marker-end','marker-start'].forEach(a=>{if(e.hasAttribute(a))e.setAttribute(a,id)})});
+new MutationObserver(()=>fixArrows()).observe(document.body,{childList:true,subtree:true});
+const sample=(p,label)=>`<svg viewBox="0 0 360 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><rect width="360" height="150" fill="var(--paper)"/><path d="M110 40 L250 40 L300 75 L160 75Z" fill="${pf(p)}" stroke="var(--ink)" opacity=".85"/><path d="M160 75 L300 75 L300 120 L160 120Z" fill="${pf(p)}" stroke="var(--ink)"/><path d="M110 40 L160 75 L160 120 L110 85Z" fill="${pf(p)}" stroke="var(--ink)" opacity=".7"/><path d="M110 85 L160 120 L300 120" fill="none" stroke="var(--mute)" stroke-width="6" opacity=".15"/>${label?T(20,30,label,{fs:16,c:'var(--mute)'}):''}</svg>`;
+
+/* stack drawer: layers [{n,t,p,hi,show}] ; dir 'v' (top to bottom) or 'h' (left = outside, right = inside) */
+function stack(svg,layers,dir,o={}){
+ const [W,H]=dims(svg);const n=layers.length;let out=arrowDefs+R(0,0,W,H,'var(--paper)',{sw:0});
+ const disp=l=>Math.min(l.show??l.t,o.cap||200);
+ const tot=layers.reduce((a,l)=>a+disp(l),0);
+ const lab=[];
+ if(dir==='v'){
+  const x0=24,x1=Math.min(W*0.52,W-300),avail=H-90-12*n;const k=avail/tot;let y=46;
+  if(o.top)out+=T(x0,30,o.top,{fs:17,c:'var(--mute)'});
+  layers.forEach(l=>{const h=Math.max(12,disp(l)*k);out+=R(x0,y,x1-x0,h,pf(l.p),{sw:l.hi?3:1,s:l.hi?'var(--red)':'var(--ink)'});
+   if(l.deco)out+=l.deco(x0,y,x1-x0,h);lab.push({y:y+h/2,l});y+=h});
+  if(o.bot)out+=T(x0,y+26,o.bot,{fs:17,c:'var(--mute)'});
+  const lx=x1+26;let ly=46;const step=Math.max(26,(H-60)/n);
+  lab.forEach((a,i)=>{const ty=Math.max(ly,Math.min(a.y,H-14-(n-1-i)*step));ly=ty+step;
+   out+=L(x1-14,a.y,lx-6,ty-6,'var(--mute)',1)+`<circle cx="${x1-14}" cy="${a.y}" r="3" fill="var(--ink)"/>`;
+   out+=T(lx,ty,`${a.l.n}${a.l.t?` · ${a.l.lbl||fmm(a.l.t)}`:''}`,{fs:a.l.hi?19:17,b:a.l.hi,c:a.l.hi?'var(--red)':'var(--ink)'})});
+ }else{
+  const y0=60,y1=H*0.62,avail=Math.min(W*0.62,W-60)-6*n;const k=avail/tot;let x=30;
+  out+=T(30,36,o.left||'Outside',{fs:17,c:'var(--mute)'});
+  layers.forEach(l=>{const w=Math.max(10,disp(l)*k);out+=R(x,y0,w,y1-y0,pf(l.p),{sw:l.hi?3:1,s:l.hi?'var(--red)':'var(--ink)'});if(l.deco)out+=l.deco(x,y0,w,y1-y0);lab.push({x:x+w/2,l});x+=w});
+  out+=T(x,36,o.right||'Inside',{fs:17,c:'var(--mute)',a:'end'});
+  if(o.sun)out+=sunIcon(Math.min(W-60,x+60),y0+30);
+  const rows=Math.ceil(n/ (W>900?2:1));const colW=W>900?(W-60)/2:W-60;
+  lab.forEach((a,i)=>{const col=W>900?Math.floor(i/rows):0,row=W>900?i%rows:i;const tx=30+col*colW,ty=y1+38+row*28;
+   out+=L(a.x,y1,a.x,y1+10,'var(--mute)')+`<circle cx="${a.x}" cy="${y1+12}" r="9" fill="${a.l.hi?'var(--red)':'var(--ink)'}"/>`+T(a.x,y1+17,String(i+1),{fs:13,c:'var(--bg)',a:'middle',h:0,b:1});
+   out+=`<circle cx="${tx+9}" cy="${ty-6}" r="9" fill="${a.l.hi?'var(--red)':'var(--ink)'}"/>`+T(tx+9,ty-1,String(i+1),{fs:13,c:'var(--bg)',a:'middle',h:0,b:1})+T(tx+26,ty,`${a.l.n}${a.l.t?` · ${a.l.lbl||fmm(a.l.t)}`:''}`,{fs:a.l.hi?19:17,b:a.l.hi,c:a.l.hi?'var(--red)':'var(--ink)'})});
+ }
+ if(o.note)out+=T(W-14,H-12,o.note,{fs:15,c:'var(--mute)',a:'end'});
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=out;
+}
+const fmm=t=>t<1?`${t} mm`:`${f0(t)} mm`;
+const sunIcon=(x,y)=>`<g stroke="var(--amber)" stroke-width="3">${[0,45,90,135,180,225,270,315].map(a=>{const r=a*Math.PI/180;return L(x+Math.cos(r)*20,y+Math.sin(r)*20,x+Math.cos(r)*30,y+Math.sin(r)*30,'var(--amber)',3)}).join('')}</g><circle cx="${x}" cy="${y}" r="14" fill="var(--amber)"/>`;
+const brackets=(x,y,w,h)=>{let s='';for(let yy=y+20;yy<y+h-10;yy+=Math.max(40,h/5))s+=`<path d="M${x} ${yy} H${x+w*0.8} V${yy+14}" fill="none" stroke="var(--blue)" stroke-width="3"/>`;return s+L(x+w*0.8,y,x+w*0.8,y+h,'var(--blue)',3)};
+const hangers=(x,y,w,h)=>{let s='';for(let xx=x+40;xx<x+w;xx+=Math.max(70,w/5))s+=L(xx,y,xx,y+h,'var(--blue)',2);return s};
+const studs=(x,y,w,h)=>{let s='';for(let xx=x+10;xx<x+w;xx+=60)s+=R(xx,y,12,h,'var(--soil)',{sw:.5});return s};
+const plants=(x,y,w,h)=>{let s='';for(let xx=x+10;xx<x+w-10;xx+=26)s+=`<path d="M${xx} ${y+h*0.6} q4 -${h*0.6} 10 -${h*0.5} M${xx+6} ${y+h*0.6} q-2 -${h*0.5} -8 -${h*0.45}" stroke="#3d7a2c" stroke-width="3" fill="none"/>`;return s};
+
+/* ================= LAYER RECIPES ================= */
+const WALLL=[{n:'Brick or AAC wall',t:200,p:'pAAC'},{n:'Interior plaster',t:15,p:'pPaint'}];
+function layersFor(app,x){
+ const me={n:x.n,p:x.p,hi:1};
+ switch(app){
+ case 'facade':
+  if(x.id==='pnt')return{dir:'h',L:[{...me,n:'Paint, 2 coats',t:0.3,show:6},{n:'Exterior cement plaster',t:20,p:'pPaint'},{n:'Brick or AAC wall',t:200,p:'pBrick'},{n:'Interior plaster',t:15,p:'pPaint'}],o:{sun:1}};
+  if(x.id==='fbr')return{dir:'h',L:[{...me,t:15},{n:'Flexible tile adhesive',t:6,p:'pPaint'},{n:'Plaster',t:15,p:'pPaint'},{n:'Brick wall',t:200,p:'pBrick'},{n:'Interior plaster',t:15,p:'pPaint'}],o:{sun:1}};
+  if(['bzb','prf','bam'].includes(x.id))return{dir:'h',L:[{...me,t:x.id==='bzb'?100:x.id==='prf'?3:60,show:x.id==='prf'?8:undefined},{n:'Shade and air gap',t:600,p:'none',show:90},{n:'Painted plaster',t:20,p:'pPaint'},{n:'Wall',t:200,p:'pBrick'},{n:'Interior plaster',t:15,p:'pPaint'}],o:{sun:1}};
+  return{dir:'h',L:[{...me,t:{acp:4,hpl:8,fcb:12,trc:30,stn:30,tim:20,gfr:15,cor:3}[x.id]||15,show:['acp','cor','hpl'].includes(x.id)?8:undefined},{n:'Ventilated cavity, aluminium rails',t:40,p:'none',deco:brackets},{n:'Rock wool (optional)',t:50,p:'pMineral'},{n:'Breather membrane',t:1,show:4,p:'pMembrane'},{n:'Brick or AAC wall',t:200,p:'pAAC'},{n:'Interior plaster',t:15,p:'pPaint'}],o:{sun:1}};
+ case 'roof':{
+  if(['crt','cnt'].includes(x.id))return{dir:'v',L:[{...me,t:15},{n:'Battens',t:25,p:'pTimber'},{n:'Counter-battens and underlay',t:25,p:'pMembrane'},{n:'Insulation between rafters',t:50,p:'pInsul'},{n:'Steel or timber rafters',t:100,p:'pSteel'}],o:{top:'Sun and rain',bot:'Attic or room below'}};
+  if(x.id==='tol')return{dir:'v',L:[{...me,t:0.45,show:6},{n:'Anti-noise PU or foil underlay',t:10,p:'pFoil'},{n:'Steel purlins',t:100,p:'pSteel'}],o:{top:'Sun and rain',bot:'Space below'}};
+  if(x.id==='tpu')return{dir:'v',L:[{...me,n:'Steel outer skin',t:0.5,show:5},{n:'PU, PIR or rock wool core',t:50,p:'pPIR'},{n:'Steel inner skin',t:0.4,show:5,p:'pSheet'},{n:'Purlins',t:100,p:'pSteel'}],o:{top:'Sun and rain',bot:'Room below'}};
+  if(x.id==='grn')return{dir:'v',L:[{...me,n:'Plants and growing medium',t:100,deco:plants},{n:'Filter fleece',t:2,show:5,p:'pFabric'},{n:'Drainage board',t:25,p:'pHollow'},{n:'Root-resistant membrane',t:3,show:6,p:'pMembrane'},{n:'Screed to falls 1–2 %',t:40,p:'pConc'},{n:'RC slab',t:120,p:'pHatch'}],o:{top:'Sun and rain',bot:'Room below'}};
+  if(x.id==='pcb')return{dir:'v',L:[{...me,t:10},{n:'Aluminium glazing bars',t:50,p:'pAlu'},{n:'Steel frame',t:100,p:'pSteel'}],o:{top:'Sun and rain',bot:'Space below'}};
+  if(x.id==='gpv')return{dir:'v',L:[{...me,t:10},{n:'Mounting rail',t:40,p:'pAlu'},{n:'Waterproofing',t:3,show:6,p:'pMembrane'},{n:'RC slab',t:120,p:'pHatch'}],o:{top:'Sun',bot:'Room below'}};
+  return{dir:'v',L:[x.id==='mbr'?{n:'Protective pavers or gravel',t:40,p:'pPaver'}:null,{...me,t:x.id==='cool'?1:4,show:6},x.id==='cool'?{n:'Waterproofing membrane',t:2,show:5,p:'pMembrane'}:null,{n:'Screed to falls 1–2 %',t:40,p:'pConc'},{n:'XPS insulation',t:50,p:'pXPS'},{n:'RC slab',t:120,p:'pHatch'}].filter(Boolean),o:{top:'Sun and rain',bot:'Room below'}};}
+ case 'floorIn':case 'floorWet':case 'paving':{
+  const map={hgr:'stn',swd:'ewd',lam:'ewd',bfl:'ewd',tcp:'porM',pav:'porM',prm:'porM',grc:'porM',mrb:'stn'};const f=FIN.find(q=>q[0]===x.id)||FIN.find(q=>q[0]===map[x.id])||FIN[0];
+  const fin={...me,t:({swd:18,lam:8,bfl:14,pav:60,prm:80,grc:100,tcp:20,mrb:20})[x.id]||f[4]};
+  if(app==='paving')return{dir:'v',L:[fin,{n:['pav','prm','grc'].includes(x.id)?'Bedding sand':'Mortar bed',t:30,p:'pAAC'},{n:x.id==='prm'?'Open-graded stone base':'Crushed stone sub-base',t:150,p:'pHollow'},{n:'Compacted ground',t:100,p:'pEarth'}],o:{top:'Rain, sun, feet and wheels',bot:'Ground'}};
+  const Lr=[fin,{n:f[5][0],t:f[5][1],p:'pPaint'},...f[6].map(e=>({n:e[0],t:e[1],p:'pConc'})),{n:app==='floorWet'?'Screed to falls 1–2 % to the drain':'Cement screed',t:40,p:'pConc'}];
+  if(app==='floorWet')Lr.push({n:'Waterproofing membrane, turned up walls',t:2,show:6,p:'pMembrane'});
+  Lr.push({n:'RC slab',t:150,p:'pHatch'});return{dir:'v',L:Lr,o:{top:app==='floorWet'?'Water, soap, bare feet':'Room',bot:'Ceiling of the floor below'}};}
+ case 'counter':{
+  const t={qtz:20,sin:12,sst:1.2,sol:12,hplc:1,twd:38,hgr:20,trz:30,mrb:20}[x.id]||20;
+  return{dir:'v',L:[{...me,t,show:Math.max(t,6)},['sst','hplc','sin'].includes(x.id)?{n:x.id==='sst'?'Moisture-resistant board, glued':'Moisture-resistant board (or sub-top)',t:18,p:'pWood'}:null,{n:'Cabinet carcass, moisture-resistant board',t:18,p:'pWood'},{n:'Base cabinet',t:720,show:160,p:'pGypsum'},{n:'Plinth',t:100,p:'pAlu'}].filter(Boolean),o:{top:'Water, heat, knives, acids',bot:'Floor',cap:400}};}
+ case 'wallIn':{
+  const sub={wtl:['Tile adhesive',6],mos:['Tile adhesive',5],porP:['Tile adhesive',6],sin:['Tile adhesive',8],hpl:['Battens',25],wvp:['Battens',25],aco:['Battens and fleece',30],flu:['Battens',20],gbk:null,bzb:null,exb:null}[x.id];
+  if(['exb','gbk','bzb'].includes(x.id))return{dir:'h',L:[{n:'Outer leaf or room beyond',t:100,p:'pPaint'},{...me,t:x.id==='gbk'?80:110}],o:{left:'Wall',right:'Room'}};
+  return{dir:'h',L:[...WALLL,sub?{n:sub[0],t:sub[1],p:sub[0].startsWith('Batten')?'pTimber':'pPaint'}:null,{...me,t:{emp:0.2,wpp:0.5,wtl:8,mos:6,porP:10,sin:6,wvp:10,lim:5,aco:25,flu:12,mcc:3,mrb:15,enc:16,cas:9,hpl:8,fbr:15}[x.id]||8,show:6}].filter(Boolean),o:{left:'Wall',right:'Room'}};}
+ case 'ceiling':
+  return{dir:'v',L:[{n:'RC slab',t:120,p:'pHatch'},{n:'Plenum: services and hangers',t:400,show:120,p:'none',deco:hangers},{n:'Metal ceiling frame',t:30,p:'pMetal'},{...me,t:{gyp:9,gmr:9,cas:9,als:0.6,tsl:20,mft:15,fcb:6,bam:20,aco:25}[x.id]||9,show:8}],o:{top:'Floor above',bot:'Room below',cap:400}};
+ case 'masonry':{
+  const w=WALL.find(q=>q[0]===x.id)||[0,0,[PL,[x.n,200,0,0,0,x.p],PL]];
+  return{dir:'h',L:w[2].map(l=>({n:l[0],t:l[1],p:l[5],hi:l[0]!=='Cement plaster'&&!/board|plaster/i.test(l[0])})),o:{sun:1}};}
+ case 'insul':
+  if(x.id==='fol')return{dir:'v',L:[{n:'Steel roof sheet',t:0.45,show:6,p:'pSheet'},{n:'Air gap',t:25,p:'none'},{...me,t:5},{n:'Purlins',t:100,p:'pSteel'}],o:{top:'Sun on the roof',bot:'Room below'}};
+  if(x.id==='xps')return{dir:'v',L:[{n:'Pavers or screed',t:40,p:'pConc'},{n:'Separation fleece',t:2,show:4,p:'pFabric'},{...me,t:50},{n:'Waterproofing',t:3,show:5,p:'pMembrane'},{n:'Screed to falls',t:40,p:'pConc'},{n:'RC slab',t:120,p:'pHatch'}],o:{top:'Inverted flat roof',bot:'Room below'}};
+  return{dir:'h',L:[{n:x.id==='glw'?'Brick wall':'Render or cladding',t:x.id==='glw'?200:8,p:x.id==='glw'?'pBrick':'pPaint'},{...me,t:50},{n:x.id==='glw'?'Gypsum board lining':'Brick or AAC wall',t:x.id==='glw'?13:200,p:x.id==='glw'?'pGypsum':'pAAC'},{n:'Interior finish',t:10,p:'pPaint'}],o:{sun:1}};
+ case 'frame':return{dir:'frame'};
+ case 'glazing':return{dir:'glass'};
+ }
+}
+const GMAP={gsc:'ann',gti:'ann',grf:'ref',gle:'lel',igu:'igu',gec:'igu',gpv:'lam',gbk:'blk'};
+
+/* frame profile drawing */
+function drawFrame(svg,x){
+ const [W,H]=dims(svg);const s=Math.min(W/700,H/420)*1.4,cx=W/2-120*s,cy=H/2-110*s;let o=R(0,0,W,H,'var(--paper)',{sw:0});
+ const fill=pf(x.p);const g=(x0,y0,w,h,f,sw)=>R(cx+x0*s,cy+y0*s,w*s,h*s,f,{sw:sw||1.2});
+ o+=g(0,0,240,70,fill)+g(0,150,240,70,fill);
+ if(x.id==='alt')o+=g(0,90,240,40,'var(--paper)',0)+g(100,70,40,80,'#2b2f33')+T(cx+120*s,cy+115*s,'polyamide break',{fs:15,a:'middle'});
+ if(x.id==='upv'){o+=g(20,15,60,40,'var(--paper)')+g(100,15,60,40,'var(--paper)')+g(180,15,40,40,'var(--paper)')+g(105,20,50,30,pf('pSteel'))+g(105,165,50,30,pf('pSteel'));}
+ if(x.id==='alu')o+=g(20,15,200,40,'var(--paper)')+g(20,165,200,40,'var(--paper)')+g(100,70,40,80,fill);
+ if(x.id==='twf')o+=g(100,70,40,80,fill);
+ if(x.id==='stf')o+=g(110,70,20,80,fill);
+ o+=R(cx+250*s,cy+40*s,30*s,140*s,pf('pLowE'),{sw:1})+T(cx+300*s,cy+110*s,'Glass',{fs:17});
+ o+=T(cx-10*s,cy-18,'Outside',{fs:16,c:'var(--mute)'})+T(cx+240*s,cy+250*s+10,x.id==='alt'||x.id==='upv'||x.id==='twf'?'Heat path broken: little condensation in AC rooms':'Metal path: frame sweats in air-conditioned rooms',{fs:17,a:'end',c:x.id==='alt'||x.id==='upv'||x.id==='twf'?'var(--ok)':'var(--amber)'});
+ o+=`<path d="M${cx-60} ${cy+110*s} H${cx+240*s+80}" stroke="${x.id==='alt'||x.id==='upv'||x.id==='twf'?'var(--ok)':'var(--red)'}" stroke-width="4" stroke-dasharray="${x.id==='alt'||x.id==='upv'||x.id==='twf'?'10 14':''}" marker-end="url(#ah)"/>`;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=arrowDefs+o+T(20,H-14,'Frame section, schematic: '+x.n,{fs:16,c:'var(--mute)'});
+}
+
+/* glass make-up drawing (used by the finder and the glass tab) */
+function drawGlass(svg,mk,o={}){
+ const [W,H]=dims(svg);let s=R(0,0,W,H,'var(--paper)',{sw:0})+arrowDefs;
+ const panes=mk[8];const tot=panes.reduce((a,p)=>a+(p[0]==='c'?0:p[1]),0);const k=Math.min(9,(W*0.32)/Math.max(tot,6));let x=W*0.45-tot*k/2;const y0=50,y1=H-70;
+ panes.forEach(p=>{if(p[0]==='c'){s+=L(x,y0,x,y1,'var(--red)',4,'');return}const w=Math.max(p[0]==='p'?4:6,p[1]*k);
+  if(p[0]==='a')s+=R(x,y0,w,y1-y0,'none',{s:'var(--line)',sw:1})+R(x,y0,w,12,'var(--mute)',{sw:0})+R(x,y1-12,w,12,'var(--mute)',{sw:0})+T(x+w/2,y1+22,`gap ${p[1]}`,{fs:14,a:'middle',c:'var(--mute)'});
+  else if(p[0]==='p')s+=R(x,y0,w,y1-y0,'var(--red)',{sw:0,op:.7});
+  else s+=R(x,y0,w,y1-y0,o.tint||'#9cc7df',{s:'var(--blue)',sw:1.5})+(p[0]==='t'?T(x+w/2,y0-8,'T',{fs:14,a:'middle',b:1,c:'var(--blue)'}):'');
+  x+=w});
+ const xm=W*0.45;const sh=mk[2],vl=mk[4];
+ s+=`<path d="M40 ${y0+20} L${xm-tot*k/2-6} ${y0+60}" stroke="var(--amber)" stroke-width="6" marker-end="url(#ah)"/>`+T(40,y0+10,'Sun 100 %',{fs:16,c:'var(--amber)',b:1});
+ s+=`<path d="M${x+6} ${y0+70} L${x+20+120*sh} ${y0+90+60*sh}" stroke="var(--amber)" stroke-width="${2+6*sh}" marker-end="url(#ah)"/>`+T(x+30,y0+130+60*sh,`Heat in ${Math.round(sh*100)} % (SHGC ${f2(sh)})`,{fs:16,c:'var(--amber)',b:1});
+ s+=`<path d="M40 ${y1-80} L${xm-tot*k/2-6} ${y1-60}" stroke="var(--blue)" stroke-width="4" marker-end="url(#ah)"/><path d="M${x+6} ${y1-58} L${x+150} ${y1-40}" stroke="var(--blue)" stroke-width="${1+4*vl}" marker-end="url(#ah)"/>`+T(x+30,y1-10,`Daylight ${Math.round(vl*100)} %`,{fs:16,c:'var(--blue)',b:1});
+ s+=T(W-14,24,mk[1],{fs:17,a:'end',b:1})+T(W-14,46,`U ${f1(mk[3])} W/m²K · Rw ≈ ${mk[5]} dB`,{fs:16,a:'end',c:'var(--mute)'});
+ s+=T(14,H-14,'Outside',{fs:15,c:'var(--mute)'})+T(W-14,H-14,'Inside',{fs:15,c:'var(--mute)',a:'end'});
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+}
+
+/* ================= FINDER ================= */
+const PRI=[0,1,2,3,4,6,7];
+const fs={app:'facade',clim:'south',coast:false,w:[3,3,3,3,3,0,3,3],sel:null};
+const PRE={budget:[5,2,3,2,3,0,2,2],premium:[1,5,4,3,4,0,4,5],green:[2,3,3,5,3,0,4,3],rental:[4,4,5,2,3,0,2,2]};
+function scoreM(x){
+ const a=APPS.find(q=>q.id===fs.app);const w=fs.w.slice();w[5]=a.mw;
+ if((fs.clim==='north'||fs.clim==='high')&&['facade','roof','masonry','insul','glazing','frame'].includes(fs.app))w[6]+=1;
+ if(fs.clim==='south'&&['roof','glazing'].includes(fs.app))w[6]+=1;
+ let sum=0,mx=0;w.forEach((v,i)=>{sum+=v*x.s[i];mx+=v*5});let sc=mx?100*sum/mx:0;const pen=[];
+ const F=x.f.split(' ');
+ if(F.includes('n')&&fs.clim==='north'){sc-=10;pen.push('Nồm humidity')}
+ if(F.includes('n')&&fs.clim==='high'){sc-=5;pen.push('Damp climate')}
+ if(F.includes('u')&&fs.clim==='central'){sc-=6;pen.push('Strong UV')}else if(F.includes('u')&&fs.clim==='south'){sc-=4;pen.push('UV')}
+ if(F.includes('w')&&fs.clim==='central'){sc-=5;pen.push('Typhoon fixings')}
+ if(fs.coast&&F.includes('s1')){sc-=6;pen.push('Salt: coated or 316 only')}
+ if(fs.coast&&F.includes('s2')){sc-=25;pen.push('Avoid near the sea')}
+ const fail=Object.entries(a.min).some(([k,v])=>x.s[K.indexOf(k)]<v);
+ return{x,sc:clamp(sc,0,100),pen,fail}}
+function finderUI(){
+ $('fApp').innerHTML=APPS.map(a=>`<option value="${a.id}">${a.n}</option>`).join('');
+ $('fClim').innerHTML=CLIM.map(c=>`<button role="radio" data-c="${c.id}" aria-checked="${c.id===fs.clim}" title="${esc(c.d)}">${c.n}</button>`).join('');
+ $('fPri').innerHTML=PRI.map(i=>`<div class="ctl"><label for="fw${i}">${KS[i]} <span id="fwv${i}">${fs.w[i]}</span></label><input type="range" id="fw${i}" min="0" max="5" step="1" value="${fs.w[i]}" style="width:100%"></div>`).join('');
+ $('fApp').addEventListener('change',e=>{fs.app=e.target.value;fs.sel=null;finder()});
+ $('fClim').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fs.clim=b.dataset.c;$('fClim').querySelectorAll('button').forEach(q=>q.setAttribute('aria-checked',q===b));finder()});
+ $('fCoast').addEventListener('change',e=>{fs.coast=e.target.checked;finder()});
+ PRI.forEach(i=>$('fw'+i).addEventListener('input',e=>{fs.w[i]=+e.target.value;$('fwv'+i).textContent=fs.w[i];finder()}));
+ $('fPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fs.w=PRE[b.dataset.p].slice();PRI.forEach(i=>{$('fw'+i).value=fs.w[i];$('fwv'+i).textContent=fs.w[i]});finder()});
+ $('fRank').addEventListener('click',e=>{const b=e.target.closest('.rk');if(!b)return;fs.sel=b.dataset.id;finder()});
+}
+const dots=v=>'●'.repeat(v)+'○'.repeat(5-v);
+function finder(){
+ const all=M.filter(x=>x.a.includes(fs.app)).map(scoreM);const ok=all.filter(r=>!r.fail).sort((a,b)=>b.sc-a.sc),bad=all.filter(r=>r.fail);
+ if(!fs.sel||!ok.find(r=>r.x.id===fs.sel))fs.sel=ok[0]?.x.id;
+ $('fRank').innerHTML=ok.map((r,i)=>{const x=r.x,F=x.f.split(' ');const bd=[];
+  x.s.forEach((v,j)=>{if(v===5&&j!==5&&bd.length<3)bd.push(`<span class="bd g">${KN[j]}</span>`)});
+  if(x.s[4]<=2)bd.push('<span class="bd r">Combustible</span>');if(x.s[3]>=4)bd.push('<span class="bd g">Low carbon</span>');if(F.includes('v'))bd.push('<span class="bd b">Made in Vietnam</span>');
+  r.pen.forEach(p=>bd.push(`<span class="bd a">${esc(p)}</span>`));
+  return`<button class="rk${i===0?' top':''}" data-id="${x.id}" aria-pressed="${x.id===fs.sel}"><span class="n">${i+1}</span><span class="nm"><svg class="sw" viewBox="0 0 18 18" aria-hidden="true"><rect width="18" height="18" fill="url(#${x.p})"/></svg>${esc(x.n)}<small>${esc(x.c)}</small></span><span class="sc">${Math.round(r.sc)}<small>/100</small></span><span class="meter"><i style="width:${r.sc}%"></i></span><span class="badges">${bd.join('')}</span></button>`}).join('')+(bad.length?`<p class="why">Removed because they fail this use (water resistance too low): ${bad.map(r=>esc(r.x.n)).join(', ')}.</p>`:'');
+ const r=ok.find(q=>q.x.id===fs.sel);if(!r)return;const x=r.x;
+ $('fBig').textContent=ok[0].x.n;
+ $('fVer').innerHTML=`Score <b>${Math.round(ok[0].sc)}</b> of 100 for <b>${esc(AN[fs.app].toLowerCase())}</b>, ${esc(CLIM.find(c=>c.id===fs.clim).d)}${fs.coast?', salt spray':''}. Runner-up: ${esc(ok[1]?.x.n||'none')}.`;
+ drawFinder(x);
+ const fit=x.a.map(a=>AN[a]).join(', ');
+ $('fDet').innerHTML=`<h3>${esc(x.n)}</h3><div class="dots">${K.map((k,i)=>`<div><span>${KN[i]}</span><b aria-label="${x.s[i]} of 5">${dots(x.s[i])}</b></div>`).join('')}</div>
+ <div class="facts"><div class="fact g"><b>Tip.</b> ${esc(x.t)}</div><div class="fact r"><b>Watch out.</b> ${esc(x.w)}</div>${r.pen.length?`<div class="fact a"><b>In this climate.</b> ${esc(r.pen.join('; '))}: score lowered.</div>`:''}<div class="fact b"><b>Also fits:</b> ${esc(fit)}</div></div>`;
+}
+function drawFinder(x){
+ const svg=$('svF');const d=layersFor(fs.app,x);$('fLeg').innerHTML='';
+ if(d.dir==='glass'){const id=GMAP[x.id];if(id==='blk'){stack(svg,[{n:'Glass block wall',t:80,p:'pGBlock',hi:1},{n:'Room',t:100,p:'none'}],'h',{left:'Outside',right:'Inside'});return}
+  const mk=GMK.find(q=>q[0]===id).slice();const g=GLZ.find(q=>q[0]===x.id);if(g){mk[2]=g[3];mk[3]=g[4];mk[4]=g[5]}mk[1]=x.n;drawGlass(svg,mk,{tint:x.id==='gti'?'#6f8f86':x.id==='grf'?'#7a95a8':x.id==='gec'?'#5f7d93':x.id==='gpv'?'#1f3a5a':null});
+  $('fLeg').innerHTML='<span><b style="background:var(--amber)"></b>Solar heat</span><span><b style="background:var(--blue)"></b>Daylight</span><span><b style="background:var(--red)"></b>Coating or interlayer</span>';return}
+ if(d.dir==='frame'){drawFrame(svg,x);return}
+ stack(svg,d.L,d.dir,{...d.o,note:'Build-up section, schematic; thin layers enlarged'});
+ $('fLeg').innerHTML='<span><b style="background:var(--red)"></b>Selected material</span><span><b style="background:var(--blue)"></b>Rails, hangers</span>';
+}
+
+/* ================= FACADE STUDIO ================= */
+const ss={ori:'W',wwr:40,base:'stn',body:'pnt',scr:'bzb',gl:'gle',coast:false};
+const swatch=p=>`<svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" fill="${pf(p)}" stroke="var(--line)"/></svg>`;
+function pickRow(el,list,key,cb){el.innerHTML=list.map(o=>`<button data-v="${o[0]}" aria-pressed="${o[0]===ss[key]}">${swatch(o[2])}${esc(o[1])}</button>`).join('');
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ss[key]=b.dataset.v;el.querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',q===b));cb()})}
+function facadeUI(){
+ $('sOri').innerHTML=ORI.map(o=>`<button role="radio" data-o="${o[0]}" aria-checked="${o[0]===ss.ori}">${o[1]}</button>`).join('');
+ $('sOri').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ss.ori=b.dataset.o;$('sOri').querySelectorAll('button').forEach(q=>q.setAttribute('aria-checked',q===b));facade()});
+ const syn=v=>{ss.wwr=clamp(+v||40,15,80);$('sWWR').value=ss.wwr;$('sWWRN').value=ss.wwr;facade()};
+ $('sWWR').addEventListener('input',e=>syn(e.target.value));$('sWWRN').addEventListener('change',e=>syn(e.target.value));
+ pickRow($('zBase'),CLAD.filter(c=>c[0]!=='tim'),'base',facade);pickRow($('zBody'),CLAD,'body',facade);pickRow($('zScr'),SCR,'scr',facade);pickRow($('zGl'),GLZ,'gl',facade);
+ $('sCoast').addEventListener('change',e=>{ss.coast=e.target.checked;facade()});
+}
+const HG=4.2,HF=3.6,NF=3,HP=1.2,FW=5;
+function openings(h,ground){const Ag=ss.wwr/100*FW*h;let hg=Math.min(ground?h-0.8:h-1.1,Ag/3.2),wg=Ag/hg;if(wg>FW-0.5){wg=FW-0.5;hg=Math.min(h-0.3,Ag/wg)}const sill=ground?0:Math.max(0.15,Math.min(0.9,h-0.3-hg));return{wg,hg,sill,Ag:wg*hg}}
+function facade(){
+ const svg=$('fsSv');const [W,H]=dims(svg);const tot=HG+NF*HF+HP;const s=Math.min((W-170)/(FW+2.4),(H-110)/(tot+1.2));
+ const x0=(W-FW*s)/2-10,gy=H-60;const B=CLAD.find(c=>c[0]===ss.base),Bd=CLAD.find(c=>c[0]===ss.body),S=SCR.find(c=>c[0]===ss.scr),G=GLZ.find(c=>c[0]===ss.gl),O=ORI.find(o=>o[0]===ss.ori);
+ let o=R(0,0,W,H,'var(--paper)',{sw:0})+arrowDefs;
+ // sky sun
+ const sunX=ss.ori==='E'?x0-60:ss.ori==='W'?x0+FW*s+60:x0+FW*s/2,sunY=ss.ori==='S'?40:90;
+ if(ss.ori!=='N'){o+=sunIcon(sunX,sunY);for(let i=0;i<4;i++){const ty=gy-HG*s-i*HF*s-HF*s*0.5;o+=`<path d="M${sunX} ${sunY+20} L${x0+FW*s*(ss.ori==='E'?0.2:ss.ori==='W'?0.8:0.5)} ${ty}" stroke="var(--amber)" stroke-width="2" stroke-dasharray="8 8" opacity=".8"/>`}}
+ else o+=T(x0+FW*s/2,34,'North face: little direct sun',{fs:17,a:'middle',c:'var(--mute)'});
+ // neighbours
+ o+=R(x0-1.2*s,gy-(tot+1.5)*s,1.2*s,(tot+1.5)*s,'var(--line)',{sw:0,op:.6})+R(x0+FW*s,gy-(tot-1.5)*s,1.2*s,(tot-1.5)*s,'var(--line)',{sw:0,op:.6});
+ o+=T(x0-0.6*s,gy-20,'neighbour',{fs:14,a:'middle',c:'var(--mute)',rot:-90})+T(x0+FW*s+0.6*s,gy-20,'neighbour',{fs:14,a:'middle',c:'var(--mute)',rot:-90});
+ // ground floor
+ const g0=openings(HG,1);o+=R(x0,gy-HG*s,FW*s,HG*s,pf(B[2]));
+ const gx=x0+(FW-g0.wg)/2*s;o+=R(gx,gy-g0.hg*s,g0.wg*s,g0.hg*s,pf(G[2]),{sw:2})+L(gx+g0.wg*s/2,gy-g0.hg*s,gx+g0.wg*s/2,gy,'var(--ink)',2);
+ let Agu=0;
+ for(let i=0;i<NF;i++){const yb=gy-HG*s-i*HF*s;const op=openings(HF,0);Agu+=op.Ag;o+=R(x0,yb-HF*s,FW*s,HF*s,pf(Bd[2]));
+  const wx=x0+(FW-op.wg)/2*s;o+=R(wx,yb-(op.sill+op.hg)*s,op.wg*s,op.hg*s,pf(G[2]),{sw:2});
+  for(let k=1;k<Math.round(op.wg/1.2);k++)o+=L(wx+k*op.wg/Math.round(op.wg/1.2)*s,yb-(op.sill+op.hg)*s,wx+k*op.wg/Math.round(op.wg/1.2)*s,yb-op.sill*s,'var(--ink)',1.5);
+  o+=R(x0-0.1*s,yb-0.12*s,(FW+0.2)*s,0.24*s,pf('pConc'));}
+ const ty=gy-HG*s-NF*HF*s;o+=R(x0,ty-HP*s,FW*s,HP*s,pf(Bd[2]))+R(x0-0.1*s,ty-HP*s-0.1*s,(FW+0.2)*s,0.15*s,pf('pConc'));
+ if(S[0]!=='none')o+=`<g opacity=".72">${R(x0+0.25*s,ty-0.4*s,(FW-0.5)*s,(NF*HF-0.2)*s+0.4*s,pf(S[2]),{sw:1.5})}</g>`;
+ o+=L(20,gy,W-20,gy,'var(--ink)',3)+R(20,gy,W-40,8,pf('pPaver'),{sw:0});
+ // dims
+ const dy=gy+30;o+=`<path d="M${x0} ${dy} H${x0+FW*s}" stroke="var(--red)" stroke-width="1.5" marker-start="url(#ah)" marker-end="url(#ah)"/>`+T(x0+FW*s/2,dy-6,'5.0',{fs:16,a:'middle',c:'var(--red)',b:1});
+ const dx=x0+FW*s+1.2*s+26;let cy=gy;[[HG,'4.2'],[HF,'3.6'],[HF,'3.6'],[HF,'3.6'],[HP,'1.2']].forEach(d=>{o+=`<path d="M${dx} ${cy} V${cy-d[0]*s}" stroke="var(--red)" stroke-width="1.5" marker-start="url(#ah)" marker-end="url(#ah)"/>`+T(dx+8,cy-d[0]*s/2+6,d[1],{fs:15,c:'var(--red)'});cy-=d[0]*s});
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=o+T(20,H-14,'Front elevation to scale, metres',{fs:15,c:'var(--mute)'});
+ // calc
+ const Ag=g0.Ag+Agu,sf=S[8]||1,Q=O[2]*G[3]*(g0.Ag+Agu*sf);
+ const baseA=FW*HG-g0.Ag,bodyA=FW*NF*HF-Agu+FW*HP,scrA=S[0]==='none'?0:(FW-0.5)*(NF*HF);
+ const gk={gsc:15,gti:20,grf:20,gle:25,igu:30,gec:35}[G[0]];
+ const wt=baseA*B[3]+bodyA*Bd[3]+scrA*S[3]+Ag*gk,co=baseA*B[4]+bodyA*Bd[4]+scrA*S[4]+Ag*gk*1.5*(G[0]==='igu'||G[0]==='gec'?1.3:1);
+ $('sBig').textContent=`${f1(Q/1000)} kW`;
+ const best=O[2]*0.27*(g0.Ag+Agu*0.45);
+ $('sVer').innerHTML=`About <b>${f1(Q/2640)} HP</b> of air-conditioning just to remove the sun through ${f1(Ag)} m² of glass. ${Q>best*1.6?`Low-E double glazing with a screen would cut it to about ${f1(best/1000)} kW.`:'Already close to the best this facade can do.'}`;
+ $('sKv').innerHTML=[['Glass area',`${f1(Ag)} m² (${ss.wwr} %)`],['Peak sun on this face',`${O[2]} W/m² (indicative)`],['Glass SHGC · U',`${f2(G[3])} · ${f1(G[4])} W/m²K`],['Screen shading factor',S[0]==='none'?'none':f2(sf)],['Facade weight',`${f0(wt/1000*10)/10} t`],['Embodied carbon, facade',`${f0(co)} kgCO₂e`]].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+ const tasks=[['Clean glass',0.5]];[B,Bd].forEach(c=>tasks.push([c[5]+' ('+c[1].toLowerCase()+')',c[6]]));if(S[0]!=='none')tasks.push([S[5]+' ('+S[1].toLowerCase()+')',S[6]]);tasks.push(['Replace silicone sealants',18]);
+ if(ss.coast)tasks.forEach(t=>{if(t[1]>1)t[1]=Math.max(1,Math.round(t[1]*0.7))});
+ const seen={};$('sTl').innerHTML=tasks.filter(t=>!seen[t[0]]&&(seen[t[0]]=1)).sort((a,b)=>a[1]-b[1]).map((t,i)=>`<li class="${i===0?'now':''}"><b>Every ${t[1]<1?'3 to 6 months':t[1]===1?'year':t[1]+' years'}</b><span>${esc(t[0])}</span></li>`).join('');
+ const wn=[];
+ if(ss.coast&&[B,Bd,S].some(c=>c[0]==='cor'||c[7]===2))wn.push(['w','Weathering steel near the sea never forms a stable patina. Choose another material.']);
+ if(ss.coast&&[B,Bd,S].some(c=>c[7]===1))wn.push(['a','Salt air: PVDF-coated aluminium, 316 stainless fixings, and wash every 6 months.']);
+ if((ss.ori==='W'||ss.ori==='E')&&S[0]==='none'&&ss.wwr>35)wn.push(['a',`Unshaded ${ss.ori==='W'?'west':'east'} glass over 35 %: add a screen, fins or deep balconies before paying for better glass.`]);
+ if(G[0]==='grf')wn.push(['a','Reflective glass sends glare to neighbours and the street; some cities limit its reflectance.']);
+ if([B,Bd].some(c=>c[0]==='acp'))wn.push(['a','ACP: specify A2 or FR core with a test report; PE core is unsafe on any building.']);
+ if([B,Bd].some(c=>c[0]==='tim')||['tlv','bam'].includes(S[0]))wn.push(['a','Timber and bamboo are combustible: keep away from openings to neighbouring buildings and escape routes.']);
+ wn.push(['b','QCVN 09:2017/BXD (and QCVN 04-3:2026/BXD from 1 Feb 2027) is mandatory only from 2,500 m² floor area, so a townhouse is outside it, but the same physics applies.']);
+ $('sWarn').innerHTML=wn.map(w=>`<div class="fact ${w[0]}">${esc(w[1])}</div>`).join('');
+}
+
+/* ================= FLOORS ================= */
+const ls={room:'bath',fin:'porM',ac:false};
+function floorUI(){
+ $('lRoom').innerHTML=ROOMS.map(r=>`<option value="${r[0]}"${r[0]===ls.room?' selected':''}>${r[1]}</option>`).join('');
+ $('lFin').innerHTML=FIN.map(f=>`<button data-v="${f[0]}" aria-pressed="${f[0]===ls.fin}">${swatch(f[2])}${esc(f[1])}</button>`).join('');
+ $('lRoom').addEventListener('change',e=>{ls.room=e.target.value;floors()});
+ $('lFin').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ls.fin=b.dataset.v;$('lFin').querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',q===b));floors()});
+ $('lUFH').addEventListener('change',e=>{ls.ac=e.target.checked;floors()});
+ const opts=FIN.map(f=>`<option value="${f[0]}">${f[1]}</option>`).join('');$('tA').innerHTML=opts;$('tB').innerHTML=opts;$('tA').value='ewd';$('tB').value='porM';$('tWet').checked=true;
+ ['tA','tB','tWet'].forEach(i=>$(i).addEventListener('change',thresh));
+}
+const build=f=>f[4]+f[5][1]+f[6].reduce((a,e)=>a+e[1],0);
+function floorLayers(){const f=FIN.find(q=>q[0]===ls.fin),r=ROOMS.find(q=>q[0]===ls.room);const wet=r[3];
+ const Lr=[{n:f[1],t:f[4],p:f[2],hi:1,kg:f[9]*f[4]/(f[4]+f[5][1])},{n:f[5][0],t:f[5][1],p:'pPaint',kg:f[9]*f[5][1]/(f[4]+f[5][1])},...f[6].map(e=>({n:e[0],t:e[1],p:'pConc',kg:e[2]}))];
+ if(ls.ac&&!['ewd','spc','cpt'].includes(f[0]))Lr.push({n:'Acoustic mat under screed',t:5,p:'pFabric',kg:1});
+ if(ls.ac&&['ewd','spc','cpt'].includes(f[0]))Lr[1]={...Lr[1],n:'Acoustic underlay',t:Lr[1].t+2};
+ if(f[0]==='wpc')Lr.push({n:'Concrete slab to falls',t:40,p:'pConc',kg:80});else Lr.push({n:wet?'Screed to falls 1–2 % (30 to 60 mm)':'Cement screed',t:wet?45:40,p:'pConc',kg:(wet?45:40)*2});
+ if(wet)Lr.push({n:'Waterproofing membrane, up walls ≥ 150 mm',t:2,show:6,p:'pMembrane',kg:3});
+ Lr.push({n:'RC slab',t:150,p:'pHatch',kg:360,slab:1});return{Lr,f,r}}
+function floors(){
+ const {Lr,f,r}=floorLayers();stack($('svL'),Lr,'v',{top:r[1],bot:'Ceiling below',note:'Section, schematic; thin layers enlarged'});
+ $('lTb').innerHTML=Lr.map(l=>`<tr${l.hi?' style="font-weight:bold"':''}><td>${esc(l.n)}</td><td>${l.t}</td><td>${f0(l.kg)}</td></tr>`).join('')+`<tr><th>Above the slab</th><th>${f0(Lr.filter(l=>!l.slab).reduce((a,l)=>a+l.t,0))}</th><th>${f0(Lr.filter(l=>!l.slab).reduce((a,l)=>a+l.kg,0))}</th></tr>`;
+ const above=Lr.filter(l=>!l.slab).reduce((a,l)=>a+l.t,0);$('lBig').textContent=`${f0(above)} mm`;
+ const ck=[];const wet=r[3],shower=r[0]==='shw',out=r[5];
+ ck.push(f[3]>=r[2]?['ok','✓',`Slip resistance R${f[3]} meets R${r[2]} for a ${r[1].toLowerCase()}.`]:['bad','✕',`R${f[3]} is below the R${r[2]} recommended for a ${r[1].toLowerCase()}. Choose a matt or textured finish.`]);
+ if(wet&&f[7]<1)ck.push(['bad','✕','This finish is not water-resistant enough for a wet room.']);else if(shower&&f[7]<2)ck.push(['bad','✕','Not for inside a shower: water reaches the joints and core.']);else if(wet)ck.push(['ok','✓','Water-resistant finish for this room.']);
+ if(out&&!f[8])ck.push(['bad','✕','Not for outdoors: sun and rain will damage it.']);
+ if(wet)ck.push(['ok','✓','Membrane under the screed, turned up the walls at least 150 mm, and higher (to the shower head) inside the shower. Flood-test 24 to 48 h before tiling.']);
+ if(f[0]==='porP')ck.push(['ref','!','Polished tiles sweat in the northern nồm season and are slippery when wet.']);
+ if(['ewd','spc','cpt'].includes(f[0])&&wet)ck.push(['bad','✕','Wood, vinyl and carpet do not belong in wet rooms.']);
+ if(r[0]==='stair')ck.push(['inf','i','Add contrasting, non-slip nosings at each tread edge (QCVN 10:2024/BXD on accessible stairs).']);
+ if(r[0]==='gar'&&!['epx','porM','stn','trz'].includes(f[0]))ck.push(['ref','!','Garages need oil, tyre and load resistance: epoxy, matt porcelain or granite.']);
+ ck.push(['inf','i',`Finished floor ${f0(above)} mm above slab: keep the same build-up in adjoining dry rooms or use the threshold matcher below.`]);
+ $('lChk').innerHTML=ck.map(c=>`<li class="${c[0]}"><i>${c[1]}</i><span>${c[2]}</span></li>`).join('');
+}
+function thresh(){
+ const A=FIN.find(q=>q[0]===$('tA').value),B=FIN.find(q=>q[0]===$('tB').value),wet=$('tWet').checked;
+ const ba=build(A),bb=build(B),scA=40;const target=wet?15:0;const scB=scA+ba-bb-target;const ok=scB>=25;
+ const svg=$('svT');let o=R(0,0,700,260,'var(--paper)',{sw:0})+arrowDefs;const k=1.6,base=210;
+ const draw=(x,w,f,sc,lab)=>{let y=base-sc*k;let s=R(x,y,w,sc*k,pf('pConc'));const bed=f[5][1]+f[6].reduce((a,e)=>a+e[1],0);s+=R(x,y-bed*k,w,bed*k,pf('pPaint'));y-=bed*k;s+=R(x,y-f[4]*k,w,f[4]*k,pf(f[2]),{sw:2,s:'var(--red)'});return{s,top:y-f[4]*k}};
+ o+=R(30,base,640,40,pf('pHatch'));const a=draw(30,300,A,scA),b=draw(370,300,B,Math.max(scB,5));o+=a.s+b.s+R(330,base-110,40,110,pf('pTimber'))+T(350,base-118,'door',{fs:14,a:'middle',c:'var(--mute)'});
+ o+=L(30,a.top,670,a.top,'var(--blue)',1.5,'6 5')+T(40,a.top-8,'Room A level',{fs:15,c:'var(--blue)'});
+ if(Math.abs(a.top-b.top)>1)o+=`<path d="M650 ${a.top} V${b.top}" stroke="var(--red)" stroke-width="2" marker-start="url(#ah)" marker-end="url(#ah)"/>`+T(640,(a.top+b.top)/2+6,`${f0(Math.abs(ba+scA-bb-Math.max(scB,5)))} mm`,{fs:16,a:'end',c:'var(--red)',b:1});
+ o+=T(180,250,A[1],{fs:15,a:'middle'})+T(520,250,B[1],{fs:15,a:'middle'});svg.innerHTML=o;
+ $('tOut').innerHTML=`<div class="facts"><div class="fact b">Room A build-up above screed: <b>${ba} mm</b> on a 40 mm screed. Room B finish and bed: <b>${bb} mm</b>.</div><div class="fact ${ok?'g':'w'}">${ok?`Lay Room B's screed at <b>${f0(scB)} mm</b>${wet?' (average, with falls to the drain)':''} so the floors ${wet?'step down 15 mm into the wet room':'meet flush'}.`:`Room B's screed would be only ${f0(Math.max(scB,0))} mm: too thin (aim for 25 mm or more). Recess the slab in the wet room by ${f0(25-scB+10)} mm or more at the structural stage.`}</div><div class="fact a">${wet?'A 10 to 20 mm step or a linear drain at the door keeps water in. For a step-free accessible bathroom, use a level threshold with a linear drain instead.':'A flush threshold avoids trips; a 5 mm bevelled strip covers the joint.'} ${PRA}</div></div>`;
+}
+
+/* ================= COMPARE ================= */
+function compareUI(){
+ const cats=[...new Set(M.map(x=>x.c))].sort();const opts=cats.map(c=>`<optgroup label="${c}">${M.filter(x=>x.c===c).map(x=>`<option value="${x.id}">${esc(x.n)}</option>`).join('')}</optgroup>`).join('');
+ ['cA','cB','cC'].forEach(i=>{$(i).innerHTML=(i==='cC'?'<option value="">None</option>':'')+opts;$(i).addEventListener('change',compare)});
+ $('cA').value='cbr';$('cB').value='aac';$('cC').value='clt';
+ const P={wall:['cbr','aac','clt'],floor:['porP','ewd','spc'],clad:['acp','trc','fcb'],top:['hgr','qtz','sin']};
+ $('cPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=P[b.dataset.p];$('cA').value=p[0];$('cB').value=p[1];$('cC').value=p[2];compare()});
+ $('bTb').innerHTML=BASE.map(r=>`<tr>${r.map((c,i)=>i?`<td>${c}</td>`:`<th>${c}</th>`).join('')}</tr>`).join('');
+}
+function compare(){
+ const sel=[$('cA').value,$('cB').value,$('cC').value].filter(Boolean).map(id=>MI[id]);const col=['var(--red)','var(--blue)','var(--ok)'];
+ const cx=320,cy=290,rad=190;let o='';
+ for(let r=1;r<=5;r++)o+=`<polygon points="${K.map((k,i)=>{const a=-Math.PI/2+i*2*Math.PI/8;return`${cx+Math.cos(a)*rad*r/5},${cy+Math.sin(a)*rad*r/5}`}).join(' ')}" fill="none" stroke="var(--line)"/>`;
+ K.forEach((k,i)=>{const a=-Math.PI/2+i*2*Math.PI/8;o+=L(cx,cy,cx+Math.cos(a)*rad,cy+Math.sin(a)*rad,'var(--line)');const tx=cx+Math.cos(a)*(rad+22),ty=cy+Math.sin(a)*(rad+22)+6;o+=T(tx,ty,['Affordable','Durable','Low upkeep','Low carbon','Fire safe','Water resistant','Comfort','Natural look'][i],{fs:19,a:Math.abs(Math.cos(a))<0.2?'middle':Math.cos(a)>0?'start':'end',b:1})});
+ sel.forEach((x,j)=>{o+=`<polygon points="${x.s.map((v,i)=>{const a=-Math.PI/2+i*2*Math.PI/8;return`${cx+Math.cos(a)*rad*v/5},${cy+Math.sin(a)*rad*v/5}`}).join(' ')}" fill="${col[j]}" fill-opacity=".14" stroke="${col[j]}" stroke-width="3"/>`});
+ $('svR').innerHTML=o;
+ const rows=[['Group',x=>esc(x.c)],...K.map((k,i)=>[KN[i],x=>`<span style="letter-spacing:2px">${dots(x.s[i])}</span>`]),['Total (equal weights)',x=>`<b>${Math.round(x.s.reduce((a,b)=>a+b,0)/40*100)}</b>/100`],['Best uses',x=>esc(x.a.map(a=>AN[a]).join('; '))],['Tip',x=>esc(x.t)],['Watch out',x=>esc(x.w)]];
+ $('cTb').innerHTML=`<thead><tr><th></th>${sel.map((x,j)=>`<th style="border-top:6px solid ${col[j]}">${esc(x.n)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><th>${r[0]}</th>${sel.map(x=>`<td>${r[1](x)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+}
+
+/* ================= GLASS ================= */
+const gs={loc:'bal',mk:'ltt',A:6};
+function glassUI(){
+ $('gLoc').innerHTML=GLOC.map(l=>`<option value="${l[0]}"${l[0]===gs.loc?' selected':''}>${esc(l[1])}</option>`).join('');
+ $('gMk').innerHTML=GMK.map(g=>`<button data-v="${g[0]}" aria-pressed="${g[0]===gs.mk}">${esc(g[1])}</button>`).join('');
+ $('gLoc').addEventListener('change',e=>{gs.loc=e.target.value;glass()});
+ $('gMk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gs.mk=b.dataset.v;$('gMk').querySelectorAll('button').forEach(q=>q.setAttribute('aria-pressed',q===b));glass()});
+ const syn=v=>{gs.A=clamp(+v||6,1,40);$('gA').value=gs.A;$('gAN').value=gs.A;glass()};$('gA').addEventListener('input',e=>syn(e.target.value));$('gAN').addEventListener('change',e=>syn(e.target.value));
+ $('gTypes').innerHTML=GT.map(g=>`<div class="gt">${gsvg(g[1])}<h3>${esc(g[0])}</h3><p>${esc(g[2])}</p><p class="why" style="margin-top:6px"><b>Note:</b> ${esc(g[3])}</p></div>`).join('');
+}
+function gsvg(k){let s='';const G='#9cc7df';
+ if(k==='float')s=R(20,60,260,26,'#8a9097',{sw:0})+R(20,52,260,10,G,{s:'var(--blue)'})+T(150,104,'molten glass floats on molten tin',{fs:13,a:'middle',c:'var(--mute)'})+[0,1,2].map(i=>`<path d="M${200+i*20} 20 l14 26 l-28 0z" fill="${G}" stroke="var(--blue)"/>`).join('')+T(20,30,'annealed breaks into shards',{fs:13,c:'var(--mute)'});
+ if(k==='film')s=R(110,10,80,90,G,{s:'var(--blue)'})+R(190,10,4,90,'var(--red)',{sw:0})+`<path d="M150 55 l-30 -30 M150 55 l30 -35 M150 55 l-25 35 M150 55 l35 30" stroke="var(--ink)"/>`;
+ if(k==='lam')s=R(100,10,100,90,G,{s:'var(--blue)'})+`<g stroke="var(--ink)" fill="none">${[0,40,80,130,180,230,280,320].map(a=>{const r=a*Math.PI/180;return`<path d="M150 55 L${150+Math.cos(r)*48} ${55+Math.sin(r)*44}"/>`}).join('')}<circle cx="150" cy="55" r="14"/><circle cx="150" cy="55" r="28"/></g>`+T(150,108,'cracks held by the PVB',{fs:12,a:'middle',c:'var(--mute)'});
+ if(k==='clean')s=R(100,10,100,90,G,{s:'var(--blue)'})+sunIcon(50,35)+`<path d="M110 20 v70 M125 15 v80 M140 25 v70" stroke="#e4f2fa" stroke-width="4"/>`+T(205,60,'rain sheets off',{fs:13,c:'var(--mute)'});
+ if(k==='chrom')s=['#cfe6f2','#7aa6bf','#3e5f74'].map((c,i)=>R(40+i*80,15,60,80,c,{s:'var(--blue)'})).join('')+T(150,108,'clear → tinted on demand',{fs:13,a:'middle',c:'var(--mute)'});
+ if(k==='tint')s=[['#7fae96','green'],['#7d9fd1','blue'],['#a98a68','bronze'],['#7b8187','grey']].map((c,i)=>R(20+i*68,15,56,72,c[0],{s:'var(--ink)'})+T(48+i*68,104,c[1],{fs:13,a:'middle',c:'var(--mute)'})).join('');
+ if(k==='temp'){s=R(100,10,100,90,G,{s:'var(--blue)'});for(let x=100;x<200;x+=8)s+=L(x,10,x+4,100,'var(--ink)',.6);for(let y=10;y<100;y+=8)s+=L(100,y,200,y+3,'var(--ink)',.6);s+=T(150,108,'small blunt cubes',{fs:12,a:'middle',c:'var(--mute)'})}
+ if(k==='block'){for(let i=0;i<5;i++)for(let j=0;j<3;j++)s+=R(50+i*40,10+j*30,38,28,pf('pGBlock'),{sw:1})}
+ if(k==='wool')s=R(40,25,220,60,pf('pInsul'),{sw:1})+T(150,104,'fibre insulation',{fs:13,a:'middle',c:'var(--mute)'});
+ if(k==='igu')s=R(110,10,10,90,G,{s:'var(--blue)'})+R(120,10,40,90,'none',{s:'var(--line)'})+R(120,10,40,10,'var(--mute)',{sw:0})+R(120,90,40,10,'var(--mute)',{sw:0})+R(160,10,10,90,G,{s:'var(--blue)'})+L(119,10,119,100,'var(--red)',3)+T(140,60,'gap',{fs:13,a:'middle',c:'var(--mute)'});
+ return`<svg viewBox="0 0 300 110" aria-hidden="true">${s}</svg>`}
+function glass(){
+ const mk=GMK.find(g=>g[0]===gs.mk),lc=GLOC.find(l=>l[0]===gs.loc);drawGlass($('svG'),mk);
+ const Q=gs.A*mk[2]*600;$('gBig').textContent=`${f0(Q)} W`;
+ const ck=[];
+ if(lc[2]&&!mk[6])ck.push(['bad','✕','Needs toughened (safety) glass here.']);
+ if(lc[3]&&!mk[7])ck.push(['bad','✕','Needs laminated glass here so the pane stays in place after breaking.']);
+ if((!lc[2]||mk[6])&&(!lc[3]||mk[7]))ck.push(['ok','✓','Safety requirement met for this location.']);
+ ck.push(['inf','i',lc[4]]);
+ if(mk[6])ck.push(['ref','!','Toughened at height or over people: ask for heat-soak testing (EN 14179) against nickel-sulphide breakage.']);
+ if(mk[3]<2)ck.push(['ok','✓','Double glazing: much less heat through the glass in air-conditioned rooms and quieter rooms.']);
+ if(mk[2]>0.6)ck.push(['ref','!','High SHGC: fine on north faces or under deep shade; hot on east and west.']);
+ $('gChk').innerHTML=ck.map(c=>`<li class="${c[0]}"><i>${c[1]}</i><span>${esc(c[2])}</span></li>`).join('');
+ const mx=Math.max(...GMK.map(g=>g[2]));$('gBars').innerHTML=GMK.map(g=>`<div class="bar"><em class="bl">${esc(g[1])}</em><div><span class="${g[0]===gs.mk?'r':''}" style="width:${g[2]/mx*100}%">${f0(gs.A*g[2]*600)} W</span></div></div>`).join('');
+}
+
+/* ================= METALS ================= */
+const gm={a:'Copper',b:'Zinc, hot-dip galvanised',e:0.15};
+function metalsUI(){
+ $('mCards').innerHTML=MC.map(c=>`<div class="mc">${sample(c[1],c[2])}<div class="in"><h3>${esc(c[0])}</h3><p>${esc(c[3])}</p><div class="${/PDF/.test(c[4])?'warnx':'tipx'}">${esc(c[4])}</div></div></div>`).join('');
+ const opts=GAL.map(g=>`<option>${esc(g[0])}</option>`).join('');$('gmA').innerHTML=opts;$('gmB').innerHTML=opts;$('gmA').value=gm.a;$('gmB').value=gm.b;
+ $('gmE').innerHTML=[[0.15,'Harsh: outdoor, coastal'],[0.25,'Normal: sheltered, indoor'],[0.5,'Controlled: dry, AC']].map(e=>`<button role="radio" data-e="${e[0]}" aria-checked="${e[0]===gm.e}">${e[1]}</button>`).join('');
+ $('gmE').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gm.e=+b.dataset.e;$('gmE').querySelectorAll('button').forEach(q=>q.setAttribute('aria-checked',q===b));galv()});
+ ['gmA','gmB'].forEach(i=>$(i).addEventListener('change',galv));
+}
+function galv(){
+ const A=GAL.find(g=>g[0]===$('gmA').value),B=GAL.find(g=>g[0]===$('gmB').value);const d=Math.abs(A[1]-B[1]);const an=A[1]>B[1]?A:B,ca=an===A?B:A;
+ const ok=d<=gm.e;$('gmBig').textContent=`${f2(d)} V`;$('gmBig').style.color=ok?'var(--ok)':'var(--red)';
+ $('gmVer').innerHTML=d===0?'Same metal: no galvanic cell.':ok?`Within the ${f2(gm.e)} V limit. Still keep water from standing in the joint.`:`Over the ${f2(gm.e)} V limit. <b>${esc(an[0])}</b> will corrode. Isolate with EPDM or nylon washers and sleeves, paint both metals, or change the fixing. If you must mix, make the small part (screws) the more noble metal.`;
+ let o='';const x0=330,x1=660,sc=(x1-x0)/1.8,rh=30,y0=60;
+ o+=T(x0,30,'← more noble (protected)',{fs:16,c:'var(--mute)'})+T(x1,30,'corrodes →',{fs:16,c:'var(--mute)',a:'end'});
+ GAL.forEach((g,i)=>{const y=y0+i*rh,x=x0+g[1]*sc,hit=g===A||g===B;if(hit)o+=R(10,y-20,680,rh-2,g===an&&d>gm.e?'var(--redbg)':'var(--bluebg)',{sw:0,rx:4});
+  o+=T(20,y,g[0],{fs:19,b:hit,h:0})+L(x0,y-6,x1,y-6,'var(--line)')+`<circle cx="${x}" cy="${y-6}" r="${hit?9:5}" fill="${hit?(g===A?'var(--red)':'var(--blue)'):'var(--mute)'}"/>`+T(x0-10,y,f2(g[1]),{fs:16,a:'end',c:'var(--mute)',h:0})});
+ const ya=y0+GAL.indexOf(A)*rh-6,yb=y0+GAL.indexOf(B)*rh-6,xa=x0+A[1]*sc,xb=x0+B[1]*sc;
+ if(d>0)o+=`<path d="M${xa} ${ya} L${xb} ${yb}" stroke="${ok?'var(--ok)':'var(--red)'}" stroke-width="3" stroke-dasharray="6 5"/>`;
+ o+=T(20,y0+GAL.length*rh+16,`Difference ${f2(d)} V · corrodes: ${an[0]}`,{fs:20,b:1,c:ok?'var(--ok)':'var(--red)'});
+ $('svM').innerHTML=o;
+}
+
+/* ================= CERAMICS ================= */
+function ceramicsUI(){
+ const syn=v=>{const w=clamp(+v||0.4,0.1,18);$('kW').value=w;$('kWN').value=w;cer(w)};$('kW').addEventListener('input',e=>syn(e.target.value));$('kWN').addEventListener('change',e=>syn(e.target.value));
+ $('kCards').innerHTML=KC.map(c=>`<div class="mc">${sample(c[1])}<div class="in"><h3>${esc(c[0])}</h3><p>${esc(c[2])}</p><div class="tipx">${esc(c[3])}</div></div></div>`).join('');
+ claySvg();
+}
+function cer(w){
+ const gi=KG.findIndex(g=>w<=g[0]);const g=KG[gi];
+ $('kLad').innerHTML=KG.map((q,i)=>`<div class="${i===gi?'on':''}"><b>${q[1]}</b>${i===0?'≤ 0.5 %':i===4?'> 10 %':`${KG[i-1][0]} to ${q[0]} %`}</div>`).join('');
+ $('kOut').innerHTML=`<div class="facts"><div class="fact ${gi<=1?'g':gi<=3?'a':'r'}"><b>${g[1]}: ${esc(g[2])}.</b> ${esc(g[3])}.</div><div class="fact b">Group from ISO 13006 (dry-pressed tiles). Ceramic tiles are Group 2 products under QCVN 16:2023/BXD, tested for absorption, strength and abrasion before sale.</div></div>`;
+ const W=760,H=440,x0=80,x1=600,y0=24,y1=370,tx=t=>x0+(t-850)/(1450-850)*(x1-x0),ly=a=>y0+(Math.log10(25)-Math.log10(Math.max(a,0.04)))/(Math.log10(25)-Math.log10(0.04))*(y1-y0);
+ let o=R(x0,y0,x1-x0,y1-y0,'var(--bg)',{s:'var(--line)'});
+ [900,1000,1100,1200,1300,1400].forEach(t=>o+=L(tx(t),y0,tx(t),y1,'var(--line)')+T(tx(t),y1+22,t+'',{fs:17,a:'middle',c:'var(--mute)'}));
+ [0.1,0.5,3,10,20].forEach(a=>o+=L(x0,ly(a),x1,ly(a),'var(--line)')+T(x0-8,ly(a)+5,a+' %',{fs:17,a:'end',c:'var(--mute)'}));
+ KB.forEach((k,i)=>{o+=R(tx(k[1]),ly(k[4]),tx(k[2])-tx(k[1]),Math.max(8,ly(k[3])-ly(k[4])),pf(k[5]),{op:.85})});KB.forEach(k=>{const v=k[0]==='Vitreous china';o+=T(v?tx(k[1])-6:tx(k[2])+6,v?ly(0.25):ly(k[4])+18+({Brick:-20,Faience:30,Earthenware:-2}[k[0]]||0),k[0],{fs:18,b:1,a:v?'end':'start'})});
+ o+=L(x0,ly(w),x1,ly(w),'var(--red)',2.5,'8 5')+T(x1-6,ly(w)-8,`your tile ${w} %`,{fs:17,a:'end',c:'var(--red)',b:1});
+ o+=T(22,y0+170,'Water absorption (log scale)',{fs:16,c:'var(--mute)',rot:-90,a:'middle'})+T((x0+x1)/2,H-6,'Firing temperature, °C',{fs:16,c:'var(--mute)',a:'middle'});
+ $('svK').innerHTML=o;
+}
+function claySvg(){
+ let o=arrowDefs+R(0,0,1200,560,'var(--paper)',{sw:0});const gy=470;
+ o+=R(0,gy,1200,90,pf('pEarth'),{sw:0});o+=R(560,gy-6,640,14,pf('pPaver'),{sw:1});
+ // house body
+ o+=R(120,250,380,220,pf('pBrick'));o+=R(200,320,90,110,pf('pGlass'),{sw:2})+R(340,320,90,150,pf('pTimber'),{sw:2});
+ o+=R(120,430,380,40,pf('pGlazedBrick'));
+ o+=`<path d="M90 255 L310 110 L530 255Z" fill="url(#pClayRoof)" stroke="var(--ink)" stroke-width="2"/>`;
+ // annex with terracotta rainscreen
+ o+=R(500,200,240,270,pf('pTerra'))+R(500,180,250,20,pf('pConc'));o+=R(560,260,120,90,pf('pGlass'),{sw:2});
+ // cut-away hollow block
+ o+=R(740,200,40,270,pf('pHollow'))+T(760,190,'section',{fs:13,a:'middle',c:'var(--mute)'});
+ // stair tower breeze blocks
+ o+=R(780,150,160,320,pf('pBreeze'))+R(775,140,170,14,pf('pConc'));
+ // garden wall + planter terracotta
+ o+=R(980,400,180,70,pf('pBrick'))+`<path d="M1040 400 l10 -40 h40 l10 40z" fill="#c8693f" stroke="var(--ink)"/>`+`<path d="M1070 360 q-10 -40 10 -60 q5 30 -10 60" fill="#4f7d3a"/>`;
+ const lab=(x,y,tx,ty,t)=>L(x,y,tx,ty-6,'var(--ink)',1.2)+`<circle cx="${x}" cy="${y}" r="4" fill="var(--red)"/>`+T(tx,ty,t,{fs:18,b:1});
+ o+=lab(250,180,40,50,'Clay roof tiles: wire or clip in storm areas');
+ o+=lab(160,290,20,140,'Brick walls');
+ o+=lab(300,450,30,545,'Glazed brick tile base');
+ o+=lab(620,230,520,80,'Terracotta rainscreen');
+ o+=lab(760,300,830,60,'Hollow clay block');
+ o+=lab(860,260,960,110,'Ventilation blocks');
+ o+=lab(900,470,900,545,'Interlocking pavers');
+ o+=lab(1070,380,1000,300,'Terracotta planter');
+ $('svC').innerHTML=o;
+}
+
+/* ================= POLYMERS ================= */
+function polymersUI(){
+ let o=arrowDefs+R(0,0,700,460,'var(--paper)',{sw:0});
+ o+=R(60,40,80,400,pf('pConc'))+R(560,40,80,400,pf('pConc'))+R(60,40,580,70,pf('pConc'))+R(140,110,420,330,pf('pBrick'));
+ o+=R(140,240,420,200,pf('pPaint'),{op:.95})+T(350,350,'plaster',{fs:20,a:'middle',c:'var(--mute)'});
+ const mesh=(x,y,w,h)=>R(x,y,w,h,pf('pHatch'),{s:'var(--blue)',sw:2,op:.55});
+ o+=mesh(110,110,60,330)+mesh(530,110,60,330)+mesh(140,85,420,50);
+ o+=`<path d="M110 150 H140" stroke="var(--red)" stroke-width="2" marker-start="url(#ah)" marker-end="url(#ah)"/><path d="M140 150 H170" stroke="var(--red)" stroke-width="2" marker-start="url(#ah)" marker-end="url(#ah)"/>`+T(140,180,'≥ 150 | 150',{fs:19,a:'middle',c:'var(--red)',b:1});
+ o+=T(100,30,'RC column',{fs:20,a:'middle'})+T(600,30,'RC column',{fs:20,a:'middle'})+T(350,75,'RC beam',{fs:20,a:'middle'})+T(350,200,'brick or AAC infill',{fs:20,a:'middle'});
+ o+=L(560,300,660,300,'var(--blue)',1.5)+T(690,282,'mesh strip',{fs:20,a:'end',c:'var(--blue)',b:1})+T(690,306,'across joint',{fs:20,a:'end',c:'var(--blue)',b:1});
+ o+=`<path d="M300 140 l6 18 l-4 14 l5 16" stroke="var(--red)" stroke-width="2" fill="none"/>`+T(330,160,'crack that mesh stops',{fs:18,c:'var(--red)'});
+ $('svP').innerHTML=o;
+ $('pUse').innerHTML=PIPE.map((p,i)=>`<button role="radio" data-i="${i}" aria-checked="${i===1}">${p[1]}</button>`).join('');
+ const pp=i=>{$('pOut').innerHTML=`<div class="fact b" style="margin-top:12px">${esc(PIPE[i][2])}</div>`};pp(1);
+ $('pUse').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('pUse').querySelectorAll('button').forEach(q=>q.setAttribute('aria-checked',q===b));pp(+b.dataset.i)});
+ $('pCards').innerHTML=PC.map(c=>`<div class="mc">${sample(c[1])}<div class="in"><h3>${esc(c[0])}</h3><p>${esc(c[2])}</p></div></div>`).join('');
+}
+
+/* ================= GREEN ================= */
+const ws={t:'aac',i:'none',A:300};const nfs={f:'pub',l:'hn',s:12,p:2030};
+function greenUI(){
+ $('wT').innerHTML=WALL.map(w=>`<option value="${w[0]}">${esc(w[1])}</option>`).join('');$('wT').value=ws.t;
+ $('wI').innerHTML=INS.map(w=>`<option value="${w[0]}">${esc(w[1])}</option>`).join('');
+ $('wT').addEventListener('change',e=>{ws.t=e.target.value;wall()});$('wI').addEventListener('change',e=>{ws.i=e.target.value;wall()});
+ const syn=v=>{ws.A=clamp(+v||300,20,2000);$('wA').value=ws.A;$('wAN').value=ws.A;wall()};$('wA').addEventListener('input',e=>syn(e.target.value));$('wAN').addEventListener('change',e=>syn(e.target.value));
+ $('nF').innerHTML=[['pub','Public or state capital'],['pri','Private']].map(f=>`<button role="radio" data-v="${f[0]}" aria-checked="${f[0]===nfs.f}">${f[1]}</button>`).join('');
+ $('nP').innerHTML=[[2025,'Target to 2025 (past)'],[2030,'Target to 2030 (now)']].map(f=>`<button role="radio" data-v="${f[0]}" aria-checked="${f[0]===nfs.p}">${f[1]}</button>`).join('');
+ $('nL').innerHTML=NLOC.map(l=>`<option value="${l[0]}">${esc(l[1])}</option>`).join('');
+ const seg=(id,k,num)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;nfs[k]=num?+b.dataset.v:b.dataset.v;$(id).querySelectorAll('button').forEach(q=>q.setAttribute('aria-checked',q===b));nonfired()});
+ seg('nF','f');seg('nP','p',1);$('nL').addEventListener('change',e=>{nfs.l=e.target.value;nonfired()});
+ const sy=v=>{nfs.s=clamp(Math.round(+v)||1,1,60);$('nS').value=nfs.s;$('nSN').value=nfs.s;nonfired()};$('nS').addEventListener('input',e=>sy(e.target.value));$('nSN').addEventListener('change',e=>sy(e.target.value));
+ $('gFil').innerHTML=[['all','All'],['v','Vietnamese'],['g','Low carbon'],['t','High-tech']].map((f,i)=>`<button role="radio" data-v="${f[0]}" aria-checked="${i===0}">${f[1]}</button>`).join('');
+ $('gFil').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('gFil').querySelectorAll('button').forEach(q=>q.setAttribute('aria-checked',q===b));gcards(b.dataset.v)});gcards('all');
+}
+function gcards(f){const tg={v:'<span class="bd b">Vietnamese</span>',g:'<span class="bd g">Low carbon</span>',t:'<span class="bd a">High-tech</span>'};
+ $('gCards').innerHTML=GC.filter(c=>f==='all'||c[2].split(' ').includes(f)).map(c=>`<div class="mc">${sample(c[1])}<div class="in"><h3>${esc(c[0])}</h3><div class="badges" style="margin-bottom:8px">${c[2].split(' ').map(t=>tg[t]).join('')}</div><p>${esc(c[3])}</p><div class="tipx">${esc(c[4])}</div><div class="warnx">${esc(c[5])}</div></div></div>`).join('')}
+function wallCalc(t,i){const w=WALL.find(q=>q[0]===t),n=INS.find(q=>q[0]===i);const Ls=n[3]?[...n[2].slice().reverse(),...w[2]]:[...w[2],...n[2]];
+ let Rt=0.17,kg=0,co=0;Ls.forEach(l=>{Rt+=l[1]/1000/l[2];kg+=l[1]/1000*l[3];co+=l[1]/1000*l[3]*l[4]});return{Ls,R:Rt,U:1/Rt,kg,co,w,n}}
+function wall(){
+ const c=wallCalc(ws.t,ws.i);stack($('svW'),c.Ls.map(l=>({n:l[0],t:l[1],p:l[5],hi:l===c.w[2].find(q=>!/plaster|board/i.test(q[0]))||c.n[2].includes(l)&&/EPS|PIR|wool/i.test(l[0])})),'h',{sun:1});
+ $('wBig').textContent=`${f0(c.co*ws.A)} kgCO₂e`;
+ $('wKv').innerHTML=[['Per m² of wall',`${f0(c.co)} kgCO₂e`],['Weight',`${f0(c.kg)} kg/m²`],['Thermal resistance R',`${f2(c.R)} m²K/W`],['U-value',`${f2(c.U)} W/m²K`],['Thickness',`${f0(c.Ls.reduce((a,l)=>a+l[1],0))} mm`]].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+ $('wVer').innerHTML=`<div class="fact ${c.R>=0.56?'g':'a'}" style="margin-top:10px">${c.R>=0.56?'Meets':'Below'} the external-wall minimum R of 0.56 m²K/W in QCVN 09:2017/BXD (buildings of 2,500 m² or more) ${VER}.${ws.t==='clt'?' CLT also stores about 0.7 t of biogenic CO₂ per m³ of timber, not counted here.':''}</div>`;
+ const all=WALL.map(w=>({w,c:wallCalc(w[0],ws.i)}));const mx=Math.max(...all.map(a=>a.c.co));
+ $('wBars').innerHTML='<div class="why">Embodied carbon per m², with the same insulation</div>'+all.map(a=>`<div class="bar"><em class="bl">${esc(a.w[1])}</em><div><span class="${a.w[0]===ws.t?'r':a.c.co<mx*0.4?'g':''}" style="width:${Math.max(8,a.c.co/mx*100)}%">${f0(a.c.co)} · U ${f2(a.c.U)}</span></div></div>`).join('');
+}
+function nonfired(){
+ const loc=NLOC.find(l=>l[0]===nfs.l)[2];const tall=nfs.s>=9;let locR=0,tallR=0;
+ if(nfs.p===2025){if(nfs.f==='pub')locR=loc;if(tall)tallR=80}else{if(nfs.f==='pub')locR=100;if(tall)tallR=90}
+ const req=Math.max(locR,tallR);$('nBig').textContent=req?(req===100?'100 %':`≥ ${req} %`):'Encouraged';
+ $('nVer').innerHTML=req?`At least <b>${req} %</b> of the masonry (by volume of walling) should be non-fired: AAC, concrete blocks or wall panels.${nfs.f==='pri'&&tall?` The 9-storey rule is read here as applying whatever the funding ${VER}.`:''} Works with special needs that cannot use non-fired materials need approval.`:'No fixed share for a privately funded building under 9 storeys; the State encourages using as much non-fired masonry as possible.';
+ $('nBars').innerHTML=[['Location rule',locR],['9 storeys or more',tallR],['Required',req]].map(b=>`<div class="bar"><em class="bl">${b[0]}</em><div><span class="${b[0]==='Required'?'r':''}" style="width:${Math.max(b[1],6)}%">${b[1]?b[1]+' %':'–'}</span></div></div>`).join('');
+}
+
+/* ================= TIPS ================= */
+function tipsUI(){
+ $('tFil').innerHTML=[['all','All'],['t','Tips'],['f','Facts'],['m','Myths']].map((f,i)=>`<button role="radio" data-v="${f[0]}" aria-checked="${i===0}">${f[1]}</button>`).join('');
+ const draw=f=>{$('tCards').innerHTML=TIPS.filter(t=>f==='all'||t[0]===f).map(t=>`<button class="fl${t[0]==='m'?' myth':t[0]==='f'?' fct':''}" aria-pressed="false"><span class="fi"><span class="fa2"><small>${t[0]==='t'?'Tip':t[0]==='m'?'Myth':'Fact'} · ${esc(t[3])}</small><b>${esc(t[1])}</b><small>Tap to turn</small></span><span class="fb2"><small>${t[0]==='m'?'The truth':'Why'}</small>${esc(t[2])}</span></span></button>`).join('')};draw('all');
+ $('tFil').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('tFil').querySelectorAll('button').forEach(q=>q.setAttribute('aria-checked',q===b));draw(b.dataset.v)});
+ $('tCards').addEventListener('click',e=>{const b=e.target.closest('.fl');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+ $('tChk').innerHTML=SPEC.map((s,i)=>`<li><label><input type="checkbox" data-i="${i}"> ${esc(s)}</label></li>`).join('');
+ const cnt=()=>{const n=$('tChk').querySelectorAll('input:checked').length;$('tChkN').textContent=`${n} of ${SPEC.length} checked${n===SPEC.length?': ready to issue.':''}`};$('tChk').addEventListener('change',cnt);cnt();
+}
+
+/* ================= CHECK, QUIZ, TABS ================= */
+$('srcBody').innerHTML=SRC.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><span class="st ${SST[r[2]][0]}">${SST[r[2]][1]}</span></td></tr>`).join('');
+let qi=0,qs=0;
+function quiz(){const q=QZ[qi];$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;$('qP').style.width=(100*qi/QZ.length)+'%';$('qQ').textContent=q[0];$('qF').innerHTML='';$('qNext').hidden=true;
+ const ord=q[1].map((t,i)=>i).sort(()=>Math.random()-0.5);$('qO').innerHTML=ord.map(i=>`<button class="opt" data-i="${i}">${esc(q[1][i])}</button>`).join('')}
+$('qO').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=QZ[qi],ok=+b.dataset.i===q[2];if(ok)qs++;$('qO').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.classList.add('right')});if(!ok)b.classList.add('wrong');$('qF').innerHTML=`<div class="fb"><b>${ok?'Correct.':'Not quite.'}</b> ${esc(q[3])}</div>`;$('qNext').hidden=false;$('qNext').textContent=qi===QZ.length-1?'See result':'Next question'});
+$('qNext').addEventListener('click',()=>{qi++;if(qi>=QZ.length){$('qP').style.width='100%';$('qN').textContent='Finished';$('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;$('qO').innerHTML='';$('qF').innerHTML='';$('qNext').hidden=false;$('qNext').textContent='Start again';qi=-1;qs=0;return}quiz()});
+
+const NAMES=['finder','facade','floors','compare','glass','metals','ceramics','polymers','green','tips','check','docs','quiz'];
+const redraw=()=>{const on=document.querySelector('section.tab.on')?.id;if(on==='finder')finder();if(on==='facade')facade();if(on==='floors'){floors();thresh()}if(on==='compare')compare();if(on==='glass')glass();if(on==='metals')galv();if(on==='ceramics')cer(+$('kW').value);if(on==='green'){wall();nonfired()}};
+function show(id){if(!NAMES.includes(id))id='finder';document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);requestAnimationFrame(redraw)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+let rt;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rt);rt=requestAnimationFrame(redraw)});['figF','figS','figL','figG'].forEach(i=>ro.observe($(i)));ro.observe(document.body);
+finderUI();facadeUI();floorUI();compareUI();glassUI();metalsUI();ceramicsUI();polymersUI();greenUI();tipsUI();quiz();show(location.hash.slice(1)||'finder');
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>
