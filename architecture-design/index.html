@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Architecture design explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical design-office guide; calm, exact, no hype.
+   IDEA: the portfolio's "Architecture design" index page turned into a working map: every topic link kept, each mapped to Vietnamese rules, plus the high-rise apartment mind-map as a clickable design brief.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red + construction blue, amber for "Verify"; Arial 20px, same family as the rest of the series.
+   LAYOUT: full width; tabs for topics, structure map, tower check, cities, source check, links, self-test. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);
+ --ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222);
+ --cSite:light-dark(#d5e8d4,#1f3a24);--sSite:light-dark(#82b366,#6fbf5a);
+ --cFunc:light-dark(#fff2cc,#3a3214);--sFunc:light-dark(#d6b656,#e0c060);
+ --cShape:light-dark(#e1d5e7,#30243a);--sShape:light-dark(#9673a6,#b88fd0);
+ --cUnit:light-dark(#f8cecc,#3e1f1f);--sUnit:light-dark(#b85450,#e07a75);
+ --cHub:light-dark(#1ba1e2,#1688c0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:20px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,3.4vw,44px)}h2{font-size:30px}h3{font-size:22px}
+h2.sub{font-size:26px;margin:34px 0 10px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:86ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:16px}
+.sib{font-size:17px;margin:14px 0 0}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 18px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,g[tabindex]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:90ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:24px;align-items:start}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:1101px){.calc>.fa{position:sticky;top:76px}}
+.fig{position:relative;border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{display:block;width:100%;height:auto}
+.fig.mmw{overflow-x:auto}.fig.mmw>svg{min-width:980px}
+.fig.tall{height:clamp(460px,72vh,780px)}.fig.tall>svg{position:absolute;inset:0;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:16px;color:var(--mute);margin-top:10px}
+.legend b{display:inline-block;width:18px;height:14px;vertical-align:middle;margin-right:6px;border-radius:3px;border:2px solid}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:14px}.ctl>label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:17px;margin-bottom:4px}
+.ctl>label span{font-weight:normal;color:var(--mute);font-size:15px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:40px}
+input[type=number],input[type=search]{width:110px;font:18px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right;min-height:44px}
+input[type=search]{text-align:left;width:100%;max-width:520px}
+.sel{font:18px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.tog{display:flex;gap:10px;align-items:center;font-size:18px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--ok);flex:none}
+.btn{font:bold 17px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:0 1 auto;font:bold 16px Arial,sans-serif;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.facts{display:grid;gap:10px;margin-top:12px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:18px}
+.fact small{display:block;color:var(--mute);font-size:15px}
+.fact.r{border-color:var(--red);background:var(--redbg)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber);background:var(--amberbg)}.fact.g{border-color:var(--ok)}
+.flag{display:inline-block;font-size:14px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+.st{font-size:14px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}.st.fp{background:var(--paper);color:var(--mute);border:1px solid var(--line)}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;font-size:18px}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{background:var(--paper)}
+/* topic cards */
+.tbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:18px;margin-top:10px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg);display:flex;flex-direction:column;gap:8px;border-top:6px solid var(--line)}
+.card[data-c=type]{border-top-color:var(--blue)}.card[data-c=env]{border-top-color:var(--red)}.card[data-c=strat]{border-top-color:var(--ok)}
+.card h3{font-size:21px;display:flex;gap:10px;align-items:baseline}.card h3 .n{color:var(--mute);font-size:16px;flex:none}
+.card p{font-size:18px;margin:0}
+.card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:17px;border-radius:4px}
+.card .vn b{display:block;font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
+.card .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.card .acts a{font-size:16px}
+.card .was{font-size:14px;color:var(--mute)}
+.cat{font-size:13px;font-weight:bold;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.pn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-top:26px}
+.pn a{display:block;border:2px solid var(--red);border-radius:10px;padding:14px 18px;text-decoration:none;color:var(--ink);background:var(--redbg)}
+.pn a b{display:block;color:var(--red);font-size:15px;text-transform:uppercase;letter-spacing:.05em}
+.pn a:hover{background:var(--red);color:#fff}.pn a:hover b{color:#fff}
+.count{color:var(--mute);font-size:17px}
+/* mind map */
+.mm text{font-family:Arial,Helvetica,sans-serif;pointer-events:none}
+.mm .node{cursor:pointer}
+.mm .node rect{stroke-width:2;transition:stroke-width .15s}
+.mm .node:hover rect{stroke-width:4}
+.mm .node.sel rect{stroke:var(--blue);stroke-width:5}
+.mm .node.done rect{fill:var(--okbg)}
+.mm .node.dim{opacity:.25}
+.mm .lnk{fill:none;stroke:var(--mute);stroke-width:2}
+.prog{display:grid;gap:8px;margin-top:12px}
+.prog .bar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 60px;gap:10px;align-items:center;font-size:16px}
+.prog .bar div{background:var(--paper);border-radius:4px;height:22px;overflow:hidden;border:1px solid var(--line)}
+.prog .bar span{display:block;height:100%;transition:width .3s}
+.prog .bar em{font-style:normal;text-align:right;font-weight:bold}
+.dtitle{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.dtitle i{flex:none;width:18px;height:18px;border-radius:4px;border:2px solid}
+.dpanel ul{font-size:18px}
+.rule{border-left:6px solid var(--red);background:var(--redbg);padding:8px 12px;border-radius:4px;font-size:17px;margin:10px 0}
+.rule.p{border-color:var(--mute);background:var(--paper)}.rule.v{border-color:var(--amber);background:var(--amberbg)}
+/* tower */
+.cnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin:14px 0}
+.cn{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper)}
+.cn b{display:block;font-size:clamp(26px,2.8vw,36px);line-height:1.05;color:var(--blue);white-space:nowrap}.cn span{font-size:15px;color:var(--mute)}
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:17px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.chk li i{font-style:normal;font-weight:bold;font-size:20px;line-height:1.2}
+.chk li.ok{border-color:var(--ok)}.chk li.ok i{color:var(--ok)}
+.chk li.bad{border-color:var(--red);background:var(--redbg)}.chk li.bad i{color:var(--red)}
+.chk li.ref{border-color:var(--amber)}.chk li.ref i{color:var(--amber)}
+.chk li.inf{border-color:var(--blue)}.chk li.inf i{color:var(--blue)}
+.chk small{display:block;color:var(--mute);font-size:14px}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:20px;margin-bottom:6px}.lk ol,.lk ul{margin:0;padding-left:26px}.lk li{padding:6px 0;border-bottom:1px solid var(--line);font-size:18px}.lk li:last-child{border:0}
+.lk ul.plain{list-style:none;padding:0}
+.quiz{max-width:900px}
+.q{font-size:24px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:20px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+.why{font-size:16px;color:var(--mute)}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 14px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:24px;line-height:1}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:17px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+[hidden]{display:none!important}
+@media(max-width:600px){body{font-size:18px}th,td{padding:8px}.prog .bar{grid-template-columns:minmax(0,120px) minmax(0,1fr) 50px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Architecture design explorer</h1>
+  <p>The uploaded page "Architecture design" is the index of a portfolio site: 20 topic links, a previous and next page link, and a mind-map of how a high-rise apartment is put together. Every one of those 22 links is kept here. Each topic is mapped to the Vietnamese regulation or standard that governs it, the mind-map is redrawn as a clickable design brief with the rule behind each item, and a tower quick check turns the main apartment rules into numbers.</p>
+  <div class="chips"><span class="chip">QCVN 04:2021/BXD apartments, consolidated 95/VBHN-BXD (2026)</span><span class="chip">QCVN 06:2022/BXD fire safety, consolidated 92/VBHN-BXD (2026)</span><span class="chip">QCVN 01:2026/BXD planning (from 1 Jan 2027)</span><span class="chip">QCVN 09:2017/BXD → QCVN 04-3:2026/BXD (from 1 Feb 2027)</span><span class="chip">QCVN 16:2023/BXD materials</span><span class="chip">QCVN 10:2024/BXD accessibility</span><span class="chip">HCMC Decision 81/2026 · Hanoi Decision 73/2024</span></div>
+  <p class="sib">Sister pages: <a href="../setback/" target="_blank" rel="noopener noreferrer">Setback</a>, <a href="../density/" target="_blank" rel="noopener noreferrer">Density</a>, <a href="../far/" target="_blank" rel="noopener noreferrer">Flexible FAR</a>, <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation and orientation</a>, <a href="../components/" target="_blank" rel="noopener noreferrer">Building components</a>, <a href="../unit-design/" target="_blank" rel="noopener noreferrer">Apartment unit design</a>, <a href="../kitchen/" target="_blank" rel="noopener noreferrer">Kitchen</a>, <a href="../lowrise/" target="_blank" rel="noopener noreferrer">Low-rise building</a>, <a href="../bathroom/" target="_blank" rel="noopener noreferrer">Bathroom</a> and <a href="../siteplan/" target="_blank" rel="noopener noreferrer">Site plan</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="topics" aria-selected="true">20 design topics</button>
+ <button role="tab" data-tab="map" aria-selected="false">High-rise apartment map</button>
+ <button role="tab" data-tab="tower" aria-selected="false">Tower quick check</button>
+ <button role="tab" data-tab="cities" aria-selected="false">HCMC vs Hanoi</button>
+ <button role="tab" data-tab="check" aria-selected="false">Source check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">All links and documents</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ TOPICS ============ -->
+<section class="tab on" id="topics" role="tabpanel">
+ <p class="lead">All 20 topics from the page, in the original order. "Open source page" goes to the original link from the PDF. The blue box names the Vietnamese rule that governs the topic; the last button opens the matching page in this series where one exists. Filter by group or search by word or standard number.</p>
+ <div class="tbar">
+  <div class="seg" id="catSeg" role="group" aria-label="Filter by group">
+   <button data-c="all" aria-pressed="true">All 20</button>
+   <button data-c="type" aria-pressed="false">Building types</button>
+   <button data-c="env" aria-pressed="false">Envelope and materials</button>
+   <button data-c="strat" aria-pressed="false">Design strategy and space</button>
+  </div>
+  <input type="search" id="tSearch" placeholder="Search, e.g. hospital, QCVN 06, shading" aria-label="Search topics">
+  <span class="count" id="tCount"></span>
+ </div>
+ <div class="cards" id="tCards"></div>
+ <h2 class="sub">Page navigation from the PDF</h2>
+ <div class="pn">
+  <a href="https://sites.google.com/view/sontranarchitectprojectdirecto/urbanmaster-planning" target="_blank" rel="noopener noreferrer"><b>← Previous page</b>Urban and master planning</a>
+  <a href="#" id="toMap"><b>On this page</b>Residence architecture structure: the high-rise apartment mind-map</a>
+  <a href="https://sites.google.com/view/sontranarchitectprojectdirecto/architecture-design/apartment-architecture" target="_blank" rel="noopener noreferrer"><b>Next page →</b>Apartment architecture</a>
+ </div>
+</section>
+
+<!-- ============ MAP ============ -->
+<section class="tab" id="map" role="tabpanel">
+ <p class="lead">"Residence architecture structure" from page 2 of the PDF, redrawn with spelling corrected. Click any box to see what to decide, the Vietnamese rule behind it and the page in this series that goes deeper. Tick "Covered in my design" to use the map as a checklist for your own project.</p>
+ <div class="calc">
+  <div>
+   <div class="tbar" style="margin-top:0">
+    <div class="seg" id="brSeg" role="group" aria-label="Highlight a branch">
+     <button data-b="all" aria-pressed="true">All branches</button>
+     <button data-b="site" aria-pressed="false">Site plan</button>
+     <button data-b="func" aria-pressed="false">Functional layout</button>
+     <button data-b="shape" aria-pressed="false">Building shape</button>
+     <button data-b="unit" aria-pressed="false">Apartment units</button>
+    </div>
+    <label class="tog"><input type="checkbox" id="onlyReq"> Only items with a binding rule</label>
+   </div>
+   <div class="fig mmw"><svg class="mm" id="mm" viewBox="0 0 1500 940" role="img" aria-label="Mind-map of a high-rise apartment design: site plan, functional layout, building shape and apartment units"></svg></div>
+   <div class="legend"><span><b style="border-color:var(--sSite);background:var(--cSite)"></b>Site plan and master plan</span><span><b style="border-color:var(--sFunc);background:var(--cFunc)"></b>Functional layout</span><span><b style="border-color:var(--sShape);background:var(--cShape)"></b>Building shape</span><span><b style="border-color:var(--sUnit);background:var(--cUnit)"></b>Apartment units</span><span><b style="border-color:var(--ok);background:var(--okbg)"></b>Covered in my design</span></div>
+  </div>
+  <div class="fa">
+   <div class="panel dpanel" id="dPanel"></div>
+   <div class="panel" style="margin-top:16px">
+    <h3>Design brief progress</h3>
+    <div class="prog" id="prog"></div>
+    <div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn" id="mmAll">Tick all</button><button class="btn" id="mmReset">Clear ticks</button><button class="btn" id="mmCopy">Copy open items</button></div>
+    <div class="why" id="copyMsg" style="margin-top:8px"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TOWER ============ -->
+<section class="tab" id="tower" role="tabpanel">
+ <p class="lead">A first check of an apartment tower on a podium against the numeric rules on the map: lifts, firefighting lift, stairs, community space, parking, clear height, setback and FAR cap. The section is drawn to scale from your values (plans assumed square). It is a feasibility aid, not a fire design.</p>
+ <div class="calc">
+  <div>
+   <div class="fig tall"><svg id="secSvg" role="img" aria-label="To-scale section of the tower and podium"></svg></div>
+   <div class="legend"><span><b style="border-color:var(--sFunc);background:var(--cFunc)"></b>Podium (non-residential)</span><span><b style="border-color:var(--sUnit);background:var(--cUnit)"></b>Residential floors</span><span><b style="border-color:var(--mute);background:var(--paper)"></b>Basements</span><span style="color:var(--red)">Dashed red: 28 m, 46 m, 50 m, 150 m thresholds</span></div>
+   <div class="cnum" id="tNums"></div>
+  </div>
+  <div class="fa panel">
+   <div class="ctl"><label for="iCity">City</label><select class="sel" id="iCity"><option value="hcm">Ho Chi Minh City</option><option value="hn">Hanoi</option></select></div>
+   <div class="ctl"><label for="iSite">Plot area <span>m²</span></label><div class="row"><input type="range" id="rSite" min="1000" max="30000" step="100"><input type="number" id="iSite" min="300" max="100000"></div></div>
+   <div class="ctl"><label for="iN">Storeys above ground <span>total</span></label><div class="row"><input type="range" id="rN" min="5" max="60" step="1"><input type="number" id="iN" min="2" max="80"></div></div>
+   <div class="ctl"><label for="iP">Podium storeys <span>shops, lobby, amenities</span></label><div class="row"><input type="range" id="rP" min="0" max="8" step="1"><input type="number" id="iP" min="0" max="10"></div></div>
+   <div class="ctl"><label for="iHP">Podium floor-to-floor <span>m</span></label><div class="row"><input type="range" id="rHP" min="3.6" max="6" step="0.1"><input type="number" id="iHP" min="3" max="8" step="0.1"></div></div>
+   <div class="ctl"><label for="iH">Typical floor-to-floor <span>m</span></label><div class="row"><input type="range" id="rH" min="2.9" max="4" step="0.05"><input type="number" id="iH" min="2.7" max="5" step="0.05"></div></div>
+   <div class="ctl"><label for="iSl">Slab, beams and ceiling <span>mm deducted for clear height</span></label><div class="row"><input type="range" id="rSl" min="200" max="900" step="10"><input type="number" id="iSl" min="100" max="1500" step="10"></div></div>
+   <div class="ctl"><label for="iPF">Podium footprint <span>m²</span></label><div class="row"><input type="range" id="rPF" min="300" max="15000" step="50"><input type="number" id="iPF" min="100" max="60000"></div></div>
+   <div class="ctl"><label for="iTF">Tower floor plate <span>m² gross</span></label><div class="row"><input type="range" id="rTF" min="300" max="4000" step="10"><input type="number" id="iTF" min="100" max="10000"></div></div>
+   <div class="ctl"><label for="iU">Apartments per floor</label><div class="row"><input type="range" id="rU" min="2" max="24" step="1"><input type="number" id="iU" min="1" max="40"></div></div>
+   <div class="ctl"><label for="iA">Average usable area per apartment <span>m²</span></label><div class="row"><input type="range" id="rA" min="25" max="200" step="1"><input type="number" id="iA" min="20" max="400"></div></div>
+   <div class="ctl"><label for="iPP">People per apartment <span>your assumption</span></label><div class="row"><input type="range" id="rPP" min="1" max="6" step="0.1"><input type="number" id="iPP" min="1" max="8" step="0.1"></div></div>
+   <div class="ctl"><label for="iB">Basement levels <span>3.3 m each assumed</span></label><div class="row"><input type="range" id="rB" min="0" max="6" step="1"><input type="number" id="iB" min="0" max="8"></div></div>
+   <label class="tog"><input type="checkbox" id="iSoc"> Social or resettlement housing</label>
+  </div>
+ </div>
+ <h2 class="sub">Checks</h2>
+ <ul class="chk" id="tChk"></ul>
+ <div class="note"><b>Fire height (chiều cao PCCC).</b> QCVN 06:2022 measures it from the lowest fire-truck access road to the lower edge of the openable window in the external wall of the top storey, leaving out a top technical floor. This page uses the floor level of the top residential storey as a stand-in, so a result close to 28 m or 50 m needs the exact figure from your sections.</div>
+</section>
+
+<!-- ============ CITIES ============ -->
+<section class="tab" id="cities" role="tabpanel">
+ <p class="lead">The technical rules on this page are national, so they are the same in both cities. What differs is the architecture rule, the planning look-up, transit-oriented development (TOD) bonuses and the climate your façade has to deal with.</p>
+ <div class="scroll"><table><thead><tr><th style="width:20%">Topic</th><th>Ho Chi Minh City</th><th>Hanoi</th></tr></thead><tbody id="cityTbl"></tbody></table></div>
+</section>
+
+<!-- ============ CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <p class="lead">What the PDF says, checked. The page itself has no technical figures: it is a list of titles and a diagram. The findings below cover spelling, items placed in the wrong branch, and which Vietnamese rule applies where the titles use foreign terms ("bungalow", "retail design standard", "social house").</p>
+ <div class="scroll"><table><thead><tr><th style="width:28%">PDF says</th><th>Finding</th><th style="width:110px">Status</th></tr></thead><tbody id="srcBody"></tbody></table></div>
+ <p class="why" style="margin-top:12px"><span class="st fix">Corrected</span> spelling or placement fixed on this page. <span class="st up">Mapped</span> foreign term or general topic tied to the Vietnamese rule. <span class="st ver">Verify</span> could not be confirmed against an official text. <span class="st ok">Correct</span> as written.</p>
+</section>
+
+<!-- ============ DOCS ============ -->
+<section class="tab" id="docs" role="tabpanel">
+ <div class="links">
+  <div class="lk"><h3>All links from the PDF (22)</h3><ol id="pdfLinks"></ol></div>
+  <div class="lk"><h3>Apartment, fire and planning rules</h3><ul class="plain">
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/95-vbhn-bxd-2026.pdf" target="_blank" rel="noopener noreferrer">QCVN 04:2021/BXD apartment buildings, consolidated 95/VBHN-BXD (2026)</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/6/31-bxd-kem.pdf" target="_blank" rel="noopener noreferrer">Amendment 01:2026 to QCVN 04:2021 (EV parking, from 15 Dec 2026)</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/92-vbhn-bxd.signed.pdf" target="_blank" rel="noopener noreferrer">QCVN 06:2022/BXD fire safety, consolidated 92/VBHN-BXD (2026)</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/46-bxd-kem.pdf" target="_blank" rel="noopener noreferrer">QCVN 01:2026/BXD urban and rural planning</a></li>
+   <li><a href="https://dns1.moc.gov.vn/Images/FileVanBan/BXD_06-2024-TT-BXD_01082024.pdf" target="_blank" rel="noopener noreferrer">QCVN 10:2024/BXD accessible buildings</a></li>
+   <li><a href="https://thuvienphapluat.vn/tcvn/Xay-dung/QCXDVN-05-2008-BXD-Nha-o-cong-trinh-cong-cong-An-toan-sinh-mang-suc-khoe-908005.aspx" target="_blank" rel="noopener noreferrer">QCXDVN 05:2008/BXD safety of life and health (guard heights)</a></li>
+   <li><a href="https://hethongphapluat.com/decree-no-100-2024-nd-cp-dated-july-26-2024-on-elaborating-law-on-housing-pertaining-to-social-housing-development-and-management/dieu-27" target="_blank" rel="noopener noreferrer">Decree 100/2024/ND-CP, Article 27 (social housing unit sizes)</a></li>
+   <li><a href="https://thuvienphapluat.vn/van-ban/Tai-nguyen-Moi-truong/Circular-05-2025-TT-BTNMT-promulgating-national-technical-regulation-on-domestic-municipal-wastewater-647847.aspx" target="_blank" rel="noopener noreferrer">QCVN 14:2025/BTNMT domestic wastewater</a></li>
+  </ul></div>
+  <div class="lk"><h3>Envelope, energy, climate and materials</h3><ul class="plain">
+   <li><a href="https://policy.asiapacificenergy.org/sites/default/files/National%20Technical%20Regulation%20on%20Energy%20Efficiency%20Buildings.pdf" target="_blank" rel="noopener noreferrer">QCVN 09:2017/BXD energy efficiency (English)</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/61-bxd-kem.pdf" target="_blank" rel="noopener noreferrer">QCVN 04-3:2026/BXD energy efficient buildings (from 1 Feb 2027)</a></li>
+   <li><a href="https://sxd.travinh.gov.vn/SiteFolders/sxd/1449/Thong%20tu%20so%2002-2022-tt-bxd_qcvn.pdf" target="_blank" rel="noopener noreferrer">QCVN 02:2022/BXD climate data for construction</a></li>
+   <li><a href="https://hethongphapluat.com/tieu-chuan-quoc-gia-tcvn-9258-2012-ve-chong-nong-cho-nha-o-huong-dan-thiet-ke.html" target="_blank" rel="noopener noreferrer">TCVN 9258:2012 heat protection for dwellings</a></li>
+   <li><a href="https://caselaw.vn/van-ban-phap-luat/462580-tieu-chuan-quoc-gia-tcvn-5687-2024-ve-thong-gio-dieu-hoa-khong-khi-yeu-cau-thiet-ke-nam-2024" target="_blank" rel="noopener noreferrer">TCVN 5687:2024 ventilation and air conditioning</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/138-vbhn-bxd.signed.pdf" target="_blank" rel="noopener noreferrer">QCVN 16:2023/BXD building materials, consolidated 138/VBHN-BXD (2026)</a></li>
+   <li><a href="https://thuvienphapluat.vn/van-ban/EN/Xay-dung-Do-thi/Circular-04-2023-TT-BXD-National-technical-regulations-on-products-and-goods-of-building-materials/577815/tieng-anh.aspx" target="_blank" rel="noopener noreferrer">Circular 04/2023/TT-BXD issuing QCVN 16:2023 (English)</a></li>
+   <li><a href="https://resourcehub.bakermckenzie.com/en/resources/global-sustainable-buildings/asia-pacific/vietnam/topics/green-certification" target="_blank" rel="noopener noreferrer">Green building certification in Vietnam (LOTUS, EDGE, LEED): overview</a></li>
+   <li><a href="https://edgebuildings.com/wp-content/uploads/2023/11/IFC0077-2023-Vietnam-Green-Building-Market-Maturity-Sheet.pdf" target="_blank" rel="noopener noreferrer">IFC EDGE: Vietnam green building market sheet (2023)</a></li>
+  </ul></div>
+  <div class="lk"><h3>Design standards by building type</h3><ul class="plain">
+   <li><a href="https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-4451-2012-Dwellings-Basic-principles-for-design-920764.aspx?tab=1" target="_blank" rel="noopener noreferrer">TCVN 4451:2012 dwellings, basic design principles</a></li>
+   <li><a href="https://tnmt.langson.gov.vn/upload/105376/20241021/tcvn_13967_2024_nha_o_rieng_le_yc_thiet_ke_42ca0.pdf" target="_blank" rel="noopener noreferrer">TCVN 13967:2024 individual houses</a></li>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-4470-2012-Benh-vien-da-khoa-Tieu-chuan-thiet-ke-908251.aspx" target="_blank" rel="noopener noreferrer">TCVN 4470:2012 general hospitals</a></li>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-9213-2012-Benh-vien-quan-huyen-Tieu-chuan-thiet-ke-911697.aspx" target="_blank" rel="noopener noreferrer">TCVN 9213:2012 district hospitals</a></li>
+   <li><a href="https://rangdong.com.vn/uploads/tailieu/Tai_lieu_chieu_sang/19705_TCVN-3907_2011_XD-truong-mam-non.pdf" target="_blank" rel="noopener noreferrer">TCVN 3907:2011 kindergartens (PDF)</a></li>
+   <li><a href="https://hethongphapluat.com/tieu-chuan-viet-nam-tcvn-8793-2011-ve-truong-tieu-hoc-yeu-cau-thiet-ke.html" target="_blank" rel="noopener noreferrer">TCVN 8793:2011 primary schools</a></li>
+   <li><a href="https://thuvienphapluat.vn/tcvn/xay-dung/tcvn-8794-2011-truong-trung-hoc-yeu-cau-thiet-ke-901835.aspx" target="_blank" rel="noopener noreferrer">TCVN 8794:2011 secondary schools</a></li>
+   <li><a href="https://dns1.moc.gov.vn/Images/editor/files/Duthao/2025/Truong%20mam%20non%20%E2%80%93%20yeu%20cau%20thiet%20ke.pdf" target="_blank" rel="noopener noreferrer">Draft revision: kindergartens (Ministry of Construction, 2025)</a></li>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-4601-2012-Cong-so-co-quan-hanh-chinh-nha-nuoc-Yeu-cau-thiet-ke-907722.aspx" target="_blank" rel="noopener noreferrer">TCVN 4601:2012 government office buildings</a></li>
+   <li><a href="https://dns2.moc.gov.vn/Images/DuThao/1.TCVN%204319-C%C3%B4ng%20tr%C3%ACnh%20c%C3%B4ng%20c%E1%BB%99ng-Nguy%C3%AAn%20t%E1%BA%AFc%20c%C6%A1%20b%E1%BA%A3n%20%C4%91%E1%BB%83%20thi%E1%BA%BFt%20k%E1%BA%BF.pdf" target="_blank" rel="noopener noreferrer">TCVN 4319 public buildings, basic principles (draft revision)</a></li>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-9211-2012-Cho-Tieu-chuan-thiet-ke-907526.aspx" target="_blank" rel="noopener noreferrer">TCVN 9211:2012 markets</a></li>
+   <li><a href="https://dns1.moc.gov.vn/Images/DuThao/Sieu%20thi%20%E2%80%93%20yeu%20cau%20thiet%20ke.pdf" target="_blank" rel="noopener noreferrer">Supermarkets, design requirements (draft standard)</a></li>
+   <li><a href="https://caselaw.vn/van-ban-phap-luat/259311-tieu-chuan-viet-nam-tcvn-5065-1990-ve-khach-san-tieu-chuan-thiet-ke-nam-1990" target="_blank" rel="noopener noreferrer">TCVN 5065:1990 hotels, design standard</a></li>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Linh-vuc-khac/TCVN-4391-2015-Khach-san-Xep-hang-915306.aspx" target="_blank" rel="noopener noreferrer">TCVN 4391:2015 hotel classification (incl. resorts)</a></li>
+  </ul></div>
+  <div class="lk"><h3>City rules, permits and look-up</h3><ul class="plain">
+   <li><a href="https://luatvietnam.vn/xay-dung/quyet-dinh-81-2026-qd-ubnd-tp-ho-chi-minh-quy-che-quan-ly-kien-truc-do-thi-454291-d2.html" target="_blank" rel="noopener noreferrer">HCMC Decision 81/2026/QĐ-UBND, architecture rules</a></li>
+   <li><a href="https://hethongphapluat.com/quyet-dinh-73-2024-qd-ubnd-ve-quy-che-quan-ly-kien-truc-thanh-pho-ha-noi.html" target="_blank" rel="noopener noreferrer">Hanoi Decision 73/2024/QĐ-UBND, architecture rules</a></li>
+   <li><a href="https://thongtinquyhoach.hochiminhcity.gov.vn/ban-do-quy-hoach" target="_blank" rel="noopener noreferrer">HCMC planning information map</a></li>
+   <li><a href="https://quyhoach.hanoi.vn" target="_blank" rel="noopener noreferrer">Hanoi planning portal</a></li>
+   <li><a href="https://qlda.gxd.vn/van-ban/luat/luat-xay-dung-135-2025" target="_blank" rel="noopener noreferrer">Construction Law 135/2025/QH15</a></li>
+   <li><a href="https://cdn.haiphong.gov.vn/gov-hpg/6866/tintuc/2026/7/nghi-dinh-217_2026_nd-cp639189458744453590.pdf" target="_blank" rel="noopener noreferrer">Decree 217/2026/NĐ-CP with permit form appendices (PDF)</a></li>
+   <li><a href="https://dichvucong.gov.vn" target="_blank" rel="noopener noreferrer">National Public Service Portal: file applications online</a></li>
+  </ul></div>
+  <div class="lk"><h3>This series</h3><ul class="plain" id="serList"></ul></div>
+ </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz"><div class="why" id="qN"></div><div class="progress"><div id="qP"></div></div><div class="q" id="qQ"></div><div id="qO"></div><div id="qF"></div><button class="btn dark" id="qNext" hidden>Next question</button></div>
+</section>
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> QCVN 04:2021/BXD with Amendment 01:2026 (consolidated 95/VBHN-BXD); QCVN 06:2022/BXD with Amendment 1:2023 (consolidated 92/VBHN-BXD); QCVN 01:2026/BXD; QCVN 02:2022/BXD; QCVN 09:2017/BXD and QCVN 04-3:2026/BXD; QCVN 10:2024/BXD; QCVN 16:2023/BXD; QCXDVN 05:2008/BXD; the TCVN design standards listed under All links and documents; HCMC Decision 81/2026/QĐ-UBND; Hanoi Decision 73/2024/QĐ-UBND. Original topic pages: the portfolio links in the uploaded PDF.</p>
+ <p style="margin:0">Checked on 5 Dec 2026. A learning aid, not a design calculation. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text; "Practice" marks common office practice, not a rule. The tower section is to scale from the values you enter.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=(v,d=0)=>Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const V='<span class="flag">Verify</span>',PR='<span class="flag" style="color:var(--mute);border-color:var(--mute)">Practice</span>';
+const A=(u,t)=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+
+/* ---------- tabs ---------- */
+const tabs=[...document.querySelectorAll('nav.tabs button')];
+function showTab(id){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(id==='tower')drawSec();}
+tabs.forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('toMap').onclick=e=>{e.preventDefault();showTab('map');scrollTo({top:0,behavior:'smooth'})};
+
+/* ---------- series ---------- */
+const SER={set:['../setback/','Setback Explorer'],den:['../density/','Density Explorer'],far:['../far/','Flexible FAR Explorer'],ven:['../ventilation/','Ventilation and Orientation Explorer'],com:['../components/','Building Components Explorer'],unit:['../unit-design/','Apartment Unit Design Standard'],kit:['../kitchen/','Kitchen Design Explorer'],low:['../lowrise/','Low-rise Building Explorer'],bath:['../bathroom/','Bathroom Design Explorer'],site:['../siteplan/','Site Plan Explorer']};
+$('serList').innerHTML=Object.values(SER).map(s=>`<li>${A(s[0],s[1])}</li>`).join('');
+const ser=k=>k&&SER[k]?A(SER[k][0],SER[k][1]+' ↗'):'';
+
+/* ---------- topics ---------- */
+const BASE='https://sites.google.com/view/sontranarchitectprojectdirecto/architecture-design/';
+const T=[
+ ['Material architecture','material-architecture','env','Choosing finishes and structure materials for durability, climate and fire behaviour.','QCVN 16:2023/BXD: listed building materials need a conformity mark before use. Reaction to fire of wall, ceiling and floor finishes on escape routes: QCVN 06:2022 (fire hazard classes).',['com']],
+ ['Podium building design','podium-architecture','type','A low base of shops, lobby and amenities with one or more towers above.','QCVN 01:2026: podium and tower each meet the setback and density limits for their own height; FAR is counted together (cap 13, or 18 under 2.5.3.5, for buildings of 46 m or more). QCVN 06:2022: fire separation between podium uses and the residential part.',['set','den','far']],
+ ['Resort architecture design','resort-architecture-design','type','Hotels and resorts: guest rooms, public areas, back-of-house and landscape.','TCVN 5065:1990 hotel design (old; a revision has been drafted) and TCVN 4391:2015 hotel classification, which includes resorts. Fire safety by QCVN 06:2022 group F1.2.',['ven']],
+ ['Bungalow building design','bungalows-architecture-design','type','Single-storey guest or holiday units, usually inside a resort.','"Bungalow" is not a Vietnamese building type. Treat a resort bungalow as part of the resort (TCVN 4391:2015) and a private one as an individual house (TCVN 13967:2024).',['low']],
+ ['Office architecture','office-architecture-design','type','Workplaces: floor plate depth, core, flexibility, daylight.','TCVN 4601:2012 covers state administrative offices only. Private offices follow the general public-building rules (TCVN 4319, revision in draft), QCVN 06:2022 and QCVN 09:2017 → QCVN 04-3:2026 for energy.',['ven']],
+ ['Biophilic design','biophilic-architecture-design','strat','Bringing plants, daylight, water and natural materials into buildings.','No binding rule. Green space on the plot is set by QCVN 01:2026 and the detailed plan; voluntary rating systems (LOTUS, EDGE, LEED) give credit for it.',['ven','site']],
+ ['Residential building design','lowrise-residential-architecture-design','type','Low-rise housing: townhouses, villas, row houses (the link goes to the low-rise page).','TCVN 13967:2024 individual houses; TCVN 4451:2012 dwellings; city architecture rules for floors, setbacks and projections.',['low','set','den']],
+ ['Sustainable design','sustainable-design','strat','Energy, water, materials and carbon across the building life.','Binding: QCVN 09:2017/BXD for buildings of 2,500 m² or more, replaced by QCVN 04-3:2026/BXD from 1 Feb 2027. Voluntary: LOTUS (Vietnam Green Building Council), EDGE, LEED.',['ven']],
+ ['Microclimates design','microclimates-design','strat','Using wind, shade, water and planting to make outdoor and indoor spaces cooler.','Climate data from QCVN 02:2022/BXD; ventilation by TCVN 5687:2024; heat protection by TCVN 9258:2012.',['ven','site']],
+ ['Facades building','facades-building-design','env','The building skin: glazing ratio, shading, cladding, maintenance.','Thermal limits: QCVN 09:2017 → QCVN 04-3:2026. Fire: external non-load-bearing walls E 30 (grade I) or E 15 (grades II to IV) and fire spread rules in QCVN 06:2022. Apartments: window types and guard heights in QCVN 04:2021, 2.2.11 and 2.2.12.',['com','ven']],
+ ['Overhang door and window','overhang-door-window','env','Sun shading over doors and windows: depth, angle and rain protection.','Shading depth counts in the façade heat calculation of QCVN 09:2017 / QCVN 04-3:2026; design guidance in TCVN 9258:2012. Over a street, projections must follow QCVN 01:2026, 2.5.7 and the city architecture rule.',['set','ven']],
+ ['Retail design standard','retail-design-standard','type','Shops, malls and supermarkets: circulation, servicing, display.','No single Vietnamese standard for shopping centres. Markets: TCVN 9211:2012; supermarkets: a design standard is in draft. Fire: QCVN 06:2022 trade group F3.1.',[]],
+ ['Hospital design','hospital-design-building','type','Clinical departments, flows of patients, staff, supplies and waste.','TCVN 4470:2012 general hospitals; TCVN 9212:2012 regional and TCVN 9213:2012 district hospitals; Ministry of Health rules for each department.',[]],
+ ['Education design','education-design-building','type','Kindergartens and schools: classrooms, play yards, daylight, safety.','TCVN 3907:2011 kindergartens, TCVN 8793:2011 primary schools, TCVN 8794:2011 secondary schools; revisions drafted by the Ministry of Construction in 2025.',['ven']],
+ ['Social house design','social-house','type','Affordable housing for eligible buyers and renters.','Housing Law 2023 and Decree 100/2024, Article 27: apartments 25 to 70 m², up to 77 m² for no more than 10% of units if the province allows. Parking may be 60% of the commercial figure (QCVN 04:2021, 2.2.17).',['unit','low']],
+ ['Architecture wall','architecture-wall','env','Walls as structure, enclosure and partition: thickness, fire, sound, heat.','Fire resistance by QCVN 06:2022 (Table 4 for each fire resistance grade); heat by QCVN 09:2017 → QCVN 04-3:2026; houses by TCVN 13967:2024.',['com']],
+ ['Thermal transfer design','thermal-tranfer-design','env','Heat gain through walls, roofs and glass, and how to reduce it.','QCVN 09:2017/BXD sets envelope limits (roof and wall U-values, glass SHGC by window-to-wall ratio); QCVN 04-3:2026/BXD replaces it from 1 Feb 2027.',['ven','com']],
+ ['Commercial building design','commercial-architecture-design','type','Mixed retail, office and hospitality buildings.','QCVN 06:2022 sets fire separation between uses; QCVN 01:2026 counts podium and tower FAR together; energy by QCVN 09:2017 → QCVN 04-3:2026.',['far','den']],
+ ['Space in architecture','space-of-architecture-design','strat','Proportion, sequence, height and light in rooms and circulation.','Minimum clear heights: QCVN 04:2021, 2.2.10 (habitable 2.6 m, kitchen and WC 2.3 m, basement and technical 2.0 m); room principles in TCVN 4451:2012.',['unit','ven']],
+ ['Window architecture','window-architecture','env','Window size, type, position and glass for light, air and safety.','Apartments: sliding or tilt windows with a safety stay; guard and sill 1.4 m; rescue window 600 × 600 mm where there is no loggia (QCVN 04:2021, 2.2.11 and 2.2.12). Glass SHGC: QCVN 09:2017.',['unit','ven','com']]
+];
+const CAT={type:'Building type',env:'Envelope and materials',strat:'Design strategy and space'};
+const WAS={'Residential building design':'PDF: "Residentail building design"','Thermal transfer design':'PDF: "Thermal tranfer design"','Overhang door and window':'PDF: "Overhang door & window"'};
+let tCat='all';
+function renderTopics(){
+ const q=$('tSearch').value.trim().toLowerCase();let n=0;
+ $('tCards').innerHTML=T.map((t,i)=>{
+  const hay=(t[0]+' '+t[3]+' '+t[4]+' '+CAT[t[2]]).toLowerCase();
+  if((tCat!=='all'&&t[2]!==tCat)||(q&&!hay.includes(q)))return'';n++;
+  return `<article class="card" data-c="${t[2]}"><span class="cat">${CAT[t[2]]}</span><h3><span class="n">${String(i+1).padStart(2,'0')}</span>${esc(t[0])}</h3>${WAS[t[0]]?`<span class="was">${WAS[t[0]]}</span>`:''}<p>${t[3]}</p><div class="vn"><b>Vietnamese rule</b>${t[4]}</div><div class="acts">${A(BASE+t[1],'Open source page ↗')}${t[5].map(ser).join(' · ')}</div></article>`}).join('');
+ $('tCount').textContent=n+' of 20 shown';
+}
+document.querySelectorAll('#catSeg button').forEach(b=>b.onclick=()=>{tCat=b.dataset.c;document.querySelectorAll('#catSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderTopics()});
+$('tSearch').oninput=renderTopics;renderTopics();
+
+/* all PDF links */
+const PDFL=T.map(t=>[BASE+t[1],t[0]]).concat([['https://sites.google.com/view/sontranarchitectprojectdirecto/urbanmaster-planning','Previous page: Urban and master planning'],[BASE+'apartment-architecture','Next page: Apartment architecture']]);
+$('pdfLinks').innerHTML=PDFL.map(l=>`<li>${A(l[0],esc(l[1]))}</li>`).join('');
+
+/* ---------- mind map ---------- */
+const BR={site:['Site plan and master plan','--cSite','--sSite'],func:['Functional layout','--cFunc','--sFunc'],shape:['Building shape','--cShape','--sShape'],unit:['Apartment units','--cUnit','--sUnit']};
+// [id, branch, parent, label lines, title, bullets, rule, kind r|p|v, series]
+const N=[
+ ['site','site','hub',['SITE PLAN','MASTER PLAN'],'Site plan and master plan',['Where the tower sits, how people, cars and fire trucks reach it, and how it connects to the city.'],'QCVN 01:2026/BXD and the approved 1/500 detailed plan set lines, density, height and FAR.','r','site'],
+ ['func','func','hub',['FUNCTIONAL','LAYOUT'],'Functional layout',['Cores, stairs, typical floors, amenities, services, parking and roof.'],'QCVN 04:2021/BXD (apartments) with QCVN 06:2022/BXD (fire).','r','unit'],
+ ['shape','shape','hub',['BUILDING','SHAPE'],'Building shape',['Massing, orientation, floor height, glass and materials.'],'City architecture rules plus QCVN 09:2017 / QCVN 04-3:2026 for the envelope.','r','ven'],
+ ['unit','unit','hub',['APARTMENT','UNITS'],'Apartment units',['Rooms inside each apartment and the unit mix.'],'QCVN 04:2021/BXD, 2.2.4 to 2.2.12.','r','unit'],
+ ['or','site','site',['ORIENTATION'],'Orientation',['Turn long façades north and south to cut low east and west sun.','Read the wind rose: open the plan to the summer breeze, shelter from the winter wind in Hanoi.'],'Climate data: QCVN 02:2022/BXD. Orientation itself is design judgement.','p','ven'],
+ ['topo','site','site',['TOPOGRAPHY'],'Topography (PDF: "Toposurface")',['Survey levels; set ground floor and basement ramp levels against the road and the planned ground level.','Balance cut and fill; keep the ground floor above flood level.'],'Levels follow the detailed plan\'s design ground level.','r','site'],
+ ['drain','site','site',['DRAINAGE','STORMWATER'],'Drainage and stormwater',['Size site drains and detention for the plot; separate foul and storm water.','Keep basement ramps from taking surface water.'],'TCVN 7957:2023 drainage networks; wastewater treated to QCVN 14:2025/BTNMT.','r','site'],
+ ['acc','site','site',['ACCESS VEHICLES','PEDESTRIANS'],'Access for vehicles and pedestrians',['Separate car, motorbike, service and pedestrian entries.','Step-free route from the street to every lobby and lift.'],'Accessible routes: QCVN 10:2024/BXD.','r','site'],
+ ['fire','site','site',['FIRE TRUCK','ROAD'],'Fire truck road (PDF: "Road fire truck")',['Fire road and hardstand along the façade with openings for rescue.','Turning space and road loading for the city\'s fire trucks.'],'QCVN 06:2022/BXD, section 6.2 (fire roads and hardstands).','r','site'],
+ ['infra','site','site',['INFRASTRUCTURE','CONNECTIONS'],'Indoor and outdoor infrastructure connections',['Water, power, telecom, sewer and drain connection points and their capacity.','Substation and generator positions with truck access.'],'Wastewater to QCVN 14:2025/BTNMT; utility agreements are part of the permit dossier.','r','site'],
+ ['sec','site','site',['ENTRY','SECURITY'],'Entry and security (PDF: "Entry/securities")',['Guard house, barrier, visitor drop-off, CCTV coverage.'],'QCVN 04:2021, 2.1.9: shared spaces need security monitoring or other measures to protect children and other users.','r','site'],
+ ['lobby','func','func',['LOBBY','LIFT CORE'],'Lobby and lift core',['Number and size of lifts; one lift takes an emergency stretcher.','Firefighting lift with its own protected lobby where required.'],'QCVN 04:2021, 2.4.1: at least 1 lift from 5 storeys, 2 from 10. 2.4.2: 1 lift per 200 residents or per 70 apartments; 450 kg minimum, 630 kg if only one. 2.4.3: firefighting lift in each fire compartment where the fire height exceeds 50 m or the lowest basement is deeper than 9 m.','r','unit'],
+ ['stair','func','func',['EMERGENCY','STAIRS'],'Emergency stairs (PDF: "Emmergencey stairse")',['At least two exits from each floor in most cases; stairs placed apart.','Smoke-free stairs in tall buildings.'],'QCVN 06:2022 with Amendment 1:2023, 3.2.6.2: top floor above 28 m needs smoke-free stair N1, or N2 with a pressurised lobby (28 to 50 m, ≤ 500 m² per floor). Escape doors ≥ 0.8 m clear, ≥ 1.9 m high (3.2.9).','r','unit'],
+ ['floor','func','func',['TYPICAL','FLOORS'],'Typical floors (PDF: "Floors")',['Apartments per core, net-to-gross efficiency, unit mix by floor.'],'Units under 45 m² ≤ 25% of the total in commercial projects (QCVN 04:2021, 2.2.4.2).','r','unit'],
+ ['amen','func','func',['AMENITIES','FACILITIES'],'Amenities and facilities (PDF: "Ammenities")',['Shared rooms and outdoor facilities for residents.'],'QCVN 04:2021, 2.2.7: community space at least 0.8 m² usable per apartment; in a cluster it may be shared, cut by up to 30% and within 300 m of each lobby.','r','unit'],
+ ['corr','func','func',['CORRIDOR'],'Corridor',['Width for two people and furniture moving; daylight or smoke control.','Keep the walk from every apartment door to a stair within the fire limits.'],'Escape distances and smoke control: QCVN 06:2022 (by fire resistance grade and corridor type). Check in the fire design.','r','unit'],
+ ['serv','func','func',['SERVICE','FLOOR'],'Service floor and refuse',['Technical floors for tanks, pumps and transfer; refuse room on every floor.'],'QCVN 04:2021, 2.2.10: technical floor clear height ≥ 2.0 m. 2.7: refuse chute doors in a room on each floor; waste held ≤ 1 day; chute vent ≥ 0.7 m above the roof, ≥ 0.05 m².','r','unit'],
+ ['park','func','func',['PARKING'],'Parking',['Basement or podium parking for cars, motorbikes, bicycles and EVs.'],'QCVN 04:2021, 2.2.17: at least 25 m² per 4 apartments and 20 m² per 100 m² of apartment usable area (driveways included), with ≥ 6 m² per apartment for motorbikes and bicycles; social housing 60%. EV parking and charging rules from 15 Dec 2026 (Amendment 01:2026).','r','unit'],
+ ['roof','func','func',['ROOFS','TERRACES'],'Roofs and terraces (PDF: "Roofs/terrace")',['Roof garden, rooftop amenities, plant and tanks, maintenance access.'],'Guards on terraces and roofs: 1.4 m for buildings of 9 storeys and more (QCXDVN 05:2008, Table 3.2). Rooftop structures count under the city architecture rule.','r','com'],
+ ['rec','func','amen',['RECEPTION'],'Reception',['Concierge desk in sight of the entrance and the lift lobby; parcel room.'],'No specific rule.','p'],
+ ['lou','func','amen',['LOUNGE'],'Lounge (PDF: "Loundge")',['Waiting and social space next to the lobby; counts toward community space if open to all residents.'],'Counts toward QCVN 04:2021, 2.2.7 only if it is shared community space.','p','unit'],
+ ['pool','func','amen',['SWIMMING','POOL'],'Swimming pool',['Podium or roof; structure, waterproofing, plant room and changing rooms.','Fencing and depth markings; lifeguard rules for public use.'],'Operating safety rules for pools apply when used by the public; check the local health and sports department.'+V,'v'],
+ ['play','func','amen',['PLAYGROUND'],'Playground',['In view of the lobby or lounge, shaded, away from cars.'],'QCVN 04:2021, 2.1.9: monitoring or other measures to protect children in shared spaces.','r'],
+ ['sport','func','amen',['MULTI-SPORT'],'Multi-sport court',['Ball-stop fencing, lighting that does not shine into apartments.'],'No specific rule.','p'],
+ ['gym','func','amen',['GYM','YOGA'],'Gym and yoga',['Acoustic and vibration isolation from apartments below.'],'Noise: QCVN 26:2010/BTNMT and QCVN 04:2021, 2.8.6.','r','unit'],
+ ['comm','func','amen',['COMMON','ROOM'],'Common room',['Residents\' meetings, events; flexible furniture.'],'Main element of the 0.8 m² per apartment community space (QCVN 04:2021, 2.2.7).','r','unit'],
+ ['bbq','func','amen',['BBQ AREA'],'BBQ area (PDF: "BOQ")',['Open terrace, away from openable windows and air intakes.'],'Open flames on podium or roof terraces need fire authority agreement.'+V,'v'],
+ ['shop','func','amen',['CONVENIENCE','STORE'],'Convenience store (PDF: "Convience store")',['Usually in the podium, with its own street entrance and loading.'],'A different fire use: separate from the residential part by fire-resisting construction (QCVN 06:2022).','r'],
+ ['style','shape','shape',['ARCHITECTURAL','STYLE'],'Architectural style and character',['Massing, base-middle-top, materials that suit the street.'],'HCMC Decision 81/2026/QĐ-UBND or Hanoi Decision 73/2024/QĐ-UBND, plus any urban design for the area.','r','set'],
+ ['bor','shape','shape',['BUILDING','ORIENTATION'],'Building orientation',['Long axis east–west, so the main façades face north and south.','Avoid deep plans that leave rooms without a façade.'],'Envelope heat limits in QCVN 09:2017 / QCVN 04-3:2026 make east and west glass costly.','r','ven'],
+ ['day','shape','shape',['DAYLIGHT','POTENTIAL'],'Daylight potential',['Room depth about 2 to 2.5 times the window head height for good daylight.'+PR,'Spacing between towers so lower floors still see the sky.'],'QCVN 04:2021, 2.2.4.3 and 2.2.4.4: habitable rooms and bedrooms need natural light (one room may go without when there are two or more).','r','ven'],
+ ['fh','shape','shape',['FLOOR','HEIGHT'],'Floor height',['Typical floor-to-floor 3.0 to 3.3 m for apartments.'+PR,'Podium floors higher for shops and transfer structure.'],'QCVN 04:2021, 2.2.10: clear height ≥ 2.6 m in habitable rooms, ≥ 2.3 m in kitchens and WCs, ≥ 2.0 m in basements and technical floors.','r','unit'],
+ ['glass','shape','shape',['WINDOWS','GLASS WALL'],'Windows and glass wall (PDF: "Windown")',['Window-to-wall ratio, glass type, shading.','Apartment windows: sliding or tilt with a safety stay.'],'QCVN 04:2021, 2.2.11 and 2.2.12 (window types, 1.4 m guard and sill). Glass SHGC by window-to-wall ratio: QCVN 09:2017.','r','unit'],
+ ['mat','shape','shape',['EXTERNAL','MATERIAL'],'External material',['Durable in sun and rain; easy to clean from a gondola.'],'Conformity marking: QCVN 16:2023/BXD. External non-load-bearing walls E 30 (grade I) or E 15 (II to IV): QCVN 06:2022, Table 4.','r','com'],
+ ['ent','unit','unit',['ENTRY'],'Entry',['Foyer with shoe storage; door swings into the apartment.'],'Escape doors ≥ 0.8 m clear, ≥ 1.9 m high (QCVN 06:2022, 3.2.9).','r','unit'],
+ ['liv','unit','unit',['LIVING ROOM'],'Living room',['On the façade, next to the loggia.'],'Habitable room: natural light, clear height ≥ 2.6 m (QCVN 04:2021, 2.2.4.3 and 2.2.10).','r','unit'],
+ ['din','unit','unit',['DINING ROOM'],'Dining room (PDF: "Dinning room")',['Between kitchen and living; table for the unit\'s full occupancy.'],'No specific rule.','p','unit'],
+ ['kit','unit','unit',['KITCHEN'],'Kitchen',['Work triangle; ducted hood; gas or induction.'],'QCVN 04:2021, 2.6.3: exhaust to outside. Clear height ≥ 2.3 m (2.2.10).','r','kit'],
+ ['bed','unit','unit',['BEDROOM'],'Bedroom (PDF: "Bed room")',['Bed with access on both sides for double beds; wardrobe 600 mm deep.'],'Each bedroom ≥ 9 m², naturally lit and ventilated (QCVN 04:2021, 2.2.4.4).','r','unit'],
+ ['dry','unit','unit',['DRYING','YARD'],'Drying yard (PDF: "Dry area")',['Washer, dryer and a screened space to dry clothes.'],'QCVN 04:2021, 2.2.9: space for drying clothes is required.','r','unit'],
+ ['wc','unit','unit',['TOILETS'],'Toilets and bathrooms',['Floor 25 mm below the room, shower 50 mm, fall 1% to the drain.'+PR],'QCVN 04:2021, 2.6.1: local exhaust; mechanical fan where windowless. Clear height ≥ 2.3 m.','r','bath'],
+ ['bal','unit','unit',['BALCONY','LOGGIA'],'Balcony and loggia (PDF: "Bancony")',['AC condensing units, floor drain, tap.'],'Guard 1.4 m high (QCVN 04:2021, 2.2.12). With no loggia, one external window needs a 600 × 600 mm rescue opening (2.2.11).','r','unit'],
+ ['mix','unit','unit',['UNIT TYPES'],'Unit types (PDF: "Units tyle", drawn under amenities)',['Mix of studios, 1, 2 and 3-bedroom units by market.','Moved here from the amenities row: unit mix belongs to the apartment branch.'],'Every apartment ≥ 25 m² usable (QCVN 04:2021, 2.2.4.1); under 45 m² ≤ 25% in commercial projects (2.2.4.2); social housing 25 to 70 m² (Decree 100/2024, Article 27).','r','unit']
+];
+const byId={};N.forEach(n=>byId[n[0]]=n);
+// layout
+const P={hub:[750,560],func:[750,420],site:[440,560],shape:[1060,560],unit:[750,705]};
+const kids=p=>N.filter(n=>n[2]===p);
+kids('func').forEach((n,i)=>P[n[0]]=[292+i*131,265]);
+kids('amen').forEach((n,i)=>P[n[0]]=[218+i*133,110]);
+kids('site').forEach((n,i)=>P[n[0]]=[92,370+i*82]);
+kids('shape').forEach((n,i)=>P[n[0]]=[1408,355+i*82]);
+kids('unit').forEach((n,i)=>P[n[0]]=[282+i*121,880]);
+const done=new Set();let selId='lobby',brSel='all';
+const SZ=id=>{if(['site','func','shape','unit'].includes(id))return[200,80];const p=byId[id]&&byId[id][2];return p==='amen'?[124,60]:p==='site'||p==='shape'?[168,64]:p==='unit'?[116,60]:[124,64]};
+function box(id,lab,fillV,strokeV,bold,size){
+ const [x,y]=P[id],[w,h]=SZ(id);const n=byId[id];
+ const cls=['node'];if(id===selId)cls.push('sel');if(done.has(id))cls.push('done');
+ if(n){if(brSel!=='all'&&n[1]!==brSel)cls.push('dim');if($('onlyReq').checked&&n[7]!=='r')cls.push('dim');}
+ const lines=lab.length;const fs=size||15;
+ let t='';lab.forEach((l,i)=>t+=`<text x="${x}" y="${y+(i-(lines-1)/2)*(fs+3)+fs*0.35}" text-anchor="middle" font-size="${fs}" ${bold?'font-weight="bold"':''} fill="var(--ink)">${esc(l)}</text>`);
+ const tick=done.has(id)?`<text x="${x+w/2-12}" y="${y-h/2+16}" text-anchor="middle" font-size="16" font-weight="bold" fill="var(--ok)">✓</text>`:'';
+ return `<g class="${cls.join(' ')}" data-id="${id}" tabindex="0" role="button" aria-label="${esc(n?n[4]:'')}"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="10" fill="var(${fillV})" stroke="var(${strokeV})"/>${t}${tick}</g>`;
+}
+function elbowV(p,c){const [x1,y1]=P[p],[x2,y2]=P[c];const h1=SZ(p)[1]/2,h2=SZ(c)[1]/2;const up=y2<y1;const sy=up?y1-h1:y1+h1,ey=up?y2+h2:y2-h2;const my=(sy+ey)/2;return `<path class="lnk" d="M${x1} ${sy}V${my}H${x2}V${ey}" marker-end="url(#ar)"/>`}
+function elbowH(p,c){const [x1,y1]=P[p],[x2,y2]=P[c];const w1=SZ(p)[0]/2,w2=SZ(c)[0]/2;const lf=x2<x1;const sx=lf?x1-w1:x1+w1,ex=lf?x2+w2:x2-w2;const mx=lf?ex+40:ex-40;return `<path class="lnk" d="M${sx} ${y1}H${mx}V${y2}H${ex}" marker-end="url(#ar)"/>`}
+function drawMap(){
+ let g=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs>`;
+ g+=elbowV('hub','func')+elbowV('hub','unit')+elbowH('hub','site')+elbowH('hub','shape');
+ kids('func').forEach(n=>g+=elbowV('func',n[0]));kids('amen').forEach(n=>g+=elbowV('amen',n[0]));
+ kids('unit').forEach(n=>g+=elbowV('unit',n[0]));kids('site').forEach(n=>g+=elbowH('site',n[0]));kids('shape').forEach(n=>g+=elbowH('shape',n[0]));
+ // hub
+ const [hx,hy]=P.hub;g+=`<g><rect x="${hx-130}" y="${hy-46}" width="260" height="92" rx="14" fill="var(--cHub)" stroke="#0c5f8a" stroke-width="2"/><text x="${hx}" y="${hy-6}" text-anchor="middle" font-size="19" font-weight="bold" fill="#fff">HIGH-RISE APARTMENT</text><text x="${hx}" y="${hy+20}" text-anchor="middle" font-size="19" font-weight="bold" fill="#fff">ARCHITECTURE</text></g>`;
+ N.forEach(n=>{const b=BR[n[1]];const main=n[2]==='hub';g+=box(n[0],n[3],main?b[1]:'--bg',b[2],main,main?17:0)});
+ $('mm').innerHTML=g;
+ $('mm').querySelectorAll('.node').forEach(el=>{const f=()=>{selId=el.dataset.id;drawMap();detail()};el.onclick=f;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
+ progress();
+}
+function detail(){
+ const n=byId[selId];const b=BR[n[1]];
+ const kind=n[7]==='r'?['','Rule']:n[7]==='v'?[' v','Rule '+'']:[' p','Rule'];
+ const path=n[2]==='hub'?b[0]:n[2]==='amen'?b[0]+' › Amenities':b[0];
+ $('dPanel').innerHTML=`<div class="why">${esc(path)}</div><div class="dtitle"><i style="background:var(${b[1]});border-color:var(${b[2]})"></i><h3>${esc(n[4])}</h3></div><ul>${n[5].map(x=>`<li>${x}</li>`).join('')}</ul><div class="rule${kind[0]}"><b>${n[7]==='r'?'Binding rule':n[7]==='v'?'To confirm':'No binding rule'}.</b> ${n[6]}</div>${n[8]?`<p style="font-size:17px;margin:6px 0 10px">Go deeper: ${ser(n[8])}</p>`:''}<label class="tog"><input type="checkbox" id="dDone" ${done.has(selId)?'checked':''}> Covered in my design</label>`;
+ $('dDone').onchange=e=>{e.target.checked?done.add(selId):done.delete(selId);drawMap()};
+}
+function progress(){
+ $('prog').innerHTML=Object.entries(BR).map(([k,b])=>{const items=N.filter(n=>n[1]===k);const d=items.filter(n=>done.has(n[0])).length;const p=Math.round(d/items.length*100);return `<div class="bar"><span style="background:none;height:auto">${b[0]}</span><div><span style="width:${p}%;background:var(${b[2]})"></span></div><em>${d}/${items.length}</em></div>`}).join('')+(()=>{const d=N.filter(n=>done.has(n[0])).length;return `<div class="bar"><span style="background:none;height:auto"><b>All items</b></span><div><span style="width:${Math.round(d/N.length*100)}%;background:var(--ok)"></span></div><em>${d}/${N.length}</em></div>`})();
+}
+document.querySelectorAll('#brSeg button').forEach(b=>b.onclick=()=>{brSel=b.dataset.b;document.querySelectorAll('#brSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawMap()});
+$('onlyReq').onchange=drawMap;
+$('mmAll').onclick=()=>{N.forEach(n=>done.add(n[0]));drawMap();detail()};
+$('mmReset').onclick=()=>{done.clear();drawMap();detail()};
+$('mmCopy').onclick=()=>{const open=N.filter(n=>!done.has(n[0]));const txt=open.length?'Open design items:\n'+open.map(n=>'- ['+BR[n[1]][0]+'] '+n[4].replace(/ \(PDF:.*\)/,'')+': '+n[6].replace(/<[^>]+>/g,'')).join('\n'):'All items covered.';
+ const ok=()=>{$('copyMsg').textContent=open.length+' open item'+(open.length===1?'':'s')+' copied to the clipboard.'};
+ if(navigator.clipboard)navigator.clipboard.writeText(txt).then(ok,()=>{$('copyMsg').textContent='Copy was blocked by the browser.'});else $('copyMsg').textContent='Copy is not available in this browser.'};
+drawMap();detail();
+
+/* ---------- tower check ---------- */
+const S={site:6000,n:30,p:3,hp:4.5,h:3.2,sl:450,pf:3000,tf:1100,u:10,a:70,pp:3,b:2};
+const IN=[['Site','site'],['N','n'],['P','p'],['HP','hp'],['H','h'],['Sl','sl'],['PF','pf'],['TF','tf'],['U','u'],['A','a'],['PP','pp'],['B','b']];
+IN.forEach(([k,f])=>{const r=$('r'+k),i=$('i'+k);r.value=i.value=S[f];r.oninput=()=>{i.value=r.value;S[f]=+r.value;tower()};i.oninput=()=>{const v=+i.value;if(i.value===''||isNaN(v))return;S[f]=v;r.value=v;tower()}});
+$('iCity').onchange=tower;$('iSoc').onchange=tower;
+let R={};
+function tower(){
+ const p=Math.min(S.p,S.n-1),res=Math.max(S.n-p,0);
+ const roof=p*S.hp+res*S.h;const topFl=roof-(res>0?S.h:S.hp);
+ const units=res*S.u,people=units*S.pp,gfa=p*S.pf+res*S.tf,far=gfa/S.site;
+ const effU=units*S.a/(res*S.tf||1);
+ const capL=Math.max(Math.ceil(people/200),Math.ceil(units/70));const minL=S.n>=10?2:S.n>=5?1:0;const lifts=Math.max(capL,minL);
+ const bDepth=S.b*3.3;const ffl=topFl>50||bDepth>9;
+ const comm=0.8*units;const soc=$('iSoc').checked;
+ const park=Math.max(25*units/4,0.20*units*S.a)*(soc?0.6:1),moto=6*units;
+ const clear=S.h-S.sl/1000;
+ R={p,res,roof,topFl,units,people,gfa,far,lifts,capL,minL,ffl,comm,park,moto,clear,effU,bDepth};
+ $('tNums').innerHTML=[[fmt(roof,1)+' m','Height to roof'],[fmt(topFl,1)+' m','Top storey floor level'],[fmt(units),'Apartments'],[fmt(gfa),'Gross floor area, m²'],[fmt(far,2),'FAR (above ground)'],[fmt(lifts),'Passenger lifts, minimum'],[fmt(S.pf/S.site*100,0)+'% · '+fmt(S.tf/S.site*100,0)+'%','Coverage: podium · tower']].map(c=>`<div class="cn"><b>${c[0]}</b><span>${c[1]}</span></div>`).join('');
+ const L=[];const li=(k,t,s)=>L.push(`<li class="${k}"><i>${{ok:'✓',bad:'✕',ref:'!',inf:'i'}[k]}</i><span>${t}<small>${s}</small></span></li>`);
+ li(roof<=150&&S.b<=3?'ok':'bad',roof<=150&&S.b<=3?`Within the scope of QCVN 04:2021: ${fmt(roof,1)} m high, ${S.b} basement level${S.b===1?'':'s'}`:`Outside the standard scope (over 150 m or 4+ basements): extra fire measures need approval by the fire authority`,'QCVN 04:2021, 1.1.1 and 1.1.2');
+ li('inf',`Lifts: at least ${lifts} (by storeys ${minL}; by capacity ${capL}: ${fmt(people)} residents ÷ 200 or ${fmt(units)} apartments ÷ 70). One must take an emergency stretcher; rated load ≥ 450 kg (630 kg if only one).`,'QCVN 04:2021, 2.4.1 and 2.4.2. Size lifts for waiting time with a traffic study as well.');
+ li(ffl?'ref':'ok',ffl?`Firefighting lift needed in each fire compartment (${topFl>50?'fire height ≈ '+fmt(topFl,1)+' m > 50 m':''}${topFl>50&&bDepth>9?'; ':''}${bDepth>9?'basement ≈ '+fmt(bDepth,1)+' m deep > 9 m':''})`:'No firefighting lift required by QCVN 04 (fire height ≤ 50 m, basement ≤ 9 m deep)','QCVN 04:2021, 2.4.3');
+ li(topFl>28?'ref':'ok',topFl>28?`Top floor above 28 m: smoke-free stairs N1, or N2 with pressurised lobby (N2 only for 28 to 50 m with ≤ 500 m² per floor${topFl<=50&&S.tf>500?' — your floor plate is '+fmt(S.tf)+' m², so plan for N1 or check the floor area per compartment':''})`:'Top floor at or below 28 m: ordinary enclosed stairs may serve, subject to the fire design','QCVN 06:2022 + Amd 1:2023, 3.2.6.2');
+ li(clear>=2.6?'ok':'bad',`Clear height in habitable rooms ≈ ${fmt(clear,2)} m (min 2.6 m)`,'QCVN 04:2021, 2.2.10');
+ li('inf',`Community space at least ${fmt(comm)} m² usable (0.8 m² × ${fmt(units)} apartments)`,'QCVN 04:2021, 2.2.7');
+ li('inf',`Parking area at least ${fmt(park)} m² including driveways${soc?' (60% for social housing)':''}, of which at least ${fmt(moto)} m² for motorbikes and bicycles (about ${fmt(park/(S.pf||1),1)} levels of the podium footprint)`,'QCVN 04:2021, 2.2.17.1: max of 25 m² per 4 apartments and 20 m² per 100 m² apartment area. City rules may ask more '+V);
+ li(roof>=46?(far<=13?'ok':'bad'):'inf',roof>=46?`FAR ${fmt(far,2)}: buildings of 46 m or more are capped at 13 (18 only if every condition of 2.5.3.5 is met)`:`FAR ${fmt(far,2)}: limit comes from the plot size and height table of QCVN 01:2026 and the detailed plan`,'QCVN 01:2026, Table 12; use the Flexible FAR Explorer');
+ li(roof>=28?'ref':'inf',roof>=28?'Tower 28 m or taller: front setback at least 6 m from the red line on any road; the podium is checked at its own height':'Setback depends on road width and height','QCVN 01:2026, Table 7 and 2.5.2.2; use the Setback Explorer');
+ li(effU>0.85?'bad':effU<0.65?'ref':'ok',`Apartment usable area is ${fmt(effU*100,0)}% of the tower floor plate`,'Practice: about 75 to 82% for a central-core tower. Over 85% usually means the core or corridors are too small.');
+ li('inf',$('iCity').value==='hcm'?'HCMC: check floors, podium height and projections in Decision 81/2026/QĐ-UBND and the zoning plan':'Hanoi: check floors, podium height and projections in Decision 73/2024/QĐ-UBND and the zoning plan','Look up the plot on the city planning portal (All links tab)');
+ $('tChk').innerHTML=L.join('');
+ drawSec();
+}
+function drawSec(){
+ const s=$('secSvg'),W=s.clientWidth,H=s.clientHeight;if(!W||!R.roof&&R.roof!==0)return;
+ const pw=Math.sqrt(S.pf),tw=Math.sqrt(S.tf),bd=R.bDepth;
+ const top=Math.max(R.roof,30)+12,bot=bd+6;const mL=70,mR=150,mT=24,mB=24;
+ const sc=Math.min((H-mT-mB)/(top+bot),(W-mL-mR)/Math.max(pw*1.3,tw*1.3,40));
+ const gx=mL+(W-mL-mR)/2,gy=mT+top*sc,Y=v=>gy-v*sc,X=v=>gx+v*sc;
+ let g='';
+ // ground
+ g+=`<rect x="0" y="${gy}" width="${W}" height="${H-gy}" fill="light-dark(#e9e4da,#1d1a15)"/>`;
+ // basements
+ for(let i=0;i<S.b;i++)g+=`<rect x="${X(-pw/2)}" y="${Y(-i*3.3)}" width="${pw*sc}" height="${3.3*sc}" fill="var(--paper)" stroke="var(--mute)" stroke-width="1"/>`;
+ // podium
+ for(let i=0;i<R.p;i++)g+=`<rect x="${X(-pw/2)}" y="${Y((i+1)*S.hp)}" width="${pw*sc}" height="${S.hp*sc}" fill="var(--cFunc)" stroke="var(--sFunc)" stroke-width="1"/>`;
+ // tower
+ const b0=R.p*S.hp;
+ for(let i=0;i<R.res;i++)g+=`<rect x="${X(-tw/2)}" y="${Y(b0+(i+1)*S.h)}" width="${tw*sc}" height="${S.h*sc}" fill="var(--cUnit)" stroke="var(--sUnit)" stroke-width="${S.h*sc>5?1:.4}"/>`;
+ g+=`<line x1="0" x2="${W}" y1="${gy}" y2="${gy}" stroke="var(--ink)" stroke-width="2"/>`;
+ // thresholds
+ [[28,'28 m: smoke-free stairs, 6 m setback'],[46,'46 m: FAR cap 13'],[50,'50 m: firefighting lift'],[150,'150 m: QCVN 04 scope']].forEach(([v,t])=>{if(v<=top){g+=`<line x1="${mL-10}" x2="${W-10}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--red)" stroke-dasharray="7 6" stroke-width="1.5"/><text x="${W-12}" y="${Y(v)-5}" text-anchor="end" font-size="14" fill="var(--red)" class="halo">${t}</text>`}});
+ // top floor marker
+ g+=`<line x1="${X(tw/2)}" x2="${X(tw/2)+30}" y1="${Y(R.topFl)}" y2="${Y(R.topFl)}" stroke="var(--blue)" stroke-width="2"/><text x="${X(tw/2)+34}" y="${Y(R.topFl)+5}" font-size="14" fill="var(--blue)" class="halo">top floor ${fmt(R.topFl,1)} m</text>`;
+ // dims
+ g+=`<line x1="${mL-30}" x2="${mL-30}" y1="${gy}" y2="${Y(R.roof)}" stroke="var(--ink)"/><text transform="translate(${mL-38},${(gy+Y(R.roof))/2}) rotate(-90)" text-anchor="middle" font-size="15" class="halo" fill="var(--ink)">${fmt(R.roof,1)} m</text>`;
+ // scale bar 10 m
+ g+=`<rect x="${mL-30}" y="${H-16}" width="${10*sc}" height="6" fill="var(--ink)"/><text x="${mL-30+10*sc+6}" y="${H-9}" font-size="13" fill="var(--ink)" class="halo">10 m</text>`;
+ // person
+ const ph=1.7*sc;if(ph>3)g+=`<line x1="${X(pw/2)+14}" x2="${X(pw/2)+14}" y1="${gy}" y2="${gy-ph}" stroke="var(--ink)" stroke-width="2"/>`;
+ g+=`<text x="${X(0)}" y="${Math.min(H-8,gy+Math.max(S.b*3.3*sc/2,14)+5)}" text-anchor="middle" font-size="14" fill="var(--mute)" class="halo">${S.b?S.b+' basement'+(S.b>1?'s':''):'no basement'}</text>`;
+ s.innerHTML=g;
+}
+addEventListener('resize',()=>{if($('tower').classList.contains('on'))drawSec()});
+tower();
+
+/* ---------- cities ---------- */
+const CITY=[
+ ['National technical rules','QCVN 04:2021, QCVN 06:2022, QCVN 01 (2026 edition from 1 Jan 2027), QCVN 10:2024, QCVN 16:2023, QCVN 09:2017 → QCVN 04-3:2026','The same national rules'],
+ ['Architecture rule',A('https://luatvietnam.vn/xay-dung/quyet-dinh-81-2026-qd-ubnd-tp-ho-chi-minh-quy-che-quan-ly-kien-truc-do-thi-454291-d2.html','Decision 81/2026/QĐ-UBND')+': floors by road width, projections, podium and roof structures',A('https://hethongphapluat.com/quyet-dinh-73-2024-qd-ubnd-ve-quy-che-quan-ly-kien-truc-thanh-pho-ha-noi.html','Decision 73/2024/QĐ-UBND')+': the same topics, with its own projection table'],
+ ['Planning look-up',A('https://thongtinquyhoach.hochiminhcity.gov.vn/ban-do-quy-hoach','HCMC planning information map'),A('https://quyhoach.hanoi.vn','Hanoi planning portal')],
+ ['TOD bonus','Combined FAR around stations up to 1.5 times the standard, fixed in the detailed plan (TOD resolution, Sep 2026) '+V,'Resolution 71/2025/NQ-HĐND: up to 1.5 times the QCVN value inside TOD areas; not automatic'],
+ ['Fire design approval','City Police fire prevention department (PC07) appraises apartment fire designs','City Police PC07; tighter checks on small multi-apartment buildings since the 2023 fire '+V],
+ ['Climate for façades and microclimate','Hot all year, short heavy rain: deep shading, drip edges, cross ventilation; east and west glass is the main heat load','Hot humid summer, cold damp winter: shade in summer, close and insulate in winter; condensation in spring'],
+ ['Wind for orientation','Wet-season wind mainly from the south-west, dry-season from the north-east and south-east '+V,'Summer wind mainly from the south-east, winter monsoon from the north-east '+V]
+];
+$('cityTbl').innerHTML=CITY.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+
+/* ---------- source check ---------- */
+const SRC=[
+ ['Page content: 20 titles, previous and next links, one diagram','The page is an index with no technical figures. All 22 links are kept (Topics and All links tabs). The linked pages themselves were not part of the upload, so the summaries on each card are this page\'s own.','ok','Correct'],
+ ['"Residentail building design"','Spelling: Residential. The link goes to the low-rise residential page.','fix','Corrected'],
+ ['"Thermal tranfer design"','Spelling: Thermal transfer. The link address keeps the original spelling and still works as given.','fix','Corrected'],
+ ['"Residence architecture structure" (page 2 title) and "Architecture hirise apartment" (centre box)','The diagram is about a high-rise apartment building: titled here "High-rise apartment architecture".','fix','Corrected'],
+ ['Diagram labels "Funtional layout", "Emmergencey stairse", "Ammenities", "Loundge", "Convience store", "Dinning room", "Bed room", "Bancony", "Windown", "Toposurface", "Entry/securities"','Spelled correctly on the map: Functional layout, Emergency stairs, Amenities, Lounge, Convenience store, Dining room, Bedroom, Balcony, Windows, Topography, Entry and security.','fix','Corrected'],
+ ['"BOQ" in the amenities row','Read as BBQ area. BOQ (bill of quantities) is not an amenity.','fix','Corrected'],
+ ['"Units tyle" in the amenities row','Unit types (unit mix). Moved to the apartment units branch, where QCVN 04:2021, 2.2.4 sets the area rules.','fix','Corrected'],
+ ['"Bungalow building design"','Not a Vietnamese building type. Resort bungalows fall under hotel and resort classification (TCVN 4391:2015); private ones under TCVN 13967:2024 individual houses.','up','Mapped'],
+ ['"Retail design standard"','Vietnam has no single shopping-centre design standard. Markets: TCVN 9211:2012; supermarkets: draft standard; fire: QCVN 06:2022 group F3.1.','up','Mapped'],
+ ['"Social house design"','Vietnamese social housing: Housing Law 2023 and Decree 100/2024 (apartments 25 to 70 m², up to 77 m² for ≤ 10% if the province allows). Parking may be 60% of the commercial figure.','up','Mapped'],
+ ['"Office architecture"','TCVN 4601:2012 is for state administrative offices only; private offices use the general public-building rules (TCVN 4319, revision in draft). Confirm the edition in force.','ver','Verify'],
+ ['"Education design"','TCVN 3907:2011, 8793:2011 and 8794:2011 are the editions found; the Ministry of Construction published revision drafts in 2025. Confirm whether new editions have been issued.','ver','Verify'],
+ ['"Resort architecture design"','TCVN 5065:1990 hotel design is old; a revision was drafted in 2024. TCVN 4391:2015 covers classification, including resorts.','ver','Verify'],
+ ['"Sustainable design", "Thermal transfer", "Facades"','Binding energy rule today: QCVN 09:2017/BXD; QCVN 04-3:2026/BXD takes over from 1 Feb 2027 with transition for approved projects.','up','Mapped'],
+ ['Parking under functional layout','QCVN 04:2021, 2.2.17 sets the minimum area; Amendment 01:2026 adds EV parking, charging and battery-swap rules from 15 Dec 2026, for new and existing apartment buildings.','up','Mapped']
+];
+$('srcBody').innerHTML=SRC.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td><span class="st ${r[2]}">${r[3]}</span></td></tr>`).join('');
+
+/* ---------- quiz ---------- */
+const QZ=[
+ {q:'An apartment tower has 12 storeys. What is the minimum number of lifts by storey count?',o:['1','2','3','It depends only on the number of apartments'],a:1,e:'QCVN 04:2021, 2.4.1: at least 1 lift from 5 storeys and at least 2 from 10 storeys. Capacity (2.4.2) may raise the number.'},
+ {q:'Above which fire height does QCVN 04:2021 require a firefighting lift in each fire compartment?',o:['28 m','46 m','50 m','100 m'],a:2,e:'2.4.3: fire height over 50 m, or a lowest basement deeper than 9 m.'},
+ {q:'How much community space must an apartment building provide?',o:['0.5 m² per resident','0.8 m² usable per apartment','2% of gross floor area','None, it is optional'],a:1,e:'QCVN 04:2021, 2.2.7(a).'},
+ {q:'What is the minimum clear height of a bedroom in an apartment?',o:['2.3 m','2.4 m','2.6 m','2.8 m'],a:2,e:'QCVN 04:2021, 2.2.10: 2.6 m for habitable rooms, 2.3 m for kitchens and WCs, 2.0 m for basements and technical floors.'},
+ {q:'In the PDF diagram, "BOQ" appears among the amenities. What is it most likely?',o:['Bill of quantities','BBQ area','Back-of-house quarters','Board room'],a:1,e:'A bill of quantities is a cost document, not an amenity, so the label is read as BBQ.'},
+ {q:'Which regulation replaces QCVN 09:2017/BXD for energy efficiency, and from when?',o:['QCVN 04-3:2026/BXD from 1 Feb 2027','QCVN 06:2022/BXD from 2023','QCVN 01:2026/BXD from 1 Jan 2027','TCVN 9258:2012'],a:0,e:'Circular 61/2026/TT-BXD issues QCVN 04-3:2026/BXD, in force from 1 Feb 2027.'},
+ {q:'A podium and tower on the same plot: how are density and FAR checked under QCVN 01:2026?',o:['Both together','Both separately','Density separately for each part, FAR together','Only the tower counts'],a:2,e:'Each part meets density and setback at its own height; floor area ratio is counted for the whole plot.'},
+ {q:'An apartment has no loggia. What does QCVN 04:2021 ask of its windows?',o:['Nothing extra','One external window with a clear opening of at least 600 × 600 mm for rescue','All windows must be fixed glass','A balcony must be added'],a:1,e:'2.2.11; windows must also be sliding or tilt type with a safety stay.'}
+];
+let qi=0,score=0;
+function renderQ(){
+ if(qi>=QZ.length){$('qN').textContent='Done';$('qP').style.width='100%';$('qQ').textContent=`You scored ${score} of ${QZ.length}.`;$('qO').innerHTML='';$('qF').innerHTML=`<button class="btn dark" id="qAgain">Try again</button>`;$('qAgain').onclick=()=>{qi=0;score=0;renderQ()};$('qNext').hidden=true;return}
+ const z=QZ[qi];$('qN').textContent=`Question ${qi+1} of ${QZ.length}`;$('qP').style.width=(qi/QZ.length*100)+'%';$('qQ').textContent=z.q;$('qF').innerHTML='';$('qNext').hidden=true;
+ $('qO').innerHTML=z.o.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('');
+ $('qO').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===z.a)score++;$('qO').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===z.a)x.classList.add('right');else if(x===b)x.classList.add('wrong')});$('qF').innerHTML=`<div class="fb"><b>${i===z.a?'Correct.':'Not quite.'}</b> ${z.e}</div>`;$('qNext').hidden=false});
+}
+$('qNext').onclick=()=>{qi++;renderQ()};renderQ();
+
+/* ---------- to top ---------- */
+const tt=$('toTop');addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>

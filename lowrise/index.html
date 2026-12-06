@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vietnam low-rise building explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+
+/* VOICE: clear, practical design-office guide; calm, exact, no hype.
+   IDEA: a building section (mặt cắt) and a room plan, drawn to scale like a permit drawing sheet.
+   PICTURE: live section from street to rear with basement, floors, mezzanine and tum, checked level by level.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red + construction blue, amber for mezzanine and roof structure; Arial 20px, same family as the Setback, Density and FAR Explorers.
+   LAYOUT: full width; section and live checks first; tabs for rooms, stairs and ramps, source check, cities, area types, documents, quiz. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:20px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,3.4vw,44px)}h2{font-size:30px}h3{font-size:22px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:16px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 18px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+@media(max-width:600px){#fig{height:360px}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:16px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:18px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:16px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:88px;font:18px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:18px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.btn{font:bold 17px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(44px,5vw,64px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:18px}
+.fact b{display:block;font-size:15px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:18px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:20px;margin-bottom:6px}.term p{font-size:18px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+td[data-r]{cursor:pointer;font-weight:bold;font-size:22px;white-space:nowrap}
+td[data-r]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+td.v0{color:var(--ok)}td.v3,td.v4{color:var(--amber);background:var(--amberbg)}td.v6{color:var(--red);background:var(--redbg)}
+td.hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 16px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fact.w{border-color:var(--red);background:var(--redbg)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:18px}.cmp thead th:first-child{width:22%}
+.bars{display:grid;gap:10px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:17px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:34px;line-height:34px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--blue)}.bar span.x{background:var(--amber)}
+.tl{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl li{position:relative;padding:22px 16px 0 0}.tl li::before{content:"";position:absolute;top:-13px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}.tl li.now::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block;font-size:18px}.tl span{font-size:17px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 200px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:17px;background:var(--bg)}
+.flow.house li{border-top-color:var(--red)}.flow.plan li{border-top-color:var(--ok)}
+.flow li b{display:block;font-size:18px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.check{list-style:none;padding:0;margin:10px 0}.check li{border-bottom:1px solid var(--line)}.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:18px}.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.tag{font-size:13px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+.codes td,.codes th{text-align:left;font-size:17px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:26px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}.lay h3{margin-bottom:4px}.lay .fig{height:400px;margin:10px 0}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:17px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:17px;margin:10px 0 0}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 14px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:24px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:20px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:18px}.lk li:last-child{border:0}
+.tpls{display:grid;gap:12px}.tpls details{border:1px solid var(--line);border-radius:10px;padding:0 16px}.tpls summary{cursor:pointer;font-weight:bold;padding:14px 0;min-height:44px}
+.tpls pre{white-space:pre-wrap;font:17px/1.6 Arial,sans-serif;background:var(--paper);padding:14px;border-radius:8px;margin:0 0 10px}.tpls .btn{margin-bottom:14px}
+.mini table{font-size:16px}.mini th,.mini td{padding:6px 8px}.mini td[data-r]{font-size:18px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:14px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.zones{display:grid;gap:14px}
+.zone{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.zone h3{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.key{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:18px}
+.k1{background:var(--red)}.k2{background:var(--amber)}.k3{background:var(--blue)}.k4{background:var(--ink);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:20px 0 0;border-left:4px solid var(--line)}
+.steps li{position:relative;padding:0 0 26px 28px}
+.steps li::before{content:"";position:absolute;left:-13px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.quiz{max-width:900px}
+.q{font-size:24px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:20px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:17px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){body{font-size:18px}.big{font-size:44px}th,td{padding:8px}td[data-r]{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+
+[hidden]{display:none!important}
+.ctl label.tog{justify-content:flex-start;font-weight:normal;margin:0}
+@media(min-width:1101px){.fa{position:sticky;top:76px}}
+.bar div span,.pair .tr span{color:light-dark(#fff,#0b0f14)!important}
+.gauge{display:grid;gap:8px;margin:12px 0}.gauge .bar{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+.bar span.r{background:var(--red)}.bar span.g{background:var(--ok)}.bar span.k{background:var(--mute)}
+.formula{font-size:clamp(20px,2.4vw,28px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.formula sub{font-size:.65em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+.work{font-size:18px;background:var(--bg);border-left:6px solid var(--blue);padding:12px 16px;margin:10px 0;border-radius:4px}
+.work code{font:18px Arial,sans-serif;font-weight:bold}
+td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.heat td[data-t]{cursor:pointer;font-size:19px}.heat td[data-t]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+.heat td[data-t]:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tblpick{margin:0 0 14px}
+.st{font-size:14px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:18px}.src td:last-child{white-space:nowrap}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:16px}
+.cnt ul{list-style:none;padding:0;margin:0}.cnt li{padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative;font-size:18px}
+.cnt li::before{position:absolute;left:4px;top:8px;font-weight:bold;font-size:22px}
+.cnt .yes li::before{content:"✓";color:var(--red)}.cnt .no li::before{content:"✕";color:var(--ok)}
+.pair{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:12px;align-items:center;font-size:17px;margin:8px 0}
+.pair .tr{display:grid;gap:3px}.pair .tr div{background:var(--paper);border-radius:4px;overflow:hidden}
+.pair .tr span{display:block;height:24px;line-height:24px;padding:0 8px;color:#fff;font-weight:bold;font-size:15px;white-space:nowrap}
+.sel{font:18px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.why{font-size:16px;color:var(--mute)}
+.fact b:not(.ft){display:inline;font-size:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stk th,.stk td{padding:6px 8px;font-size:16px}.stk td input{width:100%;min-width:80px}.stk .sel{min-width:170px}.stk .btn{padding:6px 12px}
+.gfat td,.gfat th{font-size:17px}
+.btn:disabled{opacity:.45;cursor:default}
+
+
+.sib{font-size:17px;margin:14px 0 0}
+#fcA .ctl,#fcX .ctl,#fcM .ctl{margin-bottom:10px}
+#fcA input,#fcX input,#fcM input{height:36px}
+.gauge .bar>span:first-child{font-size:16px}
+
+.st.nv{background:var(--paper);color:var(--mute);border:1px solid var(--line)}
+.filt{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:14px 0 6px}
+#roomTbl tbody tr{cursor:pointer}#roomTbl tbody tr:hover th,#roomTbl tbody tr.hitrow th{box-shadow:inset 6px 0 0 var(--blue)}
+#roomTbl td,#roomTbl th{font-size:18px}
+.fact .why{display:block;font-size:15px;margin-top:2px}
+.src th{white-space:normal;min-width:160px}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack th,.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack th{padding-inline-start:0}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute);font-size:14px}.stack td:empty{display:none}}
+
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Vietnam low-rise building explorer</h1>
+  <p>Heights, levels and room sizes for houses and other low-rise buildings. Draw a to-scale section with basement, mezzanine and roof structure, check each room, size stairs and car ramps, and compare the uploaded "Low-rise building" page (India's National Building Code) with the Vietnamese rules that apply instead.</p>
+  <div class="chips"><span class="chip">TCVN 13967:2024 Individual houses</span><span class="chip">TCVN 4451:2012 Dwellings</span><span class="chip">QCVN 04:2021/BXD (consolidated 95/2026)</span><span class="chip">QCXDVN 05:2008/BXD</span><span class="chip">QCVN 13:2018/BXD Garages</span><span class="chip">QCVN 01:2026/BXD</span><span class="chip">Construction Law 135/2025</span><span class="chip">HCMC Decision 81/2026</span><span class="chip">Hanoi Decision 73/2024</span></div>
+  <p class="sib">Sister pages: <a href="../setback/" target="_blank" rel="noopener noreferrer">Setback Explorer</a> (red line, setbacks, balconies, permits), <a href="../density/" target="_blank" rel="noopener noreferrer">Density Explorer</a> (coverage and floor counting) and <a href="../far/" target="_blank" rel="noopener noreferrer">Flexible FAR Explorer</a>, <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Natural Ventilation Explorer</a> (window sizing, airflow, shading).</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="section" aria-selected="true">Section calculator</button>
+ <button role="tab" data-tab="room" aria-selected="false">Room checker</button>
+ <button role="tab" data-tab="stairs" aria-selected="false">Stairs and ramps</button>
+ <button role="tab" data-tab="check" aria-selected="false">Source check</button>
+ <button role="tab" data-tab="cities" aria-selected="false">HCMC vs Hanoi</button>
+ <button role="tab" data-tab="areas" aria-selected="false">New, existing, 1/500</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Documents and forms</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+<!-- SECTION -->
+<section class="tab on" id="section" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="secFig"><svg id="sec" role="img" aria-label="To-scale section through the house from the street to the rear"></svg></div>
+   <div class="legend">
+    <span><b style="background:var(--bldg);border:1px solid var(--blue)"></b>Floors that pass</span>
+    <span><b style="background:var(--redbg);border:1px solid var(--red)"></b>Fails a check</span>
+    <span><b style="background:var(--amberbg);border:1px solid var(--amber)"></b>Mezzanine or roof structure</span>
+    <span><i style="border-color:var(--red)"></i>Red line</span>
+    <span><i style="border-color:var(--blue)"></i>Construction line</span>
+    <span><b style="background:var(--soil)"></b>Ground</span>
+   </div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>City</label><div class="seg" id="city" role="radiogroup"><button role="radio" data-v="hcm">Ho Chi Minh City</button><button role="radio" data-v="hn">Hanoi</button><button role="radio" data-v="oth">Other</button></div></div>
+   <div class="presets" id="presets"><button class="btn" data-p="town">Townhouse</button><button class="btn" data-p="shop">Shophouse with mezzanine</button><button class="btn" data-p="villa">Villa with basement</button></div>
+   <div class="ctl"><label for="g">Floor 1 level above sidewalk <span>m</span></label><div class="row"><input type="range" id="g" min="0" max="2" step="0.05"><input type="number" id="gN" min="0" max="2" step="0.05" aria-label="Floor 1 level in metres"></div></div>
+   <label class="tog"><input type="checkbox" id="hasB"> Basement or semi-basement</label>
+   <div class="ctl" id="bdBox"><label for="bd">Basement floor below sidewalk <span>m</span></label><div class="row"><input type="range" id="bd" min="0.5" max="5" step="0.05"><input type="number" id="bdN" min="0.5" max="5" step="0.05" aria-label="Basement depth in metres"></div></div>
+   <div class="ctl"><label for="h1">Floor 1 storey height <span>m, slab to slab</span></label><div class="row"><input type="range" id="h1" min="2.6" max="7" step="0.05"><input type="number" id="h1N" min="2.6" max="7" step="0.05" aria-label="Floor 1 storey height"></div></div>
+   <label class="tog"><input type="checkbox" id="mz"> Mezzanine inside floor 1</label>
+   <div id="mzBox">
+    <div class="ctl"><label for="mzl">Mezzanine level above floor 1 <span>m</span></label><div class="row"><input type="range" id="mzl" min="2" max="4.5" step="0.05"><input type="number" id="mzlN" min="2" max="4.5" step="0.05" aria-label="Mezzanine level"></div></div>
+    <div class="ctl"><label for="mzp">Mezzanine area <span>% of floor 1</span></label><div class="row"><input type="range" id="mzp" min="10" max="100" step="1"><input type="number" id="mzpN" min="10" max="100" aria-label="Mezzanine percent"></div></div>
+   </div>
+   <div class="ctl"><label for="n">Floors above ground <span>floor 1 included</span></label><div class="row"><input type="range" id="n" min="1" max="7" step="1"><input type="number" id="nN" min="1" max="7" aria-label="Floors above ground"></div></div>
+   <div class="ctl"><label for="hu">Upper storey height <span>m</span></label><div class="row"><input type="range" id="hu" min="2.6" max="4.5" step="0.05"><input type="number" id="huN" min="2.6" max="4.5" step="0.05" aria-label="Upper storey height"></div></div>
+   <label class="tog"><input type="checkbox" id="tum"> Roof structure (tum) for stair and tanks</label>
+   <div id="tumBox">
+    <div class="ctl"><label for="tp">Tum roof area <span>% of roof slab</span></label><div class="row"><input type="range" id="tp" min="5" max="100" step="1"><input type="number" id="tpN" min="5" max="100" aria-label="Tum percent"></div></div>
+    <div class="ctl"><label for="th">Tum height <span>m</span></label><div class="row"><input type="range" id="th" min="2" max="4.5" step="0.05"><input type="number" id="thN" min="2" max="4.5" step="0.05" aria-label="Tum height"></div></div>
+    <div class="ctl"><label for="ts">Tum setback behind front face <span>m</span></label><div class="row"><input type="range" id="ts" min="0" max="12" step="0.1"><input type="number" id="tsN" min="0" max="12" step="0.1" aria-label="Tum setback"></div></div>
+   </div>
+   <div class="ctl"><label for="pp">Roof parapet or railing <span>m</span></label><div class="row"><input type="range" id="pp" min="0.6" max="1.6" step="0.05"><input type="number" id="ppN" min="0.6" max="1.6" step="0.05" aria-label="Parapet height"></div></div>
+   <div class="ctl"><label for="fs">Front setback behind red line <span>m</span></label><div class="row"><input type="range" id="fs" min="0" max="8" step="0.1"><input type="number" id="fsN" min="0" max="8" step="0.1" aria-label="Front setback"></div></div>
+   <div class="ctl"><label for="dp">Building depth <span>m</span></label><div class="row"><input type="range" id="dp" min="6" max="30" step="0.5"><input type="number" id="dpN" min="6" max="30" step="0.5" aria-label="Building depth"></div></div>
+   <div class="result">
+    <div class="why">Height to the highest point</div>
+    <div class="big" id="hOut">0 m</div>
+    <div class="verdict" id="hVer"></div>
+    <div class="facts" id="checks"></div>
+   </div>
+  </div>
+  <div class="ta">
+   <p class="why">Clear height = storey height minus 0.30 m for slab, finishes and services. Change it on site if your slab or ceiling is thicker. Heights are measured from the sidewalk, taken here as the approved ground level. In a new area or a 1/500 plan, use the ground level the plan sets.</p>
+   <div class="terms">
+    <div class="term"><h3>Basement or semi-basement</h3><p>A basement (tầng hầm) has more than half its height below ground. A semi-basement (tầng nửa hầm) has at least half above, and counts as a storey (TCVN 13967, 3.24, 3.27, 3.29; HCMC 81/2026, Art. 3).</p></div>
+    <div class="term"><h3>Mezzanine (tầng lửng)</h3><p>One mezzanine of no more than 65% of the floor below is not counted as a storey (TCVN 13967, 3.28; HCMC 81/2026, Art. 3.4.c). The source page says one third of the plinth area: that is Indian practice.</p></div>
+    <div class="term"><h3>Roof structure (tum)</h3><p>Not counted as a storey when its roof is no more than 30% of the roof slab. It does count toward building height (QCVN 01:2026; HCMC 81/2026, Art. 3).</p></div>
+    <div class="term"><h3>Clear height (chiều cao thông thủy)</h3><p>Finished floor to the underside of the beam, slab or finished ceiling (QCVN 04:2021, 1.4.11). Living rooms at least 2.6 m; kitchens, WCs and stores 2.3 m; basements 2.0 m (TCVN 13967, 5.9).</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ROOM -->
+<section class="tab" id="room" role="tabpanel">
+ <h2>Room checker</h2>
+ <p class="lead">Pick a room, enter its size, height and window. The plan is drawn to scale on a 1 m grid. Each result is checked against the Vietnamese standard and, for comparison, the Indian figure from the source page.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="roomFig"><svg id="rplan" role="img" aria-label="To-scale plan of the room on a one metre grid"></svg></div>
+   <div class="legend"><span><b style="background:var(--bldg);border:1px solid var(--blue)"></b>Room floor</span><span><b style="background:var(--blue)"></b>Window</span><span><b style="background:var(--amberbg);border:1px solid var(--amber)"></b>Beyond 7.5 m from the window (Indian rule)</span><span><b style="background:var(--paper);border:1px dashed var(--mute)"></b>Furniture or car, for scale</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="rt">Room type</label><select class="sel" id="rt"></select></div>
+   <div class="ctl"><label for="rl">Length <span>m</span></label><div class="row"><input type="range" id="rl" min="0.8" max="12" step="0.05"><input type="number" id="rlN" min="0.8" max="12" step="0.05" aria-label="Room length"></div></div>
+   <div class="ctl"><label for="rw">Width <span>m</span></label><div class="row"><input type="range" id="rw" min="0.8" max="8" step="0.05"><input type="number" id="rwN" min="0.8" max="8" step="0.05" aria-label="Room width"></div></div>
+   <div class="ctl"><label for="rh">Clear height <span>m</span></label><div class="row"><input type="range" id="rh" min="1.8" max="5" step="0.05"><input type="number" id="rhN" min="1.8" max="5" step="0.05" aria-label="Clear height"></div></div>
+   <div class="ctl"><label for="ra">Openable window area <span>m²</span></label><div class="row"><input type="range" id="ra" min="0" max="12" step="0.05"><input type="number" id="raN" min="0" max="12" step="0.05" aria-label="Window area"></div></div>
+   <div class="result">
+    <div class="why">Floor area</div>
+    <div class="big" id="rArea">0 m²</div>
+    <div class="verdict" id="rVer"></div>
+    <div class="facts" id="rChecks"></div>
+   </div>
+  </div>
+  <div class="ta">
+   <h3 style="margin-top:8px">Minimum sizes side by side</h3>
+   <div class="scroll"><table class="cmp" id="roomTbl"><thead><tr><th>Room</th><th>Vietnam: area</th><th>Vietnam: clear height</th><th>Source page (India): area and width</th><th>Source page (India): height</th></tr></thead><tbody></tbody></table></div>
+   <p class="why">Vietnam: TCVN 13967:2024, Table 3 and clause 5.9, for individual houses. Apartments: bedrooms at least 9 m², living rooms at least 2.6 m clear (QCVN 04:2021, 2.2.4.4 and 2.2.10). Click a row to load it.</p>
+  </div>
+ </div>
+</section>
+
+<!-- STAIRS -->
+<section class="tab" id="stairs" role="tabpanel">
+ <h2>Stairs and car ramps</h2>
+ <p class="lead">Size a house stair from the storey height, and work out how long a car ramp to the basement must be. Both drawings are to scale.</p>
+ <div class="two">
+  <div>
+   <div class="fig" id="stFig" style="height:360px"><svg id="stSvg" role="img" aria-label="To-scale section through one stair flight"></svg></div>
+   <div class="panel" style="margin-top:14px">
+    <div class="ctl"><label for="sh">Floor-to-floor height <span>m</span></label><div class="row"><input type="range" id="sh" min="2.6" max="6" step="0.05"><input type="number" id="shN" min="2.6" max="6" step="0.05" aria-label="Floor to floor height"></div></div>
+    <div class="ctl"><label for="sr">Number of risers</label><div class="row"><input type="range" id="sr" min="12" max="36" step="1"><input type="number" id="srN" min="12" max="36" aria-label="Number of risers"></div></div>
+    <div class="ctl"><label for="st">Tread (going) <span>mm</span></label><div class="row"><input type="range" id="st" min="200" max="350" step="5"><input type="number" id="stN" min="200" max="350" step="5" aria-label="Tread in millimetres"></div></div>
+    <div class="ctl"><label for="sw">Flight width <span>mm</span></label><div class="row"><input type="range" id="sw" min="600" max="1500" step="10"><input type="number" id="swN" min="600" max="1500" step="10" aria-label="Flight width"></div></div>
+    <div class="facts" id="stChecks"></div>
+   </div>
+  </div>
+  <div>
+   <div class="fig" id="rpFig" style="height:360px"><svg id="rpSvg" role="img" aria-label="To-scale profile of the basement car ramp"></svg></div>
+   <div class="panel" style="margin-top:14px">
+    <div class="ctl"><label for="rd">Drop from sidewalk to basement floor <span>m</span></label><div class="row"><input type="range" id="rd" min="0.5" max="5" step="0.05"><input type="number" id="rdN" min="0.5" max="5" step="0.05" aria-label="Ramp drop"></div></div>
+    <div class="ctl"><label>Ramp type</label><div class="seg" id="rk" role="radiogroup"><button role="radio" data-v="18">Straight, covered</button><button role="radio" data-v="13">Curved</button><button role="radio" data-v="10">Open to the sky</button></div></div>
+    <div class="ctl"><label for="ravail">Plot depth available for the ramp <span>m</span></label><div class="row"><input type="range" id="ravail" min="3" max="40" step="0.5"><input type="number" id="ravailN" min="3" max="40" step="0.5" aria-label="Available depth"></div></div>
+    <div class="facts" id="rpChecks"></div>
+   </div>
+  </div>
+ </div>
+ <div class="note"><b>Stairs.</b> TCVN 13967:2024, 5.11: flight at least 700 mm wide; riser 50 to 190 mm; tread at least 250 mm; 2 risers + 1 tread between 550 and 700 mm; headroom at least 2.0 m; guard at least 900 mm with gaps of 100 mm or less. Escape stairs that fall under part 9 of the same standard need 1.0 m exits and 1.2 m flights (9.3.1.4).<br><b>Ramps.</b> QCVN 13:2018/BXD (garages): straight covered ramps at most 18%, curved 13%, open 10%, cross slope 6%. It is written for garages; for a ramp inside a house, use it as the safe reference. <span class="flag">Verify</span> whether your permit office applies it to houses.</div>
+</section>
+
+<!-- CHECK -->
+<section class="tab" id="check" role="tabpanel">
+ <h2>Source check: "Low-rise building" against Vietnamese rules</h2>
+ <p class="lead">The uploaded page summarises Part 3 of India's National Building Code 2016 (it cites India's Factory Act 1948, "Tand" lofts and India's four climate zones). It is foreign practice and cannot be used as Vietnamese law. Each statement is compared below with the rule that applies in Vietnam.</p>
+ <div class="chips" style="margin:10px 0 6px"><span class="st ok">Same in Vietnam</span><span class="st up">Different in Vietnam</span><span class="st fix">Error in the source</span><span class="st ver">Verify</span><span class="st nv">No Vietnamese rule</span></div>
+ <div class="filt"><input type="search" id="q" class="sel" placeholder="Search, for example basement, kitchen or 2.4" aria-label="Search the source check"><div class="seg" id="fcat" role="radiogroup"></div></div>
+ <p class="why" id="cnt"></p>
+ <div class="scroll"><table class="src stack"><thead><tr><th>Item</th><th>Source page says (India)</th><th>Vietnam</th><th>Status</th></tr></thead><tbody id="srcTbl"></tbody></table></div>
+</section>
+
+<!-- CITIES -->
+<section class="tab" id="cities" role="tabpanel">
+ <h2>Ho Chi Minh City vs Hanoi</h2>
+ <p class="lead">Both cities follow the national standards above. Their architecture rules add limits on basements, ramps, floor 1 level, mezzanines and roof structures.</p>
+ <div class="scroll"><table class="cmp stack"><thead><tr><th>Topic</th><th>Ho Chi Minh City: Decision 81/2026 (in force 29 Oct 2026)</th><th>Hanoi: Decision 73/2024 (in force 2025)</th></tr></thead><tbody id="cityTbl"></tbody></table></div>
+ <div class="warn">Check the plot first: <a href="https://thongtinquyhoach.hochiminhcity.gov.vn/ban-do-quy-hoach" target="_blank" rel="noopener noreferrer">HCMC planning map</a> or <a href="https://quyhoach.hanoi.vn" target="_blank" rel="noopener noreferrer">Hanoi planning map</a>. A detailed plan or urban design for the street overrides the general rules above.</div>
+</section>
+
+<!-- AREAS -->
+<section class="tab" id="areas" role="tabpanel">
+ <h2>New areas, existing areas and approved 1/500 plans</h2>
+ <p class="lead">The same house is checked against different documents depending on where the plot sits.</p>
+ <div class="zones" style="margin-top:18px">
+  <div class="zone"><h3><span class="key k1">N</span>New planned area</h3><ul><li>The detailed plan sets the ground level (cao độ nền), floor 1 level, floors and style of each row. Use those levels in the section calculator, not the sidewalk.</li><li>Minimum lot 50 m² in a project, frontage at least 4 to 5 m (TCVN 13967, 5.2).</li><li>Row houses in a new area keep matching floor heights and roofs: Hanoi along a row of about 60 m; HCMC "should be similar" (81/2026, Art. 15.5.a).</li><li>Basements and ramps must fit any underground-space plan for the area (TCVN 13967, 5.17).</li></ul></div>
+  <div class="zone"><h3><span class="key k2">E</span>Existing area</h3><ul><li>Minimum lot 30 m² (TCVN 13967, 5.2). Floor levels should match the street (5.13); Hanoi asks renovated facades to align floor 1 and mezzanine levels with neighbours.</li><li>Where a living room meets the red line, its floor should be at least 0.5 m above the sidewalk (TCVN 4451:2012, 6.2). With a basement, Hanoi caps floor 1 at 1.2 m above ground.</li><li>Hanoi lanes under 6 m: the outer row at most 4 floors. <span class="flag">Verify</span></li><li>Basement digging next to old row houses: record neighbours' condition first (see Documents and forms).</li></ul></div>
+  <div class="zone"><h3><span class="key k3">P</span>Approved 1/500 plan</h3><ul><li>The lot's floors, height, floor 1 level, basement and fence style in the plan and its management rules are your limits. Sample house designs in the plan must be followed.</li><li>A change to floors or basements needs a local plan adjustment; HCMC needs one for more than one basement (81/2026, Art. 15.1.d).</li><li>A plan approved before QCVN 01:2026 takes effect (1 Jan 2027) keeps its figures until it is adjusted. <span class="flag">Verify</span></li></ul></div>
+ </div>
+ <h2 class="sub">Which rule wins</h2>
+ <ol class="steps">
+  <li><b>Approved detailed plan or urban design</b><br><span class="why">Levels, floors, setbacks and architecture for the lot.</span></li>
+  <li><b>City architecture rules</b><br><span class="why">HCMC Decision 81/2026, Hanoi Decision 73/2024.</span></li>
+  <li><b>National regulations (QCVN), mandatory</b><br><span class="why">QCVN 01:2026 planning, QCVN 06:2022 fire safety, QCVN 04:2021 for apartment buildings.</span></li>
+  <li><b>National standards (TCVN), voluntary unless cited</b><br><span class="why">TCVN 13967:2024 for individual houses, TCVN 4451:2012, TCVN 9411:2012 for row houses, QCXDVN 05:2008 is "encouraged" for houses.</span></li>
+ </ol>
+</section>
+
+<!-- DOCS -->
+<section class="tab" id="docs" role="tabpanel">
+ <h2>Official documents and sample forms</h2>
+ <div class="links" id="docLinks"></div>
+ <h2 class="sub">Sample letters and checklists</h2>
+ <p class="why">Samples to adapt. They are not official forms; ask the ward or department for its current template.</p>
+ <div class="tpls" id="tpls"></div>
+</section>
+
+<!-- QUIZ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz">
+  <h2 style="margin-bottom:6px">Self-test</h2>
+  <div class="progress"><div id="qbar" style="width:0"></div></div>
+  <div id="qbox"></div>
+ </div>
+</section>
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+
+<footer><div class="wrap">
+ <p><b>Sources.</b> <a href="https://tnmt.langson.gov.vn/upload/105376/20241021/tcvn_13967_2024_nha_o_rieng_le_yc_thiet_ke_42ca0.pdf" target="_blank" rel="noopener noreferrer">TCVN 13967:2024</a>; <a href="https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-4451-2012-Dwellings-Basic-principles-for-design-920764.aspx" target="_blank" rel="noopener noreferrer">TCVN 4451:2012</a>; <a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/95-vbhn-bxd-2026.pdf" target="_blank" rel="noopener noreferrer">QCVN 04:2021/BXD, consolidated text 95/2026</a>; <a href="https://www.atld.vn/law/622/content" target="_blank" rel="noopener noreferrer">QCXDVN 05:2008/BXD</a>; <a href="https://thuvienphapluat.vn/TCVN/Xay-dung/QCVN-13-2018-BXD-ve-Gara-o-to-917827.aspx" target="_blank" rel="noopener noreferrer">QCVN 13:2018/BXD</a>; <a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/46-bxd-kem.pdf" target="_blank" rel="noopener noreferrer">QCVN 01:2026/BXD</a>; <a href="https://luatvietnam.vn/xay-dung/quyet-dinh-81-2026-qd-ubnd-tp-ho-chi-minh-quy-che-quan-ly-kien-truc-do-thi-454291-d2.html" target="_blank" rel="noopener noreferrer">HCMC Decision 81/2026</a>; <a href="https://caselaw.vn/van-ban-phap-luat/582654-quyet-dinh-so-73-2024-qd-ubnd-ngay-31-12-2024-ve-quy-che-quan-ly-kien-truc-thanh-pho-ha-noi" target="_blank" rel="noopener noreferrer">Hanoi Decision 73/2024</a>.</p>
+ <p style="margin:0">Checked on 5 Dec 2026. This page is a learning aid, not legal advice. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text. Drawings are to scale but schematic.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f=(n,d=2)=>(Math.round(n*10**d)/10**d).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const f1=n=>f(n,1);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SL=0.3;
+const DEF={city:'hn',g:0.45,hasB:true,bd:2.6,h1:3.6,mz:false,mzl:2.9,mzp:50,n:4,hu:3.3,tum:true,tp:25,th:2.8,ts:4,pp:1.1,fs:0,dp:16,rt:'bed2',rl:4,rw:3.4,rh:2.8,ra:2.2,sh:3.3,sr:20,st:260,sw:900,rd:3,rk:'18',ravail:20};
+const S={...DEF};
+try{Object.assign(S,JSON.parse(localStorage.getItem('lowrise1')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('lowrise1',JSON.stringify(S))}catch(e){}};
+const PRE={town:{g:0.5,hasB:false,h1:3.6,mz:false,n:4,hu:3.3,tum:true,tp:25,th:2.8,ts:4,pp:1.1,fs:0,dp:16},
+ shop:{g:0.3,hasB:false,h1:5.8,mz:true,mzl:2.9,mzp:60,n:5,hu:3.4,tum:true,tp:30,th:3,ts:4,pp:1.1,fs:0,dp:18},
+ villa:{g:1.1,hasB:true,bd:2.2,h1:3.8,mz:false,n:3,hu:3.6,tum:true,tp:20,th:2.9,ts:5,pp:1.1,fs:3,dp:14}};
+const CLS={ok:'g',bad:'w',warn:'a',info:'b',ver:'a'};
+const fact=c=>`<div class="fact ${CLS[c.s]}">${c.s==='ok'?'✓ ':c.s==='bad'?'✕ ':''}${c.t}${c.s==='ver'?'<span class="flag">Verify</span>':''} <span class="why">${c.src}</span></div>`;
+
+/* ---------- section ---------- */
+function secCalc(){
+ const c=[],P=(s,t,src)=>c.push({s,t,src});
+ const B=S.hasB,bH=S.bd+S.g;let semi=false;
+ if(B){semi=S.g>=bH/2;const cl=bH-SL;
+  P(cl>=2?'ok':'bad',`${semi?'Semi-basement':'Basement'} clear height ${f(cl)} m: at least 2.0 m`,'TCVN 13967, 5.9');
+  if(cl>=2&&cl<2.2)P('ver',`For cars, ${f(cl)} m is under the 2.2 m commonly used for garages`,'QCVN 13:2018');
+  P('info',semi?`${f(S.g)} m of its ${f(bH)} m storey is above ground, half or more: a semi-basement, counted as a storey`:`${f(S.bd)} m of its ${f(bH)} m storey is below ground, more than half: a basement, not counted above ground`,'TCVN 13967, 3.27 and 3.29');
+  if(S.city==='hn')P(S.g<=1.2?'ok':'bad',`Floor 1 level ${f(S.g)} m above ground over a basement: Hanoi allows at most 1.2 m`,'Hanoi 73/2024, Art. 9.3.a');
+  if(S.city==='hcm')P('ver','HCMC: one basement where the plan is silent, more needs a plan adjustment; car ramp at least 3 m from the red line. No floor 1 limit found (Hanoi uses 1.2 m)','HCMC 81/2026, Art. 15.1.d–đ');
+ }
+ if(S.mz){const lo=S.mzl-SL,hi=S.h1-S.mzl-SL;
+  P(lo>=2.6?'ok':'bad',`Under the mezzanine ${f(lo)} m clear: rooms need 2.6 m`,'TCVN 13967, 5.9');
+  P(hi>=2.6?'ok':hi>=2.2?'warn':'bad',`On the mezzanine ${f(hi)} m clear: 2.6 m if used as a room${hi<2.6&&hi>=2.2?'; meets only the Indian 2.2 m':''}`,'TCVN 13967, 5.9');
+  P(S.mzp<=65?'ok':'bad',`Mezzanine ${S.mzp}% of floor 1: ${S.mzp<=65?'not counted as a storey':'over 65%, so it counts as a storey'}`,'TCVN 13967, 3.28; HCMC 81/2026, Art. 3.4.c');
+ }else{const cl=S.h1-SL;P(cl>=2.6?'ok':'bad',`Floor 1 clear height ${f(cl)} m: at least 2.6 m`,'TCVN 13967, 5.9')}
+ if(S.n>1){const cl=S.hu-SL;P(cl>=2.6?'ok':'bad',`Upper floors clear height ${f(cl)} m: at least 2.6 m`,'TCVN 13967, 5.9');
+  P(S.hu>=3?'ok':'warn',`Upper storey height ${f(S.hu)} m: TCVN 4451 asks at least 3.0 m for dwellings`,'TCVN 4451:2012, 6.7')}
+ if(S.fs<0.5)P(S.g>=0.5?'ok':'warn',`Floor 1 level ${f(S.g)} m above the sidewalk at the red line: at least 0.5 m for living rooms`,'TCVN 4451:2012, 6.2');
+ else P('info','Floor 1 behind a setback: match the level of neighbours on the same street','TCVN 13967, 5.13');
+ if(S.tum){P(S.tp<=30?'ok':'bad',`Tum roof ${S.tp}% of the roof slab: ${S.tp<=30?'not counted as a storey':'over 30%, so it counts as a storey'}`,'HCMC 81/2026, Art. 3.4.b; TCVN 13967, 3.24');
+  if(S.city==='hcm'){P(S.ts>=3.5?'ok':'bad',`Tum ${f1(S.ts)} m behind the front face: HCMC asks at least 3.5 m`,'HCMC 81/2026, Art. 15.2.b');P(S.th<=3?'ok':'bad',`Tum ${f(S.th)} m high: HCMC allows at most 3 m`,'HCMC 81/2026, Art. 15.2.b')}}
+ P(S.pp>=1.1?'ok':'bad',`Roof guard ${f(S.pp)} m: at least 1.1 m`,'QCXDVN 05:2008, Table 3.2');
+ const floors=S.n+(B&&semi?1:0)+(S.mz&&S.mzp>65?1:0)+(S.tum&&S.tp>30?1:0),bas=B&&!semi?1:0;
+ const roof=S.g+S.h1+(S.n-1)*S.hu,top=roof+Math.max(S.pp,S.tum?S.th:0);
+ P(floors<7?'info':'warn',`${floors} storeys${bas?' and 1 basement':''}. ${floors<7?'Under 7 storeys: the house fire rules in TCVN 13967 part 9 can apply (also under 25 m fire height, 5,000 m³, one basement). A permit is still needed in most urban areas.':'7 storeys or more: full QCVN 06:2022 fire design and a permit.'}`,'TCVN 13967, 1.3; Law 135/2025');
+ return {c,floors,bas,semi,roof,top};
+}
+function secOut(){
+ const r=secCalc();
+ $('hOut').textContent=f(r.top)+' m';
+ const bad=r.c.filter(x=>x.s==='bad').length;
+ $('hOut').className='big'+(bad?'':' zero');
+ $('hVer').innerHTML=bad?`<b>${bad} check${bad>1?'s':''} fail.</b> Roof slab at +${f(r.roof)} m; ${r.floors} storeys counted.`:`<b>All checks pass.</b> Roof slab at +${f(r.roof)} m; ${r.floors} storeys counted.`;
+ $('checks').innerHTML=r.c.map(fact).join('');
+ drawSec(r);
+}
+function drawSec(r){
+ const s=$('sec'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ r=r||secCalc();
+ const road=W<520?2:4,side=W<520?2:3,x0=-(road+side),bx0=S.fs,bx1=S.fs+S.dp,xr=bx1+1.5,dimW=W<520?3:4.2,bd=S.hasB?S.bd:0;
+ const k=Math.min((W-24)/(xr-x0+dimW),(H-56)/(r.top+bd+2.4));
+ const offx=Math.max(12,(W-(xr-x0+dimW)*k)/2),X=m=>offx+(m-x0)*k,Y=m=>24+(r.top+1-m)*k;
+ const fs=W<520?12:14;let o='';
+ const failOf=word=>r.c.some(x=>x.s==='bad'&&x.t.startsWith(word));
+ o+=`<rect x="${X(x0)}" y="${Y(0)}" width="${X(xr+dimW)-X(x0)}" height="${(bd+1.2)*k}" fill="var(--soil)" opacity=".55"/>`;
+ o+=`<rect x="${X(x0)}" y="${Y(-0.15)}" width="${road*k}" height="${0.35*k}" fill="var(--road)"/><rect x="${X(-side)}" y="${Y(0)}" width="${side*k}" height="${0.25*k}" fill="var(--mute)" opacity=".5"/>`;
+ o+=`<text x="${X(x0+road/2)}" y="${Y(-0.15)-6}" text-anchor="middle" font-size="${fs}" fill="var(--mute)" class="halo">Road</text><text x="${X(-side/2)}" y="${Y(0)-6}" text-anchor="middle" font-size="${fs}" fill="var(--mute)" class="halo">Sidewalk</text>`;
+ const fl=(a,b)=>`var(--${b?'redbg':a})`,st=b=>b?'var(--red)':'var(--blue)';
+ if(S.hasB){const b=failOf('Basement')||failOf('Semi');o+=`<rect x="${X(bx0)}" y="${Y(S.g)}" width="${S.dp*k}" height="${(S.bd+S.g)*k}" fill="${fl('bldg',b)}" stroke="${st(b)}" stroke-width="2"/><rect x="${X(bx0)}" y="${Y(-S.bd)}" width="${S.dp*k}" height="${SL*k}" fill="var(--ink)" opacity=".7"/>`;
+  if((S.bd+S.g)*k>30)o+=`<text x="${X(bx0)+8}" y="${Y(S.g)+fs+10}" font-size="${fs}" fill="var(--ink)" class="halo">${r.semi?'Semi-basement':'Basement'} · ${f(S.bd+S.g-SL)} m clear</text>`}
+ else o+=`<rect x="${X(bx0)}" y="${Y(S.g)}" width="${S.dp*k}" height="${Math.max(S.g,0.05)*k}" fill="var(--line)"/>`;
+ let z=S.g;
+ for(let i=0;i<S.n;i++){const hh=i?S.hu:S.h1,b=i?failOf('Upper'):(failOf('Floor 1 clear')||failOf('Under')||failOf('On the'));
+  o+=`<rect x="${X(bx0)}" y="${Y(z+hh)}" width="${S.dp*k}" height="${hh*k}" fill="${fl('bldg',b)}" stroke="${st(b)}" stroke-width="2"/>`;
+  o+=`<rect x="${X(bx0)}" y="${Y(z+hh)}" width="${S.dp*k}" height="${SL*k}" fill="var(--ink)" opacity=".7"/>`;
+  if(!i&&!S.hasB)o+=`<rect x="${X(bx0)}" y="${Y(z)}" width="${S.dp*k}" height="${SL*k}" fill="var(--ink)" opacity=".7"/>`;
+  if(!i&&S.mz){const ml=S.mzp/100*S.dp,mb=failOf('Mezzanine')||failOf('On the');o+=`<rect x="${X(bx1-ml)}" y="${Y(z+hh-SL)}" width="${ml*k}" height="${(hh-SL-S.mzl)*k}" fill="var(--${mb?'redbg':'amberbg'})" stroke="var(--${mb?'red':'amber'})" stroke-width="1.5"/><rect x="${X(bx1-ml)}" y="${Y(z+S.mzl)}" width="${ml*k}" height="${SL*k}" fill="var(--amber)"/>`;
+   if((hh-SL-S.mzl)*k>fs+6)o+=`<text x="${X(bx1-ml)+6}" y="${Y(z+hh-SL)+fs+4}" font-size="${fs}" fill="var(--ink)" class="halo">Mezzanine ${S.mzp}%</text>`}
+  if(hh*k>fs+12)o+=`<text x="${X(bx0)+8}" y="${Y(z+hh)+SL*k+fs+6}" font-size="${fs}" fill="var(--ink)" class="halo">Floor ${i+1} · ${f(hh)} m${!i&&S.mz?'':' · '+f(hh-SL)+' m clear'}</text>`;
+  z+=hh}
+ const R=r.roof;
+ o+=`<rect x="${X(bx0)}" y="${Y(R+S.pp)}" width="${0.2*k}" height="${S.pp*k}" fill="var(--${failOf('Roof guard')?'red':'ink'})"/><rect x="${X(bx1)-0.2*k}" y="${Y(R+S.pp)}" width="${0.2*k}" height="${S.pp*k}" fill="var(--${failOf('Roof guard')?'red':'ink'})"/>`;
+ if(S.tum){const tl=Math.min(S.tp/100*S.dp,S.dp-S.ts),tb=failOf('Tum'),tx=bx0+Math.min(S.ts,S.dp-1);o+=`<rect x="${X(tx)}" y="${Y(R+S.th)}" width="${Math.max(tl,1)*k}" height="${S.th*k}" fill="var(--${tb?'redbg':'amberbg'})" stroke="var(--${tb?'red':'amber'})" stroke-width="2"/>`;
+  if(Math.max(tl,1)*k>60)o+=`<text x="${X(tx)+6}" y="${Y(R+S.th)+fs+6}" font-size="${fs}" fill="var(--ink)" class="halo">Tum</text>`;
+  if(S.ts>0.3)o+=`<line x1="${X(bx0)}" x2="${X(tx)}" y1="${Y(R+S.th/2)}" y2="${Y(R+S.th/2)}" stroke="var(--amber)" stroke-width="1.5" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="${(X(bx0)+X(tx))/2}" y="${Y(R+S.th/2)-6}" text-anchor="middle" font-size="${fs}" fill="var(--amber)" class="halo">${f1(S.ts)} m</text>`}
+ o+=`<line x1="${X(0)}" x2="${X(0)}" y1="${Y(r.top+0.8)}" y2="${Y(-bd-1)}" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="9 6"/><text x="${X(0)-4}" y="${Y(r.top+0.8)-6}" text-anchor="end" font-size="${fs}" fill="var(--red)" class="halo">Red line</text>`;
+ if(S.fs>0.05)o+=`<line x1="${X(bx0)}" x2="${X(bx0)}" y1="${Y(r.top+0.5)}" y2="${Y(0)}" stroke="var(--blue)" stroke-width="2.5" stroke-dasharray="9 6"/><text x="${X(bx0)+4}" y="${Y(r.top+0.5)-6}" font-size="${fs}" fill="var(--blue)" class="halo">Construction line</text>`;
+ o+=`<line x1="${X(-side)}" x2="${X(xr+dimW)}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="2"/>`;
+ const lv=[0,S.g];if(S.hasB)lv.push(-S.bd);let zz=S.g;for(let i=0;i<S.n;i++){zz+=i?S.hu:S.h1;lv.push(zz)}lv.push(r.top);
+ const dx=X(bx1+0.9);let last=1e9;
+ o+=`<line x1="${dx}" x2="${dx}" y1="${Y(r.top)}" y2="${Y(Math.min(0,-bd))}" stroke="var(--mute)" stroke-width="1.5"/>`;
+ [...new Set(lv.map(v=>Math.round(v*100)/100))].sort((a,b)=>b-a).forEach(v=>{const y=Y(v);o+=`<line x1="${dx-6}" x2="${dx+6}" y1="${y}" y2="${y}" stroke="var(--mute)" stroke-width="1.5"/>`;if(Math.abs(y-last)>=fs+2){o+=`<text x="${dx+10}" y="${y+5}" font-size="${fs}" fill="var(--ink)" class="halo">${v>0?'+':v<0?'−':'±'}${f(Math.abs(v))}</text>`;last=y}});
+ const sb=5,sx=X(x0)+4,sy=H-14;o+=`<rect x="${sx}" y="${sy-6}" width="${sb*k/2}" height="6" fill="var(--ink)"/><rect x="${sx+sb*k/2}" y="${sy-6}" width="${sb*k/2}" height="6" fill="none" stroke="var(--ink)"/><text x="${sx}" y="${sy-10}" font-size="${fs-1}" fill="var(--mute)">0</text><text x="${sx+sb*k}" y="${sy-10}" text-anchor="end" font-size="${fs-1}" fill="var(--mute)">5 m</text>`;
+ s.innerHTML=`<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--amber)"/></marker></defs>`+o;
+}
+
+/* ---------- rooms ---------- */
+const RT={
+ bed1:{n:'Bedroom, single bed',va:9,vh:2.6,ia:9.5,iw:2.4,ih:2.75,in:'9.5 m², 2.4 m wide (7.5 m², 2.1 m if a second room)',win:'hab',fu:[[0.9,2,'Bed']],d:[3.6,2.8,2.7,1.6]},
+ bed2:{n:'Bedroom, double bed',va:12,vh:2.6,ia:9.5,iw:2.4,ih:2.75,in:'9.5 m², 2.4 m wide',win:'hab',fu:[[1.6,2,'Bed'],[0.5,0.5,'']],d:[4,3.4,2.8,2.2]},
+ liv:{n:'Living room',va:13,vh:2.6,ia:9.5,iw:2.4,ih:2.75,in:'9.5 m², 2.4 m wide',win:'hab',fu:[[2.1,0.9,'Sofa'],[1,0.6,'Table']],d:[5,3.6,3,3]},
+ kd:{n:'Kitchen with dining',va:12,vh:2.3,ia:7.5,iw:2.1,ih:2.75,in:'7.5 m², 2.1 m wide',win:'kit',fu:[[2.4,0.6,'Counter'],[1.2,0.8,'Table']],d:[4.2,3,2.7,2]},
+ k:{n:'Kitchen only (separate dining)',va:null,vn:'No kitchen-only figure: 12 m² is for kitchen with dining',vh:2.3,ia:5,iw:1.8,ih:2.75,in:'5.0 m², 1.8 m wide (4.5 m² with a separate store)',win:'kit',fu:[[2.4,0.6,'Counter']],d:[3,2,2.6,1.2]},
+ bwc:{n:'Bathroom with WC',va:3,vh:2.3,ia:2.8,iw:1.2,ih:2.1,in:'2.8 m², 1.2 m wide',win:'wc',fu:[[0.9,0.9,'Shower'],[0.45,0.7,'WC'],[0.55,0.45,'Basin']],d:[2.4,1.5,2.4,0.4]},
+ wc:{n:'WC only',va:3,vn:'3 m² is the minimum for a WC or bathroom space (khu vệ sinh)',vh:2.3,ia:1.1,iw:0.9,ih:2.1,in:'1.1 m², 0.9 m wide',win:'wc',fu:[[0.45,0.7,'WC']],d:[1.5,1,2.4,0.3]},
+ store:{n:'Store room',va:3,vh:2.3,ia:3,iw:null,ih:2.2,in:'3 m²',win:'none',fu:[[0.5,1.6,'Shelf']],d:[2,1.5,2.4,0]},
+ gar:{n:'Private garage',va:null,vn:'No size rule for a house garage',vh:2.2,vver:1,ia:18,iw:3,ih:2.4,in:'3.0 × 6.0 m (18 m²)',win:'none',fu:[[4.7,1.85,'Car']],d:[6,3,2.4,0]}};
+function roomCalc(){
+ const t=RT[S.rt],A=S.rl*S.rw,mn=Math.min(S.rl,S.rw),c=[],P=(s,x,src)=>c.push({s,t:x,src});
+ if(t.va)P(A>=t.va?'ok':'bad',`Area ${f1(A)} m²: at least ${t.va} m²${t.vn?' ('+t.vn+')':''}`,'TCVN 13967, Table 3');else P('info',t.vn,'TCVN 13967, Table 3');
+ if(t.vver)P('ver',`Clear height ${f(S.rh)} m: 2.2 m is the figure commonly used for car garages`,'QCVN 13:2018');
+ else P(S.rh>=t.vh?'ok':'bad',`Clear height ${f(S.rh)} m: at least ${f1(t.vh)} m`,'TCVN 13967, 5.9');
+ if(t.win==='hab'||t.win==='kit'){const r=S.ra/A;
+  P(r>=1/8?(r<=1/5?'ok':'warn'):'bad',`Window ${f(S.ra)} m² = 1/${r>0?f1(1/r):'∞'} of the floor: TCVN 4451 range 1/8 to 1/5${r>1/5?'; more glass adds heat, shade it':''}`,'TCVN 4451:2012, 7.3.3');
+  const need=A/6*(t.win==='kit'?1.25:1);P('info',`Indian figure for a warm-humid climate: ${f(need)} m²${t.win==='kit'?' (1/6 plus 25% for kitchens)':' (1/6)'}; ${S.ra>=need?'met':'not met'}`,'Source page');
+  if(S.rw>7.5)P('info',`The room is ${f1(S.rw)} m deep from the window: the Indian rule treats the part beyond 7.5 m as unlit`,'Source page')}
+ if(t.win==='wc')P('info',`Local exhaust ventilation needed; no window required. Indian rule: an opening of at least 0.3 m² to outside air`,'TCVN 13967, 7.7.2');
+ if(t.win==='kit')P('info','Local exhaust over the cooking area','TCVN 13967, 7.7.2');
+ const iok=A>=t.ia&&(!t.iw||mn>=t.iw)&&S.rh>=t.ih;
+ P('info',`Indian figure ${t.in}, ${f(t.ih)} m high: ${iok?'met':'not met'}`,'Source page, for comparison only');
+ return {c,A};
+}
+function roomOut(){
+ const r=roomCalc(),bad=r.c.filter(x=>x.s==='bad').length;
+ $('rArea').textContent=f1(r.A)+' m²';$('rArea').className='big'+(bad?'':' zero');
+ $('rVer').innerHTML=`<b>${bad?bad+' check'+(bad>1?'s':'')+' fail':'Meets the Vietnamese minimums'}.</b> ${f(S.rl)} × ${f(S.rw)} m, ${f(S.rh)} m clear.`;
+ $('rChecks').innerHTML=r.c.map(fact).join('');
+ document.querySelectorAll('#roomTbl tbody tr').forEach(tr=>tr.classList.toggle('hitrow',tr.dataset.k===S.rt));
+ drawRoom();
+}
+function drawRoom(){
+ const s=$('rplan'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const t=RT[S.rt],L=S.rl,D=S.rw,fs=W<520?12:15,k=Math.min((W-90)/(L+0.4),(H-90)/(D+0.4));
+ const X=m=>(W-L*k)/2+m*k,Y=m=>(H-D*k)/2+m*k-6;let o='';
+ o+=`<rect x="${X(0)}" y="${Y(0)}" width="${L*k}" height="${D*k}" fill="var(--bldg)"/>`;
+ if(D>7.5&&(t.win==='hab'||t.win==='kit'))o+=`<rect x="${X(0)}" y="${Y(7.5)}" width="${L*k}" height="${(D-7.5)*k}" fill="var(--amberbg)"/><text x="${X(L/2)}" y="${Y(7.5)+fs+6}" text-anchor="middle" font-size="${fs}" fill="var(--amber)" class="halo">More than 7.5 m from the window</text>`;
+ for(let i=1;i<L;i++)o+=`<line x1="${X(i)}" x2="${X(i)}" y1="${Y(0)}" y2="${Y(D)}" stroke="var(--blue)" stroke-opacity=".2"/>`;
+ for(let i=1;i<D;i++)o+=`<line x1="${X(0)}" x2="${X(L)}" y1="${Y(i)}" y2="${Y(i)}" stroke="var(--blue)" stroke-opacity=".2"/>`;
+ let x=0.3,y=0.3,rowH=0,miss=[];
+ t.fu.forEach(([w,d,lab])=>{if(x+w>L-0.1){x=0.3;y+=rowH+0.3;rowH=0}const fit=x+w<=L+1e-6&&y+d<=D+1e-6;if(!fit)miss.push(lab);
+  o+=`<rect x="${X(x)}" y="${Y(D-y-d)}" width="${w*k}" height="${d*k}" rx="3" fill="var(--paper)" stroke="var(--${fit?'mute':'red'})" stroke-dasharray="5 4" stroke-width="1.5"/>`;
+  if(lab&&w*k>lab.length*fs*0.6&&d*k>fs)o+=`<text x="${X(x+w/2)}" y="${Y(D-y-d/2)+5}" text-anchor="middle" font-size="${fs-1}" fill="var(--mute)">${lab}</text>`;
+  x+=w+0.3;rowH=Math.max(rowH,d)});
+ o+=`<rect x="${X(0)}" y="${Y(0)}" width="${L*k}" height="${D*k}" fill="none" stroke="var(--ink)" stroke-width="6"/>`;
+ if(t.win!=='none'&&S.ra>0){const ww=Math.min(L-0.4,S.ra/1.4);o+=`<rect x="${X((L-ww)/2)}" y="${Y(0)-4}" width="${ww*k}" height="8" fill="var(--blue)"/><text x="${X(L/2)}" y="${Y(0)-16}" text-anchor="middle" font-size="${fs}" fill="var(--blue)" class="halo">Window ${f1(ww)} m wide × 1.4 m</text>`}
+ if(S.rt==='gar')o+=`<rect x="${X(0)-4}" y="${Y(0.25)}" width="8" height="${Math.min(2.5,D-0.5)*k}" fill="var(--bg)" stroke="var(--ink)"/>`;
+ else{const dw=Math.min(0.8,L-0.4);o+=`<rect x="${X(0.2)}" y="${Y(D)-4}" width="${dw*k}" height="8" fill="var(--bg)"/><path d="M${X(0.2)} ${Y(D)} L${X(0.2)} ${Y(D-dw)} A${dw*k} ${dw*k} 0 0 1 ${X(0.2+dw)} ${Y(D)}" fill="none" stroke="var(--mute)" stroke-width="1.5"/>`}
+ o+=`<text x="${X(L/2)}" y="${Y(D)+fs+14}" text-anchor="middle" font-size="${fs}" fill="var(--ink)" class="halo">${f(L)} m</text><text x="${X(L)+12}" y="${Y(D/2)+5}" font-size="${fs}" fill="var(--ink)" class="halo">${f(D)} m</text>`;
+ if(miss.length)o+=`<text x="${X(0)}" y="${H-8}" font-size="${fs}" fill="var(--red)" class="halo">Does not fit: ${miss.filter(Boolean).join(', ')||'item'}</text>`;
+ s.innerHTML=o;
+}
+
+/* ---------- stairs and ramps ---------- */
+function stairOut(){
+ const R=S.sh/S.sr*1000,T=S.st,Q=2*R+T,run=(S.sr-1)*T/1000,ang=Math.atan(R/T)*180/Math.PI,c=[],P=(s,t,src)=>c.push({s,t,src});
+ P(R<=190&&R>=50?'ok':'bad',`Riser ${f(R,0)} mm: 50 to 190 mm`,'TCVN 13967, 5.11');
+ P(T>=250?'ok':'bad',`Tread ${T} mm: at least 250 mm`,'TCVN 13967, 5.11');
+ P(Q>=550&&Q<=700?'ok':'bad',`2 risers + tread = ${f(Q,0)} mm: 550 to 700 mm`,'TCVN 13967, 5.11');
+ P(S.sw>=700?'ok':'bad',`Flight width ${S.sw} mm: at least 700 mm (1.2 m if it is an escape stair under part 9)`,'TCVN 13967, 5.11 and 9.3.1.4');
+ const op=Math.max(0,run-Math.max(0,(S.sh-SL-2)/(R/1000))*T/1000);
+ P('info',`Pitch ${f1(ang)}°. Straight flight ${f(run)} m long; slab opening at least ${f(op)} m for 2.0 m headroom. A dog-leg stair halves the run. Guard 0.9 m, gaps 100 mm or less`,'TCVN 13967, 5.11');
+ $('stChecks').innerHTML=c.map(fact).join('');
+ const s=$('stSvg'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const fs=W<520?12:14,k=Math.min((W-70)/(run+1.2),(H-80)/(S.sh+0.6)),X=m=>34+m*k,Y=m=>H-48-m*k;let o='',p=`M${X(-0.6)} ${Y(0)} L${X(0)} ${Y(0)}`;
+ for(let i=0;i<S.sr;i++){p+=` L${X(i*T/1000)} ${Y((i+1)*R/1000)}`;if(i<S.sr-1)p+=` L${X((i+1)*T/1000)} ${Y((i+1)*R/1000)}`}
+ p+=` L${X(run+0.6)} ${Y(S.sh)}`;
+ o+=`<rect x="${X(-0.6)}" y="${Y(0)}" width="${(run+1.2)*k}" height="${0.2*k}" fill="var(--ink)" opacity=".7"/>`;
+ o+=`<rect x="${X(-0.6)}" y="${Y(S.sh)}" width="${(run-op+0.6)*k}" height="${SL*k}" fill="var(--ink)" opacity=".7"/><rect x="${X(run)}" y="${Y(S.sh)}" width="${0.6*k}" height="${SL*k}" fill="var(--ink)" opacity=".7"/>`;
+ o+=`<path d="${p} L${X(run+0.6)} ${Y(0)} L${X(-0.6)} ${Y(0)}z" fill="var(--bldg)" stroke="var(--blue)" stroke-width="2"/>`;
+ o+=`<line x1="${X(0)}" y1="${Y(2+R/1000)}" x2="${X(run)}" y2="${Y(S.sh+2)}" stroke="var(--amber)" stroke-width="2" stroke-dasharray="7 5"/><text x="${X(0)+4}" y="${Y(2+R/1000)-8}" font-size="${fs}" fill="var(--amber)" class="halo">2.0 m headroom</text>`;
+ o+=`<text x="${X(run/2)}" y="${Y(0)+fs+16}" text-anchor="middle" font-size="${fs}" fill="var(--ink)" class="halo">${S.sr} risers × ${f(R,0)} mm, run ${f(run)} m</text><text x="${X(run-op/2)}" y="${Y(S.sh)-8}" text-anchor="middle" font-size="${fs}" fill="var(--ink)" class="halo">opening ${f(op)} m</text>`;
+ s.innerHTML=o;
+}
+function rampOut(){
+ const sl=+S.rk,L=S.rd/(sl/100),a=S.city==='hcm'?3:0,need=a+L,c=[],P=(s,t,src)=>c.push({s,t,src});
+ P(need<=S.ravail?'ok':'bad',`Ramp ${f1(L)} m long at ${sl}%${a?' starting 3 m behind the red line':''}: needs ${f1(need)} m of the ${f1(S.ravail)} m available`,'QCVN 13:2018; '+(a?'HCMC 81/2026, Art. 15.1.đ':'plot'));
+ if(S.city==='hn')P('info','Hanoi: the ramp edge must stay at least 0.3 m from the plot boundary','Hanoi 73/2024, Art. 9.3.a');
+ P('info','Cross slope at most 6%. Keep a flat or gentler stretch at top and bottom so cars do not scrape','QCVN 13:2018');
+ $('rpChecks').innerHTML=c.map(fact).join('');
+ const s=$('rpSvg'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const tot=Math.max(S.ravail,need)+2,fs=W<520?12:14,kx=(W-40)/tot,ky=Math.min(kx*3,(H-90)/(S.rd+1)),X=m=>20+(m+1)*kx,Y=m=>50-m*ky+ (H-90-S.rd*ky)/2;let o='';
+ o+=`<rect x="${X(-1)}" y="${Y(0)}" width="${tot*kx}" height="${(S.rd+0.6)*ky}" fill="var(--soil)" opacity=".5"/>`;
+ o+=`<path d="M${X(-1)} ${Y(0)} L${X(a)} ${Y(0)} L${X(a+L)} ${Y(-S.rd)} L${X(tot-1)} ${Y(-S.rd)} L${X(tot-1)} ${Y(-S.rd-0.3)} L${X(a+L)} ${Y(-S.rd-0.3)} L${X(a)} ${Y(-0.3)} L${X(-1)} ${Y(-0.3)}z" fill="var(--${need<=S.ravail?'bldg':'redbg'})" stroke="var(--${need<=S.ravail?'blue':'red'})" stroke-width="2"/>`;
+ o+=`<line x1="${X(0)}" x2="${X(0)}" y1="${Y(1)}" y2="${Y(-S.rd-0.4)}" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="9 6"/><text x="${X(0)+4}" y="${Y(1)}" font-size="${fs}" fill="var(--red)" class="halo">Red line</text>`;
+ o+=`<line x1="${X(S.ravail)}" x2="${X(S.ravail)}" y1="${Y(1)}" y2="${Y(-S.rd-0.4)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 4"/><text x="${X(S.ravail)-4}" y="${Y(1)}" text-anchor="end" font-size="${fs}" fill="var(--ink)" class="halo">Available ${f1(S.ravail)} m</text>`;
+ o+=`<text x="${X(a+L/2)}" y="${Y(-S.rd/2)-10}" text-anchor="middle" font-size="${fs}" fill="var(--ink)" class="halo">${sl}% · ${f1(L)} m</text><text x="${X(a+L)+6}" y="${Y(-S.rd)+fs+12}" font-size="${fs}" fill="var(--ink)" class="halo">−${f(S.rd)} m</text>`;
+ o+=`<text x="${X(-1)}" y="${H-8}" font-size="${fs-1}" fill="var(--mute)">Vertical scale ${f1(ky/kx)} × horizontal</text>`;
+ s.innerHTML=o;
+}
+
+/* ---------- source check ---------- */
+const CATS=['All','Levels','Rooms','Wet rooms','Mezzanine and storage','Basement','Roof, walls and site','Services'];
+const SRC=[
+ ['Levels','Plinth height','At least 450 mm above the surrounding ground.','No national minimum for houses. A living room at the red line: floor at least 0.5 m above the sidewalk (TCVN 4451:2012, 6.2). Floor 1 should match neighbours on the street (TCVN 13967, 5.13). Hanoi, over a basement: at most 1.2 m above ground (73/2024, Art. 9.3.a). In new areas the plan sets the level.','up'],
+ ['Levels','Interior courtyard','At least 150 mm above ground and drained.','No figure. Wet floors slope at least 2% to drains and must not pond (TCVN 13967, 5.13).','nv'],
+ ['Levels','Habitable room height','At least 2.75 m to the slab; pitched roof average 2.75 m; 2.4 m under beams; 2.4 m to an AC duct or false ceiling.','Clear height at least 2.6 m for rooms and dining, measured to the lowest finished point: beam, slab or ceiling (TCVN 13967, 5.9; QCVN 04:2021, 1.4.11 and 2.2.10). Storey height at least 3.0 m (TCVN 4451:2012, 6.7); attic rooms at least 1.5 m.','up'],
+ ['Levels','Schools and factories','Schools 3.6 m (3.0 m in cold regions); industrial 3.6 m, "buildings conditioned 3 m"; India\'s Factory Act 1948.','"Buildings conditioned" should read "air-conditioned". Not low-rise housing: in Vietnam schools and factories follow their own design standards (for example TCVN 8793:2011 primary schools). Check the figure in the standard for the building type.','fix'],
+ ['Rooms','Habitable room size','One room at least 9.5 m², 2.4 m wide; with two rooms, 9.5 m² and 7.5 m², 2.1 m wide.','Houses: single bedroom 9 m², double bedroom 12 m², living room 13 m², reception 13 m²; no minimum width (TCVN 13967, Table 3). Apartments: bedroom at least 9 m², unit at least 25 m² (QCVN 04:2021, 2.2.4).','up'],
+ ['Rooms','Kitchen height','At least 2.75 m.','At least 2.3 m clear (TCVN 13967, 5.9).','up'],
+ ['Rooms','Kitchen size','5.0 m², 1.8 m wide with separate dining; 4.5 m² with a separate store; 7.5 m², 2.1 m wide if used for dining.','Kitchen with dining at least 12 m² (TCVN 13967, Table 3). No kitchen-only figure.','up'],
+ ['Rooms','Kitchen fittings','Trapped sink waste, impermeable floor, flue if needed, window as for lighting.','Local exhaust for kitchens (TCVN 13967, 7.7.2); non-slip, easy-clean floors (5.13). Gas and cooking fire risk: QCVN 06:2022.','up'],
+ ['Rooms','Window area','Openable area 1/10 (hot-dry), 1/6 (warm-humid), 1/8 (temperate and composite), 1/12 (cold) of floor; no point over 7.5 m from an opening; kitchens plus 25%.','Vietnam is warm-humid, so the Indian figure would be 1/6. TCVN 4451:2012, 7.3.3: window area between 1/8 and 1/5 of the floor. TCVN 13967, 5.8 asks for the most daylight and air possible, without a ratio. No 7.5 m depth rule, no kitchen uplift.','up'],
+ ['Wet rooms','Bathroom and WC height','At least 2.1 m.','At least 2.3 m clear (TCVN 13967, 5.9).','up'],
+ ['Wet rooms','Bathroom and WC size','Bath 1.8 m², 1.2 m wide; WC 1.1 m², 0.9 m wide; combined 2.8 m², 1.2 m wide.','WC or bathroom space at least 3 m², no minimum width (TCVN 13967, Table 3).','up'],
+ ['Wet rooms','Openings','One wall on outside air; window or vent at least 0.3 m², sides at least 0.3 m.','No outside wall needed; local mechanical exhaust is required (TCVN 13967, 7.7.2).','up'],
+ ['Wet rooms','Position and finishes','Not over or under other rooms unless watertight; impervious walls to 1 m; floor falls to drain; no door into a kitchen.','Wet floors waterproofed, sloped at least 2% and must not pond (TCVN 13967, 5.13). No Vietnamese rule on a WC door into a kitchen.','up'],
+ ['Mezzanine and storage','Loft ("Tand") and ledge','Headroom under at least 2.2 m; loft at most 1.5 m high; at most 25% of the room.','Indian term with no Vietnamese rule. A storage shelf is not a floor; a walkable level is a mezzanine and follows the 65% rule.','nv'],
+ ['Mezzanine and storage','Mezzanine','At least 2.2 m high; 9.5 m² if a living room; total at most 1/3 of plinth area; not subdivided; not a kitchen.','One mezzanine of at most 65% of the floor below is not counted as a storey (TCVN 13967, 3.28; HCMC 81/2026, Art. 3.4.c). As a room it needs 2.6 m clear (5.9). Hanoi: align mezzanine levels with the street.','up'],
+ ['Mezzanine and storage','Store room','At least 2.2 m high and 3 m².','At least 3 m² if provided (Table 3) and 2.3 m clear (5.9). The area is the same; the height differs.','up'],
+ ['Mezzanine and storage','Garage','At least 2.4 m high; private garage 3.0 × 6.0 m; public garage "25 m² … included circulation".','The public garage sentence is garbled: it means about 25 m² per car including aisles. Vietnam has no size rule for a house garage. Garages follow QCVN 13:2018 (ramps 18%, 13%, 10%); 2.2 m clear is commonly used.','ver'],
+ ['Basement','Basement use','Not for living; storage, plant, parking; shops or radiology in the first basement with fire approval.','Uses follow QCVN 06:2022. A car park in a house basement is separated by EI 45 and has its own exit via the ramp (TCVN 13967, 9.3.3.5.4). At most one basement is advised for a house (5.17).','up'],
+ ['Basement','Basement extent','May go beyond the building line with 4.5 m front and 3 m side and rear margins.','Basements, footings and piles stay inside the plot and behind the red line (TCVN 13967, 5.15 to 5.16). No 4.5 m or 3 m margins. HCMC: one basement where the plan is silent. Hanoi: at most 3.','up'],
+ ['Basement','Basement height','At least 2.4 m to the underside of the slab.','At least 2.0 m clear (TCVN 13967, 5.9; QCVN 04:2021, 2.2.10).','up'],
+ ['Basement','Basement ceiling above ground','0.9 to 1.2 m above average ground; 0.3 m for parking or shops with mechanical ventilation.','No band. A storey with half or more above ground is a semi-basement and counts as a storey (TCVN 13967, 3.29). Hanoi: floor 1 at most 1.2 m above ground over a basement.','up'],
+ ['Basement','Ventilation and waterproofing','Ventilation "according to …" (sentence cut off); mechanical if needed; watertight walls and floors; no surface water.','The source sentence is incomplete. Vietnam: smoke control and ventilation per QCVN 06:2022 and TCVN 5687:2024; damp-proofing per TCVN 9359 (TCVN 13967, 5.13).','fix'],
+ ['Basement','Access and ramps','Separate from the main stair; enclosed if continuous; ramps "subject to provision of …" (cut off); lift for multi-level public basements.','The source text is incomplete. Vietnam: a basement over 300 m² or with more than 15 people needs two exits (TCVN 13967, 9.3.3.3.4). Ramps per QCVN 13:2018. HCMC: ramp at least 3 m from the red line.','fix'],
+ ['Basement','Slab under fire access','Design the top slab for fire engine loads.','The same applies where a fire access road crosses a basement (QCVN 06:2022). Check the load with the fire police for your case.','ver'],
+ ['Roof, walls and site','Chimneys','0.9 m above a flat roof and not below the parapet; 0.6 m above the ridge.','No Vietnamese rule for house chimneys. Kitchen exhaust: TCVN 13967, 7.7.2 and TCVN 5687:2024.','nv'],
+ ['Roof, walls and site','Parapet and handrail','1.0 to 1.2 m on terraces, balconies and verandahs.','At least 1.1 m; 1.4 m for loggias and terraces at 9 floors or more; 0.9 m on stairs and ramps (QCXDVN 05:2008, Table 3.2, encouraged for houses). Stair guards 0.9 m, gaps 100 mm or less (TCVN 13967, 5.11). HCMC apartments: at least 1.3 m, bars 10 cm apart or less (81/2026, Art. 15.6.k). No 1.2 m upper limit.','up'],
+ ['Roof, walls and site','Boundary wall','At most 1.5 m above the street centre line; 2.4 m if the top 0.9 m is open; corner plots 0.75 m for 10 m; some uses up to 2.4 m.','Height follows the plan and city rules; nothing beyond the plot, foundations included; gates stay behind the red line (TCVN 13967, 5.15). Hanoi: front at most 2.0 m, solid base 0.6 m, at least 75% open; side and rear 3.0 m. HCMC: open fences with greenery encouraged.','ver'],
+ ['Roof, walls and site','Roof drainage','Enough rainwater pipes, fixed outside the wall, to a drain; harvesting desirable.','Same intent. Internal drainage per TCVN 4474, cited by TCVN 13967. Never drain onto a neighbour\'s plot.','ok'],
+ ['Roof, walls and site','Cabins','At least 3.0 m², 1.0 m wide; passages 0.75 m; at most 18.5 m to an exit; 2.2 m high without direct light.','Office partitions, not housing. Travel distances follow QCVN 06:2022. No cabin size rule.','nv'],
+ ['Services','Wells','15 m from ash or refuse pits; 18 m from "access pit soak way" or borehole latrines, uphill; 1 m diameter; 1 m curb; 1.8 m paving and lining.','"Access pit soak way" should read "cesspit, soak pit". Urban houses use mains water; rural latrine distances come from Ministry of Health rules (QCVN 01:2011/BYT). Check the distances there.','fix'],
+ ['Services','Office and letter box room','3.6 × 3 m for housing societies; up to 20 m² above 20 flats.','Indian housing-society rule. No Vietnamese equivalent for houses.','nv'],
+ ['Services','Meter room','Over 15 m high, or special uses over 500 m² a floor: ventilated meter room with outside access and a 2-hour door.','No 15 m trigger. Electrical rooms follow QCVN 06:2022 fire separation and the power company\'s connection rules. Houses use outdoor meter boxes.','ver']];
+const STL={ok:'Same in Vietnam',up:'Different in Vietnam',fix:'Error in the source',ver:'Verify',nv:'No Vietnamese rule'};
+let cat='All';
+$('fcat').innerHTML=CATS.map(c=>`<button role="radio" data-v="${c}">${c}</button>`).join('');
+function srcOut(){
+ const q=$('q').value.trim().toLowerCase();
+ const rows=SRC.filter(r=>(cat==='All'||r[0]===cat)&&(!q||r.join(' ').toLowerCase().includes(q)));
+ $('fcat').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===cat));
+ $('cnt').textContent=`${rows.length} of ${SRC.length} statements`;
+ $('srcTbl').innerHTML=rows.map(r=>`<tr><th>${r[1]}<br><span class="why">${r[0]}</span></th><td>${r[2]}</td><td>${r[3]}</td><td><span class="st ${r[4]}">${STL[r[4]]}</span></td></tr>`).join('')||'<tr><td colspan="4">No match. Clear the search.</td></tr>';
+}
+$('q').addEventListener('input',srcOut);
+$('fcat').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cat=b.dataset.v;srcOut()}});
+
+/* ---------- cities ---------- */
+const CT=[
+ ['Basements','One basement inside the plot may be permitted where the plan is silent; more than one needs a plan adjustment (Art. 15.1.d).','At most 3 basements (Art. 9.3.a).'],
+ ['Car ramp','Ramp starts at least 3 m from the red line (Art. 15.1.đ).','Ramp edge at least 0.3 m from the plot boundary (Art. 9.3.a).'],
+ ['Floor 1 level','No figure found. <span class="flag">Verify</span>','Over a basement, at most 1.2 m above ground. Renovated facades align floor 1 levels (Art. 9.3.a).'],
+ ['Mezzanine','One mezzanine of at most 65% of the main floor is not counted (Art. 3.4.c).','National 65% rule (TCVN 13967, 3.28); mezzanine and floor 1 levels set to match the street.'],
+ ['Roof structure (tum)','Not counted at 30% of the roof slab or less (Art. 3.4.b); at least 3.5 m behind the construction line and at most 3 m high (Art. 15.2.b).','National 30% rule. No setback or height limit found. <span class="flag">Verify</span>'],
+ ['Balconies','Allowed inside the front setback (Art. 15.2.b). Past the red line: see the Setback Explorer.','Past the red line: 0.9 m on roads under 12 m, 1.2 m for 12 to 19 m, 1.4 m over 19 m; none below 3.5 m; never enclosed.'],
+ ['Eaves on shopping streets','Up to 2 m past the red line and at least 3.5 m above the sidewalk (Art. 15.5.b).','No equivalent found.'],
+ ['Row houses','Houses in a group should share floor heights and roof form (Art. 15.5.a).','Same style, floor height and roof along about 60 m (Art. 9).'],
+ ['Narrow lanes and small plots','See the decision\'s appendices and the Setback Explorer.','Lanes under 6 m: outer row at most 4 floors. Plots over 15 m² with a side under 3 m: one storey under 4.5 m. <span class="flag">Verify</span>'],
+ ['Fences and gates','Villas: open fences with greenery encouraged (Art. 15.4.c). Height as the plan sets.','Front at most 2.0 m, solid base 0.6 m, at least 75% open; side and rear 3.0 m, solid 1.6 m; gate at most 1.5 times the fence. <span class="flag">Verify</span>'],
+ ['Railings','Apartments: at least 1.3 m, bars at most 10 cm apart (Art. 15.6.k). Houses: national 1.1 m.','No city figure. National 1.1 m (QCXDVN 05:2008).'],
+ ['Permits','Construction Law 135/2025 (from 1 Jul 2026) exempts houses under 7 floors and 500 m² only outside urban development areas and areas with architecture rules. Most urban plots still need a permit; see the Setback Explorer.','Same law. Check with the ward before you build.']];
+$('cityTbl').innerHTML=CT.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+$('roomTbl').querySelector('tbody').innerHTML=Object.entries(RT).map(([k,t])=>`<tr data-k="${k}" tabindex="0"><th>${t.n}</th><td>${t.va?t.va+' m²':'<span class="why">'+t.vn+'</span>'}</td><td>${f1(t.vh)} m${t.vver?' <span class="flag">Verify</span>':''}</td><td>${t.in}</td><td>${f(t.ih)} m</td></tr>`).join('');
+$('rt').innerHTML=Object.entries(RT).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join('');
+
+/* ---------- documents ---------- */
+const L=(u,t)=>`<li><a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a></li>`;
+$('docLinks').innerHTML=[
+ ['Design standards',[['https://tnmt.langson.gov.vn/upload/105376/20241021/tcvn_13967_2024_nha_o_rieng_le_yc_thiet_ke_42ca0.pdf','TCVN 13967:2024 Individual houses, PDF'],['https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-4451-2012-Dwellings-Basic-principles-for-design-920764.aspx','TCVN 4451:2012 Dwellings'],['https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-9411-2012-Nha-o-lien-ke-Tieu-chuan-thiet-ke-907721.aspx','TCVN 9411:2012 Row houses'],['https://thuvienphapluat.vn/tcvn/Xay-dung/QCXDVN-05-2008-BXD-Nha-o-cong-trinh-cong-cong-An-toan-sinh-mang-suc-khoe-908005.aspx','QCXDVN 05:2008 Life safety and health']]],
+ ['National regulations',[['https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/95-vbhn-bxd-2026.pdf','QCVN 04:2021 Apartments, consolidated 95/2026'],['https://thuvienphapluat.vn/TCVN/Xay-dung/QCVN-06-2022-BXD-SD1-2023-An-toan-chay-cho-nha-va-cong-trinh-920555.aspx','QCVN 06:2022 Fire safety, with Amendment 1:2023'],['https://thuvienphapluat.vn/TCVN/Xay-dung/QCVN-13-2018-BXD-ve-Gara-o-to-917827.aspx','QCVN 13:2018 Garages'],['https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/46-bxd-kem.pdf','QCVN 01:2026 Planning, from 1 Jan 2027']]],
+ ['Law and permits',[['https://qlda.gxd.vn/van-ban/luat/luat-xay-dung-135-2025','Construction Law 135/2025/QH15'],['https://cdn.haiphong.gov.vn/gov-hpg/6866/tintuc/2026/7/nghi-dinh-217_2026_nd-cp639189458744453590.pdf','Decree 217/2026/ND-CP'],['https://luatvietnam.vn/xay-dung/thong-tu-34-2026-tt-bxd-quy-dinh-chi-tiet-cap-cong-trinh-xay-dung-hieu-luc-01-07-2026-438787-d1.html','Circular 34/2026/TT-BXD, floors and grades'],['https://thuvienphapluat.vn/phap-luat/tai-ve-don-xin-cap-giay-phep-xay-dung-nha-o-rieng-le-moi-nhat-2026-dieu-kien-cap-giay-phep-xay-dung-406822-260173.html','Permit application form for houses, 2026'],['https://dichvucong.gov.vn','National public service portal']]],
+ ['City rules and samples',[['https://luatvietnam.vn/xay-dung/quyet-dinh-81-2026-qd-ubnd-tp-ho-chi-minh-quy-che-quan-ly-kien-truc-do-thi-454291-d2.html','HCMC Decision 81/2026'],['https://caselaw.vn/van-ban-phap-luat/582654-quyet-dinh-so-73-2024-qd-ubnd-ngay-31-12-2024-ve-quy-che-quan-ly-kien-truc-thanh-pho-ha-noi','Hanoi Decision 73/2024'],['https://tuoitre.vn/tp-hcm-cong-bo-mau-ban-ve-thiet-ke-nha-o-rieng-le-20230113213151287.htm','HCMC sample house drawings'],['https://tuoitre.vn/so-xay-dung-tphcm-huong-dan-ho-so-xay-nha-o-rieng-le-dien-mien-va-phai-cap-giay-phep-xay-dung-100260710134513821.htm','HCMC guide: exempt and permitted houses, 2026']]]
+].map(([h,ls])=>`<div class="lk"><h3>${h}</h3><ul>${ls.map(x=>L(...x)).join('')}</ul></div>`).join('');
+const TP=[
+ ['Request for planning information with levels (đề nghị cung cấp thông tin quy hoạch)',`CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+Độc lập - Tự do - Hạnh phúc
+
+ĐƠN ĐỀ NGHỊ CUNG CẤP THÔNG TIN QUY HOẠCH
+
+Kính gửi: ……………… (Sở Quy hoạch - Kiến trúc / Sở Xây dựng / UBND phường, xã ………)
+
+Tên người đề nghị: ………………  Số CCCD: ………………
+Địa chỉ liên hệ: ………………  Điện thoại: ………………
+Thửa đất số: ……  Tờ bản đồ số: ……  Diện tích: …… m²
+Địa chỉ thửa đất: ………………
+
+Đề nghị cung cấp:
+1. Chỉ giới đường đỏ, chỉ giới xây dựng, lộ giới;
+2. Cao độ mặt đất đặt công trình (cao độ nền) và cao độ vỉa hè;
+3. Tầng cao tối đa, chiều cao tối đa, cao độ sàn tầng 1 (nếu có quy định);
+4. Quy định về tầng hầm, đường dốc xuống tầng hầm;
+5. Quy định về tầng lửng, tum, hàng rào, ban công.
+
+Mục đích: thiết kế xây dựng nhà ở riêng lẻ.
+
+…………, ngày …… tháng …… năm ……
+Người đề nghị
+(ký, ghi rõ họ tên)`],
+ ['Record of neighbours\' condition before basement work (biên bản hiện trạng nhà liền kề)',`CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+Độc lập - Tự do - Hạnh phúc
+
+BIÊN BẢN GHI NHẬN HIỆN TRẠNG NHÀ LIỀN KỀ
+TRƯỚC KHI THI CÔNG
+
+Hôm nay, ngày …… tháng …… năm ……, tại ………………
+Chủ đầu tư: ………………  Địa chỉ công trình: ………………
+Chủ nhà liền kề: ………………  Địa chỉ: ………………
+Đơn vị thi công: ………………  Đại diện UBND phường (nếu có): ………………
+
+Nội dung thi công dự kiến: tầng hầm sâu …… m, móng ……, thời gian ……
+
+Hiện trạng ghi nhận (kèm ảnh, video có ngày giờ):
+- Tường chung / tường giáp ranh: ………………
+- Vết nứt hiện có (vị trí, chiều dài, bề rộng): ………………
+- Nền, sàn, trần: ………………
+- Mái, sê nô, ống thoát nước: ………………
+- Mốc quan trắc lún, nghiêng đã gắn: ………………
+
+Cam kết: đơn vị thi công có biện pháp chống đỡ, quan trắc; nếu gây hư hỏng sẽ sửa chữa, bồi thường theo quy định.
+
+Biên bản lập thành …… bản, mỗi bên giữ …… bản.
+
+CHỦ ĐẦU TƯ     CHỦ NHÀ LIỀN KỀ     ĐƠN VỊ THI CÔNG`],
+ ['Design checklist for a townhouse (English)',`LOW-RISE HOUSE DESIGN CHECKLIST (Vietnam)
+
+Plot and levels
+[ ] Red line, construction line and road width from the planning map
+[ ] Approved ground level; floor 1 level (≥ 0.5 m above sidewalk at the red line; Hanoi ≤ 1.2 m over a basement)
+[ ] Floors and height within the plan; tum ≤ 30% of roof (HCMC: ≥ 3.5 m back, ≤ 3 m high)
+[ ] Mezzanine ≤ 65% of floor below, only one
+
+Heights (clear, TCVN 13967 cl. 5.9)
+[ ] Rooms and dining ≥ 2.6 m
+[ ] Kitchen, WC, laundry, store ≥ 2.3 m
+[ ] Basement / semi-basement ≥ 2.0 m (2.2 m if cars park)
+
+Rooms (TCVN 13967 Table 3)
+[ ] Single bedroom ≥ 9 m², double ≥ 12 m², living ≥ 13 m²
+[ ] Kitchen with dining ≥ 12 m², WC ≥ 3 m², store ≥ 3 m²
+[ ] Windows 1/8 to 1/5 of floor (TCVN 4451); exhaust in kitchen and WC
+
+Stairs and guards
+[ ] Flight ≥ 700 mm; riser ≤ 190 mm; tread ≥ 250 mm; 2R + T 550–700 mm
+[ ] Headroom ≥ 2.0 m; stair guard ≥ 0.9 m; roof guard ≥ 1.1 m; gaps ≤ 100 mm
+
+Basement
+[ ] Inside the plot and red line; ramp ≤ 18% (covered straight)
+[ ] HCMC ramp ≥ 3 m from red line; Hanoi ramp edge ≥ 0.3 m from boundary
+[ ] Neighbour condition recorded; shoring and monitoring planned`]];
+$('tpls').innerHTML=TP.map((t,i)=>`<details><summary>${t[0]}</summary><pre id="tp${i}">${esc(t[1])}</pre><button class="btn" data-copy="${i}">Copy text</button></details>`).join('');
+$('tpls').addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(TP[b.dataset.copy][1]);b.textContent='Copied'}catch(err){b.textContent='Select the text and copy'}setTimeout(()=>b.textContent='Copy text',2000)});
+
+/* ---------- quiz ---------- */
+const QZ=[
+ ['What is the minimum clear height of a bedroom in a Vietnamese house?',['2.4 m','2.6 m','2.75 m','3.0 m'],1,'TCVN 13967, 5.9: 2.6 m for rooms and dining. 2.75 m is the Indian figure on the source page.'],
+ ['A mezzanine is not counted as a storey if it covers at most…',['One third of the plinth area','50% of the floor below','65% of the floor below','The whole floor'],2,'TCVN 13967, 3.28 and HCMC 81/2026, Art. 3.4.c: one mezzanine of at most 65%.'],
+ ['A lower level is 3.0 m high with its ceiling 1.6 m above ground. What is it?',['A basement','A semi-basement, counted as a storey','A plinth','A technical floor'],1,'1.6 m is more than half of 3.0 m above ground, so it is a semi-basement (TCVN 13967, 3.29).'],
+ ['In Hanoi, over a basement, floor 1 may be at most how far above ground?',['0.45 m','0.9 m','1.2 m','1.5 m'],2,'Hanoi Decision 73/2024, Art. 9.3.a: 1.2 m.'],
+ ['Minimum area of a double bedroom in TCVN 13967?',['9 m²','9.5 m²','12 m²','13 m²'],2,'Table 3: single 9 m², double 12 m², living 13 m².'],
+ ['What does HCMC require of a roof stair structure (tum)?',['Nothing','At least 3.5 m behind the construction line and at most 3 m high','At most 4.5 m high anywhere','Only a 30% limit'],1,'HCMC Decision 81/2026, Art. 15.2.b, on top of the 30% rule.'],
+ ['The steepest slope for a straight, covered car ramp in QCVN 13:2018?',['10%','13%','15%','18%'],3,'18% straight covered, 13% curved, 10% open.'],
+ ['For a comfortable stair, 2 risers + 1 tread should be…',['500 to 600 mm','550 to 700 mm','600 to 650 mm exactly','Over 700 mm'],1,'TCVN 13967, 5.11: 550 to 700 mm, riser at most 190 mm, tread at least 250 mm.'],
+ ['Why can\'t the source page be used for a permit in Vietnam?',['It is out of date','It summarises India\'s National Building Code','It is only for apartments','It covers only Hanoi'],1,'It cites India\'s Factory Act and climate zones. Vietnamese permits follow QCVN, TCVN and city rules.']];
+let qi=0,qs=0;
+function quiz(){
+ $('qbar').style.width=qi/QZ.length*100+'%';
+ if(qi>=QZ.length){$('qbox').innerHTML=`<p class="q">You scored ${qs} of ${QZ.length}.</p><button class="btn dark" id="qr">Try again</button>`;$('qr').onclick=()=>{qi=qs=0;quiz()};return}
+ const q=QZ[qi];
+ $('qbox').innerHTML=`<p class="why">Question ${qi+1} of ${QZ.length}</p><p class="q">${q[0]}</p>${q[1].map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}<div id="qfb"></div>`;
+ $('qbox').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;$('qbox').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.classList.add('right')});if(i===q[2])qs++;else b.classList.add('wrong');
+  $('qfb').innerHTML=`<div class="fb">${i===q[2]?'Correct. ':'Not quite. '}${q[3]}</div><button class="btn dark" id="qn" style="margin-top:12px">${qi+1<QZ.length?'Next question':'See score'}</button>`;$('qn').onclick=()=>{qi++;quiz()};$('qn').focus()});
+}
+
+/* ---------- controls ---------- */
+const NUM=[['g',0,2],['bd',0.5,5],['h1',2.6,7],['mzl',2,4.5],['mzp',10,100],['n',1,7],['hu',2.6,4.5],['tp',5,100],['th',2,4.5],['ts',0,12],['pp',0.6,1.6],['fs',0,8],['dp',6,30],['rl',0.8,12],['rw',0.8,8],['rh',1.8,5],['ra',0,12],['sh',2.6,6],['sr',12,36],['st',200,350],['sw',600,1500],['rd',0.5,5],['ravail',3,40]];
+const CHK=['hasB','mz','tum'];
+function sync(){
+ NUM.forEach(([k])=>{$(k).value=S[k];$(k+'N').value=S[k]});
+ CHK.forEach(k=>$(k).checked=S[k]);
+ $('city').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===S.city));
+ $('rk').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===S.rk));
+ $('rt').value=S.rt;
+ $('bdBox').hidden=!S.hasB;$('mzBox').hidden=!S.mz;$('tumBox').hidden=!S.tum;
+}
+function all(){secOut();roomOut();stairOut();rampOut();save()}
+NUM.forEach(([k,lo,hi])=>{
+ $(k).addEventListener('input',()=>{S[k]=+$(k).value;$(k+'N').value=S[k];if(k==='sh')autoR();all()});
+ $(k+'N').addEventListener('change',()=>{let v=+$(k+'N').value;if(!isFinite(v))v=S[k];v=Math.min(hi,Math.max(lo,v));S[k]=v;$(k+'N').value=v;$(k).value=v;if(k==='sh')autoR();all()});
+});
+function autoR(){S.sr=Math.min(36,Math.max(12,Math.ceil(S.sh/0.18)));$('sr').value=S.sr;$('srN').value=S.sr}
+CHK.forEach(k=>$(k).addEventListener('change',()=>{S[k]=$(k).checked;sync();all()}));
+$('city').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.city=b.dataset.v;sync();all()}});
+$('rk').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.rk=b.dataset.v;sync();all()}});
+$('presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){Object.assign(S,PRE[b.dataset.p]);sync();all()}});
+function loadRoom(k){const d=RT[k].d;S.rt=k;[S.rl,S.rw,S.rh,S.ra]=d;sync();all()}
+$('rt').addEventListener('change',()=>loadRoom($('rt').value));
+$('roomTbl').addEventListener('click',e=>{const tr=e.target.closest('tr[data-k]');if(tr)loadRoom(tr.dataset.k)});
+$('roomTbl').addEventListener('keydown',e=>{const tr=e.target.closest('tr[data-k]');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();loadRoom(tr.dataset.k)}});
+$('hasB').addEventListener('change',()=>{S.rd=+(S.bd).toFixed(2);sync();all()});
+$('bd').addEventListener('input',()=>{S.rd=S.bd;$('rd').value=S.rd;$('rdN').value=S.rd;rampOut()});
+
+/* ---------- tabs ---------- */
+const NAMES=['section','room','stairs','check','cities','areas','docs','quiz'];
+function draw(){drawSec();drawRoom();stairOut();rampOut()}
+function show(id){if(!NAMES.includes(id))id='section';document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);requestAnimationFrame(draw)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});
+tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+const ro=new ResizeObserver(draw);['secFig','roomFig','stFig','rpFig'].forEach(i=>ro.observe($(i)));
+sync();all();srcOut();quiz();show(location.hash.slice(1)||'section');
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>

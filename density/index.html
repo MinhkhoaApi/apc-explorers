@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vietnam building density explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical planning-office guide; calm, exact, no hype.
+   IDEA: a site-plan coverage check (bản vẽ tổng mặt bằng) you can operate.
+   PICTURE: a live plan view of the plot, the allowed footprint, your footprint and the items that do not count.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red + construction blue, amber for limits; Arial 20px (requested), same family as the Setback Explorer.
+   LAYOUT: full width; plan drawing + live answer first; tabs for interpolation, tables, net vs gross, what counts, cities, area types, source check, quiz. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:20px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,3.4vw,44px)}h2{font-size:30px}h3{font-size:22px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:16px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 18px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+@media(max-width:600px){#fig{height:360px}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:16px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:18px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:16px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:88px;font:18px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:18px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.btn{font:bold 17px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(44px,5vw,64px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:18px}
+.fact b{display:block;font-size:15px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:18px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:20px;margin-bottom:6px}.term p{font-size:18px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+td[data-r]{cursor:pointer;font-weight:bold;font-size:22px;white-space:nowrap}
+td[data-r]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+td.v0{color:var(--ok)}td.v3,td.v4{color:var(--amber);background:var(--amberbg)}td.v6{color:var(--red);background:var(--redbg)}
+td.hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 16px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fact.w{border-color:var(--red);background:var(--redbg)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:18px}.cmp thead th:first-child{width:22%}
+.bars{display:grid;gap:10px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:17px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:34px;line-height:34px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--blue)}.bar span.x{background:var(--amber)}
+.tl{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl li{position:relative;padding:22px 16px 0 0}.tl li::before{content:"";position:absolute;top:-13px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}.tl li.now::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block;font-size:18px}.tl span{font-size:17px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 200px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:17px;background:var(--bg)}
+.flow.house li{border-top-color:var(--red)}.flow.plan li{border-top-color:var(--ok)}
+.flow li b{display:block;font-size:18px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.check{list-style:none;padding:0;margin:10px 0}.check li{border-bottom:1px solid var(--line)}.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:18px}.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.tag{font-size:13px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+.codes td,.codes th{text-align:left;font-size:17px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:26px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}.lay h3{margin-bottom:4px}.lay .fig{height:400px;margin:10px 0}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:17px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:17px;margin:10px 0 0}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 14px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:24px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:20px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:18px}.lk li:last-child{border:0}
+.tpls{display:grid;gap:12px}.tpls details{border:1px solid var(--line);border-radius:10px;padding:0 16px}.tpls summary{cursor:pointer;font-weight:bold;padding:14px 0;min-height:44px}
+.tpls pre{white-space:pre-wrap;font:17px/1.6 Arial,sans-serif;background:var(--paper);padding:14px;border-radius:8px;margin:0 0 10px}.tpls .btn{margin-bottom:14px}
+.mini table{font-size:16px}.mini th,.mini td{padding:6px 8px}.mini td[data-r]{font-size:18px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:14px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.zones{display:grid;gap:14px}
+.zone{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.zone h3{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.key{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:18px}
+.k1{background:var(--red)}.k2{background:var(--amber)}.k3{background:var(--blue)}.k4{background:var(--ink);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:20px 0 0;border-left:4px solid var(--line)}
+.steps li{position:relative;padding:0 0 26px 28px}
+.steps li::before{content:"";position:absolute;left:-13px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.quiz{max-width:900px}
+.q{font-size:24px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:20px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:17px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){body{font-size:18px}.big{font-size:44px}th,td{padding:8px}td[data-r]{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+
+[hidden]{display:none!important}
+.ctl label.tog{justify-content:flex-start;font-weight:normal;margin:0}
+@media(min-width:1101px){.fa{position:sticky;top:76px}}
+.bar div span,.pair .tr span{color:light-dark(#fff,#0b0f14)!important}
+.gauge{display:grid;gap:8px;margin:12px 0}.gauge .bar{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+.bar span.r{background:var(--red)}.bar span.g{background:var(--ok)}.bar span.k{background:var(--mute)}
+.formula{font-size:clamp(20px,2.4vw,28px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.formula sub{font-size:.65em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+.work{font-size:18px;background:var(--bg);border-left:6px solid var(--blue);padding:12px 16px;margin:10px 0;border-radius:4px}
+.work code{font:18px Arial,sans-serif;font-weight:bold}
+td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.heat td[data-t]{cursor:pointer;font-size:19px}.heat td[data-t]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+.heat td[data-t]:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tblpick{margin:0 0 14px}
+.st{font-size:14px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:18px}.src td:last-child{white-space:nowrap}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:16px}
+.cnt ul{list-style:none;padding:0;margin:0}.cnt li{padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative;font-size:18px}
+.cnt li::before{position:absolute;left:4px;top:8px;font-weight:bold;font-size:22px}
+.cnt .yes li::before{content:"✓";color:var(--red)}.cnt .no li::before{content:"✕";color:var(--ok)}
+.pair{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:12px;align-items:center;font-size:17px;margin:8px 0}
+.pair .tr{display:grid;gap:3px}.pair .tr div{background:var(--paper);border-radius:4px;overflow:hidden}
+.pair .tr span{display:block;height:24px;line-height:24px;padding:0 8px;color:#fff;font-weight:bold;font-size:15px;white-space:nowrap}
+.sel{font:18px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.why{font-size:16px;color:var(--mute)}
+.fact b:not(.ft){display:inline;font-size:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stk th,.stk td{padding:6px 8px;font-size:16px}.stk td input{width:100%;min-width:80px}.stk .sel{min-width:170px}.stk .btn{padding:6px 12px}
+.gfat td,.gfat th{font-size:17px}
+.btn:disabled{opacity:.45;cursor:default}
+
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Vietnam building density explorer</h1>
+  <p>Enter the plot, building type and height to see the maximum net building density (mật độ xây dựng thuần), the footprint you may build and the floor area ratio. Compare floor area types, count storeys and size public service land. Compare Ho Chi Minh City and Hanoi, new and existing areas, and check the figures against QCVN 01:2026/BXD.</p>
+  <div class="chips"><span class="chip">QCVN 01:2021/BXD (to 31 Dec 2026)</span><span class="chip">QCVN 01:2026/BXD (from 1 Jan 2027)</span><span class="chip">Tables 8, 9, 10, 12</span><span class="chip">Circular 34/2026/TT-BXD</span><span class="chip">HCMC Decision 81/2026</span><span class="chip">Hanoi Decision 73/2024</span></div>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="calc" aria-selected="true">Density calculator</button>
+ <button role="tab" data-tab="interp" aria-selected="false">Interpolation</button>
+ <button role="tab" data-tab="tables" aria-selected="false">Density tables</button>
+ <button role="tab" data-tab="gross" aria-selected="false">Net vs gross</button>
+ <button role="tab" data-tab="counts" aria-selected="false">What counts</button>
+ <button role="tab" data-tab="gfa" aria-selected="false">Floor area types</button>
+ <button role="tab" data-tab="far" aria-selected="false">Floors and FAR</button>
+ <button role="tab" data-tab="public" aria-selected="false">Public buildings</button>
+ <button role="tab" data-tab="cities" aria-selected="false">HCMC vs Hanoi</button>
+ <button role="tab" data-tab="areas" aria-selected="false">New, existing, 1/500</button>
+ <button role="tab" data-tab="check" aria-selected="false">Source check</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+<!-- CALCULATOR -->
+<section class="tab on" id="calc" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="fig"><svg id="plan" role="img" aria-label="Plan view of the plot with the maximum footprint, your footprint and items not counted"></svg></div>
+   <div class="legend">
+    <span><i style="border-color:var(--red)"></i>Plot boundary (ranh giới lô đất)</span>
+    <span><i style="border-color:var(--blue)"></i>Maximum footprint allowed</span>
+    <span><b style="background:var(--bldg);border:1px solid var(--blue)"></b>Your building footprint</span>
+    <span><b style="background:var(--amberbg);border:1px dashed var(--amber)"></b>Outdoor items, not counted</span>
+   </div>
+  </div>
+  <aside class="panel pa" aria-label="Inputs and result">
+   <div class="presets" aria-label="Examples">
+    <button class="btn" data-p="house,hcm,old,80,12,70,4">Townhouse 80 m²</button>
+    <button class="btn" data-p="house,hn,new,300,12,170,3">Villa 300 m²</button>
+    <button class="btn" data-p="apt,vn,new,12000,60,5200,18">Apartments 1.2 ha</button>
+    <button class="btn" data-p="mix,hcm,old,5000,40,2600,11">Mixed-use 5,000 m²</button>
+    <button class="btn" data-p="pub,vn,new,8000,16,3000,4">School 8,000 m²</button>
+    <button class="btn" data-p="fac,vn,new,20000,12,13000,1">Factory 2 ha</button>
+   </div>
+   <div class="ctl"><label id="typeL">Building type</label>
+    <div class="seg" id="type" role="radiogroup" aria-labelledby="typeL"><button data-v="house" role="radio">House</button><button data-v="apt" role="radio">Apartments</button><button data-v="mix" role="radio">Service, mixed-use</button><button data-v="pub" role="radio">Public service</button><button data-v="fac" role="radio">Factory, warehouse</button></div></div>
+   <div class="ctl"><label id="cityL">Location</label>
+    <div class="seg" id="city" role="radiogroup" aria-labelledby="cityL"><button data-v="vn" role="radio">Other provinces</button><button data-v="hcm" role="radio">Ho Chi Minh City</button><button data-v="hn" role="radio">Hanoi</button></div></div>
+   <div class="ctl"><label id="zoneL">Area type</label>
+    <div class="seg" id="zone" role="radiogroup" aria-labelledby="zoneL"><button data-v="old" role="radio">Existing area</button><button data-v="new" role="radio">New planned area</button></div></div>
+   <label class="tog"><input type="checkbox" id="p5"> Plot is in an approved 1/500 detailed plan</label>
+   <div class="ctl" id="p5Ctl" hidden><label for="pd">Density set by the 1/500 plan <span>%</span></label>
+    <div class="row"><input type="range" id="pd" min="10" max="100" step="1"><input type="number" id="pdN" min="10" max="100" step="1" aria-label="Plan density in percent"></div></div>
+   <label class="tog" id="nolandT"><input type="checkbox" id="noland"> Area lacks land for public services (allows up to 60%)</label>
+   <div class="ctl"><label for="area">Plot area <span>m²</span></label>
+    <div class="row"><input type="range" id="area" min="20" max="50000" step="1"><input type="number" id="areaN" min="20" max="50000" step="1" aria-label="Plot area in square metres"></div></div>
+   <div class="ctl"><label for="ht">Building height <span>ground to highest point, m</span></label>
+    <div class="row"><input type="range" id="ht" min="4" max="150" step="0.5"><input type="number" id="htN" min="4" max="150" step="0.5" aria-label="Building height in metres"></div></div>
+   <div class="ctl"><label for="fp">Your planned footprint <span>m², roof projection</span></label>
+    <div class="row"><input type="range" id="fp" min="1" max="50000" step="1"><input type="number" id="fpN" min="1" max="50000" step="1" aria-label="Footprint in square metres"></div></div>
+   <div class="ctl"><label for="fl">Floors above ground <span>for floor area ratio</span></label>
+    <div class="row"><input type="range" id="fl" min="1" max="50" step="1"><input type="number" id="flN" min="1" max="50" step="1" aria-label="Number of floors"></div></div>
+   <div class="ctl"><label>Outdoor items on the plot <span>not counted</span></label>
+    <label class="tog"><input type="checkbox" class="ex" value="pool"> Swimming pool</label>
+    <label class="tog"><input type="checkbox" class="ex" value="park"> Outdoor parking</label>
+    <label class="tog"><input type="checkbox" class="ex" value="guard"> Guard house and gate</label>
+   </div>
+   <div class="result" aria-live="polite">
+    <div style="font-size:16px;color:var(--mute)" id="bigLab">Maximum net building density</div>
+    <div class="big" id="outBig">0%</div>
+    <p class="verdict" id="outText"></p>
+    <div class="gauge" id="gauge"></div>
+    <div class="facts" id="outFacts"></div>
+    <div class="hint" id="outHint"></div>
+   </div>
+  </aside>
+  <div class="terms ta">
+   <div class="term" style="border-color:var(--red)"><h3>Net density (mật độ thuần)</h3><p>Footprint of the main buildings divided by the area of one plot. This is the number on your permit and in the tables.</p></div>
+   <div class="term" style="border-color:var(--blue)"><h3>Footprint (diện tích chiếm đất)</h3><p>The area covered by the building seen from above, measured on its roof projection. Pools, open parking and guard houses are left out.</p></div>
+   <div class="term" style="border-color:var(--amber)"><h3>Gross density (mật độ gộp)</h3><p>All footprints divided by a whole area, including roads, parks and open space. Used for a neighbourhood or resort, not for one plot.</p></div>
+   <div class="term" style="border-color:var(--ink)"><h3>Floor area ratio (hệ số sử dụng đất)</h3><p>Total floor area divided by plot area, in times. QCVN 01:2026 counts basements and leaves out technical, fire safety, refuge and parking areas.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- INTERPOLATION -->
+<section class="tab" id="interp" role="tabpanel">
+ <h2>Plot areas between table values</h2>
+ <p class="lead" style="margin-top:10px">The tables list fixed plot areas. For an area in between, QCVN 01 lets you interpolate in a straight line between the two nearest values. Move the slider to see each step worked out.</p>
+ <div class="formula" aria-label="Interpolation formula">N<sub>t</sub> = N<sub>b</sub> − <span class="frac"><span>N<sub>b</sub> − N<sub>a</sub></span><span>C<sub>a</sub> − C<sub>b</sub></span></span> × (C<sub>t</sub> − C<sub>b</sub>)</div>
+ <div class="two">
+  <div>
+   <div class="fig" style="height:440px"><svg id="curve" role="img" aria-label="Maximum density by plot area, with your plot marked"></svg></div>
+   <p class="why" style="margin-top:8px">Dots are the table values. The line between them is the interpolation. The blue marker is your plot.</p>
+  </div>
+  <div class="panel">
+   <div class="ctl"><label id="itL">Table</label>
+    <div class="seg" id="it" role="radiogroup" aria-labelledby="itL"><button data-v="house" role="radio">Houses (Table 8)</button><button data-v="apt" role="radio">Apartments (Table 9)</button><button data-v="mix" role="radio">Service, mixed (Table 10)</button></div></div>
+   <div class="ctl"><label for="ia">Plot area (C<sub>t</sub>) <span>m²</span></label>
+    <div class="row"><input type="range" id="ia" min="20" max="50000" step="1"><input type="number" id="iaN" min="20" max="50000" step="1" aria-label="Plot area for interpolation"></div></div>
+   <div class="ctl" id="ihCtl"><label for="ih">Building height <span>m</span></label>
+    <div class="row"><input type="range" id="ih" min="4" max="150" step="0.5"><input type="number" id="ihN" min="4" max="150" step="0.5" aria-label="Height for interpolation"></div></div>
+   <div id="iWork"></div>
+  </div>
+ </div>
+ <div class="warn"><p style="margin:0">Heights between rows of Tables 9 and 10: QCVN 01 states interpolation for plot area. This page reads a height between two rows on the next taller row, which gives the lower, safer density. <span class="flag">Assumption</span> Some designers interpolate on height too; agree the method with the planning authority.</p></div>
+</section>
+
+<!-- TABLES -->
+<section class="tab" id="tables" role="tabpanel">
+ <h2>Maximum density tables</h2>
+ <p class="lead" style="margin-top:10px">The values are the same in QCVN 01:2021 (Tables 2.8 to 2.10) and QCVN 01:2026 (Tables 8 to 10). Click any cell to load it into the calculator.</p>
+ <div class="seg tblpick" id="tsel" role="radiogroup" aria-label="Table"><button data-v="t8" role="radio">Table 8: houses</button><button data-v="t9" role="radio">Table 9: apartments</button><button data-v="t10" role="radio">Table 10: service, mixed-use</button><button data-v="t12" role="radio">Table 12: FAR, existing areas</button></div>
+ <h3 id="tTitle" style="margin:6px 0 10px"></h3>
+ <div class="scroll heat" id="tBox"></div>
+ <p class="why" id="tNote" style="margin-top:12px"></p>
+ <h2 class="sub">Other fixed limits</h2>
+ <div class="scroll"><table class="codes">
+  <thead><tr><th>Plot use</th><th>Maximum net density</th><th>Clause</th></tr></thead>
+  <tbody>
+   <tr><td>Public services in a new area: education, health, culture, sports, markets</td><td>40%</td><td>QCVN 01:2026, 2.5.3.2</td></tr>
+   <tr><td>Public services in an existing area with no land fund for them</td><td>Up to 60%</td><td>QCVN 01:2026, 2.6.6.3</td></tr>
+   <tr><td>Individual house in an existing area, height up to 25 m, plot up to 100 m²</td><td>Up to 100%, setbacks still apply</td><td>QCVN 01:2026, 2.6.6.2</td></tr>
+   <tr><td>Factories and warehouses in industrial zones and clusters</td><td>70%; 60% where more than 5 floors are used for production</td><td>QCVN 01:2026, 3.3.3</td></tr>
+   <tr><td>Buildings 46 m or taller</td><td>FAR at most 13; up to 18 only on a plot of 3.5 ha or more, density 35% or less, in a high-rise zone, as a landmark, with parking and green space on site</td><td>QCVN 01:2026, 2.5.3.5</td></tr>
+  </tbody>
+ </table></div>
+</section>
+
+<!-- GROSS -->
+<section class="tab" id="gross" role="tabpanel">
+ <h2>Net density and gross density</h2>
+ <p class="lead" style="margin-top:10px">Net density is measured on one plot. Gross density is measured on a whole area, so roads, parks and open space are in the denominator. Switch the view to see what each one divides by.</p>
+ <div class="two">
+  <div>
+   <div class="seg" id="gv" role="radiogroup" aria-label="View" style="margin-bottom:12px"><button data-v="net" role="radio">Net: one plot</button><button data-v="gross" role="radio">Gross: whole area</button></div>
+   <div class="fig" style="height:460px"><svg id="block" role="img" aria-label="Neighbourhood plan with plots, roads and a park; the measured area is highlighted"></svg></div>
+   <p class="why" id="gvText" style="margin-top:8px"></p>
+  </div>
+  <div class="panel">
+   <h3 style="margin-bottom:12px">Gross density check</h3>
+   <div class="ctl"><label for="gt">Type of area</label>
+    <select class="sel" id="gt"><option value="60">Residential unit (đơn vị ở): max 60%</option><option value="25">Resort (khu du lịch, nghỉ dưỡng): max 25%</option><option value="25t">Theme park: max 25%</option><option value="5">Park: max 5%</option><option value="5g">Golf course: max 5%</option><option value="5s">Specialised green or nature protection area: max 5%</option></select></div>
+   <div class="ctl"><label for="ga">Whole area <span>ha</span></label>
+    <div class="row"><input type="range" id="ga" min="1" max="200" step="0.5"><input type="number" id="gaN" min="1" max="200" step="0.5" aria-label="Whole area in hectares"></div></div>
+   <div class="ctl"><label for="gf">Total building footprint <span>ha</span></label>
+    <div class="row"><input type="range" id="gf" min="0" max="120" step="0.1"><input type="number" id="gfN" min="0" max="120" step="0.1" aria-label="Footprint in hectares"></div></div>
+   <div class="result" aria-live="polite"><div style="font-size:16px;color:var(--mute)">Gross density</div><div class="big" id="gBig">0%</div><p class="verdict" id="gText"></p><div class="gauge" id="gGauge"></div></div>
+  </div>
+ </div>
+ <h2 class="sub">Gross density limits, QCVN 01:2026 clause 2.5.4</h2>
+ <div class="bars" id="gBars"></div>
+</section>
+
+<!-- WHAT COUNTS -->
+<section class="tab" id="counts" role="tabpanel">
+ <h2>What goes into the footprint</h2>
+ <p class="lead" style="margin-top:10px">Density = footprint of main buildings × 100 / plot area. The footprint is the building's projection seen from above. Outdoor works are not counted, and some small architectural parts are left out if they meet fire and safety rules and do not block people or vehicles.</p>
+ <div class="formula">Density (%) = <span class="frac"><span>Footprint of main buildings (m²) × 100</span><span>Plot area (m²)</span></span></div>
+ <div class="cnt">
+  <div class="yes"><h3 style="margin-bottom:8px">Counted</h3><ul>
+   <li>Main buildings, measured on their roof projection</li>
+   <li>Permanent built sports halls and covered courts</li>
+   <li>Enclosed annexes used as rooms, garages or shops</li>
+   <li>Projections that are enclosed or used as floor space</li>
+  </ul></div>
+  <div class="no"><h3 style="margin-bottom:8px">Not counted</h3><ul>
+   <li>Swimming pools, outdoor sports grounds, decorative features (tiểu cảnh)</li>
+   <li>Open parking, guard houses, entrance and exit ramps</li>
+   <li>Basement ventilation housings and other technical infrastructure</li>
+   <li>Gutters (sê nô), cornices, canopies, entrance roofs, steps, sills and link bridges, if they meet fire and construction safety rules, block no circulation and hold no other use</li>
+  </ul></div>
+ </div>
+ <div class="note"><p style="margin:0"><b>Worked example.</b> A 1,200 m² plot holds a 520 m² building, a 90 m² pool, a 12 m² guard house and 150 m² of open parking. Density = 520 × 100 / 1,200 = 43.3%. The pool, guard house and parking are left out. Calculated on the projection, a 1.2 m roof overhang on a 20 × 26 m block adds about 112 m² if it encloses usable space.</p></div>
+</section>
+
+<!-- GFA TYPES -->
+<section class="tab" id="gfa" role="tabpanel">
+ <h2>Floor area types compared</h2>
+ <p class="lead" style="margin-top:10px">The same building has several "floor areas", each defined by a different rule for a different purpose. Mixing them up is the most common error in FAR checks and permit drawings. The calculator in the next tab works out the first three for your building.</p>
+ <div class="scroll"><table class="cmp gfat">
+  <thead><tr><th>Term</th><th>Used for</th><th>Included</th><th>Left out</th><th>Rule</th></tr></thead>
+  <tbody>
+   <tr><th>Footprint<br><span class="why">diện tích xây dựng, chiếm đất</span></th><td>Building density</td><td>Roof projection of the main buildings</td><td>Pools, open parking, guard houses, ramps, small canopies and cornices</td><td>QCVN 01:2026, 1.4.20</td></tr>
+   <tr><th>Total floor area<br><span class="why">tổng diện tích sàn</span></th><td>Building grade (cấp công trình), permit, design fees, cost</td><td>Every floor: basements, semi-basement, mezzanines, technical floors, attic, roof structure (tum). Measured with enclosing walls, balconies, loggias, stairs, lift and service shafts</td><td>Nothing by type</td><td>Circular 34/2026/TT-BXD, from 1 Jul 2026</td></tr>
+   <tr><th>Floor area for FAR<br><span class="why">diện tích sàn tính hệ số sử dụng đất</span></th><td>Floor area ratio against the plan and QCVN 01</td><td>All floors including basements</td><td>All floor area serving technical systems, fire protection, refuge rooms and parking</td><td>QCVN 01:2026, 1.4.22</td></tr>
+   <tr><th>Apartment usable area<br><span class="why">diện tích sử dụng, thông thủy</span></th><td>Sale contracts and the ownership certificate</td><td>Measured to the inner face of walls; includes internal partitions, balcony and loggia</td><td>Enclosing and shared walls, shared shafts and columns on the boundary</td><td>Housing law and its decree <span class="flag">Verify</span></td></tr>
+   <tr><th>Fire-safety floor area<br><span class="why">diện tích sàn theo QCVN 06</span></th><td>Fire compartments, escape routes, fire systems</td><td>Area inside the enclosing walls of each storey</td><td>Depends on the clause</td><td>QCVN 06:2022/BXD <span class="flag">Verify</span></td></tr>
+   <tr><th>GFA, NFA, NLA, NSA</th><td>Market and feasibility reports</td><td>Gross to the outer wall face; net figures remove walls, cores and shared areas</td><td>Varies by method, such as RICS IPMS</td><td>Market practice, not Vietnamese law</td></tr>
+  </tbody>
+ </table></div>
+ <div class="note"><p style="margin:0"><b>Rule of thumb.</b> Total floor area ≥ floor area for FAR. The gap is the parking, technical, fire and refuge area. In a tower with three parking basements it is often 20 to 35% of the total. The same building can be grade II by total floor area and still be within FAR.</p></div>
+ <h2 class="sub">Which floors count as storeys</h2>
+ <p class="lead">Circular 34/2026/TT-BXD (from 1 Jul 2026; it replaces Circular 06/2021) counts the floors above ground plus the semi-basement, and leaves out the attic (Appendix II).</p>
+ <div class="scroll"><table class="cmp">
+  <thead><tr><th>Floor</th><th>Definition</th><th>Counts as a storey?</th><th>In total floor area?</th><th>In FAR area?</th></tr></thead>
+  <tbody id="floorRules"></tbody>
+ </table></div>
+ <div class="warn"><p style="margin:0">Local rules can add limits. HCMC Decision 81/2026 sets floors by road width and keeps the 65% mezzanine and 30% roof structure limits. Hanoi Decision 73/2024 does not count a tum used only for stairs, tanks or machinery. For floors by road width, see the <a href="../setback/" target="_blank" rel="noopener noreferrer">Setback Explorer</a>.</p></div>
+</section>
+
+<!-- FAR CALCULATOR -->
+<section class="tab" id="far" role="tabpanel">
+ <h2>Floors, floor area and FAR calculator</h2>
+ <p class="lead" style="margin-top:10px">List your floors from the lowest basement up. The page counts the storeys, totals the floor area two ways, works out FAR on the calculator's plot and gives the building grade. Plot area and building type come from the Density calculator.</p>
+ <div class="presets" id="stPre"><button class="btn" data-s="town">Townhouse</button><button class="btn" data-s="villa">Villa with basement</button><button class="btn" data-s="tower">Apartment tower</button><button class="btn" data-s="office">Office on podium</button></div>
+ <div class="two" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)">
+  <div>
+   <div class="scroll"><table class="stk">
+    <thead><tr><th>Floor type</th><th>Area per floor, m²</th><th>How many</th><th>Parking, technical, fire, refuge per floor, m²</th><th><span class="sr">Remove</span></th></tr></thead>
+    <tbody id="stRows"></tbody>
+   </table></div>
+   <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn" id="stAdd">Add a floor row</button><button class="btn" id="stUndo" disabled>Undo</button></div>
+   <div class="fig" style="height:440px;margin-top:16px"><svg id="stSvg" role="img" aria-label="Section of the floor stack: counted storeys, uncounted floors and basements"></svg></div>
+   <div class="legend"><span><b style="background:var(--bldg);border:1px solid var(--blue)"></b>Counts as a storey</span><span><b style="background:var(--amberbg);border:1px dashed var(--amber)"></b>Not counted as a storey</span><span><b style="background:var(--paper);border:1px solid var(--mute)"></b>Basement</span></div>
+  </div>
+  <aside class="panel" aria-live="polite">
+   <div style="font-size:16px;color:var(--mute)">Storeys (số tầng cao)</div>
+   <div class="big" id="stBig" style="color:var(--blue)">0</div>
+   <p class="verdict" id="stText"></p>
+   <div class="facts" id="stFacts"></div>
+  </aside>
+ </div>
+</section>
+
+<!-- PUBLIC -->
+<section class="tab" id="public" role="tabpanel">
+ <h2>Public service buildings</h2>
+ <p class="lead" style="margin-top:10px">QCVN 01:2026 sorts public services (dịch vụ công cộng) into four types and three levels, sets land per resident, and caps net density. Circular 34/2026 grades each building type by capacity.</p>
+ <div class="cols3">
+  <div class="zone"><h3><span class="key k3">1</span>Education</h3><p style="margin:0;font-size:18px">Preschool, primary, junior secondary at residential unit level; senior high at urban level; colleges and universities at regional level.</p></div>
+  <div class="zone"><h3><span class="key k1">2</span>Health</h3><p style="margin:0;font-size:18px">Health stations at unit level; clinics and hospitals at urban and regional level.</p></div>
+  <div class="zone"><h3><span class="key k2">3</span>Culture and sport</h3><p style="margin:0;font-size:18px">Cultural houses, libraries, theatres, sports grounds, halls and stadiums.</p></div>
+  <div class="zone"><h3><span class="key k4">4</span>Other services</h3><p style="margin:0;font-size:18px">Markets, community service points, administration and other public services.</p></div>
+ </div>
+ <h2 class="sub">Land needed for a population</h2>
+ <div class="two">
+  <div class="panel">
+   <div class="ctl"><label for="pop">Residents served <span>people</span></label>
+    <div class="row"><input type="range" id="pop" min="1000" max="100000" step="500"><input type="number" id="popN" min="1000" max="100000" step="500" aria-label="Number of residents"></div></div>
+   <div id="popOut"></div>
+  </div>
+  <div>
+   <div class="scroll"><table class="cmp"><thead><tr><th>Level and item</th><th>m² per resident</th><th>Clause</th></tr></thead><tbody id="popTbl"></tbody></table></div>
+   <p class="why" style="margin-top:10px">Residential unit services must lie within 1 km of the people they serve (2.3.3.1). An area of more than 20,000 residents needs at least one senior high school. In existing areas these targets may be set up to 50% lower (2.6.2.2).</p>
+  </div>
+ </div>
+ <h2 class="sub">Density, FAR and grade by building type</h2>
+ <div class="scroll"><table class="cmp"><thead><tr><th>Building type</th><th>Max net density</th><th>Grade by capacity (Circular 34/2026, Table 1.1)</th></tr></thead><tbody id="pubGrade"></tbody></table></div>
+ <div class="warn"><p style="margin:0">The building grade is the highest grade reached by any criterion: capacity in this table or storeys, height and total floor area from the FAR calculator. Grade decides who appraises the design and which codes apply. Grades without a flag were read from the published text of Circular 34/2026; rows marked Verify could not be read clearly there.</p></div>
+</section>
+
+<!-- CITIES -->
+<section class="tab" id="cities" role="tabpanel">
+ <h2>Ho Chi Minh City and Hanoi compared</h2>
+ <p class="lead" style="margin-top:10px">Both cities apply QCVN 01, then add their own architecture rules (quy chế quản lý kiến trúc). For houses, the main difference is the smallest plot that may be fully built.</p>
+ <div class="scroll"><table class="cmp">
+  <thead><tr><th>Topic</th><th>Ho Chi Minh City</th><th>Hanoi</th></tr></thead>
+  <tbody>
+   <tr><th>Governing local rule</th><td>Decision 81/2026/QĐ-UBND, in force 29 Oct 2026.</td><td>Decision 73/2024/QĐ-UBND, in force 10 Jan 2025.</td></tr>
+   <tr><th>House coverage</th><td>100% up to 50 m², 90% at 100 m², 70% at 200 m², 60% at 300 m², 50% at 500 m², 40% at 1,000 m² (Article 15, Table 15-1). Interpolate between values (Table 15-2).</td><td>Follows QCVN 01: 100% up to 90 m², then the same steps to 40% at 1,000 m² or more.</td></tr>
+   <tr><th>Small plots in existing areas</th><td>The city table is used in this page. QCVN 01:2026 (2.6.6.2) allows up to 100% for houses up to 25 m on plots up to 100 m² from 1 Jan 2027; check which one the ward applies. <span class="flag">Verify</span></td><td>QCVN 01:2026 2.6.6.2 applies: up to 100% for houses up to 25 m on plots up to 100 m², with setbacks kept.</td></tr>
+   <tr><th>House FAR</th><td>At most 7, adjusted by the road in front (Table 15-5): 25 m or wider +0.75; 20 to 25 m +0.50; 12 to 20 m +0.25; 3.5 to 7 m −0.25; under 3.5 m −0.50. 7 to 12 m: no change shown <span class="flag">Verify</span></td><td>At most 7 (QCVN 01 Table 8 note).</td></tr>
+   <tr><th>Smallest buildable plot</th><td>Standard plot at least 36 m², frontage and depth at least 3 m.</td><td>Under 15 m²: no separate permit. Over 15 m² with a side under 3 m: 1 floor, under 4.5 m tall.</td></tr>
+   <tr><th>Apartments, service, mixed-use</th><td colspan="2">QCVN 01 Tables 9 and 10 in both cities, unless the zoning or detailed plan sets lower values.</td></tr>
+   <tr><th>Look up your plot</th><td><a href="https://thongtinquyhoach.hochiminhcity.gov.vn/ban-do-quy-hoach" target="_blank" rel="noopener noreferrer">thongtinquyhoach.hochiminhcity.gov.vn</a></td><td><a href="https://quyhoach.hanoi.vn" target="_blank" rel="noopener noreferrer">quyhoach.hanoi.vn</a></td></tr>
+  </tbody>
+ </table></div>
+ <h2 class="sub">House coverage by plot area</h2>
+ <div class="legend" style="margin-bottom:6px"><span><b style="background:var(--red)"></b>Ho Chi Minh City</span><span><b style="background:var(--blue)"></b>Hanoi and QCVN 01</span></div>
+ <div id="cityBars"></div>
+ <p class="why">The difference is only between 50 and 100 m². From 100 m² up, both follow the same table.</p>
+</section>
+
+<!-- AREAS -->
+<section class="tab" id="areas" role="tabpanel">
+ <h2>New areas, existing areas and approved 1/500 plans</h2>
+ <p class="lead" style="margin-top:10px">QCVN 01:2026 sets strict density limits for new development (clause 2.5) and gives existing neighbourhoods more room (clause 2.6). Where a detailed 1/500 plan is approved, its lot figures are your limit.</p>
+ <div class="cols3">
+  <div class="zone"><h3><span class="key k3">N</span>New planned area</h3><ul>
+   <li>Tables 8, 9 and 10 apply in full.</li>
+   <li>Public service plots: 40% at most.</li>
+   <li>Residential unit gross density: 60% at most.</li>
+   <li>A redevelopment of 3 ha or more inside an existing area follows the new-area rules (2.6.1.10).</li></ul></div>
+  <div class="zone"><h3><span class="key k2">E</span>Existing area</h3><ul>
+   <li>Houses up to 25 m on plots up to 100 m²: up to 100%, setbacks kept (2.6.6.2).</li>
+   <li>Public services: up to 60% if there is no land for them (2.6.6.3).</li>
+   <li>A plan may control floor area ratio instead of density and height, within Table 12 (2.6.6.4).</li>
+   <li>Public land targets may be set up to 50% lower (2.6.2.2).</li></ul></div>
+  <div class="zone"><h3><span class="key k1">P</span>Approved 1/500 plan</h3><ul>
+   <li>The plan fixes each lot's density, floors, height and floor area ratio.</li>
+   <li>Design to the lot's figures; the QCVN tables are the ceiling the plan had to meet.</li>
+   <li>A plan approved before 1 Jan 2027 keeps its figures until it is adjusted. <span class="flag">Verify</span></li>
+   <li>Changing a lot's figures needs a local plan adjustment (Planning Law 47/2024).</li></ul></div>
+ </div>
+ <h2 class="sub">Permit notes from the source page, updated</h2>
+ <div class="scroll"><table class="cmp">
+  <thead><tr><th>Topic</th><th>Current position</th></tr></thead>
+  <tbody>
+   <tr><th>Land use and planning</th><td>The building must match the land use, the plan, the red line, the construction line and environmental rules. This is unchanged.</td></tr>
+   <tr><th>Design dossier</th><td>The design must be appraised and approved where the law requires it. Under the 2014 law, a household could design its own house under 250 m² floor area, under 3 floors or under 12 m. <span class="flag">Verify</span> I could not confirm the same threshold in the 2025 Construction Law.</td></tr>
+   <tr><th>Permit exemption (from 1 Jul 2026)</th><td>Construction Law 135/2025 exempts houses under 7 floors and 500 m² only outside urban development areas and areas with architecture rules. Most urban plots still need a permit. <span class="flag">Summary</span></td></tr>
+   <tr><th>Basements</th><td>The source says only special grade and grade I works may have basements. I found no such rule. Basements depend on the plan and local rules; HCMC allows one basement for a house where an older plan is silent.</td></tr>
+   <tr><th>Stable areas without a detailed plan</th><td>Follow the city's architecture rules and any urban design issued for the area (HCMC Decision 81/2026, Hanoi Decision 73/2024).</td></tr>
+  </tbody>
+ </table></div>
+</section>
+
+<!-- SOURCE CHECK -->
+<section class="tab" id="check" role="tabpanel">
+ <h2>Source check: the original page against QCVN 01:2026</h2>
+ <p class="lead" style="margin-top:10px">Each statement from "The densities of building" compared with the current text. Most figures still hold. Some wording and references need updating.</p>
+ <div class="legend" style="margin:6px 0 12px"><span><span class="st ok">Correct</span> still valid</span><span><span class="st up">Updated</span> changed in 2026</span><span><span class="st fix">Corrected</span> wrong in the source</span><span><span class="st ver">Verify</span> not confirmed</span></div>
+ <div class="scroll"><table class="src">
+  <thead><tr><th>Original page says</th><th>Current position</th><th>Status</th></tr></thead>
+  <tbody id="srcRows"></tbody>
+ </table></div>
+</section>
+
+<!-- QUIZ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz">
+  <h2>Test yourself</h2>
+  <p class="lead" style="margin-top:10px">Ten questions on density, floor area, storeys and city rules. You see the explanation after every answer.</p>
+  <div id="quizBox"></div>
+ </div>
+</section>
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> <a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/46-bxd-kem.pdf" target="_blank" rel="noopener noreferrer">QCVN 01:2026/BXD official text</a> (Circular 46/2026/TT-BXD, 30 Jun 2026); <a href="https://dulieuphapluat.vn/van-ban/xay-dung-van-ban/quy-chuan-ky-thuat-quoc-gia-qcvn-012026bxd-ve-quy-hoach-do-thi-va-nong-thon-1390017.html" target="_blank" rel="noopener noreferrer">QCVN 01:2026/BXD full text (Dữ liệu pháp luật)</a>; <a href="https://thuvienphapluat.vn/TCVN/Xay-dung/QCVN-01-2021-BXD-quy-hoach-xay-dung-919063.aspx" target="_blank" rel="noopener noreferrer">QCVN 01:2021/BXD</a>; <a href="https://luatvietnam.vn/tin-van-ban-moi/tu-01-7-2026-nha-o-rieng-le-duoi-7-tang-duoc-mien-giay-phep-xay-dung-186-106122-article.html" target="_blank" rel="noopener noreferrer">Construction Law 135/2025 permit exemptions</a>; <a href="https://luatvietnam.vn/xay-dung/quyet-dinh-81-2026-qd-ubnd-tp-ho-chi-minh-quy-che-quan-ly-kien-truc-do-thi-454291-d2.html" target="_blank" rel="noopener noreferrer">HCMC Decision 81/2026</a>; <a href="https://hethongphapluat.com/quyet-dinh-73-2024-qd-ubnd-ve-quy-che-quan-ly-kien-truc-thanh-pho-ha-noi.html" target="_blank" rel="noopener noreferrer">Hanoi Decision 73/2024</a>; <a href="https://luatvietnam.vn/xay-dung/thong-tu-34-2026-tt-bxd-quy-dinh-chi-tiet-cap-cong-trinh-xay-dung-hieu-luc-01-07-2026-438787-d1.html" target="_blank" rel="noopener noreferrer">Circular 34/2026/TT-BXD on building grades</a>; <a href="https://luatvietnam.vn/linh-vuc-khac/mat-do-xay-dung-nha-may-kho-tang-trong-khu-cong-nghiep-toi-da-la-bao-nhieu-883-116567-article.html" target="_blank" rel="noopener noreferrer">QCVN 01:2026 clause 3.3.3 on factories</a>; <a href="https://thuvienphapluat.vn/van-ban/Xay-dung-Do-thi/Luat-Quy-hoach-do-thi-ba-nong-thon-2024-so-47-2024-QH15-583645.aspx" target="_blank" rel="noopener noreferrer">Urban and Rural Planning Law 47/2024</a>; <a href="../setback/" target="_blank" rel="noopener noreferrer">Vietnam Building Setback Explorer</a> for setbacks, floors and permits; <a href="../far/" target="_blank" rel="noopener noreferrer">Vietnam Flexible FAR Explorer</a> for TOD increases, plan adjustments and FAR caps; <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Natural Ventilation Explorer</a> for orientation, shading and airflow.</p>
+ <p style="margin:0">Checked on 6 Dec 2026. This page is a learning aid, not legal advice. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against the official text. The plan drawing is schematic.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(n,d=1)=>{const p=10**d;return (Math.round(n*p)/p).toLocaleString('en-US')};
+/* ---------- data ---------- */
+const T8=[[90,100],[100,90],[200,70],[300,60],[500,50],[1000,40]];
+const T8H=[[50,100],[100,90],[200,70],[300,60],[500,50],[1000,40]];
+const HR=[16,19,22,25,28,31,34,37,40,43,46,Infinity],HL=['≤ 16','19','22','25','28','31','34','37','40','43','46','> 46'];
+const AC=[3000,10000,18000,35000],AL=['≤ 3,000','10,000','18,000','≥ 35,000'];
+const T9=[[75,65,63,60],[75,60,58,55],[75,57,55,52],[75,53,51,48],[75,50,48,45],[75,48,46,43],[75,46,44,41],[75,44,42,39],[75,43,41,38],[75,42,40,37],[75,41,39,36],[75,40,38,35]];
+const T10=[[80,70,68,65],[80,65,63,60],[80,62,60,57],[80,58,56,53],[80,55,53,50],[80,53,51,48],[80,51,49,46],[80,49,47,44],[80,48,46,43],[80,47,45,42],[80,46,44,41],[80,45,43,40]];
+const T12=[[4,3.5,3.4,3.25],[4.8,3.9,3.78,3.6],[5.6,4.34,4.2,3.99],[6.4,4.64,4.48,4.24],[7.2,4.95,4.77,4.5],[8,5.3,5.1,4.8],[8.8,5.61,5.39,5.06],[9.6,5.88,5.64,5.28],[10.4,6.24,5.98,5.59],[11.2,6.58,6.3,5.88],[12,6.9,6.6,6.15],[12.8,7.2,6.88,6.4]];
+const hRow=h=>HR.findIndex(x=>h<=x);
+/* interpolate a [[area,val]...] list; returns {v,lo,hi} */
+function interp(pts,a){
+ if(a<=pts[0][0])return{v:pts[0][1],lo:pts[0],hi:null};
+ const L=pts[pts.length-1];if(a>=L[0])return{v:L[1],lo:L,hi:null};
+ for(let i=1;i<pts.length;i++)if(a<=pts[i][0]){const b=pts[i-1],c=pts[i];if(a===c[0])return{v:c[1],lo:c,hi:null};return{v:b[1]-(b[1]-c[1])/(c[0]-b[0])*(a-b[0]),lo:b,hi:c}}
+}
+const rowPts=(T,r)=>AC.map((a,j)=>[a,T[r][j]]);
+const TYPES={house:'individual house',apt:'apartment building',mix:'service or mixed-use building',pub:'public service building',fac:'factory or warehouse'};
+
+/* ---------- state ---------- */
+const S={type:'house',city:'hcm',zone:'old',p5:false,pd:70,noland:false,area:80,ht:12,fp:70,fl:4,ex:[],it:'house',ia:150,ih:25,ts:'t8',gv:'net',gt:'60',ga:20,gf:6};
+try{Object.assign(S,JSON.parse(localStorage.getItem('densityState')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('densityState',JSON.stringify(S))}catch(e){}};
+
+/* ---------- rule engine ---------- */
+function rule(st){
+ const a=st.area,h=st.ht,r=hRow(h),out={facts:[],far:null,farNote:'',work:null,cite:''};
+ if(st.type==='house'){
+  const hcm=st.city==='hcm',small=st.zone==='old'&&!hcm&&a<=100&&h<=25;
+  const I=interp(hcm?T8H:T8,a);out.max=small?100:I.v;out.work=small?null:I;
+  out.cite=small?'QCVN 01:2026, 2.6.6.2 (existing area, up to 25 m, up to 100 m²)':(hcm?'HCMC Decision 81/2026, Article 15, Table 15-1':'QCVN 01 Table 8');
+  out.far=7;out.farNote='Table 8 note: an individual house plot may not exceed 7 times.';
+  if(h>25&&a<=100&&st.zone==='old'&&!hcm)out.facts.push(['a','Over 25 m','The 100% allowance only covers houses up to 25 m, so Table 8 applies.']);
+ }else if(st.type==='apt'||st.type==='mix'){
+  const T=st.type==='apt'?T9:T10,I=interp(rowPts(T,r),a);out.max=I.v;out.work=I;
+  out.cite=`QCVN 01 Table ${st.type==='apt'?9:10}, height row ${HL[r]} m`;
+  if(h>=46){out.far=13;out.farNote='Clause 2.5.3.5: 13 times for buildings 46 m or taller; up to 18 only with all listed conditions (3.5 ha plot, density 35% or less, landmark in a high-rise zone).'}
+  if(st.zone==='old'){const F=interp(rowPts(T12,r),a).v;out.t12=F;if(out.far===null||F<out.far){out.far=F;out.farNote=`Table 12 (existing area, row ${HL[r]} m): a plan may control FAR at this value instead of density and height (2.6.6.4).`}}
+ }else if(st.type==='pub'){
+  const ex=st.zone==='old'&&st.noland;out.max=ex?60:40;out.cite=ex?'QCVN 01:2026, 2.6.6.3 (existing area, no land fund)':'QCVN 01:2026, 2.5.3.2';
+ }else{out.max=st.fl>5?60:70;out.cite='QCVN 01:2026, 3.3.3 (factories and warehouses in industrial zones and clusters)'}
+ out.code=out.max;
+ if(st.p5){out.max=st.pd;if(st.pd>out.code+0.05)out.facts.push(['w','Plan above code',`The 1/500 plan's ${st.pd}% is above the code's ${fmt(out.code)}%. That can stand only if the plan was approved under older rules and is still valid. Confirm with the planning authority.`])}
+ return out;
+}
+
+/* ---------- inputs ---------- */
+const pairs=[['area','areaN'],['ht','htN'],['fp','fpN'],['fl','flN'],['pd','pdN'],['ia','iaN'],['ih','ihN'],['ga','gaN'],['gf','gfN']];
+function seg(id,key,cb){document.querySelectorAll(`#${id} button`).forEach(b=>b.addEventListener('click',()=>{S[key]=b.dataset.v;sync();cb()}))}
+function sync(){
+ S.fp=Math.min(S.fp,S.area);$('fp').max=$('fpN').max=S.area;$('gf').max=$('gfN').max=S.ga;S.gf=Math.min(S.gf,S.ga);
+ pairs.forEach(([a,b])=>{$(a).value=S[a];$(b).value=S[a]});
+ [['type','type'],['city','city'],['zone','zone'],['it','it'],['tsel','ts'],['gv','gv']].forEach(([id,k])=>document.querySelectorAll(`#${id} button`).forEach(b=>b.setAttribute('aria-checked',b.dataset.v===S[k])));
+ $('p5').checked=S.p5;$('p5Ctl').hidden=!S.p5;$('noland').checked=S.noland;$('nolandT').hidden=!(S.type==='pub'&&S.zone==='old');
+ document.querySelectorAll('.ex').forEach(c=>c.checked=S.ex.includes(c.value));$('gt').value=S.gt;
+ $('ihCtl').hidden=S.it==='house';
+}
+pairs.forEach(([a,b])=>{
+ $(a).addEventListener('input',()=>{S[a]=+$(a).value;sync();all()});
+ $(b).addEventListener('change',()=>{let v=+$(b).value;if(isNaN(v))v=S[a];S[a]=Math.min(+$(b).max,Math.max(+$(b).min,v));sync();all()});
+});
+['type','city','zone','it','gv'].forEach(k=>seg(k,k,all));seg('tsel','ts',all);
+$('p5').addEventListener('change',()=>{S.p5=$('p5').checked;sync();all()});
+$('noland').addEventListener('change',()=>{S.noland=$('noland').checked;all()});
+$('gt').addEventListener('change',()=>{S.gt=$('gt').value;all()});
+document.querySelectorAll('.ex').forEach(c=>c.addEventListener('change',()=>{S.ex=[...document.querySelectorAll('.ex:checked')].map(x=>x.value);all()}));
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{const p=b.dataset.p.split(',');Object.assign(S,{type:p[0],city:p[1],zone:p[2],area:+p[3],ht:+p[4],fp:+p[5],fl:+p[6],p5:false});sync();all()}));
+
+/* ---------- calculator ---------- */
+const bar=(lab,v,max,cls)=>`<div class="bar"><span style="background:none;color:var(--ink);padding:0;height:auto;line-height:1.3;font-weight:normal">${lab}</span><div><span class="${cls}" style="width:${Math.max(2,Math.min(100,v/max*100))}%">${fmt(v)}${max===100?'%':''}</span></div></div>`;
+function calc(){
+ const R=rule(S),dens=S.fp/S.area*100,maxFp=S.area*R.max/100,gfa=S.fp*S.fl,far=gfa/S.area,ok=dens<=R.max+1e-9;
+ $('outBig').textContent=fmt(R.max)+'%';$('bigLab').textContent=S.p5?'Density limit from your 1/500 plan':'Maximum net building density';
+ $('outText').innerHTML=`For ${/^[aeiou]/.test(TYPES[S.type])?'an':'a'} ${TYPES[S.type]} on <b>${fmt(S.area,0)} m²</b> you may cover up to <b>${fmt(maxFp,0)} m²</b>. Your footprint of ${fmt(S.fp,0)} m² gives <b style="color:var(${ok?'--ok':'--red'})">${fmt(dens)}%</b>: ${ok?'within the limit.':`over by ${fmt(S.fp-maxFp,0)} m².`}`;
+ $('gauge').innerHTML=bar('Your density',dens,100,ok?'g':'r')+bar('Maximum allowed',R.max,100,'')+(R.far!==null?bar('Your FAR',far,Math.max(far,R.far)*1.1,far<=R.far?'g':'r')+bar('FAR limit',R.far,Math.max(far,R.far)*1.1,''):'');
+ const f=[['b','Rule applied',R.cite+(R.verify?' <span class="flag">Verify</span>':'')]];
+ if(R.work&&R.work.hi){const w=R.work;f.push(['b','Interpolation',`N<sub>t</sub> = ${w.lo[1]} − (${w.lo[1]} − ${w.hi[1]}) / (${fmt(w.hi[0],0)} − ${fmt(w.lo[0],0)}) × (${fmt(S.area,0)} − ${fmt(w.lo[0],0)}) = <b>${fmt(w.v,2)}%</b>`])}
+ f.push(['g','Floor area',`${fmt(S.fp,0)} m² × ${S.fl} floors ≈ ${fmt(gfa,0)} m², FAR ${fmt(far,2)}${R.far!==null?` against a limit of ${fmt(R.far,2)}`:' (limit set by the plan)'}. Max floor area at the limit: ${R.far!==null?fmt(R.far*S.area,0)+' m²':'per the plan'}.`]);
+ if(R.far!==null)f.push([far<=R.far?'g':'w','FAR check',R.farNote]);
+ if(S.type==='house'&&S.city==='hcm'&&S.zone==='old'&&S.area>50&&S.area<=100)f.push(['a','HCMC small plot','The city table gives 100% only up to 50 m². QCVN 01:2026 2.6.6.2 would allow 100% up to 100 m² from 2027. Ask the ward which applies. <span class="flag">Verify</span>']);
+ if(S.city==='hn'&&S.type==='house')f.push(['b','Hanoi','Decision 73/2024 follows the QCVN 01 table. Check small-plot limits: over 15 m² with a side under 3 m, only 1 floor.']);
+ if(S.zone==='new'&&S.type==='house'&&S.area<=100&&S.ht<=25)f.push(['a','New area','The 100% allowance for small plots only applies in existing areas. New plots follow Table 8.']);
+ f.push(...R.facts);
+ $('outFacts').innerHTML=f.map(([c,t,x])=>`<div class="fact ${c}"><b class="ft">${t}</b>${x}</div>`).join('');
+ $('outHint').innerHTML=S.p5?'An approved 1/500 plan sets the lot figures. Design to them; the QCVN tables are the ceiling the plan had to meet.':S.zone==='old'?'Existing area: setbacks and distances between buildings still apply, so the real footprint is often smaller than the density allows.':'New area: the detailed plan may set lower values than the table. Use the lower one.';
+ drawPlan(R.max,ok);
+}
+/* plan drawing */
+const ro1=new ResizeObserver(()=>drawPlan());ro1.observe($('plan'));
+let lastMax=60,lastOk=true;
+function drawPlan(mx,ok){
+ if(mx!==undefined){lastMax=mx;lastOk=ok}
+ const s=$('plan'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const asp=S.type==='house'?(S.area<=120?2.6:1.6):0.72; /* depth/frontage */
+ const pad=56,aw=W-pad*2,ah=H-pad*2-30;let pw=aw,ph=pw*asp;if(ph>ah){ph=ah;pw=ph/asp}
+ const x0=(W-pw)/2,y0=pad+10,sc=pw/Math.sqrt(S.area/asp);
+ const nEx=S.ex.length,stripH=nEx?Math.max(30,ph*0.16):0;
+ const box=frac=>{const w=pw*Math.sqrt(frac),h=ph*Math.sqrt(frac);return[x0+(pw-w)/2,nEx?y0+Math.max(6,(ph-stripH-h)/2):y0+(ph-h)/2,w,h]};
+ const [mxX,mxY,mxW,mxH]=box(Math.min(1,lastMax/100));
+ const [bx,by,bw,bh]=box(Math.min(1,S.fp/S.area));
+ let ex='';const items={pool:'Pool',park:'Parking',guard:'Guard house'};
+ const ew=(pw-12-(nEx-1)*6)/Math.max(1,nEx);
+ S.ex.forEach((k,i)=>{const ex0=x0+6+i*(ew+6),ey0=y0+ph-stripH-4;ex+=`<rect x="${ex0}" y="${ey0}" width="${ew}" height="${stripH}" fill="url(#hat)" stroke="var(--amber)" stroke-dasharray="5 4" stroke-width="2"/><text class="halo" x="${ex0+ew/2}" y="${ey0+stripH/2+5}" text-anchor="middle" font-size="${ew<90?12:14}" fill="var(--amber)" font-weight="bold">${items[k]}</text>`});
+ const dens=S.fp/S.area*100;
+ s.innerHTML=`<defs><pattern id="hat" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="var(--amberbg)"/><line x1="0" y1="0" x2="0" y2="8" stroke="var(--amber)" stroke-width="1.5" opacity=".5"/></pattern></defs>
+ <rect x="${x0-pad+8}" y="${y0+ph+8}" width="${pw+2*pad-16}" height="26" fill="var(--road)" opacity=".85"/><text x="${W/2}" y="${y0+ph+26}" text-anchor="middle" font-size="14" fill="#fff">Street</text>
+ <rect x="${x0}" y="${y0}" width="${pw}" height="${ph}" fill="var(--bg)" stroke="var(--red)" stroke-width="3" stroke-dasharray="10 6"/>
+ <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="var(--bldg)" stroke="${lastOk?'var(--blue)':'var(--red)'}" stroke-width="2.5"/>
+ <rect x="${mxX}" y="${mxY}" width="${mxW}" height="${mxH}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-dasharray="8 5"/>
+ ${ex}
+ <text class="halo" x="${W/2}" y="${by+bh/2-4}" text-anchor="middle" font-size="${W<520?15:18}" font-weight="bold" fill="var(--ink)">${fmt(S.fp,0)} m²</text>
+ <text class="halo" x="${W/2}" y="${by+bh/2+18}" text-anchor="middle" font-size="${W<520?13:15}" fill="${lastOk?'var(--ok)':'var(--red)'}" font-weight="bold">${fmt(dens)}% ${lastOk?'OK':'over'}</text>
+ <text class="halo" x="${x0+6}" y="${y0-10}" font-size="14" fill="var(--red)" font-weight="bold">Plot ${fmt(S.area,0)} m²</text>
+ <text class="halo" x="${x0+pw-6}" y="${y0-10}" text-anchor="end" font-size="14" fill="var(--blue)" font-weight="bold">Max ${fmt(S.area*lastMax/100,0)} m² (${fmt(lastMax)}%)</text>`;
+}
+
+/* ---------- interpolation tab ---------- */
+const ro2=new ResizeObserver(()=>drawCurve());ro2.observe($('curve'));
+function curvePts(){const r=hRow(S.ih);return S.it==='house'?(S.city==='hcm'?T8H:T8):rowPts(S.it==='apt'?T9:T10,r)}
+function drawCurve(){
+ const s=$('curve'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const P=curvePts(),house=S.it==='house',xmax=house?1200:40000,xmin=house?0:0;
+ const L=W<520?44:56,R=20,T=20,B=48,X=a=>L+(Math.min(a,xmax)-xmin)/(xmax-xmin)*(W-L-R),Y=v=>T+(1-(v-30)/75)*(H-T-B);
+ const ext=[[xmin,P[0][1]],...P,[xmax,P[P.length-1][1]]];
+ let g='';for(let v=30;v<=100;v+=10)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+5}" text-anchor="end" font-size="13" fill="var(--mute)">${v}%</text>`;
+ const xt=house?[0,200,400,600,800,1000,1200]:[0,10000,20000,30000,40000];xt.forEach(a=>g+=`<text x="${X(a)}" y="${H-B+22}" text-anchor="middle" font-size="13" fill="var(--mute)">${W<520&&a%(house?400:20000)?'':fmt(a,0)}</text>`);
+ g+=`<text x="${(L+W-R)/2}" y="${H-8}" text-anchor="middle" font-size="14" fill="var(--mute)">Plot area, m²</text>`;
+ const a=S.ia,v=interp(P,a).v;
+ s.innerHTML=g+`<polyline fill="none" stroke="var(--red)" stroke-width="3" points="${ext.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>`+P.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="6" fill="var(--bg)" stroke="var(--red)" stroke-width="3"/>`).join('')+
+ `<line x1="${X(a)}" x2="${X(a)}" y1="${T}" y2="${H-B}" stroke="var(--blue)" stroke-dasharray="5 4"/><circle cx="${X(a)}" cy="${Y(v)}" r="9" fill="var(--blue)"/><text class="halo" x="${Math.min(X(a)+12,W-R-70)}" y="${Y(v)-14}" font-size="16" font-weight="bold" fill="var(--blue)">${fmt(v,2)}%</text>`+(a>xmax?`<text x="${W-R}" y="${T+14}" text-anchor="end" font-size="13" fill="var(--mute)">Your plot is past the axis</text>`:'');
+}
+function interpTab(){
+ const P=curvePts(),I=interp(P,S.ia),r=hRow(S.ih);
+ let w;if(I.hi){w=`<div class="work">C<sub>b</sub> = ${fmt(I.lo[0],0)} m², N<sub>b</sub> = ${I.lo[1]}%<br>C<sub>a</sub> = ${fmt(I.hi[0],0)} m², N<sub>a</sub> = ${I.hi[1]}%<br>C<sub>t</sub> = ${fmt(S.ia,0)} m²</div><div class="work">N<sub>t</sub> = ${I.lo[1]} − (${I.lo[1]} − ${I.hi[1]}) / (${fmt(I.hi[0],0)} − ${fmt(I.lo[0],0)}) × (${fmt(S.ia,0)} − ${fmt(I.lo[0],0)})<br>= ${I.lo[1]} − ${fmt((I.lo[1]-I.hi[1])/(I.hi[0]-I.lo[0]),5)} × ${fmt(S.ia-I.lo[0],0)}<br>= <code>${fmt(I.v,2)}%</code></div>`}
+ else w=`<div class="work">${fmt(S.ia,0)} m² is ${S.ia<=P[0][0]?'at or below the first':'at or above the last'} table value${I.lo&&S.ia>P[0][0]&&S.ia<P[P.length-1][0]?' (exact match)':''}, so no interpolation is needed: <code>${fmt(I.v,2)}%</code></div>`;
+ const note=S.it==='house'?(S.city==='hcm'?'Using the HCMC table (100% up to 50 m²). Switch the calculator location to use the national table.':'Using QCVN 01 Table 8.'):`Height ${fmt(S.ih)} m reads on row ${HL[r]} m.`;
+ $('iWork').innerHTML=`<div class="big" style="font-size:48px;margin:6px 0 10px;color:var(--blue)">${fmt(I.v,2)}%</div>${w}<p class="why">${note} Footprint on ${fmt(S.ia,0)} m²: ${fmt(S.ia*I.v/100,0)} m².</p>`;
+ drawCurve();
+}
+
+/* ---------- tables tab ---------- */
+const shade=(v,lo,hi)=>`background:color-mix(in srgb,var(--blue) ${Math.round(8+(v-lo)/(hi-lo)*40)}%,transparent)`;
+function tablesTab(){
+ const t=S.ts;let html='',title='',note='';
+ if(t==='t8'){title='Table 8: maximum net density for individual house plots (villas, semi-detached and detached houses)';
+  html='<table><thead><tr><th>Plot area (m² per house)</th>'+['≤ 90','100','200','300','500','≥ 1,000'].map(x=>`<th>${x}</th>`).join('')+'</tr></thead><tbody><tr><th>Maximum density (%)</th>'+T8.map(([a,v])=>`<td tabindex="0" data-t="t8" data-a="${a}" style="${shade(v,40,100)}"><b>${v}</b></td>`).join('')+'</tr></tbody></table>';
+  note='Note: the floor area ratio of an individual house plot may not exceed 7 times. In existing areas, houses up to 25 m on plots up to 100 m² may reach 100% (2.6.6.2).'}
+ else{const T={t9:T9,t10:T10,t12:T12}[t],far=t==='t12',lo=far?3:35,hi=far?13:80;
+  title={t9:'Table 9: maximum net density for apartment plots (%)',t10:'Table 10: maximum net density for service and mixed-use plots (%)',t12:'Table 12: maximum floor area ratio in existing areas (times)'}[t];
+  html='<table><thead><tr><th>Height (m) ↓ / Plot area (m²) →</th>'+AL.map(x=>`<th>${x}</th>`).join('')+'</tr></thead><tbody>'+T.map((row,i)=>`<tr><th>${HL[i]}</th>`+row.map((v,j)=>`<td tabindex="0" data-t="${t}" data-r="${i}" data-c="${j}" style="${shade(v,lo,hi)}">${far?v.toFixed(2).replace(/0$/,''):v}</td>`).join('')+'</tr>').join('')+'</tbody></table>';
+  note={t9:'Note: on plots with buildings over 46 m, the floor area ratio may not exceed 13 (18 with the conditions of 2.5.3.5). Setback and distance between blocks still apply.',t10:'Notes: interpolate for other plot areas. A podium and tower are checked separately, each at its own height, but their combined FAR stays within the limit. For mixed heights, QCVN 01:2026 uses the average height weighted by building volume.',t12:'Clause 2.6.6.4: in existing areas a plan may control the floor area ratio instead of density and height. Interpolate for other plot areas. Over 46 m, the 13-times cap of 2.6.6.5 still applies.'}[t]}
+ $('tTitle').textContent=title;$('tBox').innerHTML=html;$('tNote').textContent=note;
+}
+function pickCell(td){const t=td.dataset.t;
+ if(t==='t8'){Object.assign(S,{type:'house',area:+td.dataset.a,ht:Math.min(S.ht,25)})}
+ else{const i=+td.dataset.r,j=+td.dataset.c;Object.assign(S,{type:t==='t9'?'apt':t==='t10'?'mix':S.type==='apt'?'apt':'mix',area:AC[j],ht:HR[i]===Infinity?60:HR[i]});if(t==='t12')S.zone='old'}
+ S.fp=Math.min(S.fp,S.area);sync();all();show('calc');}
+document.addEventListener('click',e=>{const td=e.target.closest('td[data-t]');if(td)pickCell(td)});
+document.addEventListener('keydown',e=>{const td=e.target.closest&&e.target.closest('td[data-t]');if(td&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickCell(td)}});
+
+/* ---------- gross tab ---------- */
+const ro3=new ResizeObserver(()=>drawBlock());ro3.observe($('block'));
+function drawBlock(){
+ const s=$('block'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const net=S.gv==='net',m=16,rw=Math.max(18,W*0.05),cw=(W-2*m-rw)/2,chh=(H-2*m-rw)/2;
+ const blocks=[[m,m],[m+cw+rw,m],[m,m+chh+rw],[m+cw+rw,m+chh+rw]];let g='';
+ g+=`<rect x="0" y="0" width="${W}" height="${H}" fill="${net?'var(--paper)':'var(--amberbg)'}"/>`;
+ g+=`<rect x="${m+cw}" y="0" width="${rw}" height="${H}" fill="var(--road)" opacity=".8"/><rect x="0" y="${m+chh}" width="${W}" height="${rw}" fill="var(--road)" opacity=".8"/>`;
+ blocks.forEach(([x,y],k)=>{
+  if(k===3){g+=`<rect x="${x+6}" y="${y+6}" width="${cw-12}" height="${chh-12}" rx="10" fill="color-mix(in srgb,var(--ok) 25%,var(--bg))" stroke="var(--ok)"/><text class="halo" x="${x+cw/2}" y="${y+chh/2+5}" text-anchor="middle" font-size="15" fill="var(--ok)" font-weight="bold">Park</text>`;return}
+  const n=k===2?2:3,pw=(cw-12)/n;for(let i=0;i<n;i++){const px=x+6+i*pw,py=y+6,ph=chh-12,sel=net&&k===0&&i===1;
+   g+=`<rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="${sel?'var(--redbg)':'var(--bg)'}" stroke="${sel?'var(--red)':'var(--line)'}" stroke-width="${sel?3:1}"/><rect x="${px+pw*0.18}" y="${py+ph*0.2}" width="${pw*0.64}" height="${ph*0.55}" fill="var(--bldg)" stroke="var(--blue)"/>`}
+ });
+ g+=`<text class="halo" x="${m+cw/2}" y="${m+chh+rw/2+5}" text-anchor="middle" font-size="13" fill="var(--ink)">Road</text>`;
+ if(net){const px=m+6+(cw-12)/3;g+=`<text class="halo" x="${px+(cw-12)/6}" y="${m+22}" text-anchor="middle" font-size="14" font-weight="bold" fill="var(--red)">One plot</text>`}
+ else g+=`<rect x="3" y="3" width="${W-6}" height="${H-6}" fill="none" stroke="var(--amber)" stroke-width="4" stroke-dasharray="12 6"/><text class="halo" x="${W-12}" y="${H-14}" text-anchor="end" font-size="15" font-weight="bold" fill="var(--amber)">Whole area: plots + roads + park</text>`;
+ s.innerHTML=g;
+ $('gvText').textContent=net?'Net: footprint on the red plot ÷ the red plot area. Roads and the park are not in the calculation.':'Gross: all footprints ÷ the whole outlined area, including roads, the park and open space. The same buildings give a much lower percentage.';
+}
+const GL={'60':['Residential unit',60],'25':['Resort',25],'25t':['Theme park',25],'5':['Park',5],'5g':['Golf course',5],'5s':['Specialised green area',5]};
+function grossTab(){
+ const [lab,lim]=GL[S.gt],d=S.gf/S.ga*100,ok=d<=lim+1e-9;
+ $('gBig').textContent=fmt(d)+'%';$('gBig').style.color=ok?'var(--ok)':'var(--red)';
+ $('gText').innerHTML=`${fmt(S.gf)} ha of footprint on ${fmt(S.ga)} ha. The ${lab.toLowerCase()} limit is ${lim}%, so you are <b>${ok?'within it':'over it by '+fmt((d-lim)/100*S.ga,2)+' ha of footprint'}</b>. The most footprint allowed is ${fmt(S.ga*lim/100,2)} ha.`;
+ $('gGauge').innerHTML=bar('Your gross density',d,100,ok?'g':'r')+bar('Limit',lim,100,'');
+ $('gBars').innerHTML=[['Residential unit (2.5.4.1)',60],['Resort (2.5.4.2)',25],['Theme park (2.5.4.4)',25],['Park (2.5.4.3)',5],['Golf course (2.5.4.6)',5],['Specialised green, nature protection (2.5.4.5)',5]].map(([l,v])=>`<div class="bar" style="grid-template-columns:minmax(0,300px) minmax(0,1fr)"><span style="background:none;color:var(--ink);padding:0;height:auto;line-height:1.3;font-weight:normal;white-space:normal">${l}</span><div><span style="width:${v}%;min-width:52px">${v}%</span></div></div>`).join('');
+ drawBlock();
+}
+
+/* ---------- cities ---------- */
+$('cityBars').innerHTML=[40,50,60,75,90,100,150,200,300,500,1000].map(a=>{const h=interp(T8H,a).v,n=interp(T8,a).v;return `<div class="pair"><b>${fmt(a,0)} m²</b><div class="tr"><div><span style="width:${h}%;background:var(--red)">${fmt(h)}%</span></div><div><span style="width:${n}%;background:var(--blue)">${fmt(n)}%</span></div></div></div>`}).join('');
+
+/* ---------- source check ---------- */
+const SRC=[
+ ['Density rules are "pursuant to" QCVN 01 issued with Circular 01/2021/TT-BXD.','Correct until 31 Dec 2026. From 1 Jan 2027, QCVN 01:2026/BXD (Circular 46/2026/TT-BXD) replaces it. Table numbers change from 2.8–2.10 to 8–10.','up'],
+ ['How to calculate density is set by Decision 04/2008/QĐ-BXD.','Out of date. That regulation was replaced in 2019, 2021 and 2026. Use QCVN 01:2026 definitions 1.4.20 to 1.4.22.','fix'],
+ ['Density (%) = footprint × 100 / plot area; pools, parking, guard houses not counted.','Matches the current definition of net density.','ok'],
+ ['Interpolation formula N<sub>t</sub> = N<sub>b</sub> − (N<sub>b</sub> − N<sub>a</sub>)/(C<sub>a</sub> − C<sub>b</sub>) × (C<sub>t</sub> − C<sub>b</sub>).','Correct. "Odd area" should read "an area not listed in the table".','ok'],
+ ['Table for individual houses: ≤ 90 m² 100% … ≥ 1,000 m² 40%; FAR ≤ 7.','Same values in QCVN 01:2026 Table 8.','ok'],
+ ['Apartments table (2.9) and service, mixed-use table (2.10).','Same values in QCVN 01:2026 Tables 9 and 10.','ok'],
+ ['Over 46 m, FAR may not exceed 13.','Still 13, but 2.5.3.5 now allows up to 18 on plots of 3.5 ha or more with density 35% or less and other conditions.','up'],
+ ['Public services (education, health, culture, sports, markets) in new areas: 40%.','Correct (2.5.3.2). In existing areas without land for them, up to 60% (2.6.6.3).','ok'],
+ ['Mixed heights: use the average height.','QCVN 01:2026 specifies the average weighted by building volume over the footprint.','up'],
+ ['Podium and tower checked separately; combined FAR ≤ 13.','Checked separately; combined FAR within the permitted limit, which can be 18 under 2.5.3.5.','up'],
+ ['Factories and warehouses 70%; more than 5 production floors 60%.','Correct. Kept in QCVN 01:2026, clause 3.3.3, for industrial zones and clusters.','ok'],
+ ['Gross: "Units Apartment 60%".','Should read residential unit (đơn vị ở) 60% (2.5.4.1).','fix'],
+ ['Gross: dedicated green area including golf "≥ 5%".','Wrong sign. It is a maximum: not more than 5% (2.5.4.5). Golf courses now have their own clause, 5% (2.5.4.6).','fix'],
+ ['Houses ≤ 25 m on plots ≤ 100 m² may reach 100%.','Only in existing areas (2.6.6.2), and setbacks and distances still apply. New areas use Table 8.','fix'],
+ ['Areas may use FAR instead of density and height.','Correct for existing areas (2.6.6.4), within Table 12, now shown on this page.','ok'],
+ ['Houses under 250 m² floor area: owner is responsible for the design.','A 2014 law rule (under 250 m², under 3 floors or under 12 m). Not confirmed under the 2025 Construction Law.','ver'],
+ ['Only special grade and grade I works may have basements.','No such rule found. Basements depend on the plan and local architecture rules.','fix'],
+ ['Stable areas without a detailed plan follow the architecture rules and urban design.','Correct. HCMC Decision 81/2026 and Hanoi Decision 73/2024 apply.','ok']];
+const STL={ok:'Correct',up:'Updated',fix:'Corrected',ver:'Verify'};
+$('srcRows').innerHTML=SRC.map(([a,b,c])=>`<tr><td>${a}</td><td>${b}</td><td><span class="st ${c}">${STL[c]}</span></td></tr>`).join('');
+
+/* ---------- quiz ---------- */
+const Q=[
+ {q:'A house plot is 150 m². What is the maximum net density under QCVN 01?',o:['90%','80%','75%','70%'],a:1,e:'Between 100 m² (90%) and 200 m² (70%): 90 − 20/100 × 50 = 80%.'},
+ {q:'Which of these is counted in the footprint?',o:['Swimming pool','Open parking','Guard house','An enclosed annex used as a shop'],a:3,e:'Outdoor works are left out. An enclosed annex with a use is a building and counts.'},
+ {q:'In an existing area, a 4-storey house (15 m) sits on an 85 m² plot in Hanoi. Maximum density?',o:['90%','100%, with setbacks kept','80%','70%'],a:1,e:'QCVN 01:2026 2.6.6.2: houses up to 25 m on plots up to 100 m² in existing areas may reach 100%. Table 8 also gives 100% up to 90 m².'},
+ {q:'What is the maximum gross density of a park?',o:['5%','25%','40%','60%'],a:0,e:'Clause 2.5.4.3: 5%. Theme parks and resorts are 25%, residential units 60%.'},
+ {q:'An apartment tower is 60 m tall on a 10,000 m² plot. Maximum net density?',o:['75%','45%','40%','35%'],a:2,e:'Table 9, row > 46 m, column 10,000 m²: 40%. FAR is also capped at 13.'},
+ {q:'When can FAR exceed 13 for a building 46 m or taller?',o:['Never','When the investor pays a fee','With all 2.5.3.5 conditions, including a 3.5 ha plot and density of 35% or less, up to 18','In any existing area'],a:2,e:'QCVN 01:2026 2.5.3.5 sets the conditions and the 18-times ceiling.'},
+ {q:'A school in a new planned area. Maximum net density?',o:['40%','60%','70%','Set freely by the plan'],a:0,e:'Clause 2.5.3.2: 40% for public service plots in new areas. Up to 60% only in existing areas without land for public services.'},
+ {q:'Which floor area is used to check FAR under QCVN 01:2026?',o:['Total floor area of every floor','Floor area including basements, minus parking, technical, fire and refuge areas','Above-ground floors only','Apartment usable area'],a:1,e:'Definition 1.4.22 counts basements and removes floor area serving technical systems, fire protection, refuge rooms and parking.'},
+ {q:'A house has a mezzanine of 60% of the ground floor and a roof structure of 25% of the roof slab. Under Circular 34/2026, how are they counted?',o:['Both count as storeys','Neither counts as a storey','Only the mezzanine counts','Only the roof structure counts'],a:1,e:'One mezzanine of no more than 65% of the floor below, and a tum of no more than 30% of the roof slab, are not counted.'},
+ {q:'In HCMC, which plots may be built at 100% under the city house table?',o:['Up to 36 m²','Up to 50 m²','Up to 90 m²','Up to 100 m²'],a:1,e:'Decision 81/2026, Table 15-1, gives 100% up to 50 m², against 90 m² in QCVN 01 Table 8.'}];
+let qi=0,score=0;
+function quiz(){
+ const b=$('quizBox');
+ if(qi>=Q.length){b.innerHTML=`<div class="progress"><div style="width:100%"></div></div><p class="q">You scored ${score} of ${Q.length}.</p><button class="btn dark" id="qr">Try again</button>`;$('qr').onclick=()=>{qi=0;score=0;quiz()};return}
+ const it=Q[qi];
+ b.innerHTML=`<div style="font-size:16px;color:var(--mute)">Question ${qi+1} of ${Q.length}</div><div class="progress"><div style="width:${qi/Q.length*100}%"></div></div><p class="q">${it.q}</p>${it.o.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}<div id="qfb"></div>`;
+ b.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{const i=+o.dataset.i;b.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===it.a)x.classList.add('right');else if(j===i)x.classList.add('wrong')});if(i===it.a)score++;
+  $('qfb').innerHTML=`<div class="fb"><b>${i===it.a?'Correct.':'Not quite.'}</b> ${it.e}</div><button class="btn dark" style="margin-top:14px" id="qn">${qi+1<Q.length?'Next question':'See score'}</button>`;$('qn').onclick=()=>{qi++;quiz()};$('qn').focus()});
+}
+
+/* ---------- floor rules ---------- */
+$('floorRules').innerHTML=[
+ ['Basement (tầng hầm)','More than half its height below ground','No','Yes','Yes, minus parking and technical area'],
+ ['Semi-basement (nửa hầm)','Half or more of its height at or above ground','Yes','Yes','Yes, minus parking and technical area'],
+ ['Floor above ground','Slab at or above ground level','Yes','Yes','Yes'],
+ ['Technical floor (tầng kỹ thuật)','Holds the building\'s equipment','Yes, it is above ground','Yes','Its technical area is left out'],
+ ['Mezzanine (tầng lửng)','Between two main floors, smaller than the floor below','House: one mezzanine of no more than 65% of the floor below is not counted. Apartment building: one technical mezzanine of no more than 10% of the floor below and 300 m² is not counted','Yes','Yes'],
+ ['Roof structure (tum)','Top floor covering stairs, lifts and equipment','Not counted if no more than 30% of the roof slab','Yes','Yes, minus technical rooms'],
+ ['Attic (áp mái)','Inside a sloped roof, walls no higher than 1.5 m','No','Yes','Yes']
+].map(r=>`<tr><th>${r[0]}</th>${r.slice(1).map(x=>`<td>${x}</td>`).join('')}</tr>`).join('');
+
+/* ---------- stack calculator ---------- */
+const KIND={base:'Basement',semi:'Semi-basement',floor:'Floor above ground',mezz:'Mezzanine',tech:'Technical floor',tum:'Roof structure (tum)',attic:'Attic (áp mái)'};
+const PRE={
+ town:{type:'house',area:80,ht:17,rows:[['floor',70,1,0],['mezz',40,1,0],['floor',70,3,0],['tum',18,1,0]]},
+ villa:{type:'house',area:300,ht:12,rows:[['base',150,1,60],['floor',150,2,0],['attic',90,1,0]]},
+ tower:{type:'apt',area:12000,ht:96,rows:[['base',6000,3,5200],['floor',4600,4,300],['floor',1400,25,120],['tech',1400,1,1100],['tum',300,1,300]]},
+ office:{type:'mix',area:5000,ht:62,rows:[['base',4200,3,3800],['floor',3000,3,200],['floor',1600,12,150],['tech',1600,1,1200]]}};
+if(!Array.isArray(S.st))S.st=PRE.town.rows.map(r=>r.slice());
+let hist=[];
+const pushH=()=>{hist.push(JSON.stringify(S.st));if(hist.length>30)hist.shift();$('stUndo').disabled=false};
+function stackRows(){
+ $('stRows').innerHTML=S.st.map((r,i)=>`<tr><td><select class="sel" data-i="${i}" data-k="0" aria-label="Floor type, row ${i+1}">${Object.entries(KIND).map(([k,v])=>`<option value="${k}"${k===r[0]?' selected':''}>${v}</option>`).join('')}</select></td>`+
+  [1,2,3].map(k=>`<td><input type="number" data-i="${i}" data-k="${k}" min="0" max="${k===2?99:100000}" step="1" value="${r[k]}" aria-label="${['','Area','Count','Deductions'][k]}, row ${i+1}"></td>`).join('')+
+  `<td><button class="btn" data-del="${i}" aria-label="Remove row ${i+1}">✕</button></td></tr>`).join('');
+}
+$('stRows').addEventListener('change',e=>{const t=e.target;if(t.dataset.i===undefined)return;pushH();const i=+t.dataset.i,k=+t.dataset.k;S.st[i][k]=k?Math.max(0,+t.value||0):t.value;if(k===2)S.st[i][2]=Math.max(1,Math.round(S.st[i][2]));if(k===3)S.st[i][3]=Math.min(S.st[i][3],S.st[i][1]);stackRows();all()});
+$('stRows').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b||S.st.length<2)return;pushH();S.st.splice(+b.dataset.del,1);stackRows();all()});
+$('stAdd').addEventListener('click',()=>{pushH();const l=S.st[S.st.length-1];S.st.push(['floor',l?l[1]:100,1,0]);stackRows();all()});
+$('stUndo').addEventListener('click',()=>{if(!hist.length)return;S.st=JSON.parse(hist.pop());$('stUndo').disabled=!hist.length;stackRows();all()});
+document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{pushH();const p=PRE[b.dataset.s];S.st=p.rows.map(r=>r.slice());Object.assign(S,{type:p.type,area:p.area,ht:p.ht,p5:false});const above=S.st.filter(r=>r[0]!=='base').map(r=>r[1]);S.fp=Math.min(p.area,Math.max(...above));S.fl=1;sync();stackRows();all()}));
+function stack(){
+ let st=0,tot=0,farA=0,nb=0,mezzUsed=false,lastFloor=0,items=[],notes=[];
+ S.st.forEach(([k,a,n,d])=>{
+  tot+=a*n;farA+=Math.max(0,a-d)*n;
+  if(k==='base'){nb+=n;items.push([k,a,n,0]);return}
+  if(k==='floor'||k==='semi'||k==='tech'){st+=n;lastFloor=a;items.push([k,a,n,n]);return}
+  if(k==='attic'){items.push([k,a,n,0]);return}
+  if(k==='tum'){const free=lastFloor&&a<=0.3*lastFloor,c=free?0:n;st+=c;items.push([k,a,n,c]);notes.push(free?`Roof structure ${fmt(a,0)} m² is ${fmt(a/lastFloor*100)}% of the roof slab: not counted.`:`Roof structure ${fmt(a,0)} m² is over 30% of the roof slab${lastFloor?'':' (no floor below)'}: counted as a storey.`);return}
+  if(k==='mezz'){const lim=S.type==='house'?0.65:0.10,ok=lastFloor&&a<=lim*lastFloor&&(S.type==='house'||a<=300)&&!mezzUsed;let c=n;if(ok){c=n-1;mezzUsed=true}st+=c;items.push([k,a,n,c]);
+   notes.push(ok?`Mezzanine ${fmt(a,0)} m² is ${fmt(a/lastFloor*100)}% of the floor below: one is not counted${S.type==='house'?'':' if it holds only technical space'}.`:`Mezzanine ${fmt(a,0)} m² is counted: ${mezzUsed&&!ok?'only one mezzanine may be left out':`over ${lim*100}% of the floor below${S.type==='house'?'':' or over 300 m²'}`}.`)}
+ });
+ return{st,tot,farA,nb,items,notes};
+}
+const GR=['IV','III','II','I','Special'];
+function gradeOf(st,h,tot,nb){
+ const g=[st>50?4:st>=25?3:st>=8?2:st>=2?1:0,h>200?4:h>75?3:h>28?2:h>6?1:0,tot>30000?3:tot>10000?2:tot>=1000?1:0,nb>=5?3:nb>=2?2:nb>=1?1:0];
+ let m=Math.max(...g);if(S.type==='house'&&m<1&&tot>0)m=m;return{m,g};
+}
+function stackTab(){
+ const R=stack(),Ru=rule(S),far=R.farA/S.area,grade=gradeOf(R.st,S.ht,R.tot,R.nb),lab=['storeys','height','total floor area','basements'];
+ $('stBig').textContent=R.st;
+ $('stText').innerHTML=`${R.nb?`Plus ${R.nb} basement level${R.nb>1?'s':''}, not counted. `:''}Total floor area <b>${fmt(R.tot,0)} m²</b>; floor area for FAR <b>${fmt(R.farA,0)} m²</b> (${fmt(R.tot?R.farA/R.tot*100:0)}% of the total).`;
+ const f=[['b','FAR on the calculator plot',`${fmt(R.farA,0)} ÷ ${fmt(S.area,0)} m² = <b>${fmt(far,2)}</b>${Ru.far!==null?` against a limit of ${fmt(Ru.far,2)}: <b style="color:var(${far<=Ru.far?'--ok':'--red'})">${far<=Ru.far?'within':'over'}</b>`:'; the limit is set by the plan'}.${R.tot>R.farA?` Using total floor area by mistake would give ${fmt(R.tot/S.area,2)}.`:''}`],
+  ['a','Building grade (cấp công trình)',`Grade <b>${GR[grade.m]}</b>, set by ${lab.filter((_,i)=>grade.g[i]===grade.m).join(' and ')}. By criterion: ${lab.map((l,i)=>`${l} ${GR[grade.g[i]]}`).join(', ')}. Height ${fmt(S.ht)} m comes from the Density calculator.${S.type==='house'?' Villas are never below grade III.':''}`]];
+ R.notes.forEach(n=>f.push(['g','Counting rule',n]));
+ if(S.type==='house'&&far>7)f.push(['w','House FAR','An individual house plot may not exceed 7 times (Table 8 note).']);
+ $('stFacts').innerHTML=f.map(([c,t,x])=>`<div class="fact ${c}"><b class="ft">${t}</b>${x}</div>`).join('');
+ drawStack(R);
+}
+const ro4=new ResizeObserver(()=>drawStack());ro4.observe($('stSvg'));
+let lastR=null;
+function drawStack(R){
+ if(R)lastR=R;R=lastR;const s=$('stSvg'),W=s.clientWidth,H=s.clientHeight;if(!W||!R)return;
+ const u=k=>k==='mezz'||k==='tum'||k==='attic'?0.6:1;
+ const blocks=R.items.map(([k,a,n,c])=>({k,a,n,c,h:u(k)*Math.min(n,6)}));
+ const above=blocks.filter(b=>b.k!=='base'),below=blocks.filter(b=>b.k==='base');
+ const uA=above.reduce((t,b)=>t+b.h,0),uB=below.reduce((t,b)=>t+b.h,0),unit=Math.min(34,(H-60)/(uA+uB+0.5));
+ const maxA=Math.max(...blocks.map(b=>b.a),1),lw=W<520?Math.min(W*0.5,W-150):W*0.55,x0=20,gy=24+uA*unit;
+ let g=`<rect x="0" y="${gy}" width="${W}" height="${H-gy}" fill="var(--soil)" opacity=".25"/><line x1="0" x2="${W}" y1="${gy}" y2="${gy}" stroke="var(--soil)" stroke-width="3"/><text x="${W-8}" y="${gy-6}" text-anchor="end" font-size="13" fill="var(--mute)">Ground level</text>`;
+ const draw=(b,y)=>{const w=Math.max(30,lw*b.a/maxA),hh=b.h*unit,base=b.k==='base',cnt=b.c===b.n&&!base,part=b.c>0&&b.c<b.n;
+  const fill=base?'var(--paper)':b.c>0?'var(--bldg)':'var(--amberbg)',st=base?'var(--mute)':b.c>0?'var(--blue)':'var(--amber)';
+  let r=`<rect x="${x0}" y="${y}" width="${w}" height="${hh-2}" fill="${fill}" stroke="${st}" stroke-width="1.5"${b.c>0||base?'':' stroke-dasharray="5 3"'}/>`;
+  for(let i=1;i<Math.min(b.n,6);i++)r+=`<line x1="${x0}" x2="${x0+w}" y1="${y+i*unit*u(b.k)}" y2="${y+i*unit*u(b.k)}" stroke="${st}" opacity=".5"/>`;
+  const tx=x0+w+10;r+=`<text x="${tx}" y="${y+hh/2+5}" font-size="${W<520?12:14}" fill="var(--ink)">${KIND[b.k].replace(/ \(.*\)/,'')}${b.n>1?' ×'+b.n:''}, ${fmt(b.a,0)} m²${base||b.k==='attic'?'':cnt?'':part?` (${b.c} counted)`:' (not counted)'}</text>`;return r};
+ let y=gy;above.forEach(b=>{y-=b.h*unit;g+=draw(b,y)});
+ y=gy+2;below.forEach(b=>{g+=draw(b,y);y+=b.h*unit});
+ s.innerHTML=g;
+}
+
+/* ---------- public services ---------- */
+const P5=[['Urban level (Table 5)','Senior high school',0.6],['','Health',0.4],['','Culture and sport',1.6],['','Other public services',0.4]];
+const P6=[['Residential unit (Table 6)','Preschool',0.6],['','Primary school',0.65],['','Junior secondary school',0.55],['','Other: service point, health station, cultural house, market',0.2]];
+$('popTbl').innerHTML=[...P5,['','Total, urban level',3.0],...P6,['','Total, residential unit',2.0]].map(([l,i,v])=>`<tr><td>${l?`<b>${l}</b><br>`:''}${i}</td><td style="text-align:right">${v.toFixed(2)}</td><td>${l.includes('5')||i.includes('urban')||P5.some(p=>p[1]===i)?'2.3, Table 5':'2.3, Table 6'}</td></tr>`).join('');
+if(!S.pop)S.pop=20000;
+function popTab(){
+ const p=S.pop,row=(i,v)=>`<div class="pair" style="grid-template-columns:minmax(0,1fr) auto"><span>${i}</span><b>${fmt(p*v,0)} m²</b></div>`;
+ $('popOut').innerHTML=`<div style="font-size:16px;color:var(--mute)">Public service land for ${fmt(p,0)} residents</div><div class="big" style="color:var(--blue)">${fmt(p*5/10000,2)} ha</div><h3 style="margin:14px 0 4px">Residential unit level: ${fmt(p*2,0)} m²</h3>${P6.map(x=>row(x[1],x[2])).join('')}<h3 style="margin:14px 0 4px">Urban level: ${fmt(p*3,0)} m²</h3>${P5.map(x=>row(x[1],x[2])).join('')}<p class="why" style="margin-top:10px">${p>20000?'Over 20,000 residents: plan at least one senior high school.':'Up to 20,000 residents: a senior high school is not required on its own.'} At 40% net density, a school on ${fmt(p*0.65,0)} m² may cover up to ${fmt(p*0.65*0.4,0)} m².</p>`;
+}
+$('pubGrade').innerHTML=[
+ ['Preschool, kindergarten','40% new area; up to 60% existing','Grade III at any size'],
+ ['Primary school','40% / up to 60%','II: 700 pupils or more. III: under 700'],
+ ['Junior secondary, senior high','40% / up to 60%','II: 1,350 pupils or more. III: under 1,350 (a 1,500-pupil high school is grade II)'],
+ ['College, university','40% / up to 60%','I: over 8,000 students. II: 5,000 to 8,000. III: under 5,000 <span class="flag">Verify</span>'],
+ ['Hospital','40% / up to 60%','I: over 1,000 beds. II: 500 to 1,000. III: 250 to under 500. IV: under 250. Central hospitals at least I'],
+ ['Stadium with stands','40% / up to 60%','I: over 40,000 seats. II: 20,000 to 40,000. III: 5,000 to 20,000. IV: under 5,000. National stadiums at least I'],
+ ['Sports hall with stands','40% / up to 60%','I: over 7,500 seats. II: 5,000 to 7,500. III: 2,000 to under 5,000. IV: under 2,000. National halls at least I'],
+ ['Theatre, cinema, circus','40% / up to 60%','I: over 3,000 people. II: over 1,200 to 3,000. III: over 300 to 1,200. IV: 300 or fewer'],
+ ['Convention centre, cultural house','40% / up to 60%','Graded by audience capacity, like theatres <span class="flag">Verify</span>'],
+ ['Museum, library, exhibition','40% / up to 60%','By importance: national, provincial or sector, other <span class="flag">Verify</span>'],
+ ['Market','40% / up to 60%','Split at 400 stalls <span class="flag">Verify</span>'],
+ ['Government office','Set by the plan','By administrative level, central to commune <span class="flag">Verify</span>'],
+ ['Religious building','Set by the plan','Grade III at any size']
+].map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+$('pop').value=$('popN').value=S.pop;
+$('pop').addEventListener('input',()=>{S.pop=+$('pop').value;$('popN').value=S.pop;popTab();save()});
+$('popN').addEventListener('change',()=>{S.pop=Math.min(100000,Math.max(1000,+$('popN').value||20000));$('pop').value=$('popN').value=S.pop;popTab();save()});
+stackRows();
+
+/* ---------- tabs ---------- */
+const NAMES=['calc','interp','tables','gross','counts','gfa','far','public','cities','areas','check','quiz'];
+function show(id){if(!NAMES.includes(id))id='calc';document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);requestAnimationFrame(()=>{drawPlan();drawCurve();drawBlock();drawStack()})}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});
+tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+
+function all(){calc();interpTab();tablesTab();grossTab();stackTab();popTab();save()}
+sync();all();quiz();show(location.hash.slice(1)||'calc');
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>

@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vietnam flexible FAR explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical planning-office guide; calm, exact, no hype.
+   IDEA: a building section (mặt cắt) where floor area is stacked against the plot and the legal caps.
+   PICTURE: live section of base floors, TOD floors and paid floors under the QCVN cap line.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red + construction blue, amber for increases; Arial 20px, same family as the Setback and Density Explorers.
+   LAYOUT: full width; section + live answer first; tabs for the three FAR types, factor model, capacity, payment, cities, area types, source check, documents, quiz. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:20px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,3.4vw,44px)}h2{font-size:30px}h3{font-size:22px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:16px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 18px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+@media(max-width:600px){#fig{height:360px}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:16px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:18px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:16px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:88px;font:18px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:18px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.btn{font:bold 17px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(44px,5vw,64px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:18px}
+.fact b{display:block;font-size:15px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:18px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:20px;margin-bottom:6px}.term p{font-size:18px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+td[data-r]{cursor:pointer;font-weight:bold;font-size:22px;white-space:nowrap}
+td[data-r]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+td.v0{color:var(--ok)}td.v3,td.v4{color:var(--amber);background:var(--amberbg)}td.v6{color:var(--red);background:var(--redbg)}
+td.hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 16px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fact.w{border-color:var(--red);background:var(--redbg)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:18px}.cmp thead th:first-child{width:22%}
+.bars{display:grid;gap:10px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:17px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:34px;line-height:34px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--blue)}.bar span.x{background:var(--amber)}
+.tl{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl li{position:relative;padding:22px 16px 0 0}.tl li::before{content:"";position:absolute;top:-13px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}.tl li.now::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block;font-size:18px}.tl span{font-size:17px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 200px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:17px;background:var(--bg)}
+.flow.house li{border-top-color:var(--red)}.flow.plan li{border-top-color:var(--ok)}
+.flow li b{display:block;font-size:18px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.check{list-style:none;padding:0;margin:10px 0}.check li{border-bottom:1px solid var(--line)}.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:18px}.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.tag{font-size:13px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+.codes td,.codes th{text-align:left;font-size:17px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:26px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}.lay h3{margin-bottom:4px}.lay .fig{height:400px;margin:10px 0}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:17px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:17px;margin:10px 0 0}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 14px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:24px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:20px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:18px}.lk li:last-child{border:0}
+.tpls{display:grid;gap:12px}.tpls details{border:1px solid var(--line);border-radius:10px;padding:0 16px}.tpls summary{cursor:pointer;font-weight:bold;padding:14px 0;min-height:44px}
+.tpls pre{white-space:pre-wrap;font:17px/1.6 Arial,sans-serif;background:var(--paper);padding:14px;border-radius:8px;margin:0 0 10px}.tpls .btn{margin-bottom:14px}
+.mini table{font-size:16px}.mini th,.mini td{padding:6px 8px}.mini td[data-r]{font-size:18px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:14px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.zones{display:grid;gap:14px}
+.zone{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.zone h3{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.key{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:18px}
+.k1{background:var(--red)}.k2{background:var(--amber)}.k3{background:var(--blue)}.k4{background:var(--ink);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:20px 0 0;border-left:4px solid var(--line)}
+.steps li{position:relative;padding:0 0 26px 28px}
+.steps li::before{content:"";position:absolute;left:-13px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.quiz{max-width:900px}
+.q{font-size:24px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:20px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:17px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){body{font-size:18px}.big{font-size:44px}th,td{padding:8px}td[data-r]{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+
+[hidden]{display:none!important}
+.ctl label.tog{justify-content:flex-start;font-weight:normal;margin:0}
+@media(min-width:1101px){.fa{position:sticky;top:76px}}
+.bar div span,.pair .tr span{color:light-dark(#fff,#0b0f14)!important}
+.gauge{display:grid;gap:8px;margin:12px 0}.gauge .bar{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+.bar span.r{background:var(--red)}.bar span.g{background:var(--ok)}.bar span.k{background:var(--mute)}
+.formula{font-size:clamp(20px,2.4vw,28px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.formula sub{font-size:.65em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+.work{font-size:18px;background:var(--bg);border-left:6px solid var(--blue);padding:12px 16px;margin:10px 0;border-radius:4px}
+.work code{font:18px Arial,sans-serif;font-weight:bold}
+td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.heat td[data-t]{cursor:pointer;font-size:19px}.heat td[data-t]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+.heat td[data-t]:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tblpick{margin:0 0 14px}
+.st{font-size:14px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:18px}.src td:last-child{white-space:nowrap}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:16px}
+.cnt ul{list-style:none;padding:0;margin:0}.cnt li{padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative;font-size:18px}
+.cnt li::before{position:absolute;left:4px;top:8px;font-weight:bold;font-size:22px}
+.cnt .yes li::before{content:"✓";color:var(--red)}.cnt .no li::before{content:"✕";color:var(--ok)}
+.pair{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:12px;align-items:center;font-size:17px;margin:8px 0}
+.pair .tr{display:grid;gap:3px}.pair .tr div{background:var(--paper);border-radius:4px;overflow:hidden}
+.pair .tr span{display:block;height:24px;line-height:24px;padding:0 8px;color:#fff;font-weight:bold;font-size:15px;white-space:nowrap}
+.sel{font:18px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.why{font-size:16px;color:var(--mute)}
+.fact b:not(.ft){display:inline;font-size:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stk th,.stk td{padding:6px 8px;font-size:16px}.stk td input{width:100%;min-width:80px}.stk .sel{min-width:170px}.stk .btn{padding:6px 12px}
+.gfat td,.gfat th{font-size:17px}
+.btn:disabled{opacity:.45;cursor:default}
+
+
+.sib{font-size:17px;margin:14px 0 0}
+#fcA .ctl,#fcX .ctl,#fcM .ctl{margin-bottom:10px}
+#fcA input,#fcX input,#fcM input{height:36px}
+.gauge .bar>span:first-child{font-size:16px}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Vietnam flexible FAR explorer</h1>
+  <p>How much floor area a plot may carry, and how that figure can rise. Work out the base floor area ratio (hệ số sử dụng đất) from QCVN 01:2026/BXD, add a TOD increase or a plan adjustment, and test it against the hard caps and the roads and water that must serve it. The three "flexible FAR" types from the source page (additional, purchasable, floating) are explained with the Vietnamese rules that play the same role.</p>
+  <div class="chips"><span class="chip">QCVN 01:2026/BXD (from 1 Jan 2027)</span><span class="chip">Table 12, clauses 1.4.22, 2.5.3.5, 2.6.6.4</span><span class="chip">Circular 34/2026/TT-BXD</span><span class="chip">Decree 103/2024, Article 14</span><span class="chip">HCMC Decision 81/2026 + TOD resolution</span><span class="chip">Hanoi Decision 73/2024 + Resolution 71/2025</span></div>
+  <p class="sib">Sister pages: <a href="../density/" target="_blank" rel="noopener noreferrer">Density Explorer</a> (coverage, floors and the floor-by-floor FAR count) and <a href="../setback/" target="_blank" rel="noopener noreferrer">Setback Explorer</a> (setbacks, floors by road width, permits), and <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Natural Ventilation Explorer</a> (orientation, shading, airflow).</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="calc" aria-selected="true">FAR calculator</button>
+ <button role="tab" data-tab="types" aria-selected="false">Three flexible FAR types</button>
+ <button role="tab" data-tab="factor" aria-selected="false">Additional FAR factor</button>
+ <button role="tab" data-tab="capacity" aria-selected="false">Carrying capacity</button>
+ <button role="tab" data-tab="fee" aria-selected="false">Paying for extra FAR</button>
+ <button role="tab" data-tab="cities" aria-selected="false">HCMC vs Hanoi</button>
+ <button role="tab" data-tab="areas" aria-selected="false">New, existing, 1/500</button>
+ <button role="tab" data-tab="check" aria-selected="false">Source check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Documents and forms</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+<!-- CALCULATOR -->
+<section class="tab on" id="calc" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="fig"><svg id="elev" role="img" aria-label="Section through the plot showing base floor area, added floor area and the cap"></svg></div>
+   <div class="legend">
+    <span><b style="background:var(--bldg);border:1px solid var(--blue)"></b>Base FAR floor area</span>
+    <span><b style="background:var(--amberbg);border:1px solid var(--amber)"></b>TOD increase</span>
+    <span><b style="background:var(--redbg);border:1px solid var(--red)"></b>Plan adjustment (paid)</span>
+    <span><i style="border-color:var(--red)"></i>Hard cap from QCVN 01</span>
+    <span><b style="background:var(--soil)"></b>Basement (counts unless parking, technical, fire)</span>
+   </div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>City</label><div class="seg" id="city" role="radiogroup"><button role="radio" data-v="hcm">Ho Chi Minh City</button><button role="radio" data-v="hn">Hanoi</button></div></div>
+   <div class="ctl"><label>Building type</label><div class="seg" id="type" role="radiogroup"><button role="radio" data-v="apt">Apartment, service, mixed-use</button><button role="radio" data-v="house">Individual house</button></div></div>
+   <div class="ctl"><label>Area type</label><div class="seg" id="zone" role="radiogroup"><button role="radio" data-v="exist">Existing</button><button role="radio" data-v="new">New</button><button role="radio" data-v="p5">Approved 1/500</button></div></div>
+   <div class="ctl"><label for="area">Plot area <span>m²</span></label><div class="row"><input type="range" id="area" min="40" max="50000" step="10"><input type="number" id="areaN" min="20" max="200000" aria-label="Plot area in square metres"></div></div>
+   <div class="ctl"><label for="ht">Building height above ground <span>m</span></label><div class="row"><input type="range" id="ht" min="6" max="200" step="1"><input type="number" id="htN" min="3" max="400" aria-label="Height in metres"></div></div>
+   <div class="ctl" id="roadBox"><label for="road">Road in front <span>m, HCMC house rule</span></label><div class="row"><input type="range" id="road" min="2" max="40" step="0.5"><input type="number" id="roadN" min="1" max="80" step="0.5" aria-label="Road width"></div></div>
+   <div class="ctl" id="planBox"><label for="pf">FAR set by the plan <span>times</span></label><div class="row"><input type="range" id="pf" min="0.5" max="18" step="0.05"><input type="number" id="pfN" min="0.1" max="18" step="0.05" aria-label="FAR in the plan"></div><div class="why" id="pfHint"></div></div>
+   <div class="ctl"><label for="den">Building density <span>% of plot, for floor count</span></label><div class="row"><input type="range" id="den" min="20" max="100" step="1"><input type="number" id="denN" min="5" max="100" aria-label="Density percent"></div></div>
+   <h3 style="margin:20px 0 8px">Routes to more floor area</h3>
+   <label class="tog"><input type="checkbox" id="tod"> Plot is in an approved TOD area (up to 1.5 times)</label>
+   <div class="ctl" id="todBox"><label for="tm">TOD multiplier <span>times base</span></label><div class="row"><input type="range" id="tm" min="1" max="1.5" step="0.05"><input type="number" id="tmN" min="1" max="1.5" step="0.05" aria-label="TOD multiplier"></div></div>
+   <div class="ctl"><label for="adj">Extra FAR sought by plan adjustment <span>times</span></label><div class="row"><input type="range" id="adj" min="0" max="5" step="0.05"><input type="number" id="adjN" min="0" max="10" step="0.05" aria-label="Extra FAR"></div></div>
+   <label class="tog" id="c18Box"><input type="checkbox" id="c18"> Meets every condition of 2.5.3.5 (cap 18)</label>
+   <div class="presets"><button class="btn" data-p="town">Townhouse 80 m²</button><button class="btn" data-p="tower">Tower 5,000 m²</button><button class="btn" data-p="tod">TOD block 12,000 m²</button><button class="btn" data-p="big">Landmark 4 ha</button></div>
+   <div class="result">
+    <div style="font-size:16px;color:var(--mute)">Floor area ratio you may reach</div>
+    <div class="big" id="far">0</div>
+    <div class="verdict" id="verdict"></div>
+    <div class="gauge" id="gauge"></div>
+    <div class="facts" id="facts"></div>
+   </div>
+  </div>
+  <div class="ta">
+   <div class="formula" style="white-space:normal">FAR = <span class="frac"><span>floor area of all buildings, basements included, minus parking, technical, fire and refuge floor area</span><span>plot area</span></span></div>
+   <p class="why">QCVN 01:2026, clause 1.4.22. The Density Explorer's <a href="../density/#far" target="_blank" rel="noopener noreferrer">Floors and FAR</a> tab counts this floor by floor.</p>
+   <div class="terms">
+    <div class="term"><h3>Base FAR</h3><p>What the plan or QCVN 01 allows today. In an existing area, Table 12 by plot size and height. For a house, at most 7. In a new area or a 1/500 plan, the plan's own figure.</p></div>
+    <div class="term"><h3>Flexible FAR</h3><p>Any route that lifts the base: a TOD increase, a paid plan adjustment, or a design bonus. In Vietnam none is a right. Each must be written into an approved plan.</p></div>
+    <div class="term"><h3>Hard caps</h3><p>A house: 7. A plot with a building of 46 m or taller: 13, or 18 if every condition of 2.5.3.5 is met. Podium and tower count together (Table 12, note 2).</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- TYPES -->
+<section class="tab" id="types" role="tabpanel">
+ <h2>The three flexible FAR types</h2>
+ <p class="lead">The source page describes Indian practice, where bye-laws let an authority grant extra FAR through a formula, a payment or an infrastructure test. Vietnam has no such general scheme. The same goals are reached through the plan itself. Each card shows the idea, then what plays that role in Vietnam.</p>
+ <div class="fig" style="height:clamp(300px,40vh,420px);margin:18px 0"><svg id="typesFig" role="img" aria-label="Three columns comparing base FAR plus additional, purchasable and floating FAR"></svg></div>
+ <div class="cols3">
+  <div class="zone"><h3><span class="key k3">A</span>Additional FAR</h3><p><b>Idea.</b> Extra FAR earned by good design and a good location. The source scores "creativity" (parking, disaster refuge, urban form, pedestrian safety, room for informal trade, less impact on services and environment) and "context" (land use, road width, congestion, heritage).</p><p><b>In Vietnam.</b> No automatic design bonus. QCVN 01:2026 lets an existing-area plan raise one plot's FAR when the new building improves the area, as long as the sub-area's totals are kept (2.6.1.11), and lets the plan control FAR in place of density and height (2.6.6.4). TOD rules count rooftop and podium greenery toward green space.</p><p class="why">Try it: <a href="#factor">Additional FAR factor</a>.</p></div>
+  <div class="zone"><h3><span class="key k1">P</span>Purchasable FAR</h3><p><b>Idea.</b> The owner pays the authority for floor area above the base, up to a ceiling, on wide roads, with NOCs for height, fire, environment and structure.</p><p><b>In Vietnam.</b> Floor area is not sold over the counter. A higher FAR needs a plan adjustment (Planning Law 47/2024). When a project's detailed plan is adjusted, the investor pays the difference in land-use fee before and after (Decree 103/2024, Article 14). TOD areas add charges on the added floor area (Capital Law 2024, Article 31; HCMC's TOD rules).</p><p class="why">Try it: <a href="#fee">Paying for extra FAR</a>.</p></div>
+  <div class="zone"><h3><span class="key k2">F</span>Floating FAR</h3><p><b>Idea.</b> FAR is not fixed per plot. It floats with road width, plot size and the spare capacity of roads and water, tested by carrying-capacity analysis.</p><p><b>In Vietnam.</b> Table 12 already floats FAR with plot size and height. TOD areas float FAR up to 1.5 times around stations, and both cities say the rise must match what roads, water and schools can carry. Hanoi's TOD rule zones the area by distance from the station.</p><p class="why">Try it: <a href="#capacity">Carrying capacity</a>.</p></div>
+ </div>
+ <h2 class="sub">Side by side</h2>
+ <div class="scroll"><table class="cmp"><thead><tr><th>Question</th><th>Source page (India)</th><th>Vietnam, from 2027</th></tr></thead><tbody id="typesTbl"></tbody></table></div>
+</section>
+
+<!-- FACTOR -->
+<section class="tab" id="factor" role="tabpanel">
+ <h2>Additional FAR factor: creativity times context</h2>
+ <p class="lead">The source says the extra FAR on a site depends on a factor that is "a product of creativity and context", and lists eleven values. It gives no weights. This teaching model scores each value from 0 to 5 so you can see how the idea works. It is not a Vietnamese rule.</p>
+ <div class="two" style="margin-top:20px">
+  <div>
+   <h3 style="margin-bottom:8px">Creativity: design parameters</h3><div id="fcA"></div>
+   <h3 style="margin:18px 0 8px">Impacts to keep low</h3><div id="fcX"></div>
+   <h3 style="margin:18px 0 8px">Context: location</h3><div id="fcM"></div>
+  </div>
+  <div class="panel" style="position:sticky;top:76px">
+   <div class="ctl"><label for="fmax">Most extra FAR the plan would allow <span>times</span></label><div class="row"><input type="range" id="fmax" min="0" max="3" step="0.1"><input type="number" id="fmaxN" min="0" max="5" step="0.1" aria-label="Maximum extra FAR"></div></div>
+   <div style="font-size:16px;color:var(--mute)">Additional FAR factor</div>
+   <div class="big" id="fcOut" style="color:var(--blue)">0</div>
+   <div class="gauge" id="fcG"></div>
+   <div class="work" id="fcWork"></div>
+   <p class="why">Model: creativity = (a+b+c+d+e)/25 minus (x+y)/10, never below 0. Context = (m+n+o+p)/20. Factor = creativity × context. Extra FAR = factor × the plan's maximum.</p>
+  </div>
+ </div>
+ <div class="warn"><p style="margin:0"><b>In practice.</b> A Vietnamese plan does not score designs. The nearest tools are the city's architecture rules, which can name areas where taller or denser building is encouraged, and the TOD rules. Use this model to argue a case in a plan adjustment report, not to claim floor area.</p></div>
+</section>
+
+<!-- CAPACITY -->
+<section class="tab" id="capacity" role="tabpanel">
+ <h2>Carrying capacity: can the roads and water take it?</h2>
+ <p class="lead">The source bases any FAR increase on two tests: the road's volume to capacity ratio (V/C) and piped water per person. Enter your own counts. The extra floor area comes from the FAR calculator.</p>
+ <div class="two" style="margin-top:20px">
+  <div class="panel">
+   <h3 style="margin-bottom:10px">Traffic on the approach road</h3>
+   <div class="ctl"><label for="cap">Road capacity C <span>PCU per peak hour</span></label><div class="row"><input type="range" id="cap" min="500" max="8000" step="100"><input type="number" id="capN" min="100" max="20000" aria-label="Capacity"></div></div>
+   <div class="ctl"><label for="vol">Existing volume V <span>PCU per peak hour</span></label><div class="row"><input type="range" id="vol" min="0" max="8000" step="50"><input type="number" id="volN" min="0" max="20000" aria-label="Volume"></div></div>
+   <div class="ctl"><label for="trip">Trips added per 100 m² of new floor <span>PCU, peak hour</span></label><div class="row"><input type="range" id="trip" min="0" max="3" step="0.1"><input type="number" id="tripN" min="0" max="10" step="0.1" aria-label="Trip rate"></div></div>
+   <h3 style="margin:18px 0 10px">Water supply</h3>
+   <div class="ctl"><label for="mpp">Floor area per resident <span>m²</span></label><div class="row"><input type="range" id="mpp" min="15" max="60" step="1"><input type="number" id="mppN" min="5" max="200" aria-label="Area per person"></div></div>
+   <div class="ctl"><label for="lpcd">Water per resident <span>litres per day</span></label><div class="row"><input type="range" id="lpcd" min="80" max="250" step="5"><input type="number" id="lpcdN" min="20" max="500" aria-label="Litres per person per day"></div></div>
+   <div class="ctl"><label for="spare">Spare supply at the plot <span>m³ per day</span></label><div class="row"><input type="range" id="spare" min="0" max="2000" step="10"><input type="number" id="spareN" min="0" max="50000" aria-label="Spare water"></div></div>
+  </div>
+  <div>
+   <div id="vcOut"></div>
+   <div class="fig" style="height:150px;margin:14px 0"><svg id="vcFig" role="img" aria-label="V/C scale from 0 to 1.2 with bands"></svg></div>
+   <div id="wOut"></div>
+   <div class="note"><p style="margin:0"><b>Vietnamese practice.</b> A plan adjustment that raises FAR must show the effect on roads, water, drainage, schools and green space. Both cities' TOD rules say the rise must not overload infrastructure. QCVN 01 and TCVN 13606:2023 set water planning norms; the 135 L figure is the Indian norm in the source. <span class="flag">Verify</span> the norm your designer uses.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- FEE -->
+<section class="tab" id="fee" role="tabpanel">
+ <h2>Paying for extra FAR</h2>
+ <p class="lead">Vietnam has no price list for floor area. When a detailed plan is adjusted and the land becomes worth more, the investor pays the difference in land-use fee (tiền sử dụng đất). In TOD areas the city can also charge on the added floor area. This sketch shows the order of magnitude only.</p>
+ <ol class="flow plan">
+  <li><b>Ask</b>Propose the change with reasons: public benefit, infrastructure, TOD.</li>
+  <li><b>Adjust the plan</b>Local adjustment of the 1/2000 or 1/500 plan, with consultation (Law 47/2024).</li>
+  <li><b>Value the land</b>Land price before and after, at the adjustment date.</li>
+  <li><b>Pay the difference</b>Decree 103/2024, Article 14, as amended by Decree 291/2025.</li>
+  <li><b>Permit</b>Design appraisal, fire approval and building permit on the new figures.</li>
+ </ol>
+ <div class="two" style="margin-top:24px">
+  <div class="panel">
+   <div class="ctl"><label for="ea">Extra floor area <span>m², from the calculator</span></label><div class="row"><input type="range" id="ea" min="0" max="100000" step="50"><input type="number" id="eaN" min="0" max="1000000" aria-label="Extra floor area"></div></div>
+   <div class="ctl"><label for="uv">Land value per m² of extra floor <span>million VND</span></label><div class="row"><input type="range" id="uv" min="1" max="100" step="0.5"><input type="number" id="uvN" min="0" max="1000" step="0.5" aria-label="Land value per square metre of floor"></div></div>
+   <div class="ctl"><label for="sh">Share taken as fee <span>%</span></label><div class="row"><input type="range" id="sh" min="0" max="100" step="5"><input type="number" id="shN" min="0" max="100" aria-label="Share"></div></div>
+   <p class="why">Land value per m² of floor is the residual land value the valuer finds, divided by sellable floor area. The share is 100% under Article 14, which takes the whole difference; lower it to model a TOD charge.</p>
+  </div>
+  <div>
+   <div style="font-size:16px;color:var(--mute)">Indicative extra payment</div>
+   <div class="big" id="feeOut" style="color:var(--red)">0</div>
+   <div class="work" id="feeWork"></div>
+   <div class="warn"><p style="margin:0">Real fees come from a land valuation by the province's land price council. This figure is a rough check, not a quote.</p></div>
+  </div>
+ </div>
+</section>
+
+<!-- CITIES -->
+<section class="tab" id="cities" role="tabpanel">
+ <h2>Ho Chi Minh City and Hanoi compared</h2>
+ <p class="lead">Both cities apply QCVN 01:2026 from 1 January 2027 and add their own architecture rules and TOD resolutions. Raising FAR follows the same path in both: a plan adjustment, then payment.</p>
+ <div class="scroll"><table class="cmp"><thead><tr><th>Topic</th><th>Ho Chi Minh City</th><th>Hanoi</th></tr></thead><tbody id="cityTbl"></tbody></table></div>
+ <h2 class="sub">TOD study zones by distance</h2>
+ <div class="fig" style="height:clamp(320px,46vh,460px)"><svg id="todFig" role="img" aria-label="Concentric TOD zones around a station for both cities"></svg></div>
+ <p class="why">Zone distances from press reports of the HCMC draft and from Hanoi Resolution 71/2025, Article 5. Each city fixes the actual boundary for each station.</p>
+ <div class="links"><div class="lk"><h3>Look up your plot</h3><ul><li><a href="https://thongtinquyhoach.hochiminhcity.gov.vn/ban-do-quy-hoach" target="_blank" rel="noopener noreferrer">HCMC planning map</a></li><li><a href="https://quyhoach.hanoi.vn" target="_blank" rel="noopener noreferrer">Hanoi planning portal</a></li></ul></div></div>
+</section>
+
+<!-- AREAS -->
+<section class="tab" id="areas" role="tabpanel">
+ <h2>New areas, existing areas and approved 1/500 plans</h2>
+ <p class="lead">Where the plot sits decides where its base FAR comes from and how it can change.</p>
+ <div class="zones" style="margin-top:18px">
+  <div class="zone"><h3><span class="key k1">N</span>New planned area</h3><ul><li>QCVN 01 controls density (Tables 8 to 10) and height. The plan's FAR follows from them; there is no separate FAR table for new areas.</li><li>Buildings of 46 m or more: FAR at most 13, or 18 on a 3.5 ha plot with density at most 35%, in a high-rise zone, as a landmark, with parking and green space on site (2.5.3.5).</li><li>Podium and tower: density checked separately, FAR checked together (Table 10, note 2).</li><li>A redevelopment of 3 ha or more inside an existing area is treated as new (2.6.1.10).</li></ul></div>
+  <div class="zone"><h3><span class="key k2">E</span>Existing area</h3><ul><li>The plan may control FAR in place of density and height, within Table 12 (2.6.6.4). Interpolate between plot sizes (note 1). For blocks of different heights use the average height: volume divided by footprint (note 3).</li><li>One plot may rise above the local FAR if a new building improves the area and the sub-area's totals still hold (2.6.1.11).</li><li>Houses: FAR at most 7 (Table 8, note 1).</li></ul></div>
+  <div class="zone"><h3><span class="key k3">P</span>Approved 1/500 plan</h3><ul><li>The lot's FAR, density, floors and height in the plan are your limit.</li><li>A rise needs a local plan adjustment and, for a project that has paid its land-use fee, payment of the difference (Decree 103/2024, Article 14).</li><li>A plan approved before 1 Jan 2027 keeps its figures until it is adjusted. <span class="flag">Verify</span></li></ul></div>
+ </div>
+ <h2 class="sub">Which table applies</h2>
+ <p class="why">Table 12 (QCVN 01:2026), maximum FAR for apartments, service and mixed-use plots in existing areas. Click a cell to load it into the calculator.</p>
+ <div class="scroll mini"><table><thead><tr><th>Height (m)</th><th>≤ 3,000 m²</th><th>10,000 m²</th><th>18,000 m²</th><th>≥ 35,000 m²</th></tr></thead><tbody id="t12"></tbody></table></div>
+</section>
+
+<!-- CHECK -->
+<section class="tab" id="check" role="tabpanel">
+ <h2>Source check: "Flexible FAR" against current rules</h2>
+ <p class="lead">Each statement from the uploaded page, compared with what applies in Vietnam. The page is accurate as a summary of Indian practice but cannot be used as Vietnamese law.</p>
+ <div class="chips" style="margin:10px 0 16px"><span class="st ok">Correct</span><span class="st up">Different in Vietnam</span><span class="st fix">Corrected</span><span class="st ver">Verify</span></div>
+ <div class="scroll"><table class="src"><thead><tr><th>Source page says</th><th>Current position</th><th>Status</th></tr></thead><tbody id="srcTbl"></tbody></table></div>
+</section>
+
+<!-- DOCS -->
+<section class="tab" id="docs" role="tabpanel">
+ <h2>Official documents and sample letters</h2>
+ <div class="links" id="docLinks"></div>
+ <h2 class="sub">Sample letters</h2>
+ <p class="why">Samples to adapt. They are not official forms; ask the ward or department for its current template.</p>
+ <div class="tpls" id="tpls"></div>
+</section>
+
+<!-- QUIZ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz">
+  <h2 style="margin-bottom:6px">Self-test</h2>
+  <div class="progress"><div id="qbar" style="width:0"></div></div>
+  <div id="qbox"></div>
+ </div>
+</section>
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+
+<footer><div class="wrap">
+ <p><b>Sources.</b> <a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/46-bxd-kem.pdf" target="_blank" rel="noopener noreferrer">QCVN 01:2026/BXD official text</a>; <a href="https://dulieuphapluat.vn/van-ban/xay-dung-van-ban/quy-chuan-ky-thuat-quoc-gia-qcvn-012026bxd-ve-quy-hoach-do-thi-va-nong-thon-1390017.html" target="_blank" rel="noopener noreferrer">QCVN 01:2026/BXD full text</a>; <a href="https://hethongphapluat.com/nghi-dinh-103-2024-nd-cp-quy-dinh-ve-tien-su-dung-dat-tien-thue-dat.html" target="_blank" rel="noopener noreferrer">Decree 103/2024/ND-CP</a>; <a href="https://thuvienphapluat.vn/van-ban/Bat-dong-san/Nghi-dinh-291-2025-ND-CP-sua-doi-Nghi-dinh-103-2024-ND-CP-tien-su-dung-dat-tien-thue-dat-679921.aspx" target="_blank" rel="noopener noreferrer">Decree 291/2025/ND-CP</a>; <a href="https://hethongphapluat.com/luat-thu-do-2024/dieu-31" target="_blank" rel="noopener noreferrer">Capital Law 2024, Article 31</a>; <a href="https://luatvietnam.vn/xay-dung/nghi-quyet-71-2025-nq-hdnd-ha-noi-quy-hoach-khu-vuc-tod-duong-sat-quoc-gia-dia-phuong-420236-d2.html" target="_blank" rel="noopener noreferrer">Hanoi Resolution 71/2025/NQ-HĐND</a>; <a href="http://vov.vn/kinh-te/tphcm-cho-phep-tang-15-lan-he-so-su-dung-dat-khu-tod-post1334834.vov" target="_blank" rel="noopener noreferrer">HCMC TOD resolution, 22 Sep 2026 (VOV)</a>; <a href="https://luatvietnam.vn/xay-dung/quyet-dinh-81-2026-qd-ubnd-tp-ho-chi-minh-quy-che-quan-ly-kien-truc-do-thi-454291-d2.html" target="_blank" rel="noopener noreferrer">HCMC Decision 81/2026</a>; <a href="https://hethongphapluat.com/quyet-dinh-73-2024-qd-ubnd-ve-quy-che-quan-ly-kien-truc-thanh-pho-ha-noi.html" target="_blank" rel="noopener noreferrer">Hanoi Decision 73/2024</a>.</p>
+ <p style="margin:0">Checked on 6 Dec 2026. This page is a learning aid, not legal advice. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text. Drawings are schematic.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(n,d=1)=>{const p=10**d;return (Math.round(n*p)/p).toLocaleString('en-US')};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ---------- data: QCVN 01:2026 Table 12 ---------- */
+const HR=[16,19,22,25,28,31,34,37,40,43,46,Infinity],HL=['≤ 16','19','22','25','28','31','34','37','40','43','46','> 46'];
+const AC=[3000,10000,18000,35000];
+const T12=[[4,3.5,3.4,3.25],[4.8,3.9,3.78,3.6],[5.6,4.34,4.2,3.99],[6.4,4.64,4.48,4.24],[7.2,4.95,4.77,4.5],[8,5.3,5.1,4.8],[8.8,5.61,5.39,5.06],[9.6,5.88,5.64,5.28],[10.4,6.24,5.98,5.59],[11.2,6.58,6.3,5.88],[12,6.9,6.6,6.15],[12.8,7.2,6.88,6.4]];
+const hRow=h=>HR.findIndex(x=>h<=x);
+function interp(pts,a){if(a<=pts[0][0])return pts[0][1];const L=pts[pts.length-1];if(a>=L[0])return L[1];for(let i=1;i<pts.length;i++)if(a<=pts[i][0]){const b=pts[i-1],c=pts[i];return b[1]+(c[1]-b[1])*(a-b[0])/(c[0]-b[0])}}
+const t12=(h,a)=>interp(AC.map((x,j)=>[x,T12[hRow(h)][j]]),a);
+const roadAdj=w=>w>=25?0.75:w>=20?0.5:w>=12?0.25:w>=7?0:w>=3.5?-0.25:-0.5;
+/* ---------- state ---------- */
+const S={city:'hcm',type:'apt',zone:'exist',area:5000,ht:60,road:12,pf:6,den:60,tod:false,tm:1.5,adj:0,c18:false,
+ fc:{a:3,b:3,c:3,d:3,e:2,x:1,y:1,m:3,n:3,o:2,p:4},fmax:1,cap:3600,vol:2500,trip:0.8,mpp:30,lpcd:135,spare:400,ea:null,uv:20,sh:100};
+try{const o=JSON.parse(localStorage.getItem('farState')||'{}');Object.assign(S,o,{fc:Object.assign(S.fc,o.fc||{})})}catch(e){}
+const save=()=>{try{localStorage.setItem('farState',JSON.stringify(S))}catch(e){}};
+/* ---------- calculation ---------- */
+let R={};
+function compute(){
+ const house=S.type==='house',a=S.area,h=S.ht;
+ let base,src;
+ if(house){
+  const adj=S.city==='hcm'?roadAdj(S.road):0;
+  if(S.zone==='exist'){base=Math.min(7,7+adj);src=S.city==='hcm'?`House ceiling 7 with HCMC road adjustment ${adj>=0?'+':''}${adj} (Decision 81/2026, Table 15-5), never above 7`:'House ceiling 7 (QCVN 01:2026, Table 8, note 1)'}
+  else{base=Math.min(7,S.pf);src='Figure in the plan, capped at 7 for houses'}
+ }else if(S.zone==='exist'){base=t12(h,a);src=`Table 12, height row ${HL[hRow(h)]} m, plot ${fmt(a,0)} m²${AC.includes(a)||a<=3000||a>=35000?'':' (interpolated)'}`}
+ else{base=S.pf;src=S.zone==='new'?'Figure in the zoning or detailed plan (new area)':'Figure for this lot in the approved 1/500 plan'}
+ const tod=S.tod?base*(S.tm-1):0;
+ const want=base+tod+S.adj;
+ let cap=Infinity,capW='';
+ if(house){cap=7;capW='House: 7 (Table 8, note 1)'}
+ else if(h>=46){const ok18=S.c18;cap=ok18?18:13;capW=ok18?'46 m or taller, all 2.5.3.5 conditions met: 18':'46 m or taller: 13 (2.5.3.5)'}
+ const far=Math.min(want,cap),over=want-far;
+ const gfa=far*a,baseG=Math.min(base,cap)*a,fp=a*S.den/100,floors=fp>0?gfa/fp:0;
+ R={house,base,src,tod,want,cap,capW,far,over,gfa,baseG,extra:Math.max(0,gfa-baseG),fp,floors};
+ return R;
+}
+function calc(){
+ compute();
+ const r=R;
+ $('far').textContent=fmt(r.far,2)+'×';
+ $('verdict').innerHTML=`<b>${fmt(r.gfa,0)} m²</b> of floor area counted for FAR on ${fmt(S.area,0)} m². At ${S.den}% density that is about <b>${fmt(r.floors,1)} floors</b>.`;
+ const mx=Math.max(r.want,r.cap===Infinity?0:r.cap,r.base,1)*1.05,pc=v=>Math.max(0,Math.min(100,v/mx*100));
+ const bar=(l,v,c)=>`<div class="bar"><span style="background:none;color:var(--ink)!important;padding:0">${l}</span><div><span class="${c}" style="width:${pc(v)}%">${fmt(v,2)}</span></div></div>`;
+ $('gauge').innerHTML=bar('Base',r.base,'')+(S.tod?bar('With TOD',r.base+r.tod,'x'):'')+(S.adj>0?bar('Requested',r.want,'r'):'')+(r.cap<Infinity?bar('Hard cap',r.cap,'k'):'');
+ const F=[];
+ F.push(['b','Base FAR '+fmt(r.base,2),r.src]);
+ if(S.tod)F.push(['a','TOD increase +'+fmt(r.tod,2),`${S.tm}× the base. ${S.city==='hcm'?'HCMC: combined FAR of mixed-use, commercial and residential land up to 1.5× the standard, fixed in the detailed plan':'Hanoi Resolution 71/2025, Article 4.3(a): up to 1.5× the QCVN value'}. Not automatic.`]);
+ if(S.adj>0)F.push(['r','Plan adjustment +'+fmt(S.adj,2),'Needs a local plan adjustment and payment of the land-use fee difference (Decree 103/2024, Article 14).']);
+ if(r.over>0.001)F.push(['w','Over the cap by '+fmt(r.over,2),`${r.capW}. The result is held at the cap.${S.tod?' The TOD rules do not say whether 1.5× may pass this cap. <span class="flag">Verify</span>':''}`]);
+ else if(r.cap<Infinity)F.push(['g','Within the cap',r.capW]);
+ if(S.c18&&!r.house&&S.ht>=46&&(S.area<35000||S.den>35))F.push(['w','Cap 18 not met','2.5.3.5 needs a plot of at least 3.5 ha and density of 35% or less, plus a high-rise zone, landmark role, and parking and green space on site.']);
+ const need=r.floors*3.3;
+ if(r.floors>0&&need>S.ht+3)F.push(['w','Height too low for this FAR',`About ${fmt(r.floors,0)} floors at 3.3 m need roughly ${fmt(need,0)} m, more than the ${S.ht} m entered. Raise density or height, or the FAR cannot be used.`]);
+ if(r.house&&S.city==='hcm'&&S.zone==='exist')F.push(['','HCMC road rule',`Road ${S.road} m: ${roadAdj(S.road)>=0?'+':''}${roadAdj(S.road)}. Bonuses cannot lift a house above 7. <span class="flag">Verify</span>`]);
+ if(r.extra>0)F.push(['a','Extra floor area '+fmt(r.extra,0)+' m²','Carried to the carrying capacity and payment tabs.']);
+ $('facts').innerHTML=F.map(f=>`<div class="fact ${f[0]}"><b class="ft">${f[1]}</b>${f[2]}</div>`).join('');
+ $('pfHint').textContent=r.house?'Houses are capped at 7.':`Guide: Table 12 gives ${fmt(t12(S.ht,S.area),2)} for this plot and height in an existing area.`;
+ $('planBox').hidden=S.zone==='exist';
+ $('roadBox').hidden=!(r.house&&S.city==='hcm');
+ $('todBox').hidden=!S.tod;$('c18Box').hidden=r.house||S.ht<46;
+ drawElev();capTab();feeTab();
+}
+/* ---------- elevation drawing ---------- */
+function drawElev(){
+ const s=$('elev'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const r=R,ff=v=>v*S.area/Math.max(r.fp,1);
+ const fB=ff(Math.min(r.base,r.cap)),fT=ff(Math.min(r.base+r.tod,r.cap))-fB,fA=ff(r.far)-fB-fT,fC=r.cap<Infinity?ff(r.cap):null;
+ const tot=fB+Math.max(fT,0)+Math.max(fA,0),top=Math.max(tot,fC||0,6)*1.1;
+ const narrow=W<520,gx=narrow?20:60,gw=W-gx*2-(narrow?70:190),gy=H-70,u=(gy-40)/top;
+ const pw=gw,bw=Math.max(pw*S.den/100,14),bx=gx+(pw-bw)/2;
+ let g=`<rect x="0" y="${gy}" width="${W}" height="${H-gy}" fill="var(--soil)" opacity=".35"/>`;
+ g+=`<rect x="${bx}" y="${gy+4}" width="${bw}" height="26" fill="var(--soil)" opacity=".8"/><text x="${bx+bw/2}" y="${gy+22}" text-anchor="middle" font-size="13" fill="var(--ink)" class="halo">${narrow?'Basement':'Basement: parking not counted'}</text>`;
+ g+=`<line x1="${gx}" y1="${gy}" x2="${gx+pw}" y2="${gy}" stroke="var(--red)" stroke-width="3"/><text x="${gx}" y="${gy+52}" font-size="14" fill="var(--mute)">Plot ${fmt(S.area,0)} m²</text>`;
+ const block=(f0,f,fill,st)=>{if(f<=0.001)return'';const y=gy-(f0+f)*u,h=f*u;let t=`<rect x="${bx}" y="${y}" width="${bw}" height="${h}" fill="${fill}" stroke="${st}" stroke-width="1.5"/>`;
+  if(u>=5){for(let i=Math.ceil(f0);i<f0+f;i++){if(i===f0)continue;const yy=gy-i*u;t+=`<line x1="${bx}" x2="${bx+bw}" y1="${yy}" y2="${yy}" stroke="${st}" stroke-opacity=".35"/>`}}return t};
+ g+=block(0,fB,'var(--bldg)','var(--blue)')+block(fB,fT,'var(--amberbg)','var(--amber)')+block(fB+fT,fA,'var(--redbg)','var(--red)');
+ const lx=bx+bw+12,lab=(f0,f,txt,c)=>f>0.05?`<text x="${lx}" y="${gy-(f0+f/2)*u+5}" font-size="15" font-weight="bold" fill="${c}" class="halo">${txt}</text>`:'';
+ g+=lab(0,fB,`${narrow?'':'Base '}${fmt(fB,1)} fl.`,'var(--blue)')+lab(fB,fT,`${narrow?'':'TOD '}+${fmt(fT,1)}`,'var(--amber)')+lab(fB+fT,fA,`${narrow?'':'Adjusted '}+${fmt(fA,1)}`,'var(--red)');
+ if(fC){const y=gy-fC*u;g+=`<line x1="${gx-10}" x2="${W-10}" y1="${y}" y2="${y}" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="8 6"/><text x="${W-12}" y="${y-8}" text-anchor="end" font-size="14" font-weight="bold" fill="var(--red)" class="halo">Cap FAR ${r.cap}</text>`}
+ const hy=gy-S.ht/3.3*u;if(hy>20){g+=`<line x1="${gx-14}" x2="${gx+pw+14}" y1="${hy}" y2="${hy}" stroke="var(--mute)" stroke-dasharray="3 5"/><text x="${gx}" y="${hy-6}" font-size="13" fill="var(--mute)" class="halo">${S.ht} m height limit (at 3.3 m a floor)</text>`}
+ g+=`<text x="${gx}" y="28" font-size="16" font-weight="bold" fill="var(--ink)">FAR ${fmt(r.far,2)} · ${fmt(r.gfa,0)} m² · about ${fmt(r.floors,1)} floors at ${S.den}% density</text>`;
+ s.innerHTML=g;
+}
+/* ---------- types figure ---------- */
+function drawTypes(){
+ const s=$('typesFig'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const cw=W/3,by=H-50,u=(H-110)/2.2,bw=Math.min(cw*0.42,120);
+ const col=(i,title,parts,note)=>{const x=i*cw+(cw-bw)/2;let y=by,t='';parts.forEach(p=>{const h=p[0]*u;y-=h;t+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="${p[1]}" stroke="${p[2]}" stroke-width="1.5" ${p[3]?'stroke-dasharray="6 4"':''}/>`;if(h>22)t+=`<text x="${x+bw/2}" y="${y+h/2+5}" text-anchor="middle" font-size="14" font-weight="bold" fill="${p[2]}" class="halo">${p[4]}</text>`});
+  return t+`<text x="${i*cw+cw/2}" y="${by+26}" text-anchor="middle" font-size="16" font-weight="bold" fill="var(--ink)">${title}</text><text x="${i*cw+cw/2}" y="${by+44}" text-anchor="middle" font-size="13" fill="var(--mute)">${W<620?'':note}</text>`};
+ let g=`<line x1="0" x2="${W}" y1="${by}" y2="${by}" stroke="var(--ink)" stroke-width="2"/>`;
+ g+=col(0,'Additional',[[1,'var(--bldg)','var(--blue)',0,'Base'],[0.45,'var(--bluebg)','var(--blue)',1,'Earned']],'scored on design and place');
+ g+=col(1,'Purchasable',[[1,'var(--bldg)','var(--blue)',0,'Base'],[0.6,'var(--redbg)','var(--red)',1,'Paid']],'bought up to a ceiling');
+ const x=2*cw+(cw-bw)/2;
+ g+=col(2,'Floating',[[1,'var(--bldg)','var(--blue)',0,'Base'],[0.35,'var(--amberbg)','var(--amber)',1,'±']],'moves with infrastructure');
+ g+=`<path d="M${x+bw+14} ${by-1.35*u-26} v52 M${x+bw+8} ${by-1.35*u-18} l6 -8 l6 8 M${x+bw+8} ${by-1.35*u+18} l6 8 l6 -8" stroke="var(--amber)" stroke-width="2.5" fill="none"/>`;
+ s.innerHTML=g;
+}
+/* ---------- factor ---------- */
+const FC={A:[['a','Parking provision'],['b','Disaster and emergency provision'],['c','Urban form'],['d','Pedestrian safety'],['e','Room for informal activities']],X:[['x','Impact on essential services'],['y','Impact on environment']],M:[['m','Land use in the plan'],['n','Accessibility: approach road width'],['o','Congestion: travel speed'],['p','Heritage: distance from heritage']]};
+const fRow=([k,l])=>`<div class="ctl"><label for="f_${k}">${k} · ${l} <span id="fv_${k}"></span></label><input type="range" id="f_${k}" min="0" max="5" step="1" data-k="${k}" style="width:100%"></div>`;
+$('fcA').innerHTML=FC.A.map(fRow).join('');$('fcX').innerHTML=FC.X.map(fRow).join('');$('fcM').innerHTML=FC.M.map(fRow).join('');
+function factorTab(){
+ const f=S.fc;Object.keys(f).forEach(k=>{$('f_'+k).value=f[k];$('fv_'+k).textContent=f[k]+' / 5'});
+ const cr=Math.max(0,(f.a+f.b+f.c+f.d+f.e)/25-(f.x+f.y)/10),cx=(f.m+f.n+f.o+f.p)/20,fac=cr*cx,ex=fac*S.fmax;
+ $('fcOut').textContent=fmt(fac,2);
+ const b=(l,v,c)=>`<div class="bar"><span style="background:none;color:var(--ink)!important;padding:0">${l}</span><div><span class="${c}" style="width:${Math.min(100,v*100)}%">${fmt(v,2)}</span></div></div>`;
+ $('fcG').innerHTML=b('Creativity',cr,'')+b('Context',cx,'x')+b('Factor',fac,'r');
+ $('fcWork').innerHTML=`Extra FAR = ${fmt(fac,2)} × ${fmt(S.fmax,1)} = <code>${fmt(ex,2)}</code>. On the calculator's plot (${fmt(S.area,0)} m²) that is <b>${fmt(ex*S.area,0)} m²</b>. ${f.x+f.y>=6?'High impacts wipe out most of the design score.':''}`;
+}
+/* ---------- capacity ---------- */
+function capTab(){
+ const ex=R.extra||0,add=ex/100*S.trip,v0=S.vol/S.cap,v1=(S.vol+add)/S.cap;
+ const band=v=>v<=0.8?['ok','Optimum']:v<=0.9?['up','Acceptable, the relaxed limit']:v<1?['fix','Dysfunctional']:['fix','Over capacity'];
+ const b0=band(v0),b1=band(v1);
+ $('vcOut').innerHTML=`<div style="font-size:16px;color:var(--mute)">V/C after the extra ${fmt(ex,0)} m²</div><div class="big" style="color:var(--${v1<=0.8?'ok':v1<=0.9?'amber':'red'})">${fmt(v1,2)}</div><p>Now ${fmt(v0,2)} <span class="st ${b0[0]}">${b0[1]}</span> → after ${fmt(v1,2)} <span class="st ${b1[0]}">${b1[1]}</span>. Added peak-hour traffic: <b>${fmt(add,0)} PCU</b>.</p>`;
+ const res=ex/S.mpp,need=res*S.lpcd/1000;
+ $('wOut').innerHTML=`<div class="fact ${need<=S.spare?'g':'w'}"><b class="ft">Water: ${fmt(need,0)} m³ a day for about ${fmt(res,0)} residents</b>${need<=S.spare?`Within the ${fmt(S.spare,0)} m³ spare supply.`:`Short by ${fmt(need-S.spare,0)} m³ a day. The increase should wait for network upgrades.`}</div>`;
+ const s=$('vcFig'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const x=v=>20+(W-40)*Math.min(v,1.2)/1.2;
+ let g=[[0,0.8,'var(--okbg)'],[0.8,0.9,'var(--amberbg)'],[0.9,1.2,'var(--redbg)']].map(([a,b,c])=>`<rect x="${x(a)}" y="40" width="${x(b)-x(a)}" height="40" fill="${c}"/>`).join('');
+ g+=[0,0.8,0.9,1,1.2].map(v=>`<line x1="${x(v)}" x2="${x(v)}" y1="40" y2="86" stroke="var(--line)"/><text x="${x(v)}" y="104" text-anchor="middle" font-size="14" fill="var(--mute)">${v}</text>`).join('');
+ g+=`<path d="M${x(v0)} 38 l-7 -12 h14z" fill="var(--mute)"/><path d="M${x(v1)} 82 l-8 14 h16z" fill="var(--ink)"/><text x="${x(v1)}" y="${H-6}" text-anchor="middle" font-size="14" font-weight="bold" fill="var(--ink)">after</text><text x="${x(v0)}" y="20" text-anchor="middle" font-size="14" fill="var(--mute)">now</text>`;
+ s.innerHTML=g;
+}
+/* ---------- fee ---------- */
+function feeTab(){
+ const ea=S.ea==null?Math.round(R.extra||0):S.ea;
+ $('ea').value=Math.min(ea,100000);$('eaN').value=ea;
+ const v=ea*S.uv*S.sh/100;
+ $('feeOut').textContent=fmt(v/1000,1)+' bn VND';
+ $('feeWork').innerHTML=`${fmt(ea,0)} m² × ${fmt(S.uv,1)} million VND × ${S.sh}% = <code>${fmt(v,0)} million VND</code>.${S.ea==null?' Floor area follows the calculator.':' <button class="btn" id="eaReset" style="margin-top:8px">Use the calculator value</button>'}`;
+ const b=$('eaReset');if(b)b.onclick=()=>{S.ea=null;feeTab();save()};
+}
+/* ---------- tables ---------- */
+$('t12').innerHTML=T12.map((r,i)=>`<tr><th>${HL[i]}</th>${r.map((v,j)=>`<td data-r="${i},${j}" tabindex="0">${v}</td>`).join('')}</tr>`).join('');
+$('t12').addEventListener('click',e=>{const td=e.target.closest('td[data-r]');if(!td)return;const[i,j]=td.dataset.r.split(',').map(Number);Object.assign(S,{type:'apt',zone:'exist',ht:i===11?60:HR[i],area:AC[j]});sync();calc();save();show('calc')});
+$('t12').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.r)e.target.click()});
+$('typesTbl').innerHTML=[
+ ['Who grants it','The Authority, under bye-laws and the Master or Zonal Plan','The body that approves the plan, through a plan or plan adjustment'],
+ ['Is it a right?','No: "an enabling provision"','No. TOD increases are "not automatic" and must be fixed in the detailed plan'],
+ ['Upper limit','The maximum FAR in the Building Regulations','QCVN 01:2026: houses 7; 46 m or taller 13, or 18 with all conditions; TOD up to 1.5× the standard'],
+ ['Payment','A fee for purchasable FAR','Land-use fee difference after a plan adjustment (Decree 103/2024, Article 14); TOD charges on added floor area'],
+ ['Infrastructure test','V/C of the approach road; water per person','Plan report on traffic, water, drainage, schools; TOD rules forbid overloading'],
+ ['Clearances','Airport, fire, environment; structure checked by IIT/NIT','Aviation height clearance, fire design approval, environmental procedure, design appraisal by the construction authority'],
+ ['Mixed use','FAR per use, total within the plot','Podium and tower FAR checked together (Table 12, note 2)']
+].map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+const V='<span class="flag">Verify</span>';
+$('cityTbl').innerHTML=[
+ ['Architecture rule','Decision 81/2026/QĐ-UBND, in force 29 Oct 2026','Decision 73/2024/QĐ-UBND, in force 10 Jan 2025'],
+ ['Base FAR','QCVN 01:2026 from 1 Jan 2027: Table 12 in existing areas, plan figures elsewhere','Same'],
+ ['House FAR','At most 7, lowered on narrow roads (Table 15-5): 3.5 to 7 m −0.25, under 3.5 m −0.5 '+V,'At most 7 (Table 8, note 1)'],
+ ['National basis for TOD','Resolution 98/2023/QH15 as amended by Resolution 260/2025/QH15 (11 Dec 2025); Resolution 188/2025/QH15 on urban railways; Urban Development Law, in force 1 Oct 2026','Capital Law 39/2024/QH15, Article 31; Resolution 188/2025/QH15'],
+ ['City TOD resolution','Adopted 22 Sep 2026, in force 1 Oct 2026, replacing Resolution 21/2026/NQ-HĐND. Number '+V,'Resolution 71/2025/NQ-HĐND, 27 Nov 2025, in force 8 Dec 2025'],
+ ['TOD FAR increase','Combined FAR of mixed-use, commercial and residential land up to 1.5× the standard; set in the detailed plan','Up to 1.5× the QCVN value (Article 4.3(a))'],
+ ['TOD area','Up to 1,000 m from the station centre. Draft zones: core to 300 m, central 300 to 600 m, transition 600 to 1,000 m '+V,'About 1,000 m from station entrances. Core about 200 to 500 m, main 500 to 800 m, extended 800 to 1,000 m (Article 5)'],
+ ['Parking and green space','Parking and social infrastructure up to 50% lower; reachable rooftop and upper-floor greenery counts at 50% as public green','Fewer car spaces in the core; some greenery counts 2 m² for 1 m² of unit green space (Article 4.3(c))'],
+ ['Revenue from extra floor area','City keeps 100% of TOD land revenue for rail and transport (Resolution 260/2025)','City keeps 100%, including charges on floor area added by a higher FAR, land value uplift and an infrastructure fee (Article 31.4)'],
+ ['Transfer of planning indicators','The People\'s Council may regulate transfers; rules were in draft in Aug to Sep 2026 '+V,'No general rule found '+V],
+ ['Raising FAR outside TOD','Local plan adjustment, then the land-use fee difference (Decree 103/2024, Article 14)','Same']
+].map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+/* TOD zone figure */
+function drawTod(){
+ const s=$('todFig'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const two=W>=640,R0=Math.min(two?W/4-20:W/2-20,H/2-40);
+ const ring=(cx,cy,zs,title)=>{let t='';[...zs].reverse().forEach(([r,c,l])=>{t+=`<circle cx="${cx}" cy="${cy}" r="${R0*r/1000}" fill="${c}" stroke="var(--line)"/>`});
+  zs.forEach(([r,c,l],i)=>{t+=`<text x="${cx}" y="${cy-R0*r/1000+16}" text-anchor="middle" font-size="13" font-weight="bold" fill="var(--ink)" class="halo">${l}</text>`});
+  return t+`<circle cx="${cx}" cy="${cy}" r="7" fill="var(--red)"/><text x="${cx}" y="${cy+R0+24}" text-anchor="middle" font-size="16" font-weight="bold" fill="var(--ink)">${title}</text>`};
+ const hcm=[[300,'var(--redbg)','Core ≤ 300 m'],[600,'var(--amberbg)','Central 600 m'],[1000,'var(--bluebg)','Transition 1,000 m']];
+ const hn=[[500,'var(--redbg)','Core 200–500 m'],[800,'var(--amberbg)','Main 800 m'],[1000,'var(--bluebg)','Extended 1,000 m']];
+ s.innerHTML=two?ring(W/4,H/2-10,hcm,'Ho Chi Minh City')+ring(3*W/4,H/2-10,hn,'Hanoi'):ring(W/2,H/2-10,S.city==='hn'?hn:hcm,S.city==='hn'?'Hanoi':'Ho Chi Minh City');
+}
+$('srcTbl').innerHTML=[
+ ['A flexible FAR lets FAR vary through bonuses for design features such as affordable housing or heritage.','A sound general idea (incentive zoning). Vietnam has no general bonus scheme; any rise must be written into an approved plan.','up','Different in Vietnam'],
+ ['Flexible FAR comes in three types: additional, purchasable and floating.','A fair summary of the Indian guidance the page draws on. These are not categories in Vietnamese law.','up','Different in Vietnam'],
+ ['Additional FAR is typically granted through a zoning variance or special permit.','In the scheme the page describes, it is set through the Master, Zonal or Layout Plan using the additional FAR factor, not a one-off variance. In Vietnam, only through a plan or plan adjustment.','fix','Corrected'],
+ ['The additional FAR factor is a product of creativity and context, using values a to p.','The page gives no weights or formula, so no figure can be worked out from it. The values are said to come from "HCM DPA", which I could not identify.','ver','Verify'],
+ ['Purchasable FAR applies on roads 24 m and wider, or 18 m for institutional and industrial use.','Indian bye-law conditions. In Vietnam road width affects houses through city rules (HCMC Table 15-5) and floors through the architecture rules; floor area cannot be bought.','up','Different in Vietnam'],
+ ['NOCs from the Airport Authority of India; structure checked by IIT, NIT or a government college.','Indian bodies. In Vietnam: aviation height clearance, fire design approval, environmental procedure and design appraisal by the construction authority.','up','Different in Vietnam'],
+ ['Purchasable FAR is allowed only up to the maximum FAR in the Building Regulations.','Same logic in Vietnam: totals stay within QCVN 01 caps (house 7; 46 m or taller 13, or 18). TOD rules allow up to 1.5× the standard.','ok','Correct'],
+ ['Purchasable FAR is an enabling provision, not a right.','Matches Vietnam: TOD increases are not automatic and plan adjustments are discretionary.','ok','Correct'],
+ ['In mixed use, FAR applies per use and the total stays within the plot\'s FAR.','Matches QCVN 01:2026: podium and tower density are checked separately, but their FAR together (Table 12, note 2).','ok','Correct'],
+ ['Floating FAR lets a building exceed FAR if it includes green space, public amenities or sustainability features.','That describes a design bonus, not floating FAR. The page\'s own text then defines floating FAR as FAR tied to road width, plot size and infrastructure capacity, used on payment.','fix','Corrected'],
+ ['V/C optimum 0.8, relaxed to 0.9; above 0.9 is dysfunctional and 1.0 is not desirable.','The order is muddled: 1.0 is already above 0.9. Read it as: up to 0.8 good, 0.8 to 0.9 tolerable, above 0.9 failing.','fix','Corrected'],
+ ['Planned water supply at least 135 litres per person per day.','An Indian norm for sewered cities. Vietnam uses its own planning norms in QCVN 01 and TCVN 13606:2023.','ver','Verify'],
+ ['Garbled line "I h h bl FAR i ll d th A th it…"','A text-extraction error that repeats the next sentence. Removed.','fix','Corrected'],
+ ['Heading "PURCHASABLE MAY FAR BE ALLOWED".','Should read "Purchasable FAR may be allowed".','fix','Corrected']
+].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="st ${r[2]}">${r[3]}</span></td></tr>`).join('');
+const L=(u,t)=>`<li><a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a></li>`;
+$('docLinks').innerHTML=[
+ ['National rules',[['https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/46-bxd-kem.pdf','QCVN 01:2026/BXD, official PDF'],['https://dulieuphapluat.vn/van-ban/xay-dung-van-ban/quy-chuan-ky-thuat-quoc-gia-qcvn-012026bxd-ve-quy-hoach-do-thi-va-nong-thon-1390017.html','QCVN 01:2026/BXD, full text'],['https://thuvienphapluat.vn/TCVN/Xay-dung/QCVN-01-2021-BXD-quy-hoach-xay-dung-919063.aspx','QCVN 01:2021/BXD, to 31 Dec 2026'],['https://thuvienphapluat.vn/van-ban/Xay-dung-Do-thi/Luat-Quy-hoach-do-thi-ba-nong-thon-2024-so-47-2024-QH15-583645.aspx','Urban and Rural Planning Law 47/2024'],['https://luatvietnam.vn/xay-dung/thong-tu-34-2026-tt-bxd-quy-dinh-chi-tiet-cap-cong-trinh-xay-dung-hieu-luc-01-07-2026-438787-d1.html','Circular 34/2026/TT-BXD, floors and grades']]],
+ ['Land-use fees and TOD',[['https://hethongphapluat.com/nghi-dinh-103-2024-nd-cp-quy-dinh-ve-tien-su-dung-dat-tien-thue-dat.html','Decree 103/2024, Article 14'],['https://thuvienphapluat.vn/van-ban/Bat-dong-san/Nghi-dinh-291-2025-ND-CP-sua-doi-Nghi-dinh-103-2024-ND-CP-tien-su-dung-dat-tien-thue-dat-679921.aspx','Decree 291/2025, amending Decree 103'],['https://thuvienphapluat.vn/van-ban/Giao-thong-Van-tai/Nghi-quyet-188-2025-QH15-chinh-sach-dac-thu-phat-trien-mang-luoi-duong-sat-do-thi-Ha-Noi-Ho-Chi-Minh-644641.aspx','Resolution 188/2025/QH15, urban railways'],['https://thuviennhadat.vn/van-ban-phap-luat-viet-nam/nghi-quyet-260-2025-qh15-sua-doi-nghi-quyet-98-2023-qh15-chinh-sach-dac-thu-phat-trien-ho-chi-minh-686094.html','Resolution 260/2025/QH15, amending Resolution 98']]],
+ ['Ho Chi Minh City',[['https://luatvietnam.vn/xay-dung/quyet-dinh-81-2026-qd-ubnd-tp-ho-chi-minh-quy-che-quan-ly-kien-truc-do-thi-454291-d2.html','Decision 81/2026, architecture rule'],['http://vov.vn/kinh-te/tphcm-cho-phep-tang-15-lan-he-so-su-dung-dat-khu-tod-post1334834.vov','TOD resolution of 22 Sep 2026 (VOV report)'],['https://thongtinquyhoach.hochiminhcity.gov.vn/ban-do-quy-hoach','Planning map lookup']]],
+ ['Hanoi',[['https://hethongphapluat.com/quyet-dinh-73-2024-qd-ubnd-ve-quy-che-quan-ly-kien-truc-thanh-pho-ha-noi.html','Decision 73/2024, architecture rule'],['https://hethongphapluat.com/luat-thu-do-2024/dieu-31','Capital Law 2024, Article 31 (TOD)'],['https://luatvietnam.vn/xay-dung/nghi-quyet-71-2025-nq-hdnd-ha-noi-quy-hoach-khu-vuc-tod-duong-sat-quoc-gia-dia-phuong-420236-d2.html','Resolution 71/2025/NQ-HĐND, TOD planning'],['https://quyhoach.hanoi.vn','Planning portal']]],
+ ['Sister pages',[['../density/','Density Explorer'],['../density/#far','Density Explorer: floors and FAR'],['../setback/','Setback Explorer']]]
+].map(([h,ls])=>`<div class="lk"><h3>${h}</h3><ul>${ls.map(x=>L(...x)).join('')}</ul></div>`).join('');
+const TP=[
+ ['Request for planning information (đề nghị cung cấp thông tin quy hoạch)',`CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+Độc lập - Tự do - Hạnh phúc
+
+ĐƠN ĐỀ NGHỊ CUNG CẤP THÔNG TIN QUY HOẠCH
+
+Kính gửi: ……………… (Sở Quy hoạch - Kiến trúc / Sở Xây dựng / UBND phường, xã ………)
+
+Tên người đề nghị: ………………  Số CCCD/MST: ………………
+Địa chỉ liên hệ: ………………  Điện thoại: ………………
+Thửa đất số: ……  Tờ bản đồ số: ……  Diện tích: …… m²
+Địa chỉ thửa đất: ………………
+
+Đề nghị cung cấp: chức năng sử dụng đất; mật độ xây dựng; hệ số sử dụng đất; tầng cao, chiều cao tối đa; chỉ giới đường đỏ, chỉ giới xây dựng; thửa đất có thuộc khu vực TOD hay không; quy hoạch chi tiết 1/500 (nếu có).
+
+Mục đích: ………………
+………, ngày …… tháng …… năm ……
+Người đề nghị (ký, ghi rõ họ tên)`],
+ ['Request to adjust the detailed plan to raise FAR (đề nghị điều chỉnh cục bộ quy hoạch)',`ĐƠN ĐỀ NGHỊ ĐIỀU CHỈNH CỤC BỘ QUY HOẠCH CHI TIẾT
+
+Kính gửi: ……………… (cơ quan phê duyệt quy hoạch)
+
+Dự án/Lô đất: ………………  Diện tích lô đất: …… m²
+Quy hoạch đã duyệt: Quyết định số …… ngày ……
+Chỉ tiêu hiện hữu: mật độ ……%; hệ số sử dụng đất …… lần; tầng cao …… tầng
+Chỉ tiêu đề nghị: hệ số sử dụng đất …… lần (tăng …… lần; diện tích sàn tăng …… m²)
+
+Lý do và lợi ích công cộng: ………………
+Đánh giá hạ tầng: giao thông (V/C trước ……, sau ……); cấp nước …… m³/ngày; thoát nước; trường học; cây xanh.
+Tuân thủ QCVN 01:2026/BXD: Bảng 12; điểm 2.5.3.5 (nếu cao từ 46 m); khu vực TOD (nếu có).
+Cam kết thực hiện nghĩa vụ tài chính theo Điều 14 Nghị định 103/2024/NĐ-CP.
+
+Hồ sơ kèm theo: bản vẽ, thuyết minh, báo cáo hạ tầng.
+………, ngày …… tháng …… năm ……
+Đại diện chủ đầu tư (ký, đóng dấu)`],
+ ['Checklist for a FAR increase (English)',`1. Planning information: land use, density, FAR, floors, height, red line, TOD status.
+2. Which rule sets the base: Table 12 (existing area), the zoning plan (new area) or the 1/500 lot sheet.
+3. Hard caps: house 7; 46 m or taller 13, or 18 only with every 2.5.3.5 condition.
+4. Route: TOD (up to 1.5x, set in the detailed plan) or local plan adjustment.
+5. Infrastructure report: V/C before and after; water, drainage, schools, green space.
+6. Public consultation for the plan adjustment.
+7. Land valuation and the land-use fee difference (Decree 103/2024, Article 14).
+8. Then design appraisal, fire approval and building permit on the new figures.`]
+];
+$('tpls').innerHTML=TP.map((t,i)=>`<details><summary>${t[0]}</summary><pre id="tp${i}">${esc(t[1])}</pre><button class="btn" data-copy="${i}">Copy text</button></details>`).join('');
+$('tpls').addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(TP[b.dataset.copy][1]);b.textContent='Copied'}catch(err){b.textContent='Select the text and copy'}setTimeout(()=>b.textContent='Copy text',2000)});
+/* ---------- quiz ---------- */
+const QZ=[
+ ['Which floor area is left out of FAR under QCVN 01:2026?',['Basements','Parking, technical, fire and refuge floor area','Balconies','Mezzanines'],1,'Clause 1.4.22: basements count, but floor area for parking, technical systems, fire protection and refuge is left out.'],
+ ['What is the FAR cap for a plot with a 60 m tower that does not meet every 2.5.3.5 condition?',['7','12.8','13','18'],2,'Buildings of 46 m or more: 13. Only with all conditions (3.5 ha, density 35% or less, high-rise zone, landmark, parking and green space) can it reach 18.'],
+ ['Can an investor in Vietnam simply buy extra FAR?',['Yes, at a fixed price','Yes, on roads over 24 m','No, a plan adjustment is needed, then the land-use fee difference is paid','No, FAR can never change'],2,'There is no purchasable FAR. Decree 103/2024, Article 14 charges the fee difference after the plan is adjusted.'],
+ ['How much can FAR rise in a TOD area in HCMC and Hanoi?',['Up to 1.2 times','Up to 1.5 times the standard','Up to 2 times','No limit'],1,'Both cities allow up to 1.5 times the standard, set in the detailed plan, not automatically.'],
+ ['In Table 12, a 2,000 m² plot with a 40 m building in an existing area may reach…',['6.24','10.4','12','4.0'],1,'Plots of 3,000 m² or less use the first column: 10.4 at 40 m.'],
+ ['The source page says V/C above 0.9 is…',['Optimum','The relaxed limit','Dysfunctional','Ideal for TOD'],2,'0.8 is the optimum, 0.9 the relaxed limit, and above 0.9 traffic breaks down.']
+];
+let qi=0,qs=0;
+function quiz(){
+ $('qbar').style.width=qi/QZ.length*100+'%';
+ if(qi>=QZ.length){$('qbox').innerHTML=`<p class="q">You scored ${qs} of ${QZ.length}.</p><button class="btn dark" id="qr">Try again</button>`;$('qr').onclick=()=>{qi=qs=0;quiz()};return}
+ const q=QZ[qi];
+ $('qbox').innerHTML=`<p class="why">Question ${qi+1} of ${QZ.length}</p><p class="q">${q[0]}</p>${q[1].map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}<div id="qfb"></div>`;
+ $('qbox').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;$('qbox').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.classList.add('right')});if(i===q[2])qs++;else b.classList.add('wrong');
+  $('qfb').innerHTML=`<div class="fb">${i===q[2]?'Correct. ':'Not quite. '}${q[3]}</div><button class="btn dark" id="qn" style="margin-top:12px">${qi+1<QZ.length?'Next question':'See score'}</button>`;$('qn').onclick=()=>{qi++;quiz()};$('qn').focus()});
+}
+/* ---------- controls ---------- */
+const pairs=[['area','areaN',20,200000],['ht','htN',3,400],['road','roadN',1,80],['pf','pfN',0.1,18],['den','denN',5,100],['tm','tmN',1,1.5],['adj','adjN',0,10],['fmax','fmaxN',0,5],['cap','capN',100,20000],['vol','volN',0,20000],['trip','tripN',0,10],['mpp','mppN',5,200],['lpcd','lpcdN',20,500],['spare','spareN',0,50000],['uv','uvN',0,1000],['sh','shN',0,100]];
+const segs=['city','type','zone'];
+function sync(){
+ pairs.forEach(([r,n])=>{$(r).value=S[r];$(n).value=S[r]});
+ segs.forEach(k=>$(k).querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===S[k])));
+ $('tod').checked=S.tod;$('c18').checked=S.c18;
+}
+function all(){calc();factorTab();drawTypes();drawTod();save()}
+pairs.forEach(([r,n,lo,hi])=>{
+ $(r).addEventListener('input',()=>{S[r]=+$(r).value;$(n).value=S[r];all()});
+ $(n).addEventListener('change',()=>{let v=+$(n).value;if(!isFinite(v))v=S[r];S[r]=Math.min(hi,Math.max(lo,v));$(n).value=S[r];$(r).value=S[r];all()});
+});
+$('ea').addEventListener('input',()=>{S.ea=+$('ea').value;feeTab();save()});
+$('eaN').addEventListener('change',()=>{S.ea=Math.max(0,+$('eaN').value||0);feeTab();save()});
+segs.forEach(k=>$(k).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[k]=b.dataset.v;sync();all()}));
+$('tod').addEventListener('change',()=>{S.tod=$('tod').checked;all()});
+$('c18').addEventListener('change',()=>{S.c18=$('c18').checked;all()});
+document.querySelectorAll('#fcA input,#fcX input,#fcM input').forEach(i=>i.addEventListener('input',()=>{S.fc[i.dataset.k]=+i.value;factorTab();save()}));
+const PR={town:{type:'house',zone:'exist',area:80,ht:20,road:6,den:90,tod:false,adj:0},tower:{type:'apt',zone:'exist',area:5000,ht:60,den:60,tod:false,adj:0,c18:false},tod:{type:'apt',zone:'p5',area:12000,ht:90,pf:6,den:40,tod:true,tm:1.5,adj:0,c18:false},big:{type:'apt',zone:'new',area:40000,ht:180,pf:13,den:30,tod:false,adj:5,c18:true}};
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{Object.assign(S,PR[b.dataset.p]);S.ea=null;sync();all()}));
+/* ---------- tabs ---------- */
+const NAMES=['calc','types','factor','capacity','fee','cities','areas','check','docs','quiz'];
+function show(id){if(!NAMES.includes(id))id='calc';document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);requestAnimationFrame(()=>{drawElev();drawTypes();capTab();drawTod()})}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&NAMES.includes(a.getAttribute('href').slice(1))){e.preventDefault();show(a.getAttribute('href').slice(1));window.scrollTo({top:document.querySelector('nav.tabs').offsetTop})}});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});
+tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+const ro=new ResizeObserver(()=>{drawElev();drawTypes();capTab();drawTod()});['elev','typesFig','vcFig','todFig'].forEach(i=>ro.observe($(i)));
+sync();all();quiz();show(location.hash.slice(1)||'calc');
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>

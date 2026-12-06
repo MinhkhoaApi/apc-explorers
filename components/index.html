@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Building components explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical site-office guide; calm, exact, no hype.
+   IDEA: a construction section drawing (mặt cắt) where every component can be picked up and read.
+   PICTURE: live section of a three-storey Vietnamese townhouse from piles to parapet, with a load-path trace.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red + construction blue, amber for selection; Arial 20px, same family as the Setback, Density and FAR Explorers.
+   LAYOUT: full width; section + component card first; tabs for guide, stairs, walls, slabs and heights, source check, documents, quiz. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#d9ccb6,#4a4134);--soil2:light-dark(#b9a88f,#5b5040);--conc:light-dark(#b8c0c9,#58636f);--brick:light-dark(#d98c6a,#9a5a40);
+ --ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222);--glass:light-dark(#9fd3f0,#2e6c8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:20px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,3.4vw,44px)}h2{font-size:30px}h3{font-size:22px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:78ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:16px}
+.sib{font-size:17px;margin:14px 0 0}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 18px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,.hs:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:82ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:24px;align-items:start}
+@media(max-width:1150px){.calc{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig.sec{aspect-ratio:1200/740;max-height:82vh}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:16px;color:var(--mute);margin-top:10px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px;border:1px solid var(--mute)}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+@media(min-width:1151px){.panel.stick{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto}}
+.ctlbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0 0 12px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 16px Arial,sans-serif;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tog{display:flex;gap:10px;align-items:center;font-size:18px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.btn{font:bold 17px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}.btn:disabled{opacity:.45;cursor:default}
+.pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.pick button{font:15px Arial,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:40px;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#fff}
+.pick h4{width:100%;margin:8px 0 0;font-size:15px;color:var(--mute)}
+.st{font-size:14px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block;vertical-align:middle}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}.st.add{background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+.flag{display:inline-block;font-size:14px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+.card h2{font-size:28px}.card .vn{color:var(--mute);font-size:18px;margin:4px 0 10px}
+.card h3{font-size:17px;color:var(--mute);margin:16px 0 4px;font-weight:bold}
+.card p{font-size:18px;margin:0 0 8px}
+.card .pdf{border-left:6px solid var(--line);background:var(--paper);padding:8px 12px;border-radius:4px;font-size:17px}
+.card .vnp{border-left:6px solid var(--red);background:var(--paper);padding:8px 12px;border-radius:4px;font-size:18px}
+.card ul.refs{list-style:none;padding:0;margin:4px 0 0;font-size:16px}.card ul.refs li{padding:4px 0;border-bottom:1px solid var(--line)}
+.nav2{display:flex;gap:8px;margin-top:16px}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:18px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;font-size:18px}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{background:var(--paper)}
+td.n{text-align:right;white-space:nowrap}
+h2.sub{font-size:26px;margin:34px 0 10px}
+/* guide */
+.gfilter{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
+.gfilter input{font:18px Arial,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);min-height:44px;flex:1 1 260px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:18px}
+.gc{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.gc h3{font-size:21px;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}.gc .vn{color:var(--mute);font-size:16px;margin:2px 0 8px}
+.gc p{font-size:17px;margin:6px 0}.gc .btn{margin-top:8px;font-size:15px;min-height:40px;padding:6px 12px}
+.grp{font-size:15px;color:var(--mute);font-weight:bold}
+/* calculators */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.ctl{margin-bottom:16px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:18px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:16px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:100px;font:18px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.sel{font:18px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.big{font-size:clamp(40px,5vw,60px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big small{font-size:.4em;color:var(--mute)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:14px 0}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:18px}
+.fact b{display:block;font-size:15px;color:var(--mute);font-weight:normal}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.checks{list-style:none;padding:0;margin:10px 0}.checks li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:17px}
+.checks i{font-style:normal;font-weight:bold;font-size:20px;text-align:center;border-radius:50%;width:30px;height:30px;line-height:30px}
+.checks .p i{background:var(--okbg);color:var(--ok)}.checks .f i{background:var(--redbg);color:var(--red)}.checks .w i{background:var(--amberbg);color:var(--amber)}
+.checks small{display:block;color:var(--mute);font-size:15px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.fig.st2{height:clamp(300px,42vh,460px)}
+/* docs + quiz */
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:20px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:17px}.lk li:last-child{border:0}.lk li span{display:block;color:var(--mute);font-size:15px}
+.quiz{max-width:900px}
+.q{font-size:24px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:20px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:17px}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 14px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:24px;line-height:1}
+/* drawing */
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+.hs{cursor:pointer}.hs:focus{outline:none}
+.hs:hover .s,.hs:focus-visible .s{fill:var(--bluebg)}
+.hs.on .s{fill:var(--amber)!important;stroke:var(--red)!important;stroke-width:2.5px}
+.hs.on .ln{stroke:var(--red)!important;stroke-width:3px}
+.hs.on text{fill:var(--red);font-weight:bold}
+.hs.dim{opacity:.25}
+.lbl text{font-size:20px;fill:var(--ink)}
+.lbl line,.lbl polyline{stroke:var(--mute);stroke-width:1;fill:none}
+.fig.narrow .ol{display:none}
+.fig.narrow .il{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.lp{list-style:none;padding:0;margin:10px 0 0;counter-reset:l}
+.lp li{counter-increment:l;font-size:17px;padding:6px 0 6px 38px;position:relative;border-bottom:1px solid var(--line)}
+.lp li::before{content:counter(l);position:absolute;left:0;top:6px;width:26px;height:26px;border-radius:50%;background:var(--paper);border:2px solid var(--line);text-align:center;line-height:22px;font-size:14px;font-weight:bold}
+.lp li.on::before{background:var(--red);border-color:var(--red);color:#fff}
+@media(max-width:600px){body{font-size:18px}th,td{padding:8px;font-size:16px}h2{font-size:26px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Building components explorer</h1>
+  <p>What each part of a building does, from the piles to the parapet, shown on a section through a Vietnamese townhouse (nhà phố). Click any part of the drawing to read its job, what the source page says and what Vietnamese standards require. Calculators check stairs, walls and floor heights against QCVN 06, QCXDVN 05, QCVN 04 and TCVN 13967.</p>
+  <div class="chips"><span class="chip">QCVN 06:2022/BXD + Amendment 1:2023</span><span class="chip">TCVN 13967:2024 single-family houses</span><span class="chip">QCXDVN 05:2008/BXD life safety</span><span class="chip">QCVN 04:2021/BXD + Amendment 1:2026</span><span class="chip">TCVN 5574:2018, 2737:2023, 9362:2012, 10304</span><span class="chip">TCVN 1451, 4085 masonry</span></div>
+  <p class="sib">Sister pages: <a href="../setback/" target="_blank" rel="noopener noreferrer">Setback Explorer</a> (setbacks, projections, permits), <a href="../density/" target="_blank" rel="noopener noreferrer">Density Explorer</a> (coverage and floors) and <a href="../far/" target="_blank" rel="noopener noreferrer">Flexible FAR Explorer</a> (floor area ratio).</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="section" aria-selected="true">Building section</button>
+ <button role="tab" data-tab="guide" aria-selected="false">Component guide</button>
+ <button role="tab" data-tab="stairs" aria-selected="false">Stair calculator</button>
+ <button role="tab" data-tab="walls" aria-selected="false">Walls and bricks</button>
+ <button role="tab" data-tab="levels" aria-selected="false">Slabs and heights</button>
+ <button role="tab" data-tab="check" aria-selected="false">Source check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Standards</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+<!-- 1 SECTION -->
+<section class="tab on" id="section" role="tabpanel">
+ <div class="calc">
+  <div>
+   <div class="ctlbar">
+    <div class="seg" id="fnd" role="radiogroup" aria-label="Foundation type"><button role="radio" data-v="pile" aria-checked="true">Pile foundation</button><button role="radio" data-v="strip" aria-checked="false">Strip footing</button></div>
+    <label class="tog"><input type="checkbox" id="bsm"> Basement</label>
+    <label class="tog"><input type="checkbox" id="lbls" checked> Labels</label>
+    <button class="btn dark" id="lpBtn">Trace the load path</button>
+   </div>
+   <div class="fig sec" id="secFig"><svg id="secSvg" viewBox="0 140 1200 740" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Section through a three-storey townhouse. Each component can be selected."></svg></div>
+   <div class="legend"><span><b style="background:var(--conc)"></b>Reinforced concrete</span><span><b style="background:var(--brick)"></b>Brick masonry</span><span><b style="background:var(--soil)"></b>Soil and fill</span><span><b style="background:var(--glass)"></b>Glazing</span><span><b style="background:var(--amber)"></b>Selected</span><span>Dashed: behind the cut</span></div>
+   <div class="pick" id="pick" aria-label="All components"></div>
+  </div>
+  <aside class="panel stick" id="card" aria-live="polite"></aside>
+ </div>
+ <div class="note" id="lpBox" hidden><b>Load path.</b> Every load travels down to the soil through a chain of components. If one link is weak, the chain fails.<ol class="lp" id="lpList"></ol></div>
+</section>
+
+<!-- 2 GUIDE -->
+<section class="tab" id="guide" role="tabpanel">
+ <h2>Component guide</h2>
+ <p class="lead" style="margin-top:10px">Every component on one page, grouped from the ground up. Each card gives the job of the part, the usual size in Vietnam and how the source page compares.</p>
+ <div class="gfilter"><input id="gq" type="search" placeholder="Search, e.g. lintel, móng, stairs" aria-label="Search components">
+  <div class="seg" id="gst" role="radiogroup" aria-label="Filter by status"><button role="radio" data-v="all" aria-checked="true">All</button><button role="radio" data-v="fix" aria-checked="false">Corrected</button><button role="radio" data-v="up" aria-checked="false">Foreign practice</button><button role="radio" data-v="ok" aria-checked="false">Consistent</button></div></div>
+ <div class="grid" id="gGrid"></div>
+ <h2 class="sub">Fire resistance of components (QCVN 06:2022, Table 4)</h2>
+ <p class="lead">Minimum fire resistance in minutes by the building's fire resistance grade (bậc chịu lửa). R = load-bearing capacity, E = integrity, I = insulation.</p>
+ <div class="scroll"><table style="max-width:1100px"><thead><tr><th>Grade</th><th>Load-bearing walls, columns</th><th>External non-load-bearing walls</th><th>Floors</th><th>Roof deck</th><th>Roof beams, trusses</th><th>Stair enclosure walls</th><th>Stair flights, landings</th></tr></thead>
+ <tbody><tr><th>I</th><td>R 120</td><td>E 30</td><td>REI 60</td><td>RE 30</td><td>R 30</td><td>REI 120</td><td>R 60</td></tr><tr><th>II</th><td>R 90</td><td>E 15</td><td>REI 45</td><td>RE 15</td><td>R 15</td><td>REI 90</td><td>R 60</td></tr><tr><th>III</th><td>R 45</td><td>E 15</td><td>REI 45</td><td>RE 15</td><td>R 15</td><td>REI 60</td><td>R 45</td></tr><tr><th>IV</th><td>R 15</td><td>E 15</td><td>REI 15</td><td>RE 15</td><td>R 15</td><td>REI 45</td><td>R 15</td></tr><tr><th>V</th><td colspan="7">Not specified</td></tr></tbody></table></div>
+ <p class="why" style="font-size:16px;color:var(--mute);margin-top:8px">From the consolidated text 92/VBHN-BXD (28 Sep 2026). QCVN 06 covers houses only when they have 7 or more floors, more than one basement, a fire height of 25 m or more, 5,000 m³ or more, or over 30% business use (clause 1.1.2). Smaller houses follow TCVN 13967:2024.</p>
+</section>
+
+<!-- 3 STAIRS -->
+<section class="tab" id="stairs" role="tabpanel">
+ <h2>Stair calculator</h2>
+ <p class="lead" style="margin-top:10px">Enter the floor-to-floor height. The calculator finds the number of risers, the real riser and going, and checks them against the Vietnamese rule that applies to your building.</p>
+ <div class="two" style="margin-top:18px">
+  <div class="panel">
+   <div class="presets"><button class="btn" data-sp="house">Townhouse 3.5 m</button><button class="btn" data-sp="pub">Office 3.9 m</button><button class="btn" data-sp="esc">Apartment escape stair 3.3 m</button><button class="btn" data-sp="pdf">Source page (150/250)</button></div>
+   <div class="ctl"><label for="sH">Floor-to-floor height <span>mm</span></label><div class="row"><input type="range" id="sH" min="2400" max="6000" step="50"><input type="number" id="sHn" min="2400" max="6000" step="50" aria-label="Floor-to-floor height in millimetres"></div></div>
+   <div class="ctl"><label for="sR">Target riser <span>mm</span></label><div class="row"><input type="range" id="sR" min="120" max="220" step="5"><input type="number" id="sRn" min="120" max="220" step="5" aria-label="Target riser in millimetres"></div></div>
+   <div class="ctl"><label for="sT">Tread (going) <span>mm</span></label><div class="row"><input type="range" id="sT" min="220" max="350" step="5"><input type="number" id="sTn" min="220" max="350" step="5" aria-label="Tread in millimetres"></div></div>
+   <div class="ctl"><label for="sW">Clear flight width <span>mm</span></label><div class="row"><input type="range" id="sW" min="600" max="2000" step="50"><input type="number" id="sWn" min="600" max="2000" step="50" aria-label="Flight width in millimetres"></div></div>
+   <div class="ctl"><label for="sU">Building and rule</label><select class="sel" id="sU">
+    <option value="house">Single-family house (TCVN 13967, QCXDVN 05 housing)</option>
+    <option value="pub">Public building or office (QCXDVN 05 public + QCVN 06)</option>
+    <option value="esc">Escape stair, other cases (QCVN 06: width 0.9 m)</option>
+    <option value="esc200">Escape stair, over 200 people on an upper floor (1.2 m)</option>
+    <option value="f11">Escape stair, group F1.1 hospitals, care homes (1.35 m)</option></select></div>
+   <div class="ctl"><label>Layout</label><div class="seg" id="sL" role="radiogroup" aria-label="Stair layout"><button role="radio" data-v="1" aria-checked="false">Straight</button><button role="radio" data-v="2" aria-checked="true">Dog-leg (2 flights)</button><button role="radio" data-v="3" aria-checked="false">3 flights</button></div></div>
+  </div>
+  <div>
+   <div class="big" id="sBig"></div>
+   <div class="facts" id="sFacts"></div>
+   <div class="fig st2"><svg id="sSvg" role="img" aria-label="Profile of one stair flight with riser and tread"></svg></div>
+   <ul class="checks" id="sChecks"></ul>
+  </div>
+ </div>
+ <div class="note"><b>Rules used.</b> QCVN 06:2022 clause 3.4.1 (flight width 0.9 m, 1.2 m or 1.35 m) and 3.4.2 (slope no steeper than 1:1, tread at least 250 mm, riser 50 to 220 mm) apply to escape stairs in buildings within its scope. QCXDVN 05:2008 Table 3.1: housing riser up to 190 mm and tread at least 250 mm; public buildings riser up to 180 mm and tread at least 280 mm (250 mm where the floor area is under 100 m²); 2R + T between 550 and 700 mm; headroom at least 2 m. TCVN 13967:2024 clause 5.11 (houses): flight at least 700 mm wide, riser up to 190 mm, tread at least 250 mm, guard at least 900 mm.</div>
+</section>
+
+<!-- 4 WALLS -->
+<section class="tab" id="walls" role="tabpanel">
+ <h2>Walls and bricks</h2>
+ <p class="lead" style="margin-top:10px">Bricks, mortar, plaster and self-weight for one wall, using Vietnamese brick sizes. The source page uses Indian 230 mm walls; a Vietnamese standard brick gives 110 mm and 220 mm walls.</p>
+ <div class="two" style="margin-top:18px">
+  <div class="panel">
+   <div class="ctl"><label for="wL">Wall length <span>m</span></label><div class="row"><input type="range" id="wL" min="1" max="30" step="0.1"><input type="number" id="wLn" min="1" max="30" step="0.1" aria-label="Wall length in metres"></div></div>
+   <div class="ctl"><label for="wH">Wall height <span>m</span></label><div class="row"><input type="range" id="wH" min="1" max="6" step="0.05"><input type="number" id="wHn" min="1" max="6" step="0.05" aria-label="Wall height in metres"></div></div>
+   <div class="ctl"><label for="wO">Openings (doors, windows) <span>m²</span></label><div class="row"><input type="range" id="wO" min="0" max="30" step="0.1"><input type="number" id="wOn" min="0" max="30" step="0.1" aria-label="Openings in square metres"></div></div>
+   <div class="ctl"><label for="wB">Unit</label><select class="sel" id="wB">
+    <option value="clay">Solid fired clay brick 220 × 105 × 60 (TCVN 1451)</option>
+    <option value="hol">2-hole clay brick 220 × 105 × 60 (TCVN 1450)</option>
+    <option value="cb">Concrete brick 220 × 105 × 60 (TCVN 6477)</option>
+    <option value="aac">AAC block 600 × 200, thin joint 3 mm</option></select></div>
+   <div class="ctl"><label>Wall thickness</label><div class="seg" id="wT" role="radiogroup" aria-label="Wall thickness"><button role="radio" data-v="110" aria-checked="false">110 mm (tường 10)</button><button role="radio" data-v="220" aria-checked="true">220 mm (tường 20)</button><button role="radio" data-v="330" aria-checked="false">330 mm</button></div></div>
+   <div class="ctl"><label for="wW">Waste allowance <span>%</span></label><div class="row"><input type="range" id="wW" min="0" max="10" step="1"><input type="number" id="wWn" min="0" max="10" step="1" aria-label="Waste in percent"></div></div>
+   <div class="ctl"><label for="wP">Plaster thickness, each face <span>mm</span></label><div class="row"><input type="range" id="wP" min="0" max="25" step="1"><input type="number" id="wPn" min="0" max="25" step="1" aria-label="Plaster thickness in millimetres"></div></div>
+  </div>
+  <div>
+   <div class="big" id="wBig"></div>
+   <div class="facts" id="wFacts"></div>
+   <div class="warn" id="wNote"></div>
+  </div>
+ </div>
+ <h2 class="sub">Lintel length</h2>
+ <div class="two"><div class="panel">
+  <div class="ctl"><label for="lW">Clear opening width <span>mm</span></label><div class="row"><input type="range" id="lW" min="500" max="3000" step="50"><input type="number" id="lWn" min="500" max="3000" step="50" aria-label="Opening width in millimetres"></div></div>
+  <div class="ctl"><label for="lB">Bearing each side <span>mm</span></label><div class="row"><input type="range" id="lB" min="100" max="300" step="10"><input type="number" id="lBn" min="100" max="300" step="10" aria-label="Bearing in millimetres"></div></div>
+ </div><div><div class="big" id="lBig"></div><p id="lTxt" style="margin-top:12px"></p></div></div>
+ <p style="font-size:16px;color:var(--mute);margin-top:14px">Joints: 12 mm bed and 10 mm head joints are the usual averages for clay brickwork under TCVN 4085:2011 <span class="flag">Verify</span> (TCVN 4085:2025 is a newer edition). Unit weights (clay brickwork 18 kN/m³, hollow 15, concrete brick 20, AAC 6.5, plaster 18) are typical design values; check the manufacturer's data and TCVN 2737:2023. Results are estimates for planning, not a bill of quantities.</p>
+</section>
+
+<!-- 5 LEVELS -->
+<section class="tab" id="levels" role="tabpanel">
+ <h2>Slabs and heights</h2>
+ <p class="lead" style="margin-top:10px">Three quick checks for a floor: how thick the slab may need to be, how much clear height is left under it, and how much fall the roof needs to drain.</p>
+ <div class="two" style="margin-top:18px">
+  <div class="panel">
+   <h3 style="margin-bottom:12px">Clear height budget</h3>
+   <div class="ctl"><label for="hF">Floor-to-floor height <span>mm</span></label><div class="row"><input type="range" id="hF" min="2600" max="5000" step="50"><input type="number" id="hFn" min="2600" max="5000" step="50" aria-label="Floor-to-floor height"></div></div>
+   <div class="ctl"><label for="hS">Slab thickness <span>mm</span></label><div class="row"><input type="range" id="hS" min="80" max="300" step="10"><input type="number" id="hSn" min="80" max="300" step="10" aria-label="Slab thickness"></div></div>
+   <div class="ctl"><label for="hX">Floor screed and tiles <span>mm</span></label><div class="row"><input type="range" id="hX" min="0" max="150" step="5"><input type="number" id="hXn" min="0" max="150" step="5" aria-label="Floor finish thickness"></div></div>
+   <div class="ctl"><label for="hC">False ceiling drop below slab <span>mm</span></label><div class="row"><input type="range" id="hC" min="0" max="800" step="10"><input type="number" id="hCn" min="0" max="800" step="10" aria-label="Ceiling drop"></div></div>
+   <div class="ctl"><label for="hB">Deepest beam below slab <span>mm</span></label><div class="row"><input type="range" id="hB" min="0" max="700" step="10"><input type="number" id="hBn" min="0" max="700" step="10" aria-label="Beam depth below slab"></div></div>
+   <div class="ctl"><label for="hR">Room</label><select class="sel" id="hR"><option value="2600">Living room, bedroom, dining (2.6 m)</option><option value="2300">Kitchen, toilet, laundry, storage (2.3 m)</option><option value="2000">Basement or semi-basement (2.0 m)</option></select></div>
+  </div>
+  <div>
+   <div class="big" id="hBig"></div>
+   <div class="fig st2" style="margin-top:14px"><svg id="hSvg" role="img" aria-label="Section of one storey showing slab, finishes, ceiling and clear height"></svg></div>
+   <ul class="checks" id="hChecks"></ul>
+  </div>
+ </div>
+ <div class="two" style="margin-top:34px">
+  <div class="panel">
+   <h3 style="margin-bottom:12px">Slab thickness, first estimate</h3>
+   <div class="ctl"><label for="bL">Short span of the panel <span>m</span></label><div class="row"><input type="range" id="bL" min="1.5" max="8" step="0.1"><input type="number" id="bLn" min="1.5" max="8" step="0.1" aria-label="Short span in metres"></div></div>
+   <div class="ctl"><label>Panel type</label><div class="seg" id="bT" role="radiogroup" aria-label="Panel type"><button role="radio" data-v="1" aria-checked="false">One-way (L₂/L₁ &gt; 2)</button><button role="radio" data-v="2" aria-checked="true">Two-way</button><button role="radio" data-v="c" aria-checked="false">Cantilever</button></div></div>
+   <div class="ctl"><label for="bD">Load factor D <span>0.8 light to 1.4 heavy</span></label><div class="row"><input type="range" id="bD" min="0.8" max="1.4" step="0.1"><input type="number" id="bDn" min="0.8" max="1.4" step="0.1" aria-label="Load factor D"></div></div>
+  </div>
+  <div><div class="big" id="bBig"></div><p id="bTxt" style="margin-top:12px"></p></div>
+ </div>
+ <div class="two" style="margin-top:34px">
+  <div class="panel">
+   <h3 style="margin-bottom:12px">Roof fall</h3>
+   <div class="ctl"><label for="rL">Distance from high point to roof drain <span>m</span></label><div class="row"><input type="range" id="rL" min="1" max="30" step="0.5"><input type="number" id="rLn" min="1" max="30" step="0.5" aria-label="Drainage length in metres"></div></div>
+   <div class="ctl"><label for="rS">Slope <span>%</span></label><div class="row"><input type="range" id="rS" min="0.5" max="5" step="0.5"><input type="number" id="rSn" min="0.5" max="5" step="0.5" aria-label="Slope in percent"></div></div>
+  </div>
+  <div><div class="big" id="rBig"></div><p id="rTxt" style="margin-top:12px"></p></div>
+ </div>
+</section>
+
+<!-- 6 CHECK -->
+<section class="tab" id="check" role="tabpanel">
+ <h2>Source check: "Components of a building" against Vietnamese practice</h2>
+ <p class="lead" style="margin-top:10px">Each statement from the uploaded page, compared with what applies in Vietnam. The page is a sound overview but its sizes and mixes follow Indian practice (230 mm walls, 1:4:8 and 1:1.5:3 nominal mixes, lime-concrete weathering course). Use the Vietnamese column for design here.</p>
+ <div class="chips" style="margin:12px 0 16px"><span class="st ok">Consistent</span><span class="st up">Foreign practice</span><span class="st fix">Corrected</span><span class="st ver">Verify</span><span class="st add">Added</span></div>
+ <div class="scroll"><table class="src"><thead><tr><th style="width:30%">Source page says</th><th>Position in Vietnam</th><th style="width:130px">Status</th></tr></thead><tbody id="srcTbl"></tbody></table></div>
+</section>
+
+<!-- 7 DOCS -->
+<section class="tab" id="docs" role="tabpanel">
+ <h2>Standards and official documents</h2>
+ <p class="lead" style="margin-top:10px">QCVN regulations are mandatory. TCVN standards become mandatory when a regulation or the contract cites them. Always design to the edition in force on the date of the permit application.</p>
+ <div class="links" id="docLinks"></div>
+ <div class="warn"><b>Also used, no free official copy found:</b> TCVN 5718:1993 waterproofing of RC roofs and floors; TCVN 9363:2012 geotechnical survey for buildings; TCVN 9386:2012 seismic design; TCVN 5573:2011 masonry design; TCVN 9377-2:2012 plastering. Ask the Department of Construction library or buy them from the standards body.</div>
+</section>
+
+<!-- 8 QUIZ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <h2>Self-test</h2>
+ <div class="quiz" id="qBox" style="margin-top:14px"></div>
+</section>
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> <a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/92-vbhn-bxd.signed.pdf" target="_blank" rel="noopener noreferrer">QCVN 06:2022/BXD consolidated</a>; <a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/95-vbhn-bxd-2026.pdf" target="_blank" rel="noopener noreferrer">QCVN 04:2021/BXD consolidated</a>; <a href="https://tnmt.langson.gov.vn/upload/105376/20241021/tcvn_13967_2024_nha_o_rieng_le_yc_thiet_ke_42ca0.pdf" target="_blank" rel="noopener noreferrer">TCVN 13967:2024</a>; <a href="https://thuvienphapluat.vn/tcvn/Xay-dung/QCXDVN-05-2008-BXD-Nha-o-cong-trinh-cong-cong-An-toan-sinh-mang-suc-khoe-908005.aspx" target="_blank" rel="noopener noreferrer">QCXDVN 05:2008/BXD</a>; <a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/46-bxd-kem.pdf" target="_blank" rel="noopener noreferrer">QCVN 01:2026/BXD</a>. Full list in the Standards tab.</p>
+ <p style="margin:0">Checked on 5 Dec 2026. This page is a learning aid, not a design. A licensed engineer must size foundations, slabs, beams and stairs. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text. Drawings are schematic and not to scale.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(n,d=0)=>{const p=10**d;return (Math.round(n*p)/p).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
+const ST={ok:'Consistent',up:'Foreign practice',fix:'Corrected',ver:'Verify',add:'Added'};
+const tag=s=>`<span class="st ${s}">${ST[s]}</span>`;
+const V='<span class="flag">Verify</span>';
+/* ---------- documents ---------- */
+const D={
+ q06:['QCVN 06:2022/BXD fire safety + Amendment 1:2023','https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/92-vbhn-bxd.signed.pdf','Consolidated text 92/VBHN-BXD, 28 Sep 2026'],
+ q04:['QCVN 04:2021/BXD apartment buildings + Amendment 1:2026','https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/95-vbhn-bxd-2026.pdf','Consolidated text 95/VBHN-BXD; amendment in force 15 Dec 2026'],
+ q05:['QCXDVN 05:2008/BXD life safety and health','https://thuvienphapluat.vn/tcvn/Xay-dung/QCXDVN-05-2008-BXD-Nha-o-cong-trinh-cong-cong-An-toan-sinh-mang-suc-khoe-908005.aspx','Stairs, guards, ramps (Tables 3.1, 3.2)'],
+ t13967:['TCVN 13967:2024 single-family houses, design','https://tnmt.langson.gov.vn/upload/105376/20241021/tcvn_13967_2024_nha_o_rieng_le_yc_thiet_ke_42ca0.pdf','Room heights 5.9, stairs 5.11, fire safety clause 9'],
+ q01:['QCVN 01:2026/BXD urban and rural planning','https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/46-bxd-kem.pdf','In force 1 Jan 2027; projections clause 2.5.7'],
+ q10:['QCVN 10:2024/BXD accessible buildings','https://luatvietnam.vn/xay-dung/quy-chuan-qcvn-102024-bxd-xay-dung-cong-trinh-dam-bao-tiep-can-su-dung-363014-d3.html','Ramps, accessible doors and toilets'],
+ q10b:['QCVN 10:2025/BCA fire protection equipment','https://lsvn.vn/bo-cong-an-ban-hanh-quy-chuan-moi-ve-phong-chay-chua-chay-cho-nha-va-cong-trinh-a166113.html','Circular 103/2025/TT-BCA, in force 30 Dec 2025 (news report)'],
+ t9362:['TCVN 9362:2012 foundations of buildings, design','https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-9362-2012-Tieu-chuan-thiet-ke-nen-nha-va-cong-trinh-906970.aspx','Shallow foundations, bearing capacity, settlement'],
+ t10304:['TCVN 10304:2014 pile foundations, design','https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-10304-2014-Mong-coc-Tieu-chuan-thiet-ke-912335.aspx','A 2025 edition is listed; check which applies'],
+ t10304n:['TCVN 10304:2025 pile foundation design','https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-10304-2025-Thiet-ke-mong-coc-921806.aspx','New edition; status not confirmed'],
+ t5574:['TCVN 5574:2018 concrete and RC structures, design','https://tailieuso.tnut.edu.vn/bitstream/123456789/1173/1/%5b2%5d%20TCVN5574-2018%20pdf.pdf','Concrete classes B15, B20 …; detailing'],
+ t2737:['TCVN 2737:2023 loads and actions','https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-2737-2023-Tai-trong-va-tac-dong-920293.aspx','Dead, live and wind loads'],
+ t4453:['TCVN 4453:1995 monolithic concrete, construction','https://qlda.gxd.vn/van-ban/chat-luong/tcvn-4453-1995.html','Formwork, curing, acceptance'],
+ t1451:['TCVN 1451:1998 solid fired clay bricks','https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN1451-1998-gach-dac-dat-set-nung-900454.aspx','Standard brick 220 × 105 × 60 mm'],
+ t1450:['TCVN 1450:2009 hollow fired clay bricks','https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-1450-2009-gach-rong-dat-set-nung-904083.aspx','2-hole and 6-hole bricks'],
+ t6477:['TCVN 6477:2016 concrete bricks','https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-6477-2016-Gach-be-tong-916087.aspx','Unfired bricks and blocks'],
+ t4085:['TCVN 4085:2011 masonry, construction and acceptance','https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-4085-2011-Ket-cau-gach-da-Tieu-chuan-thi-cong-va-nghiem-thu-907383.aspx','Joints, bonding, tolerances'],
+ t4085n:['TCVN 4085:2025 masonry construction','https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-4085-2025-Thi-cong-ket-cau-khoi-xay-Yeu-cau-ky-thuat-922308.aspx','New edition; status not confirmed'],
+ t4474:['TCVN 4474:1987 internal drainage, design','https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-4474-1987-Thoat-nuoc-ben-trong-Tieu-chuan-thiet-ke-901988.aspx','Roof rainwater pipes'],
+ t13584:['TCVN 13584-2:2023 floor and roof drains','https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-13584-2-2023-Ho-thu-nuoc-cho-toa-nha-Phan-2-Ho-thu-nuoc-tren-san-tren-mai-920937.aspx','Roof outlets'],
+ sb:['Setback Explorer (sister page)','../setback/','Balconies, sunshades and steps at the red line'],
+ de:['Density Explorer (sister page)','../density/','Basements, floors and coverage']
+};
+const lnk=k=>`<a href="${D[k][1]}" target="_blank" rel="noopener noreferrer">${D[k][0]}</a>`;
+/* ---------- components ---------- */
+const C=[
+ {id:'found',g:'Substructure',n:'Foundation',vn:'Móng (móng cọc, móng băng, móng đơn, móng bè)',s:'up',
+  what:'Carries every load of the building into the ground without excessive or uneven settlement. Most failures of small buildings start here.',
+  pdf:'Small buildings use footings or strip footings of brick or stone masonry on a concrete bed.',
+  vnp:'The type comes from a soil investigation and design to TCVN 9362:2012 (shallow) or TCVN 10304 (piles). On the soft soils of Ho Chi Minh City, Hanoi and the deltas, townhouses usually stand on precast or bored piles with pile caps tied by ground beams. Brick strip footings on a concrete bed suit only light 1 to 2 storey buildings on firm ground.',
+  refs:['t9362','t10304','t10304n','t2737']},
+ {id:'gbeam',g:'Substructure',n:'Ground beam (plinth beam)',vn:'Dầm móng, giằng móng',s:'up',
+  what:'Ties the footings or pile caps together, spreads wall loads evenly and limits cracking from uneven settlement.',
+  pdf:'RCC beam in the plinth, about 150 mm thick and as wide as the 300 mm plinth wall.',
+  vnp:'Sized by the engineer to TCVN 5574:2018. Townhouse ground beams are commonly 200 to 300 mm wide and 300 to 500 mm deep, much deeper than 150 mm, because they also tie pile caps together. These sizes are common practice, not a standard figure.',
+  refs:['t5574']},
+ {id:'basement',g:'Substructure',n:'Basement',vn:'Tầng hầm, tầng nửa hầm',s:'fix',
+  what:'A storey partly or wholly below ground, used for parking, plant rooms or storage.',
+  pdf:'A lower storey partly or fully below ground level.',
+  vnp:'QCVN 06:2022 clause 1.4.57: a basement (tầng hầm) is a storey with more than half its height below the planned ground level; a semi-basement (tầng nửa hầm) has at least half above it. Clear height at least 2.0 m (TCVN 13967 clause 5.9, QCVN 04 clause 2.2.10). A house with more than one basement falls under QCVN 06. A basement over 300 m² or with more than 15 people in a mixed-use house needs two exits (TCVN 13967 clause 9.3.3.3.4).',
+  refs:['q06','t13967','q04','de']},
+ {id:'plinth',g:'Plinth',n:'Plinth and ground-floor level',vn:'Cốt nền tầng 1 (cốt ±0.000), tường móng',s:'up',
+  what:'The part of the building between the surrounding ground and the ground floor. It lifts the floor above surface water and floods and keeps the fill in place.',
+  pdf:'Plinth height usually 450, 600 or 750 mm; plinth wall 230 to 300 mm thick; space filled with sand.',
+  vnp:'There is no national plinth height. TCVN 13967 clause 5.13 asks houses on one street to keep a consistent floor level relative to the pavement, and the approved plan and local architecture rules set the level; check flood levels too. Townhouse floors are often 150 to 450 mm above the pavement (common practice). Fill is sand compacted in layers. Entrance steps may sit in the setback but not past the red line.',
+  refs:['t13967','q01','sb']},
+ {id:'dpc',g:'Plinth',n:'Damp-proof course',vn:'Lớp chống thấm chân tường',s:'ok',
+  what:'A watertight layer at the base of the walls that stops ground moisture rising into the walls by capillary action.',
+  pdf:'20 mm of 1:3 cement mortar with a waterproofing admixture at plinth level.',
+  vnp:'The same idea is common in Vietnam: 20 to 30 mm of cement-sand mortar (grade M75 to M100) with a waterproofing admixture, or a bitumen or cementitious coating over the ground beam. Keep it above the outside ground and below the floor finish. Typical practice, not a figure from a standard.',
+  refs:['t4085']},
+ {id:'fill',g:'Plinth',n:'Backfill under the ground floor',vn:'Đất đắp, cát đắp nền',s:'ok',
+  what:'Raises the ground inside the plinth to just below the floor and gives the slab even support.',
+  pdf:'The space between ground and plinth level is filled with sand.',
+  vnp:'Sand or selected soil in layers of about 200 to 300 mm, each compacted, then a lean-concrete blinding. Poor compaction is the usual cause of cracked and sunken ground floors. Typical practice.',
+  refs:['t9362']},
+ {id:'gslab',g:'Floors',n:'Ground floor slab',vn:'Sàn nền (bê tông lót, lớp láng, gạch lát)',s:'up',
+  what:'Gives a hard, level, damp-free surface on the fill and carries furniture and people.',
+  pdf:'Two layers: 120 mm plain concrete 1:4:8, then 20 mm of 1:3 cement plaster; finished with tiles or stone.',
+  vnp:'Vietnamese drawings specify concrete by class, not by a nominal mix: lean concrete B7.5 (about M100), commonly 80 to 100 mm, or a reinforced slab where fill is deep or soil is soft. Screed and tiles above. Wet rooms need a floor slope of at least 2% to the drain (TCVN 13967 clause 5.13). The 1:4:8 mix is Indian practice.',
+  refs:['t13967','t5574']},
+ {id:'frame',g:'Structure',n:'Columns and beams',vn:'Cột, dầm (khung bê tông cốt thép)',s:'add',
+  what:'In a reinforced concrete frame, columns and beams carry the floors and roof; walls only fill the gaps.',
+  pdf:'Not covered. The page describes load-bearing walls.',
+  vnp:'Most Vietnamese townhouses and all apartment blocks use an RC frame designed to TCVN 5574:2018, with loads to TCVN 2737:2023 and earthquake actions to TCVN 9386:2012 where required. Brick walls are then infill. Load-bearing brick walls remain in some 1 to 2 storey houses.',
+  refs:['t5574','t2737','q06']},
+ {id:'wall',g:'Walls',n:'External wall',vn:'Tường bao (tường 20, tường 10)',s:'fix',
+  what:'Encloses the building and keeps out rain, sun, wind, heat, noise and intruders. A load-bearing wall also carries floors and roof.',
+  pdf:'Brick masonry, commonly about 230 mm thick.',
+  vnp:'A Vietnamese standard brick is 220 × 105 × 60 mm (TCVN 1451), so walls are 220 mm (tường 20) or 110 mm (tường 10), plus about 15 mm of plaster each side. 230 mm comes from the Indian brick. For fire separation, TCVN 13967 clause 9.1.7 accepts at least 100 mm of load-bearing brickwork or 75 mm non-load-bearing. Required fire resistance by grade is in QCVN 06 Table 4.',
+  refs:['t1451','t4085','t13967','q06']},
+ {id:'part',g:'Walls',n:'Partition wall',vn:'Tường ngăn',s:'up',
+  what:'Divides space inside a floor. It carries only its own weight and sits on the slab or a beam, not on its own footing.',
+  pdf:'Normally 100 mm thick; timber and glass partitions are common in offices.',
+  vnp:'In Vietnam, 110 mm brick (tường 10), 100 mm AAC block or gypsum board on steel studs. Heavy brick partitions on a slab add load the engineer must allow for (TCVN 2737:2023).',
+  refs:['t1450','t6477','t2737']},
+ {id:'door',g:'Openings',n:'Doors',vn:'Cửa đi',s:'ok',
+  what:'Connects rooms and the outside, controls access, and may be part of an escape route.',
+  pdf:'Doors link internal parts and allow movement in and out; they should resist weather and termites.',
+  vnp:'Escape doors need a clear height of at least 1.9 m and a clear width of at least 0.8 m (QCVN 06 clause 3.2.9; TCVN 13967 clause 9.3.3). Door leaves on an escape route open in the direction of escape where the rule requires it. Accessible entrances follow QCVN 10:2024.',
+  refs:['q06','t13967','q10']},
+ {id:'win',g:'Openings',n:'Windows',vn:'Cửa sổ',s:'ok',
+  what:'Bring in daylight and air and give views; they must keep out rain and resist wind.',
+  pdf:'Windows give ventilation and light; size and number to suit the room.',
+  vnp:'In apartment buildings, windows must be sliding or tilting with a safety stop, and a home without a balcony needs one window with a clear opening of at least 600 × 600 mm for rescue (QCVN 04 clause 2.2.11). Guards at balconies and loggias in apartments are at least 1.4 m (clause 2.2.12).',
+  refs:['q04','q05']},
+ {id:'sill',g:'Openings',n:'Sill',vn:'Bậu cửa sổ',s:'ok',
+  what:'The bottom of a window opening. It sheds water away from the wall below.',
+  pdf:'Sills are weathered (sloped) and throated (drip groove) to throw rainwater off the wall. Plans are cut at sill level.',
+  vnp:'Same detail in Vietnam: slope the sill outwards and form a drip groove underneath. Sill heights of 800 to 900 mm are common in houses (typical practice). Where a low window could let someone fall, provide a guard (QCXDVN 05 clause 3.4.4).',
+  refs:['q05']},
+ {id:'lintel',g:'Openings',n:'Lintel',vn:'Lanh tô',s:'up',
+  what:'A short beam over a door or window opening that carries the wall above, because the frame cannot.',
+  pdf:'RCC, about 150 mm deep, as wide as the 230 mm wall, at door height 2,100 mm.',
+  vnp:'Width matches the 110 or 220 mm wall; depth by span, often 100 to 200 mm; it bears at least about 200 mm into the wall on each side (common practice). Vietnamese door heads are often 2.2 to 2.4 m. In an RC frame the beam often replaces the lintel. The 2,100 mm figure is foreign practice.',
+  refs:['t5574','t4085']},
+ {id:'shade',g:'Openings',n:'Sunshade',vn:'Ô văng',s:'up',
+  what:'A thin concrete canopy over an opening that keeps out sun and rain.',
+  pdf:'Cantilevers from the lintel, 75 mm thick at the root, 450 to 600 mm wide, extending 150 mm past each side of the opening.',
+  vnp:'Common in Vietnam and sized the same way. On a frontage at the red line, nothing may project past the red line below 3.5 m above the pavement; higher up, the local architecture regulation sets the limit (QCVN 01:2026 clause 2.5.7). See the Setback Explorer.',
+  refs:['q01','sb']},
+ {id:'slab',g:'Floors',n:'Floor slab',vn:'Sàn bê tông cốt thép',s:'ver',
+  what:'Carries people and furniture to the beams and walls, divides the storeys and stops fire and noise between them.',
+  pdf:'Floors must be strong, clean, smooth, durable, and insulated against heat and sound.',
+  vnp:'Thickness by span; 100 to 120 mm is usual for 3.5 to 4.5 m panels in houses. The superseded TCXDVN 356:2005 gave minimums of 60 mm for roofs and 70 mm for residential floors ' + V + '. Floors need REI 45 to 60 in grades I to III (QCVN 06 Table 4). Use the slab estimate in the Slabs and heights tab.',
+  refs:['t5574','q06']},
+ {id:'ceil',g:'Floors',n:'Ceiling and clear height',vn:'Trần, chiều cao thông thủy',s:'fix',
+  what:'The underside of the floor or a hung ceiling. Clear height decides comfort, fans and air.',
+  pdf:'Normal residential ceiling height 3,000 mm, less if air-conditioned.',
+  vnp:'Vietnam sets minimums, not a normal height: 2.6 m for living rooms, bedrooms and dining rooms; 2.3 m for kitchens, toilets, laundries and stores; 2.0 m for basements (TCVN 13967 clause 5.9 for houses, QCVN 04 clause 2.2.10 for apartments). Townhouse floor-to-floor heights are commonly 3.3 to 3.9 m.',
+  refs:['t13967','q04']},
+ {id:'stair',g:'Circulation',n:'Stairs',vn:'Cầu thang bộ',s:'fix',
+  what:'Moves people between floors every day and is the main escape route in a fire.',
+  pdf:'Dwellings should desirably have two stairs, a main stair and a back stair for service and escape. Types: straight, dog-legged, circular, spiral.',
+  vnp:'Two stairs are not required in most Vietnamese houses. A pure residential house may use one open internal stair; mixed-use houses need protected stairs or two exits depending on floors and use (TCVN 13967 clause 9). Dimensions: houses riser at most 190 mm, tread at least 250 mm, flight at least 700 mm, guard at least 900 mm; escape stairs under QCVN 06 riser at most 220 mm, tread at least 250 mm, slope at most 45°, width 0.9 to 1.35 m. Spiral stairs are not accepted as escape stairs in most cases.',
+  refs:['t13967','q05','q06']},
+ {id:'steps',g:'Circulation',n:'Entrance steps',vn:'Bậc tam cấp',s:'ok',
+  what:'Climb from the ground to the raised ground floor.',
+  pdf:'Brick on a 100 to 200 mm concrete bed; rise usually 150 mm, tread 250 to 300 mm; 100 to 150 mm wider than the door each side.',
+  vnp:'These sizes meet Vietnamese limits (housing riser up to 190 mm, tread at least 250 mm; public buildings riser up to 180 mm, tread at least 280 mm, QCXDVN 05 Table 3.1). Where a level change exceeds two steps or 380 mm, an edge guard is needed (QCXDVN 05 clause 3.1.2). Accessible entrances add a ramp no steeper than 1:12 (QCVN 10:2024). Steps must stay behind the red line.',
+  refs:['q05','q10','sb']},
+ {id:'roof',g:'Roof',n:'Roof slab',vn:'Sàn mái bê tông cốt thép',s:'up',
+  what:'The top structure that keeps out rain, sun and heat and carries roof loads.',
+  pdf:'Flat or sloping RCC slab 120 mm thick, mix 1:1.5:3.',
+  vnp:'Vietnamese drawings specify concrete by strength class (for example B20, about M250) to TCVN 5574:2018 rather than a 1:1.5:3 nominal mix, which is roughly an Indian M20. Thickness by span, often 100 to 120 mm. Sloping slabs under tiles are common in houses.',
+  refs:['t5574','t4453']},
+ {id:'weather',g:'Roof',n:'Roof waterproofing and insulation',vn:'Lớp chống thấm, chống nóng mái',s:'up',
+  what:'Stops rain reaching the slab and slows heat gain into the top floor.',
+  pdf:'Lime concrete with broken brick 25 to 35 mm, ratio 1:2.5, about 90 mm thick, laid to a 1:50 fall; flat tiles in 1:3 mortar mixed with crude oil on top.',
+  vnp:'Lime concrete with crude oil is obsolete. Typical today: a waterproofing membrane or coating on the slab, a screed laid to fall, a heat-insulating layer (6-hole hollow clay bricks or insulation board) and tiles. The 1:50 (2%) fall matches usual practice of 1 to 2% ' + V + '. Waterproofing of RC roofs: TCVN 5718:1993.',
+  refs:['t13584']},
+ {id:'drain',g:'Roof',n:'Rainwater outlet and pipe',vn:'Phễu thu, ống thoát nước mưa',s:'add',
+  what:'Collects rain from the roof and leads it to the drains so it does not pond on the slab.',
+  pdf:'Mentions a slope towards the rainwater pipe only.',
+  vnp:'Size and number of roof outlets and downpipes to TCVN 4474:1987; outlets to TCVN 13584-2:2023. Provide at least two outlets on each roof area, or one plus an overflow, so one blocked outlet cannot flood the roof (common practice).',
+  refs:['t4474','t13584']},
+ {id:'parapet',g:'Roof',n:'Parapet',vn:'Tường chắn mái, lan can mái',s:'fix',
+  what:'A low wall or railing at the roof edge that stops people falling and finishes the facade.',
+  pdf:'115 or 230 mm thick; usually 600 to 900 mm high.',
+  vnp:'Where people can reach the roof, the guard must be at least 1,100 mm high, and 1,400 mm on loggias and terraces 9 or more floors up (QCXDVN 05 Table 3.2). Openings must not pass a 100 mm ball where young children may be. A 600 to 900 mm parapet is too low for an accessible roof terrace.',
+  refs:['q05','q04']},
+ {id:'finish',g:'Finishes',n:'Finishes',vn:'Hoàn thiện (trát, sơn, ốp, lát)',s:'ok',
+  what:'Plaster, paint, tiles and cladding protect the structure from weather, give a smooth even surface and improve appearance.',
+  pdf:'Pointing, plastering, painting, distempering and colour wash protect exposed surfaces and hide minor defects.',
+  vnp:'Plaster is usually 15 mm inside and 15 to 20 mm outside (typical practice), followed by putty and paint; wet rooms are tiled. Plastering work: TCVN 9377-2:2012. Finishes should not be used to hide structural defects.',
+  refs:['t4085']},
+ {id:'fix',g:'Finishes',n:'Built-in fixtures',vn:'Tủ âm tường, kệ',s:'ok',
+  what:'Cupboards, shelves and niches built into the structure.',
+  pdf:'Recesses in walls weaken them and are avoided in modern houses.',
+  vnp:'Agreed. In Vietnam, built-in cupboards are usually joinery fixed to 110 mm walls rather than recesses cut into load-bearing walls. Never cut chases or niches into columns, beams or ground beams.',
+  refs:['t5574']}
+];
+const CI=Object.fromEntries(C.map((c,i)=>[c.id,i]));
+/* ---------- section drawing ---------- */
+const S={sel:'stair',fnd:'pile',bsm:false,lbl:true,tab:'section'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('bcState')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('bcState',JSON.stringify(S))}catch(e){}};
+const svg=$('secSvg');
+const R=(x,y,w,h,f,ex='')=>`<rect class="s" x="${x}" y="${y}" width="${w}" height="${h}" style="fill:${f};stroke:var(--ink)" stroke-width="1" ${ex}/>`;
+const G=650,F=[632,492,352],RF=212,xl=260,xr=880,xs=712;
+function hs(id,inner,lab){const c=C[CI[id]];return `<g class="hs${S.sel===id?' on':''}" data-c="${id}" tabindex="0" role="button" aria-label="${c.n}">${inner}${lab||''}</g>`}
+function oLab(side,tx,ty,ly,t){ // outer label with leader
+ if(side==='L'){const ex=200;return `<g class="lbl ol"><polyline points="${tx},${ty} ${ex+6},${ly} ${ex},${ly}"/><text x="${ex-4}" y="${ly+6}" text-anchor="end">${t}</text></g>`}
+ const ex=1000;return `<g class="lbl ol"><polyline points="${tx},${ty} ${ex-6},${ly} ${ex},${ly}"/><text x="${ex+4}" y="${ly+6}">${t}</text></g>`}
+const iLab=(x,y,t,a='start')=>`<g class="lbl il"><text class="halo" x="${x}" y="${y}" text-anchor="${a}">${t}</text></g>`;
+function draw(){
+ let o='';
+ const bs=S.bsm;
+ // soil and sidewalk
+ o+=`<rect x="0" y="${G}" width="1200" height="${880-G}" style="fill:var(--soil)"/>`;
+ o+=`<rect x="20" y="${G-6}" width="190" height="6" style="fill:var(--conc)"/>`;
+ o+=`<line x1="0" y1="${G}" x2="1200" y2="${G}" style="stroke:var(--ink)" stroke-width="1.5"/>`;
+ // foundation
+ let fd='';
+ const caps=[[238,54],[543,52],[858,54]];
+ if(bs){
+  fd+=R(250,806,652,20,'var(--conc)');
+  [280,400,520,640,760,872].forEach(x=>{fd+=R(x-5,826,10,48,'var(--conc)')});
+ }else if(S.fnd==='pile'){
+  caps.forEach(([x,w])=>{fd+=R(x,676,w,30,'var(--conc)');fd+=R(x+8,706,9,160,'var(--conc)');fd+=R(x+w-17,706,9,160,'var(--conc)')});
+ }else{
+  caps.forEach(([x,w])=>{const c=x+w/2;fd+=R(c-46,722,92,14,'var(--conc)');fd+=R(c-32,708,64,14,'var(--brick)');fd+=R(c-22,694,44,14,'var(--brick)');fd+=R(c-13,664,26,30,'var(--brick)')});
+ }
+ o+=hs('found',fd);
+ // fill or basement
+ if(bs){
+  o+=hs('basement',R(272,648,606,158,'var(--bg)')+`<text x="575" y="740" text-anchor="middle" style="font-size:18px;fill:var(--mute)">Basement · parking</text>`);
+  o+=R(250,640,22,166,'var(--conc)')+R(878,640,22,166,'var(--conc)');
+ }else{
+  o+=hs('fill',`<rect class="s" x="270" y="640" width="610" height="36" style="fill:var(--soil2)" />`+Array.from({length:20},(_,i)=>`<line x1="${280+i*30}" y1="674" x2="${296+i*30}" y2="644" style="stroke:var(--ink)" stroke-width=".6" opacity=".45"/>`).join(''));
+  o+=hs('gbeam',R(252,640,26,26,'var(--conc)')+R(554,640,28,26,'var(--conc)')+R(872,640,26,26,'var(--conc)'));
+ }
+ // ground slab
+ o+=hs('gslab',R(270,F[0],610,bs?10:8,'var(--conc)'));
+ // plinth + dpc
+ o+=hs('plinth',R(256,F[0],18,G-F[0],'var(--brick)')+R(876,F[0],18,G-F[0],'var(--brick)')+`<line class="ln" x1="232" y1="${G}" x2="232" y2="${F[0]}" style="stroke:var(--red)" stroke-width="1.5"/><line x1="226" y1="${G}" x2="238" y2="${G}" style="stroke:var(--red)"/><line x1="226" y1="${F[0]}" x2="238" y2="${F[0]}" style="stroke:var(--red)"/>`);
+ o+=hs('dpc',R(256,F[0]-4,18,4,'var(--ink)')+R(876,F[0]-4,18,4,'var(--ink)'));
+ // steps
+ o+=hs('steps',R(206,G-9,50,9,'var(--conc)')+R(230,G-18,26,9,'var(--conc)'));
+ // walls per storey
+ let w='',dr='',wi='',si='',li='',sh='';
+ for(let k=0;k<3;k++){
+  const fl=F[k],top=(k===0?F[1]:k===1?F[2]:RF)+8;
+  // left wall
+  if(k===0){const head=fl-88;w+=R(xl,top,10,head-8-top,'var(--brick)');
+   dr+=`<rect class="s" x="${xl+1}" y="${head}" width="8" height="${fl-4-head}" style="fill:var(--bg);stroke:var(--ink)"/><line x1="${xl+9}" y1="${head}" x2="${xl+40}" y2="${head+36}" style="stroke:var(--ink)" stroke-dasharray="4 3"/>`;
+   li+=R(xl-2,head-8,14,8,'var(--conc)');sh+=`<polygon class="s" points="${xl-2},${head-8} ${xl-26},${head-6} ${xl-26},${head-3} ${xl-2},${head-2}" style="fill:var(--conc);stroke:var(--ink)"/>`;
+  }else{const sill=fl-36,head=fl-88;
+   w+=R(xl,top,10,head-8-top,'var(--brick)')+R(xl,sill+4,10,fl-sill-4,'var(--brick)');
+   wi+=`<rect class="s" x="${xl+2}" y="${head}" width="6" height="${sill-head}" style="fill:var(--glass);stroke:var(--ink)"/>`;
+   si+=R(xl-6,sill,20,4,'var(--conc)');li+=R(xl-2,head-8,14,8,'var(--conc)');
+   sh+=`<polygon class="s" points="${xl-2},${head-8} ${xl-26},${head-6} ${xl-26},${head-3} ${xl-2},${head-2}" style="fill:var(--conc);stroke:var(--ink)"/>`;
+  }
+  // right wall
+  {const sill=fl-36,head=fl-88;
+   w+=R(xr,top,10,head-8-top,'var(--brick)')+R(xr,sill+4,10,fl-sill-4,'var(--brick)');
+   wi+=`<rect class="s" x="${xr+2}" y="${head}" width="6" height="${sill-head}" style="fill:var(--glass);stroke:var(--ink)"/>`;
+   si+=R(xr-4,sill,20,4,'var(--conc)');li+=R(xr-2,head-8,14,8,'var(--conc)');
+   sh+=`<polygon class="s" points="${xr+12},${head-8} ${xr+34},${head-6} ${xr+34},${head-3} ${xr+12},${head-2}" style="fill:var(--conc);stroke:var(--ink)"/>`;}
+ }
+ o+=hs('wall',w);o+=hs('door',dr);o+=hs('win',wi);o+=hs('sill',si);o+=hs('lintel',li);o+=hs('shade',sh);
+ // finishes (render strips and floor tiles)
+ let fi=`<rect class="s" x="${xl-3}" y="${RF-40}" width="3" height="${F[0]-RF+36}" style="fill:var(--bg);stroke:var(--ink)" stroke-width=".6"/><rect class="s" x="${xr+10}" y="${RF-40}" width="3" height="${F[0]-RF+36}" style="fill:var(--bg);stroke:var(--ink)" stroke-width=".6"/>`;
+ F.forEach(fl=>{fi+=`<rect class="s" x="270" y="${fl-3}" width="${fl===F[0]?610:xs-270}" height="3" style="fill:var(--bg);stroke:var(--ink)" stroke-width=".6"/>`});
+ o+=hs('finish',fi);
+ // floor slabs
+ let sl='';[F[1],F[2]].forEach(fl=>{sl+=R(270,fl,xs-270,8,'var(--conc)')});
+ o+=hs('slab',sl+iLab(300,F[2]+34,'Floor slab'));
+ // frame: column behind + beams
+ let fr=`<rect class="s" x="562" y="${RF}" width="14" height="${F[0]-RF}" style="fill:none;stroke:var(--ink)" stroke-dasharray="6 4"/>`;
+ [F[1],F[2],RF].forEach(fl=>{fr+=R(552,fl+8,34,16,'var(--conc)')+R(270,fl+8,22,14,'var(--conc)')});
+ o+=hs('frame',fr+iLab(592,RF+44,'Column (behind) and beams'));
+ // partition
+ o+=hs('part',R(440,F[1]+8,5,F[0]-F[1]-8,'var(--brick)')+R(440,F[2]+8,5,F[1]-F[2]-8,'var(--brick)')+iLab(451,F[0]-40,'Partition'));
+ // ceiling
+ o+=hs('ceil',`<line class="ln" x1="292" y1="${F[1]+30}" x2="552" y2="${F[1]+30}" style="stroke:var(--ink)" stroke-width="2" stroke-dasharray="8 4"/><line class="ln" x1="586" y1="${F[1]+30}" x2="${xs}" y2="${F[1]+30}" style="stroke:var(--ink)" stroke-width="2" stroke-dasharray="8 4"/>`+[320,400,480,620,690].map(x=>`<line x1="${x}" y1="${F[1]+8}" x2="${x}" y2="${F[1]+30}" style="stroke:var(--mute)"/>`).join('')+iLab(295,F[1]+54,'False ceiling'));
+ // fixture
+ o+=hs('fix',R(447,F[1]-82,30,82,'var(--bg)')+[1,2,3].map(i=>`<line x1="447" y1="${F[1]-82+i*20}" x2="477" y2="${F[1]-82+i*20}" style="stroke:var(--ink)"/>`).join('')+iLab(447,F[1]-92,'Built-in cupboard'));
+ // stairs: two storeys, dog-leg
+ let stp='';
+ [[F[0],F[1]],[F[1],F[2]]].forEach(([a,b])=>{
+  const mid=(a+b)/2,n=10,rh=(a-mid)/n,tw=9.4,x0=722;
+  let p=`M${x0},${a}`;for(let i=0;i<n;i++){p+=` v${-rh} h${i<n-1?tw:0}`}
+  const xe=x0+tw*(n-1);
+  stp+=`<path class="s" d="${p} L${xr},${mid} L${xr},${mid+8} L${xe+10},${mid+8} L${x0+4},${a+2} Z" style="fill:var(--conc);stroke:var(--ink)"/>`;
+  let q=`M${xe},${mid}`;for(let i=0;i<n;i++){q+=` v${-rh} h${i<n-1?-tw:0}`}
+  stp+=`<path d="${q} L${xs},${b}" style="fill:none;stroke:var(--ink)" stroke-dasharray="5 3"/>`;
+  stp+=`<line x1="${x0}" y1="${a-36}" x2="${xe}" y2="${mid-36}" style="stroke:var(--ink)" stroke-width="2"/>`;
+ });
+ o+=hs('stair',stp);
+ // roof
+ o+=hs('roof',R(xl,RF,xr-xl+10,8,'var(--conc)'));
+ o+=hs('weather',`<polygon class="s" points="270,${RF} 880,${RF} 880,${RF-5} 270,${RF-13}" style="fill:var(--bldg);stroke:var(--ink)"/><line x1="270" y1="${RF-15}" x2="880" y2="${RF-7}" style="stroke:var(--red)" stroke-width="2"/>`);
+ o+=hs('parapet',R(xl,RF-44,10,44,'var(--brick)')+R(xr,RF-44,10,44,'var(--brick)')+R(xl-4,RF-48,18,4,'var(--conc)')+R(xr-4,RF-48,18,4,'var(--conc)'));
+ o+=hs('drain',`<rect class="s" x="${xr}" y="${RF-9}" width="10" height="5" style="fill:var(--ink)"/><path class="s" d="M${xr+10},${RF-8} h34 v${G-RF-2} h8 v-4" style="fill:none;stroke:var(--blue)" stroke-width="5"/>`);
+ // outer labels
+ const L=[['parapet',xl,RF-30,RF-30,'Parapet'],['shade',xl-20,F[2]-92,F[2]-92,'Sunshade'],['sill',xl-4,F[2]-34,F[2]-30,'Sill'],['lintel',xl,F[1]-92,F[1]-92,'Lintel'],['win',xl+4,F[1]-60,F[1]-50,'Window'],['wall',xl+4,F[1]-16,F[1]+4,'External wall'],['door',xl+4,F[0]-50,F[0]-74,'Door'],['steps',222,G-10,F[0]-24,'Entrance steps'],['dpc',xl,F[0]-2,F[0]+22,'Damp-proof course'],['plinth',xl,F[0]+12,F[0]+62,'Plinth'],
+  bs?['basement',300,700,F[0]+102,'Basement']:['gbeam',254,656,F[0]+102,'Ground beam'],['found',S.fnd==='pile'&&!bs?240:250,bs?815:700,F[0]+148,S.fnd==='pile'||bs?'Foundation (piles)':'Foundation (strip)']];
+ const Rr=[['weather',840,RF-8,RF-60,'Waterproofing'],['roof',840,RF+5,RF-20,'Roof slab'],['drain',xr+47,330,330,'Rainwater pipe'],['finish',xr+12,420,420,'Finishes (render)'],['stair',820,F[1]+40,F[1]+40,'Stairs'],['gslab',840,F[0]+5,F[0]+40,'Ground floor slab'],
+  bs?null:['fill',840,660,F[0]+90,'Backfill']].filter(Boolean);
+ if(S.lbl){L.forEach(a=>{o+=hs(a[0],oLab('L',a[1],a[2],a[3],a[4]))});Rr.forEach(a=>{o+=hs(a[0],oLab('R',a[1],a[2],a[3],a[4]))})}
+ else o=o.replace(/<g class="lbl il">[\s\S]*?<\/g>/g,'');
+ svg.innerHTML=o;
+}
+const roSec=new ResizeObserver(()=>{$('secFig').classList.toggle('narrow',$('secFig').clientWidth<620)});roSec.observe($('secFig'));
+function card(){
+ const i=CI[S.sel],c=C[i];
+ $('card').innerHTML=`<div class="card"><div class="grp">${c.g} · ${i+1} of ${C.length}</div><h2>${c.n}</h2><div class="vn">${c.vn}</div>${tag(c.s)}
+ <h3>What it does</h3><p>${c.what}</p>
+ <h3>Source page says</h3><p class="pdf">${c.pdf}</p>
+ <h3>In Vietnam</h3><p class="vnp">${c.vnp}</p>
+ <h3>Documents</h3><ul class="refs">${c.refs.map(k=>`<li>${lnk(k)}</li>`).join('')}</ul>
+ <div class="nav2"><button class="btn" id="cPrev" aria-label="Previous component">← Previous</button><button class="btn" id="cNext" aria-label="Next component">Next →</button></div></div>`;
+ $('cPrev').onclick=()=>select(C[(i-1+C.length)%C.length].id);
+ $('cNext').onclick=()=>select(C[(i+1)%C.length].id);
+}
+function pick(){
+ const gs=[...new Set(C.map(c=>c.g))];
+ $('pick').innerHTML=gs.map(g=>`<h4>${g}</h4>`+C.filter(c=>c.g===g).map(c=>`<button data-c="${c.id}" aria-pressed="${S.sel===c.id}">${c.n}</button>`).join('')).join('');
+}
+function select(id){
+ if(id==='basement'&&!S.bsm){S.bsm=true;$('bsm').checked=true}
+ if((id==='fill'||id==='gbeam')&&S.bsm){S.bsm=false;$('bsm').checked=false}
+ S.sel=id;save();draw();card();pick();
+}
+svg.addEventListener('click',e=>{const g=e.target.closest('.hs');if(g)select(g.dataset.c)});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.hs');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(g.dataset.c);const n=svg.querySelector(`.hs[data-c="${g.dataset.c}"]`);n&&n.focus()}});
+$('pick').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(b)select(b.dataset.c)});
+$('fnd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.fnd=b.dataset.v;$('fnd').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b));save();draw()});
+$('bsm').addEventListener('change',e=>{S.bsm=e.target.checked;if(S.bsm&&(S.sel==='fill'||S.sel==='gbeam'))S.sel='basement';if(!S.bsm&&S.sel==='basement')S.sel='found';save();draw();card();pick()});
+$('lbls').addEventListener('change',e=>{S.lbl=e.target.checked;save();draw()});
+/* load path */
+const LP=[['weather','Rain, people and finishes load the roof.'],['roof','The roof slab spans to the beams.'],['frame','Beams pass the load to the columns, which carry it down floor by floor (in a load-bearing house, the walls do this).'],['slab','Each floor slab adds its own weight and live load.'],['gbeam','Ground beams tie the column bases and carry the ground-floor walls.'],['found','Pile caps and piles (or footings) spread the load into firm soil.']];
+let lpT=null;
+$('lpBtn').addEventListener('click',()=>{
+ const box=$('lpBox');box.hidden=false;if(S.bsm){S.bsm=false;$('bsm').checked=false}
+ $('lpList').innerHTML=LP.map(l=>`<li>${C[CI[l[0]]].n}: ${l[1]}</li>`).join('');
+ clearInterval(lpT);let k=0;const items=[...$('lpList').children];
+ const step=()=>{items.forEach((li,j)=>li.classList.toggle('on',j===k));S.sel=LP[k][0];draw();card();pick();k++;if(k>=LP.length)clearInterval(lpT)};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){k=LP.length-1;step();items.forEach(li=>li.classList.add('on'))}else{step();lpT=setInterval(step,1400)}
+});
+/* ---------- guide ---------- */
+const GF={q:'',st:'all'};
+function guide(){
+ const q=GF.q.toLowerCase();
+ const list=C.filter(c=>(GF.st==='all'||c.s===GF.st)&&(!q||(c.n+' '+c.vn+' '+c.what+' '+c.vnp).toLowerCase().includes(q)));
+ $('gGrid').innerHTML=list.length?list.map(c=>`<div class="gc"><div class="grp">${c.g}</div><h3>${c.n} ${tag(c.s)}</h3><div class="vn">${c.vn}</div><p>${c.what}</p><p><b>Vietnam:</b> ${c.vnp}</p><button class="btn" data-show="${c.id}">Show on the section</button></div>`).join(''):'<p>No component matches. Try another word.</p>';
+}
+$('gq').addEventListener('input',e=>{GF.q=e.target.value;guide()});
+$('gst').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;GF.st=b.dataset.v;$('gst').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b));guide()});
+$('gGrid').addEventListener('click',e=>{const b=e.target.closest('[data-show]');if(!b)return;select(b.dataset.show);show('section');window.scrollTo({top:$('section').offsetTop-70})});
+/* ---------- input binding helper ---------- */
+function bind(id,key,obj,fn){const r=$(id),n=$(id+'n');r.value=n.value=obj[key];
+ r.addEventListener('input',()=>{obj[key]=+r.value;n.value=r.value;fn()});
+ n.addEventListener('change',()=>{let v=+n.value;v=Math.min(+n.max,Math.max(+n.min,v||+n.min));obj[key]=v;n.value=r.value=v;fn()});}
+function segBind(id,obj,key,fn){const el=$(id);el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.v==String(obj[key])));
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;obj[key]=b.dataset.v;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b));fn()});}
+const chk=(st,t,s)=>`<li class="${st}"><i>${st==='p'?'✓':st==='f'?'✕':'!'}</i><div>${t}${s?`<small>${s}</small>`:''}</div></li>`;
+/* ---------- stairs ---------- */
+const SS={H:3500,R:175,T:260,W:900,U:'house',L:'2'};
+const SP={house:{H:3500,R:175,T:260,W:900,U:'house',L:'2'},pub:{H:3900,R:165,T:300,W:1200,U:'pub',L:'2'},esc:{H:3300,R:165,T:280,W:1200,U:'esc200',L:'2'},pdf:{H:3000,R:150,T:250,W:900,U:'house',L:'2'}};
+function stairs(){
+ const n=Math.max(2,Math.round(SS.H/SS.R)),r=SS.H/n,fl=+SS.L,per=[];let left=n;for(let i=0;i<fl;i++){const k=Math.round(left/(fl-i));per.push(k);left-=k}
+ const goings=n-fl,run=goings*SS.T,ang=Math.atan(r/SS.T)*180/Math.PI,blon=2*r+SS.T,maxF=Math.max(...per);
+ $('sBig').innerHTML=`${n} risers <small>× ${fmt(r,1)} mm</small>`;
+ $('sFacts').innerHTML=`<div class="fact b"><b>Treads</b>${goings} × ${SS.T} mm</div><div class="fact b"><b>Flights</b>${per.join(' + ')} risers</div><div class="fact a"><b>Total going (plan)</b>${fmt(run/1000,2)} m${fl>1?` <span style="font-size:15px;color:var(--mute)">over ${fl} flights</span>`:''}</div><div class="fact a"><b>Pitch</b>${fmt(ang,1)}°</div><div class="fact g"><b>2R + T</b>${fmt(blon)} mm</div>`;
+ const u=SS.U,L=[];
+ const rmax=u==='house'?190:u==='pub'?180:220,tmin=u==='pub'?280:250;
+ const src=u==='house'?'TCVN 13967 cl. 5.11; QCXDVN 05 Table 3.1 (housing)':u==='pub'?'QCXDVN 05 Table 3.1 (public buildings)':'QCVN 06 cl. 3.4.2';
+ L.push(chk(r<=rmax&&r>=50?'p':'f',`Riser ${fmt(r,1)} mm: limit 50 to ${rmax} mm`,src));
+ if(u==='pub')L.push(chk(SS.T>=280?'p':SS.T>=250?'w':'f',`Tread ${SS.T} mm: at least 280 mm`,'QCXDVN 05 Table 3.1; 250 mm is allowed where the floor area is under 100 m²'));
+ else L.push(chk(SS.T>=tmin?'p':'f',`Tread ${SS.T} mm: at least ${tmin} mm`,src));
+ L.push(chk(blon>=550&&blon<=700?'p':'f',`2R + T = ${fmt(blon)} mm: between 550 and 700 mm`,'QCXDVN 05 cl. 3.4.1.1; comfortable stairs sit near 600 to 640 mm'));
+ if(u!=='house'&&u!=='pub')L.push(chk(ang<=45?'p':'f',`Pitch ${fmt(ang,1)}°: no steeper than 1:1 (45°)`,'QCVN 06 cl. 3.4.2'));
+ const wmin=u==='house'?700:u==='esc200'?1200:u==='f11'?1350:900;
+ const wsrc=u==='house'?'TCVN 13967 cl. 5.11':u==='pub'?'QCVN 06 cl. 3.4.1, other cases (1.2 m if over 200 people on an upper floor)':'QCVN 06 cl. 3.4.1';
+ L.push(chk(SS.W>=wmin?'p':'f',`Flight width ${SS.W} mm: at least ${wmin} mm`,wsrc+'. Landings at least as wide as the flight.'));
+ L.push(chk(maxF<=16&&Math.min(...per)>=3?'p':maxF<=18?'w':'f',`Longest flight ${maxF} risers`,'Keep each flight between 3 and 16 to 18 risers; the exact QCVN 06 limit could not be confirmed. '+V));
+ L.push(chk('p',`Headroom: keep at least 2,000 mm clear above the pitch line`,'TCVN 13967 cl. 5.11; QCXDVN 05 cl. 3.4.1.3'));
+ L.push(chk('p','Guard height at least 900 mm on flights; 1,100 mm on landings and open edges','TCVN 13967 cl. 5.11; QCXDVN 05 Table 3.2'));
+ $('sChecks').innerHTML=L.join('');
+ drawStair(r,SS.T,per[0]);
+}
+function drawStair(r,t,k){
+ const s=$('sSvg'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const m=40,sc=Math.min((W-2*m-120)/(t*(k-1)+t),(H-2*m)/(r*k+2000));const x0=m+60,y0=H-m;
+ let p=`M${x0},${y0}`;for(let i=0;i<k;i++){p+=` v${-r*sc} h${t*sc}`}
+ const xe=x0+t*k*sc,ye=y0-r*k*sc,fs=W<520?13:15;
+ let o=`<path d="${p} V${y0} Z" style="fill:var(--conc);stroke:var(--ink)" stroke-width="1.5"/>`;
+ o+=`<line x1="${x0}" y1="${y0-r*sc}" x2="${xe-t*sc}" y2="${ye}" style="stroke:var(--red)" stroke-dasharray="6 4"/>`;
+ o+=`<line x1="${x0}" y1="${y0-r*sc-2000*sc}" x2="${xe-t*sc}" y2="${ye-2000*sc}" style="stroke:var(--blue)" stroke-dasharray="3 4"/><text class="halo" x="${x0+6}" y="${y0-r*sc-2000*sc-8}" style="font-size:${fs}px;fill:var(--blue)">2.0 m headroom line</text>`;
+ const bx=x0+t*sc,by=y0-r*sc;
+ o+=`<text class="halo" x="${x0-8}" y="${y0-r*sc/2+5}" text-anchor="end" style="font-size:${fs}px;fill:var(--ink)">R ${fmt(r,0)}</text>`;
+ o+=`<text class="halo" x="${bx-t*sc/2}" y="${by-8}" text-anchor="middle" style="font-size:${fs}px;fill:var(--ink)">T ${t}</text>`;
+ o+=`<text x="${W-m}" y="${m}" text-anchor="end" style="font-size:${fs}px;fill:var(--mute)">First flight: ${k} risers</text>`;
+ s.innerHTML=o;
+}
+const roSt=new ResizeObserver(()=>stairs());roSt.observe($('sSvg'));
+['sH:H','sR:R','sT:T','sW:W'].forEach(p=>{const[a,b]=p.split(':');bind(a,b,SS,stairs)});
+$('sU').value=SS.U;$('sU').addEventListener('change',e=>{SS.U=e.target.value;stairs()});
+segBind('sL',SS,'L',stairs);
+document.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{Object.assign(SS,SP[b.dataset.sp]);['H','R','T','W'].forEach(k=>{$('s'+k).value=$('s'+k+'n').value=SS[k]});$('sU').value=SS.U;$('sL').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x.dataset.v===SS.L));stairs()}));
+/* ---------- walls ---------- */
+const WS={L:5,H:3.3,O:2,B:'clay',T:'220',W:5,P:15};
+const UN={clay:{l:.22,h:.06,w:.105,jh:.012,jv:.01,g:18,n:'solid clay bricks'},hol:{l:.22,h:.06,w:.105,jh:.012,jv:.01,g:15,n:'2-hole clay bricks'},cb:{l:.22,h:.06,w:.105,jh:.012,jv:.01,g:20,n:'concrete bricks'},aac:{l:.6,h:.2,w:.1,jh:.003,jv:.003,g:6.5,n:'AAC blocks'}};
+function walls(){
+ const u=UN[WS.B],t=+WS.T/1000,area=Math.max(0,WS.L*WS.H-WS.O);
+ let per;if(WS.B==='aac'){per=(t/0.1)/((u.l+u.jv)*(u.h+u.jh))}else{const leaves=WS.T==='110'?1:WS.T==='220'?2:3;per=leaves/((u.l+u.jv)*(u.h+u.jh))}
+ const n=Math.ceil(per*area*(1+WS.W/100)),unitV=u.l*u.h*u.w,mort=Math.max(0,area*t-per*area*unitV),pl=area*2,plV=pl*WS.P/1000;
+ const self=t*u.g+2*WS.P/1000*18;
+ $('wBig').innerHTML=`${fmt(n)} <small>${u.n}</small>`;
+ $('wFacts').innerHTML=`<div class="fact b"><b>Net wall area</b>${fmt(area,2)} m²</div><div class="fact b"><b>Units per m²</b>${fmt(per,1)}</div><div class="fact a"><b>Mortar for laying</b>${fmt(mort,3)} m³</div><div class="fact a"><b>Plaster, both faces</b>${fmt(pl,1)} m² · ${fmt(plV,3)} m³</div><div class="fact r"><b>Self-weight with plaster</b>${fmt(self,2)} kN/m²</div><div class="fact r"><b>Weight of this wall</b>${fmt(self*area,1)} kN</div>`;
+ $('wNote').innerHTML=WS.T==='110'?'<b>110 mm wall.</b> Fine as a partition or infill in an RC frame. As a fire separation, TCVN 13967 clause 9.1.7 accepts at least 75 mm of non-load-bearing or 100 mm of load-bearing brickwork. Do not build a tall 110 mm wall without ties or stiffeners.':
+  WS.T==='220'?'<b>220 mm wall.</b> The usual external wall in Vietnam, and the equivalent of the source page\'s 230 mm wall. If it is load-bearing, an engineer must check it to TCVN 5573:2011 for crushing, buckling and wind.':
+  '<b>330 mm wall.</b> Used for load-bearing walls in older or taller masonry buildings and for plinth walls. Check the foundation width under it.';
+}
+['wL:L','wH:H','wO:O','wW:W','wP:P'].forEach(p=>{const[a,b]=p.split(':');bind(a,b,WS,walls)});
+$('wB').value=WS.B;$('wB').addEventListener('change',e=>{WS.B=e.target.value;walls()});
+segBind('wT',WS,'T',walls);
+const LS={W:1200,B:200};
+function lintel(){const L=LS.W+2*LS.B;$('lBig').innerHTML=`${fmt(L)} mm <small>lintel length</small>`;
+ const d=LS.W<=1200?'100 to 150':LS.W<=2000?'150 to 200':'200 or more, designed as a beam';
+ $('lTxt').innerHTML=`Opening ${fmt(LS.W)} mm plus ${LS.B} mm bearing each side. Usual depth for this span: ${d} mm. Width: the wall thickness (110 or 220 mm). Bearing of about 200 mm a side is common practice; ${LS.B<150?'<b style="color:var(--red)">under 150 mm is short for masonry.</b>':'this is adequate for a short span.'} Over 2 m, or with a floor load above, ask an engineer.`;}
+bind('lW','W',LS,lintel);bind('lB','B',LS,lintel);
+/* ---------- levels ---------- */
+const HS={F:3500,S:120,X:50,C:300,B:400,R:'2600'};
+function levels(){
+ const clear=HS.F-HS.S-HS.X-HS.C,under=HS.F-HS.S-HS.X-HS.B,min=+HS.R;
+ $('hBig').innerHTML=`${fmt(clear/1000,2)} m <small>clear height</small>`;
+ const L=[];
+ L.push(chk(clear>=min?'p':'f',`Clear height ${fmt(clear)} mm: at least ${fmt(min)} mm`,'TCVN 13967 cl. 5.9 (houses); QCVN 04 cl. 2.2.10 (apartments)'));
+ L.push(chk(under>=2000?'p':'f',`Under the deepest beam: ${fmt(under)} mm, at least 2,000 mm`,'TCVN 13967 cl. 5.14: 2 m clear below elements projecting more than 0.1 m'));
+ L.push(chk(HS.C>=200||HS.C===0?'p':'w',`Ceiling void ${HS.C} mm`,HS.C===0?'No false ceiling.':'Ducts and air-conditioning need about 250 to 400 mm; fans need about 2.3 m to the blades (practice).'));
+ if(HS.F>=4500)L.push(chk('w','A floor-to-floor height of 4.5 m or more may count as two storeys for planning','Check how the local rules and QCVN 01:2026 count storeys before you design a tall floor. '+V));
+ $('hChecks').innerHTML=L.join('');
+ const s=$('hSvg'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const m=26,sc=(H-2*m)/HS.F,x1=m+90,x2=W-m-10,y=v=>H-m-v*sc,fs=W<520?13:15;
+ let o=`<rect x="${x1}" y="${y(HS.F)}" width="${x2-x1}" height="${HS.S*sc}" style="fill:var(--conc);stroke:var(--ink)"/>`;
+ o+=`<rect x="${x1}" y="${y(HS.X)}" width="${x2-x1}" height="${HS.X*sc}" style="fill:var(--bldg);stroke:var(--ink)"/>`;
+ const bw=Math.min(90,(x2-x1)*.2),bx=x1+(x2-x1)*.62;
+ o+=`<rect x="${bx}" y="${y(HS.F-HS.S)}" width="${bw}" height="${HS.B*sc}" style="fill:var(--conc);stroke:var(--ink)"/>`;
+ if(HS.C>0)o+=`<line x1="${x1}" y1="${y(HS.F-HS.S-HS.C)}" x2="${x2}" y2="${y(HS.F-HS.S-HS.C)}" style="stroke:var(--ink)" stroke-width="2" stroke-dasharray="8 4"/>`;
+ const top=HS.F-HS.S-HS.C;
+ o+=`<line x1="${x1-30}" y1="${y(HS.X)}" x2="${x1-30}" y2="${y(top)}" style="stroke:${clear>=min?'var(--ok)':'var(--red)'}" stroke-width="3"/><text class="halo" x="${x1-36}" y="${(y(HS.X)+y(top))/2}" text-anchor="end" style="font-size:${fs}px;fill:var(--ink)">${fmt(clear)}</text>`;
+ o+=`<line x1="${x1}" y1="${y(min+HS.X)}" x2="${x2}" y2="${y(min+HS.X)}" style="stroke:var(--red)" stroke-dasharray="3 4"/><text class="halo" x="${x1+8}" y="${y(min+HS.X)-6}" style="font-size:${fs}px;fill:var(--red)">Minimum ${fmt(min/1000,1)} m</text>`;
+ o+=`<text class="halo" x="${bx+bw/2}" y="${y(HS.F-HS.S-HS.B)+18}" text-anchor="middle" style="font-size:${fs}px;fill:var(--ink)">beam</text>`;
+ o+=`<text class="halo" x="${x2-6}" y="${y(HS.F)+16}" text-anchor="end" style="font-size:${fs}px;fill:var(--ink)">slab ${HS.S}</text>`;
+ s.innerHTML=o;
+}
+const roH=new ResizeObserver(()=>levels());roH.observe($('hSvg'));
+['hF:F','hS:S','hX:X','hC:C','hB:B'].forEach(p=>{const[a,b]=p.split(':');bind(a,b,HS,levels)});
+$('hR').addEventListener('change',e=>{HS.R=e.target.value;levels()});
+const BS={L:4,T:'2',D:1};
+function slabE(){const m=BS.T==='1'?32:BS.T==='2'?42:11,h=BS.D/m*BS.L*1000,min=BS.T==='c'?80:70,hh=Math.max(min,Math.ceil(h/10)*10);
+ $('bBig').innerHTML=`${fmt(hh)} mm <small>first estimate</small>`;
+ $('bTxt').innerHTML=`h ≈ (D / m) × L = (${fmt(BS.D,1)} / ${m}) × ${fmt(BS.L,1)} m = ${fmt(h)} mm, rounded up to 10 mm. The coefficient m is ${BS.T==='1'?'30 to 35 for one-way slabs':BS.T==='2'?'40 to 45 for two-way slabs':'10 to 18 for cantilevers'}. This is the usual Vietnamese textbook rule for preliminary sizing, not a requirement of TCVN 5574:2018; the engineer confirms it with strength and deflection checks. ${hh>200?'<b>Over 200 mm: consider a secondary beam to cut the span.</b>':''}`;}
+bind('bL','L',BS,slabE);bind('bD','D',BS,slabE);segBind('bT',BS,'T',slabE);
+const RS={L:8,S:2};
+function roofF(){const f=RS.L*RS.S*10;$('rBig').innerHTML=`${fmt(f)} mm <small>fall</small>`;
+ $('rTxt').innerHTML=`${fmt(RS.L,1)} m at ${fmt(RS.S,1)}% needs the screed to rise ${fmt(f)} mm from the outlet to the high point. The source page's 1:50 equals 2%. A fall of 1 to 2% to the outlets is common practice in Vietnam ${V}. ${RS.S<1?'<b style="color:var(--red)">Below 1%, water ponds on a flat roof.</b>':''} A thick screed adds weight: at 20 kN/m³, the average screed here weighs about ${fmt((f/2+30)/1000*20,2)} kN/m².`;}
+bind('rL','L',RS,roofF);bind('rS','S',RS,roofF);
+/* ---------- source check ---------- */
+const SRC=[
+ ['A building has two main parts, substructure below ground and superstructure above, divided by the plinth.','Same definitions in Vietnamese practice (phần ngầm, phần thân). Basements are part of the substructure.','ok'],
+ ['Small buildings use strip footings of brick or stone on a concrete bed.','Only for light buildings on firm soil. Townhouses on soft soil usually use piles; design to TCVN 9362:2012 or TCVN 10304 after a soil investigation.','up'],
+ ['Plinth height usually 450, 600 or 750 mm.','No national figure. The approved plan and local architecture rules set the ground-floor level; TCVN 13967 cl. 5.13 asks for a consistent level along the street. 150 to 450 mm above the pavement is common.','up'],
+ ['Plinth wall 230 to 300 mm thick; plinth beam 150 mm thick.','Vietnamese walls are 220 or 330 mm. Ground beams are designed and are usually 300 to 500 mm deep.','up'],
+ ['Damp-proof course: 20 mm of 1:3 cement mortar with waterproofing compound at plinth level.','Consistent with common practice (cement-sand mortar M75 to M100 with admixture, 20 to 30 mm).','ok'],
+ ['Basement is a storey partly or fully below ground.','QCVN 06 cl. 1.4.57: more than half its height below planned ground level; otherwise a semi-basement. Minimum clear height 2.0 m.','fix'],
+ ['Load-bearing brick walls about 230 mm thick.','Vietnamese brick is 220 × 105 × 60 mm (TCVN 1451), giving 220 mm walls. Most townhouses use an RC frame with infill walls.','fix'],
+ ['Partition walls normally 100 mm, no foundation.','110 mm brick, 100 mm AAC or drywall in Vietnam. Correct that they need no footing, but the slab must carry them.','up'],
+ ['Parapet 115 or 230 mm thick, 600 to 900 mm high.','Too low where the roof is accessible: guards at least 1,100 mm, 1,400 mm at 9+ floors (QCXDVN 05 Table 3.2).','fix'],
+ ['Floor: 120 mm PCC 1:4:8 plus 20 mm 1:3 finish.','Vietnam specifies concrete by class: lean concrete B7.5, often 80 to 100 mm, then screed and tiles; wet rooms fall at least 2% (TCVN 13967).','up'],
+ ['Roof: RCC slab 120 mm, mix 1:1.5:3.','Specify a strength class such as B20 to TCVN 5574:2018; thickness by span.','up'],
+ ['Normal ceiling height 3,000 mm.','Vietnam sets minimum clear heights: 2.6 m habitable, 2.3 m kitchens and toilets, 2.0 m basements (TCVN 13967 cl. 5.9; QCVN 04 cl. 2.2.10).','fix'],
+ ['Lintel 150 mm deep, wall width 230 mm, at door height 2,100 mm.','Width 110 or 220 mm; depth by span; door heads often 2.2 to 2.4 m. Escape doors at least 1.9 m high and 0.8 m wide (QCVN 06 cl. 3.2.9).','up'],
+ ['Weathering course of lime concrete with brickbats, 1:50 fall, tiles in mortar with crude oil.','Obsolete. Use a membrane or coating, screed to fall, insulation (hollow bricks or board) and tiles. 1:50 (2%) fall is still typical.','up'],
+ ['Sunshade 450 to 600 mm wide, 150 mm past the opening each side.','Sizes fine. Projections over the street are limited by QCVN 01:2026 cl. 2.5.7 and local rules (nothing past the red line below 3.5 m).','up'],
+ ['Steps: rise 150 mm, tread 250 to 300 mm.','Within limits: housing riser ≤ 190 mm, tread ≥ 250 mm; public riser ≤ 180 mm, tread ≥ 280 mm (QCXDVN 05 Table 3.1).','ok'],
+ ['Dwelling houses should desirably have two stairs.','Not required for most Vietnamese houses; the number of exits depends on floors and use (TCVN 13967 cl. 9, QCVN 06 for larger buildings).','fix'],
+ ['Spiral stairs listed among common stairs.','Allowed for everyday use, but generally not accepted as an escape stair under QCVN 06.','ver'],
+ ['Columns, beams and the RC frame.','Missing from the source page; added here because it is the usual structure of Vietnamese townhouses.','add'],
+ ['Recesses in walls weaken them and are avoided.','Agreed; never cut chases into columns or beams.','ok']
+];
+$('srcTbl').innerHTML=SRC.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${tag(r[2])}</td></tr>`).join('');
+/* ---------- docs ---------- */
+const DG=[['Mandatory regulations (QCVN)',['q06','q04','q05','q01','q10','q10b']],['Design standards',['t13967','t9362','t10304','t10304n','t5574','t2737']],['Materials and construction',['t1451','t1450','t6477','t4085','t4085n','t4453','t4474','t13584']],['Sister pages',['sb','de']]];
+$('docLinks').innerHTML=DG.map(([h,ks])=>`<div class="lk"><h3>${h}</h3><ul>${ks.map(k=>`<li>${lnk(k)}<span>${D[k][2]}</span></li>`).join('')}</ul></div>`).join('');
+/* ---------- quiz ---------- */
+const QZ=[
+ {q:'Under QCVN 06, a basement (tầng hầm) is a storey with…',o:['Any part below ground','More than half its height below the planned ground level','Its floor below the pavement','Parking use'],a:1,e:'QCVN 06:2022 clause 1.4.57. A storey with at least half above ground is a semi-basement.'},
+ {q:'What is the standard Vietnamese solid clay brick size?',o:['230 × 110 × 70 mm','220 × 105 × 60 mm','190 × 90 × 90 mm','240 × 115 × 71 mm'],a:1,e:'TCVN 1451. It gives 110 mm and 220 mm walls, not the 230 mm of the source page.'},
+ {q:'Minimum clear height of a bedroom in a new house (TCVN 13967)?',o:['2.4 m','2.6 m','2.8 m','3.0 m'],a:1,e:'Clause 5.9: 2.6 m for habitable rooms, 2.3 m for kitchens and toilets, 2.0 m for basements. 3.0 m is the source page\'s "normal" height, not a rule.'},
+ {q:'Maximum riser for a stair in a house (QCXDVN 05, TCVN 13967)?',o:['150 mm','180 mm','190 mm','220 mm'],a:2,e:'190 mm for housing. 180 mm in public buildings; 220 mm is the QCVN 06 limit for escape stairs.'},
+ {q:'Accessible roof terrace on a 5-storey house: minimum guard height?',o:['600 mm','900 mm','1,100 mm','1,400 mm'],a:2,e:'QCXDVN 05 Table 3.2: 1,100 mm generally, 1,400 mm on loggias and terraces 9 or more floors up.'},
+ {q:'Which part ties pile caps together and supports the ground-floor walls?',o:['Lintel','Ground beam (giằng móng)','Sunshade','Parapet'],a:1,e:'Ground beams are usually 300 to 500 mm deep in townhouses, far more than the 150 mm in the source page.'},
+ {q:'Minimum clear size of an escape door (QCVN 06)?',o:['0.7 × 1.8 m','0.8 × 1.9 m','0.9 × 2.1 m','1.0 × 2.2 m'],a:1,e:'Clause 3.2.9: at least 1.9 m high and 0.8 m wide.'},
+ {q:'A roof falls 1:50 to the outlet. What slope is that?',o:['0.5%','1%','2%','5%'],a:2,e:'1 ÷ 50 = 2%. Over 10 m that is a 200 mm rise in the screed.'},
+ {q:'Does every Vietnamese house need two staircases?',o:['Yes, always','Only above 2 floors','No; it depends on floors and use (TCVN 13967 cl. 9)','Only with a basement'],a:2,e:'A pure residential house can use one open stair. Mixed-use houses and larger buildings may need protected stairs or two exits.'},
+ {q:'Fire resistance of load-bearing columns in a grade II building (QCVN 06 Table 4)?',o:['R 45','R 60','R 90','R 120'],a:2,e:'R 120 for grade I, R 90 for grade II, R 45 for grade III, R 15 for grade IV.'}
+];
+let qi=0,score=0;
+function quiz(){const box=$('qBox');
+ if(qi>=QZ.length){box.innerHTML=`<div class="progress"><div style="width:100%"></div></div><p class="q">You scored ${score} of ${QZ.length}.</p><p>${score===QZ.length?'All correct.':'Review the component guide and the source check, then try again.'}</p><button class="btn dark" id="qr">Start again</button>`;$('qr').onclick=()=>{qi=0;score=0;quiz()};return}
+ const q=QZ[qi];
+ box.innerHTML=`<div style="font-size:16px;color:var(--mute)">Question ${qi+1} of ${QZ.length}</div><div class="progress"><div style="width:${qi/QZ.length*100}%"></div></div><p class="q">${q.q}</p>${q.o.map((t,i)=>`<button class="opt" data-i="${i}">${t}</button>`).join('')}<div id="qf"></div>`;
+ box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;box.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===q.a)x.classList.add('right')});if(i===q.a)score++;else b.classList.add('wrong');
+  $('qf').innerHTML=`<div class="fb"><b>${i===q.a?'Correct.':'Not quite.'}</b> ${q.e}</div><button class="btn dark" style="margin-top:12px" id="qn">${qi===QZ.length-1?'See score':'Next question'}</button>`;$('qn').onclick=()=>{qi++;quiz()};$('qn').focus()});
+}
+/* ---------- tabs ---------- */
+const NAMES=[...document.querySelectorAll('nav.tabs button')].map(b=>b.dataset.tab);
+function show(id){if(!NAMES.includes(id))id='section';
+ document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));
+ document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));
+ if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+ if(id==='stairs')stairs();if(id==='levels')levels();}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});
+tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+/* ---------- init ---------- */
+if(!CI.hasOwnProperty(S.sel))S.sel='stair';
+$('bsm').checked=S.bsm;$('lbls').checked=S.lbl;$('fnd').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.v===S.fnd));
+draw();card();pick();guide();stairs();walls();lintel();levels();slabE();roofF();quiz();
+show(location.hash.slice(1)||'section');
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>

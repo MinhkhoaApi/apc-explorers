@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vietnam Building Setback Explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical planning-office guide; calm, exact, no hype.
+   IDEA: a red-line demarcation drawing (bản vẽ chỉ giới) you can operate.
+   PICTURE: a live street cross-section, red line, construction line, setback, balconies, 60° check.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red + construction blue, amber for setback; Arial 20px (requested).
+   LAYOUT: full width; section drawing + live answer first; tabs for table, projections, procedure, quiz. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:20px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,3.4vw,44px)}h2{font-size:30px}h3{font-size:22px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:16px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 18px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+@media(max-width:600px){#fig{height:360px}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:16px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:18px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:16px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:88px;font:18px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:18px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.btn{font:bold 17px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(44px,5vw,64px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:18px}
+.fact b{display:block;font-size:15px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:18px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:20px;margin-bottom:6px}.term p{font-size:18px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+td[data-r]{cursor:pointer;font-weight:bold;font-size:22px;white-space:nowrap}
+td[data-r]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+td.v0{color:var(--ok)}td.v3,td.v4{color:var(--amber);background:var(--amberbg)}td.v6{color:var(--red);background:var(--redbg)}
+td.hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 16px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fact.w{border-color:var(--red);background:var(--redbg)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:18px}.cmp thead th:first-child{width:22%}
+.bars{display:grid;gap:10px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:17px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:34px;line-height:34px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--blue)}.bar span.x{background:var(--amber)}
+.tl{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl li{position:relative;padding:22px 16px 0 0}.tl li::before{content:"";position:absolute;top:-13px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}.tl li.now::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block;font-size:18px}.tl span{font-size:17px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 200px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:17px;background:var(--bg)}
+.flow.house li{border-top-color:var(--red)}.flow.plan li{border-top-color:var(--ok)}
+.flow li b{display:block;font-size:18px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.check{list-style:none;padding:0;margin:10px 0}.check li{border-bottom:1px solid var(--line)}.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:18px}.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.tag{font-size:13px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+.codes td,.codes th{text-align:left;font-size:17px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:26px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}.lay h3{margin-bottom:4px}.lay .fig{height:400px;margin:10px 0}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:17px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:17px;margin:10px 0 0}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 14px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:24px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:20px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:18px}.lk li:last-child{border:0}
+.tpls{display:grid;gap:12px}.tpls details{border:1px solid var(--line);border-radius:10px;padding:0 16px}.tpls summary{cursor:pointer;font-weight:bold;padding:14px 0;min-height:44px}
+.tpls pre{white-space:pre-wrap;font:17px/1.6 Arial,sans-serif;background:var(--paper);padding:14px;border-radius:8px;margin:0 0 10px}.tpls .btn{margin-bottom:14px}
+.mini table{font-size:16px}.mini th,.mini td{padding:6px 8px}.mini td[data-r]{font-size:18px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:14px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.zones{display:grid;gap:14px}
+.zone{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.zone h3{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.key{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:18px}
+.k1{background:var(--red)}.k2{background:var(--amber)}.k3{background:var(--blue)}.k4{background:var(--ink);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:20px 0 0;border-left:4px solid var(--line)}
+.steps li{position:relative;padding:0 0 26px 28px}
+.steps li::before{content:"";position:absolute;left:-13px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.quiz{max-width:900px}
+.q{font-size:24px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:20px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:17px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){body{font-size:18px}.big{font-size:44px}th,td{padding:8px}td[data-r]{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Vietnam building setback explorer</h1>
+  <p>Enter the road width, building height and plot to see the red line, the construction line, the required setback and what may project beyond them. Compare Ho Chi Minh City and Hanoi rules, and follow the approval and permit steps. Updated for the 2025 Construction Law and QCVN 01:2026/BXD.</p>
+  <div class="chips"><span class="chip">QCVN 01:2021/BXD (to 31 Dec 2026)</span><span class="chip">QCVN 01:2026/BXD (from 1 Jan 2027)</span><span class="chip">Construction Law 135/2025/QH15</span><span class="chip">Decree 217/2026/ND-CP</span><span class="chip">HCMC Decision 81/2026</span><span class="chip">Hanoi Decision 73/2024</span></div>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="section" aria-selected="true">Section calculator</button>
+ <button role="tab" data-tab="setbacks" aria-selected="false">Setback table</button>
+ <button role="tab" data-tab="projections" aria-selected="false">Balconies and projections</button>
+ <button role="tab" data-tab="cities" aria-selected="false">HCMC vs Hanoi</button>
+ <button role="tab" data-tab="areas" aria-selected="false">New vs existing areas</button>
+ <button role="tab" data-tab="layouts" aria-selected="false">Plot layouts</button>
+ <button role="tab" data-tab="permits" aria-selected="false">Approvals and permits</button>
+ <button role="tab" data-tab="codes" aria-selected="false">Codes and standards</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+<!-- 1 CALCULATOR -->
+<section class="tab on" id="section" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="fig"><svg id="cad" role="img" aria-label="Street cross-section showing red lines, construction line, setback and building"></svg></div>
+   <div class="legend">
+    <span><i style="border-color:var(--red)"></i>Red line (chỉ giới đường đỏ)</span>
+    <span><i style="border-color:var(--blue)"></i>Construction line (chỉ giới xây dựng, CGXD)</span>
+    <span><b style="background:var(--amberbg);border:1px solid var(--amber)"></b>Setback zone, no building (khoảng lùi)</span>
+    <span><b style="background:var(--bldg);border:1px solid var(--blue)"></b>Building</span>
+   </div>
+  </div>
+  <aside class="panel pa" aria-label="Inputs and result">
+   <div class="presets" aria-label="Examples">
+    <button class="btn" data-p="10,12,2,0,0">Townhouse, 10 m road</button>
+    <button class="btn" data-p="16,20,3,0,0">Shophouse, 16 m road</button>
+    <button class="btn" data-p="20,26,4,0,0">Mid-rise, 20 m road</button>
+    <button class="btn" data-p="30,45,6,1,16">Tower on podium, 30 m road</button>
+   </div>
+   <div class="ctl"><label id="cityL">Location</label>
+    <div class="seg" id="city" role="radiogroup" aria-labelledby="cityL"><button data-c="vn" role="radio">Other provinces</button><button data-c="hcm" role="radio">Ho Chi Minh City</button><button data-c="hn" role="radio">Hanoi</button></div></div>
+   <div class="ctl"><label id="zoneL">Area type</label>
+    <div class="seg" id="zone" role="radiogroup" aria-labelledby="zoneL"><button data-z="old" role="radio">Existing area</button><button data-z="new" role="radio">New planned area</button></div></div>
+   <label class="tog"><input type="checkbox" id="p5"> Plot is in an approved 1/500 detailed plan</label>
+   <div class="ctl"><label for="road">Road width (lộ giới) <span>red line to red line</span></label>
+    <div class="row"><input type="range" id="road" min="4" max="40" step="0.5"><input type="number" id="roadN" min="4" max="40" step="0.5" aria-label="Road width in metres"></div></div>
+   <div class="ctl"><label for="ht">Building height <span>ground to highest point</span></label>
+    <div class="row"><input type="range" id="ht" min="4" max="80" step="0.5"><input type="number" id="htN" min="4" max="80" step="0.5" aria-label="Building height in metres"></div></div>
+   <div class="ctl"><label for="sw">Sidewalk width, your side <span>for balconies</span></label>
+    <div class="row"><input type="range" id="sw" min="0" max="8" step="0.5"><input type="number" id="swN" min="0" max="8" step="0.5" aria-label="Sidewalk width in metres"></div></div>
+   <div class="ctl"><label for="area">Plot area <span>m²</span></label>
+    <div class="row"><input type="range" id="area" min="10" max="1200" step="1"><input type="number" id="areaN" min="10" max="1200" step="1" aria-label="Plot area in square metres"></div></div>
+   <div class="ctl"><label for="fr">Plot frontage <span>m</span></label>
+    <div class="row"><input type="range" id="fr" min="2" max="30" step="0.1"><input type="number" id="frN" min="2" max="30" step="0.1" aria-label="Plot frontage in metres"></div></div>
+   <label class="tog"><input type="checkbox" id="pod"> Building has a podium (đế) and tower (tháp)</label>
+   <div class="ctl" id="podCtl" hidden><label for="hp">Podium height</label>
+    <div class="row"><input type="range" id="hp" min="4" max="40" step="0.5"><input type="number" id="hpN" min="4" max="40" step="0.5" aria-label="Podium height in metres"></div></div>
+   <label class="tog"><input type="checkbox" id="sun"> Show 60° daylight line (illustrative)</label>
+   <div class="result" aria-live="polite">
+    <div style="font-size:16px;color:var(--mute)">Minimum setback from the red line</div>
+    <div class="big" id="outBig">0 m</div>
+    <p class="verdict" id="outText"></p>
+    <div class="facts" id="outFacts"></div>
+    <div class="hint" id="outHint"></div>
+    <div class="mini scroll" style="margin-top:14px" id="miniMatrix"></div>
+   </div>
+  </aside>
+ <div class="terms ta">
+  <div class="term" style="border-color:var(--ink)"><h3>Road width (lộ giới)</h3><p>The planned width of the street between the two red lines, including sidewalks. It is the approved plan's figure, not today's paved width.</p></div>
+  <div class="term" style="border-color:var(--red)"><h3>Red line (chỉ giới đường đỏ)</h3><p>The boundary between your plot and public road land. Land in front of it belongs to the street, even if it is on an old title.</p></div>
+  <div class="term" style="border-color:var(--blue)"><h3>Construction line (CGXD)</h3><p>The line the main facade may not cross. It equals the red line when the setback is 0 m.</p></div>
+  <div class="term" style="border-color:var(--amber)"><h3>Setback (khoảng lùi)</h3><p>The distance between the red line and the construction line. It stays your land, but you may not build on it except permitted elements such as steps.</p></div>
+ </div>
+ </div>
+
+</section>
+
+<!-- 2 TABLE -->
+<section class="tab" id="setbacks" role="tabpanel">
+ <h2>Minimum setback by road width and building height</h2>
+ <p class="lead" style="margin-top:10px">Find your road width on the left and your building height across the top. Select any cell to open that case in the section calculator.</p>
+ <div class="scroll" id="bigMatrix"></div>
+ <div class="two" style="margin-top:8px">
+  <div class="note">
+   <h3 style="margin-bottom:8px">How to read it</h3>
+   <ul>
+    <li><b>Up to 19 m tall:</b> no setback on any road.</li>
+    <li><b>28 m or taller:</b> at least 6 m on every road, however wide.</li>
+    <li><b>In between:</b> the narrower the road, the bigger the setback. A road 22 m or wider needs none below 28 m.</li>
+    <li><b>Podium and tower:</b> each part is checked against its own height (QCVN 01:2026 clause 2.5.2.2), so a low podium can sit on the red line while the tower steps back.</li>
+    <li><b>Which streets:</b> QCVN 01:2026 applies this table to streets of district level (cấp khu vực) or higher; on smaller streets the detailed plan sets the setback.</li>
+    <li><b>Height</b> is measured from the approved ground level to the highest point, roof structures included; antennas, lightning rods, solar panels, tanks and flues are not counted.</li>
+   </ul>
+  </div>
+  <div class="warn">
+   <h3 style="margin-bottom:8px">Check before you rely on it</h3>
+   <p>This table is confirmed against the official text of QCVN 01:2026/BXD (Table 7), and matches QCVN 01:2021/BXD as published by LuatVietnam. Earlier guides split the middle band into 22 to 25 m and 25 to 28 m; the original version of this page did too, and its calculator disagreed with its own table at the edges. Both now read from one table.</p>
+   <p style="margin:0">A detailed plan (quy hoạch chi tiết) or an urban design rule for your street can set a different setback. The certified red-line drawing for your plot always wins.</p>
+  </div>
+ </div>
+</section>
+
+<!-- 3 PROJECTIONS -->
+<section class="tab" id="projections" role="tabpanel">
+ <h2>What may cross the red line or the construction line</h2>
+ <p class="lead" style="margin-top:10px">Each lettered zone on the drawing matches a rule on the right.</p>
+ <div class="two">
+  <div>
+   <div class="fig" style="height:clamp(360px,55vh,560px)"><svg id="proj" role="img" aria-label="Diagram of projection zones at the red line"></svg></div>
+  </div>
+  <div class="zones">
+   <div class="zone"><h3><span class="key k1">A</span>From sidewalk up to 3.5 m</h3>
+    <p>Nothing may project past the red line, except:</p>
+    <ul><li>Rainwater downpipes, up to <b>0.2 m</b>, if neatly finished.</li><li>Window sills, mouldings and decoration from <b>1.0 m</b> above the sidewalk, up to <b>0.2 m</b>.</li></ul></div>
+   <div class="zone"><h3><span class="key k2">B</span>Above 3.5 m, setback 0 m</h3>
+    <p>Balconies, eaves and sunshades may project past the red line by the lesser of:</p>
+    <ul><li>The limit for the road width in the table below, and</li><li>The sidewalk width minus <b>1.0 m</b>.</li></ul>
+    <p style="margin:0">They may not be enclosed into a room or loggia.</p></div>
+   <div class="zone"><h3><span class="key k3">C</span>Inside the setback</h3>
+    <p style="margin:0">Steps, vehicle ramps, sills, mouldings and door leaves may sit in the setback. Balconies, eaves and sunshades may project up to <b>1.4 m</b> beyond the construction line, never past the red line, and may not be enclosed.</p></div>
+   <div class="zone"><h3><span class="key k4">D</span>Below ground</h3>
+    <p style="margin:0">Basements, footings, piles, anchors and septic tanks must stay entirely behind the red line. Nothing may extend under the sidewalk or road.</p></div>
+  </div>
+ </div>
+ <h3 style="margin:28px 0 10px">Maximum projection past the red line (zone B)</h3>
+ <div class="scroll"><table style="max-width:820px">
+  <thead><tr><th>Road width (lộ giới)</th><th>Other provinces <span class="flag">Verify</span></th><th>Hanoi, Decision 73/2024</th></tr></thead>
+  <tbody id="projTable"></tbody>
+ </table></div>
+ <p style="font-size:17px;color:var(--mute);margin-top:10px;max-width:80ch">QCVN 01:2026/BXD (clause 2.5.7) no longer gives projection distances: it says projections must not block traffic, pedestrians, trees, utilities or fire access, must never pass the red line where the building is set back, and must follow the local architecture rules. Hanoi's figures are from Decision 73/2024/QĐ-UBND. The "other provinces" column is the older national table as commonly cited; I could not confirm it. For Ho Chi Minh City, check Decision 81/2026/QĐ-UBND, whose balcony figures I could not read.</p>
+ <div class="note" id="projLive"></div>
+</section>
+
+<!-- 4 CITIES -->
+<section class="tab" id="cities" role="tabpanel">
+ <h2>Ho Chi Minh City and Hanoi compared</h2>
+ <p class="lead" style="margin-top:10px">Both cities apply the national setback table, then add their own architecture rules (quy chế quản lý kiến trúc). Those local rules usually decide how many floors a townhouse may have. Pick a city in the calculator to apply its checks to your plot.</p>
+ <div class="scroll"><table class="cmp">
+  <thead><tr><th>Topic</th><th>Ho Chi Minh City</th><th>Hanoi</th></tr></thead>
+  <tbody>
+   <tr><th>Governing rule</th><td>Decision 81/2026/QĐ-UBND, signed 19 Oct 2026, in force 29 Oct 2026. Replaces Decision 56/2021 and Ba Ria-Vung Tau's Decision 64/2025.</td><td>Decision 73/2024/QĐ-UBND, signed 31 Dec 2024, in force 10 Jan 2025.</td></tr>
+   <tr><th>Floors by road width</th><td>Road 16 m or wider: 6 floors. 6 to under 16 m: 4 floors, plus 1 with a bonus factor. 3.5 to under 6 m: 3 floors, plus 1 with a bonus factor. Under 3.5 m: 3 floors. <span class="flag">News summary</span></td><td>Alley under 6 m: the front row may have at most 4 floors. Rows behind it must stay under a 60° line and within the planned height. Old streets (phố cũ): typically 4 to 6 floors, about 16 to 22 m.</td></tr>
+   <tr><th>Smallest buildable plot</th><td>Standard plot: at least 36 m², with frontage and depth of at least 3 m. Smaller plots: roof height capped at 11.6 to 13.6 m.</td><td>Under 15 m²: no separate permit. Over 15 m² but with a side under 3 m: 1 floor, under 4.5 m tall. Merging plots is encouraged.</td></tr>
+   <tr><th>Building coverage</th><td>100% up to 50 m², 90% at 100 m², 70% at 200 m², 60% at 300 m², 50% at 500 m², 40% at 1,000 m². <span class="flag">News summary</span></td><td>Follows QCVN 01: 100% up to 90 m², 90% at 100 m², 70% at 200 m², 60% at 300 m², 50% at 500 m², 40% at 1,000 m² or more.</td></tr>
+   <tr><th>Balconies past the red line</th><td>Not confirmed. Check Article 15 of Decision 81/2026.</td><td>Road under 12 m: 0.9 m. 12 to 19 m: 1.2 m. Over 19 m: 1.4 m. Nothing below 3.5 m.</td></tr>
+   <tr><th>Mezzanine and roof structure</th><td>One mezzanine is not counted as a floor if it is no more than 65% of the floor below. A roof structure (tum) is not counted if it is no more than 30% of the roof slab. A roof stair cover must sit at least 3.5 m behind the construction line and be no more than 3 m high.</td><td>A tum used only for stairs, tanks or machinery is not counted as a floor. <span class="flag">Verify</span></td></tr>
+   <tr><th>Basement</th><td>Where the plan approved before 1 Jan 2010 is silent, one basement may be allowed for a house.</td><td>Up to 3 basement levels. The ramp edge must be at least 0.3 m from the plot boundary. The ground floor may be at most 1.2 m above natural ground.</td></tr>
+   <tr><th>Heritage cores</th><td>The 930 ha central area, Thu Thiem and nine plans in former Thu Duc have their own appendices.</td><td>Old Quarter (phố cổ): level I zone is kept or restored as is; level II zone, rear rows under 16 m. High-rise in the historic inner city only with an approved urban design.</td></tr>
+   <tr><th>Look up your plot</th><td><a href="https://thongtinquyhoach.hochiminhcity.gov.vn/ban-do-quy-hoach" target="_blank" rel="noopener noreferrer">thongtinquyhoach.hochiminhcity.gov.vn</a></td><td><a href="https://quyhoach.hanoi.vn" target="_blank" rel="noopener noreferrer">quyhoach.hanoi.vn</a></td></tr>
+  </tbody>
+ </table></div>
+
+ <div class="two" style="margin-top:28px">
+  <div>
+   <h3>Ho Chi Minh City: maximum floors by road width</h3>
+   <div class="bars" id="hcmBars"></div>
+   <p style="font-size:16px;color:var(--mute);margin-top:10px">Blue: basic floors. Amber: extra floor allowed with a bonus factor. Applies to standard plots in existing housing areas and never above the approved zoning plan.</p>
+  </div>
+  <div>
+   <h3>Hanoi: houses on an alley under 6 m</h3>
+   <div class="fig" style="height:440px"><svg id="hnSvg" role="img" aria-label="Diagram of Hanoi alley rule: front row up to 4 floors, rear rows under a 60 degree line"></svg></div>
+   <p style="font-size:16px;color:var(--mute);margin-top:10px">Schematic only. The decision says rear rows step back at 60°; confirm the exact reference point with the ward before designing.</p>
+  </div>
+ </div>
+ <div class="warn"><p style="margin:0">The two city decisions are long and partly behind paywalls. Figures marked "News summary" come from press reports of Decision 81/2026; the rest come from the decisions' published text. Always confirm with the certified planning information for your plot.</p></div>
+</section>
+
+<!-- AREAS -->
+<section class="tab" id="areas" role="tabpanel">
+ <h2>New planned areas and existing neighbourhoods</h2>
+ <p class="lead" style="margin-top:10px">QCVN 01:2026/BXD sets stricter, more uniform rules for new development (clause 2.5) and allows flexible rules for existing neighbourhoods being upgraded (clause 2.6). A redevelopment of 3 ha or more inside an existing area must follow the new-area rules (clause 2.6.1.10). Switch the area type in the calculator to apply these checks.</p>
+ <div class="two" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+  <div><h3 style="margin-bottom:8px">New planned area (khu quy hoạch mới)</h3><div class="fig" style="height:400px"><svg id="newSvg" role="img" aria-label="Plan view of a new area: regular lots, uniform setback, row houses up to 60 m long, 4 m rear gap"></svg></div></div>
+  <div><h3 style="margin-bottom:8px">Existing area (khu dân cư hiện hữu)</h3><div class="fig" style="height:400px"><svg id="oldSvg" role="img" aria-label="Plan view of an existing area: irregular lots, alleys, setbacks matching the street, fire access at least 4 m"></svg></div></div>
+ </div>
+ <p style="font-size:16px;color:var(--mute);margin-top:10px">Plan views, schematic and not to scale.</p>
+ <div class="scroll" style="margin-top:18px"><table class="cmp">
+  <thead><tr><th>Topic</th><th>New planned area</th><th>Existing area</th></tr></thead>
+  <tbody>
+   <tr><th>Which rules apply</th><td>QCVN 01 clause 2.5 in full, plus the approved detailed plan (1/500) of the area or project.</td><td>QCVN 01 clause 2.6, the zoning plan, and the city architecture rules. In HCMC, areas without a 1/500 plan are permitted under Decision 81/2026 directly.</td></tr>
+   <tr><th>Setback from the red line</th><td>National setback table (Table 7) on district-level streets or larger. Hanoi: row houses not on the red line sit at least 2 m behind it; villas at least 3 m.</td><td>The detailed plan may set different setbacks, as long as the street stays consistent (clause 2.6.4). New houses must line up with their neighbours.</td></tr>
+   <tr><th>Lot frontage</th><td>At least 5 m on roads with a red-line width of 19 m or more; at least 4 m on narrower roads (clauses 2.5.6.1 and 2.5.6.2).</td><td>No national minimum. HCMC: standard plot at least 36 m² with sides of at least 3 m. Hanoi: under 15 m² cannot get a separate permit.</td></tr>
+   <tr><th>Row houses</th><td>A row with two street faces is at most 60 m long (clause 2.5.6.3). Rear faces of row houses on the same lot at least 4 m apart (clause 2.5.1.1). Hanoi: same style, floor height and roof along a row of about 60 m.</td><td>Existing rows stay; infill must match neighbours' height, balconies and facade rhythm (Hanoi Decision 73/2024, Article 6).</td></tr>
+   <tr><th>Distance between buildings</th><td>Under 46 m tall: long sides at least half the height and at least 7 m apart; ends at least a third of the height and at least 4 m. 46 m or taller: 25 m and 15 m (clause 2.5.1).</td><td>Set in the detailed plan, provided fire safety is met, fire access roads are at least 4 m wide, and rooms keep natural light and air (clause 2.6.5).</td></tr>
+   <tr><th>Plot coverage for houses</th><td>Table 8: 100% up to 90 m², falling to 40% at 1,000 m² or more. Hanoi villas: at most 60%.</td><td>Houses up to 25 m tall on plots up to 100 m² may cover 100% (clause 2.6.6.2). Floor area ratio may replace coverage and height controls (clause 2.6.6.4). HCMC applies its own table (100% only up to 50 m²).</td></tr>
+   <tr><th>Floors and height</th><td>Set by the detailed plan. Hanoi encourages taller buildings with lower coverage and more greenery; villas at most 4 floors.</td><td>HCMC: by road width, 3 to 6 floors. Hanoi: alley under 6 m, front row at most 4 floors; old streets 4 to 6 floors; villages typically 1 to 3 floors, at most 5.</td></tr>
+   <tr><th>Green space</th><td>At least 2 m² of public green space per person in a residential unit (clause 2.2.3.1); 20% of apartment lots and 30% of public-service lots green (clause 2.5.5).</td><td>Public land and green space are increased step by step towards new-area targets (clause 2.6.1.2).</td></tr>
+   <tr><th>Projections and eaves</th><td>HCMC: in new urban areas, on commercial streets with sidewalks over 3 m, eaves may project up to 2.0 m, at least 3.5 m above the sidewalk. <span class="flag">Summary</span></td><td>Hanoi: balconies 0.9, 1.2 or 1.4 m by road width, none below 3.5 m. HCMC: smaller floor area ratio in alleys under 3.5 m (minus 0.5). <span class="flag">Summary</span></td></tr>
+   <tr><th>Drainage and power</th><td>Separate wastewater drainage required (clause 2.10.2.1). New low-voltage lines and lighting go underground in designated centres (clause 2.13.2.3).</td><td>Combined sewers are converted step by step to semi-separate or separate systems; overhead lines moved underground over time.</td></tr>
+  </tbody>
+ </table></div>
+ <h2 class="sub" id="p500">Areas with an approved 1/500 detailed plan</h2>
+ <p class="lead">A detailed plan at 1/500 (quy hoạch chi tiết 1/500) fixes each lot's boundary, red line, construction line, land use, coverage, floors, height, floor area ratio and utility connections. Where one is approved, it is the main reference for your design and permit.</p>
+ <ol class="flow plan">
+  <li><b>General plan</b>City or provincial master plan (quy hoạch chung).</li>
+  <li><b>Zoning plan 1/2000</b>Zones, densities, height ranges (quy hoạch phân khu).</li>
+  <li><b>Detailed plan 1/500</b>Lot-by-lot indicators, red line, construction line.</li>
+  <li><b>Design and permit</b>Your design must match the lot's indicators; the permit checks this.</li>
+ </ol>
+ <p style="font-size:16px;color:var(--mute);margin:0 0 14px">QCVN 01 and the city architecture rules frame every level: a plan cannot breach QCVN, and the city rules fill in what the plan leaves open.</p>
+ <div class="scroll"><table class="cmp">
+  <thead><tr><th>Question</th><th>What applies</th></tr></thead>
+  <tbody>
+   <tr><th>Which numbers win?</th><td>The approved 1/500 plan's indicators for your lot. The tables on this page (setbacks, floors by road width, coverage) are the defaults used where no detailed plan exists or the plan is silent. HCMC Decision 81/2026 says areas without a 1/500 plan are permitted under the decision directly, and floors may never exceed the approved zoning plan.</td></tr>
+   <tr><th>Is a building permit still needed? (before 1 Jul 2026)</th><td>Under the 2014 Construction Law as amended in 2020 (Article 89.2.h), houses under 7 floors in urban or housing projects with an approved 1/500 plan were exempt, with the investor sending a start notice and the design. The Ministry of Construction said this does not cover people who bought a lot to build their own house: they still needed a permit.</td></tr>
+   <tr><th>Is a building permit still needed? (from 1 Jul 2026)</th><td>Article 43 of the 2025 Construction Law no longer lists a 1/500 exemption. Houses under 7 floors and 500 m² are exempt only outside urban development areas and areas with architecture rules, so a house inside a planned urban area generally needs a permit. Works in projects whose feasibility study has been appraised and approved are exempt; the investor must send a start notice and the design dossier before building. <span class="flag">Summary</span></td></tr>
+   <tr><th>What the permit checks</th><td>That the design matches the urban or rural plan, the urban design and the architecture rules (Article 44, 2025 law), meets QCVN, and stays within the red line and construction line.</td></tr>
+   <tr><th>Want different numbers?</th><td>Apply for a local adjustment (điều chỉnh cục bộ) under the Urban and Rural Planning Law 47/2024 (Articles 45 to 47). All conditions must be met: no change to the area's scope, function, population or density; no overload of roads and services; QCVN still met. Residents in and next to the area are consulted first. Otherwise a full revision is needed. <span class="flag">Summary</span></td></tr>
+   <tr><th>Who approves the plan</th><td>Usually the provincial People's Committee; a commune may approve a plan wholly inside it if it has the capacity (Article 41, Law 47/2024). <span class="flag">Summary</span></td></tr>
+   <tr><th>Plans approved under older codes</th><td>A plan approved before QCVN 01:2026 takes effect (1 Jan 2027) keeps its indicators unless it is adjusted; I could not confirm the transitional clause, so check with the planning authority. <span class="flag">Verify</span></td></tr>
+  </tbody>
+ </table></div>
+ <div class="note"><h3 style="margin-bottom:8px">What to do</h3>
+  <ol style="margin:0">
+   <li>Look up the plan for your lot on the city portal and ask the ward for its planning information.</li>
+   <li>Design to the lot's indicators, not to the default tables.</li>
+   <li>Check whether you need a permit or only a start notice, then file it.</li>
+   <li>If the design needs other numbers, seek a local plan adjustment before applying.</li>
+  </ol></div>
+ <div class="warn"><p style="margin:0">QCVN 01:2026 clauses are from the official text, in force from 1 Jan 2027; QCVN 01:2021 applies until then. Hanoi and HCMC items marked "Summary" come from secondary summaries of the decisions. Check the detailed plan for your specific area.</p></div>
+</section>
+
+<!-- LAYOUTS -->
+<section class="tab" id="layouts" role="tabpanel">
+ <h2>Plot layouts by house type</h2>
+ <p class="lead" style="margin-top:10px">Typical ground-floor layouts on the plot, drawn to scale from the street. Red is the red line, blue dashes the construction line, green the open space. Plot sizes are examples; the rules beside each come from the sources on this page.</p>
+ <div class="lays" id="lays"></div>
+ <div class="warn"><p style="margin:0">Room layouts are illustrative. Front and rear setbacks, coverage and floors for a real plot come from its planning information and the city rules.</p></div>
+</section>
+
+<!-- 5 PERMITS -->
+<section class="tab" id="permits" role="tabpanel">
+ <h2>From planning indicators to a building permit</h2>
+ <p class="lead" style="margin-top:10px">The Construction Law 135/2025/QH15 and Decree 217/2026/NĐ-CP have applied since 1 July 2026, replacing the 2014 law and Decree 175/2024. District governments no longer exist, so permits for houses now come from the commune or ward.</p>
+
+ <h2 class="sub">Track A: a family house (nhà ở riêng lẻ)</h2>
+ <ol class="flow house">
+  <li><b>Get planning information</b>Ask the ward or the city planning portal for the zoning, road width, red line, construction line and planning indicators (density, floors, height).</li>
+  <li><b>Design the house</b>Prepare drawings that meet QCVN 01, QCVN 06 (fire) and the city's architecture rules. Larger houses need a licensed designer.</li>
+  <li><b>Check if you are exempt</b>Under 7 floors and under 500 m² total floor area, outside areas under special management, a permit may not be needed. Most urban plots in HCMC and Hanoi are in managed areas. In an approved 1/500 plan, design to the plan's lot indicators.</li>
+  <li><b>Apply for the permit</b>File online on the National Public Service Portal or at the commune service centre. Decision within 7 working days of a complete file.</li>
+  <li><b>Build and complete</b>Notify the start of works, build to the permit, keep the permit on site, then do acceptance and update the land title.</li>
+ </ol>
+
+ <h2 class="sub">Track B: a project (dự án, công trình)</h2>
+ <ol class="flow">
+  <li><b>Planning indicators</b>Planning information or certificate: land use, density, height, FAR, setbacks.</li>
+  <li><b>Investment approval</b>Investment policy decision where the Investment Law requires one.</li>
+  <li><b>Plan and concept</b>Detailed plan 1/500 or a master plan (tổng mặt bằng) and architecture scheme approved.</li>
+  <li><b>Appraisals</b>Feasibility study or basic design appraised by the construction authority, plus fire safety design and environmental procedures.</li>
+  <li><b>Detailed design</b>Technical and construction drawings, appraised where required.</li>
+  <li><b>Permit or exemption</b>Building permit unless the project is exempt (for example, a feasibility study already appraised).</li>
+  <li><b>Construction to handover</b>Start notice, supervision, acceptance, as-built records.</li>
+ </ol>
+ <p style="font-size:16px;color:var(--mute)">Track B is a general sequence; the exact steps depend on capital source, project group and location.</p>
+
+ <div class="two" style="margin-top:20px">
+  <div>
+   <h2 class="sub" style="margin-top:0">Permit dossier checklist</h2>
+   <p style="font-size:18px;color:var(--mute);margin:0">Tick items as you prepare them; your progress is kept in this browser. <span class="tag req">Required</span> items are named in the decree; <span class="tag typ">Typical</span> items are what designers and wards usually expect.</p>
+   <p id="ckCount" style="font-weight:bold;margin:12px 0 0"></p>
+   <ul class="check" id="ckList"></ul>
+  </div>
+  <div>
+   <h2 class="sub" style="margin-top:0">What the explanatory report covers</h2>
+   <p style="font-size:18px;color:var(--mute)">The design report (thuyết minh thiết kế) explains the drawings. A typical outline for a house:</p>
+   <ol style="font-size:18px">
+    <li><b>General information:</b> owner, address, land parcel, land title, legal basis.</li>
+    <li><b>Site:</b> location, area, frontage, road width, red line, construction line, existing conditions.</li>
+    <li><b>Planning indicators:</b> required against proposed coverage, floors, height, setbacks and floor area, in a table.</li>
+    <li><b>Architecture:</b> layout by floor, elevations, materials, colours.</li>
+    <li><b>Structure:</b> foundations, frame, loads, codes used, protection of neighbouring buildings.</li>
+    <li><b>Building services:</b> water supply, drainage, electricity, ventilation, links to public networks.</li>
+    <li><b>Fire safety:</b> escape routes, fire separation, equipment.</li>
+    <li><b>Area schedule:</b> floor area of each floor and the total.</li>
+   </ol>
+   <p style="font-size:16px;color:var(--mute)">A typical outline, not an official template.</p>
+  </div>
+ </div>
+
+ <h2 class="sub" id="templates">Sample drawings, forms and source documents</h2>
+ <p class="lead">Official sources first. Links marked "Secondary" go to legal databases or news, because I could not find an official download for that item.</p>
+ <div class="links">
+  <div class="lk"><h3>Laws, decrees and codes</h3><ul>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/46-bxd-kem.pdf" target="_blank" rel="noopener noreferrer">QCVN 01:2026/BXD, full text (PDF)</a> <span class="tag req">Official</span></li>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Xay-dung/QCVN-01-2021-BXD-quy-hoach-xay-dung-919063.aspx" target="_blank" rel="noopener noreferrer">QCVN 01:2021/BXD</a> <span class="tag typ">Secondary</span></li>
+   <li><a href="https://qlda.gxd.vn/van-ban/luat/luat-xay-dung-135-2025" target="_blank" rel="noopener noreferrer">Construction Law 135/2025/QH15</a> <span class="tag typ">Secondary</span></li>
+   <li><a href="https://cdn.haiphong.gov.vn/gov-hpg/6866/tintuc/2026/7/nghi-dinh-217_2026_nd-cp639189458744453590.pdf" target="_blank" rel="noopener noreferrer">Decree 217/2026/NĐ-CP with form appendix (PDF)</a> <span class="tag req">Official</span></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/01/luat47.pdf" target="_blank" rel="noopener noreferrer">Urban and Rural Planning Law 47/2024/QH15 (PDF)</a> <span class="tag req">Official</span></li>
+   <li><a href="https://moc.gov.vn/vn/Pages/Vanbanphapluat.aspx" target="_blank" rel="noopener noreferrer">Ministry of Construction: legal documents and QCVN list</a> <span class="tag req">Official</span></li>
+  </ul></div>
+  <div class="lk"><h3>City rules and planning maps</h3><ul>
+   <li><a href="https://phapluat.gov.vn/legal-documents/99bf2b60-d282-11f1-b112-85154cd7cd8f" target="_blank" rel="noopener noreferrer">HCMC Decision 81/2026/QĐ-UBND</a> <span class="tag req">Official</span></li>
+   <li><a href="https://hethongphapluat.com/quyet-dinh-73-2024-qd-ubnd-ve-quy-che-quan-ly-kien-truc-thanh-pho-ha-noi.html" target="_blank" rel="noopener noreferrer">Hanoi Decision 73/2024/QĐ-UBND</a> <span class="tag typ">Secondary</span></li>
+   <li><a href="https://thongtinquyhoach.hochiminhcity.gov.vn/ban-do-quy-hoach" target="_blank" rel="noopener noreferrer">HCMC planning map</a> <span class="tag req">Official</span></li>
+   <li><a href="https://quyhoach.hanoi.vn" target="_blank" rel="noopener noreferrer">Hanoi planning map</a> <span class="tag req">Official</span></li>
+  </ul></div>
+  <div class="lk"><h3>Forms and filing</h3><ul>
+   <li><a href="https://dichvucong.gov.vn" target="_blank" rel="noopener noreferrer">National Public Service Portal: file the permit online</a> <span class="tag req">Official</span></li>
+   <li><a href="https://thuvienphapluat.vn/phap-luat/tai-ve-don-xin-cap-giay-phep-xay-dung-nha-o-rieng-le-moi-nhat-2026-dieu-kien-cap-giay-phep-xay-dung-406822-260173.html" target="_blank" rel="noopener noreferrer">Permit application form for a house, 2026 (download)</a> <span class="tag typ">Secondary</span></li>
+   <li><a href="https://thuvienphapluat.vn/chinh-sach-phap-luat-moi/vn/ho-tro-phap-luat/tu-van-phap-luat/108820/ho-so-de-nghi-cap-giay-phep-xay-dung-doi-voi-nha-o-rieng-le-nam-2026" target="_blank" rel="noopener noreferrer">House permit dossier explained, 2026</a> <span class="tag typ">Secondary</span></li>
+   <li><a href="https://thuvienphapluat.vn/phap-luat-nha-dat/tai-ve-don-de-nghi-cap-lai-giay-phep-xay-dung-doi-voi-nha-o-rieng-le-moi-nhat-nam-2026-15496.html" target="_blank" rel="noopener noreferrer">Form to re-issue a house permit, 2026</a> <span class="tag typ">Secondary</span></li>
+  </ul></div>
+  <div class="lk"><h3>Sample drawings</h3><ul>
+   <li><a href="https://tuoitre.vn/so-xay-dung-tphcm-huong-dan-ho-so-xay-nha-o-rieng-le-dien-mien-va-phai-cap-giay-phep-xay-dung-100260710134513821.htm" target="_blank" rel="noopener noreferrer">HCMC Department of Construction: drawing set for exempt and permitted houses (Jul 2026)</a> <span class="tag typ">News</span></li>
+   <li><a href="https://tuoitre.vn/tp-hcm-cong-bo-mau-ban-ve-thiet-ke-nha-o-rieng-le-20230113213151287.htm" target="_blank" rel="noopener noreferrer">HCMC sample house drawings, under 250 m² or under 3 floors (2023)</a> <span class="tag typ">News</span></li>
+  </ul>
+  <p style="font-size:16px;color:var(--mute);margin:8px 0 0">I found no official download for current sample drawings. Provincial People's Committees publish sample designs for households to use; ask your ward or the city Department of Construction for the current set. The plot layouts on this page show what each sheet needs.</p></div>
+ </div>
+
+ <h3 style="margin:26px 0 8px">Text templates to copy</h3>
+ <p style="font-size:18px;color:var(--mute);margin:0 0 10px">Drafts in Vietnamese to adapt. They are not official forms: use the decree's form for the application itself.</p>
+ <div class="tpls" id="tpls"></div>
+
+ <h2 class="sub">Getting a certified red-line drawing</h2>
+ <p class="lead">A certified red-line drawing (bản vẽ chỉ giới đường đỏ) fixes the red line, the construction line and the setback for your plot. Wards and designers often ask for it before a permit application.</p>
+ <ol class="steps">
+  <li><h3>Prepare the dossier (chuẩn bị hồ sơ)</h3>
+   <ul>
+    <li>A written application signed by the land user or the company's legal representative.</li>
+    <li>A certified copy of the land use right certificate ("sổ đỏ" or "sổ hồng") or the investment decision.</li>
+    <li>Two copies of a survey map at 1/200 to 1/500, prepared by a licensed survey firm. <span class="flag">Verify</span> The original page said it must be under 24 months old; I could not confirm that.</li>
+    <li>A notarised power of attorney, if an agent applies for you.</li>
+   </ul></li>
+  <li><h3>Submit it (nộp hồ sơ)</h3>
+   <p>File it during working hours with the provincial planning authority (in Ho Chi Minh City, the Department of Planning and Architecture) or the local People's Committee that handles planning. You receive an appointment slip (phiếu hẹn) with the return date.</p></li>
+  <li><h3>Collect the result (nhận kết quả)</h3>
+   <p style="margin:0">On the appointment date, collect the certified drawing showing the red line, the construction line and any road-widening offsets. It is the legal basis for your building permit application.</p></li>
+ </ol>
+ <div class="warn"><p style="margin:0">Which office receives the dossier differs by province and changed when district-level government was abolished from 1 July 2025. Confirm the current receiving office and documents with your ward or province before you file.</p></div>
+ <div class="note"><h3 style="margin-bottom:8px">Look it up online first</h3>
+  <p>In Ho Chi Minh City you can check planning zones and road-widening lines on the official map.</p>
+  <a class="btn dark" style="display:inline-flex;align-items:center;text-decoration:none" href="https://thongtinquyhoach.hochiminhcity.gov.vn/ban-do-quy-hoach" target="_blank" rel="noopener noreferrer">Open the HCMC planning map</a>
+  <p style="margin:10px 0 0;font-size:16px;overflow-wrap:anywhere">thongtinquyhoach.hochiminhcity.gov.vn</p></div>
+
+</section>
+
+<!-- 6 CODES -->
+<section class="tab" id="codes" role="tabpanel">
+ <h2>Which codes and standards apply</h2>
+ <p class="lead" style="margin-top:10px">QCVN regulations are mandatory. TCVN standards become mandatory when a QCVN or the design brief cites them. The timeline shows what changed recently.</p>
+ <ol class="tl" id="timeline"></ol>
+ <div class="scroll"><table class="codes">
+  <thead><tr><th>Code</th><th>Subject</th><th>Why it matters here</th></tr></thead>
+  <tbody id="codeRows"></tbody>
+ </table></div>
+ <div class="warn"><p style="margin:0">Checked against official or published text: QCVN 01:2026/BXD, the Construction Law 135/2025, Decree 217/2026 and the two city decisions. The other code editions are listed from my knowledge and marked <span class="flag" style="margin:0">Verify</span>; check the Ministry of Construction's list at <a href="https://moc.gov.vn" target="_blank" rel="noopener noreferrer">moc.gov.vn</a> before citing them.</p></div>
+</section>
+
+<!-- 5 QUIZ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz">
+  <h2>Test yourself</h2>
+  <p class="lead" style="margin-top:10px">Ten questions on setbacks, city rules and permits. You see the explanation after every answer.</p>
+  <div id="quizBox"></div>
+ </div>
+</section>
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> <a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/46-bxd-kem.pdf" target="_blank" rel="noopener noreferrer">QCVN 01:2026/BXD official text</a> (Circular 46/2026/TT-BXD, 30 Jun 2026); <a href="https://thuvienphapluat.vn/TCVN/Xay-dung/QCVN-01-2021-BXD-quy-hoach-xay-dung-919063.aspx" target="_blank" rel="noopener noreferrer">QCVN 01:2021/BXD</a>; <a href="https://luatvietnam.vn/tin-van-ban-moi/tu-01-7-2026-nha-o-rieng-le-duoi-7-tang-duoc-mien-giay-phep-xay-dung-186-106122-article.html" target="_blank" rel="noopener noreferrer">Construction Law 135/2025 permit exemptions</a>; <a href="https://xaydung247.com/van-ban/nghi-dinh-217-2026-nd-cp/" target="_blank" rel="noopener noreferrer">Decree 217/2026/NĐ-CP</a>; <a href="https://luatvietnam.vn/xay-dung/quyet-dinh-81-2026-qd-ubnd-tp-ho-chi-minh-quy-che-quan-ly-kien-truc-do-thi-454291-d2.html" target="_blank" rel="noopener noreferrer">HCMC Decision 81/2026</a> and <a href="https://tuoitre.vn/nha-o-tai-tphcm-co-lo-gioi-tu-16m-tro-len-duoc-phep-xay-toi-da-6-tang-100261130175434907.htm" target="_blank" rel="noopener noreferrer">Tuoi Tre summary</a>; <a href="https://hethongphapluat.com/quyet-dinh-73-2024-qd-ubnd-ve-quy-che-quan-ly-kien-truc-thanh-pho-ha-noi.html" target="_blank" rel="noopener noreferrer">Hanoi Decision 73/2024</a>; <a href="https://dantri.com.vn/bat-dong-san/tu-xay-nha-trong-khu-dan-cu-co-phai-xin-giay-phep-xay-dung-20250922061422729.htm" target="_blank" rel="noopener noreferrer">Ministry of Construction answer on 1/500 exemptions (Dan Tri)</a>; <a href="https://thuonggiaonline.vn/8-truong-hop-duoc-mien-giay-phep-xay-dung-tu-172026-post568613.html" target="_blank" rel="noopener noreferrer">2025 law Article 43 summary</a>; <a href="https://thuvienphapluat.vn/van-ban/Xay-dung-Do-thi/Luat-Quy-hoach-do-thi-ba-nong-thon-2024-so-47-2024-QH15-583645.aspx" target="_blank" rel="noopener noreferrer">Urban and Rural Planning Law 47/2024</a>. Related pages: <a href="../density/" target="_blank" rel="noopener noreferrer">Density Explorer</a> and <a href="../far/" target="_blank" rel="noopener noreferrer">Flexible FAR Explorer</a>, <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Natural Ventilation Explorer</a>.</p>
+ <p style="margin:0">Checked on 5 Dec 2026. This page is a learning aid, not legal advice. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against the official text. The 60° daylight line is for illustration only and is not a check this page applies from QCVN 01:2021.</p>
+</div></footer>
+
+<script>
+{
+const HB=[{lab:'Under 19 m',max:19},{lab:'19 to under 22 m',max:22},{lab:'22 to under 28 m',max:28},{lab:'28 m or taller',max:Infinity}];
+const RB=[{lab:'Under 19 m',say:'narrower than 19 m',max:19,v:[0,3,4,6]},{lab:'19 to under 22 m',say:'19 to under 22 m wide',max:22,v:[0,0,3,6]},{lab:'22 m or wider',say:'22 m or wider',max:Infinity,v:[0,0,0,6]}];
+const PT=[{max:7,p:0},{max:12,p:0.9,inc:true},{max:15,p:1.2,inc:true},{max:Infinity,p:1.4}];
+const projHN=w=>w<12?0.9:(w<=19?1.2:1.4);
+const band=(v,b)=>b.findIndex(x=>v<x.max);
+const setback=(w,h)=>RB[band(w,RB)].v[band(h,HB)];
+const projRoad=(w,c)=>c==='hn'?projHN(w):PT.find(t=>t.inc?w<=t.max:w<t.max).p;
+const DEN={vn:[[90,100],[100,90],[200,70],[300,60],[500,50],[1000,40]],hcm:[[50,100],[100,90],[200,70],[300,60],[500,50],[1000,40]]};
+function density(a,c){const t=DEN[c==='hcm'?'hcm':'vn'];if(a<=t[0][0])return t[0][1];for(let i=1;i<t.length;i++)if(a<=t[i][0]){const[a0,d0]=t[i-1],[a1,d1]=t[i];return d0+(d1-d0)*(a-a0)/(a1-a0)}return 40}
+const floorsOf=h=>Math.max(1,Math.round((h-3.6)/3.3)+1);
+function hcmFloors(w){return w>=16?[6,0]:w>=6?[4,1]:w>=3.5?[3,1]:[3,0]}
+const fmt=n=>(Math.round(n*10)/10).toString().replace(/\.0$/,'');
+const $=id=>document.getElementById(id);
+
+const S={road:18,ht:20,sw:4,pod:false,hp:12,sun:false,city:'hcm',area:60,fr:4,zone:'old',p5:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem('setbackState')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('setbackState',JSON.stringify(S))}catch(e){}};
+
+/* ---------- matrix ---------- */
+function matrix(ri,hi){
+ return '<table><thead><tr><th>Road width ↓ / Height →</th>'+HB.map(h=>`<th>${h.lab}</th>`).join('')+'</tr></thead><tbody>'+
+  RB.map((r,i)=>`<tr><th>${r.lab}</th>`+r.v.map((v,j)=>`<td tabindex="0" data-r="${i}" data-h="${j}" class="v${v}${i===ri&&j===hi?' hit':''}" aria-label="Road ${r.lab}, height ${HB[j].lab}: ${v} metres">${v} m</td>`).join('')+'</tr>').join('')+'</tbody></table>';
+}
+const REP_R=[14,20,26],REP_H=[15,20,25,35];
+function pickCell(td){S.road=REP_R[+td.dataset.r];S.ht=REP_H[+td.dataset.h];if(S.pod&&S.hp>S.ht-3)S.hp=Math.max(4,S.ht-3);syncInputs();update();show('section');}
+document.addEventListener('click',e=>{const td=e.target.closest('td[data-r]');if(td)pickCell(td)});
+document.addEventListener('keydown',e=>{const td=e.target.closest&&e.target.closest('td[data-r]');if(td&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickCell(td)}});
+
+/* ---------- inputs ---------- */
+const pairs=[['road','roadN'],['ht','htN'],['sw','swN'],['hp','hpN'],['area','areaN'],['fr','frN']];
+function syncInputs(){
+ const swMax=Math.max(0,Math.floor((S.road-3)/2*2)/2);
+ S.sw=Math.min(S.sw,swMax);$('sw').max=$('swN').max=swMax;
+ $('hp').max=$('hpN').max=Math.max(4,S.ht-3);S.hp=Math.min(S.hp,Math.max(4,S.ht-3));
+ pairs.forEach(([a,b])=>{$(a).value=S[a];$(b).value=S[a]});
+ document.querySelectorAll('#city button').forEach(b=>b.setAttribute('aria-checked',b.dataset.c===S.city));
+ document.querySelectorAll('#zone button').forEach(b=>b.setAttribute('aria-checked',b.dataset.z===S.zone));
+ $('pod').checked=S.pod;$('p5').checked=S.p5;$('podCtl').hidden=!S.pod;$('sun').checked=S.sun;
+}
+pairs.forEach(([a,b])=>{
+ $(a).addEventListener('input',()=>{S[a]=+$(a).value;syncInputs();update()});
+ $(b).addEventListener('change',()=>{let v=+$(b).value;if(isNaN(v))v=S[a];v=Math.min(+$(b).max,Math.max(+$(b).min,v));S[a]=v;syncInputs();update()});
+});
+$('pod').addEventListener('change',()=>{S.pod=$('pod').checked;syncInputs();update()});
+$('sun').addEventListener('change',()=>{S.sun=$('sun').checked;update()});
+$('p5').addEventListener('change',()=>{S.p5=$('p5').checked;update()});
+document.querySelectorAll('#city button').forEach(b=>b.addEventListener('click',()=>{S.city=b.dataset.c;syncInputs();update()}));
+document.querySelectorAll('#zone button').forEach(b=>b.addEventListener('click',()=>{S.zone=b.dataset.z;syncInputs();update()}));
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{const p=b.dataset.p.split(',').map(Number);Object.assign(S,{road:p[0],ht:p[1],sw:p[2],pod:!!p[3],hp:p[4]||S.hp});syncInputs();update()}));
+
+/* ---------- derived values ---------- */
+function calc(){
+ const ri=band(S.road,RB),hi=band(S.ht,HB),sbT=RB[ri].v[hi];
+ const hp=S.pod?Math.min(S.hp,S.ht-3):0;
+ const sbP=S.pod?setback(S.road,hp):sbT;
+ const pRoad=projRoad(S.road,S.city),pBeyondRed=Math.min(pRoad,Math.max(0,S.sw-1));
+ const pFront=sbP===0?pBeyondRed:Math.min(1.4,sbP);
+ return {ri,hi,sbT,sbP,hp,pRoad,pBeyondRed,pFront};
+}
+
+/* ---------- result panel ---------- */
+function update(){
+ save();
+ const c=calc();
+ const big=$('outBig');big.textContent=c.sbT+' m';big.classList.toggle('zero',c.sbT===0);
+ const W=fmt(S.road),H=fmt(S.ht);
+ $('outText').textContent=c.sbT===0
+  ? `On a ${W} m road, a ${H} m building may be built right up to the red line. The construction line and the red line are the same.`
+  : `On a ${W} m road, a ${H} m building must keep its front at least ${c.sbT} m behind the red line. That strip stays your land but cannot be built on.`;
+ const f=[];
+ if(S.pod) f.push(['a','Podium ('+fmt(c.hp)+' m) and tower ('+H+' m)',`Podium setback ${c.sbP} m, tower setback ${c.sbT} m`]);
+ f.push(['b','Construction line (CGXD)',c.sbP===0?'On the red line':`${c.sbP} m inside your plot, measured from the red line`]);
+ f.push(['a','Balconies above 3.5 m',c.sbP===0
+  ?(c.pBeyondRed>0?`Up to ${fmt(c.pBeyondRed)} m past the red line (road limit ${fmt(c.pRoad)} m, sidewalk ${fmt(S.sw)} m − 1 m)`:`None past the red line (${c.pRoad===0?'road under 7 m':'sidewalk too narrow: needs more than 1 m'})`)
+  :`Up to ${fmt(c.pFront)} m beyond the construction line, inside the setback`]);
+ f.push(['r','Below ground','Basements and foundations stay behind the red line']);
+ const den100=S.zone==='old'&&S.city!=='hcm'&&S.area<=100&&S.ht<=25,den=den100?100:density(S.area,S.city),fl=floorsOf(S.ht),foot=S.area*den/100,gfa=foot*fl,depth=S.area/S.fr;
+ f.push(['g','Plot coverage (mật độ xây dựng)',`${den100?'Existing area, house up to 25 m on a plot up to 100 m² (QCVN 01:2026, 2.6.6.2): ':''}Up to ${Math.round(den)}% of ${fmt(S.area)} m², a footprint of about ${Math.round(foot)} m². At about ${fl} floors that is about ${Math.round(gfa)} m² of floor area (estimate, before setbacks)`]);
+ if(S.zone==='new'){const need=S.road>=19?5:4;
+  f.push([S.fr<need?'w':'g','New area: plot frontage',`At least ${need} m on a road ${S.road>=19?'19 m or wider':'under 19 m'} (QCVN 01:2026, 2.5.6). Your plot: ${fmt(S.fr)} m${S.fr<need?', too narrow':''}.`]);
+  f.push(['b','New area: floors and setbacks',S.city==='hn'?'Set by the approved detailed plan. Hanoi: row houses not on the red line at least 2 m behind it; villas at most 60% coverage, 4 floors, 3 m from the red line and 2 m from side boundaries.':'Set by the approved detailed plan (1/500) of the area or project. Rows at most 60 m long; rear faces at least 4 m apart.']);}
+ if(S.zone==='old'&&S.city==='hcm'){const[b,x]=hcmFloors(S.road),std=S.area>=36&&S.fr>=3&&depth>=3;
+  if(!std)f.push([S.ht>13.6?'w':'a','HCMC: non-standard plot',`Under 36 m² or a side under 3 m, so the roof height is capped at 11.6 to 13.6 m.${S.ht>13.6?' Your height is over this cap.':''}`]);
+  else f.push([fl>b+x?'w':'g','HCMC: floors on this road',`Up to ${b} floors${x?` (${b+x} with a bonus factor)`:''} on a ${fmt(S.road)} m road. Your height is about ${fl} floors${fl>b+x?', which is over the limit':''}.`]);}
+ if(S.zone==='old'&&S.city==='hn'){
+  if(S.area<15)f.push(['w','Hanoi: plot too small','Plots under 15 m² cannot get a separate permit; merging with a neighbour is encouraged.']);
+  else if(S.fr<3||depth<3)f.push([S.ht>4.5?'w':'a','Hanoi: narrow plot','A side under 3 m limits the house to 1 floor under 4.5 m.']);
+  else if(S.road<6)f.push([fl>4?'w':'g','Hanoi: alley under 6 m',`The front row may have at most 4 floors. Your height is about ${fl} floors.`]);
+  else f.push(['b','Hanoi: floors','Set by the zoning plan and street design for your plot.']);}
+ if(S.p5)f.push(['w','Approved 1/500 plan','The plan\'s indicators for your lot (setback, coverage, floors, height) override the default values here. Use them for design and the permit. See "New vs existing areas".']);
+ f.push(['b','Building permit',S.p5?'Inside a planned urban area a permit is generally needed under the 2025 law, unless your house is part of a project with an approved feasibility study (then the investor sends a start notice).':fl<7&&gfa<500?'Under 7 floors and 500 m²: may be exempt outside specially managed areas. Most urban plots in HCMC and Hanoi are managed, so check with your ward.':'A building permit is needed (7 floors or more, or 500 m² or more of floor area).']);
+ if(S.sun){const lim=1.732*(S.road+c.sbT);f.push([S.ht>lim?'r':'g','60° daylight line (illustrative)',S.ht>lim?`The top crosses the line (limit about ${fmt(lim)} m at this facade)`:`The building stays under the line (limit about ${fmt(lim)} m)`])}
+ $('outFacts').innerHTML=f.map(([k,t,v])=>`<div class="fact ${k}"><b>${t}</b>${v}</div>`).join('');
+ $('outHint').textContent=hint(c);
+ $('miniMatrix').innerHTML=matrix(c.ri,c.hi);
+ $('bigMatrix').innerHTML=matrix(c.ri,c.hi);
+ $('projLive').innerHTML=`<b>Your current case:</b> road ${W} m, sidewalk ${fmt(S.sw)} m, setback ${c.sbP} m. `+
+  (c.sbP===0?`Balconies may project <b>${fmt(c.pBeyondRed)} m</b> past the red line.`:`Balconies may project <b>${fmt(c.pFront)} m</b> beyond the construction line, inside the setback.`);
+ drawCad();
+}
+function hint(c){
+ const r=RB[c.ri],v=r.v[c.hi];
+ if(v>0){
+  const out=[];
+  for(let j=c.hi-1;j>=0;j--)if(r.v[j]<v){out.push(`Keeping the building under ${HB[j].max} m would cut the setback to ${r.v[j]} m.`);break}
+  for(let i=c.ri+1;i<RB.length;i++)if(RB[i].v[c.hi]<v){out.push(`On a road ${RB[i].say}, this height would need ${RB[i].v[c.hi]} m.`);break}
+  return out.join(' ')||'From 28 m up, 6 m applies on every road.';
+ }
+ for(let j=c.hi+1;j<HB.length;j++)if(r.v[j]>0)return `Reaching ${HB[j-1].max} m or more on this road triggers a ${r.v[j]} m setback.`;
+ return 'No setback applies.';
+}
+
+/* ---------- section drawing ---------- */
+const svgCad=$('cad');
+function drawCad(){
+ const Wp=svgCad.clientWidth,Hp=svgCad.clientHeight;if(!Wp||!Hp)return;
+ const c=calc(),W=S.road,H=S.ht,sw=S.sw,D=16,small=Wp<560,fs=small?13:15;
+ const xMin=-2.5,xMax=W+6+D,yMax=Math.max(H,18)+1;
+ const padL=12,padR=small?70:100,top=100,bot=96;
+ const k=Math.min((Wp-padL-padR)/(xMax-xMin),(Hp-top-bot)/yMax);
+ const X=m=>padL+(m-xMin)*k,Y=m=>Hp-bot-m*k,g=Y(0);
+ const xF=W+c.sbP,xT=W+c.sbT,xB=xF+D;
+ let o=`<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="context-stroke" style="fill:var(--ink)"/></marker>
+ <pattern id="soil" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" style="stroke:var(--soil)" stroke-width="2"/></pattern></defs>`;
+ // setback zone
+ if(c.sbP>0)o+=`<rect x="${X(W)}" y="${top-38}" width="${X(xF)-X(W)}" height="${g-top+38}" style="fill:var(--amberbg)"/>`;
+ if(S.pod&&c.sbT>c.sbP)o+=`<rect x="${X(xF)}" y="${top-10}" width="${X(xT)-X(xF)}" height="${Y(c.hp)-top+10}" style="fill:var(--amberbg)" opacity=".7"/>`;
+ // ground + soil
+ o+=`<rect x="0" y="${g}" width="${Wp}" height="14" fill="url(#soil)"/><line x1="0" y1="${g}" x2="${Wp}" y2="${g}" style="stroke:var(--ink)" stroke-width="2"/>`;
+ // road & sidewalks
+ o+=`<rect x="${X(sw)}" y="${g-4}" width="${Math.max(0,X(W-sw)-X(sw))}" height="4" style="fill:var(--road)"/>`;
+ o+=`<rect x="${X(0)}" y="${g-7}" width="${X(sw)-X(0)}" height="7" style="fill:var(--line);stroke:var(--mute)" stroke-width="1"/>`;
+ o+=`<rect x="${X(W-sw)}" y="${g-7}" width="${X(W)-X(W-sw)}" height="7" style="fill:var(--line);stroke:var(--mute)" stroke-width="1"/>`;
+ if(X(W-sw)-X(sw)>110)o+=`<text x="${(X(sw)+X(W-sw))/2}" y="${g-12}" text-anchor="middle" font-size="${fs}" class="halo" style="fill:var(--mute)">Carriageway</text>`;
+ // person for scale
+ if(sw>=1){const px=X(W-sw/2),hr=Math.max(3,0.14*k);o+=`<g style="stroke:var(--ink)" stroke-width="2" fill="none"><circle cx="${px}" cy="${Y(1.55)}" r="${hr}"/><line x1="${px}" y1="${Y(1.55)+hr}" x2="${px}" y2="${Y(0.8)}"/><line x1="${px}" y1="${Y(0.8)}" x2="${px-0.2*k}" y2="${g-7}"/><line x1="${px}" y1="${Y(0.8)}" x2="${px+0.2*k}" y2="${g-7}"/></g>`}
+ // 3.5 m clearance
+ const cl0=X(W-Math.max(sw,2.5));
+ o+=`<line x1="${cl0}" y1="${Y(3.5)}" x2="${X(W)}" y2="${Y(3.5)}" style="stroke:var(--mute)" stroke-dasharray="4 4" stroke-width="1.5"/><text x="${cl0-4}" y="${Y(3.5)+5}" text-anchor="end" font-size="${fs-1}" class="halo" style="fill:var(--mute)">3.5 m</text>`;
+ // building
+ const bh=S.pod?c.hp:H;
+ o+=`<rect x="${X(xF)}" y="${Y(bh)}" width="${X(xB)-X(xF)}" height="${g-Y(bh)}" style="fill:var(--bldg);stroke:var(--blue)" stroke-width="2"/>`;
+ if(S.pod)o+=`<rect x="${X(xT)}" y="${Y(H)}" width="${X(xB)-X(xT)}" height="${Y(c.hp)-Y(H)}" style="fill:var(--bldg);stroke:var(--blue)" stroke-width="2"/>`;
+ // floor lines + balconies
+ for(let L=3.6;L<H-0.5;L+=3.3){const xs=(S.pod&&L>c.hp)?xT:xF;o+=`<line x1="${X(xs)}" y1="${Y(L)}" x2="${X(xB)}" y2="${Y(L)}" style="stroke:var(--blue)" stroke-width=".7" opacity=".45"/>`}
+ if(c.pFront>0){for(let L=3.6;L<bh-0.5;L+=3.3)o+=`<rect x="${X(xF-c.pFront)}" y="${Y(L)-2}" width="${X(xF)-X(xF-c.pFront)}" height="${Math.max(3,0.25*k)}" style="fill:var(--amber)"/>`}
+ const lbl=(txt,x,y,anch,col)=>`<text x="${x}" y="${y}" text-anchor="${anch}" font-size="${fs}" font-weight="bold" class="halo" style="fill:${col}">${txt}</text>`;
+ if(X(xB)-X(xF)>100&&g-Y(bh)>30)o+=lbl(S.pod?'Podium '+fmt(c.hp)+' m':'Building',(X(xF)+X(xB))/2,(Y(bh)+g)/2+5,'middle','var(--blue)');
+ if(S.pod&&X(xB)-X(xT)>70&&Y(c.hp)-Y(H)>30)o+=lbl('Tower',(X(xT)+X(xB))/2,(Y(H)+Y(c.hp))/2+5,'middle','var(--blue)');
+ // 60° line
+ if(S.sun){const lim=1.732*(W+c.sbT),bad=H>lim,ye=Math.min(yMax,(xMax)*1.732),xe=ye/1.732;
+  o+=`<line x1="${X(0)}" y1="${g}" x2="${X(xe)}" y2="${Y(ye)}" style="stroke:${bad?'var(--red)':'var(--ok)'}" stroke-width="2" stroke-dasharray="7 5"/>`;
+  o+=`<path d="M${X(0)+34},${g} A34,34 0 0 0 ${X(0)+17},${g-29.4}" fill="none" style="stroke:var(--mute)"/>`+lbl('60°',X(0)+40,g-18,'start','var(--mute)');
+  const lm=Math.min(ye*0.7,H+3);o+=lbl(bad?'Crosses 60° line':'Under 60° line',X(lm/1.732)-8,Y(lm),'end',bad?'var(--red)':'var(--ok)')}
+ // red lines + CGXD
+ const yb=g+bot-8;
+ o+=`<line x1="${X(0)}" y1="${top-90}" x2="${X(0)}" y2="${yb}" style="stroke:var(--red)" stroke-width="3" stroke-dasharray="10 5"/>`;
+ o+=`<line x1="${X(W)}" y1="${top-64}" x2="${X(W)}" y2="${yb}" style="stroke:var(--red)" stroke-width="3" stroke-dasharray="10 5"/>`;
+ if(c.sbP>0)o+=`<line x1="${X(xF)}" y1="${top-38}" x2="${X(xF)}" y2="${g}" style="stroke:var(--blue)" stroke-width="3" stroke-dasharray="10 5"/>`;
+ if(S.pod&&c.sbT>c.sbP)o+=`<line x1="${X(xT)}" y1="${top-38}" x2="${X(xT)}" y2="${Y(c.hp)}" style="stroke:var(--blue)" stroke-width="2" stroke-dasharray="6 5"/>`;
+ o+=lbl(small?'Opposite red line':'Red line, opposite side',X(0)+6,top-74,'start','var(--red)');
+ const t2=small?'Red line':'Red line (chỉ giới đường đỏ)',w2=t2.length*fs*0.55;
+ o+=lbl(t2,X(W)-w2-6<0?X(W)+6:X(W)-6,top-48,X(W)-w2-6<0?'start':'end','var(--red)');
+ o+=lbl(c.sbP>0?(small?'CGXD':'Construction line (CGXD)'):(small?'CGXD = red line':'Construction line = red line'),X(xF)+6,top-22,'start','var(--blue)');
+ // dimensions
+ const dim=(x1,x2,y,txt,anch,tx,ty=y-7)=>`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" style="stroke:var(--ink)" stroke-width="1.5" marker-start="url(#arr)" marker-end="url(#arr)"/>`+lbl(txt,tx,ty,anch,'var(--ink)');
+ o+=dim(X(0),X(W),g+38,`Road width ${fmt(W)} m`,'middle',(X(0)+X(W))/2);
+ o+=c.sbP>0?dim(X(W),X(xF),g+76,`Setback ${c.sbP} m`,'start',X(xF)+8,g+81):lbl('Setback 0 m',X(W)+8,g+81,'start','var(--ok)');
+ const hx=X(xB)+18;
+ o+=`<line x1="${hx}" y1="${g}" x2="${hx}" y2="${Y(H)}" style="stroke:var(--ink)" stroke-width="1.5" marker-start="url(#arr)" marker-end="url(#arr)"/>`+lbl(fmt(H)+' m',hx+6,(g+Y(H))/2+5,'start','var(--ink)');
+ svgCad.innerHTML=o;
+}
+const roCad=new ResizeObserver(drawCad);roCad.observe($('fig'));
+
+/* ---------- projection diagram ---------- */
+const svgP=$('proj');
+function drawProj(){
+ const Wp=svgP.clientWidth,Hp=svgP.clientHeight;if(!Wp||!Hp)return;
+ const fs=Wp<520?13:16,g=Hp*0.7,rl=Wp*0.48,k=(g-30)/12; // 12 m visible above ground
+ const Y=m=>g-m*k,sw=3.2*k;
+ const key=(n,x,y,col)=>`<circle cx="${x}" cy="${y}" r="15" style="fill:${col}"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="17" font-weight="bold" fill="#fff">${n}</text>`;
+ let o=`<defs><pattern id="ps" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" style="stroke:var(--soil)" stroke-width="2"/></pattern></defs>`;
+ o+=`<rect x="0" y="${g}" width="${Wp}" height="${Hp-g}" fill="url(#ps)" opacity=".5"/>`;
+ // zone A
+ o+=`<rect x="${rl-sw}" y="${Y(3.5)}" width="${sw}" height="${g-Y(3.5)}" style="fill:var(--redbg)"/>`;
+ // zone B
+ o+=`<rect x="${rl-sw}" y="${Y(11.5)}" width="${sw}" height="${Y(3.5)-Y(11.5)}" style="fill:var(--amberbg)"/>`;
+ // zone D underground forbidden
+ o+=`<rect x="${rl-sw*1.6}" y="${g+4}" width="${sw*1.6}" height="${Hp-g-14}" style="fill:var(--redbg)" opacity=".85"/>`;
+ o+=`<line x1="${rl-sw*1.6}" y1="${g+4}" x2="${rl}" y2="${Hp-10}" style="stroke:var(--red)" stroke-width="2"/><line x1="${rl}" y1="${g+4}" x2="${rl-sw*1.6}" y2="${Hp-10}" style="stroke:var(--red)" stroke-width="2"/>`;
+ // sidewalk & road
+ o+=`<rect x="${rl-sw}" y="${g-7}" width="${sw}" height="7" style="fill:var(--line);stroke:var(--mute)"/><rect x="0" y="${g-4}" width="${rl-sw}" height="4" style="fill:var(--road)"/>`;
+ o+=`<line x1="0" y1="${g}" x2="${Wp}" y2="${g}" style="stroke:var(--ink)" stroke-width="2"/>`;
+ // basement allowed behind red line
+ o+=`<rect x="${rl}" y="${g+4}" width="${Wp*0.4}" height="${Hp-g-14}" style="fill:var(--bldg);stroke:var(--blue)" stroke-width="2"/>`;
+ // building (setback 0) + balconies
+ o+=`<rect x="${rl}" y="${Y(11.5)}" width="${Wp*0.4}" height="${g-Y(11.5)}" style="fill:var(--bldg);stroke:var(--blue)" stroke-width="2"/>`;
+ [4.6,8].forEach(L=>{o+=`<rect x="${rl-sw*0.55}" y="${Y(L)-3}" width="${sw*0.55}" height="6" style="fill:var(--amber)"/>`});
+ o+=`<rect x="${rl-0.2*k}" y="${Y(3.5)}" width="${0.2*k}" height="${g-Y(3.5)}" style="fill:var(--mute)" opacity=".6"/>`;
+ // red line
+ o+=`<line x1="${rl}" y1="14" x2="${rl}" y2="${Hp-6}" style="stroke:var(--red)" stroke-width="3" stroke-dasharray="10 5"/>`;
+ o+=`<text x="${rl+8}" y="${Y(11.5)-12}" font-size="${fs}" font-weight="bold" class="halo" style="fill:var(--red)">Red line</text>`;
+ o+=`<line x1="${rl-sw-30}" y1="${Y(3.5)}" x2="${rl}" y2="${Y(3.5)}" style="stroke:var(--ink)" stroke-dasharray="4 4"/><text x="${rl-sw-34}" y="${Y(3.5)+5}" text-anchor="end" font-size="${fs}" class="halo" style="fill:var(--ink)">3.5 m</text>`;
+ o+=`<text x="${(rl-sw)/2}" y="${g-12}" text-anchor="middle" font-size="${fs}" class="halo" style="fill:var(--mute)">Road</text>`;
+ o+=`<text x="${rl-sw/2}" y="${g+22}" text-anchor="middle" font-size="${fs-2}" class="halo" style="fill:var(--mute)">Sidewalk</text>`;
+ o+=`<text x="${rl+Wp*0.2}" y="${(g+Hp)/2+5}" text-anchor="middle" font-size="${fs}" font-weight="bold" class="halo" style="fill:var(--blue)">Basement</text>`;
+ o+=`<text x="${rl+Wp*0.2}" y="${Y(6)}" text-anchor="middle" font-size="${fs}" font-weight="bold" class="halo" style="fill:var(--blue)">Building</text>`;
+ // setback zone C illustration as an inset on the far right: skipped; keys
+ o+=key('A',rl-sw-24,Y(1.75),'var(--red)')+key('B',rl-sw-24,Y(7.5),'var(--amber)')+key('D',rl-sw*1.6-24,(g+Hp)/2,'var(--ink)');
+ o+=key('C',rl+Wp*0.4+0,Y(11.5)-24,'var(--blue)')+`<text x="${rl+Wp*0.4-20}" y="${Y(11.5)-18}" text-anchor="end" font-size="${fs-2}" class="halo" style="fill:var(--mute)">C applies when set back</text>`;
+ svgP.innerHTML=o;
+}
+const roProj=new ResizeObserver(drawProj);roProj.observe(svgP.parentElement);
+$('projTable').innerHTML=[['Under 7 m',0,0.9],['7 to under 12 m',0.9,0.9],['Exactly 12 m',0.9,1.2],['Over 12 to 15 m',1.2,1.2],['Over 15 to 19 m',1.4,1.2],['Over 19 m',1.4,1.4]].map(r=>`<tr><td>${r[0]}</td><td><b>${r[1]?r[1]+' m':'None'}</b></td><td${r[1]!==r[2]?' style="background:var(--amberbg)"':''}><b>${r[2]} m</b></td></tr>`).join('');
+/* ---------- cities ---------- */
+$('hcmBars').innerHTML=[['16 m or wider',6,0],['6 to under 16 m',4,1],['3.5 to under 6 m',3,1],['Under 3.5 m',3,0]].map(([l,b,x])=>`<div class="bar">${l}<div style="display:flex"><span style="width:${b/7*100}%">${b} floors</span>${x?`<span class="x" style="width:${x/7*100}%">+${x}</span>`:''}</div></div>`).join('');
+const svgH=$('hnSvg');
+function drawHN(){const Wp=svgH.clientWidth,Hp=svgH.clientHeight;if(!Wp||!Hp)return;const fs=Wp<520?13:15;
+ const k=Math.min((Wp-40)/34,(Hp-70)/32),ox=Math.max(20,(Wp-34*k)/2),X=m=>ox+(m+2)*k,g=Hp-36,Y=m=>g-m*k;
+ const t=(x,y,a,c,txt,b)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${fs}" ${b?'font-weight="bold"':''} class="halo" style="fill:${c}">${txt}</text>`;
+ let o=`<line x1="0" y1="${g}" x2="${Wp}" y2="${g}" style="stroke:var(--ink)" stroke-width="2"/>`;
+ o+=`<rect x="${X(-2)}" y="${Y(9)}" width="${2*k}" height="${9*k}" style="fill:var(--line)"/>`;
+ o+=`<rect x="${X(0)}" y="${g-4}" width="${5*k}" height="4" style="fill:var(--road)"/>`;
+ o+=`<rect x="${X(5)}" y="${Y(15)}" width="${10*k}" height="${15*k}" style="fill:var(--bldg);stroke:var(--blue)" stroke-width="2"/>`;
+ for(let i=1;i<4;i++)o+=`<line x1="${X(5)}" y1="${Y(i*3.75)}" x2="${X(15)}" y2="${Y(i*3.75)}" style="stroke:var(--blue)" opacity=".4"/>`;
+ o+=`<rect x="${X(15)}" y="${Y(24)}" width="${12*k}" height="${24*k}" style="fill:var(--bldg);stroke:var(--blue)" stroke-width="2" opacity=".85"/>`;
+ const ye=Math.min(31,(31)*1);o+=`<line x1="${X(0)}" y1="${g}" x2="${X(ye/1.732)}" y2="${Y(ye)}" style="stroke:var(--red)" stroke-width="2.5" stroke-dasharray="8 5"/>`;
+ o+=`<path d="M${X(0)+30},${g} A30,30 0 0 0 ${X(0)+15},${g-26}" fill="none" style="stroke:var(--mute)"/>`+t(X(0)+34,g-14,'start','var(--mute)','60°');
+ o+=t((X(0)+X(5))/2,g+22,'middle','var(--ink)','Alley < 6 m',true);
+ o+=t((X(5)+X(15))/2,Y(7.5),'middle','var(--blue)','Front row',true)+t((X(5)+X(15))/2,Y(7.5)+fs+4,'middle','var(--blue)','max 4 floors');
+ o+=t((X(15)+X(27))/2,Y(12),'middle','var(--blue)','Rear row',true)+t((X(15)+X(27))/2,Y(12)+fs+4,'middle','var(--blue)','under 60° line');
+ svgH.innerHTML=o}
+const roH=new ResizeObserver(drawHN);roH.observe(svgH.parentElement);
+function txt(x,y,a,c,t,fs,b){return `<text x="${x}" y="${y}" text-anchor="${a}" font-size="${fs}" ${b?'font-weight="bold"':''} class="halo" style="fill:${c}">${t}</text>`}
+const svgN=$('newSvg'),svgO=$('oldSvg');
+function drawNew(){const W=svgN.clientWidth,H=svgN.clientHeight;if(!W||!H)return;const fs=W<420?12:14,y=f=>H*f,x0=W*0.05,x1=W*0.74,n=Math.max(5,Math.round((x1-x0)/46)),lw=(x1-x0)/n;
+ let o=`<rect x="0" y="0" width="${W}" height="${y(.2)}" style="fill:var(--line)"/><rect x="0" y="${y(.86)}" width="${W}" height="${y(.14)}" style="fill:var(--line)"/>`;
+ [[.2,.5,.26,.48],[.58,.86,.6,.8]].forEach(([a,b,c,d],r)=>{for(let i=0;i<n;i++){const lx=x0+i*lw;o+=`<rect x="${lx}" y="${y(a)}" width="${lw}" height="${y(b)-y(a)}" style="fill:var(--paper);stroke:var(--mute)" stroke-width=".8"/>`;o+=`<rect x="${lx+2}" y="${y(r?c:c)}" width="${lw-4}" height="${y(d)-y(c)}" style="fill:var(--bldg);stroke:var(--blue)" stroke-width="1.2"/>`}});
+ o+=`<rect x="${W*0.78}" y="${y(.2)}" width="${W*0.18}" height="${y(.86)-y(.2)}" rx="6" style="fill:var(--okbg);stroke:var(--ok)"/>`+txt(W*0.87,y(.53),'middle','var(--ok)','Park',fs,1);
+ o+=`<line x1="0" y1="${y(.2)}" x2="${W}" y2="${y(.2)}" style="stroke:var(--red)" stroke-width="2.5" stroke-dasharray="8 4"/><line x1="0" y1="${y(.86)}" x2="${W}" y2="${y(.86)}" style="stroke:var(--red)" stroke-width="2.5" stroke-dasharray="8 4"/>`;
+ o+=`<line x1="${x0}" y1="${y(.26)}" x2="${x1}" y2="${y(.26)}" style="stroke:var(--blue)" stroke-width="2" stroke-dasharray="6 4"/><line x1="${x0}" y1="${y(.8)}" x2="${x1}" y2="${y(.8)}" style="stroke:var(--blue)" stroke-width="2" stroke-dasharray="6 4"/>`;
+ o+=txt(W/2,y(.11)+5,'middle','var(--ink)','Street',fs,1)+txt(x0,y(.2)-6,'start','var(--red)','Red line',fs,1)+txt(W*0.76,y(.26)-4,'end','var(--blue)','Uniform construction line',fs-1);
+ const gy=(y(.48)+y(.6))/2;o+=`<line x1="${W*0.4}" y1="${y(.48)}" x2="${W*0.4}" y2="${y(.6)}" style="stroke:var(--ink)" marker-start="url(#arrZ)" marker-end="url(#arrZ)"/>`+txt(W*0.4+6,gy+5,'start','var(--ink)','Rear faces ≥ 4 m apart',fs,1);
+ const by=y(.93);o+=`<line x1="${x0}" y1="${by}" x2="${x1}" y2="${by}" style="stroke:var(--ink)" marker-start="url(#arrZ)" marker-end="url(#arrZ)"/>`+txt((x0+x1)/2,by-6,'middle','var(--ink)','One row ≤ 60 m · frontage ≥ 4 to 5 m',fs,1);
+ svgN.innerHTML=`<defs><marker id="arrZ" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--ink)"/></marker></defs>`+o}
+function drawOld(){const W=svgO.clientWidth,H=svgO.clientHeight;if(!W||!H)return;const fs=W<420?12:14,y=f=>H*f;
+ const ax=W*0.46,aw=Math.max(26,W*0.07);let o=`<rect x="0" y="0" width="${W}" height="${y(.2)}" style="fill:var(--line)"/><rect x="${ax}" y="${y(.2)}" width="${aw}" height="${H-y(.2)}" style="fill:var(--line)"/>`;
+ let seed=7;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+ const lots=(xa,xb,ya,yb)=>{let xx=xa;while(xx<xb-8){const w=Math.min(xb-xx,22+rnd()*34),d=(yb-ya)*(0.55+rnd()*0.45),sk=(rnd()-.5)*8;o+=`<path d="M${xx},${ya} L${xx+w},${ya+sk} L${xx+w},${ya+d} L${xx},${ya+d*(0.85+rnd()*.15)}Z" style="fill:var(--bldg);stroke:var(--blue)" stroke-width="1.2"/>`;xx+=w}};
+ lots(6,ax-4,y(.2)+2,y(.55));lots(ax+aw+4,W-6,y(.2)+2,y(.55));lots(6,ax-4,y(.6),y(.97));lots(ax+aw+4,W-6,y(.6),y(.97));
+ o+=`<line x1="0" y1="${y(.2)}" x2="${W}" y2="${y(.2)}" style="stroke:var(--red)" stroke-width="2.5" stroke-dasharray="8 4"/>`;
+ o+=txt(W/2,y(.11)+5,'middle','var(--ink)','Street',fs,1)+txt(8,y(.2)-6,'start','var(--red)','Facades line up with neighbours',fs,1);
+ o+=`<text transform="translate(${ax+aw/2+5},${y(.62)}) rotate(-90)" text-anchor="middle" font-size="${fs}" font-weight="bold" class="halo" style="fill:var(--ink)">Alley · fire access ≥ 4 m</text>`;
+ o+=`<rect x="${W*0.08}" y="${y(.565)}" width="${W*0.84}" height="${y(.03)}" style="fill:none"/>`+txt(ax-8,y(.58)+5,'end','var(--mute)','Up to 100% coverage',fs)+txt(ax+aw+8,y(.58)+5,'start','var(--mute)','on plots ≤ 100 m²',fs);
+ svgO.innerHTML=o}
+const roN=new ResizeObserver(drawNew);roN.observe(svgN.parentElement);const roO=new ResizeObserver(drawOld);roO.observe(svgO.parentElement);
+/* ---------- codes & timeline ---------- */
+$('timeline').innerHTML=[['5 Jul 2021','QCVN 01:2021/BXD in force'],['10 Jan 2025','Hanoi Decision 73/2024 in force'],['1 Jul 2025','District level abolished; communes issue house permits'],['1 Jul 2026','Construction Law 135/2025 and Decree 217/2026 in force; Decree 175/2024 ends'],['29 Oct 2026','HCMC Decision 81/2026 in force',1],['1 Jan 2027','QCVN 01:2026/BXD replaces QCVN 01:2021']].map(([d,t,n])=>`<li${n?' class="now"':''}><b>${d}</b><span>${t}</span></li>`).join('');
+const V='<span class="flag">Verify</span>';
+$('codeRows').innerHTML=[
+ ['QCVN 01:2021/BXD','Construction planning','In force until 31 Dec 2026. Setback table, plot coverage, distances between buildings.',''],
+ ['QCVN 01:2026/BXD','Urban and rural planning (Circular 46/2026/TT-BXD)','From 1 Jan 2027. Same setback table (Table 7) and coverage table (Table 8). New plots on roads under 19 m need at least 4 m frontage. Projection sizes left to local rules.',''],
+ ['QCVN 06:2022/BXD + Amendment 1:2023','Fire safety of buildings','Escape routes, fire separation, fire service access. Applies to houses too.',V],
+ ['QCVN 03:2022/BXD','Classification of works','Sets the building grade, which drives design, appraisal and permit duties.',V],
+ ['QCVN 04:2021/BXD','Apartment buildings','Apartment layouts, heights and shared facilities.',V],
+ ['QCVN 02:2022/BXD','Natural conditions data','Wind, rainfall and seismic data for design.',V],
+ ['QCVN 07:2023/BXD','Technical infrastructure','Roads, drainage, water and power networks you connect to.',V],
+ ['QCVN 10:2024/BXD','Accessibility','Access for people with disabilities in public and apartment buildings.',V],
+ ['QCVN 09:2017/BXD','Energy efficiency','Envelope, lighting and services efficiency for larger buildings.',V],
+ ['QCVN 13:2018/BXD','Car parks','Basement and multi-storey parking.',V],
+ ['QCVN 18:2021/BXD','Safety in construction','Site safety during works, including protecting neighbours.',V],
+ ['TCVN 9411:2012','Row houses (nhà liên kế)','Design standard for townhouses and shophouses.',V],
+ ['TCVN 4451:2012','Housing: basic design principles','Room sizes, heights and layout principles.',V],
+ ['TCVN 2737:2023','Loads and actions','Design loads for structures.',V],
+ ['TCVN 5574:2018','Concrete structures','Reinforced concrete design.',V],
+ ['TCVN 10304:2014','Pile foundations','Pile design, relevant next to existing buildings.',V],
+ ['TCVN 9386:2012','Seismic design','Earthquake actions on buildings.',V]
+].map(r=>`<tr><td>${r[0]}${r[3]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+/* ---------- checklist ---------- */
+const CK=[['req','Application form (form in the appendix to Decree 217/2026)'],['req','Lawful land use document (land use right certificate or equivalent)'],['req','Plan drawing (mặt bằng): plot, red line, construction line, setbacks, building outline'],['req','Foundation plan (móng)'],['req','Utility connection plan: water supply, drainage, electricity'],['typ','Location diagram (sơ đồ vị trí)'],['typ','Floor plans of every floor and the roof'],['typ','Main elevations (mặt đứng)'],['typ','Main sections with floor levels and total height (mặt cắt)'],['typ','Foundation section'],['typ','Safety commitment for adjoining buildings, if you share walls'],['typ','Fire safety documents, where required'],['typ','Design appraisal report, where required'],['typ','Certified red-line drawing or planning information'],['typ','Explanatory report (thuyết minh)'],['typ','Designer or design firm licence, where a licensed designer is required']];
+let ck={};try{ck=JSON.parse(localStorage.getItem('setbackCk')||'{}')}catch(e){}
+function renderCk(){$('ckList').innerHTML=CK.map(([t,l],i)=>`<li><label><input type="checkbox" data-ck="${i}"${ck[i]?' checked':''}><span>${l}<span class="tag ${t}">${t==='req'?'Required':'Typical'}</span></span></label></li>`).join('');
+ const n=CK.filter((_,i)=>ck[i]).length;$('ckCount').textContent=`${n} of ${CK.length} ready`;}
+$('ckList').addEventListener('change',e=>{const i=e.target.dataset.ck;if(i==null)return;ck[i]=e.target.checked;try{localStorage.setItem('setbackCk',JSON.stringify(ck))}catch(x){}const n=CK.filter((_,j)=>ck[j]).length;$('ckCount').textContent=`${n} of ${CK.length} ready`});
+renderCk();
+
+/* ---------- tabs with #hash ---------- */
+const tabs=[...document.querySelectorAll('nav.tabs button')];
+function show(id,push=true){
+ if(id==='procedure')id='permits';
+ if(!document.querySelector('section.tab#'+CSS.escape(id||'x')))id='section';
+ document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));
+ tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));
+ if(push&&location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+ if(id==='section')drawCad();if(id==='projections')drawProj();if(id==='cities')drawHN();if(id==='areas'){drawNew();drawOld()}if(id==='layouts')drawLays();
+}
+tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1),false));
+
+/* ---------- quiz ---------- */
+const QZ=[
+ {q:'A building 32 m tall stands on a road 24 m wide. What is the minimum setback?',o:['0 m, it can sit on the red line','3 m','6 m','4 m'],a:2,e:'From 28 m up, the setback is at least 6 m on every road, however wide.'},
+ {q:'A 20 m building on a 16 m road. What is the minimum setback?',o:['0 m','3 m','4 m','6 m'],a:1,e:'Road under 19 m, height 19 to under 22 m: 3 m.'},
+ {q:'A 25 m building on a 20 m road. What is the minimum setback?',o:['0 m','3 m','4 m','6 m'],a:1,e:'Road 19 to under 22 m, height 22 to under 28 m: 3 m.'},
+ {q:'Below 3.5 m, how far may a rainwater downpipe project past the red line?',o:['Not at all','Up to 0.2 m','Up to 0.5 m','Up to 1.0 m'],a:1,e:'Downpipes may project up to 0.2 m below 3.5 m, if neatly finished.'},
+ {q:'May a basement wall extend under the sidewalk, past the red line?',o:['Yes, up to 1 m if shallow','Yes, with the neighbour\'s consent','No, everything below ground stays behind the red line','Only for utility connections'],a:2,e:'All underground parts must stay behind the red line to protect public utilities.'},
+ {q:'Under Decree 217/2026, how long does the commune have to decide on a house permit once the file is complete?',o:['7 working days','15 working days','20 days','30 days'],a:0,e:'Article 54 of Decree 217/2026 sets 7 working days for individual houses.'},
+ {q:'In Hanoi, how far may a balcony above 3.5 m project past the red line on a 15 m road?',o:['0.9 m','1.2 m','1.4 m','None'],a:1,e:'Hanoi Decision 73/2024: under 12 m 0.9 m, 12 to 19 m 1.2 m, over 19 m 1.4 m.'},
+ {q:'In Ho Chi Minh City, how many floors may a standard plot have on a 20 m road?',o:['3','4','5','6'],a:3,e:'Under Decision 81/2026, roads 16 m or wider allow 6 floors, as press reports summarise it.'},
+ {q:'Which regulation replaces QCVN 01:2021/BXD from 1 January 2027?',o:['QCVN 06:2022/BXD','QCVN 01:2026/BXD','TCVN 4451:2012','Decree 217/2026'],a:1,e:'Circular 46/2026/TT-BXD issued QCVN 01:2026/BXD on urban and rural planning. Its setback table is the same.'},
+ {q:'A tower on a podium: which height sets the podium\'s setback?',o:['The total height of the building','The podium\'s own height','Always 6 m','The road width only'],a:1,e:'Podium and tower are each checked against their own height.'}
+];
+let qi=0,score=0;
+function renderQuiz(){
+ const box=$('quizBox');
+ if(qi>=QZ.length){box.innerHTML=`<div class="progress"><div style="width:100%"></div></div><p class="q">You scored ${score} of ${QZ.length}.</p><p>${score===QZ.length?'All correct.':'Review the setback table and the projection rules, then try again.'}</p><button class="btn dark" id="qr">Start again</button>`;$('qr').onclick=()=>{qi=0;score=0;renderQuiz()};return}
+ const q=QZ[qi];
+ box.innerHTML=`<div style="font-size:16px;color:var(--mute)">Question ${qi+1} of ${QZ.length} · Score ${score}</div><div class="progress"><div style="width:${qi/QZ.length*100}%"></div></div><p class="q">${q.q}</p>`+
+  q.o.map((t,i)=>`<button class="opt" data-i="${i}">${String.fromCharCode(65+i)}. ${t}</button>`).join('')+'<div id="qfb"></div>';
+ box.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+  const i=+b.dataset.i,ok=i===q.a;if(ok)score++;
+  box.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===q.a)x.classList.add('right')});
+  if(!ok)b.classList.add('wrong');
+  $('qfb').innerHTML=`<div class="fb"><b>${ok?'Correct.':'Not quite.'}</b> ${q.e}</div><button class="btn dark" style="margin-top:12px" id="qn">${qi+1<QZ.length?'Next question':'See your score'}</button>`;
+  $('qn').onclick=()=>{qi++;renderQuiz()};$('qn').focus();
+ }));
+}
+
+/* ---------- plot layouts ---------- */
+const LAY=[
+ {id:'l1',name:'Townhouse on the red line',vn:'nhà phố liền kề, khu hiện hữu',w:4.5,d:18,front:0,rear:2,sL:0,sR:0,pL:1,pR:1,road:'Street',zones:[['Living / garage',0,.34],['Stair + light well',.34,.5,1],['Kitchen / dining',.5,1]],
+  rules:['Existing areas: setback follows the street (QCVN 01:2026, 2.6.4).','HCMC: 3 to 6 floors by road width; Hanoi: front row 4 floors on alleys under 6 m.','Balconies only above 3.5 m, by road width.']},
+ {id:'l2',name:'Townhouse with front yard',vn:'nhà liên kế có sân vườn, khu mới',w:5,d:20,front:3,rear:2,sL:0,sR:0,pL:1,pR:1,road:'Street',zones:[['Living',0,.36],['Stair + light well',.36,.5,1],['Kitchen / dining',.5,1]],
+  rules:['Frontage at least 4 m, or 5 m on roads of 19 m or more (2.5.6).','A row is at most 60 m long; rear faces at least 4 m apart (2.5.6.3, 2.5.1.1).','Hanoi: construction line at least 2 m behind the red line.']},
+ {id:'l3',name:'Shophouse',vn:'nhà phố thương mại',w:6,d:20,front:0,rear:2,sL:0,sR:0,pL:1,pR:1,road:'Commercial street',eave:2,zones:[['Shop',0,.45],['Stair + WC',.45,.56,1],['Storage / living',.56,1]],
+  rules:['HCMC new urban areas: eaves up to 2.0 m on commercial streets with sidewalks over 3 m, at least 3.5 m above the sidewalk (summary).','Setback from the national table when the building is 19 m or taller.']},
+ {id:'l4',name:'Semi-detached villa',vn:'biệt thự song lập',w:10,d:20,front:3,rear:3,sL:0,sR:2,pL:1,pR:0,road:'Street',zones:[['Living / dining',0,.5],['Kitchen / stair',.5,1]],
+  rules:['Hanoi: coverage at most 60%, at most 4 floors.','Hanoi: at least 3 m from the red line and 2 m from the plot boundary on open sides.']},
+ {id:'l5',name:'Detached villa',vn:'biệt thự đơn lập',w:15,d:22,front:3,rear:3,sL:2,sR:2,pL:0,pR:0,road:'Street',zones:[['Living / dining',0,.45],['Stair',.45,.58,1],['Kitchen / bedrooms',.58,1]],
+  rules:['Hanoi: coverage at most 60%, at most 4 floors; 3 m from the red line, 2 m from boundaries.','HCMC: the villa form is 3 floors or fewer with a footprint of at most 50% of the plot (Decision 81/2026, Article 3).']},
+ {id:'l6',name:'Alley house',vn:'nhà trong hẻm, khu hiện hữu',w:3.6,d:10,front:0,rear:0,sL:0,sR:0,pL:1,pR:1,road:'Alley under 6 m',zones:[['Living',0,.6],['Stair + WC',.6,1]],
+  rules:['Existing areas: up to 100% coverage on plots up to 100 m² for houses up to 25 m (2.6.6.2); HCMC caps 100% at 50 m².','HCMC standard plot: at least 36 m², sides of 3 m or more; Hanoi: no separate permit under 15 m².','HCMC: 3 floors (+1 with a bonus) on 3.5 to 6 m alleys; Hanoi: front row at most 4 floors.']}
+];
+$('lays').innerHTML=LAY.map(t=>{const fw=t.w-t.sL-t.sR,fd=t.d-t.front-t.rear,cov=Math.round(fw*fd/(t.w*t.d)*100);
+ return `<article class="lay"><h3>${t.name}</h3><div style="color:var(--mute);font-size:17px">${t.vn}</div><div class="fig"><svg id="${t.id}" role="img" aria-label="Plan of ${t.name}"></svg></div>
+ <dl><dt>Plot</dt><dd>${fmt(t.w)} × ${fmt(t.d)} m = ${fmt(t.w*t.d)} m²</dd><dt>Footprint</dt><dd>${fmt(fw)} × ${fmt(fd)} m = ${fmt(fw*fd)} m²</dd><dt>Coverage</dt><dd>${cov}%</dd><dt>Setbacks</dt><dd>front ${t.front} m · rear ${t.rear} m${t.sL||t.sR?` · sides ${t.sL} / ${t.sR} m`:''}</dd></dl>
+ <ul>${t.rules.map(r=>`<li>${r}</li>`).join('')}</ul></article>`}).join('');
+function drawLay(t){const sv=$(t.id);if(!sv)return;const Wp=sv.clientWidth,Hp=sv.clientHeight;if(!Wp||!Hp)return;const fs=Wp<380?12:14;
+ const road=4,k=Math.min((Wp-110)/t.w,(Hp-70)/(t.d+road)),ox=(Wp-t.w*k)/2,top=30,X=m=>ox+m*k,Y=m=>top+(t.d-m)*k;
+ const T=(x,y,a,c,s,b)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${fs}" ${b?'font-weight="bold"':''} class="halo" style="fill:${c}">${s}</text>`;
+ let o=`<rect x="0" y="${Y(0)}" width="${Wp}" height="${road*k}" style="fill:var(--line)"/>`+T(Wp/2,Y(-road*0.7)+5,'middle','var(--ink)',t.road,1);
+ o+=`<rect x="${X(0)}" y="${Y(t.d)}" width="${t.w*k}" height="${t.d*k}" style="fill:var(--okbg);stroke:var(--ink)" stroke-width="1.5"/>`;
+ const bx0=t.sL,bx1=t.w-t.sR,by0=t.front,by1=t.d-t.rear;
+ t.zones.forEach(([l,a,b,w])=>{const ya=by0+(by1-by0)*a,yb=by0+(by1-by0)*b;o+=`<rect x="${X(bx0)}" y="${Y(yb)}" width="${(bx1-bx0)*k}" height="${(yb-ya)*k}" style="fill:${w?'var(--paper)':'var(--bldg)'};stroke:var(--blue)" stroke-width="1.2"/>`;
+  const h=(yb-ya)*k,wd=(bx1-bx0)*k;if(h>fs+6&&wd>l.length*fs*0.5)o+=T(X((bx0+bx1)/2),Y((ya+yb)/2)+5,'middle',w?'var(--mute)':'var(--blue)',l);else if(wd>30){const L=h>l.length*(fs-1)*0.56+8?l:l.split(' ')[0];if(h>L.length*(fs-1)*0.56+8)o+=`<text transform="translate(${X((bx0+bx1)/2)+5},${Y((ya+yb)/2)}) rotate(-90)" text-anchor="middle" font-size="${fs-1}" class="halo" style="fill:${w?'var(--mute)':'var(--blue)'}">${L}</text>`}});
+ o+=`<rect x="${X(bx0)}" y="${Y(by1)}" width="${(bx1-bx0)*k}" height="${(by1-by0)*k}" fill="none" style="stroke:var(--blue)" stroke-width="2.5"/>`;
+ if(t.pL)o+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(t.d)}" style="stroke:var(--ink)" stroke-width="5"/>`;
+ if(t.pR)o+=`<line x1="${X(t.w)}" y1="${Y(0)}" x2="${X(t.w)}" y2="${Y(t.d)}" style="stroke:var(--ink)" stroke-width="5"/>`;
+ if(t.eave)o+=`<rect x="${X(0)}" y="${Y(0)}" width="${t.w*k}" height="${t.eave*k}" fill="none" style="stroke:var(--amber)" stroke-width="2" stroke-dasharray="5 4"/>`+T(X(t.w)+6,Y(-t.eave/2)+5,'start','var(--amber)','Eave '+t.eave+' m');
+ o+=`<line x1="0" y1="${Y(0)}" x2="${Wp}" y2="${Y(0)}" style="stroke:var(--red)" stroke-width="2.5" stroke-dasharray="8 4"/>`+T(6,Y(0)-6,'start','var(--red)','Red line',1);
+ if(t.front>0){o+=`<line x1="${X(0)-8}" y1="${Y(t.front)}" x2="${X(t.w)+8}" y2="${Y(t.front)}" style="stroke:var(--blue)" stroke-width="2" stroke-dasharray="6 4"/>`+T(X(t.w)+10,Y(t.front)+5,'start','var(--blue)','CGXD');
+  o+=T(X(t.w)+10,Y(t.front/2)+5,'start','var(--ok)',t.front+' m yard',1)}
+ if(t.rear>0)o+=T(X(t.w)+10,Y(t.d-t.rear/2)+5,'start','var(--ok)',t.rear+' m rear');
+ o+=T(X(t.w/2),top-10,'middle','var(--ink)',fmt(t.w)+' m',1)+`<text transform="translate(${X(0)-10},${Y(t.d/2)}) rotate(-90)" text-anchor="middle" font-size="${fs}" font-weight="bold" class="halo" style="fill:var(--ink)">${fmt(t.d)} m</text>`;
+ sv.innerHTML=o}
+const drawLays=()=>LAY.forEach(drawLay);const roL=new ResizeObserver(drawLays);roL.observe($('lays'));
+/* ---------- templates ---------- */
+const TPL=[
+ ['Explanatory report outline (thuyết minh thiết kế)',`THUYẾT MINH THIẾT KẾ XÂY DỰNG NHÀ Ở RIÊNG LẺ
+
+1. THÔNG TIN CHUNG
+- Chủ đầu tư: ……………………  Địa chỉ liên hệ: ……………………
+- Địa điểm xây dựng: thửa đất số …, tờ bản đồ số …, phường/xã …, tỉnh/thành phố …
+- Giấy tờ về quyền sử dụng đất: ……………………
+- Căn cứ pháp lý: Luật Xây dựng số 135/2025/QH15; Nghị định 217/2026/NĐ-CP; QCVN 01:2021/BXD (từ 01/01/2027: QCVN 01:2026/BXD); QCVN 06:2022/BXD; quy chế quản lý kiến trúc của thành phố; thông tin quy hoạch của lô đất.
+
+2. HIỆN TRẠNG KHU ĐẤT
+- Diện tích lô đất: … m²; mặt tiền … m; chiều sâu … m.
+- Lộ giới đường/hẻm: … m; chỉ giới đường đỏ: …; chỉ giới xây dựng: …
+- Hiện trạng công trình, hạ tầng, công trình liền kề: ……………………
+
+3. CHỈ TIÊU QUY HOẠCH (yêu cầu / thiết kế)
+- Mật độ xây dựng: … % / … %
+- Số tầng, chiều cao: … tầng, … m / … tầng, … m
+- Khoảng lùi trước / sau: … m / … m
+- Hệ số sử dụng đất: … / …
+- Tổng diện tích sàn: … m²
+
+4. GIẢI PHÁP KIẾN TRÚC
+- Bố trí mặt bằng các tầng, công năng: ……………………
+- Mặt đứng, vật liệu, màu sắc: ……………………
+
+5. GIẢI PHÁP KẾT CẤU
+- Móng: ……; khung, sàn: ……; tải trọng theo TCVN 2737:2023.
+- Biện pháp bảo đảm an toàn công trình liền kề: ……………………
+
+6. GIẢI PHÁP KỸ THUẬT
+- Cấp nước, thoát nước, cấp điện, thông gió; đấu nối hạ tầng: ……………………
+
+7. PHÒNG CHÁY CHỮA CHÁY
+- Lối thoát nạn, ngăn cháy, trang thiết bị: ……………………
+
+8. BẢNG TỔNG HỢP DIỆN TÍCH
+- Tầng 1: … m²; Tầng 2: … m²; …; Tổng: … m²`],
+ ['Safety commitment for adjoining buildings (cam kết bảo đảm an toàn công trình liền kề)',`CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+Độc lập - Tự do - Hạnh phúc
+
+BẢN CAM KẾT BẢO ĐẢM AN TOÀN ĐỐI VỚI CÔNG TRÌNH LIỀN KỀ
+
+Kính gửi: Ủy ban nhân dân phường/xã ……………………
+
+Tôi là: ……………………  Số định danh cá nhân: ……………………
+Địa chỉ: ……………………
+Là chủ đầu tư xây dựng công trình tại: thửa đất số …, tờ bản đồ số …, ……………………
+
+Tôi cam kết:
+1. Thực hiện thi công đúng giấy phép xây dựng và thiết kế được lập.
+2. Áp dụng biện pháp thi công bảo đảm an toàn cho các công trình liền kề tại: ……………………
+3. Chịu trách nhiệm bồi thường thiệt hại nếu việc thi công gây ảnh hưởng đến công trình liền kề theo quy định của pháp luật.
+
+……, ngày … tháng … năm …
+Người cam kết
+(Ký, ghi rõ họ tên)`],
+ ['Start-of-works notice (thông báo khởi công), for exempt works',`CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM
+Độc lập - Tự do - Hạnh phúc
+
+THÔNG BÁO KHỞI CÔNG XÂY DỰNG CÔNG TRÌNH
+
+Kính gửi: ……………………
+
+1. Chủ đầu tư: ……………………  Địa chỉ: ……………………
+2. Tên công trình: ……………………
+3. Địa điểm xây dựng: ……………………
+4. Quy mô: … tầng; tổng diện tích sàn … m²; chiều cao … m.
+5. Căn cứ: quy hoạch chi tiết / báo cáo nghiên cứu khả thi được phê duyệt tại ……………………
+6. Thời điểm khởi công: ngày … tháng … năm …; dự kiến hoàn thành: ……
+7. Đơn vị thiết kế: ……; đơn vị thi công: ……; đơn vị giám sát: ……
+
+Hồ sơ kèm theo: ……………………
+
+……, ngày … tháng … năm …
+Chủ đầu tư
+(Ký, ghi rõ họ tên)`]
+];
+$('tpls').innerHTML=TPL.map(([t,b],i)=>`<details><summary>${t}</summary><pre id="tp${i}">${b.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</pre><button class="btn dark" data-cp="${i}">Copy text</button></details>`).join('');
+$('tpls').addEventListener('click',async e=>{const b=e.target.closest('[data-cp]');if(!b)return;const txt=TPL[+b.dataset.cp][1];
+ try{await navigator.clipboard.writeText(txt);b.textContent='Copied'}catch(x){const r=document.createRange();r.selectNodeContents($('tp'+b.dataset.cp));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);b.textContent='Selected: press Ctrl+C'}
+ setTimeout(()=>b.textContent='Copy text',2500)});
+/* ---------- back to top ---------- */
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});
+tt.addEventListener('click',()=>{const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:0,behavior:rm?'auto':'smooth'});document.querySelector('nav.tabs button[aria-selected=true]')?.focus({preventScroll:true})});
+syncInputs();update();renderQuiz();show(location.hash.slice(1)||'section',false);
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>

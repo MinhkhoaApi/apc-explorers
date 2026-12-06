@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Natural ventilation and orientation explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical design-office guide; calm, exact, no hype.
+   IDEA: a site plan with a compass rose and sun path, where the building turns until sun and breeze line up.
+   PICTURE: live plan of sun path, monsoon winds and a rotating block; live sections of overhangs and airflow.
+   COLOUR and TYPE: drawing-sheet white, ink, sun amber, wind blue, statutory red; Arial 20px, same family as the Setback, Density and FAR Explorers.
+   LAYOUT: full width; planner + live answer first; tabs for shading, airflow, form, site analysis, cities, source check, documents, quiz. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:20px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,3.4vw,44px)}h2{font-size:30px}h3{font-size:22px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:16px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 18px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+@media(max-width:600px){#fig{height:360px}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:16px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:18px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:16px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:88px;font:18px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:18px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.btn{font:bold 17px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(44px,5vw,64px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:18px}
+.fact b{display:block;font-size:15px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:18px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:20px;margin-bottom:6px}.term p{font-size:18px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+td[data-r]{cursor:pointer;font-weight:bold;font-size:22px;white-space:nowrap}
+td[data-r]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+td.v0{color:var(--ok)}td.v3,td.v4{color:var(--amber);background:var(--amberbg)}td.v6{color:var(--red);background:var(--redbg)}
+td.hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 16px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fact.w{border-color:var(--red);background:var(--redbg)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:18px}.cmp thead th:first-child{width:22%}
+.bars{display:grid;gap:10px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:17px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:34px;line-height:34px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--blue)}.bar span.x{background:var(--amber)}
+.tl{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl li{position:relative;padding:22px 16px 0 0}.tl li::before{content:"";position:absolute;top:-13px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}.tl li.now::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block;font-size:18px}.tl span{font-size:17px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 200px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:17px;background:var(--bg)}
+.flow.house li{border-top-color:var(--red)}.flow.plan li{border-top-color:var(--ok)}
+.flow li b{display:block;font-size:18px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.check{list-style:none;padding:0;margin:10px 0}.check li{border-bottom:1px solid var(--line)}.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:18px}.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.tag{font-size:13px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+.codes td,.codes th{text-align:left;font-size:17px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:26px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}.lay h3{margin-bottom:4px}.lay .fig{height:400px;margin:10px 0}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:17px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:17px;margin:10px 0 0}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 14px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:24px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:20px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:18px}.lk li:last-child{border:0}
+.tpls{display:grid;gap:12px}.tpls details{border:1px solid var(--line);border-radius:10px;padding:0 16px}.tpls summary{cursor:pointer;font-weight:bold;padding:14px 0;min-height:44px}
+.tpls pre{white-space:pre-wrap;font:17px/1.6 Arial,sans-serif;background:var(--paper);padding:14px;border-radius:8px;margin:0 0 10px}.tpls .btn{margin-bottom:14px}
+.mini table{font-size:16px}.mini th,.mini td{padding:6px 8px}.mini td[data-r]{font-size:18px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:14px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.zones{display:grid;gap:14px}
+.zone{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.zone h3{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.key{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:18px}
+.k1{background:var(--red)}.k2{background:var(--amber)}.k3{background:var(--blue)}.k4{background:var(--ink);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:20px 0 0;border-left:4px solid var(--line)}
+.steps li{position:relative;padding:0 0 26px 28px}
+.steps li::before{content:"";position:absolute;left:-13px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.quiz{max-width:900px}
+.q{font-size:24px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:20px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:17px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){body{font-size:18px}.big{font-size:44px}th,td{padding:8px}td[data-r]{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+
+[hidden]{display:none!important}
+.ctl label.tog{justify-content:flex-start;font-weight:normal;margin:0}
+@media(min-width:1101px){.fa{position:sticky;top:76px}}
+.bar div span,.pair .tr span{color:light-dark(#fff,#0b0f14)!important}
+.gauge{display:grid;gap:8px;margin:12px 0}.gauge .bar{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+.bar span.r{background:var(--red)}.bar span.g{background:var(--ok)}.bar span.k{background:var(--mute)}
+.formula{font-size:clamp(20px,2.4vw,28px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.formula sub{font-size:.65em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+.work{font-size:18px;background:var(--bg);border-left:6px solid var(--blue);padding:12px 16px;margin:10px 0;border-radius:4px}
+.work code{font:18px Arial,sans-serif;font-weight:bold}
+td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.heat td[data-t]{cursor:pointer;font-size:19px}.heat td[data-t]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+.heat td[data-t]:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tblpick{margin:0 0 14px}
+.st{font-size:14px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:18px}.src td:last-child{white-space:nowrap}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:16px}
+.cnt ul{list-style:none;padding:0;margin:0}.cnt li{padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative;font-size:18px}
+.cnt li::before{position:absolute;left:4px;top:8px;font-weight:bold;font-size:22px}
+.cnt .yes li::before{content:"✓";color:var(--red)}.cnt .no li::before{content:"✕";color:var(--ok)}
+.pair{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:12px;align-items:center;font-size:17px;margin:8px 0}
+.pair .tr{display:grid;gap:3px}.pair .tr div{background:var(--paper);border-radius:4px;overflow:hidden}
+.pair .tr span{display:block;height:24px;line-height:24px;padding:0 8px;color:#fff;font-weight:bold;font-size:15px;white-space:nowrap}
+.sel{font:18px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.why{font-size:16px;color:var(--mute)}
+.fact b:not(.ft){display:inline;font-size:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stk th,.stk td{padding:6px 8px;font-size:16px}.stk td input{width:100%;min-width:80px}.stk .sel{min-width:170px}.stk .btn{padding:6px 12px}
+.gfat td,.gfat th{font-size:17px}
+.btn:disabled{opacity:.45;cursor:default}
+
+
+.sib{font-size:17px;margin:14px 0 0}
+#fcA .ctl,#fcX .ctl,#fcM .ctl{margin-bottom:10px}
+#fcA input,#fcX input,#fcM input{height:36px}
+.gauge .bar>span:first-child{font-size:16px}
+
+/* ---- this page ---- */
+.ochip{display:inline-block;font-size:15px;font-weight:bold;border-radius:4px;padding:2px 8px;margin-right:6px}
+.ochip.s{background:var(--amberbg);color:var(--amber)}.ochip.w{background:var(--bluebg);color:var(--blue)}
+.hb{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:17px;margin:6px 0}
+.hb>div{background:var(--paper);border-radius:4px;height:26px;overflow:hidden;border:1px solid var(--line)}
+.hb>div span{display:block;height:100%;background:var(--amber)}
+.hb>div span.cool{background:var(--blue)}.hb>div span.hot{background:var(--red)}.hb>div span.okb{background:var(--ok)}
+.hb em{font-style:normal;text-align:right;font-weight:bold;white-space:nowrap}
+.verd{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin:10px 0 14px}
+.vd{border-radius:8px;padding:10px 12px;font-size:17px;border:1px solid var(--line)}
+.vd b{display:block;font-size:26px;line-height:1.1}
+.vd.good{background:var(--okbg);border-color:var(--ok)}.vd.good b{color:var(--ok)}
+.vd.fair{background:var(--amberbg);border-color:var(--amber)}.vd.fair b{color:var(--amber)}
+.vd.poor{background:var(--redbg);border-color:var(--red)}.vd.poor b{color:var(--red)}
+.dayrow{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;margin:8px 0 4px}
+.dayrow div{height:40px;border-radius:3px;background:var(--paper);border:1px solid var(--line);position:relative;overflow:hidden}
+.dayrow div span{position:absolute;left:0;right:0;bottom:0;background:var(--red)}
+.dayrow div.sh span{background:var(--ok)}.dayrow div.off{opacity:.35}
+.daylbl{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;font-size:13px;color:var(--mute);text-align:center}
+.ill{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:22px;margin-top:18px}
+.ill figure{margin:0;border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg)}
+.ill figure svg{width:100%;height:auto;display:block;background:var(--paper);border-radius:6px}
+.ill figcaption{font-size:17px;color:var(--mute);margin-top:10px}.ill figcaption b{color:var(--ink)}
+@keyframes flow{to{stroke-dashoffset:-40}}
+.anim{stroke-dasharray:14 6;animation:flow 1.2s linear infinite}
+@media(prefers-reduced-motion:reduce){.anim{animation:none}}
+.sitechk h3{margin:22px 0 4px}.sitechk .src{font-size:15px;color:var(--mute);display:block}
+.cnt2{font-size:18px;font-weight:bold;margin:8px 0}
+.stk2 td,.stk2 th{text-align:left;vertical-align:top;font-size:17px}
+#pl,#sec,#air,#lay,#clim{touch-action:pan-y}
+.ctl>input[type=range]{width:100%;display:block}
+.compass{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.compass .btn{padding:6px 10px;min-height:40px;font-size:15px}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Natural ventilation and orientation explorer</h1>
+  <p>Turn a building on its site until sun and breeze work for it. Check sun on each façade, size overhangs, estimate cross and stack ventilation, and test the result against Vietnamese rules for Ho Chi Minh City and Hanoi.</p>
+  <div class="chips"><span class="chip">QCVN 04-3:2026/BXD (from 1 Feb 2027, replaces QCVN 09:2017/BXD)</span><span class="chip">TCVN 5687:2024</span><span class="chip">TCVN 9258:2012</span><span class="chip">QCVN 02:2022/BXD</span><span class="chip">ASHRAE 62.1 §6.4</span></div>
+  <p class="sib">Sister pages: <a href="../setback/" target="_blank" rel="noopener noreferrer">Setback Explorer</a> (setbacks and building lines), <a href="../density/" target="_blank" rel="noopener noreferrer">Density Explorer</a> (coverage and floors) and <a href="../far/" target="_blank" rel="noopener noreferrer">Flexible FAR Explorer</a> (floor area ratio).</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="plan" aria-selected="true">Orientation planner</button>
+ <button role="tab" data-tab="shade" aria-selected="false">Sun and shading</button>
+ <button role="tab" data-tab="vent" aria-selected="false">Airflow calculator</button>
+ <button role="tab" data-tab="form" aria-selected="false">Form and layout</button>
+ <button role="tab" data-tab="site" aria-selected="false">Site analysis</button>
+ <button role="tab" data-tab="cities" aria-selected="false">HCMC vs Hanoi</button>
+ <button role="tab" data-tab="check" aria-selected="false">Source check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Documents</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ PLANNER ============ -->
+<section class="tab on" id="plan" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="planFig"><svg id="pl" role="img" aria-label="Site plan with compass, sun path, monsoon winds and the building"></svg></div>
+   <div class="legend"><span><b style="background:var(--amber)"></b>Sun path, selected month (hour marks are solar time)</span><span><i style="color:var(--mute)"></i>21 Jun and 21 Dec paths</span><span><b style="background:var(--blue)"></b>Cooling wind</span><span><b style="background:var(--mute)"></b>Other seasonal wind</span><span><b style="background:var(--red)"></b>Façade heat (darker = more sun)</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>City</label><div class="seg" id="pCity"><button data-v="hcm" aria-pressed="true">Ho Chi Minh City</button><button data-v="hn" aria-pressed="false">Hanoi</button></div></div>
+   <div class="ctl"><label for="pRot">Main façade A faces <span id="pRotT"></span></label><div class="row"><input type="range" id="pRot" min="0" max="355" step="5" value="180"><input type="number" id="pRotN" min="0" max="355" step="5" value="180" aria-label="Façade azimuth in degrees"></div>
+    <div class="compass" id="pQuick"><button class="btn" data-v="0">N</button><button class="btn" data-v="45">NE</button><button class="btn" data-v="90">E</button><button class="btn" data-v="135">SE</button><button class="btn" data-v="180">S</button><button class="btn" data-v="225">SW</button><button class="btn" data-v="270">W</button><button class="btn" data-v="315">NW</button></div></div>
+   <div class="ctl"><label for="pMon">Month <span id="pMonT"></span></label><input type="range" id="pMon" min="1" max="12" value="4"></div>
+   <div class="ctl"><label for="pRatio">Plan length : depth <span id="pRatioT"></span></label><input type="range" id="pRatio" min="1" max="4" step="0.5" value="2"></div>
+   <button class="btn dark" id="pBest">Suggest a good angle</button>
+   <div class="result" style="margin-top:16px">
+    <div class="verd" id="pVerd"></div>
+    <div id="pBars"></div>
+    <p class="why" style="margin-top:8px">Daily totals on a clear day from a simple clear-sky model (beam + diffuse + ground reflection). Use them to compare façades, not as design loads. Vietnam's real skies are hazier, so real totals are lower.</p>
+    <div class="hint" id="pHint"></div>
+   </div>
+  </div>
+  <div class="ta">
+   <h2 class="sub">What the planner tells you</h2>
+   <div class="terms">
+    <div class="term"><h3>North and south façades are the easy ones</h3><p>In Vietnam the sun at noon is high, so a plain horizontal overhang shades north and south glass for most of the year. East and west glass meets low morning and afternoon sun that overhangs cannot stop.</p></div>
+    <div class="term"><h3>QCVN 04-3:2026 rewards it</h3><p>Table 1 lets north and south glass carry a higher SHGC than glass facing "other" directions. North or south means within ±22.5° of the true axis.</p></div>
+    <div class="term"><h3>Wind at an angle is fine</h3><p>Cross ventilation still works when the breeze hits the façade up to about 45° off square. Oblique wind often spreads air through the room better (Givoni). A wind running along the façade gives little pressure difference.</p></div>
+    <div class="term"><h3>Hanoi has a winter</h3><p>The cold north-east monsoon (Nov–Mar) should meet a closed or buffered façade. South-facing living rooms can take some low winter sun. HCMC has no heating season, so shade every façade all year.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ SHADING ============ -->
+<section class="tab" id="shade" role="tabpanel">
+ <p class="lead">Pick a façade, a date and a time. The section shows the sun ray at its profile angle, the shadow cast by the overhang, and the depth needed to shade the whole window. The panel then checks the glass against QCVN 04-3:2026 Table 1 with the overhang credit from Table 2.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="secFig"><svg id="sec" role="img" aria-label="Section through a window with overhang and sun ray"></svg></div>
+   <div class="legend"><span><b style="background:var(--amber)"></b>Sun ray at the profile angle</span><span><b style="background:var(--ok)"></b>Glass in shade</span><span><b style="background:var(--red)"></b>Glass in sun</span></div>
+   <h3 style="margin:18px 0 4px">Shade on this window through the day</h3>
+   <div class="dayrow" id="sDay"></div><div class="daylbl" id="sDayL"></div>
+   <p class="why">Each bar is one solar hour, 6:00 to 18:00. Red height is the sunlit share of the glass. Faded bars mean the sun is behind this façade.</p>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>City</label><div class="seg" id="sCity"><button data-v="hcm" aria-pressed="true">HCMC</button><button data-v="hn" aria-pressed="false">Hanoi</button></div></div>
+   <div class="ctl"><label for="sAz">Façade faces <span id="sAzT"></span></label><input type="range" id="sAz" min="0" max="355" step="5" value="270"></div>
+   <div class="ctl"><label for="sMon">Date <span id="sMonT"></span></label><input type="range" id="sMon" min="1" max="12" value="4"></div>
+   <div class="ctl"><label for="sHr">Solar time <span id="sHrT"></span></label><input type="range" id="sHr" min="6" max="18" step="0.25" value="15"></div>
+   <div class="ctl"><label for="sH">Window height H <span id="sHT"></span></label><input type="range" id="sH" min="0.6" max="3" step="0.1" value="1.8"></div>
+   <div class="ctl"><label for="sB">Overhang depth b <span id="sBT"></span></label><input type="range" id="sB" min="0" max="2" step="0.05" value="0.6"></div>
+   <div class="ctl"><label for="sWWR">Window-to-wall ratio of this façade <span id="sWWRT"></span></label><input type="range" id="sWWR" min="20" max="100" step="5" value="40"></div>
+   <div class="ctl"><label for="sShgc">Glass SHGC (from the maker's NFRC 200 data) <span id="sShgcT"></span></label><input type="range" id="sShgc" min="0.15" max="0.9" step="0.01" value="0.5"></div>
+   <div class="result"><div class="facts" id="sOut"></div></div>
+  </div>
+ </div>
+ <div class="note"><b>How QCVN 04-3:2026 treats shading.</b> PF = b/H for a horizontal shade (b = projection, H = height from sill to the underside of the shade). The Table 1 SHGC limit is multiplied by factor A from Table 2. The shade must be continuous and sit within 10% of H above the glass (d/H ≤ 0.1). The rule applies to buildings of 2,500 m² floor area or more: offices, hotels, hospitals, schools, shopping centres and apartment buildings. Projects submitted for appraisal before 1 Feb 2027 may stay on QCVN 09:2017/BXD.</div>
+ <div class="warn"><b>Verify.</b> The Table 2 "South" column reads 1.39 for every PF from 0.2 to 1.0 in the copy checked. Confirm it against the signed text before you rely on a South credit above PF 0.2.</div>
+</section>
+
+<!-- ============ AIRFLOW ============ -->
+<section class="tab" id="vent" role="tabpanel">
+ <p class="lead">Estimate how much air a room can move by wind and by stack effect, using the standard orifice equations (CIBSE AM10, BS 5925, ASHRAE Fundamentals). Then check room depth, opening area and the air speed you need for comfort.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="airFig"><svg id="air" role="img" aria-label="Room section showing wind-driven and stack airflow"></svg></div>
+   <div class="legend"><span><b style="background:var(--blue)"></b>Wind-driven flow</span><span><b style="background:var(--amber)"></b>Stack (warm air rising)</span><span><b style="background:var(--bldg)"></b>Room</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>Ventilation type</label><div class="seg" id="vMode"><button data-v="cross" aria-pressed="true">Cross (two walls)</button><button data-v="single" aria-pressed="false">Single-sided</button></div></div>
+   <div class="ctl"><label>City wind preset</label><div class="seg" id="vCity"><button data-v="hcm" aria-pressed="false">HCMC</button><button data-v="hn" aria-pressed="false">Hanoi</button><button data-v="calm" aria-pressed="false">Calm day</button></div></div>
+   <div class="ctl"><label for="vU">Wind speed at 10 m (weather station) <span id="vUT"></span></label><input type="range" id="vU" min="0" max="6" step="0.1" value="2.5"></div>
+   <div class="ctl"><label for="vTer">Terrain</label><select class="sel" id="vTer"><option value="0">Open country</option><option value="1">Suburban, scattered buildings</option><option value="2" selected>Urban</option><option value="3">City centre, tall buildings</option></select></div>
+   <div class="ctl"><label for="vZ">Opening height above ground <span id="vZT"></span></label><input type="range" id="vZ" min="1" max="60" step="1" value="10"></div>
+   <div class="ctl"><label for="vAng">Wind angle off the façade normal <span id="vAngT"></span></label><input type="range" id="vAng" min="0" max="90" step="5" value="30"></div>
+   <div class="ctl"><label for="vL">Room depth L (between openings) <span id="vLT"></span></label><input type="range" id="vL" min="2" max="20" step="0.5" value="8"></div>
+   <div class="ctl"><label for="vW">Room width <span id="vWT"></span></label><input type="range" id="vW" min="2" max="12" step="0.5" value="4"></div>
+   <div class="ctl"><label for="vH">Ceiling height H <span id="vHT"></span></label><input type="range" id="vH" min="2.4" max="5" step="0.1" value="3"></div>
+   <div class="ctl"><label for="vA1">Free open area, inlet <span id="vA1T"></span></label><input type="range" id="vA1" min="0.1" max="4" step="0.05" value="1"></div>
+   <div class="ctl" id="vA2c"><label for="vA2">Free open area, outlet <span id="vA2T"></span></label><input type="range" id="vA2" min="0.1" max="4" step="0.05" value="1"></div>
+   <div class="ctl"><label for="vDh">Height between low inlet and high outlet <span id="vDhT"></span></label><input type="range" id="vDh" min="0" max="12" step="0.5" value="2"></div>
+   <div class="ctl"><label for="vDT">Indoor minus outdoor temperature <span id="vDTT"></span></label><input type="range" id="vDT" min="0" max="8" step="0.5" value="2"></div>
+   <div class="result"><div class="big" id="vBig"></div><div class="verdict" id="vVer"></div><div class="facts" id="vOut"></div></div>
+  </div>
+  <div class="ta">
+   <h2 class="sub">Formulas used</h2>
+   <div class="formula">Q<sub>wind</sub> = C<sub>d</sub> · A<sub>eff</sub> · U<sub>h</sub> · √ΔC<sub>p</sub> &nbsp;&nbsp; Q<sub>stack</sub> = C<sub>d</sub> · A<sub>eff</sub> · √(2 g Δh ΔT / T)</div>
+   <div class="work">C<sub>d</sub> = 0.61 (sharp-edged opening). Openings in series: 1/A<sub>eff</sub>² = 1/A<sub>1</sub>² + 1/A<sub>2</sub>². U<sub>h</sub> = U<sub>10</sub> · k · h<sup>a</sup> with BS 5925 terrain factors (open 0.68/0.17, suburban 0.52/0.20, urban 0.35/0.25, city 0.21/0.33). ΔC<sub>p</sub> = 0.7 for wind square-on, reduced by cos θ for oblique wind (a simplification; real C<sub>p</sub> needs wind-tunnel or CFD data). Single-sided wind: Q = 0.025 · A · U<sub>h</sub>. Single-sided stack: Q = C<sub>d</sub> · (A/3) · √(g · h<sub>opening</sub> · ΔT / T). Design flow = the larger of wind and stack (CIBSE AM10 simple method); they can oppose each other.</div>
+   <div class="cols3">
+    <div class="zone"><h3><span class="key k3">1</span>Room depth</h3><p>ASHRAE 62.1 §6.4.1: cross ventilation works to 5 × ceiling height between openings, single-sided to 2 × ceiling height from the window.</p></div>
+    <div class="zone"><h3><span class="key k1">2</span>Opening area</h3><p>QCVN 04-3:2026 cl. 2.2.1a: openable windows and vents in a room next to the outdoors must total at least 5% of its usable floor area.</p></div>
+    <div class="zone"><h3><span class="key k2">3</span>Air speed for comfort</h3><p>TCVN 5687:2024 cl. 5.1.3: where ventilation cannot reach the comfort temperature, raise air speed about 0.5–0.8 m/s per 1 °C, up to about 1.5 m/s.</p></div>
+   </div>
+  </div>
+ </div>
+ <h2 class="sub">Air speed you need to stay comfortable</h2>
+ <div class="two">
+  <div class="panel">
+   <div class="ctl"><label for="cT">Indoor air temperature <span id="cTT"></span></label><input type="range" id="cT" min="25" max="35" step="0.5" value="30"></div>
+   <div class="ctl"><label for="cB">Comfort temperature at still air <span id="cBT"></span></label><input type="range" id="cB" min="25" max="28" step="0.5" value="27"></div>
+   <div id="cOut"></div>
+  </div>
+  <div>
+   <p>TCVN 5687:2024 Appendix A gives 25–27 °C at 0.1–0.2 m/s for living rooms and bedrooms, and 60–70% relative humidity. Clause 5.1.2 also says a naturally ventilated room in the hot season should not be designed more than 3 °C above the outdoor design temperature.</p>
+   <p>The calculator adds 0.5–0.8 m/s for each degree above the still-air comfort temperature. Past about 1.5 m/s papers blow around, so ceiling fans or air conditioning should take over.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ============ FORM ============ -->
+<section class="tab" id="form" role="tabpanel">
+ <p class="lead">How blocks, plans and sections either catch or block the breeze. The first drawing is live; the others show the standard patterns.</p>
+ <div class="two">
+  <div>
+   <div class="fig" id="layFig" style="height:clamp(340px,48vh,520px)"><svg id="lay" role="img" aria-label="Plan of building blocks with wind and wind shadows"></svg></div>
+   <div class="seg" id="lMode" style="margin-top:10px"><button data-v="grid" aria-pressed="true">Blocks in rows</button><button data-v="stag" aria-pressed="false">Staggered</button><button data-v="rot" aria-pressed="false">Rotated to wind</button><button data-v="step" aria-pressed="false">Low to high</button></div>
+  </div>
+  <div class="zones" id="lText"></div>
+ </div>
+ <div class="ill">
+  <figure>
+   <svg viewBox="0 0 560 340" role="img" aria-label="Section of a tube house with a light well">
+    <rect x="60" y="60" width="440" height="240" fill="var(--bldg)" stroke="var(--ink)" stroke-width="2"/>
+    <rect x="250" y="40" width="70" height="260" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>
+    <line x1="60" y1="140" x2="250" y2="140" stroke="var(--ink)" stroke-width="2"/><line x1="320" y1="140" x2="500" y2="140" stroke="var(--ink)" stroke-width="2"/>
+    <line x1="60" y1="220" x2="250" y2="220" stroke="var(--ink)" stroke-width="2"/><line x1="320" y1="220" x2="500" y2="220" stroke="var(--ink)" stroke-width="2"/>
+    <rect x="240" y="24" width="90" height="10" fill="var(--ink)"/>
+    <line x1="20" y1="300" x2="540" y2="300" stroke="var(--soil)" stroke-width="6"/>
+    <path class="anim" d="M20 270 H120 C200 270 230 260 270 240 C285 200 285 120 285 30" fill="none" stroke="var(--blue)" stroke-width="5"/>
+    <path class="anim" d="M500 190 C420 190 340 170 300 140 C292 100 292 60 292 30" fill="none" stroke="var(--blue)" stroke-width="5"/>
+    <path d="M276 20 l9 -14 l9 14 z" fill="var(--amber)"/>
+    <text x="70" y="52" font-size="17" class="halo" fill="var(--ink)">Street front</text>
+    <text x="330" y="270" font-size="17" class="halo" fill="var(--ink)">Rear rooms</text>
+    <text x="226" y="326" font-size="17" fill="var(--ink)">Light well</text>
+    <text x="336" y="34" font-size="15" fill="var(--mute)">Raised, shaded roof cap</text>
+   </svg>
+   <figcaption><b>Tube house with a light well.</b> Warm air rises out of the well and pulls air in through the front and rear. Keep the cap above the roof with open sides, and shade the well. The stack effect is weak when indoor and outdoor temperatures are close, so the well also needs wind.</figcaption>
+  </figure>
+  <figure>
+   <svg viewBox="0 0 560 340" role="img" aria-label="Section with clerestory windows for stack ventilation">
+    <polygon points="60,300 60,140 280,80 500,140 500,300" fill="var(--bldg)" stroke="var(--ink)" stroke-width="2"/>
+    <polygon points="230,94 230,50 330,50 330,94 280,80" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>
+    <rect x="215" y="40" width="130" height="10" fill="var(--ink)"/>
+    <rect x="232" y="56" width="14" height="30" fill="var(--blue)" opacity=".5"/><rect x="314" y="56" width="14" height="30" fill="var(--blue)" opacity=".5"/>
+    <rect x="56" y="220" width="8" height="60" fill="var(--blue)"/><rect x="496" y="220" width="8" height="60" fill="var(--blue)"/>
+    <line x1="20" y1="300" x2="540" y2="300" stroke="var(--soil)" stroke-width="6"/>
+    <path class="anim" d="M10 250 H100 C200 250 260 200 270 70 L250 60 H190" fill="none" stroke="var(--blue)" stroke-width="5"/>
+    <path class="anim" d="M550 250 H460 C360 250 300 200 290 70 L310 60 H370" fill="none" stroke="var(--blue)" stroke-width="5"/>
+    <text x="350" y="34" font-size="15" fill="var(--mute)">Deep eave shades clerestory</text>
+    <text x="100" y="290" font-size="17" class="halo" fill="var(--ink)">Low inlets</text>
+    <text x="380" y="290" font-size="17" class="halo" fill="var(--ink)">Low inlets</text>
+    <text x="196" y="120" font-size="17" class="halo" fill="var(--ink)">Δh drives flow</text>
+   </svg>
+   <figcaption><b>Clerestory or roof monitor.</b> High openable windows let hot air out at the top. In Vietnam, shade them: unshaded clerestories add heat. The PDF's advice to let winter sun in through clerestories is for cold climates.</figcaption>
+  </figure>
+  <figure>
+   <svg viewBox="0 0 560 300" role="img" aria-label="Plan comparison of deep and thin floor plates">
+    <rect x="40" y="70" width="200" height="160" fill="var(--bldg)" stroke="var(--ink)" stroke-width="2"/>
+    <rect x="300" y="110" width="230" height="80" fill="var(--bldg)" stroke="var(--ink)" stroke-width="2"/>
+    <path class="anim" d="M10 150 H80" stroke="var(--blue)" stroke-width="5" fill="none"/><path d="M80 150 H170" stroke="var(--blue)" stroke-width="3" stroke-dasharray="4 8" fill="none"/>
+    <path class="anim" d="M415 60 V240" stroke="var(--blue)" stroke-width="5" fill="none"/>
+    <text x="40" y="56" font-size="17" fill="var(--ink)">Deep plan: air dies out</text>
+    <text x="300" y="96" font-size="17" fill="var(--ink)">Thin plan: air crosses</text>
+    <text x="300" y="220" font-size="15" fill="var(--mute)">Long sides N and S, depth ≤ 5H</text>
+    <text x="40" y="256" font-size="15" fill="var(--mute)">Needs atrium, well or fans</text>
+   </svg>
+   <figcaption><b>Thin, permeable plans for hot-humid climates.</b> The PDF's "minimise surface-to-volume ratio" sketches apply to extreme hot-dry and cold climates. In HCMC and Hanoi a slim plan with the long sides north and south, open to the breeze, usually cools better.</figcaption>
+  </figure>
+  <figure>
+   <svg viewBox="0 0 560 300" role="img" aria-label="Daylight factor components">
+    <rect x="300" y="90" width="220" height="170" fill="var(--bldg)" stroke="var(--ink)" stroke-width="2"/>
+    <rect x="296" y="130" width="8" height="70" fill="var(--blue)"/>
+    <rect x="40" y="60" width="90" height="200" fill="var(--soil)" opacity=".6"/>
+    <line x1="20" y1="260" x2="540" y2="260" stroke="var(--soil)" stroke-width="6"/>
+    <line x1="200" y1="20" x2="400" y2="220" stroke="var(--amber)" stroke-width="4"/>
+    <line x1="130" y1="120" x2="420" y2="230" stroke="var(--mute)" stroke-width="3" stroke-dasharray="8 6"/>
+    <path d="M300 150 L470 100 L430 230" fill="none" stroke="var(--blue)" stroke-width="3" stroke-dasharray="3 6"/>
+    <circle cx="425" cy="228" r="7" fill="var(--red)"/>
+    <text x="210" y="46" font-size="16" fill="var(--ink)">SC: sky component</text>
+    <text x="140" y="108" font-size="16" class="halo" fill="var(--ink)">ERC: reflected outside</text>
+    <text x="400" y="80" font-size="16" fill="var(--ink)">IRC: reflected inside</text>
+    <text x="44" y="282" font-size="15" fill="var(--mute)">Adjacent building</text>
+   </svg>
+   <figcaption><b>Daylight factor = SC + ERC + IRC.</b> This diagram from the PDF is correct and standard (CIE / BRE method). Tall neighbours cut the sky component, which is one more reason the setback and density rules matter.</figcaption>
+  </figure>
+ </div>
+</section>
+
+<!-- ============ SITE ============ -->
+<section class="tab" id="site" role="tabpanel">
+ <p class="lead">A site analysis gathers the facts that shape the design before any drawing. Tick each item as you collect it. Each item names where to find the data in Vietnam. Ticks are saved in this browser only.</p>
+ <div class="cnt2" id="siteCnt"></div>
+ <div class="progress"><div id="siteBar" style="width:0"></div></div>
+ <div class="cnt sitechk" id="siteList"></div>
+ <div class="row" style="margin-top:18px;gap:10px;flex-wrap:wrap"><button class="btn" id="siteCopy">Copy checklist as text</button><button class="btn" id="siteClear">Clear ticks</button><span id="siteMsg" class="why"></span></div>
+</section>
+
+<!-- ============ CITIES ============ -->
+<section class="tab" id="cities" role="tabpanel">
+ <p class="lead">Ho Chi Minh City (10.8° N) is tropical with a wet and a dry season. Hanoi (21.0° N) is humid subtropical with a hot, wet summer and a cool winter. The same building should not face the same way in both.</p>
+ <div class="fig" id="climFig" style="height:clamp(320px,44vh,460px)"><svg id="clim" role="img" aria-label="Monthly mean temperature, Hanoi and Ho Chi Minh City"></svg></div>
+ <p class="why">Monthly mean air temperature, °C (1991–2020 style normals as published on Wikipedia "Climate of Vietnam"; for design use QCVN 02:2022/BXD station data). Dashed line: 27 °C, top of the TCVN 5687:2024 comfort range for homes.</p>
+ <div class="scroll" style="margin-top:20px"><table class="cmp stk2" id="cityTbl"></table></div>
+ <h2 class="sub">Sun at noon</h2>
+ <div class="scroll"><table id="noonTbl"></table></div>
+ <p class="why">Computed from latitude and solar declination. "Sun from N" means the noon sun is north of overhead, so north glass gets direct sun in those weeks.</p>
+</section>
+
+<!-- ============ CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <p class="lead">Each claim in the uploaded PDF "Natural ventilation design", checked against Vietnamese rules and current sources. Most of the PDF text follows the Australian government guide <a href="https://www.yourhome.gov.au/passive-design/orientation" target="_blank" rel="noopener noreferrer">YourHome, Orientation</a>, written for the southern hemisphere. In Vietnam, "north" in that text usually becomes "south".</p>
+ <div class="scroll"><table class="src stk2"><thead><tr><th>PDF says</th><th>Finding</th><th>Status</th></tr></thead><tbody id="srcBody"></tbody></table></div>
+</section>
+
+<!-- ============ DOCS ============ -->
+<section class="tab" id="docs" role="tabpanel">
+ <div class="links">
+  <div class="lk"><h3>Vietnamese regulations</h3><ul>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/61-bxd-kem.pdf" target="_blank" rel="noopener noreferrer">QCVN 04-3:2026/BXD, Energy efficient buildings (full text)</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/61-bxd.signed.pdf" target="_blank" rel="noopener noreferrer">Issuing circular: effective 1 Feb 2027, repeals Circular 15/2017/TT-BXD</a></li>
+   <li><a href="https://policy.asiapacificenergy.org/sites/default/files/National%20Technical%20Regulation%20on%20Energy%20Efficiency%20Buildings.pdf" target="_blank" rel="noopener noreferrer">QCVN 09:2017/BXD (English, still used for transition projects)</a></li>
+   <li><a href="https://sxd.travinh.gov.vn/SiteFolders/sxd/1449/Thong%20tu%20so%2002-2022-tt-bxd_qcvn.pdf" target="_blank" rel="noopener noreferrer">QCVN 02:2022/BXD, Climate data for construction</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/46-bxd-kem.pdf" target="_blank" rel="noopener noreferrer">QCVN 01:2026/BXD, Urban and rural planning</a></li>
+  </ul></div>
+  <div class="lk"><h3>Vietnamese standards</h3><ul>
+   <li><a href="https://caselaw.vn/van-ban-phap-luat/462580-tieu-chuan-quoc-gia-tcvn-5687-2024-ve-thong-gio-dieu-hoa-khong-khi-yeu-cau-thiet-ke-nam-2024" target="_blank" rel="noopener noreferrer">TCVN 5687:2024, Ventilation and air conditioning, design requirements</a></li>
+   <li><a href="https://hethongphapluat.com/tieu-chuan-quoc-gia-tcvn-9258-2012-ve-chong-nong-cho-nha-o-huong-dan-thiet-ke.html" target="_blank" rel="noopener noreferrer">TCVN 9258:2012, Heat protection for dwellings, design guide</a></li>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-4451-2012-Dwellings-Basic-principles-for-design-920764.aspx?tab=1" target="_blank" rel="noopener noreferrer">TCVN 4451:2012, Dwellings, basic principles for design</a></li>
+  </ul></div>
+  <div class="lk"><h3>International guidance</h3><ul>
+   <li><a href="https://www.yourhome.gov.au/passive-design/orientation" target="_blank" rel="noopener noreferrer">YourHome (Australia), Orientation: source of most PDF text</a></li>
+   <li><a href="https://www.ashrae.org/File%20Library/Technical%20Resources/Standards%20and%20Guidelines/Standards%20Addenda/62.1-2016/62_1_2016_l_20190912.pdf" target="_blank" rel="noopener noreferrer">ASHRAE 62.1 addendum l, natural ventilation procedure</a></li>
+   <li>CIBSE AM10, Natural ventilation in non-domestic buildings (paid)</li>
+   <li>BS 5925:1991, Code of practice for ventilation principles (paid)</li>
+   <li><a href="https://en.wikipedia.org/wiki/Climate_of_Vietnam" target="_blank" rel="noopener noreferrer">Climate of Vietnam (monthly normals)</a></li>
+  </ul></div>
+  <div class="lk"><h3>City data and maps</h3><ul>
+   <li><a href="https://thongtinquyhoach.hochiminhcity.gov.vn/ban-do-quy-hoach" target="_blank" rel="noopener noreferrer">HCMC planning information map</a></li>
+   <li><a href="https://quyhoach.hanoi.vn" target="_blank" rel="noopener noreferrer">Hanoi planning portal</a></li>
+   <li><a href="https://www.windfinder.com/windstatistics/ha_noi" target="_blank" rel="noopener noreferrer">Hanoi wind statistics (indicative)</a></li>
+  </ul></div>
+ </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz"><div class="why" id="qN"></div><div class="progress"><div id="qP"></div></div><div class="q" id="qQ"></div><div id="qO"></div><div id="qF"></div><button class="btn dark" id="qNext" hidden>Next question</button></div>
+</section>
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> <a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/61-bxd-kem.pdf" target="_blank" rel="noopener noreferrer">QCVN 04-3:2026/BXD</a>; <a href="https://caselaw.vn/van-ban-phap-luat/462580-tieu-chuan-quoc-gia-tcvn-5687-2024-ve-thong-gio-dieu-hoa-khong-khi-yeu-cau-thiet-ke-nam-2024" target="_blank" rel="noopener noreferrer">TCVN 5687:2024</a>; <a href="https://hethongphapluat.com/tieu-chuan-quoc-gia-tcvn-9258-2012-ve-chong-nong-cho-nha-o-huong-dan-thiet-ke.html" target="_blank" rel="noopener noreferrer">TCVN 9258:2012</a>; <a href="https://www.yourhome.gov.au/passive-design/orientation" target="_blank" rel="noopener noreferrer">YourHome</a>; <a href="https://www.ashrae.org/File%20Library/Technical%20Resources/Standards%20and%20Guidelines/Standards%20Addenda/62.1-2016/62_1_2016_l_20190912.pdf" target="_blank" rel="noopener noreferrer">ASHRAE 62.1</a>; <a href="https://en.wikipedia.org/wiki/Climate_of_Vietnam" target="_blank" rel="noopener noreferrer">Climate of Vietnam</a>.</p>
+ <p style="margin:0">Checked on 5 Dec 2026. This page is a learning aid, not a design calculation. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text. Drawings are schematic; sun positions use solar time.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const R=Math.PI/180,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),f1=v=>v.toFixed(1),f2=v=>v.toFixed(2);
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MDAY=[17,47,75,105,135,162,198,228,258,288,318,344];
+const CITY={hcm:{name:'Ho Chi Minh City',lat:10.8,hot:4,winds:[{from:225,m:[5,6,7,8,9,10],lbl:'Wet season SW monsoon (May–Oct)',cool:true},{from:135,m:[11,12,1,2,3,4],lbl:'Dry season SE breeze (Nov–Apr)',cool:true,verify:true}]},
+ hn:{name:'Hanoi',lat:21.0,hot:7,winds:[{from:135,m:[4,5,6,7,8,9],lbl:'Summer SE monsoon (Apr–Sep)',cool:true},{from:45,m:[10,11,12,1,2,3],lbl:'Winter NE monsoon (Oct–Mar), cold',cool:false}]}};
+const DIRS=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+const dirName=a=>DIRS[Math.round(((a%360)+360)%360/22.5)%16];
+const norm=a=>((a%360)+360)%360,adiff=(a,b)=>{const d=Math.abs(norm(a)-norm(b));return d>180?360-d:d};
+function decl(n){return 23.44*Math.sin(R*360/365*(284+n))}
+function sun(lat,n,h){const d=decl(n)*R,p=lat*R,H=(h-12)*15*R;const sa=Math.sin(p)*Math.sin(d)+Math.cos(p)*Math.cos(d)*Math.cos(H);const alt=Math.asin(clamp(sa,-1,1));const E=-Math.cos(d)*Math.sin(H),N=Math.cos(p)*Math.sin(d)-Math.sin(p)*Math.cos(d)*Math.cos(H);return{alt:alt/R,az:norm(Math.atan2(E,N)/R)}}
+function beam(alt){if(alt<=0)return 0;const am=1/(Math.sin(alt*R)+0.50572*Math.pow(alt+6.07995,-1.6364));return 1353*Math.pow(0.7,Math.pow(am,0.678))}
+/* daily kWh/m2 on a vertical surface facing psi (null = roof) */
+function daily(lat,n,psi){let s=0;const dt=0.1;for(let h=4;h<=20;h+=dt){const p=sun(lat,n,h);if(p.alt<=0)continue;const Ib=beam(p.alt),Id=0.1*Ib;if(psi===null){s+=Ib*Math.sin(p.alt*R)+Id}else{const c=Math.cos(p.alt*R)*Math.cos((p.az-psi)*R);s+=Ib*Math.max(0,c)+0.5*Id+0.5*0.2*(Ib*Math.sin(p.alt*R)+Id)}}return s*dt/1000}
+function seg(id,cb){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.v)})}
+const segVal=id=>$(id).querySelector('[aria-pressed=true]')?.dataset.v;
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ================= PLANNER ================= */
+const P=Object.assign({city:'hcm',rot:180,mon:4,ratio:2},store.get('nvx-plan',{}));
+function facades(rot){return[{k:'A',az:norm(rot)},{k:'B',az:norm(rot+180)},{k:'C',az:norm(rot+90)},{k:'D',az:norm(rot-90)}]}
+function windOff(rot,from){/* angle between wind-from direction and the nearest long-facade normal */return Math.min(adiff(from,rot),adiff(from,rot+180))}
+function q04(az){return adiff(az,0)<=22.5?'North':adiff(az,180)<=22.5?'South':'Other'}
+function planScore(city,rot){const c=CITY[city],n=MDAY[c.hot-1];let sol=0;facades(rot).forEach((f,i)=>{sol+=daily(c.lat,n,f.az)*(i<2?P.ratio:1)});const cw=c.winds.filter(w=>w.cool);let wb=0;cw.forEach(w=>wb+=Math.cos(Math.min(windOff(rot,w.from),90)*R));return{sol,wb:wb/cw.length}}
+function drawPlan(){const s=$('pl'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const c=CITY[P.city],cx=W/2,cy=H/2,Rr=Math.min(W,H)/2-(W<520?34:48);
+ const pt=(az,r)=>[cx+r*Math.sin(az*R),cy-r*Math.cos(az*R)];let o='';
+ o+=`<circle cx="${cx}" cy="${cy}" r="${Rr}" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/>`;
+ [30,60].forEach(a=>o+=`<circle cx="${cx}" cy="${cy}" r="${Rr*(90-a)/90}" fill="none" stroke="var(--line)" stroke-dasharray="4 6"/>`);
+ for(let a=0;a<360;a+=45){const[x1,y1]=pt(a,Rr),[x2,y2]=pt(a,Rr-10);o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--mute)" stroke-width="2"/>`}
+ [['N',0],['E',90],['S',180],['W',270]].forEach(([t,a])=>{const[x,y]=pt(a,Rr+(W<520?18:24));o+=`<text x="${x}" y="${y+7}" text-anchor="middle" font-size="${W<520?17:21}" font-weight="bold" fill="${t==='N'?'var(--red)':'var(--ink)'}">${t}</text>`});
+ const path=(n,col,wd,dash,hours)=>{let d='',hs='';for(let h=4;h<=20;h+=0.25){const p=sun(c.lat,n,h);if(p.alt<0)continue;const[x,y]=pt(p.az,Rr*(90-p.alt)/90);d+=(d?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);if(hours&&Math.abs(h%3)<0.01&&h>=6&&h<=18){hs+=`<circle cx="${x}" cy="${y}" r="5" fill="${col}"/>`;if(W>=420)hs+=`<text x="${x+8}" y="${y-8}" font-size="15" class="halo" fill="var(--ink)">${h}:00</text>`}}return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${wd}" ${dash?'stroke-dasharray="6 6"':''}/>`+hs};
+ o+=path(172,'var(--mute)',2,true)+path(355,'var(--mute)',2,true);
+ /* building */
+ const Lb=Rr*0.46,Db=Lb/P.ratio,n=MDAY[P.mon-1];const fs=facades(P.rot).map(f=>({...f,v:daily(c.lat,n,f.az)}));const mx=Math.max(...fs.map(f=>f.v),0.1);
+ const heat=v=>`color-mix(in srgb, var(--red) ${Math.round(25+75*v/mx)}%, var(--amber))`;
+ o+=`<g transform="rotate(${P.rot-180} ${cx} ${cy})"><rect x="${cx-Lb/2}" y="${cy-Db/2}" width="${Lb}" height="${Db}" fill="var(--bldg)" stroke="var(--ink)" stroke-width="1.5"/>`;
+ const sw=f=>3+9*f.v/mx;
+ o+=`<line x1="${cx-Lb/2}" y1="${cy+Db/2}" x2="${cx+Lb/2}" y2="${cy+Db/2}" stroke="${heat(fs[0].v)}" stroke-width="${sw(fs[0])}"/>`;
+ o+=`<line x1="${cx-Lb/2}" y1="${cy-Db/2}" x2="${cx+Lb/2}" y2="${cy-Db/2}" stroke="${heat(fs[1].v)}" stroke-width="${sw(fs[1])}"/>`;
+ o+=`<line x1="${cx-Lb/2}" y1="${cy-Db/2}" x2="${cx-Lb/2}" y2="${cy+Db/2}" stroke="${heat(fs[2].v)}" stroke-width="${sw(fs[2])}"/>`;
+ o+=`<line x1="${cx+Lb/2}" y1="${cy-Db/2}" x2="${cx+Lb/2}" y2="${cy+Db/2}" stroke="${heat(fs[3].v)}" stroke-width="${sw(fs[3])}"/></g>`;
+ /* note: in the unrotated frame A faces S(bottom), B N(top), C W(left) = rot+90, D E(right) = rot-90 */
+ o+=path(n,'var(--amber)',5,false,true);
+ fs.forEach((f,i)=>{const dist=(i<2?Db/2:Lb/2)+20;const[x,y]=pt(f.az,dist);o+=`<circle cx="${x}" cy="${y}" r="14" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="16" font-weight="bold" fill="var(--bg)">${f.k}</text>`});
+ /* winds */
+ c.winds.forEach(w=>{const act=w.m.includes(P.mon);const col=w.cool?'var(--blue)':'var(--mute)';const[x1,y1]=pt(w.from,Rr+(W<520?8:14)),[x2,y2]=pt(w.from,Rr*0.80);const ang=w.from+180;const[ax,ay]=[x2,y2];
+  o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${act?8:4}" ${act?'':'stroke-dasharray="6 5"'} opacity="${act?1:.6}"/>`;
+  o+=`<polygon points="0,-14 10,6 -10,6" transform="translate(${ax} ${ay}) rotate(${ang})" fill="${col}" opacity="${act?1:.6}"/>`;
+  if(act&&W>=420){const[tx,ty]=pt(w.from,Rr*0.70);o+=`<text x="${tx}" y="${ty}" text-anchor="middle" font-size="15" font-weight="bold" class="halo" fill="${col}">${dirName(w.from)} wind</text>`}});
+ s.innerHTML=o}
+function planUI(){const c=CITY[P.city],n=MDAY[P.mon-1];$('pRot').value=P.rot;$('pRotN').value=P.rot;$('pRotT').textContent=`${P.rot}° (${dirName(P.rot)})`;$('pMon').value=P.mon;$('pMonT').textContent=MON[P.mon-1]+(P.mon===c.hot?' (hottest)':'');$('pRatio').value=P.ratio;$('pRatioT').textContent=P.ratio+' : 1';
+ $('pCity').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===P.city));
+ const fs=facades(P.rot).map(f=>({...f,v:daily(c.lat,n,f.az)}));const roof=daily(c.lat,n,null);const mx=Math.max(roof,...fs.map(f=>f.v));
+ const cls=q04(P.rot);const sunV=adiff(P.rot,180)<=22.5||adiff(P.rot,0)<=22.5?'good':(adiff(P.rot,180)<=45||adiff(P.rot,0)<=45)?'fair':'poor';
+ const cw=c.winds.filter(w=>w.cool);const offs=cw.map(w=>windOff(P.rot,w.from));const best=Math.min(...offs);const wV=best<=45?'good':best<=67.5?'fair':'poor';
+ const L={good:'Good',fair:'Fair',poor:'Poor'};
+ let cold='';if(P.city==='hn'){const ow=adiff(45,P.rot),ob=adiff(45,P.rot+180);const exp=Math.min(ow,ob);cold=`<div class="vd ${exp<=45?'fair':'good'}"><b>${exp<=45?'Exposed':'Sheltered'}</b>Long façade vs winter NE wind (${Math.round(exp)}° off square)</div>`}
+ $('pVerd').innerHTML=`<div class="vd ${sunV}"><b>${L[sunV]}</b>Sun: façade A is QCVN 04-3 "${cls}"</div><div class="vd ${wV}"><b>${L[wV]}</b>Breeze: ${Math.round(best)}° off square on a long side</div>${cold}`;
+ $('pBars').innerHTML=fs.map(f=>`<div class="hb"><span>${f.k} faces ${dirName(f.az)} <span class="why">(${q04(f.az)})</span></span><div><span class="${f.v/mx>0.75?'hot':''}" style="width:${(100*f.v/mx).toFixed(0)}%"></span></div><em>${f2(f.v)} kWh</em></div>`).join('')+`<div class="hb"><span>Roof</span><div><span class="hot" style="width:${(100*roof/mx).toFixed(0)}%"></span></div><em>${f2(roof)} kWh</em></div>`;
+ const ew=fs.filter(f=>q04(f.az)==='Other');const tips=[];
+ if(sunV!=='good')tips.push(`Long façades face ${dirName(P.rot)} and ${dirName(P.rot+180)}. Turning them within ±22.5° of north–south cuts low-angle sun and gives the looser SHGC limits in QCVN 04-3 Table 1.`);
+ if(wV==='poor')tips.push(`The cooling breeze runs nearly parallel to the long façades. Turn the block, add wing walls or fins to catch the breeze, or plan openings on the short sides.`);
+ if(P.city==='hn')tips.push('Hanoi: keep the north side closed or buffered (stairs, toilets, storage) against the winter monsoon, and let low winter sun into south rooms under an overhang sized for summer.');
+ else tips.push('HCMC: no heating season. Shade every façade, including north glass from about mid-April to late August when the noon sun is north of overhead.');
+ if(c.winds.some(w=>w.verify))tips.push('<span class="flag">Verify</span> The dry-season wind direction for HCMC is a simplified reading. Check the station wind rose in QCVN 02:2022/BXD or hydromet data for your site.');
+ $('pHint').innerHTML=tips.map(t=>`<p style="margin:0 0 8px">${t}</p>`).join('');
+ store.set('nvx-plan',P);drawPlan()}
+seg('pCity',v=>{P.city=v;planUI()});
+$('pRot').addEventListener('input',e=>{P.rot=+e.target.value;planUI()});
+$('pRotN').addEventListener('change',e=>{P.rot=norm(Math.round((+e.target.value||0)/5)*5);planUI()});
+$('pMon').addEventListener('input',e=>{P.mon=+e.target.value;planUI()});
+$('pRatio').addEventListener('input',e=>{P.ratio=+e.target.value;planUI()});
+$('pQuick').addEventListener('click',e=>{const b=e.target.closest('button');if(b){P.rot=+b.dataset.v;planUI()}});
+$('pBest').addEventListener('click',()=>{let best=null;const r=[];for(let a=0;a<360;a+=5)r.push([a,planScore(P.city,a)]);const mx=Math.max(...r.map(x=>x[1].sol)),mn=Math.min(...r.map(x=>x[1].sol));r.forEach(([a,s])=>{const sc=-(s.sol-mn)/(mx-mn||1)+0.6*s.wb+(adiff(a,180)<=90?0.05:0);if(!best||sc>best[1])best=[a,sc]});P.rot=best[0];planUI()});
+
+/* ================= SHADING ================= */
+const T1=[[20,.90,.90,.80],[30,.64,.70,.58],[40,.50,.56,.46],[50,.40,.45,.38],[60,.33,.39,.32],[70,.27,.33,.27],[80,.23,.28,.23],[90,.20,.25,.20],[100,.17,.22,.17]];
+const T2=[[0.1,1.23,1.20,1.09],[0.2,1.43,1.39,1.19],[0.3,1.56,1.39,1.30],[0.4,1.64,1.39,1.41],[0.5,1.69,1.39,1.54],[0.6,1.75,1.39,1.64],[0.7,1.79,1.39,1.75],[0.8,1.82,1.39,1.85],[0.9,1.85,1.39,1.96],[1.0,1.85,1.39,2.08]];
+const col=o=>o==='North'?1:o==='South'?2:3;
+function shgcMax(wwr,o){const c=col(o);if(wwr<=20)return T1[0][c];for(let i=1;i<T1.length;i++){if(wwr<=T1[i][0]){const a=T1[i-1],b=T1[i],t=(wwr-a[0])/(b[0]-a[0]);return a[c]+t*(b[c]-a[c])}}return T1[T1.length-1][c]}
+function factorA(pf,o){if(pf<0.1)return 1;const c=col(o);let row=T2[0];T2.forEach(r=>{if(pf>=r[0]-1e-9)row=r});return row[c]}/* conservative: step down to the lower PF row */
+const S=Object.assign({city:'hcm',az:270,mon:4,hr:15,H:1.8,b:0.6,wwr:40,shgc:0.5},store.get('nvx-shade',{}));
+function shadeAt(h){const c=CITY[S.city],p=sun(c.lat,MDAY[S.mon-1],h);if(p.alt<=0)return{p,on:false,frac:0};const g=adiff(p.az,S.az);if(g>=90)return{p,on:false,frac:0};const vsa=Math.atan(Math.tan(p.alt*R)/Math.cos(g*R))/R;const shadow=S.b*Math.tan(vsa*R);const frac=clamp(1-shadow/S.H,0,1);return{p,on:true,g,vsa,frac,need:S.H/Math.tan(vsa*R)}}
+function drawSec(){const s=$('sec'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const r=shadeAt(S.hr);const sc=Math.min((H-90)/(S.H+1.6),(W*0.42)/Math.max(S.b+1.2,2));const wx=W*0.62,gy=H-40,sill=gy-0.9*sc,head=sill-S.H*sc,top=head-0.7*sc;let o='';
+ o+=`<rect x="${wx}" y="${top-10}" width="${W-wx}" height="${gy-top+10}" fill="var(--bldg)"/>`;
+ o+=`<line x1="0" y1="${gy}" x2="${W}" y2="${gy}" stroke="var(--soil)" stroke-width="6"/>`;
+ o+=`<rect x="${wx-8}" y="${top-10}" width="16" height="${head-top+10}" fill="var(--ink)"/><rect x="${wx-8}" y="${sill}" width="16" height="${gy-sill}" fill="var(--ink)"/>`;
+ const sunY=r.on?head+(S.H*sc)*(1-r.frac):sill;
+ o+=`<rect x="${wx-4}" y="${head}" width="8" height="${Math.max(0,sunY-head)}" fill="var(--ok)"/><rect x="${wx-4}" y="${sunY}" width="8" height="${Math.max(0,sill-sunY)}" fill="var(--red)"/>`;
+ o+=`<rect x="${wx-S.b*sc}" y="${head-8}" width="${S.b*sc+8}" height="10" fill="var(--ink)"/>`;
+ if(r.on){const tan=Math.tan(r.vsa*R);const tipx=wx-S.b*sc,tipy=head-3;const L=Math.min(W,H)*1.2;const sx=tipx-L*Math.cos(r.vsa*R),sy=tipy-L*Math.sin(r.vsa*R);
+  o+=`<polygon points="${tipx},${tipy} ${wx},${tipy+S.b*sc*tan} ${wx},${head}" fill="var(--ok)" opacity=".18"/>`;
+  o+=`<line x1="${sx}" y1="${sy}" x2="${wx}" y2="${tipy+S.b*sc*tan}" stroke="var(--amber)" stroke-width="4"/>`;
+  o+=`<line x1="${sx}" y1="${sy+60}" x2="${wx}" y2="${tipy+S.b*sc*tan+60}" stroke="var(--amber)" stroke-width="2" stroke-dasharray="6 6" opacity=".7"/>`;
+  o+=`<path d="M${tipx-60} ${tipy} A60 60 0 0 1 ${tipx-60*Math.cos(r.vsa*R)} ${tipy-60*Math.sin(r.vsa*R)}" fill="none" stroke="var(--amber)" stroke-width="2"/>`;
+  o+=`<line x1="${tipx-80}" y1="${tipy}" x2="${tipx}" y2="${tipy}" stroke="var(--amber)" stroke-width="1.5" stroke-dasharray="3 4"/>`;
+  o+=`<text x="${tipx-70}" y="${tipy+24}" font-size="16" class="halo" fill="var(--ink)">${f1(r.vsa)}°</text>`;
+  if(r.need>S.b&&r.need<4){o+=`<rect x="${wx-r.need*sc}" y="${head-8}" width="${(r.need-S.b)*sc}" height="10" fill="none" stroke="var(--red)" stroke-width="2" stroke-dasharray="5 4"/>`}}
+ else o+=`<text x="${20}" y="${40}" font-size="18" class="halo" fill="var(--ink)">Sun is not on this façade at this time</text>`;
+ o+=`<text x="${wx+16}" y="${(head+sill)/2}" font-size="17" class="halo" fill="var(--ink)">H ${f1(S.H)} m</text>`;
+ o+=`<text x="${wx-S.b*sc/2}" y="${head-18}" text-anchor="middle" font-size="17" class="halo" fill="var(--ink)">b ${f2(S.b)} m</text>`;
+ o+=`<text x="${W-12}" y="${top+14}" text-anchor="end" font-size="16" fill="var(--mute)">Inside</text><text x="12" y="${gy-12}" font-size="16" fill="var(--mute)">Outside, facing ${dirName(S.az)}</text>`;
+ s.innerHTML=o}
+function shadeUI(){const c=CITY[S.city];Object.entries({az:'sAz',mon:'sMon',hr:'sHr',H:'sH',b:'sB',wwr:'sWWR',shgc:'sShgc'}).forEach(([k,i])=>$(i).value=S[k]);
+ $('sCity').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.city));
+ const o=q04(S.az);$('sAzT').textContent=`${S.az}° (${dirName(S.az)}), QCVN class ${o}`;$("sMonT").textContent=`mid-${MON[S.mon-1]}`;$('sHrT').textContent=`${Math.floor(S.hr)}:${String(Math.round((S.hr%1)*60)).padStart(2,'0')}`;
+ $('sHT').textContent=f1(S.H)+' m';$('sBT').textContent=f2(S.b)+' m';$('sWWRT').textContent=S.wwr+'%';$('sShgcT').textContent=f2(S.shgc);
+ const r=shadeAt(S.hr);const pf=S.b/S.H,A=factorA(pf,o),base=shgcMax(S.wwr,o),lim=Math.min(base*A,1);const pass=S.shgc<=lim+1e-9;
+ let worst=0,need=0;for(let h=6;h<=18;h+=0.25){const x=shadeAt(h);if(x.on){worst=Math.max(worst,x.frac);if(x.frac>0)need=Math.max(need,x.need)}}
+ $('sOut').innerHTML=`<div class="fact a"><b class="ft">Sun now</b>Altitude ${f1(r.p.alt)}°, azimuth ${f1(r.p.az)}° (${dirName(r.p.az)})${r.on?`, profile angle ${f1(r.vsa)}°`:''}</div>`+
+ `<div class="fact ${r.on&&r.frac>0?'r':'g'}"><b class="ft">Glass in sun now</b>${r.on?Math.round(r.frac*100)+'%':'0%: sun behind the façade'}${r.on&&r.frac>0&&r.need<6?`. Overhang for full shade now: ${f2(r.need)} m`:''}</div>`+
+ `<div class="fact ${worst>0.5?'r':worst>0?'a':'g'}"><b class="ft">Worst hour this day</b>${Math.round(worst*100)}% of the glass in sun${worst>0&&need>=6?'. An overhang cannot stop this low sun; use fins, screens or louvres':''}</div>`+
+ `<div class="fact b"><b class="ft">QCVN 04-3 check (${o})</b>PF = b/H = ${f2(pf)}; A = ${f2(A)}. SHGC limit ${f2(base)} × ${f2(A)} = <b>${f2(lim)}</b>. Glass ${f2(S.shgc)}: <b style="color:${pass?'var(--ok)':'var(--red)'}">${pass?'complies':'does not comply'}</b>${o==='South'&&pf>=0.2?' <span class="flag">Verify</span>':''}</div>`;
+ const hrs=[];for(let h=6;h<=18;h++)hrs.push(shadeAt(h));
+ $('sDay').innerHTML=hrs.map(x=>`<div class="${x.on?'':'off'}" title="${Math.round(x.frac*100)}% in sun"><span style="height:${x.on?Math.round(x.frac*100):0}%"></span></div>`).join('');
+ $('sDayL').innerHTML=hrs.map((x,i)=>`<span>${6+i}</span>`).join('');
+ store.set('nvx-shade',S);drawSec()}
+seg('sCity',v=>{S.city=v;shadeUI()});
+[['sAz','az'],['sMon','mon'],['sHr','hr'],['sH','H'],['sB','b'],['sWWR','wwr'],['sShgc','shgc']].forEach(([i,k])=>$(i).addEventListener('input',e=>{S[k]=+e.target.value;shadeUI()}));
+
+/* ================= AIRFLOW ================= */
+const TER=[[0.68,0.17],[0.52,0.20],[0.35,0.25],[0.21,0.33]];
+const V=Object.assign({mode:'cross',U:2.5,ter:2,z:10,ang:30,L:8,W:4,H:3,A1:1,A2:1,dh:2,dT:2},store.get('nvx-vent',{}));
+function airCalc(){const Cd=0.61,g=9.81,T=273.15+30;const[k,a]=TER[V.ter];const Uh=V.U*k*Math.pow(V.z,a);const dCp=0.7*Math.max(0,Math.cos(V.ang*R));let Qw,Qs,Aeff;
+ if(V.mode==='cross'){Aeff=1/Math.sqrt(1/V.A1**2+1/V.A2**2);Qw=Cd*Aeff*Uh*Math.sqrt(dCp);Qs=V.dh>0&&V.dT>0?Cd*Aeff*Math.sqrt(2*g*V.dh*V.dT/T):0}
+ else{Aeff=V.A1;Qw=0.025*V.A1*Uh;const ho=Math.min(2.2,V.H-0.3);Qs=V.dT>0?Cd*(V.A1/3)*Math.sqrt(g*ho*V.dT/T):0}
+ const Q=Math.max(Qw,Qs),vol=V.L*V.W*V.H,ach=Q*3600/vol,floor=V.L*V.W;const open=(V.mode==='cross'?V.A1+V.A2:V.A1);const lim=V.mode==='cross'?5*V.H:2*V.H;
+ return{Uh,dCp,Qw,Qs,Q,ach,floor,open,pct:100*open/floor,lim,Aeff,vin:Q/V.A1}}
+function drawAir(r){const s=$('air'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const pad=W<520?40:80;const sc=Math.min((W-2*pad)/V.L,(H-120)/(V.H+ (V.mode==='cross'?Math.min(V.dh,6)*0.5:0)+1));const x0=(W-V.L*sc)/2,gy=H-40,y0=gy-V.H*sc;let o='';
+ o+=`<line x1="0" y1="${gy}" x2="${W}" y2="${gy}" stroke="var(--soil)" stroke-width="6"/>`;
+ o+=`<rect x="${x0}" y="${y0}" width="${V.L*sc}" height="${V.H*sc}" fill="var(--bldg)" stroke="var(--ink)" stroke-width="3"/>`;
+ const oh=clamp(V.A1/1.2,0.3,V.H*0.6)*sc,iy=gy-0.9*sc-oh;o+=`<rect x="${x0-5}" y="${iy}" width="10" height="${oh}" fill="var(--paper)" stroke="var(--blue)" stroke-width="2"/>`;
+ const wsw=clamp(2+r.Q*2,2,14);
+ if(V.mode==='cross'){const oh2=clamp(V.A2/1.2,0.3,V.H*0.6)*sc;const hi=V.dh>0.5;const ox=x0+V.L*sc,oy=hi?y0+6:gy-0.9*sc-oh2;
+  if(hi){const ch=Math.min(V.dh,6)*0.5*sc;o+=`<rect x="${ox-60}" y="${y0-ch}" width="60" height="${ch}" fill="var(--bldg)" stroke="var(--ink)" stroke-width="3"/><rect x="${ox-5}" y="${y0-ch+6}" width="10" height="${Math.max(10,ch-12)}" fill="var(--paper)" stroke="var(--blue)" stroke-width="2"/>`;
+   o+=`<path class="anim" d="M${x0-pad+10} ${iy+oh/2} H${x0+20} C${x0+V.L*sc*0.6} ${iy+oh/2} ${ox-40} ${y0+20} ${ox+30} ${y0-ch/2}" fill="none" stroke="var(--blue)" stroke-width="${wsw}"/>`;
+   if(r.Qs>0)o+=`<path class="anim" d="M${x0+V.L*sc*0.4} ${gy-10} C${x0+V.L*sc*0.45} ${y0+40} ${ox-40} ${y0+10} ${ox-20} ${y0-ch/2}" fill="none" stroke="var(--amber)" stroke-width="${clamp(2+r.Qs*2,2,12)}"/>`}
+  else{o+=`<rect x="${ox-5}" y="${oy}" width="10" height="${oh2}" fill="var(--paper)" stroke="var(--blue)" stroke-width="2"/>`;o+=`<path class="anim" d="M${x0-pad+10} ${iy+oh/2} H${x0+20} C${x0+V.L*sc*0.5} ${iy+oh/2} ${ox-V.L*sc*0.3} ${oy+oh2/2} ${ox+pad-10} ${oy+oh2/2}" fill="none" stroke="var(--blue)" stroke-width="${wsw}"/>`}}
+ else{const d=Math.min(2*V.H,V.L)*sc;o+=`<path class="anim" d="M${x0-pad+10} ${iy+oh*0.75} H${x0+d*0.7} C${x0+d} ${iy+oh*0.75} ${x0+d} ${iy+oh*0.1} ${x0+d*0.7} ${iy+oh*0.1} H${x0-pad+10}" fill="none" stroke="var(--blue)" stroke-width="${wsw}"/>`;
+  o+=`<line x1="${x0+2*V.H*sc}" y1="${y0}" x2="${x0+2*V.H*sc}" y2="${gy}" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 5" ${2*V.H>=V.L?'opacity="0"':''}/>`;if(2*V.H<V.L)o+=`<text x="${x0+2*V.H*sc+6}" y="${y0+22}" font-size="15" class="halo" fill="var(--red)">2H limit</text>`}
+ o+=`<text x="${x0-pad+10}" y="${iy-12}" font-size="16" class="halo" fill="var(--blue)">${f1(r.Uh)} m/s</text>`;
+ o+=`<text x="${x0+V.L*sc/2}" y="${gy+28}" text-anchor="middle" font-size="16" fill="var(--mute)">L ${f1(V.L)} m${V.mode==='cross'&&V.L>r.lim?' (over 5H)':''}</text>`;
+ o+=`<text x="${x0+10}" y="${y0+22}" font-size="16" class="halo" fill="var(--ink)">H ${f1(V.H)} m</text>`;
+ s.innerHTML=o}
+function ventUI(){const ids={U:'vU',ter:'vTer',z:'vZ',ang:'vAng',L:'vL',W:'vW',H:'vH',A1:'vA1',A2:'vA2',dh:'vDh',dT:'vDT'};Object.entries(ids).forEach(([k,i])=>$(i).value=V[k]);
+ $('vMode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===V.mode));$('vA2c').hidden=V.mode!=='cross';
+ $('vUT').textContent=f1(V.U)+' m/s';$('vZT').textContent=V.z+' m';$('vAngT').textContent=V.ang+'°';$('vLT').textContent=f1(V.L)+' m';$('vWT').textContent=f1(V.W)+' m';$('vHT').textContent=f1(V.H)+' m';$('vA1T').textContent=f2(V.A1)+' m²';$('vA2T').textContent=f2(V.A2)+' m²';$('vDhT').textContent=f1(V.dh)+' m';$('vDTT').textContent=f1(V.dT)+' K';
+ const r=airCalc();$('vBig').textContent=f1(r.ach)+' ACH';$('vBig').className='big'+(r.ach>=5?' zero':'');
+ $('vVer').innerHTML=`Air changes per hour. Design flow ${f2(r.Q)} m³/s (${Math.round(r.Q*1000)} L/s), driven mainly by ${r.Qw>=r.Qs?'wind':'stack effect'}.`;
+ const dOK=V.L<=r.lim,aOK=r.pct>=5;
+ $('vOut').innerHTML=`<div class="fact b"><b class="ft">Wind at opening height</b>${f2(r.Uh)} m/s; ΔCp ${f2(r.dCp)}; wind flow ${f2(r.Qw)} m³/s</div>`+
+ `<div class="fact a"><b class="ft">Stack flow</b>${f2(r.Qs)} m³/s${r.Qs<r.Qw*0.3?' (small: ΔT and height are low)':''}</div>`+
+ `<div class="fact b"><b class="ft">Air speed through the inlet</b>${f2(r.vin)} m/s${V.mode==='cross'?`; effective area ${f2(r.Aeff)} m²`:''}</div>`+
+ `<div class="fact ${dOK?'g':'w'}"><b class="ft">Room depth (ASHRAE 62.1 §6.4.1)</b>${f1(V.L)} m vs limit ${f1(r.lim)} m (${V.mode==='cross'?'5H':'2H'}): ${dOK?'within':'too deep'}</div>`+
+ `<div class="fact ${aOK?'g':'w'}"><b class="ft">Openable area (QCVN 04-3 cl. 2.2.1a)</b>${f2(r.open)} m² = ${f1(r.pct)}% of ${f1(r.floor)} m² floor; minimum 5%: ${aOK?'complies':'too small'}</div>`;
+ store.set('nvx-vent',V);drawAir(r)}
+seg('vMode',v=>{V.mode=v;ventUI()});
+seg('vCity',v=>{if(v==='hcm')Object.assign(V,{U:2.5});else if(v==='hn')Object.assign(V,{U:2.0});else Object.assign(V,{U:0.5});ventUI()});
+[['vU','U'],['vTer','ter'],['vZ','z'],['vAng','ang'],['vL','L'],['vW','W'],['vH','H'],['vA1','A1'],['vA2','A2'],['vDh','dh'],['vDT','dT']].forEach(([i,k])=>$(i).addEventListener('input',e=>{V[k]=+e.target.value;ventUI()}));
+function comfort(){const t=+$('cT').value,b=+$('cB').value;$('cTT').textContent=f1(t)+' °C';$('cBT').textContent=f1(b)+' °C';const d=Math.max(0,t-b);const lo=0.2+0.5*d,hi=0.2+0.8*d;let h;
+ if(d===0)h=`<div class="fact g"><b class="ft">Result</b>Still air (0.1–0.2 m/s) is enough.</div>`;
+ else h=`<div class="fact ${lo>1.5?'w':hi>1.5?'a':'g'}"><b class="ft">Air speed needed</b><span style="font-size:30px;font-weight:bold">${f1(lo)}–${f1(Math.min(hi,9))} m/s</span><br>${d.toFixed(1)} °C above comfort × 0.5–0.8 m/s per °C, plus 0.2 m/s base.${lo>1.5?' Beyond the ~1.5 m/s limit: use air conditioning.':hi>1.5?' Upper end exceeds ~1.5 m/s: add ceiling fans or cool the air.':''}</div>`;
+ $('cOut').innerHTML=h}
+['cT','cB'].forEach(i=>$(i).addEventListener('input',comfort));
+
+/* ================= FORM ================= */
+const LT={grid:['Blocks in rows','Each row sits in the wind shadow of the one in front. Rear rows get little breeze unless the gaps are wide.','Rows need spacing of several building heights to recover wind speed; check the gap against setback rules.'],
+ stag:['Staggered blocks','Rear blocks sit in the gaps of the front row, so each block meets fresher wind. The PDF sketch shows this.','Works well in HCMC and Hanoi summer winds. Keep gaps open at ground level.'],
+ rot:['Rotated 30–45° to the wind','A building at an angle to the wind still builds pressure difference and spreads air better through rooms.','Keep the long façades within ±22.5° of north–south for sun; turn the openings, fins or wing walls toward the wind.'],
+ step:['Low to high','Lower blocks on the windward side and taller ones behind let every block see the wind. The PDF sketch shows heights rising in the wind direction.','Taller towers behind can still drive strong downwash at their base; check pedestrian wind.']};
+let LM='grid';
+function drawLay(){const s=$('lay'),W=s.clientWidth,H=s.clientHeight;if(!W)return;let o='';const bw=W*0.12,bh=H*0.13;const cols=3,rows=3;const gx=W*0.25,gy=H*0.28,x0=W*0.18,y0=H*0.16;
+ for(let i=0;i<6;i++){const y=H*(0.1+0.16*i);o+=`<path class="anim" d="M8 ${y} H${W*0.14}" stroke="var(--blue)" stroke-width="4" fill="none"/><polygon points="${W*0.14},${y-7} ${W*0.14+12},${y} ${W*0.14},${y+7}" fill="var(--blue)"/>`}
+ o+=`<text x="10" y="${H-12}" font-size="16" fill="var(--blue)">Wind</text>`;
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){let x=x0+c*gx,y=y0+r*gy,w=bw,h=bh,rot=0,hgt=1;
+  if(LM==='stag'&&c%2===1)y+=gy/2;if(LM==='rot')rot=-35;if(LM==='step')hgt=0.6+0.5*c;
+  const sl=(LM==='grid'?gx*0.95:LM==='stag'?gx*0.8:LM==='rot'?gx*0.6:gx*0.5)*hgt;
+  o+=`<g transform="rotate(${rot} ${x+w/2} ${y+h/2})"><polygon points="${x+w},${y} ${x+w+sl},${y+h*0.25} ${x+w+sl},${y+h*0.75} ${x+w},${y+h}" fill="var(--mute)" opacity=".18"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--bldg)" stroke="var(--ink)" stroke-width="${1+hgt}"/></g>`;
+  if(LM==='step'&&r===0)o+=`<text x="${x+w/2}" y="${y-8}" text-anchor="middle" font-size="15" class="halo" fill="var(--ink)">${['Low','Mid','High'][c]}</text>`}
+ o+=`<text x="${W-10}" y="${H-12}" text-anchor="end" font-size="15" fill="var(--mute)">Grey = wind shadow (schematic)</text>`;s.innerHTML=o;
+ const t=LT[LM];$('lText').innerHTML=`<div class="zone"><h3><span class="key k3">✓</span>${t[0]}</h3><p>${t[1]}</p><p class="why">${t[2]}</p></div><div class="note" style="margin-top:0"><b>Wind shadow length</b> depends on block height, width and wind angle. Rules of thumb run from about 3 to 7 building heights behind a block <span class="flag">Verify</span>. Test real layouts with CFD or a wind tunnel.</div>`}
+seg('lMode',v=>{LM=v;drawLay()});
+
+/* ================= SITE ================= */
+const SITE=[['Location and context',[['Location, access and surrounding streets','Cadastral map, site visit, Google Earth'],['Neighbourhood uses and facilities','Zoning plan 1/2000, site visit'],['Views to and from the site','Site photos, panoramas']]],
+ ['Regulations',[['Land use, zoning and planning indicators','QCVN 01:2026/BXD, approved 1/2000 or 1/500 plan, city planning portal'],['Setbacks, coverage, floors and FAR','City architecture rules; see the sister Explorer pages'],['Easements and rights of way','Land use right certificate, cadastral extract'],['Development policies and standards','Provincial decisions, Ministry of Construction circulars']]],
+ ['Climate',[['Temperature range, seasonal and day–night','QCVN 02:2022/BXD station tables'],['Humidity range','QCVN 02:2022/BXD'],['Directions of cooling breezes, hot, cold and wet winds','QCVN 02:2022/BXD, hydromet wind roses'],['Seasonal extremes: storms, heat waves, flooding','QCVN 02:2022/BXD (wind pressure zones, rainfall)'],['Sun path and solar access','This page, sun-path software']]],
+ ['Physical site',[['Topography and slope direction','Topographic survey'],['Drainage and flood level','Survey, city drainage plan, flood maps'],['Soils and geology','Geotechnical investigation report'],['Existing vegetation and trees to keep','Site survey, tree survey']]],
+ ['Neighbours and microclimate',[['Adjacent buildings: height, shadow, wind blocking','Survey, site photos'],['Local features: water, hills, heat island, noise, dust','Site visit, environmental data'],['Utilities: power, water, sewer, telecom','Utility providers, city infrastructure plans']]],
+ ['Culture and use',[['Cultural and heritage factors','Heritage lists, local authority'],['Owner needs, use pattern and daily schedule','Brief and interviews']]]];
+let tick=store.get('nvx-site',{});
+function siteUI(){let n=0,d=0;$('siteList').innerHTML=SITE.map(([g,it],gi)=>`<div><h3>${g}</h3><ul class="check">${it.map(([t,s],ii)=>{const k=gi+'-'+ii;n++;if(tick[k])d++;return `<li><label><input type="checkbox" data-k="${k}" ${tick[k]?'checked':''}><span>${t}<span class="src">Source: ${s}</span></span></label></li>`}).join('')}</ul></div>`).join('');
+ $('siteCnt').textContent=`${d} of ${n} items collected`;$('siteBar').style.width=(100*d/n)+'%'}
+$('siteList').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;tick[k]=e.target.checked;store.set('nvx-site',tick);siteUI()});
+$('siteClear').addEventListener('click',()=>{tick={};store.set('nvx-site',tick);siteUI()});
+$('siteCopy').addEventListener('click',async()=>{const t=SITE.map(([g,it],gi)=>g+'\n'+it.map(([x,s],ii)=>`[${tick[gi+'-'+ii]?'x':' '}] ${x} (${s})`).join('\n')).join('\n\n');try{await navigator.clipboard.writeText(t);$('siteMsg').textContent='Copied.'}catch(e){$('siteMsg').textContent='Copy was blocked by the browser.'}});
+
+/* ================= CITIES ================= */
+const TMP={hn:[16.4,17.2,20.0,23.9,27.4,28.9,29.2,28.6,27.5,24.9,21.5,18.2],hcm:[26.0,26.8,28.0,29.2,28.8,27.8,27.5,27.4,27.2,27.0,26.7,26.0]};
+function drawClim(){const s=$('clim'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const l=W<520?36:56,r=W<520?14:120,t=20,b=40;const x=i=>l+(W-l-r)*i/11,y=v=>t+(H-t-b)*(1-(v-14)/(32-14));let o='';
+ for(let v=15;v<=30;v+=5)o+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${l-8}" y="${y(v)+5}" text-anchor="end" font-size="15" fill="var(--mute)">${v}°</text>`;
+ o+=`<line x1="${l}" x2="${W-r}" y1="${y(27)}" y2="${y(27)}" stroke="var(--red)" stroke-dasharray="6 5"/>`;
+ MON.forEach((m,i)=>{if(W>=520||i%2===0)o+=`<text x="${x(i)}" y="${H-12}" text-anchor="middle" font-size="15" fill="var(--mute)">${m}</text>`});
+ [['hcm','var(--amber)','HCMC'],['hn','var(--blue)','Hanoi']].forEach(([k,c,n])=>{o+=`<path d="${TMP[k].map((v,i)=>(i?'L':'M')+x(i)+' '+y(v)).join('')}" fill="none" stroke="${c}" stroke-width="3"/>`+TMP[k].map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${c}"><title>${n} ${MON[i]}: ${v} °C</title></circle>`).join('');
+  const lv=TMP[k][11];o+=W>=520?`<text x="${x(11)+10}" y="${y(lv)+(k==='hn'?14:-6)}" font-size="16" font-weight="bold" fill="${c}">${n}</text>`:`<text x="${x(0)+6}" y="${y(TMP[k][0])+(k==='hn'?20:-10)}" font-size="15" font-weight="bold" fill="${c}">${n}</text>`});
+ s.innerHTML=o}
+const CT=[['Topic','Ho Chi Minh City','Hanoi'],['Climate','Tropical savanna, hot all year; wet season May–Oct, dry Nov–Apr','Humid subtropical; hot wet summer, cool humid winter (Jan mean about 16 °C)'],
+ ['Cooling winds','SW monsoon in the wet season; SE breezes in the dry season <span class="flag">Verify</span>','SE summer monsoon, about Apr–Sep'],['Unwanted winds','Storms, mainly from the east, late in the year','Cold, dry NE monsoon, Oct–Mar; also hot dry westerly wind in early summer'],
+ ['Best main façades','North and south; shade both. North glass gets sun from about mid-April to late August','South for winter sun and summer breeze; north closed or buffered'],
+ ['Shading','Every façade, all year; deep overhangs on N and S, fins or screens on E and W','Overhangs sized to shade summer sun but admit low winter sun on the south'],
+ ['Ventilation strategy','Maximise cross ventilation all year; ceiling fans; stack effect weak by day','Cross ventilation in summer; close up and avoid drafts in winter (TCVN 5687:2024 cl. 6.1.1)'],
+ ['Hottest month','April (mean about 29 °C)','July (mean about 29 °C)']];
+function citiesUI(){$('cityTbl').innerHTML=`<thead><tr>${CT[0].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${CT.slice(1).map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody>`;
+ const days=[['21 Mar',80],['21 Jun',172],['23 Sep',266],['21 Dec',355]];const row=(n,lat)=>days.map(([d,dn])=>{const dl=decl(dn);const alt=90-Math.abs(lat-dl);return `<td>${f1(alt)}° ${dl>lat?'<span class="ochip w">from N</span>':'<span class="ochip s">from S</span>'}</td>`}).join('');
+ $('noonTbl').innerHTML=`<thead><tr><th>City</th>${days.map(d=>`<th>${d[0]}</th>`).join('')}</tr></thead><tbody><tr><th>HCMC 10.8° N</th>${row('',10.8)}</tr><tr><th>Hanoi 21.0° N</th>${row('',21.0)}</tr></tbody>`}
+
+/* ================= SOURCE CHECK ================= */
+const SRC=[['"North orientation is generally desirable … north-facing living areas"','Southern-hemisphere advice (Australia). In Vietnam the equivalent is south. For cooling, both north and south façades are good because they are easy to shade.','fix','Foreign: read N as S'],
+ ['"Ideal orientation is solar north; up to 20° west and 30° east of north"','Older YourHome wording. The current page says 15° west and 20–25° east of north, for passive heating in Australia. QCVN 04-3:2026 classes a façade as north or south within ±22.5° of the axis.','up','Updated'],
+ ['"North-facing walls receive more solar radiation in winter than in summer"','True in the southern hemisphere. In Vietnam this holds for the south façade. In HCMC the noon sun is north of overhead from about mid-April to late August, and in Hanoi in about June to early July, so north glass needs shading too.','fix','Foreign: corrected'],
+ ['"North-facing glass 10–25% of exposed thermal-mass floor area"','A passive-heating rule for cold-winter climates. Not applicable to HCMC. For Vietnam use QCVN 04-3:2026 Table 1 (SHGC limit by WWR and orientation).','fix','Foreign'],
+ ['"Hot humid climates: exclude direct sun all year and capture cooling breezes"','Correct and consistent with TCVN 9258:2012 and TCVN 5687:2024 cl. 6.1.1 (use natural and cross ventilation in the hot season).','ok','Correct'],
+ ['"West-facing walls receive the strongest sun at the hottest part of the day"','Correct. QCVN 04-3:2026 sets stricter SHGC limits for "other" (east and west) orientations.','ok','Correct'],
+ ['"Clerestory windows capture winter sun and create stack ventilation"','Stack ventilation is correct. Winter sun gain is for cold climates; in Vietnam shade clerestories. Stack flow is small when indoor and outdoor temperatures are close (see the Airflow calculator).','up','Context added'],
+ ['"Build close to the south boundary to keep north-facing outdoor space"','Southern-hemisphere advice. In Vietnam, read north boundary and south-facing garden, subject to setback rules.','fix','Foreign: read S as N'],
+ ['"Daylight factor = IRC + ERC + SC"','Correct: internal reflected, externally reflected and sky components (BRE split-flux method).','ok','Correct'],
+ ['Sketches: minimise surface-to-volume ratio in extreme climates','Correct for extreme hot-dry and cold climates. Hot-humid Vietnam usually favours thin, permeable plans for cross ventilation.','up','Context added'],
+ ['Sketches: staggered blocks and rising heights let wind reach rear buildings','Correct as a principle. Wind shadow length is not given in the PDF; rules of thumb vary.','ver','Verify lengths'],
+ ['Title "Natural ventilation design"','Most of the PDF is about site analysis and orientation. This page adds the ventilation design rules (airflow, depth, opening area, comfort air speed).','up','Scope added'],
+ ['Spelling: "BULDING", "seasions", "cheaper to operation"','Corrected to "building", "seasons", "cheaper to run".','up','Fixed'],
+ ['(Not in PDF) Energy-efficiency regulation','QCVN 09:2017/BXD is replaced by QCVN 04-3:2026/BXD from 1 Feb 2027. It adds a minimum 5% openable area per room (cl. 2.2.1a).','up','Added']];
+const STL={ok:'ok',up:'up',fix:'fix',ver:'ver'};
+$('srcBody').innerHTML=SRC.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="st ${STL[r[2]]}">${r[3]}</span></td></tr>`).join('');
+
+/* ================= QUIZ ================= */
+const QZ=[['In Vietnam, which façades are easiest to shade with a simple horizontal overhang?',['North and south','East','West','All the same'],0,'The noon sun is high in Vietnam, so north and south glass sees steep sun that overhangs stop. East and west glass gets low sun.'],
+ ['The PDF says to put living areas on the north for winter sun. For a Hanoi house, which side gets the winter sun?',['South','North','East','West'],0,'In the northern hemisphere the winter sun is in the southern sky. The PDF follows Australian (southern-hemisphere) guidance.'],
+ ['QCVN 04-3:2026 cl. 2.2.1a: openable windows and vents must be at least what share of a room\'s usable floor area?',['5%','2%','10%','20%'],0,'At least 5% of the usable floor area of a room adjoining the outdoors.'],
+ ['TCVN 5687:2024 cl. 5.1.3: how much extra air speed offsets about 1 °C above comfort?',['0.5–0.8 m/s, up to about 1.5 m/s','0.1 m/s','2–3 m/s','Air speed has no effect'],0,'Raise air speed about 0.5–0.8 m/s per °C, without exceeding about 1.5 m/s.'],
+ ['ASHRAE 62.1: how deep can a cross-ventilated room be?',['5 × ceiling height','2 × ceiling height','10 m in all cases','No limit'],0,'5H between openings for cross ventilation; 2H for single-sided.'],
+ ['Which wind cools Ho Chi Minh City in the wet season?',['South-west monsoon','North-east monsoon','North wind','Westerly föhn'],0,'The SW monsoon blows from about May to October.'],
+ ['Why is daytime stack ventilation weak in HCMC?',['Indoor and outdoor temperatures are close','Air is too dry','Buildings are too tall','Wind is too strong'],0,'Stack flow grows with the square root of height × temperature difference; small ΔT gives little flow.'],
+ ['Two openings of 1 m² each in series give an effective area of about…',['0.71 m²','2 m²','1 m²','0.5 m²'],0,'1/A² = 1/1 + 1/1 = 2, so A = 0.71 m².']];
+let qi=0,qs=0;
+function quiz(){const q=QZ[qi];$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;$('qP').style.width=(100*qi/QZ.length)+'%';$('qQ').textContent=q[0];$('qF').innerHTML='';$('qNext').hidden=true;
+ const ord=q[1].map((t,i)=>i).sort(()=>Math.random()-0.5);$('qO').innerHTML=ord.map(i=>`<button class="opt" data-i="${i}">${q[1][i]}</button>`).join('')}
+$('qO').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=QZ[qi],ok=+b.dataset.i===q[2];if(ok)qs++;$('qO').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.classList.add('right')});if(!ok)b.classList.add('wrong');$('qF').innerHTML=`<div class="fb"><b>${ok?'Correct.':'Not quite.'}</b> ${q[3]}</div>`;$('qNext').hidden=false;$('qNext').textContent=qi===QZ.length-1?'See result':'Next question'});
+$('qNext').addEventListener('click',()=>{qi++;if(qi>=QZ.length){$('qP').style.width='100%';$('qN').textContent='Finished';$('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;$('qO').innerHTML='';$('qF').innerHTML='';$('qNext').hidden=false;$('qNext').textContent='Start again';qi=-1;qs=0;return}quiz()});
+
+/* ================= TABS ================= */
+const NAMES=['plan','shade','vent','form','site','cities','check','docs','quiz'];
+const redraw=()=>{drawPlan();drawSec();ventUI();drawLay();drawClim()};
+function show(id){if(!NAMES.includes(id))id='plan';document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);requestAnimationFrame(redraw)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});
+tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+const ro=new ResizeObserver(()=>requestAnimationFrame(redraw));['pl','sec','air','lay','clim'].forEach(i=>ro.observe($(i)));
+planUI();shadeUI();ventUI();comfort();drawLay();siteUI();citiesUI();quiz();show(location.hash.slice(1)||'plan');
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>

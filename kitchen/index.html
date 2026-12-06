@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kitchen design explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical design-office guide; calm, exact, no hype. Same family as the Setback, Density and FAR explorers.
+   IDEA: a to-scale kitchen plan (mặt bằng bếp) you can operate: drag the fridge, sink and hob and the drawing checks itself.
+   PICTURE: a live plan with counters, the work triangle, aisles and landing areas, dimensioned in millimetres.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red + construction blue, amber for limits; Arial 20px (requested).
+   LAYOUT: full width; plan + live checks first; tabs for layout types, work centres, heights, clearances, services, planning, Vietnam rules, source check, quiz. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);
+ --ctr:light-dark(#e4e8ed,#283340);--ctrl:light-dark(#9aa4b0,#5d6b7b);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222);--wall:light-dark(#14181f,#c9d3de)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:20px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,3.4vw,44px)}h2{font-size:30px}h3{font-size:22px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:80ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:16px;text-decoration:none;color:var(--ink)}
+a.chip:hover{border-color:var(--blue)}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 18px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,g[tabindex]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:85ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:24px;align-items:start}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:1101px){.calc>.fa{position:sticky;top:76px}}
+.fig{position:relative;height:clamp(400px,62vh,680px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden;touch-action:none}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.el{height:clamp(420px,60vh,620px);touch-action:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:16px;color:var(--mute);margin-top:10px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl>label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:18px;margin-bottom:6px}
+.ctl>label span{font-weight:normal;color:var(--mute);font-size:16px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:96px;font:18px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:18px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 16px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{font:bold 17px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(44px,5vw,64px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.okc{color:var(--ok)}.big.bad{color:var(--red)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:8px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:17px}
+.fact.g{border-color:var(--ok)}.fact.r{border-color:var(--red);background:var(--redbg)}.fact.a{border-color:var(--amber)}.fact.b{border-color:var(--blue)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:17px}
+.bars{display:grid;gap:8px;margin:12px 0}.bar{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:17px}
+.bar>div{background:var(--paper);border-radius:4px;overflow:hidden;position:relative;height:30px}
+.bar>div span{display:block;height:100%;background:var(--ok)}.bar>div span.x{background:var(--red)}
+.bar>div em{position:absolute;top:0;bottom:0;border-left:2px dashed var(--mute)}
+.bar>b{white-space:nowrap;font-size:17px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top;font-size:18px}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{background:var(--paper)}
+td.n{text-align:right;white-space:nowrap}
+section.tab>h2{margin-bottom:14px}
+h2.sub{font-size:26px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg);display:flex;flex-direction:column}
+.lay .fig{height:330px;margin:10px 0;touch-action:auto}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:17px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:17px;margin:10px 0}.lay .btn{margin-top:auto;align-self:flex-start}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:14px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+.frn{display:inline-block;font-size:14px;font-weight:bold;color:var(--blue);border:1px solid var(--blue);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.card h3{font-size:20px;margin-bottom:8px}.card p,.card li{font-size:18px}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 170px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:17px;background:var(--bg);margin:0}
+.flow li b{display:block;font-size:18px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.st{font-size:14px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.sel{font:18px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.mods{display:flex;height:70px;border:2px solid var(--wall);border-radius:4px;overflow:hidden;margin:12px 0 6px}
+.mods div{display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;line-height:1.15;border-right:1px solid var(--bg);color:#fff;font-weight:bold;overflow:hidden;padding:2px}
+.mods div.l{background:var(--ctr);color:var(--ink);font-weight:normal}
+.scale{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.quiz{max-width:900px}
+.q{font-size:24px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:20px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 14px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:24px;line-height:1}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:17px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+g.ap{cursor:grab}g.ap:active{cursor:grabbing}
+[hidden]{display:none!important}
+@media(max-width:600px){#planFig{height:min(calc(80vw + 70px),62vh)}body{font-size:18px}.big{font-size:44px}th,td{padding:8px;font-size:16px}.bar{grid-template-columns:minmax(0,90px) minmax(0,1fr) auto}}
+@media(prefers-reduced-motion:reduce){.progress div,.toTop{transition:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Kitchen design explorer</h1>
+  <p>Plan a kitchen to scale. Pick a layout, set the room size and drag the fridge, sink and hob: the drawing checks the work triangle, aisles and landing areas as you go. Then size the counter run, set working heights for the main user, and check services, ventilation and gas against Vietnamese rules.</p>
+  <div class="chips"><span class="chip">QCVN 04:2021/BXD (with Amendment 01:2026)</span><span class="chip">TCVN 13967:2024 detached houses</span><span class="chip">QCVN 12:2014/BXD electrical</span><span class="chip">TCVN 7441:2004 LPG</span><span class="chip">NKBA Kitchen Planning Guidelines</span><span class="chip">All dimensions in mm</span></div>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="plan" aria-selected="true">Layout planner</button>
+ <button role="tab" data-tab="layouts" aria-selected="false">Layout types</button>
+ <button role="tab" data-tab="centres" aria-selected="false">Work centres</button>
+ <button role="tab" data-tab="heights" aria-selected="false">Heights and reach</button>
+ <button role="tab" data-tab="clear" aria-selected="false">Clearances</button>
+ <button role="tab" data-tab="services" aria-selected="false">Services and gas</button>
+ <button role="tab" data-tab="planning" aria-selected="false">Planning</button>
+ <button role="tab" data-tab="vietnam" aria-selected="false">Vietnam rules</button>
+ <button role="tab" data-tab="check" aria-selected="false">Source check</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+<!-- PLANNER -->
+<section class="tab on" id="plan" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="planFig"><svg id="planSvg" role="img" aria-label="To-scale kitchen plan with counters, appliances and the work triangle"></svg></div>
+   <div class="legend">
+    <span><b style="background:var(--ctr);border:1px solid var(--ctrl)"></b>Counter, 600 deep</span>
+    <span><b style="background:var(--blue)"></b>Sink</span>
+    <span><b style="background:var(--red)"></b>Hob</span>
+    <span><b style="background:var(--mute)"></b>Fridge</span>
+    <span><b style="background:var(--amberbg);border:1px solid var(--amber)"></b>Work triangle</span>
+    <span><i style="border-color:var(--wall)"></i>Open side</span>
+    <span>Grid 500 mm</span>
+   </div>
+   <p class="lead" style="font-size:17px;margin-top:8px">Drag a fridge, sink or hob along any counter. With the keyboard, Tab to an appliance, use the arrow keys to slide it 50 mm and Page Up or Page Down to move it to another counter.</p>
+  </div>
+  <aside class="panel" aria-label="Inputs and result">
+   <div class="ctl"><label id="layL">Layout</label>
+    <div class="seg" id="lay" role="radiogroup" aria-labelledby="layL"><button data-v="one" role="radio">One wall</button><button data-v="gal" role="radio">Galley</button><button data-v="L" role="radio">L-shape</button><button data-v="U" role="radio">U-shape</button><button data-v="G" role="radio">G, peninsula</button><button data-v="I" role="radio">L + island</button></div></div>
+   <div class="ctl"><label for="rw">Room width <span>mm</span></label>
+    <div class="row"><input type="range" id="rw" min="1800" max="6000" step="50"><input type="number" id="rwN" min="1800" max="6000" step="50" aria-label="Room width in millimetres"></div></div>
+   <div class="ctl"><label for="rd">Room depth <span>mm</span></label>
+    <div class="row"><input type="range" id="rd" min="1500" max="6000" step="50"><input type="number" id="rdN" min="1500" max="6000" step="50" aria-label="Room depth in millimetres"></div></div>
+   <div id="islCtl" hidden>
+    <div class="ctl"><label for="iw">Island length <span>mm, 900 deep</span></label>
+     <div class="row"><input type="range" id="iw" min="1200" max="3000" step="50"><input type="number" id="iwN" min="1200" max="3000" step="50" aria-label="Island length in millimetres"></div></div>
+    <div class="ctl"><label for="ic">Aisle to the island <span>mm</span></label>
+     <div class="row"><input type="range" id="ic" min="800" max="1600" step="25"><input type="number" id="icN" min="800" max="1600" step="25" aria-label="Aisle width to island in millimetres"></div></div>
+   </div>
+   <div class="ctl"><label id="cookL">People cooking at once</label>
+    <div class="seg" id="cooks" role="radiogroup" aria-labelledby="cookL"><button data-v="1" role="radio">One cook</button><button data-v="2" role="radio">Two or more</button></div></div>
+   <label class="tog"><input type="checkbox" id="acc"> Wheelchair user (1,525 mm turning circle)</label>
+   <div style="margin:8px 0 4px"><button class="btn" id="resetP">Reset this layout</button></div>
+   <div class="result" aria-live="polite">
+    <div style="font-size:16px;color:var(--mute)">Work triangle, sum of three legs</div>
+    <div class="big" id="outBig">0 m</div>
+    <p class="verdict" id="outText"></p>
+    <div class="bars" id="legBars"></div>
+    <div class="facts" id="outFacts"></div>
+    <div class="hint" id="outHint"></div>
+   </div>
+  </aside>
+ </div>
+ <div class="cols3">
+  <div class="card"><h3>Work triangle</h3><p>Lines joining the centre fronts of the sink, the hob and the fridge. Each leg 1.2 to 2.7 m, the three together no more than 7.9 m. Measured, not along the counter, but in a straight line.</p></div>
+  <div class="card"><h3>Work aisle</h3><p>Clear floor between a counter front and the opposite counter or island: 1,067 mm for one cook, 1,219 mm for two. A walkway with no work on either side needs 914 mm.</p></div>
+  <div class="card"><h3>Landing area</h3><p>Free counter beside an appliance to put things down: sink 610 one side and 457 the other, hob 305 and 381, fridge 381 on the handle side. These are NKBA (United States) guidelines, not Vietnamese law.<span class="frn">Foreign practice</span></p></div>
+ </div>
+</section>
+
+<!-- LAYOUT TYPES -->
+<section class="tab" id="layouts" role="tabpanel">
+ <h2>Six layout types, drawn to the same scale</h2>
+ <p class="lead" style="margin-top:10px">Each plan uses the default room for that type, a 600 mm counter and Vietnamese-size appliances. Open any one in the planner to change it.</p>
+ <div class="lays" id="layCards"></div>
+</section>
+
+<!-- WORK CENTRES -->
+<section class="tab" id="centres" role="tabpanel">
+ <h2>Work centres and the counter run</h2>
+ <p class="lead" style="margin-top:10px">Food moves through the kitchen in one order. Lay the centres out in that order, left to right for a right-handed cook, so nothing travels back.</p>
+ <ol class="flow">
+  <li style="border-top-color:var(--mute)"><b>Store</b>Fridge and dry store. Take out what the task needs.</li>
+  <li style="border-top-color:var(--blue)"><b>Wash</b>Sink with draining board, bin and dishwasher.</li>
+  <li style="border-top-color:var(--amber)"><b>Prepare</b>The mix centre: a clear worktop of at least 900 mm.</li>
+  <li style="border-top-color:var(--red)"><b>Cook</b>Hob, oven and hood, with pans and utensils at hand.</li>
+  <li style="border-top-color:var(--ok)"><b>Serve</b>Landing for plates next to the dining side.</li>
+ </ol>
+ <p class="lead" style="font-size:17px">The source PDF reads its figure from right to left (storage surface, cooker, preparation, sink, draining surface). That is the same order mirrored for a left-handed cook. Each centre needs three things: storage for what is used there, counter space for the work, and the utilities it needs (water at the sink, heat and extraction at the hob, sockets at the mix centre, task light at every centre).</p>
+
+ <h2 class="sub">Counter run calculator</h2>
+ <div class="two">
+  <div>
+   <div class="row" style="flex-wrap:wrap;gap:14px">
+    <label style="flex:1 1 180px;font-size:17px;font-weight:bold">Fridge width<select class="sel" id="cF"><option value="600">600 single door</option><option value="700" selected>700 two door</option><option value="910">910 side by side</option></select></label>
+    <label style="flex:1 1 180px;font-size:17px;font-weight:bold">Sink width<select class="sel" id="cS"><option value="600">600 single bowl</option><option value="800" selected>800 single + drainer</option><option value="1000">1,000 double bowl</option></select></label>
+    <label style="flex:1 1 180px;font-size:17px;font-weight:bold">Hob width<select class="sel" id="cH"><option value="600">600 two zone</option><option value="750" selected>750 two burner gas</option><option value="900">900 four or five zone</option></select></label>
+    <label style="flex:1 1 180px;font-size:17px;font-weight:bold">Rule set<select class="sel" id="cR"><option value="nkba" selected>NKBA guidelines (current)</option><option value="pdf">Source PDF figures (older)</option></select></label>
+   </div>
+   <div class="ctl" style="margin-top:14px"><label for="cW">Wall available for one straight run <span>mm</span></label>
+    <div class="row"><input type="range" id="cW" min="1800" max="6000" step="50" value="4500"><input type="number" id="cWN" min="1800" max="6000" step="50" value="4500" aria-label="Wall length in millimetres"></div></div>
+   <div id="modBar" class="mods" aria-hidden="true"></div>
+   <div class="scale" id="modScale"></div>
+   <div id="runOut" aria-live="polite" style="margin-top:14px"></div>
+  </div>
+  <div>
+   <h3 style="margin-bottom:8px">Minimum counter beside each centre</h3>
+   <div class="scroll"><table>
+    <thead><tr><th>Centre</th><th>Source PDF</th><th>NKBA guideline</th></tr></thead>
+    <tbody>
+     <tr><th>Sink</th><td>813 left, 914 right</td><td>610 one side, 457 the other</td></tr>
+     <tr><th>Hob or range</th><td>533 either side</td><td>305 one side, 381 the other</td></tr>
+     <tr><th>Fridge</th><td>381 at the opening side</td><td>381 on the handle side</td></tr>
+     <tr><th>Mix, preparation</th><td>914, or 711 next to another centre</td><td>914 × 610 next to the sink</td></tr>
+     <tr><th>Serve</th><td>914</td><td>Not set</td></tr>
+     <tr><th>Dishwasher</th><td>457 to 838 beside, by type</td><td>Within 914 of the sink edge</td></tr>
+     <tr><th>Total frontage</th><td>Not set</td><td>4,013 of counter, 610 deep</td></tr>
+    </tbody></table></div>
+   <p style="font-size:17px;color:var(--mute);margin-top:10px">Where two landing areas meet, NKBA takes the longer one and adds 305 mm. A wall oven needs a 381 mm landing beside it.</p>
+  </div>
+ </div>
+
+ <h2 class="sub">Appliance sizes for preliminary planning</h2>
+ <div class="scroll"><table>
+  <thead><tr><th>Appliance</th><th>Typical in Vietnam</th><th>United States sizes in the source</th><th>Note</th></tr></thead>
+  <tbody>
+   <tr><th>Hob, built in</th><td class="n">600 to 900 wide, 430 to 520 deep</td><td class="n">Range 762 to 1,016</td><td>The PDF prints "840 to 1015 cm". The unit is millimetres. <span class="st fix">Corrected</span></td></tr>
+   <tr><th>Fridge</th><td class="n">550 to 910 wide, 650 to 750 deep</td><td class="n">762 to 914</td><td>Printed as "830 to 915 cm". Leave 50 mm each side and above for air. <span class="flag">Verify</span> with the model</td></tr>
+   <tr><th>Dishwasher</th><td class="n">450 or 600 wide</td><td class="n">610</td><td>Printed as "610 cm".</td></tr>
+   <tr><th>Sink</th><td class="n">600 to 1,200 wide</td><td class="n">Not given</td><td>Fit the bowl in a base unit 100 to 200 wider.</td></tr>
+   <tr><th>Built-in oven</th><td class="n">595 × 595 niche 560 to 600</td><td class="n">Not given</td><td>Under the hob or in a tall unit at 800 to 900 to the oven floor.</td></tr>
+  </tbody></table></div>
+ <p style="font-size:16px;color:var(--mute);margin-top:8px">Vietnamese sizes are common market ranges, not a standard. <span class="flag">Verify</span> each against the chosen model's installation sheet.</p>
+</section>
+
+<!-- HEIGHTS -->
+<section class="tab" id="heights" role="tabpanel">
+ <h2>Working heights for the main user</h2>
+ <p class="lead" style="margin-top:10px">A worktop is comfortable 100 to 150 mm below the user's elbow. Elbow height is about 0.63 times standing height. Set the height of the person who cooks most.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig el" id="elFig"><svg id="elSvg" role="img" aria-label="Elevation of a person at a kitchen counter with worktop, wall cabinets, hood and reach heights"></svg></div>
+  </div>
+  <aside class="panel" aria-label="Height inputs and result">
+   <div class="ctl"><label for="ph">Main user's height <span>mm</span></label>
+    <div class="row"><input type="range" id="ph" min="1400" max="1950" step="5"><input type="number" id="phN" min="1400" max="1950" step="5" aria-label="User height in millimetres"></div></div>
+   <div style="display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 16px"><button class="btn" data-h="1562">Average woman, 1,562</button><button class="btn" data-h="1681">Average man, 1,681</button></div>
+   <div class="ctl"><label id="hobL">Hob type</label>
+    <div class="seg" id="hob" role="radiogroup" aria-labelledby="hobL"><button data-v="gas" role="radio">Gas</button><button data-v="ind" role="radio">Induction or electric</button></div></div>
+   <div class="result" aria-live="polite">
+    <div style="font-size:16px;color:var(--mute)">Recommended worktop height</div>
+    <div class="big okc" id="hBig" style="font-size:clamp(34px,3.2vw,48px)">0 mm</div>
+    <div class="facts" id="hFacts" style="margin-top:14px"></div>
+   </div>
+  </aside>
+ </div>
+ <h2 class="sub">Heights from the source, in millimetres</h2>
+ <div class="scroll"><table>
+  <thead><tr><th>Item</th><th>Source PDF</th><th>Millimetres</th><th>Comment</th></tr></thead>
+  <tbody>
+   <tr><th>Highest reach, nothing in the way</th><td class="n">72 in</td><td class="n">1,829</td><td>For a user about 1,630 tall. Scale with the user.</td></tr>
+   <tr><th>Highest reach over a counter</th><td class="n">68 in</td><td class="n">1,727</td><td>Top shelf of a wall cabinet.</td></tr>
+   <tr><th>Highest shelf fully visible</th><td class="n">61 in</td><td class="n">1,549</td><td>Keep daily items below this line.</td></tr>
+   <tr><th>Mix centre counter</th><td class="n">32 in</td><td class="n">813</td><td>Lower than the main worktop for kneading and mixing.</td></tr>
+   <tr><th>Bottom of sink</th><td class="n">32½ in</td><td class="n">826</td><td>A deep bowl sets the working level, not the rim.</td></tr>
+   <tr><th>Wall oven, shelf</th><td class="n">32 to 34 in</td><td class="n">813 to 864</td><td>Open door level with the worktop.</td></tr>
+   <tr><th>Lap table, seated</th><td class="n">24 to 26 in, seat 16 in</td><td class="n">610 to 660, seat 406</td><td>Sit-down task such as peeling.</td></tr>
+   <tr><th>Window sill to watch a yard</th><td class="n">35 to 47 in, view 12 ft</td><td class="n">889 to 1,194, view 3,658</td><td>Seen from standing at the sink.</td></tr>
+   <tr><th>Normal and maximum horizontal reach</th><td class="n">16 in and 20 in deep, 48 in wide</td><td class="n">406, 508 and 1,219</td><td>Keep the working zone of a counter inside 508 mm.</td></tr>
+   <tr><th>Wheelchair work surface</th><td class="n">(915) wide, (710 to 915) adjustable or (865) fixed</td><td class="n">915; 710 to 915; 865</td><td>Matches the NKBA access standard. <span class="frn">Foreign practice</span></td></tr>
+  </tbody></table></div>
+ <p style="font-size:16px;color:var(--mute);margin-top:8px">Average Vietnamese adult heights, 2020 General Nutrition Survey (National Institute of Nutrition): men 168.1 cm, women 156.2 cm. <span class="flag">Verify</span> for the latest survey. The elbow ratio 0.63 is from Drillis and Contini body proportions.</p>
+</section>
+
+<!-- CLEARANCES -->
+<section class="tab" id="clear" role="tabpanel">
+ <h2>Clearances on plan</h2>
+ <p class="lead" style="margin-top:10px">Values from the source figures beside the current NKBA guidelines. Vietnamese codes set no kitchen aisle widths, so these are design guidance. <span class="frn">Foreign practice</span></p>
+ <div class="scroll"><table>
+  <thead><tr><th>Clearance</th><th>Source PDF</th><th>NKBA (mm)</th><th>Use</th></tr></thead>
+  <tbody id="clrTbl"></tbody></table></div>
+ <h2 class="sub">Accessible kitchen</h2>
+ <div class="cols3">
+  <div class="card"><h3>Turning space</h3><p>A 1,525 mm diameter circle of clear floor, or a T-shape with 914 mm arms. In a U-shape keep 1,525 mm between the arms.</p></div>
+  <div class="card"><h3>Clear floor at each appliance</h3><p>760 × 1,220 mm in front of the sink, the work surface and every appliance. It may run 485 mm under a counter with knee space.</p></div>
+  <div class="card"><h3>Work surface</h3><p>At least one 915 mm wide surface, adjustable from 710 to 915 mm or fixed at 865 mm, with knee space 686 mm high.</p></div>
+ </div>
+ <p style="font-size:16px;color:var(--mute);margin-top:12px">These come from the United States access rules shown in the source PDF. Vietnam's QCVN 10:2014/BXD on access for people with disabilities covers public buildings and apartment common areas. <span class="flag">Verify</span> whether a project needs accessible units.</p>
+</section>
+
+<!-- SERVICES -->
+<section class="tab" id="services" role="tabpanel">
+ <h2>Water, power, extraction and gas</h2>
+ <div class="two">
+  <div>
+   <h3 style="margin:6px 0 8px">Range hood calculator</h3>
+   <p style="font-size:18px;color:var(--mute)">Room size comes from the planner. Change the ceiling height and the number of air changes the hood should give.</p>
+   <div class="ctl"><label for="vh">Clear ceiling height <span>mm, at least 2,300</span></label>
+    <div class="row"><input type="range" id="vh" min="2300" max="4000" step="50"><input type="number" id="vhN" min="2300" max="4000" step="50" aria-label="Ceiling height in millimetres"></div></div>
+   <div class="ctl"><label for="ach">Air changes per hour from the hood <span>10 to 15 typical</span></label>
+    <div class="row"><input type="range" id="ach" min="6" max="20" step="1"><input type="number" id="achN" min="6" max="20" step="1" aria-label="Air changes per hour"></div></div>
+   <div class="result" aria-live="polite"><div style="font-size:16px;color:var(--mute)">Hood airflow to look for</div><div class="big" id="vBig" style="color:var(--blue)">0</div><div class="facts" id="vFacts" style="margin-top:14px"></div></div>
+   <p style="font-size:16px;color:var(--mute);margin-top:10px">The air-change rule is a common maker's rule of thumb. <span class="flag">Verify</span> For airflow, window size and cross ventilation see the <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Natural ventilation and orientation explorer</a>.</p>
+  </div>
+  <div>
+   <h3 style="margin:6px 0 8px">Gas detector and cylinder placement</h3>
+   <div class="fig el" style="height:420px"><svg id="gasSvg" role="img" aria-label="Section of a kitchen showing where to mount natural gas and LPG detectors"></svg></div>
+   <p style="font-size:17px;margin-top:10px">LPG, the bottled gas used in most Vietnamese homes, is heavier than air and pools at the floor: mount its detector within 300 mm of the floor. Natural gas is lighter and rises: mount within 300 mm of the ceiling. The source figure shows 1.5 to 4 m from the cooker. <span class="flag">Verify</span> with the detector maker's sheet.</p>
+  </div>
+ </div>
+ <div class="cols3">
+  <div class="card"><h3>Plumbing</h3><ul><li>Cold and hot supply with a shut-off valve under the sink and a separate feed for the dishwasher.</li><li>Waste through a trap; the dishwasher hose loops high or uses an air gap so dirty water cannot run back.</li><li>Add a grease trap before the house drain; it is common practice in Vietnam where kitchen waste goes to shared sewers. <span class="flag">Verify</span></li><li>Impermeable, easy-clean floor. A floor drain helps cleaning but needs a trap kept full.</li></ul></div>
+  <div class="card"><h3>Electrical in Vietnam</h3><ul><li>Each large appliance on its own protective device, for example an induction hob or water heater: TCVN 13967:2024, 7.3.5. Water heaters and ventilation on separate circuits: QCVN 12:2014, 2.1.14.9.</li><li>RCD with a trip current of 30 mA or less as extra protection on circuits for hand-held appliances: QCVN 12:2014, 2.3.3.4. Use it on worktop sockets.</li><li>No distribution board under or in a washing area: QCVN 12:2014, 2.1.12.8.</li><li>Worktop sockets about 150 mm above the worktop, never above the hob or sink.</li></ul></div>
+  <div class="card"><h3>Power in the source PDF</h3><ul><li>Two or more small-appliance circuits, sockets every 1,220 mm, GFCI protected.</li><li>Dedicated circuits for range, oven, fridge, dishwasher, waste disposer and microwave.</li></ul><p style="font-size:16px;color:var(--mute)">These are United States code rules (NEC). In Vietnam use the QCVN 12 items opposite. <span class="frn">Foreign practice</span></p></div>
+  <div class="card"><h3>Gas safety</h3><ul><li>Keep the cylinder upright on the floor in a ventilated space, not in a closed cabinet beside the oven. <span class="flag">Verify</span></li><li>Replace the hose when it shows wear and at least every five years: TCVN 7441:2004, 6.3.2.8.</li><li>No gas pipe may run through a lift shaft: QCVN 04:2021, 2.4.9.</li><li>Central gas in housing follows TCXDVN 377:2006 and each building's own rules; many apartment buildings ban cylinders.</li></ul></div>
+  <div class="card"><h3>Lighting</h3><ul><li>General light plus task light over every work centre and worktop, under the wall cabinets.</li><li>Apartments must have natural light: QCVN 04:2021, 2.2.4.3. TCVN 13967:2024, 5.8 asks for the most daylight possible in the kitchen and dining room.</li><li>Window at least 8 % of the floor area is United States practice; the PDF's 1/10 (min 0.93 m²) comes from India's building code. <span class="frn">Foreign practice</span></li></ul></div>
+  <div class="card"><h3>Worktop materials</h3><p>Plastic laminate, solid wood (butcher block), ceramic tile, marble, granite, quartz or other engineered stone, concrete or stainless steel. Next to the hob use a surface that takes heat: stone, steel or tile.</p></div>
+ </div>
+</section>
+
+<!-- PLANNING -->
+<section class="tab" id="planning" role="tabpanel">
+ <h2>Where the kitchen sits in the house</h2>
+ <div class="two">
+  <div>
+   <div class="fig el" style="height:460px"><svg id="relSvg" role="img" aria-label="Diagram of the kitchen as the hub linked to dining, living, play area, storage, utility and garden"></svg></div>
+   <div class="legend"><span><i style="border-color:var(--ink);border-top-style:solid"></i>Route</span><span><i style="border-color:var(--blue)"></i>View from the kitchen</span><span><b style="background:var(--bg);border:1px dashed var(--mute)"></b>Room usual only in large houses</span></div>
+  </div>
+  <div>
+   <p>The kitchen is the hub. Dining must be next to it for serving; living space and a children's play area should be in view; stores, a utility room and the garden or yard should be a short walk.</p>
+   <ul>
+    <li><b>Keep traffic out of the work area.</b> No through route between doors should cross the triangle. Put the service door and the stair to stores where people can pass by.</li>
+    <li><b>Keep non-work areas apart.</b> A breakfast table, general storage or a rest corner should not break the run of work centres.</li>
+    <li><b>Eating in the kitchen.</b> Most families eat some meals there. In Vietnam the kitchen and dining room are usually one space: TCVN 13967:2024 sets 12 m² for the combined kitchen and dining room of a house.</li>
+    <li><b>Children.</b> A play place out of the way but in sight, with toy storage. Safety catches on low doors and drawers.</li>
+    <li><b>Two at work.</b> Plan for two people cooking: wider aisles and a second, small triangle at an island sink.</li>
+    <li><b>Hand washing.</b> People wash hands and groom at the kitchen sink when the bathroom is far away; a mirror nearby is useful.</li>
+   </ul>
+  </div>
+ </div>
+ <h2 class="sub">Island or peninsula</h2>
+ <div class="cols3">
+  <div class="card"><h3>Island</h3><p>A free-standing counter that adds worktop, storage and seating. It may be fixed or a movable trolley. It needs an aisle of 1,067 mm or more all round, so most rooms under about 3.6 m wide cannot fit a useful one.</p></div>
+  <div class="card"><h3>Peninsula</h3><p>The same counter joined to the end of a run or a wall. It turns a U into a G. It needs an aisle on one side only, so it fits where an island will not.</p></div>
+  <div class="card"><h3>Second triangle</h3><p>A second sink on the island or peninsula makes a second workstation for baking or vegetable prep. Its legs follow the same 1.2 to 2.7 m rule.</p></div>
+ </div>
+ <h2 class="sub">Before drawing, decide</h2>
+ <ul>
+  <li>How much counter and work space, and for how many cooks.</li>
+  <li>How much base and wall storage, and what goes in it. Shelves should be adjustable, and things should be stored where they are first used.</li>
+  <li>Natural light, views to the yard or children's area, and how air leaves the room.</li>
+  <li>How open or closed the kitchen is to living and dining. Vietnamese cooking with strong smells and smoke often favours a closable or semi-open kitchen. <span class="flag">Verify</span> with the client.</li>
+  <li>Where water, drains, power, gas and the hood duct can run.</li>
+  <li>Access needs now and later, and easy servicing and replacement of built-in appliances.</li>
+  <li>Light, washable finishes; no sharp corners or protruding knobs; nothing that invites burns, scalds or falls.</li>
+ </ul>
+</section>
+
+<!-- VIETNAM -->
+<section class="tab" id="vietnam" role="tabpanel">
+ <h2>What Vietnamese rules require for kitchens</h2>
+ <p class="lead" style="margin-top:10px">Vietnamese codes set ceiling height, area, ventilation and service safety. They do not set a work triangle, aisle widths or landing areas: those stay design guidance.</p>
+ <div class="scroll"><table>
+  <thead><tr><th>Rule</th><th>Requirement</th><th>Clause</th></tr></thead>
+  <tbody id="vnTbl"></tbody></table></div>
+ <div class="warn"><p style="margin:0">Amendment 01:2026 to QCVN 04:2021/BXD (Circular 31/2026/TT-BXD) takes effect on 15 December 2026. The consolidated text 95/VBHN-BXD of 30 September 2026 shows no change to the kitchen clauses above.</p></div>
+</section>
+
+<!-- SOURCE CHECK -->
+<section class="tab" id="check" role="tabpanel">
+ <h2>Source check: the PDF against current rules</h2>
+ <p class="lead" style="margin-top:10px">What was kept, corrected or marked as foreign practice when this page was made from "KITCHEN DESIGN.pdf".</p>
+ <div class="scroll"><table>
+  <thead><tr><th>In the source</th><th>Finding</th><th>Status</th></tr></thead>
+  <tbody id="chkTbl"></tbody></table></div>
+</section>
+
+<!-- QUIZ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz">
+  <h2>Test yourself</h2>
+  <p class="lead" style="margin-top:10px">Eight questions on layouts, clearances and Vietnamese rules. You see the explanation after every answer.</p>
+  <div id="quizBox"></div>
+ </div>
+</section>
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> <a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/95-vbhn-bxd-2026.pdf" target="_blank" rel="noopener noreferrer">QCVN 04:2021/BXD consolidated text 95/VBHN-BXD (30 Sep 2026)</a>; <a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/6/31-bxd-kem.pdf" target="_blank" rel="noopener noreferrer">Amendment 01:2026 to QCVN 04 (Circular 31/2026/TT-BXD)</a>; <a href="https://tnmt.langson.gov.vn/upload/105376/20241021/tcvn_13967_2024_nha_o_rieng_le_yc_thiet_ke_42ca0.pdf" target="_blank" rel="noopener noreferrer">TCVN 13967:2024 Detached houses, design requirements</a>; <a href="https://krongnang.daklak.gov.vn/jdownloads/Vaen%20bn%20cp%20Trung%20ng/Vaen%20bn%20php%20quy/BXD_20-2014-TT-BXD_29122014_QCVN.signed.pdf" target="_blank" rel="noopener noreferrer">QCVN 12:2014/BXD Electrical systems of houses and public buildings</a>; <a href="https://res.cloudinary.com/kiemdinhsitc/image/upload/v1548297847/tai-lieu/tieu-chuan-kiem-dinh/TCVN-7441-2004.pdf" target="_blank" rel="noopener noreferrer">TCVN 7441:2004 LPG systems at consumer end</a>; <a href="https://res.cloudinary.com/kiemdinhsitc/image/upload/v1546357149/tai-lieu/tieu-chuan-kiem-dinh/TCXDVN-377-2006.pdf" target="_blank" rel="noopener noreferrer">TCXDVN 377:2006 Central gas supply in housing</a>; <a href="https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-4451-2012-Nha-o-Nguyen-tac-co-ban-de-thiet-ke-908347.aspx" target="_blank" rel="noopener noreferrer">TCVN 4451:2012 Dwellings, basic design principles</a>; <a href="https://caselaw.vn/van-ban-phap-luat/462580-tieu-chuan-quoc-gia-tcvn-5687-2024-ve-thong-gio-dieu-hoa-khong-khi-yeu-cau-thiet-ke-nam-2024" target="_blank" rel="noopener noreferrer">TCVN 5687:2024 Ventilation and air conditioning</a>; <a href="https://kb.nkba.org/uploads/2022/05/Kitchen-Planning-Guidelines.pdf" target="_blank" rel="noopener noreferrer">NKBA Kitchen Planning Guidelines with Access Standards</a>. Related pages: <a href="../setback/" target="_blank" rel="noopener noreferrer">Vietnam Building Setback Explorer</a>; <a href="../density/" target="_blank" rel="noopener noreferrer">Vietnam building density explorer</a>; <a href="../far/" target="_blank" rel="noopener noreferrer">Vietnam flexible FAR explorer</a>; <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Natural ventilation and orientation explorer</a>.</p>
+ <p style="margin:0">Checked on 5 Dec 2026. This page is a design aid, not legal advice. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text; items marked <span class="frn" style="margin:0">Foreign practice</span> come from United States or other foreign guidance and are not Vietnamese requirements.</p>
+</div></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(n,d=0)=>{const p=10**d;return (Math.round(n*p)/p).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})};
+const NS='http://www.w3.org/2000/svg';
+const DC=600; /* counter depth */
+const AP={F:{w:700,dep:650,name:'Fridge',col:'var(--mute)'},S:{w:800,dep:600,name:'Sink',col:'var(--blue)'},H:{w:750,dep:600,name:'Hob',col:'var(--red)'}};
+const LAY={one:'One wall',gal:'Galley',L:'L-shape',U:'U-shape',G:'G-shape, peninsula',I:'L-shape with island'};
+const DEF={
+ one:{W:3600,D:2400,p:{F:[0,350],S:[0,1700],H:[0,3100]}},
+ gal:{W:3000,D:2400,p:{F:[0,400],S:[0,1900],H:[1,1500]}},
+ L:{W:3300,D:3000,p:{S:[0,1700],H:[1,1100],F:[0,2900]}},
+ U:{W:2700,D:3000,p:{S:[0,1350],F:[1,1800],H:[2,1100]}},
+ G:{W:3000,D:3300,p:{S:[0,1500],F:[1,1200],H:[2,1300]}},
+ I:{W:3900,D:3900,iw:1800,ic:1100,p:{F:[0,3300],S:[2,900],H:[0,1500]}}
+};
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* ---------- state ---------- */
+const S={lay:'L',cooks:'1',acc:false,cfg:{},hgt:1562,hob:'gas',vh:2700,ach:12};
+try{Object.assign(S,JSON.parse(localStorage.getItem('kitchenState')||'{}'))}catch(e){}
+for(const k in DEF)if(!S.cfg[k]||!S.cfg[k].p)S.cfg[k]=clone(DEF[k]);
+if(!LAY[S.lay])S.lay='L';
+const save=()=>{try{localStorage.setItem('kitchenState',JSON.stringify(S))}catch(e){}};
+
+/* ---------- geometry ---------- */
+const R=(ax,ay,ux,uy,len,dep,nx,ny)=>({ax,ay,ux,uy,len,dep,nx,ny});
+function geom(lay,c){
+ const W=c.W,D=c.D,d=DC,g={runs:[],ctr:[],walls:[],obs:[],aisles:[],free:null};
+ const top=()=>{g.ctr.push([0,0,W,d]);g.runs.push(R(0,0,1,0,W,d,0,1))};
+ if(lay==='one'){top();g.walls=['T','R','B','L'];g.aisles.push({x1:W-200,y1:d,x2:W-200,y2:D,v:D-d,k:'work',t:'Clear floor in front'});g.free=[0,d,W,D]}
+ if(lay==='gal'){top();g.ctr.push([0,D-d,W,d]);g.runs.push(R(0,D,1,0,W,d,0,-1));g.walls=['T','B'];g.aisles.push({x1:W-200,y1:d,x2:W-200,y2:D-d,v:D-2*d,k:'work',t:'Aisle between runs'});g.free=[0,d,W,D-d]}
+ if(lay==='L'){top();g.ctr.push([0,d,d,D-d]);g.runs.push(R(0,d,0,1,D-d,d,1,0));g.walls=['T','L'];g.free=[d,d,W,D]}
+ if(lay==='U'){top();g.ctr.push([0,d,d,D-d],[W-d,d,d,D-d]);g.runs.push(R(0,d,0,1,D-d,d,1,0),R(W,d,0,1,D-d,d,-1,0));g.walls=['T','L','R'];g.aisles.push({x1:d,y1:D-250,x2:W-d,y2:D-250,v:W-2*d,k:'work',t:'Between the arms',u:1});g.free=[d,d,W-d,D]}
+ if(lay==='G'){const Lp=Math.max(600,W-d-914);top();g.ctr.push([0,d,d,D-2*d],[W-d,d,d,D-d],[0,D-d,Lp,d]);g.runs.push(R(0,d,0,1,D-2*d,d,1,0),R(W,d,0,1,D-d,d,-1,0),R(0,D,1,0,Lp,d,0,-1));g.walls=['T','L','R'];g.obs.push([0,D-d,Lp,d]);
+  g.aisles.push({x1:d,y1:D-d-200,x2:W-d,y2:D-d-200,v:W-2*d,k:'work',t:'Between the arms',u:1},{x1:d+200,y1:d,x2:d+200,y2:D-d,v:D-2*d,k:'work',t:'To the peninsula'},{x1:Lp,y1:D-300,x2:W-d,y2:D-300,v:W-d-Lp,k:'walk',t:'Entry beside the peninsula'});g.free=[d,d,W-d,D-d]}
+ if(lay==='I'){const ic=c.ic,iw=c.iw,ix=d+ic,iy=d+ic;top();g.ctr.push([0,d,d,D-d],[ix,iy,iw,900]);g.runs.push(R(0,d,0,1,D-d,d,1,0),R(ix,iy+450,1,0,iw,450,0,-1));g.walls=['T','L'];g.obs.push([ix,iy,iw,900]);
+  g.aisles.push({x1:ix+iw-200,y1:d,x2:ix+iw-200,y2:iy,v:ic,k:'work',t:'Counter to island'},{x1:d,y1:iy+700,x2:ix,y2:iy+700,v:ic,k:'work',t:'Side counter to island'},{x1:ix+iw,y1:iy+450,x2:W,y2:iy+450,v:W-ix-iw,k:'walk',t:'Island to room edge'},{x1:ix+200,y1:iy+900,x2:ix+200,y2:D,v:D-iy-900,k:'walk',t:'Island to room edge'});
+  g.free=[d,iy+900,W,D]}
+ return g;
+}
+function place(g,pt,k){
+ const r=g.runs[pt[0]]||g.runs[0],a=AP[k],w=a.w,s=Math.min(Math.max(pt[1],w/2),Math.max(w/2,r.len-w/2));
+ const bx=r.ax+r.ux*s,by=r.ay+r.uy*s,dep=r.dep===450?450:a.dep;
+ return{r:g.runs.indexOf(r),s,bx,by,vx:bx+r.nx*dep,vy:by+r.ny*dep,run:r,w,dep};
+}
+function clipLen(x1,y1,x2,y2,[rx,ry,rw,rh]){ /* length of segment inside rectangle (shrunk 1 mm so touching edges do not count) */
+ rx+=1;ry+=1;rw-=2;rh-=2;let t0=0,t1=1;const dx=x2-x1,dy=y2-y1;
+ const P=[-dx,dx,-dy,dy],Q=[x1-rx,rx+rw-x1,y1-ry,ry+rh-y1];
+ for(let i=0;i<4;i++){if(P[i]===0){if(Q[i]<0)return 0}else{const t=Q[i]/P[i];if(P[i]<0){if(t>t1)return 0;if(t>t0)t0=t}else{if(t<t0)return 0;if(t<t1)t1=t}}}
+ return Math.hypot(dx,dy)*(t1-t0);
+}
+function analyse(lay,c,opt){
+ const g=geom(lay,c),P={};for(const k of 'FSH')P[k]=place(g,c.p[k],k);
+ const L=(a,b)=>Math.hypot(P[a].vx-P[b].vx,P[a].vy-P[b].vy);
+ const legs=[['Fridge to sink','F','S'],['Sink to hob','S','H'],['Hob to fridge','H','F']].map(([n,a,b])=>({n,a,b,v:L(a,b)}));
+ const tot=legs.reduce((s,l)=>s+l.v,0),checks=[];
+ legs.forEach(l=>{const ok=l.v>=1200&&l.v<=2700;checks.push({ok,t:`${l.n} ${fmt(l.v/1000,2)} m`,why:ok?'Inside 1.2 to 2.7 m.':(l.v<1200?'Shorter than 1.2 m: the two centres crowd each other.':'Longer than 2.7 m: too many steps.')})});
+ checks.push({ok:tot<=7925,t:`Triangle total ${fmt(tot/1000,2)} m`,why:tot<=7925?'Within the 7.9 m limit.':'Over 7.9 m: move the three centres closer.'});
+ legs.forEach(l=>g.obs.forEach(o=>{const x=clipLen(P[l.a].vx,P[l.a].vy,P[l.b].vx,P[l.b].vy,o);if(x>0)checks.push({ok:x<=305,t:`${l.n} crosses the ${lay==='I'?'island':'peninsula'} by ${fmt(x)} mm`,why:x<=305?'Within the 305 mm allowance.':'More than 305 mm: the leg cuts through the counter. Move one end.'})}));
+ const need=k=>k==='walk'?(opt.acc?1067:914):Math.max(opt.cooks==='2'?1219:1067,opt.acc?1524:0);
+ g.aisles.forEach(a=>{const n=need(a.k);a.need=n;a.ok=a.v>=n;checks.push({ok:a.ok,t:`${a.t} ${fmt(a.v)} mm`,why:a.ok?`At least ${fmt(n)} mm needed.`:`Below ${fmt(n)} mm ${a.k==='walk'?'for a walkway':opt.cooks==='2'?'for two cooks':'for one cook'}${opt.acc&&a.k!=='walk'?' or a wheelchair':''}.`})});
+ /* landing areas */
+ g.runs.forEach((r,ri)=>{const it=Object.entries(P).filter(([k,p])=>p.r===ri).sort((a,b)=>a[1].s-b[1].s);
+  it.forEach(([k,p],i)=>{const pv=it[i-1],nx=it[i+1];const lo=p.s-p.w/2-(pv?pv[1].s+pv[1].w/2:0),hi=(nx?nx[1].s-nx[1].w/2:r.len)-(p.s+p.w/2);
+   if(nx&&hi<0)checks.push({ok:false,t:`${AP[k].name} overlaps the ${AP[nx[0]].name.toLowerCase()}`,why:'Two appliances share the same counter space. Slide one along.'});
+   const a=Math.max(lo,hi,0),b=Math.max(Math.min(lo,hi),0);
+   if(k==='S')checks.push({ok:a>=610&&b>=457,t:`Sink landing ${fmt(b)} and ${fmt(a)} mm`,why:'Needs 610 on one side and 457 on the other.'});
+   if(k==='H')checks.push({ok:a>=381&&b>=305,t:`Hob landing ${fmt(b)} and ${fmt(a)} mm`,why:'Needs 305 on one side and 381 on the other.'});
+   if(k==='F')checks.push({ok:a>=381,t:`Fridge landing ${fmt(a)} mm`,why:'Needs 381 on the handle side, or a counter within 1,219 across.'});
+  })});
+ let wc=null;if(opt.acc&&g.free){const[x1,y1,x2,y2]=g.free;wc={x:(x1+x2)/2,y:(y1+y2)/2,ok:Math.min(x2-x1,y2-y1)>=1525};checks.push({ok:wc.ok,t:`Turning circle ${wc.ok?'fits':'does not fit'}`,why:`Free floor ${fmt(x2-x1)} × ${fmt(y2-y1)} mm; a 1,525 mm circle is needed.`})}
+ return{g,P,legs,tot,checks,wc};
+}
+
+/* ---------- plan drawing ---------- */
+function drawPlan(svg,lay,c,opt,mini){
+ const Wp=svg.clientWidth,Hp=svg.clientHeight;if(!Wp||!Hp)return null;
+ const A=analyse(lay,c,opt),{g,P}=A,W=c.W,D=c.D,pad=mini?24:(Wp<520?42:58);
+ const k=Math.min((Wp-2*pad)/W,(Hp-2*pad-(mini?0:10))/D),ox=(Wp-W*k)/2,oy=(Hp-D*k)/2+(mini?0:8);
+ const X=x=>ox+x*k,Y=y=>oy+y*k,fs=mini?12:(Wp<520?13:15);
+ let h=`<rect x="${X(0)}" y="${Y(0)}" width="${W*k}" height="${D*k}" fill="var(--bg)"/>`;
+ for(let x=500;x<W;x+=500)h+=`<line x1="${X(x)}" y1="${Y(0)}" x2="${X(x)}" y2="${Y(D)}" stroke="var(--line)" stroke-width=".7"/>`;
+ for(let y=500;y<D;y+=500)h+=`<line x1="${X(0)}" y1="${Y(y)}" x2="${X(W)}" y2="${Y(y)}" stroke="var(--line)" stroke-width=".7"/>`;
+ g.ctr.forEach(([x,y,w,hh])=>h+=`<rect x="${X(x)}" y="${Y(y)}" width="${w*k}" height="${hh*k}" fill="var(--ctr)" stroke="var(--ctrl)" stroke-width="1.2"/>`);
+ const E={T:[0,0,W,0],B:[0,D,W,D],L:[0,0,0,D],R:[W,0,W,D]};
+ for(const s in E){const[a,b,cc,dd]=E[s],wl=g.walls.includes(s);h+=`<line x1="${X(a)}" y1="${Y(b)}" x2="${X(cc)}" y2="${Y(dd)}" stroke="var(--wall)" stroke-width="${wl?(mini?4:7):1.5}" ${wl?'':'stroke-dasharray="8 6"'} stroke-linecap="square"/>`}
+ /* aisles */
+ if(!mini)g.aisles.forEach(a=>{const col=a.ok?'var(--ok)':'var(--red)',hz=a.y1===a.y2,mx=(X(a.x1)+X(a.x2))/2,my=(Y(a.y1)+Y(a.y2))/2;
+  h+=`<line x1="${X(a.x1)}" y1="${Y(a.y1)}" x2="${X(a.x2)}" y2="${Y(a.y2)}" stroke="${col}" stroke-width="1.6" marker-start="url(#ar${a.ok?'g':'r'})" marker-end="url(#ar${a.ok?'g':'r'})"/>`;
+  h+=`<text x="${mx+(hz?0:8)}" y="${my+(hz?-7:5)}" font-size="${fs}" font-weight="bold" fill="${col}" class="halo" text-anchor="${hz?'middle':'start'}">${fmt(a.v)}</text>`});
+ /* triangle */
+ const tri=['F','S','H'].map(q=>`${X(P[q].vx)},${Y(P[q].vy)}`).join(' ');
+ h+=`<polygon points="${tri}" fill="var(--amber)" fill-opacity=".14" stroke="none"/>`;
+ A.legs.forEach(l=>{const ok=l.v>=1200&&l.v<=2700,a=P[l.a],b=P[l.b];h+=`<line x1="${X(a.vx)}" y1="${Y(a.vy)}" x2="${X(b.vx)}" y2="${Y(b.vy)}" stroke="${ok?'var(--amber)':'var(--red)'}" stroke-width="${mini?2:3}" stroke-dasharray="${ok?'none':'7 5'}"/>`});
+ /* appliances */
+ for(const q of 'FSH'){const p=P[q],r=p.run,a=AP[q];
+  const xs=[p.bx-r.ux*p.w/2,p.bx+r.ux*p.w/2,p.bx+r.ux*p.w/2+r.nx*p.dep,p.bx-r.ux*p.w/2+r.nx*p.dep],ys=[p.by-r.uy*p.w/2,p.by+r.uy*p.w/2,p.by+r.uy*p.w/2+r.ny*p.dep,p.by-r.uy*p.w/2+r.ny*p.dep];
+  const x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0,hh=Math.max(...ys)-y0,cx=X(x0+w/2),cy=Y(y0+hh/2);
+  let det='';
+  if(q==='S')det=`<rect x="${X(x0+w*.18)}" y="${Y(y0+hh*.18)}" width="${w*.64*k}" height="${hh*.64*k}" rx="4" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"/>`;
+  if(q==='H'){const rr=Math.min(w,hh)*.17*k;det=[[.3,.3],[.7,.3],[.3,.7],[.7,.7]].map(([u,v])=>`<circle cx="${X(x0+w*u)}" cy="${Y(y0+hh*v)}" r="${rr}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.2"/>`).join('')}
+  if(q==='F')det=`<line x1="${X(x0+w*.5)}" y1="${Y(y0+hh*.1)}" x2="${X(x0+w*.5)}" y2="${Y(y0+hh*.9)}" stroke="#fff" stroke-opacity=".6"/>`;
+  h+=`<g class="ap" data-k="${q}" ${mini?'':`tabindex="0" role="button" aria-label="${a.name}, ${fmt(p.s)} mm along counter ${p.r+1}. Arrow keys move it, Page Up or Down changes counter."`}><rect x="${X(x0)}" y="${Y(y0)}" width="${w*k}" height="${hh*k}" rx="3" fill="${a.col}"/>${det}`;
+  if(!mini||Wp>300)h+=`<text x="${cx}" y="${cy+fs*.35}" text-anchor="middle" font-size="${fs}" font-weight="bold" fill="#fff" style="paint-order:stroke;stroke:${a.col};stroke-width:4px">${a.name}</text>`;
+  h+=`</g>`;
+  h+=`<circle cx="${X(p.vx)}" cy="${Y(p.vy)}" r="${mini?3.5:5.5}" fill="var(--amber)" stroke="var(--bg)" stroke-width="2"/>`}
+ /* leg labels */
+ if(!mini)A.legs.forEach(l=>{const a=P[l.a],b=P[l.b],ok=l.v>=1200&&l.v<=2700;h+=`<text x="${(X(a.vx)+X(b.vx))/2}" y="${(Y(a.vy)+Y(b.vy))/2+5}" text-anchor="middle" font-size="${fs}" font-weight="bold" fill="${ok?'var(--amber)':'var(--red)'}" class="halo">${fmt(l.v/1000,2)} m</text>`});
+ if(A.wc)h+=`<circle cx="${X(A.wc.x)}" cy="${Y(A.wc.y)}" r="${762.5*k}" fill="none" stroke="${A.wc.ok?'var(--ok)':'var(--red)'}" stroke-width="2" stroke-dasharray="6 5"/><text x="${X(A.wc.x)}" y="${Y(A.wc.y)+5}" text-anchor="middle" font-size="${fs}" fill="${A.wc.ok?'var(--ok)':'var(--red)'}" class="halo">Ø 1,525</text>`;
+ /* room dimensions */
+ if(!mini){h+=`<line x1="${X(0)}" y1="${Y(0)-22}" x2="${X(W)}" y2="${Y(0)-22}" stroke="var(--mute)" marker-start="url(#arm)" marker-end="url(#arm)"/><text x="${X(W/2)}" y="${Y(0)-29}" text-anchor="middle" font-size="${fs}" fill="var(--mute)" class="halo">${fmt(W)}</text>`;
+  h+=`<line x1="${X(0)-22}" y1="${Y(0)}" x2="${X(0)-22}" y2="${Y(D)}" stroke="var(--mute)" marker-start="url(#arm)" marker-end="url(#arm)"/><text transform="translate(${X(0)-29},${Y(D/2)}) rotate(-90)" text-anchor="middle" font-size="${fs}" fill="var(--mute)" class="halo">${fmt(D)}</text>`}
+ const mk=(id,c)=>`<marker id="${id}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 5 L10 5 M5 0 L5 10" stroke="${c}" stroke-width="1.6"/></marker>`;
+ svg.innerHTML=`<defs>${mk('arg','var(--ok)')}${mk('arr','var(--red)')}${mk('arm','var(--mute)')}</defs>`+h;
+ svg._t={k,ox,oy};return A;
+}
+
+/* ---------- planner ---------- */
+const svgP=$('planSvg');let drag=null,focusK=null;
+const opt=()=>({cooks:S.cooks,acc:S.acc});
+function planner(){
+ const c=S.cfg[S.lay],A=drawPlan(svgP,S.lay,c,opt(),false);
+ if(focusK){const el=svgP.querySelector(`g[data-k="${focusK}"]`);if(el&&document.activeElement!==el)el.focus({preventScroll:true})}
+ if(!A)return;
+ const pass=A.checks.filter(x=>x.ok).length,n=A.checks.length,legOk=A.legs.every(l=>l.v>=1200&&l.v<=2700);
+ const b=$('outBig');b.textContent=fmt(A.tot/1000,2)+' m';b.className='big '+(A.tot>7925?'bad':legOk?'okc':'');
+ $('outText').innerHTML=`<b>${LAY[S.lay]}</b>, room ${fmt(c.W)} × ${fmt(c.D)} mm (${fmt(c.W*c.D/1e6,1)} m²). <b>${pass} of ${n}</b> checks pass.`;
+ $('legBars').innerHTML=A.legs.map(l=>{const ok=l.v>=1200&&l.v<=2700;return`<div class="bar"><span>${l.n}</span><div><span class="${ok?'':'x'}" style="width:${Math.min(100,l.v/3500*100)}%"></span><em style="left:${1200/3500*100}%"></em><em style="left:${2700/3500*100}%"></em></div><b>${fmt(l.v)}</b></div>`}).join('')+`<div style="font-size:14px;color:var(--mute)">Dashed marks at 1,200 and 2,700 mm; bar scale 0 to 3,500.</div>`;
+ $('outFacts').innerHTML=A.checks.map(x=>`<div class="fact ${x.ok?'g':'r'}"><b>${x.ok?'✓':'✕'} ${x.t}</b><br><span style="color:var(--mute)">${x.why}</span></div>`).join('');
+ const f=A.checks.find(x=>!x.ok);
+ $('outHint').innerHTML=f?`<b>Next fix:</b> ${f.why}`:`All checks pass. Now confirm door swings, window positions and the hood duct route on the real plan.`;
+}
+function toMM(e){const r=svgP.getBoundingClientRect(),t=svgP._t;return[(e.clientX-r.left-t.ox)/t.k,(e.clientY-r.top-t.oy)/t.k]}
+function snap(q,x,y){const c=S.cfg[S.lay],g=geom(S.lay,c),w=AP[q].w;let best=null;
+ g.runs.forEach((r,i)=>{if(r.len<w)return;let s=(x-r.ax)*r.ux+(y-r.ay)*r.uy;s=Math.min(Math.max(s,w/2),r.len-w/2);const px=r.ax+r.ux*s+r.nx*r.dep/2,py=r.ay+r.uy*s+r.ny*r.dep/2,dd=Math.hypot(px-x,py-y);if(!best||dd<best.d)best={d:dd,i,s}});
+ if(best)c.p[q]=[best.i,Math.round(best.s/25)*25];}
+svgP.addEventListener('pointerdown',e=>{const g=e.target.closest('g.ap');if(!g)return;drag=g.dataset.k;focusK=drag;svgP.setPointerCapture(e.pointerId);e.preventDefault()});
+svgP.addEventListener('pointermove',e=>{if(!drag)return;const[x,y]=toMM(e);snap(drag,x,y);planner()});
+const endDrag=()=>{if(drag){drag=null;save();cards()}};
+svgP.addEventListener('pointerup',endDrag);svgP.addEventListener('pointercancel',endDrag);
+svgP.addEventListener('focusin',e=>{const g=e.target.closest('g.ap');if(g)focusK=g.dataset.k});
+svgP.addEventListener('focusout',e=>{if(!e.relatedTarget||!svgP.contains(e.relatedTarget))setTimeout(()=>{if(!svgP.contains(document.activeElement))focusK=null},0)});
+svgP.addEventListener('keydown',e=>{const g=e.target.closest('g.ap');if(!g)return;const q=g.dataset.k,c=S.cfg[S.lay],gm=geom(S.lay,c),p=c.p[q];let used=true;
+ if(['ArrowRight','ArrowDown'].includes(e.key))p[1]+=50;else if(['ArrowLeft','ArrowUp'].includes(e.key))p[1]-=50;
+ else if(e.key==='PageDown'){p[0]=(p[0]+1)%gm.runs.length;p[1]=gm.runs[p[0]].len/2}else if(e.key==='PageUp'){p[0]=(p[0]-1+gm.runs.length)%gm.runs.length;p[1]=gm.runs[p[0]].len/2}else used=false;
+ if(used){e.preventDefault();const r=gm.runs[p[0]],w=AP[q].w;p[1]=Math.min(Math.max(p[1],w/2),Math.max(w/2,r.len-w/2));focusK=q;planner();save()}});
+
+function seg(id,key,cb){const el=$(id);el.querySelectorAll('button').forEach(b=>{b.addEventListener('click',()=>{S[key]=b.dataset.v;mark(id,key);cb();save()})});mark(id,key)}
+function mark(id,key){$(id).querySelectorAll('button').forEach(b=>{b.setAttribute('aria-checked',b.dataset.v===S[key]);b.tabIndex=b.dataset.v===S[key]?0:-1})}
+function pair(r,n,get,set,cb){const a=$(r),b=$(n);a.value=b.value=get();a.addEventListener('input',()=>{set(+a.value);b.value=a.value;cb()});b.addEventListener('change',()=>{const v=Math.min(+b.max,Math.max(+b.min,+b.value||get()));set(v);a.value=b.value=v;cb()})}
+function syncDims(){const c=S.cfg[S.lay];$('rw').value=$('rwN').value=c.W;$('rd').value=$('rdN').value=c.D;$('islCtl').hidden=S.lay!=='I';if(S.lay==='I'){$('iw').value=$('iwN').value=c.iw;$('ic').value=$('icN').value=c.ic}}
+const upd=()=>{planner();vent();save()};
+pair('rw','rwN',()=>S.cfg[S.lay].W,v=>S.cfg[S.lay].W=v,upd);
+pair('rd','rdN',()=>S.cfg[S.lay].D,v=>S.cfg[S.lay].D=v,upd);
+pair('iw','iwN',()=>S.cfg.I.iw,v=>S.cfg.I.iw=v,upd);
+pair('ic','icN',()=>S.cfg.I.ic,v=>S.cfg.I.ic=v,upd);
+seg('lay','lay',()=>{syncDims();planner();vent()});
+seg('cooks','cooks',planner);
+$('acc').checked=S.acc;$('acc').addEventListener('change',()=>{S.acc=$('acc').checked;planner();save()});
+$('resetP').addEventListener('click',()=>{S.cfg[S.lay]=clone(DEF[S.lay]);syncDims();planner();vent();cards();save()});
+syncDims();
+
+/* ---------- layout cards ---------- */
+const INFO={
+ one:{d:'Everything on one wall. Fits a studio or a narrow room, but the triangle flattens into a line and the cook walks back and forth.',min:'Wall 3,600 or more; depth 600 + 1,067',pro:['Cheapest services: one wet wall','Leaves the room open for dining'],con:['Long travel, little counter','Hard to give every centre its landing']},
+ gal:{d:'Two parallel runs. Good where there must be a door at each end, and the walls sit closer than in a U.',min:'Width 600 + 1,067 + 600 = 2,267 (2,419 for two cooks)',pro:['Short steps across the aisle','Lots of counter in a narrow room'],con:['Through traffic crosses the triangle when both ends are doors','Long travel along the corridor']},
+ L:{d:'Two walls meeting at a corner. The work area concentrates in the corner, leaving the rest of the room for a table.',min:'About 2,400 × 2,400; two walls long enough for all centres',pro:['Traffic passes outside the triangle','Room for a dining table'],con:['Corner cabinet is hard to reach','Long legs if the walls are long']},
+ U:{d:'Three walls. The most compact work area, with the centres close together and no through traffic.',min:'Width 600 + 1,067 + 600 = 2,267; 2,725 for a wheelchair',pro:['Shortest steps, most counter','No through route'],con:['Two blind corners','Feels closed in a small room']},
+ G:{d:'A U with a peninsula off one arm. The peninsula adds counter and a breakfast edge and leaves one entry.',min:'About 3,000 × 3,300 with a 914 entry',pro:['Most counter and storage','Seats at the peninsula'],con:['Only one way in','Can feel cramped']},
+ I:{d:'An L with a free-standing island. The island adds worktop, a second sink or seating, but needs an aisle all round.',min:'About 3,800 × 3,500: 600 + 1,067 + island 900 + 914',pro:['Two cooks can work at once','Social: the cook faces the room'],con:['Needs a big room','Services to the island run in the floor']}
+};
+function cards(){
+ const box=$('layCards');
+ if(!box.children.length){box.innerHTML=Object.keys(LAY).map(l=>`<article class="lay"><h3>${LAY[l]}</h3><p style="font-size:17px;color:var(--mute);margin:6px 0 0">${INFO[l].d}</p><div class="fig"><svg data-l="${l}" role="img" aria-label="${LAY[l]} plan"></svg></div><dl><dt>Minimum room</dt><dd>${INFO[l].min}</dd><dt>Triangle here</dt><dd data-t="${l}"></dd></dl><ul>${INFO[l].pro.map(x=>`<li>✓ ${x}</li>`).join('')}${INFO[l].con.map(x=>`<li>✕ ${x}</li>`).join('')}</ul><button class="btn" data-open="${l}">Open in the planner</button></article>`).join('');
+  box.querySelectorAll('svg').forEach(s=>roC.observe(s));
+  box.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{S.lay=b.dataset.open;mark('lay','lay');syncDims();save();show('plan');window.scrollTo({top:0})}));}
+ box.querySelectorAll('svg').forEach(drawCard);
+}
+function drawCard(s){const l=s.dataset.l,A=drawPlan(s,l,DEF[l],{cooks:'1',acc:false},true);if(A){const p=A.checks.filter(x=>x.ok).length;s.closest('.lay').querySelector(`[data-t="${l}"]`).textContent=`${fmt(A.tot/1000,2)} m; ${p} of ${A.checks.length} checks pass`}}
+const roC=new ResizeObserver(es=>es.forEach(e=>drawCard(e.target)));
+
+/* ---------- counter run ---------- */
+function runCalc(){
+ const F=+$('cF').value,Sw=+$('cS').value,H=+$('cH').value,nk=$('cR').value==='nkba',W=+$('cW').value;
+ const m=nk?[['Fridge',F,'var(--mute)'],['Landing fridge + sink',Math.max(381,610)+305,''],['Sink',Sw,'var(--blue)'],['Prep, mix centre',Math.max(914,Math.max(457,381)+305),''],['Hob',H,'var(--red)'],['Landing',305,'']]
+  :[['Fridge',F,'var(--mute)'],['Landing',381,''],['Sink left',813,''],['Sink',Sw,'var(--blue)'],['Sink right + mix',914,''],['Range side',533,''],['Hob',H,'var(--red)'],['Range side + serve',914,'']];
+ const tot=m.reduce((s,x)=>s+x[1],0),fit=tot<=W,sc=Math.max(tot,W);
+ $('modBar').innerHTML=m.map(x=>`<div class="${x[2]?'':'l'}" style="flex:0 0 ${x[1]/sc*100}%;${x[2]?`background:${x[2]}`:''}" title="${x[0]} ${x[1]}">${x[1]/sc>.09?x[0]+'<br>'+fmt(x[1]):''}</div>`).join('')+(fit?`<div class="l" style="flex:1;background:var(--okbg)">${(W-tot)/sc>.08?'Spare '+fmt(W-tot):''}</div>`:'');
+ $('modBar').style.borderColor=fit?'var(--wall)':'var(--red)';
+ $('modScale').innerHTML=`<span>0</span><span>${fmt(sc/2)}</span><span>${fmt(sc)} mm</span>`;
+ $('runOut').innerHTML=`<div class="big ${fit?'okc':'bad'}" style="font-size:44px">${fmt(tot)} mm</div><p class="verdict">Shortest straight run for this fridge, sink and hob under the ${nk?'NKBA guidelines':'source PDF figures'}. Your wall is ${fmt(W)} mm: ${fit?`<b>it fits</b> with ${fmt(W-tot)} mm to spare for a tall unit or dishwasher.`:`<b>${fmt(tot-W)} mm short.</b> Turn the run into an L or galley, or choose smaller appliances.`}</p><p style="font-size:17px;color:var(--mute)">Total counter frontage NKBA asks for in the whole kitchen: 4,013 mm, 610 deep. Put the dishwasher under the landing next to the sink, within 914 mm of its edge.</p>`;
+}
+['cF','cS','cH','cR'].forEach(i=>$(i).addEventListener('change',runCalc));
+pair('cW','cWN',()=>+$('cW').value,v=>{},runCalc);
+
+/* ---------- heights ---------- */
+const svgE=$('elSvg');
+function heights(){
+ const Hh=S.hgt,el=.63*Hh,wt=Math.round((el-125)/5)*5,ceil=S.vh,hood=S.hob==='gas'?700:650,wcB=wt+600,sc=Hh/1630,reach=1727*sc,vis=1549*sc,wcT=Math.min(ceil,Math.max(wcB+700,Math.round(reach/10)*10));
+ $('hBig').textContent=`${fmt(wt-25)} to ${fmt(wt+25)} mm`;
+ const std=850,dif=std-wt;
+ $('hFacts').innerHTML=[
+  ['b',`Elbow height about ${fmt(el)} mm`,`0.63 × ${fmt(Hh)}. Worktop 100 to 150 below: ${fmt(el-150)} to ${fmt(el-100)}.`],
+  [Math.abs(dif)<=40?'g':'a',`Standard 850 mm worktop is ${fmt(Math.abs(dif))} mm ${dif>0?'too high':'too low'}${Math.abs(dif)<=40?', acceptable':''}`,`Vietnamese base units are usually 810 to 830 plus a 20 to 30 stone top. Adjust the plinth to fine-tune.`],
+  ['b',`Hood ${fmt(hood)} mm above the ${S.hob==='gas'?'gas':'induction'} hob, at ${fmt(wt+hood)}`,S.hob==='gas'?'Makers usually ask 650 to 750 over gas.':'Makers usually ask 600 to 700 over induction or electric.'],
+  ['b',`Wall cabinets from ${fmt(wcB)} mm`,`600 above the worktop (NKBA minimum 381). Keep everyday items below ${fmt(vis)} mm, where the top shelf is still fully visible.`],
+  [reach>=wcB+350?'g':'a',`Highest shelf this user reaches over the counter: ${fmt(reach)} mm`,`Scaled from the source figure of 1,727 for a user about 1,630 tall. Above this, store only things used rarely.`],
+  ['a','Wok cooking','Many Vietnamese cooks drop the hob section 50 to 100 mm so the wok sits at worktop level. <span class="flag">Verify</span> with the user.']
+ ].map(([c,t,w])=>`<div class="fact ${c}"><b>${t}</b><br><span style="color:var(--mute)">${w}</span></div>`).join('');
+ /* elevation (side section) */
+ const Wp=svgE.clientWidth,Hp=svgE.clientHeight;if(!Wp||!Hp)return;
+ const k=Math.min((Hp-50)/(ceil+100),(Wp-40)/1900),fs=Wp<520?13:15,gx=Math.max(20,(Wp-1900*k)/2)+40*k,X=x=>gx+x*k,Y=y=>Hp-25-y*k;
+ let h=`<rect x="0" y="${Y(ceil)}" width="${Wp}" height="${ceil*k}" fill="var(--bg)"/><line x1="0" y1="${Y(0)}" x2="${Wp}" y2="${Y(0)}" stroke="var(--wall)" stroke-width="4"/><line x1="0" y1="${Y(ceil)}" x2="${Wp}" y2="${Y(ceil)}" stroke="var(--wall)" stroke-width="3"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(ceil)}" stroke="var(--wall)" stroke-width="6"/>`;
+ h+=`<path d="M${X(0)} ${Y(wt-30)} H${X(550)} V${Y(100)} H${X(500)} V${Y(0)} H${X(0)} Z" fill="var(--ctr)" stroke="var(--ctrl)"/><rect x="${X(0)}" y="${Y(wt)}" width="${620*k}" height="${30*k}" fill="var(--ctrl)"/>`;
+ h+=`<rect x="${X(0)}" y="${Y(wcT)}" width="${350*k}" height="${(wcT-wcB)*k}" fill="var(--ctr)" stroke="var(--ctrl)"/>`;
+ h+=`<line x1="${X(0)}" y1="${Y(wt+hood)}" x2="${X(500)}" y2="${Y(wt+hood)}" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 4"/><text x="${X(360)}" y="${Y(wt+hood)-6}" font-size="${fs}" fill="var(--red)" class="halo">Hood bottom</text>`;
+ /* person facing the counter */
+ const px=900,hd=.065*Hh,sh=.818*Hh,hip=.53*Hh;
+ h+=`<g fill="var(--blue)" fill-opacity=".85"><circle cx="${X(px)}" cy="${Y(Hh-hd)}" r="${hd*k}"/><rect x="${X(px-120)}" y="${Y(sh)}" width="${240*k}" height="${(sh-hip)*k}" rx="${40*k}"/><rect x="${X(px-100)}" y="${Y(hip)}" width="${200*k}" height="${hip*k}" rx="${30*k}"/></g>`;
+ h+=`<path d="M${X(px-60)} ${Y(sh-40)} L${X(px-80)} ${Y(el)} L${X(560)} ${Y(el+20)}" fill="none" stroke="var(--blue)" stroke-width="${Math.max(4,70*k)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const lines=[[wt,`Worktop ${fmt(wt)}`,'var(--ok)'],[el,`Elbow ${fmt(el)}`,'var(--blue)'],[wcB,`Wall cabinet ${fmt(wcB)}`,'var(--mute)'],[vis,`Top shelf seen ${fmt(vis)}`,'var(--amber)'],[reach,`Top shelf reached ${fmt(reach)}`,'var(--amber)'],[ceil,`Ceiling ${fmt(ceil)}`,'var(--mute)']];
+ /* spread labels so they never overlap */
+ lines.sort((a,b)=>a[0]-b[0]);let last=-1e9;const gap=(fs+6)/k;
+ lines.forEach(l=>{let ly=Math.max(l[0],last+gap);if(l[0]===ceil)ly=Math.max(ly,ceil);last=ly;h+=`<line x1="${X(560)}" y1="${Y(l[0])}" x2="${X(1250)}" y2="${Y(l[0])}" stroke="${l[2]}" stroke-width="1.3" stroke-dasharray="4 4"/><line x1="${X(1250)}" y1="${Y(l[0])}" x2="${X(1290)}" y2="${Y(ly)}" stroke="${l[2]}" stroke-width="1"/><text x="${X(1300)}" y="${Y(ly)+5}" font-size="${fs}" fill="${l[2]}" font-weight="bold" class="halo">${l[1]}</text>`});
+ h+=`<text x="${X(px)}" y="${Y(0)+18}" text-anchor="middle" font-size="${fs}" fill="var(--mute)">User ${fmt(Hh)}</text>`;
+ svgE.innerHTML=h;
+}
+pair('ph','phN',()=>S.hgt,v=>S.hgt=v,()=>{heights();save()});
+document.querySelectorAll('[data-h]').forEach(b=>b.addEventListener('click',()=>{S.hgt=+b.dataset.h;$('ph').value=$('phN').value=S.hgt;heights();save()}));
+seg('hob','hob',heights);
+const roE=new ResizeObserver(()=>heights());roE.observe(svgE);
+
+/* ---------- ventilation and gas ---------- */
+function vent(){
+ const c=S.cfg[S.lay],V=c.W*c.D*S.vh/1e9,q=Math.max(255,V*S.ach),dia=Math.sqrt(4*q/3600/5/Math.PI)*1000,duct=[100,125,150,200,250].find(x=>x>=dia)||300;
+ $('vBig').textContent=fmt(Math.ceil(q/10)*10)+' m³/h';
+ $('vFacts').innerHTML=[
+  ['b',`Kitchen volume ${fmt(V,1)} m³`,`${fmt(c.W)} × ${fmt(c.D)} × ${fmt(S.vh)} mm from the ${LAY[S.lay]} planner.`],
+  ['b',`${S.ach} air changes × ${fmt(V,1)} m³ = ${fmt(V*S.ach)} m³/h`,`Not less than 255 m³/h (NKBA 150 cfm, ducted). Choose a hood rated about 30 % higher, since ducts and filters cut real airflow.`],
+  ['b',`Duct about ${duct} mm diameter`,`At 5 m/s. Keep it short, smooth and rising to an outside wall; QCVN 04:2021, 2.6.3 requires kitchen exhaust to the outside.`],
+  [q>680?'a':'g',q>680?'Over 680 m³/h: plan make-up air':'Below 680 m³/h',q>680?'United States code asks for make-up air above 400 cfm. QCVN 04:2021, 2.6.2 asks that fresh air supply is not less than the kitchen, bath and WC exhaust.':'An open window or door undercut is usually enough to replace the air.']
+ ].map(([cl,t,w])=>`<div class="fact ${cl}"><b>${t}</b><br><span style="color:var(--mute)">${w}</span></div>`).join('');
+ const ok=S.vh>=2300;$('vhN').style.borderColor=ok?'':'var(--red)';
+}
+pair('vh','vhN',()=>S.vh,v=>S.vh=v,()=>{vent();heights();save()});
+pair('ach','achN',()=>S.ach,v=>S.ach=v,()=>{vent();save()});
+const svgG=$('gasSvg');
+function gas(){const Wp=svgG.clientWidth,Hp=svgG.clientHeight;if(!Wp||!Hp)return;const ceil=2700,Wm=4600,k=Math.min((Hp-40)/ceil,(Wp-30)/Wm),ox=(Wp-Wm*k)/2,X=x=>ox+x*k,Y=y=>Hp-22-y*k,fs=Wp<520?12:14;
+ let h=`<rect x="${X(0)}" y="${Y(ceil)}" width="${Wm*k}" height="${ceil*k}" fill="var(--bg)"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(Wm)}" y2="${Y(0)}" stroke="var(--wall)" stroke-width="4"/><line x1="${X(0)}" y1="${Y(ceil)}" x2="${X(Wm)}" y2="${Y(ceil)}" stroke="var(--wall)" stroke-width="3"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(ceil)}" stroke="var(--wall)" stroke-width="5"/>`;
+ h+=`<rect x="${X(0)}" y="${Y(850)}" width="${1200*k}" height="${850*k}" fill="var(--ctr)" stroke="var(--ctrl)"/><rect x="${X(250)}" y="${Y(880)}" width="${700*k}" height="${30*k}" fill="var(--red)"/><text x="${X(600)}" y="${Y(880)-6}" text-anchor="middle" font-size="${fs}" fill="var(--red)" class="halo">Cooker</text>`;
+ h+=`<path d="M${X(250)} ${Y(1550)} L${X(950)} ${Y(1550)} L${X(800)} ${Y(1850)} L${X(800)} ${Y(ceil)} L${X(400)} ${Y(ceil)} L${X(400)} ${Y(1850)} Z" fill="var(--ctr)" stroke="var(--ctrl)"/><text x="${X(600)}" y="${Y(1700)}" text-anchor="middle" font-size="${fs}" fill="var(--ink)">Hood</text>`;
+ h+=`<rect x="${X(1350)}" y="${Y(600)}" width="${300*k}" height="${600*k}" rx="${60*k}" fill="var(--amber)" fill-opacity=".85"/><text x="${X(1500)}" y="${Y(650)}" text-anchor="middle" font-size="${fs}" fill="var(--amber)" class="halo">LPG cylinder</text>`;
+ const det=(x,y,t,c)=>`<rect x="${X(x)-9}" y="${Y(y)-9}" width="18" height="18" rx="3" fill="${c}"/><text x="${X(x)+14}" y="${Y(y)+5}" font-size="${fs}" font-weight="bold" fill="${c}" class="halo">${t}</text>`;
+ h+=det(3000,ceil-200,'Natural gas detector','var(--blue)')+det(3000,200,'LPG detector','var(--amber)');
+ h+=`<line x1="${X(2700)}" y1="${Y(ceil)}" x2="${X(2700)}" y2="${Y(ceil-300)}" stroke="var(--blue)" stroke-width="1.5"/><text x="${X(2680)}" y="${Y(ceil-170)}" text-anchor="end" font-size="${fs}" fill="var(--blue)" class="halo">≤ 300</text>`;
+ h+=`<line x1="${X(2700)}" y1="${Y(0)}" x2="${X(2700)}" y2="${Y(300)}" stroke="var(--amber)" stroke-width="1.5"/><text x="${X(2680)}" y="${Y(120)}" text-anchor="end" font-size="${fs}" fill="var(--amber)" class="halo">≤ 300</text>`;
+ h+=`<line x1="${X(950)}" y1="${Y(1250)}" x2="${X(3000)}" y2="${Y(1250)}" stroke="var(--mute)" stroke-dasharray="5 4"/><text x="${X(1975)}" y="${Y(1250)-8}" text-anchor="middle" font-size="${fs}" fill="var(--mute)" class="halo">1.5 to 4 m from the cooker</text>`;
+ h+=`<path d="M${X(3700)} ${Y(2300)} q${120*k} ${-80*k} ${240*k} 0 t${240*k} 0" fill="none" stroke="var(--blue)" stroke-width="2"/><text x="${X(3950)}" y="${Y(2050)}" text-anchor="middle" font-size="${fs}" fill="var(--blue)">rises</text>`;
+ h+=`<path d="M${X(3700)} ${Y(450)} q${120*k} ${80*k} ${240*k} 0 t${240*k} 0" fill="none" stroke="var(--amber)" stroke-width="2"/><text x="${X(3950)}" y="${Y(650)}" text-anchor="middle" font-size="${fs}" fill="var(--amber)">sinks</text>`;
+ svgG.innerHTML=h}
+const roG=new ResizeObserver(gas);roG.observe(svgG);
+
+/* ---------- relationship diagram ---------- */
+const svgR=$('relSvg');
+const NODES={ent:[0,0,'Entrance'],hall:[1,0,'Hall'],util:[2,0,'Utility room',1],side:[3,0,'Side entrance',1],gate:[0,1,'Garden gate'],kit:[1,1,'Kitchen'],lard:[2,1,'Larder',1],cell:[3,1,'Cellar steps'],play:[0,2,'Play area'],din:[1,2,'Dining room'],pan:[2,2,'Pantry',1],veg:[3,2,'Vegetable garden'],liv:[1,3,'Living room']};
+const ROUTES=[['ent','hall'],['hall','kit'],['hall','util'],['util','side'],['kit','lard'],['lard','cell'],['kit','din'],['din','liv'],['kit','pan'],['pan','veg'],['kit','util']],VIEWS=[['kit','gate'],['kit','play'],['kit','veg']];
+function rel(){const Wp=svgR.clientWidth,Hp=svgR.clientHeight;if(!Wp||!Hp)return;const bw=Math.min(170,(Wp-40)/4-16),bh=46,cx=c=>20+bw/2+c*((Wp-40-bw)/3),cy=r=>20+bh/2+r*((Hp-40-bh)/3),fs=Wp<520?12:15;
+ let h='';const P=n=>[cx(NODES[n][0]),cy(NODES[n][1])];
+ VIEWS.forEach(([a,b])=>{const[x1,y1]=P(a),[x2,y2]=P(b);h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--blue)" stroke-width="2" stroke-dasharray="8 6"/>`});
+ ROUTES.forEach(([a,b])=>{const[x1,y1]=P(a),[x2,y2]=P(b);h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--ink)" stroke-width="2"/>`});
+ for(const n in NODES){const[c,r,t,lg]=NODES[n],x=cx(c),y=cy(r),kk=n==='kit';h+=`<rect x="${x-bw/2}" y="${y-bh/2}" width="${bw}" height="${bh}" rx="6" fill="${kk?'var(--red)':'var(--bg)'}" stroke="${kk?'var(--red)':lg?'var(--mute)':'var(--ink)'}" stroke-width="2" ${lg?'stroke-dasharray="5 4"':''}/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="${fs}" font-weight="${kk?'bold':'normal'}" fill="${kk?'#fff':'var(--ink)'}">${t}</text>`}
+ svgR.innerHTML=h}
+const roR=new ResizeObserver(rel);roR.observe(svgR);
+
+/* ---------- tables ---------- */
+$('clrTbl').innerHTML=[
+ ['Work aisle, one cook','42 in between sink and range','1,067','Counter front to opposite counter or island'],
+ ['Work aisle, two or more cooks','48 in where two people work','1,219','Kitchens with a second cook or an island sink'],
+ ['Walkway, no work either side','30 in passage','914','Routes past the kitchen; 1,067 where two walkways cross for a wheelchair'],
+ ['Person standing at a counter','27 in deep, 30 in wide','686 × 762','The PDF\'s space for one worker'],
+ ['Clearance in front of a drawer','38 in with an 18 in drawer','1,067 aisle covers it','Open drawers and dishwasher doors need the aisle'],
+ ['Corner return beside a sink','18 in','457 landing','Counter around a corner counts to the corner'],
+ ['Passage widths for one person','18 in sideways, 21 in body, 30 in comfortable','457, 533, 762','From the PDF figure; 914 for a planned walkway'],
+ ['Between U arms, wheelchair','Not given','1,524','Access standard'],
+ ['Seating, nobody behind','Not given','813','Counter edge to wall or obstacle'],
+ ['Seating, people walk behind','Not given','914 to edge past, 1,118 to walk past','1,524 for a wheelchair'],
+ ['Door clear opening','Not given','813 (864 access)','Needs an 864 or 914 door leaf'],
+ ['Over a cooktop','Not given','610 to a protected surface, 762 to combustible','Follow the hood maker: 650 to 750 over gas'],
+ ['Wall cabinet above worktop','Not given','381 minimum','600 common in Vietnam for hood and lighting space']
+].map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td class="n">${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+$('vnTbl').innerHTML=[
+ ['QCVN 04:2021/BXD apartment buildings','Clear height of kitchens and WCs at least 2.3 m; living rooms and bedrooms at least 2.6 m','2.2.10'],
+ ['','Local exhaust ventilation for the kitchen, bathroom and WC','2.6.1'],
+ ['','The kitchen must have ventilation that exhausts to outside the building and keeps air moving','2.6.3'],
+ ['','Fresh air supplied to an apartment not less than the total exhaust from its kitchen, bathroom and WC','2.6.2'],
+ ['','Apartments must have natural light','2.2.4.3'],
+ ['','Apartment usable area at least 25 m²; units under 45 m² no more than 25 % of a project','2.2.4.1, 2.2.4.2'],
+ ['','No kitchen in an office unit with accommodation (officetel)','2.2.6.1'],
+ ['','No water, heating or gas pipes through a lift shaft','2.4.9'],
+ ['TCVN 13967:2024 detached houses','Kitchen and dining room at least 12 m² usable; may be combined or separate','Table 3'],
+ ['','Clear height of kitchen, WC, laundry and store at least 2.3 m','5.9'],
+ ['','Most natural light and ventilation possible to rooms including the kitchen and dining room','5.8'],
+ ['','Local exhaust for rooms that create pollution, such as kitchens; ventilation to TCVN 5687','7.7.1, 7.7.2'],
+ ['','Separate switchgear for each large appliance, such as a water heater, air conditioner or induction hob','7.3.5'],
+ ['','Rooms that use or store flammable gas or liquid not in a basement unless fully separated','9.3.1.2'],
+ ['QCVN 12:2014/BXD electrical systems','RCD of 30 mA or less as extra protection for circuits supplying hand-held equipment','2.3.3.4'],
+ ['','Ventilation, air conditioning and electric water heaters on separate circuits from the board','2.1.14.9'],
+ ['','No distribution board under or inside a toilet, bathroom, washing place or laundry','2.1.12.8'],
+ ['TCVN 7441:2004 LPG systems','Replace hoses at signs of wear and at most every five years','6.3.2.8'],
+ ['','Cylinder stores over 700 kg go outdoors; indoor stores must be ventilated','4.1.2.1.5'],
+ ['TCXDVN 377:2006 central gas supply in housing','Design of piped LPG and gas systems in residential buildings','Whole standard'],
+ ['TCVN 4451:2012 dwellings','General design principles. Kitchen clauses could not be read in an official copy. <span class="flag">Verify</span>','—'],
+ ['TCVN 5687:2024 ventilation','Design method and exhaust rates for ventilation. Kitchen exhaust rates not checked here. <span class="flag">Verify</span>','—']
+].map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td style="white-space:nowrap">${r[2]}</td></tr>`).join('');
+const ST={ok:['ok','Confirmed'],fix:['fix','Corrected'],up:['up','Foreign practice'],ver:['ver','Verify']};
+$('chkTbl').innerHTML=[
+ ['Pages 2 to 6: illumination, sound, mirrors, grab bars, infant bathing and the closing paragraphs on bathroom electrics','Bathroom content placed in the kitchen chapter. Left out here; it belongs on the bathroom or unit design page.','fix'],
+ ['Each triangle leg between 5 and 9 ft','The current NKBA guideline is 4 to 9 ft, that is 1.2 to 2.7 m. The planner uses 1.2 m.','fix'],
+ ['Sum of the legs no more than 26 ft; no leg through an island by more than 12 in','Matches NKBA: 7.9 m and 305 mm.','ok'],
+ ['Range 840 to 1015 cm, refrigerator 830 to 915 cm, dishwasher 610 cm','The unit is millimetres. These are United States widths; Vietnamese sizes are listed in Work centres.','fix'],
+ ['Sink 32 in and 36 in, range 21 in either side','Older counter widths from the source figure. NKBA now asks 610 and 457 at the sink, 305 and 381 at the hob. Both are in the run calculator.','up'],
+ ['Aisle 42 in sink to range, 48 in for two people','Matches NKBA 1,067 and 1,219 mm. No Vietnamese rule sets kitchen aisles.','up'],
+ ['Outlets every 4 ft, 6 in above the counter, GFI protected; separate circuits for fridge, dishwasher, disposer, microwave','United States NEC rules. Vietnamese equivalents from QCVN 12:2014 and TCVN 13967:2024 are given in Services.','up'],
+ ['Window at least 1/10 of floor area or 10 sq ft (0.93 m²); "Note 3" and "Lighting and Ventilation of Rooms"','Copied from India\'s National Building Code. No Vietnamese kitchen window ratio was found in QCVN 04:2021 or TCVN 13967:2024.','ver'],
+ ['"Building codes typically allow residential kitchens to be illuminated solely with artificial lighting"','True in the United States code. In Vietnam an apartment must have natural light (QCVN 04:2021, 2.2.4.3), though not every room is named.','up'],
+ ['Every kitchen shall have a trapped waste, an impermeable floor, a flue if needed and a window or ventilator','Sound requirements. In Vietnam the exhaust to outside is mandatory for apartments (QCVN 04:2021, 2.6.3).','ok'],
+ ['Wheelchair: 1,525 turning circle, 760 × 1,220 clear floor, 915 work surface at 710 to 915 or 865','United States access figures, consistent with NKBA access standards.','up'],
+ ['Gas alarm 30 cm from ceiling for natural gas, near the floor for LPG, 1.5 to 4 m from the cooker','Principle is right. Distances depend on the detector. Hose replacement per TCVN 7441:2004 added.','ver'],
+ ['"From right to left: storage surface, cooker, preparation area, sink, draining surface"','Same work order mirrored. Shown here as store, wash, prepare, cook, serve, left to right.','ok'],
+ ['"Storage no higher than a woman can reach", "near their mother"','Rewritten for the main user, whoever cooks. Heights scale with that person.','fix'],
+ ['Typos: APPLICANCES, DIMENTION, EFRIGERATOR, "fc bathtub"','Corrected.','fix']
+].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="st ${ST[r[2]][0]}">${ST[r[2]][1]}</span></td></tr>`).join('');
+
+/* ---------- quiz ---------- */
+const QZ=[
+ ['What is the largest total for the three legs of the work triangle?',['7.9 m (26 ft)','6.0 m','9.5 m','There is no limit'],0,'NKBA sets 26 ft, about 7.9 m, for the sum of the three legs.'],
+ ['How long should each leg of the triangle be?',['0.9 to 2.0 m','1.2 to 2.7 m','1.5 to 3.5 m','At least 3 m'],1,'4 to 9 ft, 1.2 to 2.7 m. The source PDF printed 5 ft as the minimum; the current guideline is 4 ft.'],
+ ['Two people often cook together. What work aisle should you plan?',['914 mm','1,067 mm','1,219 mm','1,524 mm'],2,'1,219 mm (48 in) for two or more cooks; 1,067 mm for one.'],
+ ['What clear height does QCVN 04:2021/BXD require for an apartment kitchen?',['2.2 m','2.3 m','2.5 m','2.6 m'],1,'Clause 2.2.10: kitchens and WCs at least 2.3 m; living rooms and bedrooms 2.6 m.'],
+ ['Where do you mount a detector for LPG cylinder gas?',['Near the ceiling','At eye level','Within about 300 mm of the floor','Inside the hood'],2,'LPG is heavier than air and collects at the floor. Natural gas rises, so its detector goes near the ceiling.'],
+ ['The PDF says "Range: 840 to 1015 cm". What is the right reading?',['840 to 1,015 mm wide','8.4 to 10.15 m','84 to 101.5 mm','It is a depth'],0,'The unit is millimetres. A 1,015 mm range is 40 in wide.'],
+ ['What usable area does TCVN 13967:2024 set for the kitchen and dining room of a detached house?',['6 m²','9 m²','12 m²','15 m²'],2,'Table 3 sets 12 m² for kitchen and dining, combined or separate.'],
+ ['Which layout gives the most compact work area?',['One wall','Galley','U-shape','L-shape with island'],2,'The U puts the three centres close together on three walls with no through traffic.']
+];
+let qi=0,qs=0,qa=false;
+function quiz(){const box=$('quizBox');if(qi>=QZ.length){box.innerHTML=`<div class="q">You scored ${qs} of ${QZ.length}.</div><button class="btn" id="qr">Start again</button>`;$('qr').addEventListener('click',()=>{qi=qs=0;quiz()});return}
+ const[q,o,a,ex]=QZ[qi];qa=false;
+ box.innerHTML=`<div style="font-size:16px;color:var(--mute)">Question ${qi+1} of ${QZ.length}</div><div class="progress"><div style="width:${qi/QZ.length*100}%"></div></div><div class="q">${q}</div>${o.map((t,i)=>`<button class="opt" data-i="${i}">${t}</button>`).join('')}<div id="qf"></div>`;
+ box.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{if(qa)return;qa=true;const i=+b.dataset.i;if(i===a)qs++;box.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===a)x.classList.add('right');else if(+x.dataset.i===i)x.classList.add('wrong')});
+  $('qf').innerHTML=`<div class="fb"><b>${i===a?'Right.':'Not quite.'}</b> ${ex}</div><button class="btn" id="qn" style="margin-top:12px">${qi+1<QZ.length?'Next question':'See score'}</button>`;$('qn').addEventListener('click',()=>{qi++;quiz()});$('qn').focus()}))}
+
+/* ---------- tabs ---------- */
+const NAMES=['plan','layouts','centres','heights','clear','services','planning','vietnam','check','quiz'];
+function show(id){if(!NAMES.includes(id))id='plan';document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+ if(id==='layouts')cards();if(id==='plan')planner()}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});
+tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+const roP=new ResizeObserver(()=>planner());roP.observe(svgP);
+
+runCalc();vent();quiz();show(location.hash.slice(1)||'plan');
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>

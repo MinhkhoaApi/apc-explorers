@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toilet and bathroom design explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical design-office guide; calm, exact, no hype.
+   IDEA: a to-scale bathroom plan on a drawing sheet, where fixtures, activity spaces and wet zones reflow as the room changes.
+   PICTURE: live plan with fixtures, dashed activity spaces, door swing, wheelchair clear space and electrical zones; live wall elevation of mounting heights.
+   COLOUR and TYPE: drawing-sheet white, ink, water blue, clearance amber, statutory red; Arial 20px, same family as the Setback, Density, FAR and Ventilation Explorers.
+   LAYOUT: full width; planner + live checks first; tabs for heights, fixture counts, services, guide, source check, documents, quiz. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:20px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,3.4vw,44px)}h2{font-size:30px}h3{font-size:22px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:16px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 18px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+@media(max-width:600px){#fig{height:360px}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:16px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:18px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:16px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:88px;font:18px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:18px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.btn{font:bold 17px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(44px,5vw,64px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:18px}
+.fact b{display:block;font-size:15px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:18px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:20px;margin-bottom:6px}.term p{font-size:18px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+td[data-r]{cursor:pointer;font-weight:bold;font-size:22px;white-space:nowrap}
+td[data-r]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+td.v0{color:var(--ok)}td.v3,td.v4{color:var(--amber);background:var(--amberbg)}td.v6{color:var(--red);background:var(--redbg)}
+td.hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 16px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fact.w{border-color:var(--red);background:var(--redbg)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:18px}.cmp thead th:first-child{width:22%}
+.bars{display:grid;gap:10px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:17px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:34px;line-height:34px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--blue)}.bar span.x{background:var(--amber)}
+.tl{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl li{position:relative;padding:22px 16px 0 0}.tl li::before{content:"";position:absolute;top:-13px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}.tl li.now::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block;font-size:18px}.tl span{font-size:17px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 200px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:17px;background:var(--bg)}
+.flow.house li{border-top-color:var(--red)}.flow.plan li{border-top-color:var(--ok)}
+.flow li b{display:block;font-size:18px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.check{list-style:none;padding:0;margin:10px 0}.check li{border-bottom:1px solid var(--line)}.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:18px}.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.tag{font-size:13px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+.codes td,.codes th{text-align:left;font-size:17px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:26px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}.lay h3{margin-bottom:4px}.lay .fig{height:400px;margin:10px 0}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:17px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:17px;margin:10px 0 0}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 14px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:24px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:20px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:18px}.lk li:last-child{border:0}
+.tpls{display:grid;gap:12px}.tpls details{border:1px solid var(--line);border-radius:10px;padding:0 16px}.tpls summary{cursor:pointer;font-weight:bold;padding:14px 0;min-height:44px}
+.tpls pre{white-space:pre-wrap;font:17px/1.6 Arial,sans-serif;background:var(--paper);padding:14px;border-radius:8px;margin:0 0 10px}.tpls .btn{margin-bottom:14px}
+.mini table{font-size:16px}.mini th,.mini td{padding:6px 8px}.mini td[data-r]{font-size:18px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:14px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.zones{display:grid;gap:14px}
+.zone{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.zone h3{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.key{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:18px}
+.k1{background:var(--red)}.k2{background:var(--amber)}.k3{background:var(--blue)}.k4{background:var(--ink);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:20px 0 0;border-left:4px solid var(--line)}
+.steps li{position:relative;padding:0 0 26px 28px}
+.steps li::before{content:"";position:absolute;left:-13px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.quiz{max-width:900px}
+.q{font-size:24px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:20px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:17px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){body{font-size:18px}.big{font-size:44px}th,td{padding:8px}td[data-r]{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+
+[hidden]{display:none!important}
+.ctl label.tog{justify-content:flex-start;font-weight:normal;margin:0}
+@media(min-width:1101px){.fa{position:sticky;top:76px}}
+.bar div span,.pair .tr span{color:light-dark(#fff,#0b0f14)!important}
+.gauge{display:grid;gap:8px;margin:12px 0}.gauge .bar{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+.bar span.r{background:var(--red)}.bar span.g{background:var(--ok)}.bar span.k{background:var(--mute)}
+.formula{font-size:clamp(20px,2.4vw,28px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.formula sub{font-size:.65em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+.work{font-size:18px;background:var(--bg);border-left:6px solid var(--blue);padding:12px 16px;margin:10px 0;border-radius:4px}
+.work code{font:18px Arial,sans-serif;font-weight:bold}
+td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.heat td[data-t]{cursor:pointer;font-size:19px}.heat td[data-t]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+.heat td[data-t]:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tblpick{margin:0 0 14px}
+.st{font-size:14px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:18px}.src td:last-child{white-space:nowrap}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:16px}
+.cnt ul{list-style:none;padding:0;margin:0}.cnt li{padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative;font-size:18px}
+.cnt li::before{position:absolute;left:4px;top:8px;font-weight:bold;font-size:22px}
+.cnt .yes li::before{content:"✓";color:var(--red)}.cnt .no li::before{content:"✕";color:var(--ok)}
+.pair{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:12px;align-items:center;font-size:17px;margin:8px 0}
+.pair .tr{display:grid;gap:3px}.pair .tr div{background:var(--paper);border-radius:4px;overflow:hidden}
+.pair .tr span{display:block;height:24px;line-height:24px;padding:0 8px;color:#fff;font-weight:bold;font-size:15px;white-space:nowrap}
+.sel{font:18px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.why{font-size:16px;color:var(--mute)}
+.fact b:not(.ft){display:inline;font-size:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stk th,.stk td{padding:6px 8px;font-size:16px}.stk td input{width:100%;min-width:80px}.stk .sel{min-width:170px}.stk .btn{padding:6px 12px}
+.gfat td,.gfat th{font-size:17px}
+.btn:disabled{opacity:.45;cursor:default}
+
+
+.sib{font-size:17px;margin:14px 0 0}
+#fcA .ctl,#fcX .ctl,#fcM .ctl{margin-bottom:10px}
+#fcA input,#fcX input,#fcM input{height:36px}
+.gauge .bar>span:first-child{font-size:16px}
+
+
+/* ---- this page ---- */
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:17px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.chk li i{font-style:normal;font-weight:bold;font-size:20px;line-height:1.2}
+.chk li.ok{border-color:var(--ok)}.chk li.ok i{color:var(--ok)}
+.chk li.bad{border-color:var(--red);background:var(--redbg)}.chk li.bad i{color:var(--red)}
+.chk li.ref{border-color:var(--amber)}.chk li.ref i{color:var(--amber)}
+.chk li.inf{border-color:var(--blue)}.chk li.inf i{color:var(--blue)}
+.chk small{display:block;color:var(--mute);font-size:14px}
+.sel2{font:17px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dims{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:17px;color:var(--mute);margin:6px 0 12px}.dims b{color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-bottom:8px}.card ul{font-size:18px;margin:0}.card p{font-size:18px}
+.card .fix{border-left:4px solid var(--red);padding:6px 10px;background:var(--redbg);font-size:17px;border-radius:4px;margin-top:10px}
+.card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:17px;border-radius:4px;margin-top:10px}
+.cnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:10px 0 16px}
+.cn{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper)}
+.cn b{display:block;font-size:clamp(30px,3.4vw,42px);line-height:1.05;color:var(--blue)}.cn span{font-size:15px;color:var(--mute)}
+.cn.acc b{color:var(--red)}
+.hrow td:first-child{text-align:left;font-weight:bold}.hrow td{font-size:17px}.hrow td:nth-child(2){white-space:nowrap;font-weight:bold}.hrow td:nth-child(3),.hrow td:nth-child(4){text-align:left}
+.hrow tr.on td{background:var(--bluebg)}
+#elev,#pl{touch-action:pan-y}
+.fig.short{height:clamp(340px,50vh,540px)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}
+.unit{white-space:nowrap}
+.ctl>input[type=range]{width:100%;display:block}
+.bar>.bl{font-style:normal;font-size:16px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Toilet and bathroom design explorer</h1>
+  <p>Size a bathroom or WC to scale, check fixture clearances and the accessible WC, set mounting heights, count fixtures for public buildings, and size the exhaust fan. Every figure is checked against Vietnamese rules first, with foreign practice labelled as such.</p>
+  <div class="chips"><span class="chip">QCVN 10:2024/BXD accessibility (from 1 Feb 2025)</span><span class="chip">QCVN 04:2021/BXD apartments</span><span class="chip">TCVN 7447-7-701:2011 (IEC 60364-7-701)</span><span class="chip">Circular 13/2020/TT-BGDĐT schools</span><span class="chip">TCVN 4513 / 4474 plumbing</span><span class="chip">ASEAN Public Toilet Standard</span></div>
+  <p class="sib">Sister pages: <a href="../setback/" target="_blank" rel="noopener noreferrer">Setback Explorer</a>, <a href="../density/" target="_blank" rel="noopener noreferrer">Density Explorer</a>, <a href="../far/" target="_blank" rel="noopener noreferrer">Flexible FAR Explorer</a>, <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation Explorer</a>, <a href="../unit-design/" target="_blank" rel="noopener noreferrer">Apartment Unit Design</a>, <a href="../kitchen/" target="_blank" rel="noopener noreferrer">Kitchen Design Explorer</a>, <a href="../components/" target="_blank" rel="noopener noreferrer">Building Components Explorer</a> and <a href="../lowrise/" target="_blank" rel="noopener noreferrer">Low-rise Building Explorer</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="plan" aria-selected="true">Layout planner</button>
+ <button role="tab" data-tab="heights" aria-selected="false">Mounting heights</button>
+ <button role="tab" data-tab="count" aria-selected="false">Fixture count</button>
+ <button role="tab" data-tab="services" aria-selected="false">Ventilation, power, plumbing</button>
+ <button role="tab" data-tab="guide" aria-selected="false">Design guide</button>
+ <button role="tab" data-tab="check" aria-selected="false">Source check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Documents</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ PLANNER ============ -->
+<section class="tab on" id="plan" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="planFig"><svg id="pl" role="img" aria-label="To-scale bathroom plan with fixtures, activity spaces and door swing"></svg></div>
+   <div class="legend"><span><b style="background:var(--bldg);border:1px solid var(--ink)"></b>Fixture</span><span><i style="color:var(--amber)"></i>Activity space in front of a fixture</span><span><i style="color:var(--red)"></i>1400 × 1400 wheelchair space (QCVN 10:2024)</span><span><b style="background:var(--redbg);border:1px solid var(--red)"></b>Electrical zone 1</span><span><b style="background:var(--amberbg);border:1px solid var(--amber)"></b>Zone 2</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="pType">Layout</label>
+    <select class="sel2" id="pType">
+     <option value="wc">WC cubicle (WC only)</option>
+     <option value="powder">Powder room (WC + basin)</option>
+     <option value="shower" selected>Shower room (shower + WC + basin)</option>
+     <option value="bath">Bathroom with tub (bath + WC + basin)</option>
+     <option value="family">Family bath (shower + WC + basin + washer)</option>
+     <option value="acc">Accessible WC (QCVN 10:2024)</option>
+    </select></div>
+   <div class="ctl"><label for="pW">Room width <span id="pWT"></span></label><div class="row"><input type="range" id="pW" min="800" max="3600" step="50" value="1500"><input type="number" id="pWN" min="800" max="3600" step="50" value="1500" aria-label="Room width in mm"></div></div>
+   <div class="ctl"><label for="pD">Room depth <span id="pDT"></span></label><div class="row"><input type="range" id="pD" min="1000" max="4200" step="50" value="2400"><input type="number" id="pDN" min="1000" max="4200" step="50" value="2400" aria-label="Room depth in mm"></div></div>
+   <div class="presets"><button class="btn dark" id="pFit">Snap to the smallest room that fits</button></div>
+   <div class="ctl"><label>Clearance standard <span>space in front of fixtures</span></label><div class="seg" id="pClr"><button data-v="600" aria-pressed="true">Minimum 600</button><button data-v="750" aria-pressed="false">Comfortable 750</button></div></div>
+   <div class="ctl"><label>WC type</label><div class="seg" id="pWc"><button data-v="700" aria-pressed="true">Floor, close-coupled</button><button data-v="550" aria-pressed="false">Wall-hung</button></div></div>
+   <div class="ctl" id="showerCtl"><label>Shower tray depth</label><div class="seg" id="pSh"><button data-v="800" aria-pressed="false">800</button><button data-v="900" aria-pressed="true">900</button><button data-v="1000" aria-pressed="false">1000</button></div></div>
+   <div class="ctl"><label for="pDw">Door leaf width <span id="pDwT"></span></label><input type="range" id="pDw" min="600" max="1000" step="50" value="700"></div>
+   <div class="ctl"><label>Door swing</label><div class="seg" id="pSw"><button data-v="in" aria-pressed="false">Into the room</button><button data-v="out" aria-pressed="true">Outwards</button></div></div>
+   <div class="ctl"><label for="pH">Clear ceiling height <span id="pHT"></span></label><input type="range" id="pH" min="2000" max="3200" step="50" value="2400"></div>
+   <div class="ctl"><label>Building</label><div class="seg" id="pBld"><button data-v="apt" aria-pressed="true">Apartment</button><button data-v="house" aria-pressed="false">House</button><button data-v="pub" aria-pressed="false">Public</button></div></div>
+   <label class="tog"><input type="checkbox" id="pAct" checked> Show activity spaces</label>
+   <label class="tog"><input type="checkbox" id="pZone"> Show electrical zones</label>
+   <div class="result" style="margin-top:14px">
+    <div class="big" id="pArea"></div>
+    <div class="verdict" id="pVerd"></div>
+    <div class="dims" id="pMin"></div>
+    <ul class="chk" id="pChk"></ul>
+   </div>
+  </div>
+  <div class="ta">
+   <div class="terms">
+    <div class="term"><h3>Activity space</h3><p>The floor you need in front of a fixture to use it, clean it, or help a child or older person. Spaces of neighbouring fixtures may overlap; they must not overlap another fixture.</p></div>
+    <div class="term"><h3>Fixture space</h3><p>Wall length each fixture needs: about 800 mm for a WC, basin or bidet (WC centre at least 400 mm from a side wall). Values are common practice, not a Vietnamese requirement.</p></div>
+    <div class="term"><h3>Clear height</h3><p>Finished floor to the underside of the finished ceiling or beam. QCVN 04:2021/BXD clause 2.2.10 sets 2.3 m minimum for kitchens and toilets in apartments.</p></div>
+    <div class="term"><h3>Wheelchair space</h3><p>QCVN 10:2024/BXD clause 2.5.5.4: at least 1400 × 1400 mm clear at the WC. Door clear width at least 800 mm and an inward door must not cut into this space (2.5.5.5).</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ HEIGHTS ============ -->
+<section class="tab" id="heights" role="tabpanel">
+ <p class="lead">Mounting heights above finished floor. Pick a user group; the elevation and table change together. Click a table row to highlight it on the drawing. Only the accessible-WC values are Vietnamese requirements; the rest are common practice.</p>
+ <div class="ctl" style="max-width:760px"><div class="seg" id="hMode"><button data-v="std" aria-pressed="true">Standard adult</button><button data-v="acc" aria-pressed="false">Accessible WC (QCVN 10:2024)</button><button data-v="kid" aria-pressed="false">Children</button></div></div>
+ <div class="split">
+  <div><div class="fig short"><svg id="elev" role="img" aria-label="Wall elevation with mounting heights"></svg></div></div>
+  <div class="scroll"><table class="hrow stack"><thead><tr><th>Item</th><th>Height (mm)</th><th>Basis</th><th>Status</th></tr></thead><tbody id="hBody"></tbody></table></div>
+ </div>
+ <div class="warn"><b>PDF heights reconciled.</b> The PDF gives the soap dish as 1100–1300 mm on one page and 1100–1400 mm on another, and the soap dispenser as 1100–1200 mm and 1000–1200 mm. This page uses 1100–1300 mm for a shower soap shelf and 1000–1200 mm for a basin dispenser, both as practice, and keeps everything for wheelchair users within reach (bottom edge of mirror 1000 mm or lower, controls 1200 mm or lower).</div>
+</section>
+
+<!-- ============ FIXTURE COUNT ============ -->
+<section class="tab" id="count" role="tabpanel">
+ <p class="lead">How many WCs, urinals and basins a building needs. Vietnam has a binding ratio for schools; for other building types no current national ratio was found, so recognised foreign tables are offered and labelled. Accessible provision always follows QCVN 10:2024/BXD.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="cnum" id="cNums"></div>
+   <div class="bars" id="cBars"></div>
+   <div class="note" id="cNote"></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="cType">Building type and rule</label>
+    <select class="sel2" id="cType">
+     <option value="school">Primary school, Vietnam (Circular 13/2020/TT-BGDĐT)</option>
+     <option value="hse">Workplace or office, UK (HSE ACoP L24)</option>
+     <option value="B" selected>Office, business (US IPC 2021 Table 403.1)</option>
+     <option value="A2">Restaurant (US IPC A-2)</option>
+     <option value="A1">Theatre, auditorium (US IPC A-1, A-3)</option>
+     <option value="E">School, older pupils (US IPC E)</option>
+     <option value="M">Shop, retail (US IPC M)</option>
+    </select></div>
+   <div class="ctl"><label for="cM"><span id="cML" style="font-weight:bold;color:var(--ink);font-size:18px">Men</span> <span id="cMT"></span></label><div class="row"><input type="range" id="cM" min="0" max="1500" step="5" value="120"><input type="number" id="cMN" min="0" max="5000" step="1" value="120" aria-label="Number of men"></div></div>
+   <div class="ctl"><label for="cF"><span id="cFL" style="font-weight:bold;color:var(--ink);font-size:18px">Women</span> <span id="cFT"></span></label><div class="row"><input type="range" id="cF" min="0" max="1500" step="5" value="120"><input type="number" id="cFN" min="0" max="5000" step="1" value="120" aria-label="Number of women"></div></div>
+   <div class="facts" id="cFacts"></div>
+  </div>
+  <div class="ta">
+   <h2 class="sub">Row length for planning</h2>
+   <p class="lead">WC cubicle at least 900 × 1524 mm (ASEAN Public Toilet Standard); urinal spacing 700 mm and basin spacing 750 mm are practice <span class="flag">Verify</span>. Accessible WC planned at 1600 × 2100 mm or more (see Layout planner).</p>
+   <div class="facts" id="cRow"></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ SERVICES ============ -->
+<section class="tab" id="services" role="tabpanel">
+ <h2 class="sub" style="margin-top:0">Exhaust fan calculator</h2>
+ <div class="calc">
+  <div class="fa">
+   <div class="cnum" id="vNums"></div>
+   <div class="gauge" id="vBars"></div>
+   <div class="work" id="vWork"></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>Use</label><div class="seg" id="vUse"><button data-v="priv" aria-pressed="true">Private bathroom</button><button data-v="pub" aria-pressed="false">Public toilet</button></div></div>
+   <div class="ctl"><label>Fan runs</label><div class="seg" id="vRun"><button data-v="int" aria-pressed="true">On demand</button><button data-v="cont" aria-pressed="false">Continuously</button></div></div>
+   <div class="ctl" id="vFixCtl"><label for="vFix">WCs + urinals <span id="vFixT"></span></label><input type="range" id="vFix" min="1" max="20" value="4"></div>
+   <div class="ctl"><label for="vA">Floor area <span id="vAT"></span></label><input type="range" id="vA" min="1" max="60" step="0.1" value="3.6"></div>
+   <div class="ctl"><label for="vH">Ceiling height <span id="vHT"></span></label><input type="range" id="vH" min="2.1" max="3.5" step="0.05" value="2.4"></div>
+   <button class="btn" id="vFromPlan">Use the room from Layout planner</button>
+  </div>
+ </div>
+ <div class="note"><b>Vietnam.</b> QCVN 04:2021/BXD clause 2.6.1 requires local ventilation for kitchens, bathrooms and toilets in apartments, and 2.6.2 requires fresh air supply at least equal to the total kitchen, bath and toilet exhaust. Neither gives a flow rate, so this calculator uses ASHRAE rates and the ASEAN air-change target. For airflow physics see the <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation Explorer</a>.</div>
+
+ <h2 class="sub">Electrical zones (TCVN 7447-7-701:2011 = IEC 60364-7-701)</h2>
+ <div class="split">
+  <div><div class="fig short"><svg id="zsec" role="img" aria-label="Section through a bath showing electrical zones 0, 1 and 2"></svg></div></div>
+  <div class="zones">
+   <div class="zone"><h3><span class="key k1">0</span>Zone 0</h3><p style="margin:0">Inside the bath or shower tray. Only SELV equipment (max 12 V AC) made for zone 0, IPX7.</p></div>
+   <div class="zone"><h3><span class="key k1">1</span>Zone 1</h3><p style="margin:0">Above the bath or tray up to 2.25 m above floor (or the shower head if higher). Walk-in shower without tray: 1.2 m around the fixed outlet. Only fixed equipment made for it (e.g. instant water heater, fan) with 30 mA RCD, IPX4. No sockets; no switches except pull-cords.</p></div>
+   <div class="zone"><h3><span class="key k2">2</span>Zone 2</h3><p style="margin:0">A 0.6 m band beyond zone 1, up to 2.25 m. Fixed equipment IPX4 with 30 mA RCD; only shaver supply units as sockets.</p></div>
+   <div class="zone"><h3><span class="key k4">✓</span>Outside the zones</h3><p style="margin:0">Sockets and switches allowed, all circuits on 30 mA RCD. Local supplementary bonding of metal pipes where the standard requires it.</p></div>
+  </div>
+ </div>
+ <div class="warn"><b>The PDF says</b> "a minimum height of 1.8 m is recommended for geyser installation" and "locate light switches preferably just outside the bathroom". Both are Indian and US habits. Under TCVN 7447-7-701 the rule is the zone, not a fixed height: a storage water heater must be outside zone 1 (or be rated for it, IPX4, on a 30 mA RCD), and switches may be inside the room if they are outside zones 0–2. The edition of IEC 60364-7-701 adopted by TCVN dates from 2006; IEC issued a 2019 edition <span class="flag">Verify</span> details against the TCVN text.</div>
+
+ <h2 class="sub">Lighting and plumbing</h2>
+ <div class="cards">
+  <div class="card"><h3>Lighting</h3><ul><li>Toilets, washrooms, bathrooms: 200 lux average, UGR 25, Ra 80 (TCVN 7114-1:2008 = ISO 8995-1).</li><li>Mirror: light the face from both sides or from above-front; avoid a single downlight behind the user (practice).</li><li>Daylight from high windows or skylights keeps privacy (PDF, agreed).</li></ul></div>
+  <div class="card"><h3>Drainage</h3><ul><li>Design to TCVN 4474:1987 (internal drainage).</li><li>WC branch: DN100 (PVC Ø90–110 in Vietnamese practice); floor drain DN50–75 <span class="flag">Verify</span>.</li><li>Every fixture trapped; water seal at least 50 mm <span class="flag">Verify</span>. QCVN 04:2021 clause 2.6.7: floor drains must not leak gas or smell.</li><li>Floor falls 1–2 % to the drain, never towards the door (practice; the PDF says the same).</li><li>Provide cleanouts at traps and bends; vent stack for WC branches.</li></ul></div>
+  <div class="card"><h3>Water supply and waterproofing</h3><ul><li>Design to TCVN 4513:1988 (internal water supply); isolate each fixture with a stop valve.</li><li>Waterproof membrane under the whole floor, turned up the walls about 200–300 mm, and to at least 1800 mm in the shower (practice <span class="flag">Verify</span>).</li><li>Wet-room floor 20–50 mm below the next room, or a threshold (practice).</li><li>The PDF's "3 in (75 mm) minimum" WC drain is US practice; use DN100 in Vietnam.</li></ul></div>
+ </div>
+</section>
+
+<!-- ============ GUIDE ============ -->
+<section class="tab" id="guide" role="tabpanel">
+ <p class="lead">The PDF's planning advice, condensed and corrected. A red box marks a correction; a blue box is the Vietnamese rule.</p>
+ <h2 class="sub" style="margin-top:0">Bathroom types</h2>
+ <div class="scroll"><table class="cmp stack"><thead><tr><th>Type</th><th>What it is</th><th>Typical area</th><th>Note</th></tr></thead><tbody id="gTypes"></tbody></table></div>
+ <div class="cards" id="gCards"></div>
+</section>
+
+<!-- ============ SOURCE CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <p class="lead">Each claim in the uploaded PDF "Toilet / bathroom design", checked against Vietnamese rules and current sources. The PDF's "National Building Code" is the <b>National Building Code of India (NBC 2016, Part 3)</b>, not a Vietnamese code; several items are US practice (inches, "American families").</p>
+ <div class="scroll"><table class="src stk2 stack"><thead><tr><th>PDF says</th><th>Finding</th><th>Status</th></tr></thead><tbody id="srcBody"></tbody></table></div>
+</section>
+
+<!-- ============ DOCS ============ -->
+<section class="tab" id="docs" role="tabpanel">
+ <div class="links">
+  <div class="lk"><h3>Vietnamese regulations</h3><ul>
+   <li><a href="https://dns1.moc.gov.vn/Images/FileVanBan/BXD_06-2024-TT-BXD_01082024.pdf" target="_blank" rel="noopener noreferrer">QCVN 10:2024/BXD, Accessible buildings (Circular 06/2024/TT-BXD, effective 1 Feb 2025)</a></li>
+   <li><a href="https://vbpl.vn/FileData/TW/Lists/vbpq/Attachments/111842/VanBanGoc_QCVN%2010-2014-BXD.pdf" target="_blank" rel="noopener noreferrer">QCVN 10:2014/BXD (replaced; still usable for projects approved before 1 Feb 2025)</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/95-vbhn-bxd-2026.pdf" target="_blank" rel="noopener noreferrer">QCVN 04:2021/BXD, Apartment buildings, consolidated text 95/2026/VBHN-BXD</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/6/31-bxd-kem.pdf" target="_blank" rel="noopener noreferrer">QCVN 04:2021 Amendment 01:2026 (Circular 31/2026/TT-BXD, effective 15 Dec 2026)</a></li>
+   <li><a href="https://phunuvietnam.vn/quy-chuan-toi-thieu-voi-nha-ve-sinh-trong-truong-tieu-hoc-20200609193546164.htm" target="_blank" rel="noopener noreferrer">Circular 13/2020/TT-BGDĐT school toilet ratios (news summary)</a></li>
+  </ul></div>
+  <div class="lk"><h3>Vietnamese standards</h3><ul>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Dien-dien-tu/TCVN-7447-7-701-2011-he-thong-lap-dat-dien-ha-ap-dac-biet-hoac-khu-vuc-dac-biet-907726.aspx" target="_blank" rel="noopener noreferrer">TCVN 7447-7-701:2011, Bathrooms and showers (electrical)</a></li>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-4474-1987-Thoat-nuoc-ben-trong-Tieu-chuan-thiet-ke-901988.aspx" target="_blank" rel="noopener noreferrer">TCVN 4474:1987, Internal drainage</a></li>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-4519-1988-he-thong-cap-thoat-nuoc-ben-trong-nha-va-cong-trinh-901942.aspx" target="_blank" rel="noopener noreferrer">TCVN 4519:1988, Installation and acceptance of internal plumbing</a></li>
+   <li><a href="https://caselaw.vn/van-ban-phap-luat/259769-tieu-chuan-viet-nam-tcvn-4513-1988-ve-cap-nuoc-ben-trong-&amp;ndash" target="_blank" rel="noopener noreferrer">TCVN 4513:1988, Internal water supply</a></li>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-4451-2012-Dwellings-Basic-principles-for-design-920764.aspx?tab=1" target="_blank" rel="noopener noreferrer">TCVN 4451:2012, Dwellings, basic principles for design</a></li>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-4601-2012-Cong-so-co-quan-hanh-chinh-nha-nuoc-Yeu-cau-thiet-ke-907722.aspx" target="_blank" rel="noopener noreferrer">TCVN 4601:2012, Government offices, design</a></li>
+  </ul></div>
+  <div class="lk"><h3>Regional and international</h3><ul>
+   <li><a href="https://images.vietnamtourism.gov.vn/vn/dmdocuments/2022/tieu_chuan_nha_ve_sinh_cong_cong_asean_public_toilet.pdf" target="_blank" rel="noopener noreferrer">ASEAN Public Toilet Standard (Vietnamese edition, VNAT)</a></li>
+   <li><a href="https://www.hse.gov.uk/contact/faqs/toilets.htm" target="_blank" rel="noopener noreferrer">UK HSE: how many toilets a workplace needs</a></li>
+   <li><a href="https://www.iccsafe.org/wp-content/uploads/2021_SigChanges_IPC_403.1.1.pdf" target="_blank" rel="noopener noreferrer">ICC: 2021 IPC changes to section 403.1 (fixture counts)</a></li>
+   <li><a href="https://www.ada.gov/law-and-regs/design-standards/2010-stds/" target="_blank" rel="noopener noreferrer">2010 ADA Standards for Accessible Design (US)</a></li>
+   <li><a href="https://www.electrical-installation.org/enwiki/Bathroom_electrical_installation" target="_blank" rel="noopener noreferrer">Schneider Electrical Installation Guide: bathrooms</a></li>
+   <li><a href="https://www.bis.gov.in/standards/technical-department/national-building-code/" target="_blank" rel="noopener noreferrer">National Building Code of India (source of the PDF's size rules)</a></li>
+  </ul></div>
+  <div class="lk"><h3>This series</h3><ul>
+   <li><a href="../setback/" target="_blank" rel="noopener noreferrer">Setback Explorer</a></li>
+   <li><a href="../density/" target="_blank" rel="noopener noreferrer">Density Explorer</a></li>
+   <li><a href="../far/" target="_blank" rel="noopener noreferrer">Flexible FAR Explorer</a></li><li><a href="../ventilation/" target="_blank" rel="noopener noreferrer">Natural Ventilation and Orientation Explorer</a></li><li><a href="../unit-design/" target="_blank" rel="noopener noreferrer">Apartment Unit Design Standard</a></li><li><a href="../kitchen/" target="_blank" rel="noopener noreferrer">Kitchen Design Explorer</a></li><li><a href="../components/" target="_blank" rel="noopener noreferrer">Building Components Explorer</a></li><li><a href="../lowrise/" target="_blank" rel="noopener noreferrer">Low-rise Building Explorer</a></li>
+  </ul></div>
+ </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz"><div class="why" id="qN"></div><div class="progress"><div id="qP"></div></div><div class="q" id="qQ"></div><div id="qO"></div><div id="qF"></div><button class="btn dark" id="qNext" hidden>Next question</button></div>
+</section>
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> <a href="https://dns1.moc.gov.vn/Images/FileVanBan/BXD_06-2024-TT-BXD_01082024.pdf" target="_blank" rel="noopener noreferrer">QCVN 10:2024/BXD</a>; <a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/95-vbhn-bxd-2026.pdf" target="_blank" rel="noopener noreferrer">QCVN 04:2021/BXD (consolidated 2026)</a>; <a href="https://thuvienphapluat.vn/TCVN/Dien-dien-tu/TCVN-7447-7-701-2011-he-thong-lap-dat-dien-ha-ap-dac-biet-hoac-khu-vuc-dac-biet-907726.aspx" target="_blank" rel="noopener noreferrer">TCVN 7447-7-701:2011</a>; Circular 13/2020/TT-BGDĐT; <a href="https://images.vietnamtourism.gov.vn/vn/dmdocuments/2022/tieu_chuan_nha_ve_sinh_cong_cong_asean_public_toilet.pdf" target="_blank" rel="noopener noreferrer">ASEAN Public Toilet Standard</a>; <a href="https://www.hse.gov.uk/contact/faqs/toilets.htm" target="_blank" rel="noopener noreferrer">HSE</a>; IPC 2021; ASHRAE 62.1 and 62.2; NBC India 2016 Part 3.</p>
+ <p style="margin:0">Checked on 5 Dec 2026. This page is a learning aid, not a design calculation. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text. Plans are drawn to scale from typical fixture sizes; check against the products you specify.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=v=>Math.round(v).toLocaleString('en-US');
+const up50=v=>Math.ceil(v/50)*50;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function seg(id,cb){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.v)})}
+const segV=id=>$(id).querySelector('[aria-pressed=true]').dataset.v;
+function segSet(id,v){$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===String(v)))}
+function pair(r,n,cb){$(r).addEventListener('input',()=>{$(n).value=$(r).value;cb()});$(n).addEventListener('change',()=>{const v=clamp(+$(n).value||0,+$(n).min,+$(n).max);$(n).value=v;$(r).value=v;cb()})}
+
+/* ================= PLANNER ================= */
+const T=100; /* wall thickness, mm */
+const PRE={
+ wc:{fam:'A',run:['wc'],nbc:'wc',name:'WC cubicle'},
+ powder:{fam:'A',run:['basin','wc'],nbc:'wc',name:'Powder room'},
+ shower:{fam:'B',band:'shower',run:['basin','wc'],nbc:'comb',name:'Shower room'},
+ bath:{fam:'B',band:'bath',run:['basin','wc'],nbc:'comb',name:'Bathroom with tub'},
+ family:{fam:'B',band:'shower',run:['wm','basin','wc'],nbc:'comb',name:'Family bath'},
+ acc:{fam:'A',run:['wcA','basinA'],nbc:'comb',name:'Accessible WC',acc:true}};
+const P={};
+function readP(){P.type=$('pType').value;P.W=+$('pWN').value;P.D=+$('pDN').value;P.c=+segV('pClr');P.wcp=+segV('pWc');P.sh=+segV('pSh');P.dw=+$('pDw').value;P.sw=segV('pSw');P.H=+$('pH').value;P.bld=segV('pBld');P.act=$('pAct').checked;P.zone=$('pZone').checked}
+function fx(k){
+ if(k==='wc')return{k,n:'WC',s:P.type==='wc'?900:800,p:P.wcp,bw:380};
+ if(k==='wcA')return{k:'wc',n:'WC',s:950,p:700,bw:380,cx:475};
+ if(k==='basin')return{k,n:'Basin',s:800,p:450,bw:550};
+ if(k==='basinA')return{k:'basin',n:'Basin',s:650,p:450,bw:500};
+ return{k:'wm',n:'Washer',s:700,p:600,bw:600}}
+/* geometry for a room W x D; returns items, door, mins, clashes */
+function geo(W,D){
+ const pr=PRE[P.type],run=pr.run.map(fx),dw=P.dw,inw=P.sw==='in',c=P.c;
+ const g={pr,items:[],W,D,c};
+ if(pr.fam==='A'){
+  let x=0;run.forEach(f=>{const cx=f.cx!=null?f.cx:x+f.s/2;g.items.push({...f,wall:'back',x0:x,cx,y0:0,body:{x:cx-f.bw/2,y:0,w:f.bw,h:f.p},zone:{x,y:f.p,w:f.s,h:pr.acc?0:c}});x+=f.s});
+  const runW=x;
+  const dx=Math.max(0,W-T-dw);g.door={x0:dx,x1:dx+dw,hinge:dx+dw,wall:'front'};
+  g.Wmin=Math.max(runW,dw+T,pr.acc?1400:0);
+  const pmax=Math.max(...run.map(f=>f.p));
+  let Dm=pmax+(pr.acc?1400:c);
+  if(pr.acc)g.sq={x:0,y:700,w:1400,h:1400};
+  if(inw){g.items.forEach(it=>{if(it.body.x<dx+dw&&it.body.x+it.body.w>dx)Dm=Math.max(Dm,it.p+dw)});
+   if(pr.acc&&dx<1400)Dm=Math.max(Dm,2100+dw)}
+  g.Dmin=Dm;
+ }else{
+  const B=pr.band==='shower'?P.sh:750,bandW=pr.band==='shower'?P.sh:1700;
+  g.band={k:pr.band,B,bw:bandW};
+  let y=B;run.forEach(f=>{g.items.push({...f,wall:'right',y0:y,cy:y+f.s/2,body:{x:W-f.p,y:y+f.s/2-f.bw/2,w:f.p,h:f.bw},zone:{x:W-f.p-c,y,w:c,h:f.s}});y+=f.s});
+  const pmax=Math.max(...run.map(f=>f.p));
+  g.door={x0:T,x1:T+dw,hinge:T,wall:'front'};
+  g.Wmin=Math.max(bandW,pmax+c,dw+2*T);
+  let Dm=y;
+  if(inw){g.items.forEach(it=>{if(it.body.x<T+dw)Dm=Math.max(Dm,it.body.y+it.body.h+dw)});Dm=Math.max(Dm,B+dw)}
+  g.Dmin=Dm;
+ }
+ /* clash of the inward door swing with fixtures or the wheelchair space at the actual size */
+ g.clash=[];
+ if(inw){const d=g.door,bx={x:d.x0,y:D-dw,w:dw,h:dw};const hit=r=>r.x<bx.x+bx.w&&r.x+r.w>bx.x&&r.y<bx.y+bx.h&&r.y+r.h>bx.y;
+  g.items.forEach(it=>{if(hit(it.body))g.clash.push(it.n)});
+  if(g.band&&hit({x:0,y:0,w:W,h:g.band.B}))g.clash.push(g.band.k==='bath'?'Bath':'Shower');
+  if(g.sq&&hit(g.sq))g.clash.push('1400 × 1400 wheelchair space')}
+ return g}
+function minSize(){const g0=geo(P.W,P.D);const W=up50(g0.Wmin);const g1=geo(W,P.D);return{W,D:up50(g1.Dmin)}}
+
+function fixSvg(it,k){ /* local coordinates: u along wall (0..bw), v away from wall (0..p) */
+ const w=it.bw,p=it.p,st='fill="var(--bldg)" stroke="var(--ink)" vector-effect="non-scaling-stroke" stroke-width="1.5"';
+ if(it.k==='wc'){const tank=P.wcp===550&&P.type!=='acc'?`<rect x="40" y="0" width="${w-80}" height="60" rx="10" ${st}/>`:`<rect x="0" y="0" width="${w}" height="180" rx="22" ${st}/>`;
+  return tank+`<ellipse cx="${w/2}" cy="${(150+p)/2}" rx="${w/2-12}" ry="${(p-150)/2}" ${st}/><ellipse cx="${w/2}" cy="${(170+p)/2+10}" rx="${w/2-60}" ry="${(p-150)/2-50}" fill="none" stroke="var(--ink)" vector-effect="non-scaling-stroke"/>`}
+ if(it.k==='basin')return`<rect x="0" y="0" width="${w}" height="${p}" rx="30" ${st}/><ellipse cx="${w/2}" cy="${p/2+25}" rx="${w/2-70}" ry="${p/2-80}" fill="var(--bg)" stroke="var(--ink)" vector-effect="non-scaling-stroke"/><circle cx="${w/2}" cy="60" r="22" fill="var(--ink)"/>`;
+ return`<rect x="0" y="0" width="${w}" height="${p}" rx="30" ${st}/><circle cx="${w/2}" cy="${p/2+20}" r="190" fill="var(--bg)" stroke="var(--ink)" vector-effect="non-scaling-stroke"/>`}
+
+function drawPlan(){
+ const s=$('pl');const cw=s.clientWidth,ch=s.clientHeight;if(!cw||!ch)return;
+ readP();const g=geo(P.W,P.D),W=P.W,D=P.D,out=P.sw==='out';
+ const small=cw<520,L=small?36:58,TOP=small?34:46;
+ const k=Math.min((cw-L-20)/(W+2*T),(ch-TOP-18)/(D+2*T+(out?P.dw:0)+40));
+ const ox=L+T*k+Math.max(0,((cw-L-20)-(W+2*T)*k)/2),oy=TOP+T*k;
+ const X=x=>ox+x*k,Y=y=>oy+y*k;let h='';
+ h+=`<defs><pattern id="tile" width="${300*k}" height="${300*k}" patternUnits="userSpaceOnUse" x="${ox}" y="${oy}"><path d="M${300*k} 0V${300*k}H0" fill="none" stroke="var(--line)" stroke-width="1"/></pattern><pattern id="hat" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="var(--blue)" stroke-width="1.2" opacity=".5"/></pattern></defs>`;
+ h+=`<rect x="${X(-T)}" y="${Y(-T)}" width="${(W+2*T)*k}" height="${(D+2*T)*k}" fill="var(--ink)"/><rect x="${X(0)}" y="${Y(0)}" width="${W*k}" height="${D*k}" fill="var(--bg)"/><rect x="${X(0)}" y="${Y(0)}" width="${W*k}" height="${D*k}" fill="url(#tile)"/>`;
+ /* electrical zones */
+ if(P.zone&&g.band){const B=g.band.B,bw=Math.min(W,g.band.bw);
+  h+=`<rect x="${X(0)}" y="${Y(0)}" width="${Math.min(W,bw+600)*k}" height="${Math.min(D,B+600)*k}" fill="var(--amberbg)" stroke="var(--amber)" stroke-dasharray="6 4"/>`;
+  h+=`<rect x="${X(0)}" y="${Y(0)}" width="${bw*k}" height="${B*k}" fill="var(--redbg)" stroke="var(--red)"/>`;
+  h+=`<text x="${X(bw/2)}" y="${Y(B+300)}" text-anchor="middle" font-size="14" fill="var(--amber)" font-weight="bold" class="halo">Zone 2 (0.6 m)</text>`}
+ /* band */
+ if(g.band){const B=g.band.B;
+  if(g.band.k==='shower'){const bw=W;
+   h+=`<rect x="${X(0)}" y="${Y(0)}" width="${bw*k}" height="${B*k}" fill="${P.zone?'none':'var(--bluebg)'}" stroke="var(--blue)"/><rect x="${X(0)}" y="${Y(0)}" width="${bw*k}" height="${B*k}" fill="url(#hat)"/>`;
+   h+=`<circle cx="${X(bw/2)}" cy="${Y(B/2)}" r="${Math.max(4,60*k)}" fill="var(--bg)" stroke="var(--blue)" stroke-width="2"/>`;
+   h+=`<line x1="${X(Math.min(W,700))}" y1="${Y(B)}" x2="${X(W)}" y2="${Y(B)}" stroke="var(--blue)" stroke-width="4"/>`;
+   h+=`<text x="${X(bw/2)}" y="${Y(B/2)-Math.max(10,80*k)}" text-anchor="middle" font-size="15" font-weight="bold" class="halo">Shower ${P.sh} deep</text>`;
+  }else{const bl=1700,bad=W<bl;
+   h+=`<rect x="${X(0)}" y="${Y(0)}" width="${bl*k}" height="${750*k}" rx="${40*k}" fill="${P.zone?'none':'var(--bluebg)'}" stroke="${bad?'var(--red)':'var(--ink)'}" stroke-width="${bad?3:1.5}"/><rect x="${X(80)}" y="${Y(80)}" width="${(bl-160)*k}" height="${590*k}" rx="${200*k}" fill="var(--bg)" stroke="var(--ink)"/><circle cx="${X(180)}" cy="${Y(375)}" r="${Math.max(3,35*k)}" fill="var(--ink)"/>`;
+   if(W>bl)h+=`<rect x="${X(bl)}" y="${Y(0)}" width="${(W-bl)*k}" height="${750*k}" fill="url(#hat)" stroke="var(--line)"/>`;
+   h+=`<text x="${X(Math.min(bl,W)/2)}" y="${Y(375)+5}" text-anchor="middle" font-size="15" font-weight="bold" class="halo" fill="${bad?'var(--red)':'var(--ink)'}">Bath 1700 × 750</text>`}}
+ /* activity spaces */
+ if(P.act)g.items.forEach(it=>{const z=it.zone;if(!z.h||!z.w)return;h+=`<rect x="${X(z.x)}" y="${Y(z.y)}" width="${z.w*k}" height="${z.h*k}" fill="var(--amber)" fill-opacity=".09" stroke="var(--amber)" stroke-width="2" stroke-dasharray="7 5"/>`});
+ if(g.sq){const q=g.sq,ok=D>=q.y+q.h&&W>=q.w;h+=`<rect x="${X(q.x)}" y="${Y(q.y)}" width="${q.w*k}" height="${Math.min(q.h,D-q.y)*k}" fill="var(--red)" fill-opacity=".06" stroke="var(--red)" stroke-width="2.5" stroke-dasharray="10 6"/><circle cx="${X(q.x+700)}" cy="${Y(q.y+700)}" r="${700*k}" fill="none" stroke="var(--red)" stroke-opacity=".35" stroke-dasharray="3 5"/><text x="${X(q.x+700)}" y="${Y(q.y+700)+5}" text-anchor="middle" font-size="15" font-weight="bold" fill="var(--red)" class="halo">1400 × 1400${ok?'':' (does not fit)'}</text>`}
+ /* fixtures */
+ g.items.forEach(it=>{let tr,lx,ly;
+  if(it.wall==='back'){tr=`translate(${X(it.cx-it.bw/2)},${Y(0)}) scale(${k})`;lx=X(it.cx);ly=Y(it.p)+16}
+  else{tr=`translate(${X(W)},${Y(it.cy-it.bw/2)}) rotate(90) scale(${k})`;lx=X(W-it.p)-8;ly=Y(it.cy)+5}
+  h+=`<g transform="${tr}">${fixSvg(it)}</g>`;
+  h+=`<text x="${lx}" y="${ly}" text-anchor="${it.wall==='back'?'middle':'end'}" font-size="15" font-weight="bold" class="halo">${it.n}</text>`});
+ /* grab bars for accessible */
+ if(P.type==='acc'){const wc=g.items[0];h+=`<line x1="${X(45)}" y1="${Y(150)}" x2="${X(45)}" y2="${Y(1000)}" stroke="var(--red)" stroke-width="5" stroke-linecap="round"/><line x1="${X(wc.cx+380)}" y1="${Y(60)}" x2="${X(wc.cx+380)}" y2="${Y(800)}" stroke="var(--red)" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 7"/><text x="${X(60)+6}" y="${Y(1080)}" font-size="13" fill="var(--red)" class="halo">fixed bar</text><text x="${X(wc.cx+380)+6}" y="${Y(880)}" font-size="13" fill="var(--red)" class="halo">fold-down bar</text>`}
+ /* door */
+ const d=g.door,dw=P.dw,bad=g.clash.length>0,dc=bad?'var(--red)':'var(--blue)';
+ h+=`<rect x="${X(d.x0)}" y="${Y(D)-1}" width="${dw*k}" height="${T*k+2}" fill="var(--bg)"/>`;
+ const hx=d.hinge,fx2=hx===d.x0?d.x1:d.x0,sgn=out?1:-1,base=out?D+T:D,ty=base+sgn*dw,sweep=((hx===d.x0)===out)?1:0;
+ h+=`<line x1="${X(hx)}" y1="${Y(base)}" x2="${X(hx)}" y2="${Y(ty)}" stroke="${dc}" stroke-width="3"/><path d="M${X(fx2)} ${Y(base)} A${dw*k} ${dw*k} 0 0 ${sweep} ${X(hx)} ${Y(ty)}" fill="none" stroke="${dc}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+ h+=`<text x="${X((d.x0+d.x1)/2)}" y="${Y(D+T)+(out?-4:16)}" text-anchor="middle" font-size="13" fill="${dc}" class="halo">${out?'':'door '+dw}</text>`;
+ /* dimensions */
+ const dy=Y(-T)-16,dx2=X(-T)-16;
+ h+=`<line x1="${X(0)}" y1="${dy}" x2="${X(W)}" y2="${dy}" stroke="var(--mute)"/><line x1="${X(0)}" y1="${dy-6}" x2="${X(0)}" y2="${dy+6}" stroke="var(--mute)"/><line x1="${X(W)}" y1="${dy-6}" x2="${X(W)}" y2="${dy+6}" stroke="var(--mute)"/><text x="${X(W/2)}" y="${dy-6}" text-anchor="middle" font-size="15" font-weight="bold" fill="var(--ink)">${fmt(W)}</text>`;
+ h+=`<line x1="${dx2}" y1="${Y(0)}" x2="${dx2}" y2="${Y(D)}" stroke="var(--mute)"/><line x1="${dx2-6}" y1="${Y(0)}" x2="${dx2+6}" y2="${Y(0)}" stroke="var(--mute)"/><line x1="${dx2-6}" y1="${Y(D)}" x2="${dx2+6}" y2="${Y(D)}" stroke="var(--mute)"/><text transform="translate(${dx2-7},${Y(D/2)}) rotate(-90)" text-anchor="middle" font-size="15" font-weight="bold" fill="var(--ink)">${fmt(D)}</text>`;
+ s.innerHTML=h;
+ planChecks(g)}
+
+function planChecks(g){
+ const W=P.W,D=P.D,A=W*D/1e6,pr=g.pr;const L=[];
+ const add=(c,t,sm)=>L.push(`<li class="${c}"><i>${c==='ok'?'✓':c==='bad'?'✕':c==='ref'?'!':'i'}</i><span>${t}${sm?`<small>${sm}</small>`:''}</span></li>`);
+ const Dm=geo(W,D).Dmin,fitW=W>=g.Wmin,fitD=D>=Dm;
+ $('pArea').textContent=A.toFixed(2)+' m²';$('pArea').className='big'+(fitW&&fitD&&!g.clash.length?' zero':'');
+ $('pVerd').innerHTML=fitW&&fitD&&!g.clash.length?`<b>Fits.</b> ${pr.name}: all fixtures and their activity spaces fit at ${P.c} mm clearance.`:`<b>Does not fit yet.</b> ${!fitW?`Width short by ${fmt(g.Wmin-W)} mm. `:''}${!fitD?`Depth short by ${fmt(Dm-D)} mm. `:''}${g.clash.length?`The door swing hits: ${g.clash.join(', ')}.`:''}`;
+ const ms=minSize();$('pMin').innerHTML=`<span>Smallest room for this layout: <b>${fmt(ms.W)} × ${fmt(ms.D)} mm</b> = <b>${(ms.W*ms.D/1e6).toFixed(2)} m²</b></span>`;
+ add(fitW&&fitD?'ok':'bad',`Fixtures and activity spaces: ${fitW&&fitD?'fit':'do not fit'} (needs ${fmt(g.Wmin)} × ${fmt(Dm)} mm at this size)`,'Practice values: 800 mm wall length per fixture, '+P.c+' mm in front.');
+ if(g.clash.length)add('bad',`Inward door hits ${g.clash.join(', ')}`,'Swing the door outwards or use a sliding door. An outward or sliding door can also be opened from outside if someone falls against it (PDF safety advice).');
+ else if(P.sw==='in')add('ok','Inward door swing clears the fixtures');
+ if(pr.acc){const clear=P.dw-60;
+  add(clear>=800?'ok':'bad',`Door clear width ≈ ${clear} mm (leaf ${P.dw} − 60 for frame and stops)`,'QCVN 10:2024/BXD cl. 2.5.5.5: at least 800 mm clear. A 900 mm leaf is usually needed.');
+  const sqok=D>=2100&&W>=1400&&!g.clash.includes('1400 × 1400 wheelchair space');
+  add(sqok?'ok':'bad','1400 × 1400 mm clear space at the WC','QCVN 10:2024/BXD cl. 2.5.5.4. Drawn here in front of the WC and basin; confirm the reading with the approving authority.');
+  add('inf','Seat ≤ 450, basin rim ≤ 750, horizontal grab bar ≤ 900, alarm button ≤ 400 mm','QCVN 10:2024/BXD cl. 2.5.5.6, 2.5.5.7, 2.5.5.9. See Mounting heights.')}
+ const nb=pr.nbc==='wc'?{a:1.1,w:900,t:'WC'}:{a:2.8,w:1200,t:'bath + WC'};
+ add(A>=nb.a&&Math.min(W,D)>=nb.w?'ok':'ref',`NBC India (${nb.t}): ≥ ${nb.a} m², width ≥ ${nb.w/1000} m: ${A>=nb.a&&Math.min(W,D)>=nb.w?'met':'not met'}`,'Foreign reference used by the PDF. Vietnam sets no minimum toilet area in QCVN 04:2021.');
+ if(P.bld==='apt')add(P.H>=2300?'ok':'bad',`Clear height ${fmt(P.H)} mm ${P.H>=2300?'≥':'<'} 2300 mm`,'QCVN 04:2021/BXD cl. 2.2.10 (apartments): kitchens and toilets ≥ 2.3 m.');
+ else add(P.H>=2200?'ok':'ref',`Clear height ${fmt(P.H)} mm (NBC India reference 2200 mm)`,P.bld==='house'?'Houses: no national toilet height rule found; 2.3 m mirrors the apartment rule.':'Public buildings: check the building-type TCVN.');
+ add('inf',P.bld==='apt'?'Local exhaust required (QCVN 04:2021 cl. 2.6.1)':'Mechanical exhaust is essential if the room has no window','Size the fan in Ventilation, power, plumbing.');
+ if(g.band)add('inf','No sockets or switches in zones 0–2; all circuits on 30 mA RCD','TCVN 7447-7-701:2011. Tick "Show electrical zones".');
+ $('pChk').innerHTML=L.join('')}
+
+function planUI(){const pr=PRE[$('pType').value];$('showerCtl').hidden=pr.band!=='shower';
+ $('pWT').textContent=fmt($('pWN').value)+' mm';$('pDT').textContent=fmt($('pDN').value)+' mm';$('pDwT').textContent=$('pDw').value+' mm';$('pHT').textContent=fmt($('pH').value)+' mm';drawPlan()}
+pair('pW','pWN',planUI);pair('pD','pDN',planUI);
+['pDw','pH'].forEach(i=>$(i).addEventListener('input',planUI));['pAct','pZone'].forEach(i=>$(i).addEventListener('change',planUI));
+['pClr','pWc','pSh','pSw','pBld'].forEach(i=>seg(i,planUI));
+function setWD(W,D){$('pW').value=$('pWN').value=W;$('pD').value=$('pDN').value=D}
+$('pFit').addEventListener('click',()=>{readP();const m=minSize();setWD(m.W,m.D);planUI()});
+$('pType').addEventListener('change',()=>{const t=$('pType').value;
+ if(t==='acc'){$('pDw').value=900;segSet('pSw','out');segSet('pBld','pub')}
+ readP();const m=minSize();setWD(Math.max(m.W,t==='wc'?900:m.W),m.D);planUI()});
+
+/* ================= HEIGHTS ================= */
+const HI=[
+ {id:'seat',n:'WC seat',col:'wc',std:[400,420,'Practice; Vietnamese pans about 400','typ'],acc:[430,450,'QCVN 10:2024 cl. 2.5.5.6: not more than 450','req'],kid:[300,350,'Junior pans','ver']},
+ {id:'gh',n:'Horizontal grab bar beside WC',col:'wc',acc:[750,900,'QCVN 10:2024 cl. 2.5.5.7: not more than 900 (ADA 840–915)','req']},
+ {id:'gv',n:'Vertical grab bar, lowest point',col:'wc',acc:[800,950,'QCVN 10:2024 cl. 2.5.5.7: not more than 950','req']},
+ {id:'alarm',n:'Emergency call button or cord end',col:'wc',acc:[100,400,'QCVN 10:2024 cl. 2.5.5.9: not more than 400','req']},
+ {id:'paper',n:'Toilet paper holder',col:'wc',std:[600,700,'PDF 600; practice 600–700','typ'],acc:[600,700,'ADA: 380–1220 high, 180–230 in front of the WC','for'],kid:[450,550,'Practice','ver']},
+ {id:'rim',n:'Basin rim',col:'basin',std:[800,850,'Practice','typ'],acc:[700,750,'QCVN 10:2024 cl. 2.5.5.6: not more than 750, knee space below','req'],kid:[550,650,'Practice','ver']},
+ {id:'disp',n:'Soap dispenser at basin',col:'basin',std:[1000,1200,'PDF (reconciled)','typ'],acc:[900,1100,'Within reach; ADA 308 max 1220','for'],kid:[800,900,'Practice','ver']},
+ {id:'mirror',n:'Mirror, bottom edge',col:'basin',std:[1050,1200,'Practice','typ'],acc:[900,1000,'ADA 603.3: not more than 1015 over a basin','for'],kid:[850,1000,'Practice; full-length mirror helps (PDF)','ver']},
+ {id:'towel',n:'Towel bar or ring',col:'basin',std:[1200,1200,'PDF and practice','typ'],acc:[900,1100,'Within reach, not more than 1200 (ADA 308)','for'],kid:[900,900,'PDF','typ']},
+ {id:'sock',n:'Socket by the mirror',col:'basin',std:[1100,1300,'Outside zone 2, 30 mA RCD (TCVN 7447-7-701)','req'],acc:[900,1100,'Within reach; outside zone 2','typ']},
+ {id:'shelf',n:'Shower soap shelf',col:'shower',std:[1100,1300,'PDF (reconciled); away from the spray','typ'],acc:[900,1100,'Reach from a shower seat','ver'],kid:[800,1000,'Practice','ver']},
+ {id:'mix',n:'Shower mixer',col:'shower',std:[1000,1200,'Practice','typ'],acc:[900,1100,'Reach from a shower seat','ver'],kid:[900,1000,'Practice','ver']},
+ {id:'head',n:'Fixed shower head',col:'shower',std:[2000,2100,'Practice','typ'],acc:[1200,2000,'Hand shower on a slide bar','typ'],kid:[2000,2100,'Add a hand shower','typ']},
+ {id:'heat',n:'Storage water heater, bottom',col:'shower',std:[1800,2100,'PDF ≥ 1800 is Indian practice; the rule is outside zone 1 or IPX4 + 30 mA RCD','for'],acc:[1800,2100,'As standard','for'],kid:[1800,2100,'As standard','for']},
+ {id:'sw',n:'Light switch',col:'wall',std:[1200,1400,'Practice; outside zones 0–2 (inside the room is allowed)','typ'],acc:[900,1100,'Within reach','ver'],kid:[1000,1200,'Practice','ver']},
+ {id:'fan',n:'Exhaust fan',col:'wall',std:[2100,2400,'High on the wall or in the ceiling, away from the door','typ'],acc:[2100,2400,'As standard','typ'],kid:[2100,2400,'As standard','typ']},
+ {id:'tile',n:'Impervious wall finish, top',col:'wall',std:[1800,2400,'NBC India: at least 1000 (foreign). Practice: 1800 or more, full height in the shower','for'],acc:[1800,2400,'As standard','for'],kid:[1800,2400,'As standard','for']}];
+const STL={req:['up','Requirement'],typ:['ok','Practice'],for:['fix','Foreign rule'],ver:['ver','Verify']};
+let hSel=null;
+function hRows(){const m=segV('hMode');return HI.filter(i=>i[m]).map(i=>({...i,v:i[m]}))}
+function heightsUI(){const R=hRows();
+ $('hBody').innerHTML=R.map(i=>{const [a,b,t,s]=i.v,st=STL[s];return`<tr data-id="${i.id}" class="${hSel===i.id?'on':''}" tabindex="0" style="cursor:pointer"><td>${i.n}</td><td>${a===b?fmt(a):fmt(a)+'–'+fmt(b)}</td><td>${t}</td><td><span class="st ${st[0]}">${st[1]}</span></td></tr>`}).join('');
+ drawElev()}
+$('hBody').addEventListener('click',e=>{const r=e.target.closest('tr');if(!r)return;hSel=hSel===r.dataset.id?null:r.dataset.id;heightsUI()});
+$('hBody').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const r=e.target.closest('tr');if(r){e.preventDefault();hSel=hSel===r.dataset.id?null:r.dataset.id;heightsUI()}}});
+seg('hMode',heightsUI);
+function drawElev(){const s=$('elev');const cw=s.clientWidth,ch=s.clientHeight;if(!cw||!ch)return;
+ const m=segV('hMode'),R=hRows(),Hmax=2700,top=18,bot=30,Y=v=>ch-bot-(v/Hmax)*(ch-top-bot);
+ const small=cw<520,pw=cw*(small?0.5:0.56),fs=small?12:14;
+ const C={wc:[0.03,0.27],basin:[0.30,0.58],shower:[0.62,0.86],wall:[0.89,0.98]};const cx=(c,f)=>pw*(C[c][0]+(C[c][1]-C[c][0])*f);
+ let h=`<rect x="0" y="${top}" width="${pw}" height="${Y(0)-top}" fill="var(--bg)" stroke="var(--line)"/>`;
+ for(let v=0;v<=Hmax;v+=500)h+=`<line x1="0" x2="${pw}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="2 4"/><text x="4" y="${Y(v)-3}" font-size="12" fill="var(--mute)">${v}</text>`;
+ h+=`<line x1="0" x2="${pw}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="3"/>`;
+ const g=id=>{const r=R.find(i=>i.id===id);return r?(r.v[0]+r.v[1])/2:null};
+ /* WC front elevation */
+ const seat=g('seat')||420,wx0=cx('wc',0.3),wx1=cx('wc',0.75);
+ h+=`<path d="M${wx0+6} ${Y(0)} L${wx0} ${Y(seat-30)} L${wx1} ${Y(seat-30)} L${wx1-6} ${Y(0)}Z" fill="var(--bldg)" stroke="var(--ink)"/><rect x="${wx0-4}" y="${Y(seat)}" width="${wx1-wx0+8}" height="${Y(seat-30)-Y(seat)}" fill="var(--bg)" stroke="var(--ink)"/>`;
+ if(m!=='acc')h+=`<rect x="${wx0+4}" y="${Y(seat+380)}" width="${wx1-wx0-8}" height="${Y(seat+40)-Y(seat+380)}" rx="4" fill="var(--bldg)" stroke="var(--ink)"/>`;
+ /* basin */
+ const rim=g('rim')||850,bx0=cx('basin',0.15),bx1=cx('basin',0.85);
+ h+=`<rect x="${bx0}" y="${Y(rim)}" width="${bx1-bx0}" height="${Y(rim-160)-Y(rim)}" rx="6" fill="var(--bldg)" stroke="var(--ink)"/>`;
+ if(m!=='acc')h+=`<rect x="${cx('basin',0.42)}" y="${Y(rim-160)}" width="${cx('basin',0.58)-cx('basin',0.42)}" height="${Y(0)-Y(rim-160)}" fill="var(--bldg)" stroke="var(--ink)"/>`;
+ const mb=g('mirror')||1100;h+=`<rect x="${cx('basin',0.2)}" y="${Y(mb+800)}" width="${cx('basin',0.8)-cx('basin',0.2)}" height="${Y(mb)-Y(mb+800)}" fill="var(--bluebg)" stroke="var(--blue)"/>`;
+ /* shower */
+ h+=`<rect x="${cx('shower',0)}" y="${Y(60)}" width="${cx('shower',1)-cx('shower',0)}" height="${Y(0)-Y(60)}" fill="var(--bluebg)" stroke="var(--blue)"/>`;
+ const hd=g('head')||2050;h+=`<line x1="${cx('shower',0.5)}" y1="${Y(g('mix')||1100)}" x2="${cx('shower',0.5)}" y2="${Y(hd)}" stroke="var(--mute)" stroke-width="3"/><path d="M${cx('shower',0.38)} ${Y(hd)} h${cx('shower',0.62)-cx('shower',0.38)} l-6 -8 h${-(cx('shower',0.62)-cx('shower',0.38))+12}z" fill="var(--ink)"/>`;
+ const ht=R.find(i=>i.id==='heat');if(ht)h+=`<rect x="${cx('shower',0.6)}" y="${Y(ht.v[0]+550)}" width="${cx('shower',0.95)-cx('shower',0.6)}" height="${Y(ht.v[0])-Y(ht.v[0]+550)}" rx="8" fill="var(--paper)" stroke="var(--ink)"/>`;
+ /* zone 1 line */
+ h+=`<line x1="${cx('shower',0)}" x2="${cx('shower',1)}" y1="${Y(2250)}" y2="${Y(2250)}" stroke="var(--red)" stroke-dasharray="6 4"/><text x="${cx('shower',0)+2}" y="${Y(2250)+13}" font-size="12" fill="var(--red)" class="halo">zone 1 top 2250</text>`;
+ /* markers + labels */
+ const items=R.map(i=>{const cl=i.col,xm={seat:0.85,gh:0.08,gv:0.95,alarm:0.15,paper:0.92,rim:0.5,disp:0.9,mirror:0.06,towel:0.97,sock:0.1,shelf:0.12,mix:0.5,head:0.5,heat:0.78,sw:0.2,fan:0.5,tile:0.85}[i.id];return{...i,x:cx(cl,xm),y:Y((i.v[0]+i.v[1])/2),y0:Y(i.v[0]),y1:Y(i.v[1])}}).sort((a,b)=>a.y-b.y);
+ const gap=fs+6;let ly=items.map(i=>i.y);for(let it=0;it<60;it++){for(let j=1;j<ly.length;j++){if(ly[j]-ly[j-1]<gap){const d=(gap-(ly[j]-ly[j-1]))/2;ly[j]+=d;ly[j-1]-=d}}ly=ly.map(v=>clamp(v,top+fs,ch-6))}
+ const lx=pw+(small?10:24);
+ items.forEach((i,j)=>{const sel=hSel===i.id,col=sel?'var(--red)':i.v[3]==='req'?'var(--blue)':'var(--ink)',sw=sel?3:1.5;
+  if(Math.abs(i.y0-i.y1)>2)h+=`<line x1="${i.x}" x2="${i.x}" y1="${i.y0}" y2="${i.y1}" stroke="${col}" stroke-width="${sel?6:4}" stroke-linecap="round"/>`;
+  h+=`<circle cx="${i.x}" cy="${i.y}" r="${sel?6:4}" fill="${col}"/><polyline points="${i.x},${i.y} ${pw+4},${i.y} ${lx-4},${ly[j]}" fill="none" stroke="${col}" stroke-width="${sel?2:1}" stroke-opacity="${sel?1:.55}"/>`;
+  const nm=small&&i.n.length>22?i.n.slice(0,21)+'…':i.n;
+  h+=`<text x="${lx}" y="${ly[j]+fs/2-2}" font-size="${fs}" fill="${col}" font-weight="${sel?'bold':'normal'}">${nm} <tspan font-weight="bold">${i.v[0]===i.v[1]?i.v[0]:i.v[0]+'–'+i.v[1]}</tspan></text>`});
+ s.innerHTML=h}
+
+/* ================= FIXTURE COUNT ================= */
+const ce=Math.ceil;
+function hseMixed(n){if(n<=0)return 0;if(n<=5)return 1;if(n<=25)return 2;if(n<=50)return 3;if(n<=75)return 4;if(n<=100)return 5;return 5+ce((n-100)/25)}
+function hseMen(n){if(n<=0)return[0,0];const T=[[15,1,1],[30,2,1],[45,2,2],[60,3,2],[75,3,3],[90,4,3],[100,4,4]];for(const r of T)if(n<=r[0])return[r[1],r[2]];const ex=ce((n-100)/50),w=ce(ex*0.75);return[4+w,4+ex-w]}
+const RULE={
+ school:{lab:['Boys','Girls'],st:'req',src:'Circular 13/2020/TT-BGDĐT, primary schools (Vietnam): boys 1 WC + 1 urinal (or 0.6 m of urinal trough) + 1 basin per 30 pupils; girls 1 WC + 1 basin per 20.',f:(m,w)=>({mW:ce(m/30),u:ce(m/30),mB:ce(m/30),fW:ce(w/20),fB:ce(w/20)})},
+ hse:{lab:['Men','Women'],st:'for',src:'UK HSE, Workplace Regulations 1992 ACoP L24 (foreign): women by the mixed-use table (1–5 people: 1, 6–25: 2, 26–50: 3, 51–75: 4, 76–100: 5), men by the men-only table with urinals. Rates above 100 people are from L24 and should be checked.',ver:true,f:(m,w)=>{const mm=hseMen(m);return{mW:mm[0],u:mm[1],mB:hseMixed(m),fW:hseMixed(w),fB:hseMixed(w)}}},
+ B:{lab:['Men','Women'],st:'for',src:'US IPC 2021 Table 403.1, Business (foreign): WC 1 per 25 for the first 50, then 1 per 50; basins 1 per 40 for the first 80, then 1 per 80. Applied to each sex. Urinals may replace up to 50 % of the men\'s WCs.',sub:0.5,f:(m,w)=>{const W=n=>n<=0?0:n<=50?ce(n/25):2+ce((n-50)/50),L=n=>n<=0?0:n<=80?ce(n/40):2+ce((n-80)/80);return{mW:W(m),u:0,mB:L(m),fW:W(w),fB:L(w)}}},
+ A2:{lab:['Men','Women'],st:'for',src:'US IPC 2021, A-2 restaurants (foreign): WC 1 per 75 each sex; basins 1 per 200. Urinals may replace up to 67 % of the men\'s WCs.',ver:true,sub:0.67,f:(m,w)=>({mW:ce(m/75),u:0,mB:ce(m/200),fW:ce(w/75),fB:ce(w/200)})},
+ A1:{lab:['Men','Women'],st:'for',src:'US IPC 2021, A-1 theatres and A-3 auditoriums (foreign): WC men 1 per 125, women 1 per 65; basins 1 per 200. Urinals may replace up to 67 % of the men\'s WCs.',sub:0.67,f:(m,w)=>({mW:ce(m/125),u:0,mB:ce(m/200),fW:ce(w/65),fB:ce(w/200)})},
+ E:{lab:['Boys','Girls'],st:'for',src:'US IPC 2021, E educational (foreign): WC 1 per 50, basins 1 per 50, each sex. Urinals may replace up to 67 % of the boys\' WCs. For Vietnamese primary schools use Circular 13/2020.',sub:0.67,f:(m,w)=>({mW:ce(m/50),u:0,mB:ce(m/50),fW:ce(w/50),fB:ce(w/50)})},
+ M:{lab:['Men','Women'],st:'for',src:'US IPC 2021, M mercantile (foreign): WC 1 per 500, basins 1 per 750, each sex. Urinals may replace up to 50 % of the men\'s WCs.',ver:true,sub:0.5,f:(m,w)=>({mW:ce(m/500),u:0,mB:ce(m/750),fW:ce(w/500),fB:ce(w/750)})}};
+function countUI(){const r=RULE[$('cType').value];$('cML').textContent=r.lab[0];$('cFL').textContent=r.lab[1];
+ const m=+$('cMN').value,w=+$('cFN').value;$('cMT').textContent=fmt(m);$('cFT').textContent=fmt(w);
+ const o=r.f(m,w),wcs=o.mW+o.fW,acc=m+w>0?Math.max(1,ce(0.05*wcs)):0,au=o.u>0?ce(o.u/6):0;
+ const N=[[o.mW,`${r.lab[0]}: WCs`],[o.u,`${r.lab[0]}: urinals`],[o.mB,`${r.lab[0]}: basins`],[o.fW,`${r.lab[1]}: WCs`],[o.fB,`${r.lab[1]}: basins`],[acc,'Accessible WC rooms','acc'],[au,'Accessible urinals','acc']];
+ $('cNums').innerHTML=N.map(n=>`<div class="cn ${n[2]||''}"><b>${n[0]}</b><span>${n[1]}</span></div>`).join('');
+ const mx=Math.max(1,...N.map(n=>n[0]));
+ $('cBars').innerHTML=N.map(n=>`<div class="bar"><em class="bl">${n[1]}</em><div><span class="${n[2]?'r':''}" style="width:${Math.max(4,100*n[0]/mx)}%">${n[0]}</span></div></div>`).join('');
+ $('cNote').innerHTML=`<b>${r.st==='req'?'Vietnamese rule':'Foreign rule, for reference'}.</b> ${r.src}${r.ver?' <span class="flag">Verify</span>':''}`;
+ const F=[];
+ if(r.sub)F.push(`<div class="fact a"><b class="ft">Urinal substitution</b>Up to ${Math.floor(o.mW*r.sub)} of the ${o.mW} ${r.lab[0].toLowerCase()}'s WCs may be urinals (IPC 424.2) <span class="flag">Verify</span></div>`);
+ F.push(`<div class="fact r"><b class="ft">QCVN 10:2024/BXD cl. 2.5.5.1</b>At least 1 accessible toilet room and not less than 5 % of all toilet rooms, usable by any gender: ${acc}</div>`);
+ if(o.u>0)F.push(`<div class="fact r"><b class="ft">QCVN 10:2024/BXD cl. 2.5.5.2</b>1 accessible urinal for every 6 wall-hung urinals (rounded up here: ${au}), or an extra accessible room</div>`);
+ F.push(`<div class="fact b"><b class="ft">Accessible WC counted</b>${acc} room${acc>1?'s':''} on top of the general WCs above (this page does not let them double up)</div>`);
+ $('cFacts').innerHTML=F.join('');
+ const rowM=o.mW*0.9+o.u*0.7,rowF=o.fW*0.9,bM=o.mB*0.75,bF=o.fB*0.75;
+ $('cRow').innerHTML=`<div class="fact"><b class="ft">${r.lab[0]}</b>WC cubicles + urinals: ${rowM.toFixed(1)} m of wall; basins: ${bM.toFixed(1)} m</div><div class="fact"><b class="ft">${r.lab[1]}</b>WC cubicles: ${rowF.toFixed(1)} m of wall; basins: ${bF.toFixed(1)} m</div><div class="fact r"><b class="ft">Accessible</b>${acc} × 1.6 m wide room${acc>1?'s':''} (2.1 m deep)</div>`}
+pair('cM','cMN',countUI);pair('cF','cFN',countUI);$('cType').addEventListener('change',countUI);
+
+/* ================= VENTILATION ================= */
+function ventUI(){const use=segV('vUse'),run=segV('vRun'),n=+$('vFix').value,A=+$('vA').value,H=+$('vH').value,V=A*H;
+ $('vFixCtl').hidden=use!=='pub';$('vFixT').textContent=n;$('vAT').textContent=A.toFixed(1)+' m²';$('vHT').textContent=H.toFixed(2)+' m';
+ let qa,lab;if(use==='priv'){qa=run==='int'?25:10;lab=run==='int'?'ASHRAE 62.2: 25 L/s (50 cfm) on demand':'ASHRAE 62.2: 10 L/s (20 cfm) continuous'}
+ else{const per=run==='int'?35:25;qa=per*n;lab=`ASHRAE 62.1: ${per} L/s (${run==='int'?70:50} cfm) per WC or urinal × ${n}`}
+ const qach=use==='pub'?15*V/3.6:0,Q=Math.max(qa,qach),ach=Q*3.6/V,fan=Math.ceil(Q*3.6*1.3/10)*10;
+ const dwm=0.7,under=Math.ceil((Q/1000/1.5)/dwm*1000);
+ $('vNums').innerHTML=`<div class="cn"><b>${Math.round(Q)}</b><span>L/s design exhaust</span></div><div class="cn"><b>${Math.round(Q*3.6)}</b><span>m³/h</span></div><div class="cn"><b>${ach.toFixed(1)}</b><span>air changes per hour</span></div><div class="cn"><b>${fan}</b><span>m³/h fan rating to look for (+30 %)</span></div>`;
+ const mx=Math.max(qa,qach,1);
+ $('vBars').innerHTML=`<div class="bar"><em class="bl">ASHRAE rate</em><div><span style="width:${100*qa/mx}%">${Math.round(qa)} L/s</span></div></div>`+(use==='pub'?`<div class="bar"><em class="bl">ASEAN 15 ACH</em><div><span class="x" style="width:${100*qach/mx}%">${Math.round(qach)} L/s</span></div></div>`:'');
+ $('vWork').innerHTML=`Room volume ${A.toFixed(1)} × ${H.toFixed(2)} = <b>${V.toFixed(1)} m³</b>. ${lab}${use==='pub'?'<span class="flag">Verify</span>':''}. ${use==='pub'?`ASEAN Public Toilet Standard: mechanical ventilation at least 15 air changes per hour = ${Math.round(qach)} L/s. Design = the larger. `:''}Fan rating +30 % because catalogue figures are at free air and fall in a real duct (practice). Make-up air: door undercut about <b>${under} mm</b> on a 700 mm door, or a transfer grille, at 1.5 m/s (practice <span class="flag">Verify</span>).`}
+['vUse','vRun'].forEach(i=>seg(i,ventUI));['vFix','vA','vH'].forEach(i=>$(i).addEventListener('input',ventUI));
+$('vFromPlan').addEventListener('click',()=>{readP();$('vA').value=(P.W*P.D/1e6).toFixed(1);$('vH').value=(P.H/1000).toFixed(2);if(P.type==='acc'||P.bld==='pub'){segSet('vUse','pub')}else segSet('vUse','priv');ventUI()});
+
+/* zone section */
+function drawZones(){const s=$('zsec');const cw=s.clientWidth,ch=s.clientHeight;if(!cw||!ch)return;
+ const Wm=3200,Hm=2700,k=Math.min((cw-40)/Wm,(ch-40)/Hm),ox=20+((cw-40)-Wm*k)/2,oy=ch-20,X=x=>ox+x*k,Y=y=>oy-y*k;let h='';
+ h+=`<rect x="${X(0)}" y="${Y(2250)}" width="${(1700+600)*k}" height="${2250*k}" fill="var(--amberbg)" stroke="var(--amber)" stroke-dasharray="6 4"/>`;
+ h+=`<rect x="${X(0)}" y="${Y(2250)}" width="${1700*k}" height="${2250*k}" fill="var(--redbg)" stroke="var(--red)"/>`;
+ h+=`<rect x="${X(0)}" y="${Y(550)}" width="${1700*k}" height="${550*k}" fill="var(--red)" fill-opacity=".35" stroke="var(--ink)" stroke-width="2"/>`;
+ h+=`<line x1="${X(-100)}" y1="${Y(0)}" x2="${X(Wm)}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="3"/><rect x="${X(-120)}" y="${Y(Hm)}" width="${120*k}" height="${Hm*k}" fill="var(--ink)"/>`;
+ h+=`<line x1="${X(300)}" y1="${Y(550)}" x2="${X(300)}" y2="${Y(1900)}" stroke="var(--mute)" stroke-width="3"/><path d="M${X(220)} ${Y(1900)} h${160*k} l-4 -6 h${-160*k+8}z" fill="var(--ink)"/>`;
+ h+=`<text x="${X(850)}" y="${Y(275)+5}" text-anchor="middle" font-size="15" font-weight="bold" class="halo">Zone 0 (in the bath)</text><text x="${X(850)}" y="${Y(1400)}" text-anchor="middle" font-size="15" font-weight="bold" fill="var(--red)" class="halo">Zone 1</text><text x="${X(2000)}" y="${Y(1400)}" text-anchor="middle" font-size="15" font-weight="bold" fill="var(--amber)" class="halo">Zone 2</text><text x="${X(2650)}" y="${Y(1900)}" text-anchor="middle" font-size="14" fill="var(--mute)" class="halo">outside</text>`;
+ h+=`<line x1="${X(1700)}" y1="${Y(2420)}" x2="${X(2300)}" y2="${Y(2420)}" stroke="var(--ink)"/><text x="${X(2000)}" y="${Y(2420)-5}" text-anchor="middle" font-size="14" font-weight="bold">600</text>`;
+ h+=`<line x1="${X(3000)}" y1="${Y(0)}" x2="${X(3000)}" y2="${Y(2250)}" stroke="var(--ink)"/><line x1="${X(2900)}" y1="${Y(2250)}" x2="${X(2300)}" y2="${Y(2250)}" stroke="var(--line)"/><text transform="translate(${X(3000)-6},${Y(1125)}) rotate(-90)" text-anchor="middle" font-size="14" font-weight="bold">2250</text>`;
+ h+=`<rect x="${X(2500)}" y="${Y(1300)}" width="${120*k}" height="${80*k}" fill="var(--ok)"/><text x="${X(2560)}" y="${Y(1300)-6}" text-anchor="middle" font-size="13" fill="var(--ok)" class="halo">socket OK</text>`;
+ s.innerHTML=h}
+
+/* ================= GUIDE ================= */
+const TYPES=[['WC cubicle','WC only, public cubicle or small WC','about 0.9 × 1.5 m','ASEAN cubicle at least 900 × 1524; NBC India 1.1 m², width 0.9 m (foreign)'],
+ ['Powder (guest) room','WC and basin near living areas','1.6 × 1.3 m ≈ 2.1 m² (planner)','The PDF\'s "lavatory or guest bath"'],
+ ['Three-fixture bath','Basin, WC and tub-shower; one user at a time','about 4 m² (PDF); 1.7 × 2.35 m (planner)','Confirmed: the planner fits it in 4.0 m² at 600 mm clearances'],
+ ['Shower room','Basin, WC, walk-in shower; the usual Vietnamese apartment bath','1.3 × 2.5 m ≈ 3.3 m² (planner)','QCVN 04:2021 sets no minimum area, only 2.3 m height and local exhaust'],
+ ['Compartmented bath','WC and shower in separate compartments so two people can use it','about 5–7 m²','Area is a planning estimate <span class="flag">Verify</span>'],
+ ['Utility bath','Shower, WC and a washer or laundry tub near the service entrance','2.3 × 3.15 m with washer (planner, family bath)','The PDF writes "utility both"; it means bath'],
+ ['Accessible WC','WC, basin, grab bars, alarm, 1400 × 1400 clear space','1.6 × 2.1 m ≈ 3.4 m² or more (planner)','QCVN 10:2024/BXD cl. 2.5.5; outward or sliding door with 800 clear']];
+const CARDS=[
+ ['Illumination',['Light every activity; for grooming, light the face from both sides.','High strip windows, clerestories and skylights give daylight with privacy.','Luminous ceilings suit interior bathrooms.'],'','Target 200 lux average (TCVN 7114-1:2008 = ISO 8995-1).'],
+ ['Ventilation',['Ventilate to remove humidity and smell.','A window as the only ventilation must avoid draughts and be easy to open.','Interior bathrooms need mechanical exhaust.'],'The PDF\'s "every bathroom must have a wall on external air" is from the Indian code.','QCVN 04:2021 cl. 2.6.1: local ventilation is required for apartment bathrooms and toilets; a fan to a shaft is acceptable.'],
+ ['Sound control',['Place bathrooms away from bedrooms and living rooms, or buffer with closets and storage walls.','Use dense partitions and tight-fitting doors.','A moisture-resistant, cleanable acoustic ceiling helps.'],'','Stack bathrooms vertically to keep drain noise and leaks away from habitable rooms.'],
+ ['Heating',['A heat lamp, radiant panel or heated towel rail gives quick warmth.'],'','Useful in northern Vietnam winters. Fixed heaters in zones 1–2 must be rated for them and on a 30 mA RCD.'],
+ ['Materials and finishes',['All surfaces moisture-resistant; non-slip floor.'],'','QCVN 10:2024 cl. 2.5.5.8: floors of accessible toilets must not be slippery. Waterproof under tiles.'],
+ ['Storage',['Store items near where they are first used.','A linen and cleaning closet opening from the bath or hall is handy.','Make the medicine cabinet large and lockable.','Provide hamper space for soiled linen.'],'The PDF\'s "American families" and "laundry chute in two-storey houses" are US context.',''],
+ ['Children',['Consider children\'s height for accessories.','A low basin can double as a child\'s basin.','Provide a retractable step stool at a vanity.'],'','See Mounting heights, Children.'],
+ ['Mirrors',['Mirrors add a sense of space; a full-length mirror is useful.','A three-way mirrored cabinet helps grooming.'],'','For wheelchair users keep the mirror bottom edge at 1000 mm or lower.'],
+ ['Safety',['Grab bars for bath and shower, fixed to solid backing.','Non-slip floor.','A lock that opens from inside and can be opened from outside in an emergency.','Electric heaters recessed or protected; lock the medicine compartment.'],'"Grab bars should be used vertically fc bathtub" is a typo. Use both horizontal and vertical bars. "Switches just outside the bathroom" is US habit, not a Vietnamese rule.','QCVN 10:2024: horizontal bar ≤ 900, vertical bar lowest point ≤ 950, alarm ≤ 400 mm.'],
+ ['Drying and accessories',['Racks for small laundry, robe hooks, toothbrush holders.','Racks can sit in a ventilated cabinet.'],'',''],
+ ['Location',['A bathroom should be reachable from each bedroom without passing through another room.','A WC near living and work areas serves guests.'],'','NBC India also bars a WC from opening directly into a kitchen. QCVN 04:2021 has no matching clause; it is still good practice <span class="flag">Verify</span>.'],
+ ['Space between fixtures',['Allow space to use and clean each fixture and to help a child or older person.','Clearances of neighbouring fixtures may overlap.','Bathing and dressing an infant needs a surface about 1200 wide × 900 high.'],'The PDF gives the infant area as 300 mm deep. That is too shallow for a baby bath; it is likely a unit error (30 in ≈ 760 mm) <span class="flag">Verify</span>.','']];
+function guideUI(){$('gTypes').innerHTML=TYPES.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+ $('gCards').innerHTML=CARDS.map(c=>`<div class="card"><h3>${c[0]}</h3><ul>${c[1].map(x=>`<li>${x}</li>`).join('')}</ul>${c[2]?`<div class="fix">${c[2]}</div>`:''}${c[3]?`<div class="vn">${c[3]}</div>`:''}</div>`).join('')}
+
+/* ================= SOURCE CHECK ================= */
+const SRC=[
+ ['Height of a bathroom or WC "shall not be less than 2500 m".','Unit error. The Indian code it quotes (NBC 2016, Part 3) says 2.2 m. In Vietnamese apartments QCVN 04:2021/BXD cl. 2.2.10 requires at least 2.3 m clear for toilets.','fix'],
+ ['Bathroom ≥ 1.8 m², width ≥ 1.2 m; WC 1.1 m², width ≥ 0.9 m; combined ≥ 2.8 m², width ≥ 1.2 m.','Matches NBC India 2016. No Vietnamese regulation sets a minimum toilet area. Use as a reference only.','for'],
+ ['Every bathroom or WC shall have one wall on external air; window or ventilator ≥ 0.3 m², side ≥ 0.3 m.','Indian rule. In Vietnam interior bathrooms with mechanical exhaust are normal; QCVN 04:2021 cl. 2.6.1 requires local ventilation, not an external wall.','for'],
+ ['WC not directly over or under any room other than another WC, washing place, bath or terrace, unless the floor is watertight.','Indian rule; sound practice in Vietnam too. Stack wet rooms and waterproof every wet floor.','for'],
+ ['Walls finished with an impervious material to at least 1 m above floor.','Indian minimum. Vietnamese practice tiles to 1.8 m or more and full height in showers.','for'],
+ ['No room containing a WC shall open directly into a kitchen.','Indian rule. QCVN 04:2021 has no matching clause; keep it as good practice.','ver'],
+ ['Grab bars "should be used vertically fc bathtub and shower".','Typo. Use horizontal and vertical bars. For accessible WCs QCVN 10:2024/BXD cl. 2.5.5.7: horizontal bar ≤ 900 mm, vertical bar lowest point ≤ 950 mm.','fix'],
+ ['Locate light switches out of reach of bath or shower, preferably just outside the bathroom.','US habit. TCVN 7447-7-701:2011 allows switches inside the room outside zones 0–2; zone 1 allows only pull-cords.','fix'],
+ ['Geyser at a minimum of 1.8 m above floor.','Indian practice. The Vietnamese rule is the electrical zone: outside zone 1, or rated for it (IPX4) on a 30 mA RCD.','for'],
+ ['Towel bar 1200 mm; 900 mm in a children\'s bath. Toilet paper holder 600 mm.','Reasonable practice. For wheelchair users keep towel bars at 1100 mm or lower.','ok'],
+ ['Soap dish 1100–1300 mm (page 20) and 1100–1400 mm (page 19); soap dispenser 1100–1200 mm and 1000–1200 mm.','The PDF contradicts itself. Reconciled to 1100–1300 mm (shower shelf) and 1000–1200 mm (basin dispenser).','fix'],
+ ['Space to bathe and dress an infant: 300 mm deep × 1200 mm wide × 900 mm high.','300 mm depth is too shallow for a baby bath. Likely a conversion error from 30 in (≈ 760 mm).','ver'],
+ ['Three-fixture bath with tub-shower averages about 4 m².','Confirmed: the Layout planner fits bath, WC and basin in 1.7 × 2.35 m = 4.0 m².','ok'],
+ ['"Three-fixture both", "the utility both".','Typo for "bath".','fix'],
+ ['Medicine cabinets "since increasing numbers of toiletries … are being used by American families"; laundry chute in two-storey houses.','US source text. Adapt to local habits.','for'],
+ ['Figure: toilet drain "min 3 in dia", sink vent, toilet vent.','US plumbing figure. In Vietnam use DN100 (PVC Ø90–110) for WC branches and design to TCVN 4474:1987.','for'],
+ ['Figure: accessible WC in an 1800 mm room with dimensions 480–500, 650, 820 max.','Foreign figure. Vietnamese requirements: seat ≤ 450, basin ≤ 750, 1400 × 1400 clear space, door ≥ 800 clear (QCVN 10:2024/BXD cl. 2.5.5).','ver'],
+ ['Accessibility rule for Vietnam (not cited in the PDF).','QCVN 10:2014/BXD was replaced by QCVN 10:2024/BXD from 1 Feb 2025 (Circular 06/2024/TT-BXD). Projects approved earlier may continue under the 2014 version. QCVN 04:2021 still cites the 2014 version.','up'],
+ ['"In interior bathroom spaces a mechanical exhaust is essential."','Correct; matches QCVN 04:2021 cl. 2.6.1.','ok'],
+ ['A bathroom should be reachable from each bedroom without passing through another room.','Good practice.','ok']];
+const SST={ok:['ok','Correct'],fix:['fix','Corrected'],for:['ver','Foreign practice'],ver:['ver','Verify'],up:['up','Updated']};
+$('srcBody').innerHTML=SRC.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="st ${SST[r[2]][0]}">${SST[r[2]][1]}</span></td></tr>`).join('');
+
+/* ================= QUIZ ================= */
+const QZ=[
+ ['Minimum clear height of a toilet in a Vietnamese apartment (QCVN 04:2021)?',['2.3 m','2.5 m','2.2 m','2.6 m'],0,'Clause 2.2.10: kitchens and toilets at least 2.3 m; habitable rooms 2.6 m.'],
+ ['Which regulation now governs accessible toilets in Vietnam?',['QCVN 10:2024/BXD','QCVN 10:2014/BXD','NBC India','QCVN 04:2021/BXD'],0,'QCVN 10:2024/BXD took effect on 1 Feb 2025 and replaced QCVN 10:2014.'],
+ ['Clear space required at an accessible WC?',['1400 × 1400 mm','1200 × 1200 mm','1500 mm turning circle only','900 × 1500 mm'],0,'QCVN 10:2024/BXD cl. 2.5.5.4.'],
+ ['Maximum WC seat height in an accessible WC?',['450 mm','500 mm','400 mm','480 mm'],0,'Cl. 2.5.5.6: not more than 450 mm.'],
+ ['How many accessible toilet rooms does a public building need?',['At least 1, and not less than 5 % of all toilet rooms','1 per floor','10 %','Only if over 500 visitors'],0,'Cl. 2.5.5.1.'],
+ ['Up to what height above the floor does electrical zone 1 reach?',['2.25 m','1.8 m','2.5 m','1.2 m'],0,'TCVN 7447-7-701 (IEC 60364-7-701): 2.25 m, or the shower head if higher.'],
+ ['A Vietnamese primary school has 90 girls. How many WCs for girls?',['5','3','2','9'],0,'Circular 13/2020/TT-BGDĐT: 1 WC per 20 girls; 90 / 20 = 4.5, round up to 5.'],
+ ['The PDF\'s "every bathroom must have a wall on external air" comes from…',['The National Building Code of India','QCVN 04:2021','TCVN 4513','QCVN 10:2024'],0,'Vietnam accepts mechanical exhaust for interior bathrooms.'],
+ ['A door with a 850 mm leaf gives about how much clear width?',['790 mm, too narrow for the 800 mm rule','850 mm','900 mm','700 mm'],0,'Frame and stops take about 60 mm; use a 900 mm leaf.']];
+let qi=0,qs=0;
+function quiz(){const q=QZ[qi];$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;$('qP').style.width=(100*qi/QZ.length)+'%';$('qQ').textContent=q[0];$('qF').innerHTML='';$('qNext').hidden=true;
+ const ord=q[1].map((t,i)=>i).sort(()=>Math.random()-0.5);$('qO').innerHTML=ord.map(i=>`<button class="opt" data-i="${i}">${esc(q[1][i])}</button>`).join('')}
+$('qO').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=QZ[qi],ok=+b.dataset.i===q[2];if(ok)qs++;$('qO').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.classList.add('right')});if(!ok)b.classList.add('wrong');$('qF').innerHTML=`<div class="fb"><b>${ok?'Correct.':'Not quite.'}</b> ${esc(q[3])}</div>`;$('qNext').hidden=false;$('qNext').textContent=qi===QZ.length-1?'See result':'Next question'});
+$('qNext').addEventListener('click',()=>{qi++;if(qi>=QZ.length){$('qP').style.width='100%';$('qN').textContent='Finished';$('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;$('qO').innerHTML='';$('qF').innerHTML='';$('qNext').hidden=false;$('qNext').textContent='Start again';qi=-1;qs=0;return}quiz()});
+
+/* ================= TABS ================= */
+const NAMES=['plan','heights','count','services','guide','check','docs','quiz'];
+const redraw=()=>{drawPlan();drawElev();drawZones()};
+function show(id){if(!NAMES.includes(id))id='plan';document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);requestAnimationFrame(redraw)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});
+tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+const ro=new ResizeObserver(()=>requestAnimationFrame(redraw));['pl','elev','zsec'].forEach(i=>ro.observe($(i)));
+readP();{const m=minSize();setWD(Math.max(1500,m.W),Math.max(2400,m.D))}
+planUI();heightsUI();countUI();ventUI();guideUI();quiz();show(location.hash.slice(1)||'plan');
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>
