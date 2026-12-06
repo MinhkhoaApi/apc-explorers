@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Facade design explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical design-office guide; calm, exact, no hype.
+   IDEA: a facade on a drawing sheet: set bays, windows and shading, and the page draws the elevation to scale, checks window-to-wall ratio, SHGC, fire strips, guards and projections, and teaches composition and review.
+   PICTURE: live dimensioned elevation and section; composition demos; sun-shadow section; projection-over-sidewalk section; review radar.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red, construction blue, amber cautions, green passes; Arial 23px, same family as the series.
+   LAYOUT: full width; facade studio first; wrapped tabs for composition, design review, light and shadow, facade systems, Vietnam rules, maintenance access, PDF check, documents, quiz. */
+
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}h3{font-size:25px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 21px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+@media(max-width:600px){#fig{height:360px}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:21px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:88px;font:21px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:21px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.btn{font:bold 20px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(51px,5vw,74px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:21px}
+.fact b{display:block;font-size:17px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:21px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:23px;margin-bottom:6px}.term p{font-size:21px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+td[data-r]{cursor:pointer;font-weight:bold;font-size:25px;white-space:nowrap}
+td[data-r]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+td.v0{color:var(--ok)}td.v3,td.v4{color:var(--amber);background:var(--amberbg)}td.v6{color:var(--red);background:var(--redbg)}
+td.hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fact.w{border-color:var(--red);background:var(--redbg)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:21px}.cmp thead th:first-child{width:22%}
+.bars{display:grid;gap:10px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:34px;line-height:34px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--blue)}.bar span.x{background:var(--amber)}
+.tl{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl li{position:relative;padding:22px 16px 0 0}.tl li::before{content:"";position:absolute;top:-13px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}.tl li.now::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block;font-size:21px}.tl span{font-size:20px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 200px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:20px;background:var(--bg)}
+.flow.house li{border-top-color:var(--red)}.flow.plan li{border-top-color:var(--ok)}
+.flow li b{display:block;font-size:21px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.check{list-style:none;padding:0;margin:10px 0}.check li{border-bottom:1px solid var(--line)}.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:21px}.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.tag{font-size:15px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+.codes td,.codes th{text-align:left;font-size:20px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:30px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}.lay h3{margin-bottom:4px}.lay .fig{height:400px;margin:10px 0}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:20px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:20px;margin:10px 0 0}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:23px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}.lk li:last-child{border:0}
+.tpls{display:grid;gap:12px}.tpls details{border:1px solid var(--line);border-radius:10px;padding:0 16px}.tpls summary{cursor:pointer;font-weight:bold;padding:14px 0;min-height:44px}
+.tpls pre{white-space:pre-wrap;font:20px/1.6 Arial,sans-serif;background:var(--paper);padding:14px;border-radius:8px;margin:0 0 10px}.tpls .btn{margin-bottom:14px}
+.mini table{font-size:18px}.mini th,.mini td{padding:6px 8px}.mini td[data-r]{font-size:21px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:16px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.zones{display:grid;gap:14px}
+.zone{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.zone h3{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.key{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:21px}
+.k1{background:var(--red)}.k2{background:var(--amber)}.k3{background:var(--blue)}.k4{background:var(--ink);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:20px 0 0;border-left:4px solid var(--line)}
+.steps li{position:relative;padding:0 0 26px 28px}
+.steps li::before{content:"";position:absolute;left:-13px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.quiz{max-width:900px}
+.q{font-size:28px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:23px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:20px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){body{font-size:21px}.big{font-size:51px}th,td{padding:8px}td[data-r]{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+
+[hidden]{display:none!important}
+.ctl label.tog{justify-content:flex-start;font-weight:normal;margin:0}
+@media(min-width:1101px){.fa{position:sticky;top:76px}}
+.bar div span,.pair .tr span{color:light-dark(#fff,#0b0f14)!important}
+.gauge{display:grid;gap:8px;margin:12px 0}.gauge .bar{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+.bar span.r{background:var(--red)}.bar span.g{background:var(--ok)}.bar span.k{background:var(--mute)}
+.formula{font-size:clamp(23px,2.4vw,32px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.formula sub{font-size:.65em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+.work{font-size:21px;background:var(--bg);border-left:6px solid var(--blue);padding:12px 16px;margin:10px 0;border-radius:4px}
+.work code{font:21px Arial,sans-serif;font-weight:bold}
+td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.heat td[data-t]{cursor:pointer;font-size:22px}.heat td[data-t]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+.heat td[data-t]:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tblpick{margin:0 0 14px}
+.st{font-size:16px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:21px}.src td:last-child{white-space:nowrap}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:16px}
+.cnt ul{list-style:none;padding:0;margin:0}.cnt li{padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative;font-size:21px}
+.cnt li::before{position:absolute;left:4px;top:8px;font-weight:bold;font-size:25px}
+.cnt .yes li::before{content:"✓";color:var(--red)}.cnt .no li::before{content:"✕";color:var(--ok)}
+.pair{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px;margin:8px 0}
+.pair .tr{display:grid;gap:3px}.pair .tr div{background:var(--paper);border-radius:4px;overflow:hidden}
+.pair .tr span{display:block;height:24px;line-height:24px;padding:0 8px;color:#fff;font-weight:bold;font-size:17px;white-space:nowrap}
+.sel{font:21px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.why{font-size:18px;color:var(--mute)}
+.fact b:not(.ft){display:inline;font-size:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stk th,.stk td{padding:6px 8px;font-size:18px}.stk td input{width:100%;min-width:80px}.stk .sel{min-width:170px}.stk .btn{padding:6px 12px}
+.gfat td,.gfat th{font-size:20px}
+.btn:disabled{opacity:.45;cursor:default}
+
+
+.sib{font-size:20px;margin:14px 0 0}
+#fcA .ctl,#fcX .ctl,#fcM .ctl{margin-bottom:10px}
+#fcA input,#fcX input,#fcM input{height:36px}
+.gauge .bar>span:first-child{font-size:18px}
+
+
+/* ---- this page ---- */
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:20px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.chk li i{font-style:normal;font-weight:bold;font-size:23px;line-height:1.2}
+.chk li.ok{border-color:var(--ok)}.chk li.ok i{color:var(--ok)}
+.chk li.bad{border-color:var(--red);background:var(--redbg)}.chk li.bad i{color:var(--red)}
+.chk li.ref{border-color:var(--amber)}.chk li.ref i{color:var(--amber)}
+.chk li.inf{border-color:var(--blue)}.chk li.inf i{color:var(--blue)}
+.chk small{display:block;color:var(--mute);font-size:16px}
+.sel2{font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dims{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:20px;color:var(--mute);margin:6px 0 12px}.dims b{color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-bottom:8px}.card ul{font-size:21px;margin:0}.card p{font-size:21px}
+.card .fix{border-left:4px solid var(--red);padding:6px 10px;background:var(--redbg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:20px;border-radius:4px;margin-top:10px}
+.cnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:10px 0 16px}
+.cn{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper)}
+.cn b{display:block;font-size:clamp(34px,3.4vw,48px);line-height:1.05;color:var(--blue)}.cn span{font-size:17px;color:var(--mute)}
+.cn.acc b{color:var(--red)}
+.hrow td:first-child{text-align:left;font-weight:bold}.hrow td{font-size:20px}.hrow td:nth-child(2){white-space:nowrap;font-weight:bold}.hrow td:nth-child(3),.hrow td:nth-child(4){text-align:left}
+.hrow tr.on td{background:var(--bluebg)}
+#elev,#pl{touch-action:pan-y}
+.fig.short{height:clamp(340px,50vh,540px)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}
+.unit{white-space:nowrap}
+.ctl>input[type=range]{width:100%;display:block}
+.bar>.bl{font-style:normal;font-size:18px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:normal}.stack td:empty{display:none}}
+
+.cnum{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.cn b{font-size:clamp(28px,2.6vw,37px)}
+#lay button{flex:0 1 auto}
+.chk li span{min-width:0}
+.check .tag{margin-left:4px}
+#sBars .bar,#stBars .bar{grid-template-columns:minmax(0,230px) minmax(0,1fr)}
+#sBars .bar em b{font-size:17px}
+
+/* tabs: all visible, wrapping, no scroll bar */
+nav.tabs{flex-wrap:wrap;overflow-x:visible;gap:0 2px;padding-top:4px;padding-bottom:2px}
+nav.tabs button{padding:10px 12px 8px;font-size:19px}
+
+/* ---- shared ---- */
+.big.sm{font-size:clamp(40px,4vw,60px)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:20px;margin:10px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:bold;text-align:right;white-space:nowrap}
+.tbln td,.tbln th{font-size:20px}.tbln td:first-child,.tbln th:first-child{text-align:left}
+.svgfoot{font-size:18px;color:var(--mute);margin-top:6px}
+.inline-num{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+.sfig{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:10px;margin:14px 0}
+.sfig svg{display:block;width:100%;height:auto}
+.sfig figcaption{font-size:18px;color:var(--mute);margin:8px 4px 2px}
+.kv{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.kv dd{white-space:normal}
+.big.sm{font-size:clamp(34px,3vw,48px);white-space:normal}
+
+
+/* ---- this page ---- */
+.fig.tall{height:clamp(520px,78vh,860px)}
+@media(max-width:600px){.fig.tall{height:560px}}
+.radar{display:block;width:100%;max-width:560px;height:auto;margin:auto}
+.crit{display:grid;gap:10px}
+.cr{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--bg)}
+.cr h3{font-size:21px;margin:0 0 4px}.cr p{font-size:18px;color:var(--mute);margin:0 0 6px}
+.cr .seg button{font-size:16px;min-height:40px;padding:4px 8px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;margin-top:14px}
+.pc{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);cursor:pointer;text-align:left;font:inherit;color:inherit;padding:0}
+.pc svg{display:block;width:100%;height:170px;background:var(--paper)}
+.pc div{padding:10px 14px;font-size:19px}.pc b{display:block;font-size:22px}
+.pc[aria-pressed=true]{outline:3px solid var(--red)}
+
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Facade design explorer</h1>
+  <p>Design a building face the way a design office does: set the bays, windows, spandrels and sunshades, and the page draws the elevation to scale and checks it against the Vietnamese rules in force: window-to-wall ratio and glass SHGC, fire strips between floors, guard heights, safety glass and how far a balcony may project over the sidewalk. Then test the composition, score the design against the ten criteria in the source PDF, follow the sun across the face, and plan how it will be cleaned. Every rule cited is the one in force on 6 Dec 2026.</p>
+  <div class="chips"><span class="chip">QCVN 04-3:2026/BXD energy efficiency (from 1 Feb 2027; QCVN 09:2017/BXD until then)</span><span class="chip">QCVN 06:2022/BXD + Amendment 1:2023 fire safety</span><span class="chip">QCVN 04:2021/BXD apartment buildings</span><span class="chip">QCVN 01:2026/BXD planning (from 1 Jan 2027)</span><span class="chip">Hanoi Decision 73/2024, HCMC Decision 81/2026 architecture rules</span><span class="chip">QCVN 10:2024/BXD accessibility</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Sister pages: <a href="../materials/" target="_blank" rel="noopener noreferrer">Architectural Materials</a>, <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation and Orientation</a>, <a href="../setback/" target="_blank" rel="noopener noreferrer">Setback Explorer</a>, <a href="../lighting/" target="_blank" rel="noopener noreferrer">Architectural Lighting</a>, <a href="../architecture-styles/" target="_blank" rel="noopener noreferrer">Architectural Styles</a>, <a href="../fire/" target="_blank" rel="noopener noreferrer">Fire Protection</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="studio" aria-selected="true">Facade studio</button>
+ <button role="tab" data-tab="comp" aria-selected="false">Composition</button>
+ <button role="tab" data-tab="review" aria-selected="false">Design review</button>
+ <button role="tab" data-tab="sun" aria-selected="false">Light and shadow</button>
+ <button role="tab" data-tab="systems" aria-selected="false">Facade systems</button>
+ <button role="tab" data-tab="rules" aria-selected="false">Vietnam rules</button>
+ <button role="tab" data-tab="maint" aria-selected="false">Maintenance access</button>
+ <button role="tab" data-tab="tips" aria-selected="false">Tips and facts</button>
+ <button role="tab" data-tab="check" aria-selected="false">PDF check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Standards and documents</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ STUDIO ============ -->
+<section class="tab on" id="studio" role="tabpanel">
+ <p class="lead">Pick a building type and the direction the face looks, then shape the bays and windows. The elevation and the section beside it redraw to scale with every dimension that a reviewer checks. The panel reports the window-to-wall ratio, the glass SHGC the energy code allows with your sunshade, the solid strip left between floors for fire, and the guard and glass checks.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig tall" id="figS"><svg id="svS" role="img" aria-label="Facade elevation and section, to scale"></svg></div>
+   <div class="legend"><span><b style="background:#9cc7df"></b>Glass</span><span><b style="background:var(--bldg)"></b>Solid wall or spandrel</span><span><b style="background:var(--amber)"></b>Sunshade or fin</span><span><i style="color:var(--red)"></i>Dimension checked</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>Building type</label><div class="seg" id="sType"></div></div>
+   <div class="ctl"><label>Facade faces</label><div class="seg" id="sOr"></div></div>
+   <div class="ctl"><label for="sN">Storeys above ground <span id="sNT"></span></label><input type="range" id="sN" min="2" max="20" step="1" value="6"></div>
+   <div class="ctl"><label for="sH">Floor-to-floor height <span id="sHT"></span></label><input type="range" id="sH" min="3" max="4.5" step="0.1" value="3.3"></div>
+   <div class="ctl"><label for="sB">Bays across the face <span id="sBT"></span></label><input type="range" id="sB" min="1" max="10" step="1" value="5"></div>
+   <div class="ctl"><label for="sBW">Bay width <span id="sBWT"></span></label><input type="range" id="sBW" min="2.4" max="9" step="0.1" value="4.2"></div>
+   <div class="ctl"><label for="sWW">Window width, share of the bay <span id="sWWT"></span></label><input type="range" id="sWW" min="20" max="100" step="5" value="60"></div>
+   <div class="ctl"><label for="sSill">Sill height above floor <span id="sSillT"></span></label><input type="range" id="sSill" min="0" max="1.5" step="0.05" value="0.9"></div>
+   <div class="ctl"><label for="sWH">Window height <span id="sWHT"></span></label><input type="range" id="sWH" min="0.8" max="3.6" step="0.05" value="1.8"></div>
+   <div class="ctl"><label>Sun shading</label><div class="seg" id="sShade"></div></div>
+   <div class="ctl"><label for="sD">Shade depth <span id="sDT"></span></label><input type="range" id="sD" min="0" max="1.5" step="0.05" value="0.6"></div>
+   <div class="ctl"><label for="sG">Glass SHGC (maker's data) <span id="sGT"></span></label><input type="range" id="sG" min="0.2" max="0.85" step="0.01" value="0.45"></div>
+   <label class="tog"><input type="checkbox" id="sBig" checked> Total floor area 2,500 m² or more (energy code applies)</label>
+   <label class="tog"><input type="checkbox" id="sSpr"> Sprinklers throughout</label>
+   <div class="result">
+    <div class="why">Window-to-wall ratio of this face</div>
+    <div class="big" id="sBig1">40 %</div>
+    <div class="verdict" id="sVer"></div>
+   </div>
+  </div>
+  <div class="ta"><ul class="chk" id="sChk"></ul></div>
+ </div>
+ <div class="terms">
+  <div class="term"><h3>Window-to-wall ratio (WWR)</h3><p>Glass and frame area divided by the gross wall area of that face, floor to roof. QCVN 04-3:2026 Table 1 sets the highest glass SHGC allowed for each WWR and direction.</p></div>
+  <div class="term"><h3>SHGC</h3><p>Solar heat gain coefficient: the share of the sun's heat that the glass lets through, 0 to 1. Clear 6 mm float is about 0.8; good solar-control low-E is 0.25 to 0.4.</p></div>
+  <div class="term"><h3>Projection factor (PF)</h3><p>Shade depth divided by the height from the sill to the underside of the shade. A deeper shade multiplies the allowed SHGC by factor A in Table 2.</p></div>
+  <div class="term"><h3>Spandrel</h3><p>The solid band between the head of one window and the sill of the window above. It is what slows a fire climbing the face from floor to floor.</p></div>
+ </div>
+</section>
+
+<!-- ============ COMPOSITION ============ -->
+<section class="tab" id="comp" role="tabpanel">
+ <p class="lead">The source PDF lists eight principles of design. Pick one: the large drawing shows the same five-storey block composed badly and well for that principle, with the lines that explain the difference. Then use the proportion tool to test a window or a whole face against classic ratios.</p>
+ <div class="pgrid" id="cGrid"></div>
+ <h2 class="sub" id="cTitle">Balance</h2>
+ <div class="split">
+  <div><div class="fig mid" id="figC"><svg id="svC" role="img" aria-label="Composition principle shown on two facades"></svg></div></div>
+  <div><div class="cards" style="margin-top:0"><div class="card"><h3>What it means</h3><p id="cDef"></p><h3>On a facade</h3><ul id="cHow"></ul><div class="vn" id="cVn"></div></div></div></div>
+ </div>
+ <h2 class="sub">Proportion tool</h2>
+ <p class="lead">Enter the width and height of a window, a bay or a whole face. The tool finds the nearest classic ratio and draws the rectangle with its regulating lines.</p>
+ <div class="split">
+  <div class="panel">
+   <div class="ctl"><label for="pW">Width <span id="pWT"></span></label><input type="range" id="pW" min="0.5" max="40" step="0.1" value="1.2"></div>
+   <div class="ctl"><label for="pH">Height <span id="pHT"></span></label><input type="range" id="pH" min="0.5" max="40" step="0.1" value="1.95"></div>
+   <div class="presets" id="pPre"></div>
+   <div class="result"><div class="why">Long side ÷ short side</div><div class="big sm" id="pBig"></div><div class="verdict" id="pVer"></div></div>
+  </div>
+  <div><div class="fig mid" id="figP"><svg id="svP" role="img" aria-label="Rectangle with regulating lines"></svg></div></div>
+ </div>
+</section>
+
+<!-- ============ REVIEW ============ -->
+<section class="tab" id="review" role="tabpanel">
+ <p class="lead">The source PDF gives ten criteria for a good facade. Score your design on each, honestly, from 0 (not addressed) to 3 (well resolved). The chart shows the shape of the design; the panel names the weakest criteria and the questions a reviewer will ask about them.</p>
+ <div class="split">
+  <div class="crit" id="rList"></div>
+  <div class="panel">
+   <svg class="radar" id="svR" viewBox="0 0 760 520" role="img" aria-label="Radar chart of the ten criteria"></svg>
+   <div class="result"><div class="why">Overall score</div><div class="big" id="rBig"></div><div class="verdict" id="rVer"></div><div id="rWeak"></div></div>
+   <div class="presets" id="rPre" style="margin-top:12px"></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ SUN ============ -->
+<section class="tab" id="sun" role="tabpanel">
+ <p class="lead">Light and shadow give a face its depth. Pick a city, the direction of the face, a month and an hour: the section shows the sun's vertical shadow angle and how far the shadow of a slab edge, shade or recess runs down the wall. The plan shows the horizontal shadow of a vertical fin.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig tall" id="figU"><svg id="svU" role="img" aria-label="Section and plan with sun shadows"></svg></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>City</label><div class="seg" id="uCity"></div></div>
+   <div class="ctl"><label for="uAz">Facade faces <span id="uAzT"></span></label><input type="range" id="uAz" min="0" max="345" step="15" value="270"></div>
+   <div class="ctl"><label for="uMon">Month (15th) <span id="uMonT"></span></label><input type="range" id="uMon" min="1" max="12" step="1" value="4"></div>
+   <div class="ctl"><label for="uHr">Solar time <span id="uHrT"></span></label><input type="range" id="uHr" min="6" max="18" step="0.25" value="15"></div>
+   <div class="ctl"><label for="uP">Projection depth (shade, slab edge or recess) <span id="uPT"></span></label><input type="range" id="uP" min="0.1" max="2" step="0.05" value="0.6"></div>
+   <div class="ctl"><label for="uF">Fin depth <span id="uFT"></span></label><input type="range" id="uF" min="0" max="1.2" step="0.05" value="0.4"></div>
+   <div class="result"><div class="why">Shadow cast down the wall</div><div class="big" id="uBig"></div><div class="verdict" id="uVer"></div></div>
+  </div>
+  <div class="ta"><div class="scroll"><table class="tbln" id="uTab"></table></div><p class="svgfoot">Hours when the sun is on this face in the chosen month, and how deep the projection would have to be to shade a 1.8 m window fully. A dash means the sun is behind the face. Times are solar time; clock time in Vietnam is within about 30 minutes in the south and 25 in the north.</p></div>
+ </div>
+</section>
+
+<!-- ============ SYSTEMS ============ -->
+<section class="tab" id="systems" role="tabpanel">
+ <p class="lead">The PDF asks for durable materials, performance and low maintenance. These are the facade systems used in Vietnam, compared on the points that decide a choice. Pick what matters; the table sorts and highlights. Scores are a design-office judgement on a 1 to 5 scale, not test results.</p>
+ <div class="ctl"><label>Sort by</label><div class="seg" id="ySort"></div></div>
+ <div class="scroll"><table class="cmp stack" id="yTab"></table></div>
+ <div class="cards" id="yCards"></div>
+</section>
+
+<!-- ============ RULES ============ -->
+<section class="tab" id="rules" role="tabpanel">
+ <p class="lead">What the Vietnamese rules say about a facade. Start with the projection check for a building on the street, then read the rules by topic.</p>
+ <h2 class="sub" style="margin-top:0">How far may a balcony or sunshade project over the sidewalk?</h2>
+ <div class="calc">
+  <div class="fa"><div class="fig mid" id="figJ"><svg id="svJ" role="img" aria-label="Section through street, sidewalk and projecting balcony"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>City rule</label><div class="seg" id="jCity"></div></div>
+   <div class="ctl"><label for="jR">Road width (lộ giới) <span id="jRT"></span></label><input type="range" id="jR" min="4" max="40" step="0.5" value="13"></div>
+   <div class="ctl"><label for="jS">Sidewalk width <span id="jST"></span></label><input type="range" id="jS" min="0" max="8" step="0.25" value="3"></div>
+   <div class="ctl"><label for="jB">Building setback from the red line <span id="jBT"></span></label><input type="range" id="jB" min="0" max="6" step="0.5" value="0"></div>
+   <div class="ctl"><label for="jP">Proposed projection <span id="jPT"></span></label><input type="range" id="jP" min="0" max="2" step="0.05" value="1.2"></div>
+   <div class="ctl"><label for="jZ">Height of its underside above the sidewalk <span id="jZT"></span></label><input type="range" id="jZ" min="2" max="6" step="0.1" value="3.6"></div>
+   <div class="result"><div class="why">Largest projection past the red line</div><div class="big" id="jBig"></div><div class="verdict" id="jVer"></div></div>
+  </div>
+ </div>
+ <div class="cards" id="ruleCards"></div>
+</section>
+
+<!-- ============ MAINTENANCE ============ -->
+<section class="tab" id="maint" role="tabpanel">
+ <p class="lead">"Consider access for cleaning and maintenance" is the PDF's last criterion, and the one most often forgotten until the building is finished. Set the height and type of the face: the panel proposes an access method, the fixings to build in from the start, and a cleaning cycle.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig mid" id="figM"><svg id="svM" role="img" aria-label="Maintenance access method drawn against the facade"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label for="mH">Facade height <span id="mHT"></span></label><input type="range" id="mH" min="4" max="200" step="1" value="45"></div>
+   <div class="ctl"><label>Facade type</label><div class="seg" id="mT"></div></div>
+   <div class="ctl"><label>Ground at the foot of the face</label><div class="seg" id="mG"></div></div>
+   <div class="ctl"><label>Setting</label><div class="seg" id="mE"></div></div>
+   <div class="result"><div class="why">Recommended access</div><div class="big sm" id="mBig" style="font-size:clamp(28px,2.4vw,36px)"></div><div class="verdict" id="mVer"></div></div>
+  </div>
+  <div class="ta"><ul class="chk" id="mChk"></ul></div>
+ </div>
+</section>
+
+<!-- ============ TIPS ============ -->
+<section class="tab" id="tips" role="tabpanel">
+ <p class="lead">Practical tips, facts and common myths about facades in Vietnam's climate. Tap a card to turn it.</p>
+ <div class="seg" id="tFil"></div>
+ <div class="flip" id="tCards"></div>
+ <h2 class="sub">Facade design checklist before issue</h2>
+ <ul class="check" id="tChk"></ul><p class="why" id="tChkN"></p>
+</section>
+
+<!-- ============ CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <p class="lead">Each claim in the source PDF "Facades Building Design" checked against current standards and practice. <span class="st ok">Correct</span> agrees; <span class="st fix">Corrected</span> the PDF is wrong or misleading; <span class="st up">Added</span> the PDF omits something important; <span class="st ver">Verify</span> not confirmed against an official text.</p>
+ <div class="scroll"><table class="src stack"><thead><tr><th>PDF says</th><th>Correct statement</th><th>Status</th></tr></thead><tbody id="srcBody"></tbody></table></div>
+</section>
+
+<!-- ============ DOCS ============ -->
+<section class="tab" id="docs" role="tabpanel">
+ <p class="lead">The rules that shape a facade in Vietnam, and where to read them.</p>
+ <div class="scroll"><table class="codes stack"><thead><tr><th>Document</th><th>What it controls on the facade</th><th>Status on 6 Dec 2026</th></tr></thead><tbody>
+  <tr><td>QCVN 04-3:2026/BXD</td><td>Energy-efficient buildings of 2,500 m² floor area or more: SHGC limits by window-to-wall ratio and direction (Table 1), credit for shading by projection factor (Table 2), wall and roof thermal resistance.</td><td>Issued by Circular 61/2026/TT-BXD; in force 1 Feb 2027. Replaces QCVN 09:2017/BXD; projects already appraised may stay on QCVN 09:2017.</td></tr>
+  <tr><td>QCVN 09:2017/BXD</td><td>The same envelope rules (OTTV-free prescriptive SHGC by WWR) for buildings of 2,500 m² or more.</td><td>In force until 31 Jan 2027.</td></tr>
+  <tr><td>QCVN 06:2022/BXD</td><td>Fire classes of external wall finishes (Ch, BC, LT, SK, ĐT); fire belts and strips on external walls between compartments and floors (cl. 4.32 and 4.33); fire-fighter access openings on the face (cl. 6.3); spacing between buildings by unprotected openings (Appendix E).</td><td>In force with Amendment 1:2023 (Circular 09/2023/TT-BXD); consolidated text 92/VBHN-BXD (2026).</td></tr>
+  <tr><td>QCVN 04:2021/BXD</td><td>Apartment buildings: loggia and balcony guards and window openings at least 1.4 m from the floor (2.2.12); only sliding or tilt windows with a safety stay (2.2.11); natural light and air to habitable rooms.</td><td>In force; consolidated text 95/VBHN-BXD (2026).</td></tr>
+  <tr><td>QCVN 01:2026/BXD</td><td>Projections past the red line must not block traffic, pedestrians, trees, utilities or fire access, never pass the red line where the building is set back, and follow the local architecture rules (cl. 2.5.7).</td><td>Issued by Circular 46/2026/TT-BXD; in force 1 Jan 2027. QCVN 01:2021/BXD until then.</td></tr>
+  <tr><td>Hanoi Decision 73/2024/QĐ-UBND</td><td>Hanoi architecture rules: balconies and sunshades past the red line 0.9 m (road under 12 m), 1.2 m (12 to 19 m), 1.4 m (over 19 m), nothing below 3.5 m; facade colours, signs and air-conditioner units on street faces.</td><td>In force since 10 Jan 2025.</td></tr>
+  <tr><td>HCMC Decision 81/2026/QĐ-UBND</td><td>Ho Chi Minh City architecture rules, including facades, projections and signs on street faces.</td><td>In force since 29 Oct 2026; replaces Decision 56/2021. Balcony figures not confirmed here <span class="flag">Verify</span></td></tr>
+  <tr><td>Law on Architecture 40/2019/QH14, Decree 85/2020/NĐ-CP</td><td>Local architecture management rules (quy chế quản lý kiến trúc) and the duty to follow them in permits; protected architecture works.</td><td>In force (as amended).</td></tr>
+  <tr><td>Law on Advertising 2012 (amended by Law 75/2025/QH15)</td><td>Shop signs on facades (Art. 34): horizontal sign at most 2 m high and no longer than the frontage; vertical sign at most 1 m wide and 4 m high and not above the storey it is on.</td><td>Amending law in force 1 Jan 2026; sign sizes as in the 2012 text <span class="flag">Verify</span></td></tr>
+  <tr><td>QCVN 10:2024/BXD</td><td>Accessible entrances: level or ramped approach, door widths, contrast and signs.</td><td>In force since 1 Feb 2025.</td></tr>
+  <tr><td>QCVN 16:2023/BXD</td><td>Conformity of glass, cladding boards, stone and paint products used on the face.</td><td>In force; consolidated 138/VBHN-BXD (2026).</td></tr>
+  <tr><td>TCVN 7505:2005</td><td>Use of glass in buildings: selection and installation, safety glass in places of human impact.</td><td>In force.</td></tr>
+ </tbody></table></div>
+ <div class="links">
+  <div class="lk"><h3>Regulations</h3><ul>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/61-bxd.signed.pdf" target="_blank" rel="noopener noreferrer">Circular 61/2026/TT-BXD, QCVN 04-3:2026/BXD</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/92-vbhn-bxd.signed.pdf" target="_blank" rel="noopener noreferrer">QCVN 06:2022/BXD consolidated, 92/VBHN-BXD</a></li>
+   <li><a href="https://hethongphapluat.com/quyet-dinh-73-2024-qd-ubnd-ve-quy-che-quan-ly-kien-truc-thanh-pho-ha-noi.html" target="_blank" rel="noopener noreferrer">Hanoi Decision 73/2024/QĐ-UBND, architecture rules</a></li>
+   <li><a href="https://thuvienphapluat.vn/van-ban/Thuong-mai/Luat-Quang-cao-sua-doi-2025-so-75-2025-QH15-555035.aspx" target="_blank" rel="noopener noreferrer">Law 75/2025/QH15 amending the Law on Advertising</a></li>
+  </ul></div>
+  <div class="lk"><h3>Guidance</h3><ul>
+   <li><a href="https://www.iea.org/policies/30504-national-technical-regulation-on-energy-efficiency-buildings-qcvn-092017bxd" target="_blank" rel="noopener noreferrer">QCVN 09:2017/BXD summary (IEA)</a></li>
+   <li><a href="https://www.wbdg.org/guides-specifications/building-envelope-design-guide" target="_blank" rel="noopener noreferrer">WBDG building envelope design guide</a></li>
+   <li><a href="https://www.cwct.co.uk/" target="_blank" rel="noopener noreferrer">Centre for Window and Cladding Technology</a></li>
+  </ul></div>
+  <div class="lk"><h3>Sister pages</h3><ul>
+   <li><a href="../materials/" target="_blank" rel="noopener noreferrer">Architectural Materials: cladding and glass</a></li>
+   <li><a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation and Orientation: sun and shading</a></li>
+   <li><a href="../setback/" target="_blank" rel="noopener noreferrer">Setback Explorer: red line and projections</a></li>
+   <li><a href="../lighting/" target="_blank" rel="noopener noreferrer">Architectural Lighting: facade lighting</a></li>
+  </ul></div>
+ </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz"><div class="why" id="qN"></div><div class="progress"><div id="qP"></div></div><div class="q" id="qQ"></div><div id="qO"></div><div id="qF"></div><button class="btn dark" id="qNext" hidden>Next question</button></div>
+</section>
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> Source PDF "Facades Building Design"; QCVN 04-3:2026/BXD (Circular 61/2026/TT-BXD) and QCVN 09:2017/BXD; QCVN 06:2022/BXD with Amendment 1:2023 (92/VBHN-BXD, 2026); QCVN 04:2021/BXD; QCVN 01:2026/BXD; Hanoi Decision 73/2024/QĐ-UBND; HCMC Decision 81/2026/QĐ-UBND; Law on Advertising 2012 and Law 75/2025/QH15; QCVN 10:2024/BXD; TCVN 7505:2005. Links in Standards and documents.</p>
+ <p style="margin:0">Checked on 6 Dec 2026. This page is a learning aid, not a design calculation. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text. Drawings are to scale where they show dimensions.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const f1=v=>(Math.round(v*10)/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=v=>(Math.round(v*100)/100).toFixed(2);
+const VER='<span class="flag">Verify</span>',PRA='<span class="tag typ">Practice</span>',REQ=t=>`<span class="tag req">${t}</span>`;
+const DRAW={},INIT=[];
+/* svg helpers: S(w,h) returns builder; dimension line with ticks */
+const NS='http://www.w3.org/2000/svg';
+const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o}>${t}</text>`;
+const dimH=(x1,x2,y,t,c='var(--red)')=>`<g stroke="${c}" stroke-width="2"><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/><line x1="${x1}" y1="${y-7}" x2="${x1}" y2="${y+7}"/><line x1="${x2}" y1="${y-7}" x2="${x2}" y2="${y+7}"/></g><text x="${(x1+x2)/2}" y="${y-8}" text-anchor="middle" font-size="17" font-weight="bold" fill="${c}" class="halo">${t}</text>`;
+const dimV=(x,y1,y2,t,c='var(--red)',side=1)=>`<g stroke="${c}" stroke-width="2"><line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/><line x1="${x-7}" y1="${y1}" x2="${x+7}" y2="${y1}"/><line x1="${x-7}" y1="${y2}" x2="${x+7}" y2="${y2}"/></g><text x="${x+side*10}" y="${(y1+y2)/2+6}" text-anchor="${side>0?'start':'end'}" font-size="17" font-weight="bold" fill="${c}" class="halo">${t}</text>`;
+const seg=(id,opts,val,cb)=>{const el=$(id);el.setAttribute('role','radiogroup');el.innerHTML=opts.map(o=>`<button role="radio" data-v="${o[0]}" aria-checked="${o[0]==val}">${o[1]}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(q=>q.setAttribute('aria-checked',q===b));cb(b.dataset.v)})};
+const rng=(id,cb)=>{const r=$(id),n=$(id+'n');const go=v=>{r.value=v;if(n)n.value=v;cb(+v)};r.addEventListener('input',()=>go(r.value));if(n)n.addEventListener('change',()=>go(clamp(+n.value,+r.min,+r.max)));};
+/* ================= SHARED SUN + ENERGY TABLES (same as Ventilation page) ================= */
+const R=Math.PI/180;
+const T1=[[20,.90,.90,.80],[30,.64,.70,.58],[40,.50,.56,.46],[50,.40,.45,.38],[60,.33,.39,.32],[70,.27,.33,.27],[80,.23,.28,.23],[90,.20,.25,.20],[100,.17,.22,.17]];
+const T2=[[0.1,1.23,1.20,1.09],[0.2,1.43,1.39,1.19],[0.3,1.56,1.39,1.30],[0.4,1.64,1.39,1.41],[0.5,1.69,1.39,1.54],[0.6,1.75,1.39,1.64],[0.7,1.79,1.39,1.75],[0.8,1.82,1.39,1.85],[0.9,1.85,1.39,1.96],[1.0,1.85,1.39,2.08]];
+const col=o=>o==='North'?1:o==='South'?2:3;
+function shgcMax(wwr,o){const c=col(o);if(wwr<=20)return T1[0][c];for(let i=1;i<T1.length;i++){if(wwr<=T1[i][0]){const a=T1[i-1],b=T1[i],t=(wwr-a[0])/(b[0]-a[0]);return a[c]+t*(b[c]-a[c])}}return T1[T1.length-1][c]}
+function factorA(pf,o){if(pf<0.1)return 1;const c=col(o);let row=T2[0];T2.forEach(r=>{if(pf>=r[0]-1e-9)row=r});return row[c]}
+const norm=a=>((a%360)+360)%360,adiff=(a,b)=>{const d=Math.abs(norm(a)-norm(b));return Math.min(d,360-d)};
+const q04=az=>adiff(az,0)<=22.5?'North':adiff(az,180)<=22.5?'South':'Other';
+const decl=n=>23.45*Math.sin(R*360*(284+n)/365);
+function sun(lat,n,h){const d=decl(n)*R,p=lat*R,H=(h-12)*15*R;const sa=Math.sin(p)*Math.sin(d)+Math.cos(p)*Math.cos(d)*Math.cos(H);const alt=Math.asin(clamp(sa,-1,1));const E=-Math.cos(d)*Math.sin(H),N=Math.cos(p)*Math.sin(d)-Math.sin(p)*Math.cos(d)*Math.cos(H);return{alt:alt/R,az:norm(Math.atan2(E,N)/R)}}
+const MDAY=[15,46,74,105,135,166,196,227,258,288,319,349],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const CITIES={hcm:['Ho Chi Minh City',10.8],dn:['Da Nang',16.05],hn:['Hanoi',21.0]};
+const DIRN=a=>['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(norm(a)/22.5)%16];
+const li=(c,t,r)=>`<li class="${c}"><i>${c==='ok'?'✓':c==='bad'?'✕':c==='ref'?'!':'i'}</i><span>${t}${r?`<small>${r}</small>`:''}</span></li>`;
+const GL='#9cc7df';
+
+/* ================= STUDIO ================= */
+const S={type:'apt',or:'W',n:6,h:3.3,b:5,bw:4.2,ww:60,sill:0.9,wh:1.8,shade:'over',d:0.6,g:0.45,big:true,spr:false};
+const TYPES=[['house','Townhouse'],['apt','Apartment'],['office','Office'],['hotel','Hotel']];
+const ORS=[['N','North',0],['E','East',90],['S','South',180],['W','West',270]];
+const SHADES=[['none','None'],['over','Overhang'],['fins','Fins'],['egg','Egg-crate'],['screen','Screen']];
+function studio(){
+ const svg=$('svS'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+ const n=S.n,h=S.h,nb=S.b,bw=S.bw,Wt=nb*bw,par=1.0,Ht=n*h+par;
+ const whE=Math.min(S.wh,h-S.sill-0.15),ww=bw*S.ww/100,spand=h-whE;
+ const secW=Math.max(300,W*0.32),padL=130,padT=40,padB=70;
+ const k=Math.min((W-secW-padL-60)/Wt,(H-padT-padB)/Ht);
+ const x0=padL,gy=H-padB,X=m=>x0+m*k,Y=m=>gy-m*k;
+ let o=`<rect x="0" y="${gy}" width="${W}" height="${H-gy}" fill="var(--soil)" opacity=".35"/><line x1="0" y1="${gy}" x2="${W}" y2="${gy}" stroke="var(--ink)" stroke-width="2"/>`;
+ o+=`<rect x="${X(0)}" y="${Y(Ht)}" width="${Wt*k}" height="${Ht*k}" fill="var(--bldg)" stroke="var(--ink)" stroke-width="2"/>`;
+ for(let i=0;i<n;i++){const fl=i*h;
+  if(i>0)o+=`<line x1="${X(0)}" y1="${Y(fl)}" x2="${X(Wt)}" y2="${Y(fl)}" stroke="var(--ink)" stroke-width=".8" stroke-dasharray="4 4" opacity=".5"/>`;
+  for(let j=0;j<nb;j++){const bx=j*bw+(bw-ww)/2;
+   o+=`<rect x="${X(bx)}" y="${Y(fl+S.sill+whE)}" width="${ww*k}" height="${whE*k}" fill="${GL}" stroke="var(--ink)" stroke-width="1.2"/>`;
+   if(ww>1.6)o+=`<line x1="${X(bx+ww/2)}" y1="${Y(fl+S.sill+whE)}" x2="${X(bx+ww/2)}" y2="${Y(fl+S.sill)}" stroke="var(--ink)" stroke-width=".8"/>`;
+   if((S.shade==='over'||S.shade==='egg')&&S.d>0)o+=`<rect x="${X(bx-0.1)}" y="${Y(fl+S.sill+whE+0.12)}" width="${(ww+0.2)*k}" height="${Math.max(2,0.12*k)}" fill="var(--amber)"/>`;
+   if((S.shade==='fins'||S.shade==='egg')&&S.d>0){o+=`<rect x="${X(bx-0.1)}" y="${Y(fl+S.sill+whE+0.12)}" width="${Math.max(2,0.08*k)}" height="${(whE+0.12)*k}" fill="var(--amber)"/><rect x="${X(bx+ww+0.02)}" y="${Y(fl+S.sill+whE+0.12)}" width="${Math.max(2,0.08*k)}" height="${(whE+0.12)*k}" fill="var(--amber)"/>`}
+  }}
+ if(S.shade==='screen')o+=`<rect x="${X(0)}" y="${Y(n*h)}" width="${Wt*k}" height="${(n*h-0.0)*k}" fill="url(#hatchS)" opacity=".7"/>`;
+ o=`<defs><pattern id="hatchS" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V10" stroke="var(--amber)" stroke-width="3"/></pattern></defs>`+o;
+ // dims on elevation: top floor bay
+ const tf=(n-1)*h,j0=Math.min(1,nb-1),bx0=j0*bw+(bw-ww)/2;
+ o+=dimH(X(j0*bw),X((j0+1)*bw),Y(Ht)-14,`bay ${f2(bw)} m`,'var(--blue)');
+ o+=dimH(X(bx0),X(bx0+ww),Y(tf+S.sill)+20,`${f2(ww)} m`);
+ o+=dimH(X(0),X(Wt),gy+34,`face ${f1(Wt)} m`,'var(--ink)');
+ o+=dimV(X(0)-36,Y(0),Y(n*h),`${f1(n*h)} m`,'var(--ink)',-1);
+ o+=dimV(X(0)-12,Y(tf),Y(tf+S.sill),`sill ${f2(S.sill)}`,'var(--red)',-1);
+ // section
+ const xs0=X(Wt)+40,sk=Math.min((H-padT-padB-40)/(2*h+0.4),(W-xs0-150)/4),sx=xs0+1.6*sk,yb=gy-10;const S2=m=>yb-m*sk;
+ o+=`<text x="${xs0}" y="${S2(2*h)-24}" font-size="17" font-weight="bold" fill="var(--ink)">Section, two typical floors</text>`;
+ for(let i=0;i<2;i++){const fl=i*h;
+  o+=`<rect x="${sx-0.25*sk}" y="${S2(fl)}" width="${(2.4)*sk}" height="${0.2*sk}" fill="var(--road)"/>`;if(i===1)o+=`<rect x="${sx-0.25*sk}" y="${S2(2*h)}" width="${(2.4)*sk}" height="${0.2*sk}" fill="var(--road)"/>`;
+  o+=`<rect x="${sx-0.25*sk}" y="${S2(fl+S.sill)}" width="${0.22*sk}" height="${(S.sill)*sk}" fill="#c9ccc8" stroke="var(--ink)"/>`;
+  o+=`<rect x="${sx-0.2*sk}" y="${S2(fl+S.sill+whE)}" width="${0.12*sk}" height="${whE*sk}" fill="${GL}" stroke="var(--ink)"/>`;
+  o+=`<rect x="${sx-0.25*sk}" y="${S2(fl+h)}" width="${0.22*sk}" height="${(h-S.sill-whE)*sk}" fill="#c9ccc8" stroke="var(--ink)"/>`;
+  if((S.shade==='over'||S.shade==='egg')&&S.d>0)o+=`<rect x="${sx-(0.25+S.d)*sk}" y="${S2(fl+S.sill+whE+0.12)}" width="${S.d*sk}" height="${0.1*sk}" fill="var(--amber)"/>`;
+  if(S.shade==='screen')o+=`<line x1="${sx-(0.25+Math.max(S.d,0.3))*sk}" y1="${S2(fl+h)}" x2="${sx-(0.25+Math.max(S.d,0.3))*sk}" y2="${S2(fl)}" stroke="var(--amber)" stroke-width="4" stroke-dasharray="6 4"/>`;
+ }
+ o+=`<line x1="${sx-1.5*sk}" y1="${S2(h)}" x2="${sx+2.4*sk}" y2="${S2(h)}" stroke="var(--mute)" stroke-dasharray="3 3"/>`;
+ o+=dimV(sx+2.4*sk+10,S2(h+S.sill),S2(S.sill+whE),`spandrel ${f2(spand)} m`,spand>=1.2?'var(--ok)':'var(--red)',1);
+ o+=dimV(sx+2.4*sk+10,S2(h),S2(0),`${f2(h)} m`,'var(--blue)',1);
+ if((S.shade==='over'||S.shade==='egg')&&S.d>0)o+=dimH(sx-(0.25+S.d)*sk,sx-0.25*sk,S2(h+S.sill+whE+0.12)-12,`${f2(S.d)} m`,'var(--amber)');
+ o+=`<text x="${sx-0.9*sk}" y="${S2(0)+30}" font-size="15" fill="var(--mute)" text-anchor="middle">outside</text><text x="${sx+1.4*sk}" y="${S2(0)+30}" font-size="15" fill="var(--mute)" text-anchor="middle">inside</text>`;
+ svg.innerHTML=o;
+ // ---- checks
+ const wwr=100*n*nb*ww*whE/(Wt*n*h),or=ORS.find(x=>x[0]===S.or),oq=q04(or[2]);
+ const horiz=S.shade==='over'||S.shade==='egg';const pf=horiz?S.d/(whE+0.12):0,A=horiz?factorA(pf,oq):1,base=shgcMax(wwr,oq),lim=Math.min(1,base*A),pass=S.g<=lim+1e-9;
+ $('sBig1').textContent=f0(wwr)+' %';$('sBig1').className='big'+(wwr<=40?' zero':'');
+ $('sVer').innerHTML=`Glass ${f2(ww)} × ${f2(whE)} m in ${nb*n} openings on a ${f1(Wt)} × ${f1(n*h)} m face.${S.wh>whE+1e-6?` Window height trimmed to ${f2(whE)} m to fit under the slab.`:''}`;
+ const c=[];
+ if(S.big)c.push(li(pass?'ok':'bad',`SHGC ${f2(S.g)} against a limit of ${f2(lim)} (${f2(base)} for ${f0(wwr)} % WWR facing ${oq==='Other'?'east or west':oq.toLowerCase()}${horiz&&A>1?`, × ${f2(A)} for PF ${f2(pf)}`:''})${pass?'':`: choose glass of SHGC ${f2(lim)} or less, add a deeper shade, or cut the glass`}`,'QCVN 04-3:2026, Tables 1 and 2 (QCVN 09:2017 until 1 Feb 2027)'));
+ else c.push(li('inf',`Energy code not triggered under 2,500 m², but SHGC ${f2(S.g)} vs the ${f2(lim)} the code would ask is a good target`,'QCVN 04-3:2026 scope'));
+ if(S.shade==='fins')c.push(li('inf','Fins block low east and west sun but earn no credit in this simple PF check; Table 2 credit is shown for horizontal shades only '+VER,'QCVN 04-3:2026, Table 2'));
+ if(S.shade==='screen')c.push(li('inf',`A screen 50 % open cuts direct sun by about half; at ${f2(S.d)} m off the glass it also leaves a cleaning gap. Code credit needs a calculation ${VER}`,'Practice'));
+ if(oq==='Other'&&(S.shade==='over'||S.shade==='none'))c.push(li('ref',`East and west faces get low sun that an overhang cannot stop: fins, egg-crate or screens work better here`,'Light and shadow tab'));
+ c.push(li(spand>=1.2?'ok':S.spr&&spand>=0.8?'ref':'ref',`Solid strip between floors ${f2(spand)} m. ${spand>=1.2?'Meets the 1.2 m strip commonly required between storeys':'Under 1.2 m: check whether QCVN 06 cl. 4.32 to 4.33 need a fire strip on this building, or use a projecting slab or fire-rated spandrel glass'} ${VER}`,'QCVN 06:2022, cl. 4.32 to 4.33 and Table 4 note 6'));
+ if(S.type==='apt')c.push(li(S.sill>=1.4?'ok':'bad',`Sill ${f2(S.sill)} m: ${S.sill>=1.4?'openings start at 1.4 m or more':'opening parts below 1.4 m need fixed glass or a guard to 1.4 m; windows must be sliding or tilt with a safety stay'}`,'QCVN 04:2021, 2.2.11 and 2.2.12'));
+ else c.push(li(S.sill>=0.9?'ok':'ref',`Sill ${f2(S.sill)} m: ${S.sill>=0.9?'at guard height or above':'add a guard or a fixed, safety-glazed lower panel to about 0.9 to 1.1 m where people could fall'}`,S.type==='house'?'TCVN 13967:2024 (guards ≥ 0.9 m) and practice':'Practice'));
+ c.push(li(S.sill>=0.8?'ok':'ref',`${S.sill<0.8?'Glass reaches within 0.8 m of the floor: use toughened or laminated safety glass and mark large panes':'Glass starts above the 0.8 m human-impact zone'}`,'TCVN 7505:2005; practice'));
+ const r=Math.max(ww,whE)/Math.min(ww,whE),near=[[1,'square'],[1.414,'√2'],[1.5,'2:3'],[1.618,'golden']].reduce((a,b)=>Math.abs(b[0]-r)<Math.abs(a[0]-r)?b:a);
+ c.push(li('inf',`Window ${ww>whE?'landscape':'portrait'} ${f2(r)} : 1, nearest ${near[1]} (${f2(near[0])}). ${nb} bays ${nb%2?'(odd count: a natural centre bay for the entrance)':'(even count: a pier sits on the centre line)'}`,'Composition tab'));
+ if(S.type==='house')c.push(li('inf','On a street front, balconies and sunshades above 3.5 m may project past the red line only as the city rule allows','Vietnam rules tab'));
+ $('sChk').innerHTML=c.join('');
+}
+function studioUI(){
+ seg('sType',TYPES,S.type,v=>{S.type=v;studio()});seg('sOr',ORS,S.or,v=>{S.or=v;studio()});seg('sShade',SHADES,S.shade,v=>{S.shade=v;studio()});
+ const bind=(id,k,fmt)=>{const r=$(id),t=$(id+'T');const go=()=>{S[k]=+r.value;t.textContent=fmt(S[k]);studio()};r.addEventListener('input',go);t.textContent=fmt(S[k])};
+ bind('sN','n',v=>v+' storeys');bind('sH','h',v=>f1(v)+' m');bind('sB','b',v=>v+' bays');bind('sBW','bw',v=>f1(v)+' m');bind('sWW','ww',v=>v+' %');bind('sSill','sill',v=>f2(v)+' m');bind('sWH','wh',v=>f2(v)+' m');bind('sD','d',v=>f2(v)+' m');bind('sG','g',v=>f2(v));
+ $('sBig').addEventListener('change',e=>{S.big=e.target.checked;studio()});$('sSpr').addEventListener('change',e=>{S.spr=e.target.checked;studio()});
+}
+DRAW.studio=studio;INIT.push(studioUI);
+
+/* ================= COMPOSITION ================= */
+/* fac: draws a facade block. o={x,y,w,h,n,cols:[rel widths],win:(r,c)=>({w:0..1,h:0..1,f:fill,dy}) ,bg,bands:[{r,f}]} */
+function fac(o){const tot=o.cols.reduce((a,b)=>a+b,0),fh=o.h/o.n;let s=`<rect x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}" fill="${o.bg||'var(--bldg)'}" stroke="var(--ink)" stroke-width="2"/>`;
+ (o.bands||[]).forEach(b=>{s+=`<rect x="${o.x}" y="${o.y+o.h-(b.r+1)*fh}" width="${o.w}" height="${fh}" fill="${b.f}" opacity="${b.o||1}"/>`});
+ for(let r=0;r<o.n;r++){let cx=o.x;o.cols.forEach((cw,c)=>{const bw=o.w*cw/tot,q=o.win(r,c);if(q){const ww=bw*q.w,wh=fh*q.h,wx=cx+(bw-ww)/2+(q.dx||0)*bw,wy=o.y+o.h-(r+1)*fh+(fh-wh)/2+(q.dy||0)*fh;s+=`<rect x="${wx}" y="${wy}" width="${ww}" height="${wh}" fill="${q.f||GL}" stroke="var(--ink)" stroke-width="1"/>`;if(q.bal)s+=`<rect x="${wx-3}" y="${wy+wh-2}" width="${ww+6}" height="5" fill="var(--ink)"/>`}cx+=bw})}
+ return s}
+const rnd=(i)=>{const x=Math.sin(i*99.1)*43758.5;return x-Math.floor(x)};
+const PR=[
+ {id:'bal',n:'Balance',d:'The distribution of visual weight: colour, texture, mass and openings. Symmetry gives formal balance; asymmetry balances unequal parts around a pivot, like a steelyard.',how:['Find the visual centre: entrance, tower or central bay.','Heavy, dark or solid parts low and near the centre; light and open parts high and at the edges.','An asymmetric face needs a counterweight: a tall narrow mass against a long low one.'],vn:'Townhouse rows in Vietnam are narrow (4 to 5 m): balance usually means a calm symmetric front with the stair bay as the one accent.',
+  draw:(x,y,w,h,g)=>g?fac({x,y,w,h,n:5,cols:[1,1,1,1,1],win:(r,c)=>({w:.6,h:.55}),bands:[{r:0,f:'var(--road)',o:.5}]})+`<line x1="${x+w/2}" y1="${y-10}" x2="${x+w/2}" y2="${y+h+10}" stroke="var(--red)" stroke-dasharray="6 4" stroke-width="2"/>`:fac({x,y,w,h,n:5,cols:[1,1,1,1,1],win:(r,c)=>c>=3&&r>=3?{w:.95,h:.9,f:'var(--road)'}:c<2?{w:.3,h:.4}:{w:.6,h:.55}})},
+ {id:'emp',n:'Emphasis',d:'The part of the design that catches the eye first. On a facade it should be the entrance, the public room or the landmark top, not a random corner.',how:['Mark the entrance with a change of scale, depth, colour or a canopy.','Keep only one or two points of emphasis; many accents cancel out.','Make the emphasis readable from the street at walking pace.'],vn:'QCVN 10:2024/BXD also wants the accessible entrance easy to find: emphasis is a usability tool, not only style.',
+  draw:(x,y,w,h,g)=>g?fac({x,y,w,h,n:5,cols:[1,1,1.4,1,1],win:(r,c)=>c===2&&r===0?{w:.7,h:.85,f:'var(--red)'}:c===2?{w:.75,h:.7}:{w:.5,h:.5}})+`<rect x="${x+w*0.36}" y="${y+h-h/5-6}" width="${w*0.28}" height="8" fill="var(--ink)"/>`:fac({x,y,w,h,n:5,cols:[1,1,1,1,1],win:(r,c)=>({w:.5,h:.5,f:(r*5+c)%7===3?'var(--red)':GL})})},
+ {id:'mov',n:'Movement',d:'The path the eye takes across the face, led by lines, steps and repeated elements towards a focal area.',how:['Use stepping windows, a diagonal stair or a spiral of balconies to lead the eye.','End the movement at the entrance or the crown.','Horizontal bands slow the eye; vertical fins speed it upwards.'],vn:'On a tall tower, vertical fins or a slim corner glazing slot carry the eye up to the crown, which the HCMC and Hanoi rules often ask to be designed as a skyline element.',
+  draw:(x,y,w,h,g)=>g?fac({x,y,w,h,n:5,cols:[1,1,1,1,1],win:(r,c)=>c===r?{w:.8,h:.7,f:'var(--amber)'}:{w:.45,h:.5}})+`<path d="M${x+w*0.1} ${y+h*0.9} L${x+w*0.9} ${y+h*0.1}" stroke="var(--red)" stroke-width="3" stroke-dasharray="8 5" fill="none"/>`:fac({x,y,w,h,n:5,cols:[1,1,1,1,1],win:(r,c)=>({w:.3+rnd(r*7+c)*.5,h:.3+rnd(r*3+c*5)*.5,dx:(rnd(r+c*11)-.5)*.3})})},
+ {id:'pat',n:'Pattern',d:'The repetition of a motif across the face: a window, a block, a brick bond or a screen module.',how:['Pick one module (often the structural grid or a panel size) and repeat it.','Let the pattern change at the base and top so the face is not wallpaper.','Screens and ventilation blocks (gạch thông gió) are pattern and climate control at once.'],vn:'Breeze-block and terracotta screens are a Vietnamese tradition that shades, ventilates and patterns in one move.',
+  draw:(x,y,w,h,g)=>g?fac({x,y,w,h,n:5,cols:[1,1,1,1,1,1],win:(r,c)=>({w:.7,h:.7,f:(r+c)%2?GL:'var(--amber)'})}):fac({x,y,w,h,n:5,cols:[1,1,1,1,1,1],win:(r,c)=>rnd(r*13+c)>.5?{w:.4+rnd(c)*.4,h:.3+rnd(r)*.5,f:rnd(r+c)>.6?'var(--amber)':GL}:null})},
+ {id:'pro',n:'Proportion',d:'How the sizes of the parts relate to each other and to the whole. Ratios such as 1:√2, 2:3 and the golden section (1:1.618) recur in admired facades; the human body sets the scale of doors, sills and handrails.',how:['Draw regulating lines (diagonals of similar rectangles) over the elevation.','Keep window proportions consistent; mix ratios only on purpose.','Floor heights and bay widths decide the base proportion: tune them first.'],vn:'A typical 4 × 3.6 m townhouse bay is near 1:1; a 1.2 × 1.95 m window is close to golden.',
+  draw:(x,y,w,h,g)=>g?fac({x,y,w,h,n:5,cols:[1,1,1,1],win:(r,c)=>({w:.5,h:.5*1.618*(w/4)/(h/5)})})+`<line x1="${x}" y1="${y+h}" x2="${x+w}" y2="${y}" stroke="var(--red)" stroke-dasharray="6 4" stroke-width="2"/>`:fac({x,y,w,h,n:5,cols:[1,1,1,1],win:(r,c)=>({w:[.9,.3,.7,.5][(r+c)%4],h:[.3,.8,.5,.4][(r*2+c)%4]})})},
+ {id:'rhy',n:'Rhythm',d:'Organised repetition with a beat: A-A-A is regular, A-B-A-B alternates, and a progression grows or shrinks along the face.',how:['Group windows in pairs or threes to set a beat.','Use piers and recesses to make the beat visible from an angle.','Let the beat change at the entrance or corner, like a pause in music.'],vn:'Long apartment slabs read as monotonous without rhythm; alternating loggias and solid bays also helps cross-ventilation.',
+  draw:(x,y,w,h,g)=>g?fac({x,y,w,h,n:5,cols:[2,1,2,1,2],win:(r,c)=>c%2?{w:.4,h:.75}:{w:.85,h:.55,bal:true}}):fac({x,y,w,h,n:5,cols:[1,1,1,1,1,1,1,1],win:(r,c)=>({w:.6,h:.5})})},
+ {id:'var',n:'Variety',d:'Differences in material, colour, size or depth that hold attention, without breaking the order.',how:['Vary one thing at a time: material by floor zone, or depth by bay.','Keep the grid; vary what fills it.','Use variety to show what is inside: living rooms bigger, bathrooms smaller.'],vn:'Plants are cheap variety: planter boxes and green walls change through the year and cool the face.',
+  draw:(x,y,w,h,g)=>g?fac({x,y,w,h,n:5,cols:[1,1,1,1,1],win:(r,c)=>({w:c===4?.9:.6,h:r===4?.75:.55,f:c===4?'#5a8f5a':GL,bal:r>0&&c===1}),bands:[{r:0,f:'var(--road)',o:.45}]}):fac({x,y,w,h,n:5,cols:[1,1,1,1,1],win:(r,c)=>({w:.55,h:.55})})},
+ {id:'uni',n:'Unity',d:'The feeling that every part belongs to one whole: a shared palette, grid and logic from base to top.',how:['Base, middle and top: three zones, one family.','No more than two or three main materials.','Repeat the same detail (frame colour, reveal depth) everywhere.'],vn:'The city architecture rules in Hanoi (Decision 73/2024) and HCMC (Decision 81/2026) control colours and materials on main streets: unity at street scale.',
+  draw:(x,y,w,h,g)=>g?fac({x,y,w,h,n:5,cols:[1,1,1,1,1],win:(r,c)=>({w:.6,h:r===0?.8:.55}),bands:[{r:0,f:'var(--road)',o:.45},{r:4,f:'var(--road)',o:.2}]}):fac({x,y,w,h,n:5,cols:[1,1,1,1,1],win:(r,c)=>({w:[.6,.3,.9,.5,.7][r],h:[.5,.8,.4,.6,.5][r],f:['#c8693f',GL,'#5a8f5a','var(--amber)',GL][r]}),bands:[{r:1,f:'#b5553a',o:.4},{r:3,f:'#2f5d62',o:.4}]})}];
+let cSel='bal';
+function comp(){const svg=$('svC'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const p=PR.find(q=>q.id===cSel);
+ const fw=Math.min((W-90)/2,(H-90)*0.9),fh=Math.min(H-110,fw*1.1),y=60;
+ svg.innerHTML=`<text x="${30+fw/2}" y="38" text-anchor="middle" font-size="19" font-weight="bold" fill="var(--red)">Weak</text><text x="${60+fw*1.5}" y="38" text-anchor="middle" font-size="19" font-weight="bold" fill="var(--ok)">Stronger</text>`+p.draw(30,y,fw,fh,false)+p.draw(60+fw,y,fw,fh,true)+`<line x1="0" y1="${y+fh}" x2="${W}" y2="${y+fh}" stroke="var(--ink)" stroke-width="2"/>`;
+ $('cTitle').textContent=p.n;$('cDef').textContent=p.d;$('cHow').innerHTML=p.how.map(t=>`<li>${esc(t)}</li>`).join('');$('cVn').innerHTML='<b>In Vietnam:</b> '+esc(p.vn);
+ $('cGrid').querySelectorAll('.pc').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===cSel));}
+const P={w:1.2,h:1.95};const RAT=[[1,'Square 1:1'],[1.333,'3:4'],[1.414,'√2 (A-paper)'],[1.5,'2:3'],[1.618,'Golden section'],[1.732,'√3'],[2,'Double square']];
+function prop(){const svg=$('svP'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const r=Math.max(P.w,P.h)/Math.min(P.w,P.h);const near=RAT.reduce((a,b)=>Math.abs(b[0]-r)<Math.abs(a[0]-r)?b:a),err=100*(r-near[0])/near[0];
+ $('pBig').textContent=f2(r)+' : 1';$('pVer').innerHTML=`Nearest: <b>${near[1]}</b> (${f2(near[0])}), ${Math.abs(err)<2?'a near match':`${err>0?'+':''}${f1(err)} % off`}. ${Math.abs(err)<2?'':'To match, change the '+(P.w>P.h?'height':'width')+' to '+f2((P.w>P.h?P.w/near[0]:P.h/near[0]))+' m.'}`;
+ const k=Math.min((W-120)/P.w,(H-100)/P.h),x=(W-P.w*k)/2,y=(H-P.h*k)/2,w=P.w*k,h=P.h*k;let o=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${GL}" stroke="var(--ink)" stroke-width="2"/>`;
+ o+=`<line x1="${x}" y1="${y+h}" x2="${x+w}" y2="${y}" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 4"/>`;
+ const s=Math.min(w,h);if(w>h)o+=`<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="none" stroke="var(--blue)" stroke-width="2"/>`;else o+=`<rect x="${x}" y="${y+h-s}" width="${s}" height="${s}" fill="none" stroke="var(--blue)" stroke-width="2"/>`;
+ o+=dimH(x,x+w,y-12,f2(P.w)+' m','var(--ink)')+dimV(x+w+14,y,y+h,f2(P.h)+' m','var(--ink)',1);
+ o+=`<text x="${x+8}" y="${y+h-10}" font-size="15" fill="var(--blue)" class="halo">square on the short side</text>`;svg.innerHTML=o}
+function compUI(){$('cGrid').innerHTML=PR.map(p=>`<button class="pc" data-id="${p.id}" aria-pressed="false"><svg viewBox="0 0 300 170">${p.draw(90,15,120,140,true)}</svg><div><b>${p.n}</b>${esc(p.d.split('.')[0])}.</div></button>`).join('');
+ $('cGrid').addEventListener('click',e=>{const b=e.target.closest('.pc');if(!b)return;cSel=b.dataset.id;comp();$('cTitle').scrollIntoView({block:'nearest',behavior:'smooth'})});
+ const b=(id,k)=>{const r=$(id);const go=()=>{P[k]=+r.value;$(id+'T').textContent=f2(P[k])+' m';prop()};r.addEventListener('input',go);$(id+'T').textContent=f2(P[k])+' m'};b('pW','w');b('pH','h');
+ $('pPre').innerHTML=[['Window 1.2 × 1.95',1.2,1.95],['Townhouse front 4 × 14',4,14],['Office bay 8.1 × 4.2',8.1,4.2],['Door 0.9 × 2.2',0.9,2.2]].map(p=>`<button class="btn" data-w="${p[1]}" data-h="${p[2]}">${p[0]}</button>`).join('');
+ $('pPre').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;P.w=+t.dataset.w;P.h=+t.dataset.h;$('pW').value=P.w;$('pH').value=P.h;$('pWT').textContent=f2(P.w)+' m';$('pHT').textContent=f2(P.h)+' m';prop()})}
+DRAW.comp=()=>{comp();prop()};INIT.push(compUI);
+
+/* ================= REVIEW ================= */
+const CR=[['Visual cohesion','Does the face belong to the building\'s form, style and purpose?','Show the massing and the facade grid as one idea.'],
+ ['Scale and proportion','Are elements sized for the building and the street, with no overwhelming or toy-sized parts?','Draw a person and a car on every elevation.'],
+ ['Material selection','Durable, suited to the climate, maintainable, fire-classed and low-carbon?','List each material with its fire class (QCVN 06) and replacement cycle.'],
+ ['Light and shadow','Do recesses, projections and shades create depth and respond to the sun path?','Show shadow studies for 9:00 and 15:00 in April and December.'],
+ ['Function and performance','Weather-tight, insulated, ventilated, with controlled solar gain?','Check WWR and SHGC against QCVN 04-3 and show the shading strategy.'],
+ ['Sustainable design','Renewables, greenery, rain management, low embodied energy, long life?','Give embodied carbon of the main facade system and any PV or green wall.'],
+ ['Contextual integration','Responds to neighbours, street and heritage; follows the city architecture rules?','Show the street elevation with neighbours and the local rule clauses.'],
+ ['Iconic features','A memorable identifier that is integrated, not stuck on?','Explain how the feature also works: shade, signage, structure.'],
+ ['Accessibility (universal design)','Entrances easy to find and use; contrast, tactile cues, lighting?','Show the level or ramped entrance to QCVN 10:2024 and signage.'],
+ ['Maintenance and longevity','Access for cleaning and repair built in; durable, low-upkeep materials?','Show the cleaning method, anchors or BMU, and inspection access.']];
+const RS=CR.map(()=>2);
+function review(){const cx=380,cy=255,R0=185,n=CR.length;let o='';for(let l=1;l<=3;l++){o+=`<polygon points="${CR.map((c,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return(cx+Math.cos(a)*R0*l/3)+','+(cy+Math.sin(a)*R0*l/3)}).join(' ')}" fill="none" stroke="var(--line)"/>`}
+ CR.forEach((c,i)=>{const a=-Math.PI/2+i*2*Math.PI/n,x=cx+Math.cos(a)*(R0+14),y=cy+Math.sin(a)*(R0+14);o+=`<line x1="${cx}" y1="${cy}" x2="${cx+Math.cos(a)*R0}" y2="${cy+Math.sin(a)*R0}" stroke="var(--line)"/><text x="${x}" y="${y+5}" font-size="14" text-anchor="${Math.cos(a)>0.2?'start':Math.cos(a)<-0.2?'end':'middle'}" fill="var(--ink)">${i+1}. ${c[0].split(' (')[0]}</text>`});
+ o+=`<polygon points="${RS.map((v,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return(cx+Math.cos(a)*R0*Math.max(v,.05)/3)+','+(cy+Math.sin(a)*R0*Math.max(v,.05)/3)}).join(' ')}" fill="var(--red)" fill-opacity=".25" stroke="var(--red)" stroke-width="3"/>`;
+ $('svR').innerHTML=o;const tot=RS.reduce((a,b)=>a+b,0),pct=Math.round(100*tot/30);$('rBig').textContent=pct+' %';$('rBig').className='big'+(pct>=75?' zero':'');
+ const zeros=RS.filter(v=>v===0).length;$('rVer').innerHTML=pct>=75&&!zeros?'A well-resolved facade. Keep the evidence for each score in the design report.':zeros?`<b>${zeros}</b> criteria not addressed. A reviewer will ask about these first.`:'Workable, with gaps to close before permit drawings.';
+ const weak=RS.map((v,i)=>[v,i]).sort((a,b)=>a[0]-b[0]).slice(0,3).filter(x=>x[0]<3);
+ $('rWeak').innerHTML=weak.length?'<ul class="chk">'+weak.map(([v,i])=>li(v===0?'bad':'ref',`<b>${CR[i][0]}</b>: ${CR[i][2]}`,'')).join('')+'</ul>':''}
+function reviewUI(){$('rList').innerHTML=CR.map((c,i)=>`<div class="cr"><h3>${i+1}. ${c[0]}</h3><p>${c[1]}</p><div class="seg" id="rs${i}"></div></div>`).join('');
+ CR.forEach((c,i)=>seg('rs'+i,[[0,'0 Not addressed'],[1,'1 Weak'],[2,'2 Good'],[3,'3 Resolved']],RS[i],v=>{RS[i]=+v;review()}));
+ const set=a=>{a.forEach((v,i)=>{RS[i]=v;$('rs'+i).querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',+b.dataset.v===v))});review()};
+ $('rPre').innerHTML='<button class="btn" data-p="0">Example: glass box</button><button class="btn" data-p="1">Example: tropical screen house</button><button class="btn" data-p="2">Reset</button>';
+ $('rPre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;set([[3,2,1,0,1,0,1,3,2,0],[3,3,3,3,3,2,2,2,2,2],[2,2,2,2,2,2,2,2,2,2]][+b.dataset.p])})}
+DRAW.review=review;INIT.push(reviewUI);
+
+/* ================= SUN ================= */
+const U={city:'hcm',az:270,mon:4,hr:15,p:0.6,f:0.4};
+function sunGeo(h){const c=CITIES[U.city],s=sun(c[1],MDAY[U.mon-1],h),g=((s.az-U.az+540)%360)-180;if(s.alt<=0||Math.abs(g)>=90)return{s,g,on:false};const vsa=Math.atan(Math.tan(s.alt*R)/Math.cos(g*R))/R;return{s,g,on:true,vsa}}
+function sunDraw(){const svg=$('svU'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const r=sunGeo(U.hr);
+ const k=Math.min((W-120)/4.5,(H*0.58-60)/3.2),wx=W*0.55,top=50,wy=m=>top+m*k;let o=`<text x="20" y="30" font-size="18" font-weight="bold" fill="var(--ink)">Section through the face</text>`;
+ o+=`<rect x="${wx}" y="${wy(0)}" width="${0.25*k}" height="${3.2*k}" fill="var(--bldg)" stroke="var(--ink)"/><rect x="${wx+2}" y="${wy(0.4)}" width="${0.12*k}" height="${1.8*k}" fill="${GL}" stroke="var(--ink)"/>`;
+ o+=`<rect x="${wx-U.p*k}" y="${wy(0.3)}" width="${U.p*k}" height="${0.1*k}" fill="var(--amber)"/>`;
+ o+=dimH(wx-U.p*k,wx,wy(0.3)-12,f2(U.p)+' m','var(--amber)');
+ let out='';
+ if(r.on){const d=U.p*Math.tan(r.vsa*R),dd=Math.min(d,3.2-0.4);o+=`<polygon points="${wx},${wy(0.4)} ${wx},${wy(0.4+dd)} ${wx-U.p*k},${wy(0.4)}" fill="var(--ink)" opacity=".18"/>`;
+  const L=2.6*k;o+=`<line x1="${wx-U.p*k-L*Math.cos(r.vsa*R)}" y1="${wy(0.4)-L*Math.sin(r.vsa*R)}" x2="${wx}" y2="${wy(0.4+d<3.2?0.4+d:3.2)}" stroke="var(--amber)" stroke-width="3"/><circle cx="${wx-U.p*k-L*Math.cos(r.vsa*R)}" cy="${wy(0.4)-L*Math.sin(r.vsa*R)}" r="14" fill="var(--amber)"/>`;
+  o+=dimV(wx+0.25*k+14,wy(0.4),wy(0.4+dd),`shadow ${f2(d)} m`,'var(--red)',1);o+=`<text x="${wx-U.p*k-30}" y="${wy(0.4)+28}" font-size="15" fill="var(--amber)" text-anchor="end" class="halo">VSA ${f0(r.vsa)}°</text>`;
+  $('uBig').textContent=f2(d)+' m';$('uBig').className='big'+(d>=1.8?' zero':'');out=`Sun altitude ${f0(r.s.alt)}°, azimuth ${f0(r.s.az)}°, ${f0(Math.abs(r.g))}° off the facade normal. The vertical shadow angle is ${f0(r.vsa)}°, so a ${f2(U.p)} m projection shades ${f2(d)} m of wall: ${d>=1.8?'the whole 1.8 m window':Math.round(100*d/1.8)+' % of a 1.8 m window'}. `;
+ }else{$('uBig').textContent='No sun';$('uBig').className='big zero';out=r.s.alt<=0?'The sun is below the horizon.':'The sun is behind this face: it is in shade at this hour.'}
+ // plan
+ const py=H*0.66,pk=Math.min(k,(H-py-30)/1.6);o+=`<text x="20" y="${py-10}" font-size="18" font-weight="bold" fill="var(--ink)">Plan: one window between two fins</text>`;
+ const px=W*0.3,ww=1.5*pk,yy=py+1.2*pk;o+=`<rect x="${px-0.2*pk}" y="${yy}" width="${ww+0.4*pk}" height="${0.25*pk}" fill="var(--bldg)" stroke="var(--ink)"/><rect x="${px}" y="${yy}" width="${ww}" height="${0.1*pk}" fill="${GL}"/>`;
+ o+=`<rect x="${px-0.08*pk}" y="${yy-U.f*pk}" width="${0.08*pk}" height="${U.f*pk}" fill="var(--amber)"/><rect x="${px+ww}" y="${yy-U.f*pk}" width="${0.08*pk}" height="${U.f*pk}" fill="var(--amber)"/>`;
+ if(r.on&&U.f>0){const sw=Math.min(U.f*Math.tan(Math.abs(r.g)*R),1.5),fx=r.g>0?px:px+ww;const dir=r.g>0?1:-1;
+  o+=`<polygon points="${fx},${yy} ${fx+dir*sw*pk},${yy} ${fx},${yy-U.f*pk}" fill="var(--ink)" opacity=".18"/>`;o+=dimH(Math.min(fx,fx+dir*sw*pk),Math.max(fx,fx+dir*sw*pk),yy+0.25*pk+22,`fin shadow ${f2(sw)} m`,'var(--red)');
+  out+=`In plan the sun is ${f0(Math.abs(r.g))}° to the ${r.g>0?'right':'left'} of the normal, so a ${f2(U.f)} m fin shades ${f2(U.f*Math.tan(Math.abs(r.g)*R))} m of glass sideways${Math.abs(r.g)>45?': fins work well at this angle':Math.abs(r.g)<20?': fins do little when the sun is nearly square on':''}.`}
+ o+=`<text x="${px+ww/2}" y="${yy-U.f*pk-12}" text-anchor="middle" font-size="15" fill="var(--mute)">outside</text>`;
+ svg.innerHTML=o;$('uVer').innerHTML=out;
+ let t='<thead><tr><th>Solar time</th>';for(let h=6;h<=18;h++)t+=`<th>${h}:00</th>`;t+='</tr></thead><tbody><tr><th>Sun on face</th>';const rows=[[],[]];
+ for(let h=6;h<=18;h++){const g=sunGeo(h);rows[0].push(g.on?`${f0(g.vsa)}°`:'–');rows[1].push(g.on?f2(1.8/Math.tan(g.vsa*R)):'–')}
+ t+=rows[0].map(v=>`<td>${v}</td>`).join('')+'</tr><tr><th>Depth to shade 1.8 m</th>'+rows[1].map(v=>`<td>${v==='–'?v:(+v>3?'> 3':v)}</td>`).join('')+'</tr></tbody>';$('uTab').innerHTML=t}
+function sunUI(){seg('uCity',Object.entries(CITIES).map(([k,v])=>[k,v[0]]),U.city,v=>{U.city=v;sunDraw()});
+ const b=(id,k,fm)=>{const r=$(id);const go=()=>{U[k]=+r.value;$(id+'T').textContent=fm(U[k]);sunDraw()};r.addEventListener('input',go);$(id+'T').textContent=fm(U[k])};
+ b('uAz','az',v=>`${v}° (${DIRN(v)})`);b('uMon','mon',v=>MON[v-1]);b('uHr','hr',v=>`${Math.floor(v)}:${String(Math.round(v%1*60)).padStart(2,'0')}`);b('uP','p',v=>f2(v)+' m');b('uF','f',v=>f2(v)+' m')}
+DRAW.sun=sunDraw;INIT.push(sunUI);
+
+/* ================= SYSTEMS ================= */
+const KS=['Low cost','Light','Heat control','Low upkeep','Fire safety','Fast to build'];
+const SYS=[
+ ['Rendered masonry with punched windows',[5,1,3,3,5,2],'Brick or AAC block, cement render and paint; windows set in the wall.','The Vietnamese default. Deep reveals shade the glass. Repaint every 5 to 7 years.','Hairline cracks at beam and column junctions: use mesh in the render.'],
+ ['Ventilated rainscreen (ACP, fibre cement, terracotta, stone)',[3,3,4,4,3,3],'Panels on rails with a ventilated cavity in front of an insulated wall.','The cavity dumps heat and dries rain. Fire class depends on the panel core.','Never polyethylene-core ACP on a building; ask for the fire test of the whole system.'],
+ ['Stick curtain wall',[2,4,2,3,3,2],'Glass and spandrel panels on mullions and transoms assembled on site.','Flexible for low and mid-rise. Needs scaffolding or gondola on site.','Fire strip at each slab edge (QCVN 06, 4.32 to 4.33) and fire-stopping in the gap.'],
+ ['Unitised curtain wall',[1,4,3,4,3,5],'Factory-made storey-high units hung from the slab edge.','Fast, high quality, tested as a system. Best above 15 to 20 storeys.','Long lead time; mock-up and water test before ordering.'],
+ ['Double-skin facade',[1,2,4,2,3,2],'Two glass layers with a ventilated cavity and blinds inside.','Can work in temperate climates; in Vietnam\'s heat the cavity can overheat unless well ventilated.','Rarely worth its cost in the tropics; shading outside the glass is cheaper and better.'],
+ ['Brise-soleil, fins and louvres',[3,4,5,4,4,4],'Fixed or moving shades of aluminium, concrete, timber or terracotta outside the glass.','The strongest single climate move for Vietnam: stops the sun before it reaches the glass.','Design for typhoon wind and for cleaning behind.'],
+ ['Breeze blocks and perforated screens',[4,2,4,4,5,3],'Ventilation blocks (gạch thông gió) or perforated metal in front of a loggia or glazing.','Shade, privacy, ventilation and pattern in one; a Vietnamese modernist tradition.','Not a rain barrier; keep a window line behind.'],
+ ['Green facade and living wall',[2,2,5,1,2,2],'Climbers on cables or modular planted panels with irrigation.','Cools the wall and the street, holds dust; a living wall needs daily irrigation and monthly care.','Plants and dry substrate burn: limit on tall buildings and away from exits.'],
+ ['Precast concrete or GRC panels',[3,1,3,5,5,4],'Storey-high panels cast in a factory, with windows set in.','Robust, fire-safe, fast; GRC is a fifth of the weight.','Joints need sealant replacement every 15 to 20 years.'],
+ ['Building-integrated PV (BIPV)',[1,3,3,3,3,3],'PV glass or panels as cladding, spandrels or shades.','','Ventilate behind, plan for an electrician\'s access to every panel.']];
+SYS[9][3]='Makes power and shades. Best on south-facing shades and roofs; vertical panels make far less than tilted ones at Vietnam\'s latitudes.';
+let ySort=-1;
+function systems(){const rows=SYS.map((s,i)=>[s,i]);if(ySort>=0)rows.sort((a,b)=>b[0][1][ySort]-a[0][1][ySort]);
+ $('yTab').innerHTML=`<thead><tr><th>System</th>${KS.map((k,i)=>`<th${i===ySort?' style="background:var(--red)"':''}>${k}</th>`).join('')}</tr></thead><tbody>`+rows.map(([s])=>`<tr><th>${esc(s[0])}</th>${s[1].map((v,i)=>`<td style="text-align:center${i===ySort?';background:var(--bluebg)':''}"><b>${'●'.repeat(v)}</b>${'○'.repeat(5-v)}</td>`).join('')}</tr>`).join('')+'</tbody>';
+ $('yCards').innerHTML=rows.slice(0,ySort>=0?3:SYS.length).map(([s])=>`<div class="card"><h3>${esc(s[0])}</h3><p>${esc(s[2])}</p><p>${esc(s[3])}</p><div class="fix">${esc(s[4])}</div></div>`).join('')}
+function systemsUI(){seg('ySort',[[-1,'As listed'],...KS.map((k,i)=>[i,k])],-1,v=>{ySort=+v;systems()});systems()}
+INIT.push(systemsUI);
+
+/* ================= RULES ================= */
+const J={city:'hn',r:13,s:3,b:0,p:1.2,z:3.6};
+function hnLim(r){return r<12?0.9:r<=19?1.2:1.4}
+function rules(){const svg=$('svJ'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+ let lim,src;if(J.b>0){lim=0;src='Set back: nothing may pass the red line; balconies may project up to 1.4 m beyond the construction line inside the setback.'}
+ else if(J.city==='hn'){lim=Math.min(hnLim(J.r),Math.max(0,J.s-1));src=`Hanoi Decision 73/2024: ${f1(hnLim(J.r))} m for a ${f1(J.r)} m road, and no more than the sidewalk less 1.0 m (${f2(Math.max(0,J.s-1))} m).`}
+ else{lim=Math.min(hnLim(J.r),Math.max(0,J.s-1));src=`HCMC Decision 81/2026 sets its own figures, not confirmed here ${VER}. Shown with the commonly cited national table (0.9 / 1.2 / 1.4 m) and the sidewalk less 1.0 m.`}
+ const past=Math.max(0,J.p-J.b),okH=J.z>=3.5,okP=past<=lim+1e-9,inSet=J.b>0?J.p<=J.b+1e-9&&J.p<=1.4+1e-9:true;
+ $('jBig').textContent=f2(lim)+' m';$('jBig').className='big'+(okH&&okP&&inSet?' zero':'');
+ $('jVer').innerHTML=src+'<ul class="chk" style="margin-top:10px">'+li(okH?'ok':'bad',`Underside ${f1(J.z)} m above the sidewalk (at least 3.5 m)`,'QCVN 01; Decision 73/2024')+(J.b>0?li(inSet?'ok':'bad',`Projection ${f2(J.p)} m in a ${f1(J.b)} m setback: ${J.p>J.b?'passes the red line':J.p>1.4?'more than 1.4 m':'inside the setback'}`,'QCVN 01:2026, 2.5.7'):li(okP?'ok':'bad',`Projection ${f2(J.p)} m past the red line against ${f2(lim)} m allowed`,J.city==='hn'?'Decision 73/2024':'Verify locally'))+li('inf','A balcony over the sidewalk may not be enclosed into a room or loggia','QCVN 01; city rules')+'</ul>';
+ const k=Math.min((W-60)/(J.s+J.b+6),(H-80)/8),gy=H-40,rl=30+(J.s+1.5)*k,X=m=>rl+m*k,Y=m=>gy-m*k;
+ let o=`<rect x="0" y="${gy}" width="${rl}" height="40" fill="var(--road)" opacity=".5"/><rect x="${rl-J.s*k}" y="${gy-6}" width="${J.s*k}" height="6" fill="var(--soil)"/><rect x="${rl}" y="${gy}" width="${W-rl}" height="40" fill="var(--soil)" opacity=".4"/>`;
+ o+=`<line x1="${rl}" y1="20" x2="${rl}" y2="${gy+40}" stroke="var(--red)" stroke-width="2" stroke-dasharray="10 5"/><text x="${rl+6}" y="34" font-size="15" fill="var(--red)">red line</text>`;
+ o+=`<rect x="${X(J.b)}" y="${Y(7.5)}" width="${W-X(J.b)}" height="${7.5*k}" fill="var(--bldg)" stroke="var(--ink)" stroke-width="2"/>`;
+ if(J.b>0)o+=`<text x="${X(J.b)+6}" y="${Y(7.5)-8}" font-size="15" fill="var(--blue)">construction line</text>`;
+ const bx=X(J.b)-J.p*k;o+=`<rect x="${bx}" y="${Y(J.z+0.15)}" width="${J.p*k}" height="${0.15*k}" fill="var(--amber)"/><line x1="${bx}" y1="${Y(J.z+0.15)}" x2="${bx}" y2="${Y(J.z+1.25)}" stroke="var(--ink)" stroke-width="2"/>`;
+ o+=dimV(bx-10,Y(0),Y(J.z),`${f1(J.z)} m`,okH?'var(--ok)':'var(--red)',-1);o+=dimH(bx,X(J.b),Y(J.z+1.25)-12,`${f2(J.p)} m`,okP&&inSet?'var(--ok)':'var(--red)');
+ if(J.b===0&&lim>0)o+=`<rect x="${rl-lim*k}" y="${Y(J.z+0.15)-3}" width="${lim*k}" height="3" fill="var(--ok)"/>`;
+ o+=`<text x="${rl-J.s*k/2}" y="${gy+24}" font-size="15" text-anchor="middle" fill="var(--ink)">sidewalk ${f1(J.s)} m</text><text x="20" y="${gy+24}" font-size="15" fill="var(--bg)">road</text><circle cx="${rl-J.s*k+0.6*k}" cy="${Y(1.6)}" r="${0.12*k}" fill="var(--mute)"/><line x1="${rl-J.s*k+0.6*k}" y1="${Y(1.48)}" x2="${rl-J.s*k+0.6*k}" y2="${Y(0)}" stroke="var(--mute)" stroke-width="${0.1*k}"/>`;
+ svg.innerHTML=o}
+const RULES=[['Energy: glass and shading','QCVN 04-3:2026/BXD from 1 Feb 2027 (QCVN 09:2017 until then) applies to buildings of 2,500 m² or more. The glass SHGC limit falls as the window-to-wall ratio rises and is looser for north and south faces (within ±22.5°). A horizontal shade raises the limit by factor A for its projection factor.','Try it in the Facade studio: a 0.6 m overhang on a 1.8 m window lifts a west-facing limit by about 30 %.'],
+ ['Fire: cladding and strips','External wall finishes carry fire classes (Ch, BC, LT) under QCVN 06:2022. Non-load-bearing external walls are exempt from fire-resistance only with sprinklers, adequate spacing and non-combustible finishes (Table 4 note 6, Amendment 1:2023). Fire belts and strips between compartments and floors are in cl. 4.32 and 4.33.','Ask for the fire test of the whole cladding system, not only the panel. Polyethylene-core ACP has caused tower fires worldwide.'],
+ ['Fire: access openings','From 15 m fire height the fire service needs openings on the face it can reach from the hardstanding (cl. 6.3): a facade of sealed glass needs marked openable or breakable panels.','See the Fire Protection page for hardstanding and opening sizes.'],
+ ['Safety: guards and windows','Apartment buildings: loggia and balcony guards and window openings at least 1.4 m from the floor; only sliding or tilt windows with a safety stay (QCVN 04:2021, 2.2.11 and 2.2.12). Houses: guards at least 0.9 m (TCVN 13967:2024).','Low sills are allowed with fixed laminated glass below 1.4 m.'],
+ ['Safety: glass','Glass where people can walk into it, overhead, and in balustrades must be safety glass: toughened, laminated or both (TCVN 7505:2005). Overhead and balustrade glass must be laminated so it stays in place when broken.','Heat-soak toughened glass to cut the risk of nickel-sulphide breakage on tall faces.'],
+ ['Projections over the street','QCVN 01:2026 leaves projection sizes to local rules. Hanoi: 0.9 m on roads under 12 m, 1.2 m on 12 to 19 m, 1.4 m over 19 m, never below 3.5 m and never more than the sidewalk less 1.0 m. Set-back buildings: nothing past the red line.','Use the check above. Air-conditioner condensers on street faces must be screened in both cities.'],
+ ['Signs on the facade','Law on Advertising, Art. 34: a horizontal shop sign at most 2 m high and no longer than the frontage; a vertical sign at most 1 m wide and 4 m high, not above the storey it is on '+VER+'.','Design a sign band into the base of the facade so tenants do not cover it.'],
+ ['City architecture rules','Hanoi Decision 73/2024 and HCMC Decision 81/2026 set facade colours, materials, heights and continuity on main streets and in heritage areas, and can ask for an architecture design contest for landmark sites.','Read your street\'s planning information before the concept.'],
+ ['Accessibility','QCVN 10:2024/BXD: an accessible entrance with a level or ramped approach, clear door width, visual contrast and signs.','The PDF calls this "global design"; the usual term is universal design.']];
+function rulesUI(){seg('jCity',[['hn','Hanoi'],['hcm','Ho Chi Minh City']],J.city,v=>{J.city=v;rules()});
+ const b=(id,k)=>{const r=$(id);const go=()=>{J[k]=+r.value;$(id+'T').textContent=f2(J[k])+' m';rules()};r.addEventListener('input',go);$(id+'T').textContent=f2(J[k])+' m'};['jR','jS','jB','jP','jZ'].forEach((id,i)=>b(id,'rsbpz'[i]));
+ $('ruleCards').innerHTML=RULES.map(r=>`<div class="card"><h3>${r[0]}</h3><p>${r[1]}</p><div class="vn">${r[2]}</div></div>`).join('')}
+DRAW.rules=rules;INIT.push(rulesUI);
+
+/* ================= MAINTENANCE ================= */
+const M={h:45,t:'cw',g:'hard',e:'city'};
+function maint(){const svg=$('svM'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;let meth,code,ver,chk=[];
+ if(M.h<=6){meth='Ladder and water-fed pole';code='lad'}
+ else if(M.h<=20&&M.g==='hard'){meth='Mobile elevating work platform';code='mewp'}
+ else if(M.h<=40){meth=M.g==='hard'&&M.h<=26?'Boom lift or rope access':'Rope access or temporary gondola';code='rope'}
+ else{meth='Permanent building maintenance unit (BMU)';code='bmu'}
+ if(M.h>40&&M.h<=60&&M.t==='paint'){meth='Temporary gondola';code='rope'}
+ const cyc={cw:[3,6,'Clean glass and frames'],rs:[6,12,'Wash panels, check fixings and sealants'],paint:[12,24,'Wash; repaint every 5 to 7 years'],green:[1,1,'Prune, check irrigation and drainage']}[M.t];
+ const months=M.e==='sea'?cyc[0]:cyc[1];$('mBig').textContent=meth;
+ $('mVer').innerHTML=`${cyc[2]} every <b>${months} month${months>1?'s':''}</b>${M.e==='sea'?' (salt air: twice as often; stainless 316 fixings)':''}.`;
+ chk.push(li('inf',`Height ${M.h} m: ${code==='lad'?'reachable from the ground':code==='mewp'?'a truck or tracked boom reaches about 20 m, a large boom up to 40 m':code==='rope'?'rope access suits any height but needs anchors on the roof':'a roof-mounted BMU with a cradle on tracks or a davit system'}`,'Practice'));
+ if(M.g!=='hard'&&M.h>6)chk.push(li('ref','Soft, sloping or planted ground at the foot rules out platforms: plan roof anchors or a BMU from the start','Practice'));
+ if(M.g==='street')chk.push(li('ref','Working over a public sidewalk needs a permit and a protected zone below','Local traffic and construction rules'));
+ if(code!=='lad'&&code!=='mewp')chk.push(li('inf','Design the roof for it: anchor points or davits at the edge, parapet or guard 1.1 m, a clear zone for the cradle, power and water outlets','Practice; EN 795 anchors'));
+ if(code==='bmu')chk.push(li('inf','A BMU and its cradle are lifting equipment that must pass a safety inspection before use and periodically '+VER,'Labour safety rules on strictly controlled equipment'));
+ if(M.t==='cw')chk.push(li('inf','Restraint points or mullion guides every few floors keep a cradle steady in wind','Practice'));
+ if(M.t==='green')chk.push(li('ref','Plan a tap and a drain on every planted level, and access to every plant without climbing over the guard','Practice'));
+ chk.push(li('inf','Provide inspection access to every fixing that holds a panel or a shade: a loose panel on a tall face is a deadly hazard','Practice'));
+ $('mChk').innerHTML=chk.join('');
+ const k=Math.min((H-60)/Math.max(M.h,10),6),gy=H-30,bx=W*0.55,Y=m=>gy-m*k;let o=`<line x1="0" y1="${gy}" x2="${W}" y2="${gy}" stroke="var(--ink)" stroke-width="2"/><rect x="${bx}" y="${Y(M.h)}" width="${W*0.3}" height="${M.h*k}" fill="${M.t==='cw'?GL:M.t==='green'?'#7fb07f':'var(--bldg)'}" stroke="var(--ink)" stroke-width="2"/>`;
+ o+=dimV(bx+W*0.3+16,Y(0),Y(M.h),M.h+' m','var(--ink)',1);
+ if(code==='lad')o+=`<line x1="${bx-60}" y1="${gy}" x2="${bx}" y2="${Y(Math.min(M.h,6))}" stroke="var(--amber)" stroke-width="6"/>`;
+ if(code==='mewp'){o+=`<rect x="${bx-170}" y="${gy-30}" width="110" height="26" fill="var(--amber)"/><line x1="${bx-110}" y1="${gy-30}" x2="${bx-30}" y2="${Y(M.h*0.8)}" stroke="var(--amber)" stroke-width="8"/><rect x="${bx-40}" y="${Y(M.h*0.8)-16}" width="34" height="18" fill="var(--red)"/>`}
+ if(code==='rope'||code==='bmu'){const cy=Y(M.h*0.55);o+=`<line x1="${bx-4}" y1="${Y(M.h)}" x2="${bx-4}" y2="${cy}" stroke="var(--ink)" stroke-width="2"/>`;
+  if(code==='bmu')o+=`<rect x="${bx}" y="${Y(M.h)-26}" width="70" height="26" fill="var(--amber)"/><line x1="${bx+10}" y1="${Y(M.h)-20}" x2="${bx-30}" y2="${Y(M.h)-20}" stroke="var(--amber)" stroke-width="8"/><line x1="${bx-30}" y1="${Y(M.h)-20}" x2="${bx-30}" y2="${cy}" stroke="var(--ink)" stroke-width="2"/><rect x="${bx-60}" y="${cy}" width="60" height="20" fill="var(--red)"/>`;
+  else o+=`<circle cx="${bx-12}" cy="${cy}" r="9" fill="var(--red)"/><text x="${bx-26}" y="${cy+5}" font-size="15" text-anchor="end" fill="var(--ink)">rope access</text><rect x="${bx}" y="${Y(M.h)-8}" width="8" height="8" fill="var(--red)"/>`}
+ svg.innerHTML=o}
+function maintUI(){seg('mT',[['cw','Curtain wall'],['rs','Rainscreen panels'],['paint','Painted render'],['green','Green facade']],M.t,v=>{M.t=v;maint()});
+ seg('mG',[['hard','Hard, level'],['soft','Soft or planted'],['street','Public sidewalk']],M.g,v=>{M.g=v;maint()});seg('mE',[['city','Inland city'],['sea','Coastal']],M.e,v=>{M.e=v;maint()});
+ const r=$('mH');r.addEventListener('input',()=>{M.h=+r.value;$('mHT').textContent=M.h+' m';maint()});$('mHT').textContent=M.h+' m'}
+DRAW.maint=maint;INIT.push(maintUI);
+
+/* ================= DATA: TIPS, SPEC, SRC, QUIZ ================= */
+const TIPS=[
+ ['t','Shade the glass from outside','Heat stopped outside the glass never enters. An external shade is two to three times as effective as an inside blind of the same colour.','Climate'],
+ ['t','East and west need vertical shading','Morning and afternoon sun is low and nearly square on: overhangs fail, fins, egg-crates and screens work.','Climate'],
+ ['m','A glass tower is modern and efficient','In Vietnam\'s heat a fully glazed face carries the highest cooling load. QCVN 04-3 forces very low SHGC glass above about 60 % WWR, which also darkens the view.','Energy'],
+ ['f','Deep reveals are free shading','Setting a window back 300 mm in a thick wall shades much of the high midday sun and protects the frame from rain.','Climate'],
+ ['t','Draw people and cars on elevations','Scale is judged against the human body; an elevation without people hides scale errors.','Composition'],
+ ['m','More materials make a richer facade','Two or three materials used with discipline read richer than six fighting each other; unity is the PDF\'s own last principle.','Composition'],
+ ['f','Typhoon wind governs fixings','Fixings for shades, panels and signs on the central coast must be designed for the local basic wind pressure of TCVN 2737:2023, which is far above inland values.','Safety'],
+ ['t','Design the sign band','Shops will hang signs anyway: a band in the base sized to the advertising law keeps the facade clean.','Street'],
+ ['f','Dark colours fade and craze faster','A dark west wall can reach 70 °C in the afternoon; light colours with a high reflectance last longer and keep rooms cooler.','Materials'],
+ ['t','Plan the air-conditioner units','Hide condensers in ventilated niches or on balconies behind screens, with drain pipes built in. Street-face units are restricted by both city rules.','Street'],
+ ['m','Green walls are maintenance-free','A living wall needs irrigation, feeding and monthly care; climbers on cables are far easier.','Sustainability'],
+ ['f','Mock-ups save money','A full-size mock-up of one bay, tested for water and seen in daylight, catches colour, joint and leak problems before the order.','Process']];
+const SPEC=['Elevations drawn with people, neighbours and the street','WWR and SHGC checked for each face (QCVN 04-3 or 09)','Shading designed for east and west faces','Fire class of every cladding material; system fire test for tall buildings','Fire strips at slab edges and fire-stopping in curtain-wall gaps','Guards and window openings to QCVN 04 or TCVN 13967','Safety glass where required (TCVN 7505)','Projections checked against the red line and city rules','Sign band, AC niches and drainage designed','Cleaning and maintenance access with anchors or BMU','Wind-load design for panels, shades and fixings (TCVN 2737:2023)','Accessible, easy-to-find entrance (QCVN 10:2024)'];
+const SRC=[
+ ['Facades of architecture can be seen as the organisation of space for an expected activity.','That is a definition of architecture as a whole. A facade is the exterior face of a building: its envelope and its public image.','fix'],
+ ['The elements of facades are beauty, strength and usefulness ("beneficial").','These are Vitruvius\'s three qualities of all architecture: firmitas, utilitas, venustas (strength, use, beauty). They apply to the facade too, but are not facade "elements".','fix'],
+ ['Proportion: "when drawing the human figure, proportion can refer to the size of the head…"','Text taken from an art-class glossary. On a building, proportion is the ratio of parts (bays, windows, floors) to each other and to the whole; the human body sets scale.','fix'],
+ ['Facades architecture is the design and construction of buildings, including interior spaces.','Wrong. Facade design concerns the external envelope; interiors are interior architecture.','fix'],
+ ['Balance, emphasis, movement, pattern, rhythm, variety and unity (definitions).','Correct as general design principles; see the Composition tab for how each applies to a facade.','ok'],
+ ['Ten criteria: cohesion, scale, materials, light and shadow, function, sustainability, context, iconic features, accessibility, maintenance.','A sound checklist. Used as the scoring list in the Design review tab.','ok'],
+ ['Accessibility & "global design".','The term is universal design. In Vietnam the binding rule is QCVN 10:2024/BXD (from 1 Feb 2025).','fix'],
+ ['Consider orientation and the path of the sun.','Correct. Added the numbers: at Vietnamese latitudes east and west faces need vertical or egg-crate shading; overhangs suit north and south.','up'],
+ ['Use energy-efficient glazing, sunshades or green walls.','Correct; it is also law for buildings of 2,500 m² or more: SHGC limits by WWR and direction in QCVN 04-3:2026 (from 1 Feb 2027), QCVN 09:2017 until then.','up'],
+ ['Sustainable facades: renewable energy, rainwater harvesting, green facades.','Rainwater is harvested from roofs, not facades; facades contribute shading, PV, greenery and low-carbon materials.','fix'],
+ ['Choose durable, appealing materials (glass, stone, metal, wood, composites).','Correct, but the PDF omits fire safety: cladding must meet QCVN 06:2022 fire classes, and combustible composites (PE-core ACP) are dangerous on tall buildings.','up'],
+ ['Respect the context and existing styles.','Correct; in Vietnam it is also binding through local architecture rules (Hanoi Decision 73/2024, HCMC Decision 81/2026) on main streets and heritage areas.','up'],
+ ['(Not in the PDF) Projections, guards, safety glass, signs.','Added: projection limits over the sidewalk, 1.4 m guards in apartments (QCVN 04:2021), safety glass (TCVN 7505) and sign sizes (Law on Advertising).','up'],
+ ['Consider access for cleaning and maintenance.','Correct. Added methods by height and the roof provisions they need (Maintenance access tab).','ok']];
+const QZ=[
+ ['Which face in Vietnam is hardest to shade with a horizontal overhang?',['North','South','West','A roof'],2,'Afternoon sun on a west face is low and nearly square on; use fins, egg-crate or screens.'],
+ ['Under QCVN 04-3:2026, what happens to the allowed glass SHGC as the window-to-wall ratio rises?',['It rises','It falls','It stays the same','The code has no SHGC limit'],1,'Table 1: more glass means a lower SHGC limit.'],
+ ['From when does QCVN 04-3:2026/BXD replace QCVN 09:2017/BXD?',['1 Jan 2026','1 Jul 2026','1 Feb 2027','1 Jan 2028'],2,'Circular 61/2026/TT-BXD; in force 1 Feb 2027.'],
+ ['In an apartment building, window openings and loggia guards must be at least how high above the floor?',['0.9 m','1.1 m','1.2 m','1.4 m'],3,'QCVN 04:2021/BXD, 2.2.12.'],
+ ['In Hanoi, how far may a balcony project past the red line on a 15 m road (sidewalk 3 m)?',['0.9 m','1.2 m','1.4 m','2.0 m'],1,'12 to 19 m road: 1.2 m, and not more than the sidewalk less 1 m (2 m).'],
+ ['How high above the sidewalk must a projecting balcony start?',['2.5 m','3.0 m','3.5 m','4.5 m'],2,'Nothing but small mouldings below 3.5 m.'],
+ ['The PDF\'s "beauty, strength and usefulness" come from…',['Le Corbusier','Vitruvius','Gropius','QCVN 01'],1,'Vitruvius: venustas, firmitas, utilitas.'],
+ ['A horizontal shop sign under the Law on Advertising may be at most…',['1 m high','2 m high','4 m high','No limit'],1,'Art. 34: 2 m high, no longer than the frontage.'],
+ ['Which facade system is the strongest single climate move in Vietnam?',['Double-skin glass','External shading: fins, louvres, screens','Dark tinted glass','Internal blinds'],1,'Stopping the sun outside the glass beats any glass or blind.'],
+ ['Which cladding core must never be used on a building?',['Mineral-filled A2','Fire-retardant FR','Polyethylene (PE)','Solid aluminium'],2,'PE-core composite panels spread fire fast; ask for the system fire test.'],
+ ['What does a regulating line on an elevation do?',['Marks the red line','Shows the diagonal of similar rectangles to check proportion','Shows the fire strip','Marks the cleaning cradle path'],1,'Parallel diagonals mean the rectangles share one proportion.'],
+ ['A 40 m glass tower on a planted podium edge: likely cleaning method?',['Ladder','Truck boom','Roof BMU or rope access with roof anchors','None needed'],2,'Platforms cannot stand on soft ground or reach 40 m reliably.']];
+
+/* ================= CHECK, QUIZ, TABS (shared) ================= */
+const SST={ok:['ok','Correct'],fix:['fix','Corrected'],up:['up','Added'],ver:['ver','Verify']};
+$('srcBody').innerHTML=SRC.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td><span class="st ${SST[r[2]][0]}">${SST[r[2]][1]}</span></td></tr>`).join('');
+let qi=0,qs=0;
+function quiz(){const q=QZ[qi];$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;$('qP').style.width=(100*qi/QZ.length)+'%';$('qQ').textContent=q[0];$('qF').innerHTML='';$('qNext').hidden=true;
+ const ord=q[1].map((t,i)=>i).sort(()=>Math.random()-0.5);$('qO').innerHTML=ord.map(i=>`<button class="opt" data-i="${i}">${esc(q[1][i])}</button>`).join('')}
+$('qO').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=QZ[qi],ok=+b.dataset.i===q[2];if(ok)qs++;$('qO').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.classList.add('right')});if(!ok)b.classList.add('wrong');$('qF').innerHTML=`<div class="fb"><b>${ok?'Correct.':'Not quite.'}</b> ${esc(q[3])}</div>`;$('qNext').hidden=false;$('qNext').textContent=qi===QZ.length-1?'See result':'Next question'});
+$('qNext').addEventListener('click',()=>{qi++;if(qi>=QZ.length){$('qP').style.width='100%';$('qN').textContent='Finished';$('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;$('qO').innerHTML='';$('qF').innerHTML='';$('qNext').hidden=false;$('qNext').textContent='Start again';qi=-1;qs=0;return}quiz()});
+function tipsUI(){if(!$('tCards'))return;
+ $('tFil').innerHTML=[['all','All'],['t','Tips'],['f','Facts'],['m','Myths']].map((f,i)=>`<button role="radio" data-v="${f[0]}" aria-checked="${i===0}">${f[1]}</button>`).join('');
+ const draw=f=>{$('tCards').innerHTML=TIPS.filter(t=>f==='all'||t[0]===f).map(t=>`<button class="fl${t[0]==='m'?' myth':t[0]==='f'?' fct':''}" aria-pressed="false"><span class="fi"><span class="fa2"><small>${t[0]==='t'?'Tip':t[0]==='m'?'Myth':'Fact'} · ${esc(t[3])}</small><b>${esc(t[1])}</b><small>Tap to turn</small></span><span class="fb2"><small>${t[0]==='m'?'The truth':'Why'}</small>${esc(t[2])}</span></span></button>`).join('')};draw('all');
+ $('tFil').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('tFil').querySelectorAll('button').forEach(q=>q.setAttribute('aria-checked',q===b));draw(b.dataset.v)});
+ $('tCards').addEventListener('click',e=>{const b=e.target.closest('.fl');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+ if($('tChk')){$('tChk').innerHTML=SPEC.map((s,i)=>`<li><label><input type="checkbox" data-i="${i}"> ${esc(s)}</label></li>`).join('');
+ const cnt=()=>{const n=$('tChk').querySelectorAll('input:checked').length;$('tChkN').textContent=`${n} of ${SPEC.length} checked${n===SPEC.length?': all done.':''}`};$('tChk').addEventListener('change',cnt);cnt()}
+}
+const NAMES=[...document.querySelectorAll('nav.tabs button')].map(b=>b.dataset.tab);
+const redraw=()=>{const on=document.querySelector('section.tab.on')?.id;if(DRAW[on])DRAW[on]()};
+function show(id){if(!NAMES.includes(id))id=NAMES[0];document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);requestAnimationFrame(redraw)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+let rt;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rt);rt=requestAnimationFrame(redraw)});document.querySelectorAll('.fig').forEach(f=>ro.observe(f));ro.observe(document.body);
+INIT.forEach(f=>f());tipsUI();quiz();show(location.hash.slice(1)||NAMES[0]);
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>
