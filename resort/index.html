@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resort design explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical design-office guide; calm, exact, no hype.
+   IDEA: a resort master plan you can operate: villas behind the coastal corridor and how many keep a sea view; guest rooms against the star-rating minimums; the climate of the site; paths on a slope; the PDF's case studies checked and joined by Vietnamese resorts.
+   PICTURE: live beach-resort site plan with corridor, villa rows and view lines; live guest-room plan; monthly climate bars; live hillside path section with switchbacks.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red, construction blue, amber cautions, green passes; Arial 23px, same family as the series.
+   LAYOUT: full width; site planner first; tabs for rooms, climate, slopes and access, case studies, resort types and trends, tips, PDF check, documents, quiz. */
+
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}h3{font-size:25px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 21px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+@media(max-width:600px){#fig{height:360px}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:21px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:88px;font:21px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:21px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.btn{font:bold 20px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(51px,5vw,74px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:21px}
+.fact b{display:block;font-size:17px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:21px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:23px;margin-bottom:6px}.term p{font-size:21px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+td[data-r]{cursor:pointer;font-weight:bold;font-size:25px;white-space:nowrap}
+td[data-r]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+td.v0{color:var(--ok)}td.v3,td.v4{color:var(--amber);background:var(--amberbg)}td.v6{color:var(--red);background:var(--redbg)}
+td.hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fact.w{border-color:var(--red);background:var(--redbg)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:21px}.cmp thead th:first-child{width:22%}
+.bars{display:grid;gap:10px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:34px;line-height:34px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--blue)}.bar span.x{background:var(--amber)}
+.tl{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl li{position:relative;padding:22px 16px 0 0}.tl li::before{content:"";position:absolute;top:-13px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}.tl li.now::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block;font-size:21px}.tl span{font-size:20px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 200px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:20px;background:var(--bg)}
+.flow.house li{border-top-color:var(--red)}.flow.plan li{border-top-color:var(--ok)}
+.flow li b{display:block;font-size:21px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.check{list-style:none;padding:0;margin:10px 0}.check li{border-bottom:1px solid var(--line)}.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:21px}.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.tag{font-size:15px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+.codes td,.codes th{text-align:left;font-size:20px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:30px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}.lay h3{margin-bottom:4px}.lay .fig{height:400px;margin:10px 0}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:20px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:20px;margin:10px 0 0}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:23px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}.lk li:last-child{border:0}
+.tpls{display:grid;gap:12px}.tpls details{border:1px solid var(--line);border-radius:10px;padding:0 16px}.tpls summary{cursor:pointer;font-weight:bold;padding:14px 0;min-height:44px}
+.tpls pre{white-space:pre-wrap;font:20px/1.6 Arial,sans-serif;background:var(--paper);padding:14px;border-radius:8px;margin:0 0 10px}.tpls .btn{margin-bottom:14px}
+.mini table{font-size:18px}.mini th,.mini td{padding:6px 8px}.mini td[data-r]{font-size:21px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:16px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.zones{display:grid;gap:14px}
+.zone{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.zone h3{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.key{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:21px}
+.k1{background:var(--red)}.k2{background:var(--amber)}.k3{background:var(--blue)}.k4{background:var(--ink);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:20px 0 0;border-left:4px solid var(--line)}
+.steps li{position:relative;padding:0 0 26px 28px}
+.steps li::before{content:"";position:absolute;left:-13px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.quiz{max-width:900px}
+.q{font-size:28px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:23px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:20px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){body{font-size:21px}.big{font-size:51px}th,td{padding:8px}td[data-r]{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+
+[hidden]{display:none!important}
+.ctl label.tog{justify-content:flex-start;font-weight:normal;margin:0}
+@media(min-width:1101px){.fa{position:sticky;top:76px}}
+.bar div span,.pair .tr span{color:light-dark(#fff,#0b0f14)!important}
+.gauge{display:grid;gap:8px;margin:12px 0}.gauge .bar{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+.bar span.r{background:var(--red)}.bar span.g{background:var(--ok)}.bar span.k{background:var(--mute)}
+.formula{font-size:clamp(23px,2.4vw,32px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.formula sub{font-size:.65em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+.work{font-size:21px;background:var(--bg);border-left:6px solid var(--blue);padding:12px 16px;margin:10px 0;border-radius:4px}
+.work code{font:21px Arial,sans-serif;font-weight:bold}
+td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.heat td[data-t]{cursor:pointer;font-size:22px}.heat td[data-t]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+.heat td[data-t]:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tblpick{margin:0 0 14px}
+.st{font-size:16px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:21px}.src td:last-child{white-space:nowrap}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:16px}
+.cnt ul{list-style:none;padding:0;margin:0}.cnt li{padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative;font-size:21px}
+.cnt li::before{position:absolute;left:4px;top:8px;font-weight:bold;font-size:25px}
+.cnt .yes li::before{content:"✓";color:var(--red)}.cnt .no li::before{content:"✕";color:var(--ok)}
+.pair{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px;margin:8px 0}
+.pair .tr{display:grid;gap:3px}.pair .tr div{background:var(--paper);border-radius:4px;overflow:hidden}
+.pair .tr span{display:block;height:24px;line-height:24px;padding:0 8px;color:#fff;font-weight:bold;font-size:17px;white-space:nowrap}
+.sel{font:21px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.why{font-size:18px;color:var(--mute)}
+.fact b:not(.ft){display:inline;font-size:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stk th,.stk td{padding:6px 8px;font-size:18px}.stk td input{width:100%;min-width:80px}.stk .sel{min-width:170px}.stk .btn{padding:6px 12px}
+.gfat td,.gfat th{font-size:20px}
+.btn:disabled{opacity:.45;cursor:default}
+
+
+.sib{font-size:20px;margin:14px 0 0}
+#fcA .ctl,#fcX .ctl,#fcM .ctl{margin-bottom:10px}
+#fcA input,#fcX input,#fcM input{height:36px}
+.gauge .bar>span:first-child{font-size:18px}
+
+
+/* ---- this page ---- */
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:20px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.chk li i{font-style:normal;font-weight:bold;font-size:23px;line-height:1.2}
+.chk li.ok{border-color:var(--ok)}.chk li.ok i{color:var(--ok)}
+.chk li.bad{border-color:var(--red);background:var(--redbg)}.chk li.bad i{color:var(--red)}
+.chk li.ref{border-color:var(--amber)}.chk li.ref i{color:var(--amber)}
+.chk li.inf{border-color:var(--blue)}.chk li.inf i{color:var(--blue)}
+.chk small{display:block;color:var(--mute);font-size:16px}
+.sel2{font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dims{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:20px;color:var(--mute);margin:6px 0 12px}.dims b{color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-bottom:8px}.card ul{font-size:21px;margin:0}.card p{font-size:21px}
+.card .fix{border-left:4px solid var(--red);padding:6px 10px;background:var(--redbg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:20px;border-radius:4px;margin-top:10px}
+.cnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:10px 0 16px}
+.cn{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper)}
+.cn b{display:block;font-size:clamp(34px,3.4vw,48px);line-height:1.05;color:var(--blue)}.cn span{font-size:17px;color:var(--mute)}
+.cn.acc b{color:var(--red)}
+.hrow td:first-child{text-align:left;font-weight:bold}.hrow td{font-size:20px}.hrow td:nth-child(2){white-space:nowrap;font-weight:bold}.hrow td:nth-child(3),.hrow td:nth-child(4){text-align:left}
+.hrow tr.on td{background:var(--bluebg)}
+#elev,#pl{touch-action:pan-y}
+.fig.short{height:clamp(340px,50vh,540px)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}
+.unit{white-space:nowrap}
+.ctl>input[type=range]{width:100%;display:block}
+.bar>.bl{font-style:normal;font-size:18px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:normal}.stack td:empty{display:none}}
+
+.cnum{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.cn b{font-size:clamp(28px,2.6vw,37px)}
+#lay button{flex:0 1 auto}
+.chk li span{min-width:0}
+.check .tag{margin-left:4px}
+#sBars .bar,#stBars .bar{grid-template-columns:minmax(0,230px) minmax(0,1fr)}
+#sBars .bar em b{font-size:17px}
+
+/* tabs: all visible, wrapping, no scroll bar */
+nav.tabs{flex-wrap:wrap;overflow-x:visible;gap:0 2px;padding-top:4px;padding-bottom:2px}
+nav.tabs button{padding:10px 12px 8px;font-size:19px}
+
+/* ---- shared ---- */
+.big.sm{font-size:clamp(40px,4vw,60px)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:20px;margin:10px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:bold;text-align:right;white-space:nowrap}
+.tbln td,.tbln th{font-size:20px}.tbln td:first-child,.tbln th:first-child{text-align:left}
+.svgfoot{font-size:18px;color:var(--mute);margin-top:6px}
+.inline-num{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+.sfig{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:10px;margin:14px 0}
+.sfig svg{display:block;width:100%;height:auto}
+.sfig figcaption{font-size:18px;color:var(--mute);margin:8px 4px 2px}
+.kv{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.kv dd{white-space:normal}
+.big.sm{font-size:clamp(34px,3vw,48px);white-space:normal}
+
+
+/* ---- this page ---- */
+
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Resort design explorer</h1>
+  <p>Plan a resort around the guest and the land. Lay out beach villas behind the coastal protection corridor and see how many keep a sea view; size guest rooms against Vietnam's star-rating minimums; read the climate of the site before choosing roofs and openings; make paths on a hillside work for every guest; and compare the PDF's famous resorts, facts checked, with resorts built in Vietnam. Every rule cited is the one in force on 6 Dec 2026.</p>
+  <div class="chips"><span class="chip">TCVN 4391:2015 hotel and resort star rating</span><span class="chip">Law on Marine Resources and Islands (coastal corridor), amended 2025</span><span class="chip">QCVN 10:2024/BXD accessibility</span><span class="chip">QCVN 06:2022/BXD fire safety</span><span class="chip">QCVN 01:2026/BXD planning (from 1 Jan 2027)</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Sister pages: <a href="../siteplan/" target="_blank" rel="noopener noreferrer">Site Plan</a>, <a href="../microclimate/" target="_blank" rel="noopener noreferrer">Microclimate Design</a>, <a href="../amenities/" target="_blank" rel="noopener noreferrer">Amenities</a>, <a href="../sustainable/" target="_blank" rel="noopener noreferrer">Sustainable Design</a>, <a href="../bathroom/" target="_blank" rel="noopener noreferrer">Bathroom</a>, <a href="../masterplan/" target="_blank" rel="noopener noreferrer">Master Plan</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="site" aria-selected="true">Beach site planner</button>
+ <button role="tab" data-tab="room" aria-selected="false">Guest rooms</button>
+ <button role="tab" data-tab="clim" aria-selected="false">Climate of the site</button>
+ <button role="tab" data-tab="slope" aria-selected="false">Slopes and access</button>
+ <button role="tab" data-tab="cases" aria-selected="false">Case studies</button>
+ <button role="tab" data-tab="types" aria-selected="false">Resort types and trends</button>
+ <button role="tab" data-tab="tips" aria-selected="false">Tips and facts</button>
+ <button role="tab" data-tab="check" aria-selected="false">PDF check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Standards and documents</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ SITE ============ -->
+<section class="tab on" id="site" role="tabpanel">
+ <p class="lead">A beach plot runs back from the high-tide line. Nothing new may be built in the coastal protection corridor, so the villas start behind it. Set the plot, the villa size and how the rows are staggered: the plan lays out the villas, and the panel counts how many have a sea view and how much of the plot is built on.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figS"><svg id="svS" role="img" aria-label="Beach resort site plan"></svg></div>
+  <div class="legend"><span><b style="background:var(--bluebg);border:1px solid var(--blue)"></b>sea</span><span><b style="background:#f3e3b5"></b>beach</span><span><b style="background:var(--redbg);border:1px solid var(--red)"></b>coastal corridor</span><span><b style="background:var(--ok)"></b>villa with sea view</span><span><b style="background:var(--mute)"></b>villa without</span><span><b style="background:var(--amberbg);border:1px solid var(--amber)"></b>lobby, restaurant, spa</span></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label for="sW">Beach frontage <span id="sWT"></span></label><input type="range" id="sW" min="100" max="1000" step="10" value="400"></div>
+   <div class="ctl"><label for="sD">Plot depth from the high-tide line <span id="sDT"></span></label><input type="range" id="sD" min="150" max="600" step="10" value="300"></div>
+   <div class="ctl"><label for="sC">Coastal corridor <span id="sCT"></span></label><input type="range" id="sC" min="0" max="200" step="5" value="100"></div>
+   <div class="ctl"><label for="sV">Villa footprint, side <span id="sVT"></span></label><input type="range" id="sV" min="10" max="30" step="1" value="16"></div>
+   <div class="ctl"><label for="sG">Gap between villas <span id="sGT"></span></label><input type="range" id="sG" min="4" max="30" step="1" value="10"></div>
+   <div class="ctl"><label>Row layout</label><div class="seg" id="sL"></div></div>
+   <div class="result"><div class="why">Villas with a sea view</div><div class="big" id="sBig"></div><div class="verdict" id="sVer"></div><dl class="kv" id="sKv"></dl></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ ROOM ============ -->
+<section class="tab" id="room" role="tabpanel">
+ <p class="lead">Size a guest room. TCVN 4391:2015 sets the smallest room by star rating, counting bedroom and bathroom together; a resort also needs a minimum number of rooms for each rating. Set the bay width and depth: the plan draws the bed, bathroom and terrace to scale.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figR"><svg id="svR" role="img" aria-label="Guest room plan"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Star rating</label><div class="seg" id="rS"></div></div>
+   <div class="ctl"><label>Room</label><div class="seg" id="rT"></div></div>
+   <div class="ctl"><label for="rW">Bay width <span id="rWT"></span></label><input type="range" id="rW" min="3" max="8" step="0.1" value="4.5"></div>
+   <div class="ctl"><label for="rD">Room depth, door to window <span id="rDT"></span></label><input type="range" id="rD" min="5" max="14" step="0.1" value="8.5"></div>
+   <div class="ctl"><label for="rB">Bathroom depth <span id="rBT"></span></label><input type="range" id="rB" min="1.8" max="4" step="0.1" value="2.6"></div>
+   <div class="ctl"><label for="rP">Terrace depth <span id="rPT"></span></label><input type="range" id="rP" min="0" max="4" step="0.1" value="2"></div>
+   <div class="result"><div class="why">Room area, bedroom and bathroom</div><div class="big" id="rBig"></div><div class="verdict" id="rVer"></div></div>
+  </div>
+ </div>
+ <h2 class="sub">TCVN 4391:2015 minimums</h2>
+ <div class="scroll"><table class="cmp stack" id="rTab"></table></div>
+</section>
+
+<!-- ============ CLIMATE ============ -->
+<section class="tab" id="clim" role="tabpanel">
+ <p class="lead">The PDF asks designers to read the climate first. Vietnam's resort coasts have opposite rainy seasons, and its hill resorts are cool. Pick a place: the bars show approximate monthly temperature and rain, and the panel says what that means for the season, the roofs and the openings.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig short" id="figC"><svg id="svC" role="img" aria-label="Monthly temperature and rainfall"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Place</label><div class="seg" id="cP"></div></div>
+   <div class="result"><div class="why">Best months for guests</div><div class="big sm" id="cBig"></div><div class="verdict" id="cVer"></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ SLOPE ============ -->
+<section class="tab" id="slope" role="tabpanel">
+ <p class="lead">Hillside resorts give views but make walking hard. The PDF says ramps and lifts help every guest. Set the height to climb and the slope of the land: the section shows a path that zigzags at the gradient you pick, with its length and number of turns.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figH"><svg id="svH" role="img" aria-label="Hillside path section"></svg></div>
+  <ul class="chk" id="hChk"></ul></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Route</label><div class="seg" id="hR"></div></div>
+   <div class="ctl"><label for="hH">Height to climb <span id="hHT"></span></label><input type="range" id="hH" min="1" max="40" step="0.5" value="8"></div>
+   <div class="ctl"><label for="hS">Slope of the land <span id="hST"></span></label><input type="range" id="hS" min="3" max="50" step="1" value="20"></div>
+   <div class="result"><div class="why">Path length</div><div class="big" id="hBig"></div><div class="verdict" id="hVer"></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ CASES ============ -->
+<section class="tab" id="cases" role="tabpanel">
+ <p class="lead">The PDF's examples with their facts checked (red), and resorts built in Vietnam that show the same ideas (blue).</p>
+ <div class="ctl"><label>Show</label><div class="seg" id="kF"></div></div>
+ <div class="cards" id="kCards"></div>
+</section>
+
+<!-- ============ TYPES ============ -->
+<section class="tab" id="types" role="tabpanel">
+ <p class="lead">Beach, mountain and urban resorts in Vietnam, and the PDF's three trends with their costs.</p>
+ <div class="cards" id="tyCards"></div>
+ <h2 class="sub">Trends: benefit and challenge</h2>
+ <div class="scroll"><table class="cmp stack"><thead><tr><th>Trend</th><th>Design moves</th><th>Benefit</th><th>Challenge</th></tr></thead><tbody id="trBody"></tbody></table></div>
+</section>
+
+<!-- ============ TIPS ============ -->
+<section class="tab" id="tips" role="tabpanel">
+ <p class="lead">Tips, facts and myths. Tap a card to turn it.</p>
+ <div class="seg" id="tFil"></div>
+ <div class="flip" id="tCards"></div>
+ <h2 class="sub">Resort design checklist</h2>
+ <ul class="check" id="tChk"></ul><p class="why" id="tChkN"></p>
+</section>
+
+<!-- ============ CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <p class="lead">Each claim in the source PDF "Resort Architecture Design" checked. <span class="st ok">Correct</span> agrees; <span class="st fix">Corrected</span> wrong or misleading; <span class="st up">Added</span> missing; <span class="st ver">Verify</span> not confirmed against an official text.</p>
+ <div class="scroll"><table class="src stack"><thead><tr><th>PDF says</th><th>Correct statement</th><th>Status</th></tr></thead><tbody id="srcBody"></tbody></table></div>
+</section>
+
+<!-- ============ DOCS ============ -->
+<section class="tab" id="docs" role="tabpanel">
+ <p class="lead">Rules that shape a resort in Vietnam.</p>
+ <div class="scroll"><table class="codes stack"><thead><tr><th>Document</th><th>What it does for a resort</th><th>Status on 6 Dec 2026</th></tr></thead><tbody>
+  <tr><td>Law on Tourism 2017 (09/2017/QH14)</td><td>Types of tourist accommodation, including resorts (khách sạn nghỉ dưỡng) and tourist villas; star recognition.</td><td>In force, as amended.</td></tr>
+  <tr><td>TCVN 4391:2015</td><td>Hotel and resort star rating: minimum rooms (resort 10 to 80 by star), room areas (12 to 32 m² with bathroom), gardens for resorts at every star, guest parking for half the rooms.</td><td>In force.</td></tr>
+  <tr><td>Law on Marine Resources, Environment and Islands (82/2015/QH13), amended to Law 146/2025/QH15</td><td>Coastal protection corridor measured from the average high-tide line; no new building in it except listed public works. The 2015 law set at least 100 m in principle; widths now follow the decree and the province's approved corridor <span class="flag">Verify</span></td><td>Amended text in force 1 Jan 2026 (consolidated 99/VBHN-VPQH).</td></tr>
+  <tr><td>QCVN 01:2021/BXD, then QCVN 01:2026/BXD</td><td>Planning for tourist areas: density, green space, roads, utilities. Resort density is set by the approved plan.</td><td>QCVN 01:2026 in force 1 Jan 2027.</td></tr>
+  <tr><td>QCVN 06:2022/BXD + Amendment 1:2023</td><td>Hotels are class F1.2: exits, compartments, fire-truck access to villa clusters, sprinklers by size.</td><td>In force.</td></tr>
+  <tr><td>QCVN 10:2024/BXD</td><td>Accessible routes, ramps no steeper than 1:12, accessible rooms and WCs.</td><td>In force.</td></tr>
+  <tr><td>Circular 03/2018/TT-BVHTTDL; TCVN 4260:2012</td><td>Swimming pools: operation, safety and design.</td><td>In force <span class="flag">Verify</span></td></tr>
+ </tbody></table></div>
+ <div class="links">
+  <div class="lk"><h3>Sources</h3><ul>
+   <li><a href="https://caselaw.vn/van-ban-phap-luat/249062-tieu-chuan-quoc-gia-tcvn-4391-2015-ve-khach-san-xep-hang-nam-2015" target="_blank" rel="noopener noreferrer">TCVN 4391:2015 text</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/4/99-vbhn-vpqh.pdf" target="_blank" rel="noopener noreferrer">Consolidated Law on Marine Resources and Islands (2026)</a></li>
+  </ul></div>
+  <div class="lk"><h3>Sister pages</h3><ul>
+   <li><a href="../amenities/" target="_blank" rel="noopener noreferrer">Amenities: pools and decks</a></li>
+   <li><a href="../microclimate/" target="_blank" rel="noopener noreferrer">Microclimate: regions of Vietnam</a></li>
+   <li><a href="../sustainable/" target="_blank" rel="noopener noreferrer">Sustainable Design: solar and rainwater</a></li>
+  </ul></div>
+ </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz"><div class="why" id="qN"></div><div class="progress"><div id="qP"></div></div><div class="q" id="qQ"></div><div id="qO"></div><div id="qF"></div><button class="btn dark" id="qNext" hidden>Next question</button></div>
+</section>
+</main>
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> Source PDF "Resort Architecture Design"; TCVN 4391:2015; Law 82/2015/QH13 as amended (99/VBHN-VPQH, 2026); QCVN 10:2024/BXD; QCVN 06:2022/BXD; approximate climate normals for the places shown; published project data for the resorts named.</p>
+ <p style="margin:0">Checked on 6 Dec 2026. Layouts and climate figures are for early design. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const f1=v=>(Math.round(v*10)/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=v=>(Math.round(v*100)/100).toFixed(2);
+const VER='<span class="flag">Verify</span>',PRA='<span class="tag typ">Practice</span>',REQ=t=>`<span class="tag req">${t}</span>`;
+const DRAW={},INIT=[];
+/* svg helpers: S(w,h) returns builder; dimension line with ticks */
+const NS='http://www.w3.org/2000/svg';
+const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o}>${t}</text>`;
+const dimH=(x1,x2,y,t,c='var(--red)')=>`<g stroke="${c}" stroke-width="2"><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/><line x1="${x1}" y1="${y-7}" x2="${x1}" y2="${y+7}"/><line x1="${x2}" y1="${y-7}" x2="${x2}" y2="${y+7}"/></g><text x="${(x1+x2)/2}" y="${y-8}" text-anchor="middle" font-size="17" font-weight="bold" fill="${c}" class="halo">${t}</text>`;
+const dimV=(x,y1,y2,t,c='var(--red)',side=1)=>`<g stroke="${c}" stroke-width="2"><line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/><line x1="${x-7}" y1="${y1}" x2="${x+7}" y2="${y1}"/><line x1="${x-7}" y1="${y2}" x2="${x+7}" y2="${y2}"/></g><text x="${x+side*10}" y="${(y1+y2)/2+6}" text-anchor="${side>0?'start':'end'}" font-size="17" font-weight="bold" fill="${c}" class="halo">${t}</text>`;
+const seg=(id,opts,val,cb)=>{const el=$(id);el.setAttribute('role','radiogroup');el.innerHTML=opts.map(o=>`<button role="radio" data-v="${o[0]}" aria-checked="${o[0]==val}">${o[1]}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(q=>q.setAttribute('aria-checked',q===b));cb(b.dataset.v)})};
+const rng=(id,cb)=>{const r=$(id),n=$(id+'n');const go=v=>{r.value=v;if(n)n.value=v;cb(+v)};r.addEventListener('input',()=>go(r.value));if(n)n.addEventListener('change',()=>go(clamp(+n.value,+r.min,+r.max)));};
+const li=(c,t,r)=>`<li class="${c}"><i>${c==='ok'?'✓':c==='bad'?'✕':c==='ref'?'!':'i'}</i><span>${t}${r?`<small>${r}</small>`:''}</span></li>`;
+const bindR=(o,id,k,fm,cb)=>{const r=$(id);r.value=o[k];const go=()=>{o[k]=+r.value;$(id+'T').textContent=fm(o[k]);cb()};r.addEventListener('input',go);$(id+'T').textContent=fm(o[k])};
+const kv=rows=>rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+const txt=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${o.s||15}" text-anchor="${o.a||'middle'}" fill="${o.c||'var(--ink)'}"${o.b?' font-weight="bold"':''}${o.h?' class="halo"':''}>${t}</text>`;
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+/* ================= SITE ================= */
+const SI={W:400,D:300,C:100,V:16,G:10,L:'stag'};
+function siteCalc(){const back=50,y0=SI.C+8,y1=SI.D-back,p=SI.V+SI.G,rows=Math.max(0,Math.floor((y1-y0+SI.G)/p)),nc=Math.max(0,Math.floor((SI.W-20+SI.G)/p));
+ const vs=[];for(let r=0;r<rows;r++){const off=SI.L==='stag'&&r%2?p/2:0;for(let c=0;c<nc;c++){const x=10+off+c*p;if(x+SI.V>SI.W-10)continue;
+  let view=r===0||(SI.L==='stag'&&r===1&&SI.G>=0.6*SI.V);vs.push({x,y:y0+r*p,r,view})}}
+ const n=vs.length,nv=vs.filter(v=>v.view).length,fac=Math.min(SI.W*0.4,120)*30,built=n*SI.V*SI.V+fac;
+ return{y0,y1,rows,nc,vs,n,nv,built,fac,den:built/(SI.W*SI.D)*100,lost:SI.W*SI.C}}
+function site(){const svg=$('svS'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const c=siteCalc();
+ $('sBig').textContent=c.n?`${c.nv} of ${c.n}`:'none';$('sBig').className='big'+(c.n&&c.nv/c.n>=0.5?' zero':'');
+ $('sVer').innerHTML=c.n?`<b>${f0(c.nv/c.n*100)} %</b> of the villas look at the sea. ${SI.L==='grid'?'In a grid, rows behind the first look at the villa in front; stagger them so the second row looks through the gaps.':SI.G<0.6*SI.V?'The gaps are too narrow for the second row to see through; widen them to at least 60 % of the villa width.':'The staggered second row looks through the gaps; rows further back need height (raised floors, a slope) or a pool or garden view instead.'} The corridor keeps ${f0(c.lost)} m² of the plot free of new building.`:'No villa fits behind the corridor; reduce the corridor (only where the approved plan allows) or use a deeper plot.';
+ $('sKv').innerHTML=kv([['Villa rows',c.rows+' × up to '+c.nc],['Villas',f0(c.n)],['Building coverage',f1(c.den)+' % of the plot (villas plus a '+f0(c.fac)+' m² lobby block)'],['Plot',f0(SI.W*SI.D)+' m² ('+f1(SI.W*SI.D/10000)+' ha)'],['TCVN 4391 resort minimum',c.n>=80?'enough rooms for 5★ (80)':c.n>=60?'enough for 4★ (60)':c.n>=40?'enough for 3★ (40)':'below the 3★ minimum of 40 rooms']]);
+ const sea=24,pad=40,s=Math.min((W-2*pad-40)/SI.W,(H-2*pad-sea-30)/SI.D),x0=(W-SI.W*s)/2,gy=H-pad-sea,X=v=>x0+v*s,Y=v=>gy-v*s;
+ let o=`<rect x="0" y="${gy}" width="${W}" height="${H-gy}" fill="var(--bluebg)"/>`+txt(W/2,gy+sea,'sea · average high-tide line',{s:14,c:'var(--blue)',b:1});
+ o+=`<rect x="${X(0)}" y="${Y(SI.D)}" width="${SI.W*s}" height="${SI.D*s}" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>`;
+ if(SI.C>0)o+=`<rect x="${X(0)}" y="${Y(SI.C)}" width="${SI.W*s}" height="${SI.C*s}" fill="var(--redbg)" fill-opacity=".8"/><rect x="${X(0)}" y="${Y(Math.min(SI.C,30))}" width="${SI.W*s}" height="${Math.min(SI.C,30)*s}" fill="#f3e3b5"/>`+txt(X(SI.W/2),Y(SI.C/2)+5,`coastal protection corridor ${SI.C} m: no new building`,{s:14,b:1,c:'var(--red)',h:1});
+ c.vs.forEach(v=>{if(v.view&&v.r===1)o+=`<line x1="${X(v.x+SI.V/2)}" y1="${Y(v.y)}" x2="${X(v.x+SI.V/2)}" y2="${Y(SI.C*0.5)}" stroke="var(--ok)" stroke-dasharray="4 4"/>`});
+ c.vs.forEach(v=>o+=`<rect x="${X(v.x)}" y="${Y(v.y+SI.V)}" width="${SI.V*s}" height="${SI.V*s}" fill="${v.view?'var(--ok)':'var(--mute)'}" fill-opacity=".75"/>`);
+ const fw=Math.min(SI.W*0.4,120);o+=`<rect x="${X((SI.W-fw)/2)}" y="${Y(SI.D-8)}" width="${fw*s}" height="${30*s}" fill="var(--amberbg)" stroke="var(--amber)" stroke-width="2"/>`+txt(X(SI.W/2),Y(SI.D-23)+5,'lobby, restaurant, spa',{s:13,c:'var(--amber)',b:1,h:1});
+ o+=txt(X(SI.W/2),Y(SI.D)-8,'access road',{s:13,c:'var(--mute)'});
+ o+=dimV(X(SI.W)+14,Y(0),Y(SI.D),SI.D+' m','var(--ink)',1)+dimH(X(0),X(SI.W),Y(SI.D)-26,SI.W+' m frontage','var(--ink)');
+ svg.innerHTML=o}
+function siteUI(){seg('sL',[['grid','Grid'],['stag','Staggered']],SI.L,v=>{SI.L=v;site()});const m=v=>v+' m';
+ bindR(SI,'sW','W',m,site);bindR(SI,'sD','D',m,site);bindR(SI,'sC','C',m,site);bindR(SI,'sV','V',v=>v+' × '+v+' m',site);bindR(SI,'sG','G',m,site)}
+DRAW.site=site;INIT.push(siteUI);
+
+/* ================= ROOM ================= */
+const RMIN={1:[12,15,10],2:[15,17,15],3:[18,22,40],4:[21,25,60],5:[24,32,80]};
+const RO={st:'5',t:'d',W:4.5,D:8.5,B:2.6,P:2};
+function room(){const svg=$('svR'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const m=RMIN[RO.st],min=RO.t==='s'?m[0]:m[1],A=RO.W*RO.D,ok=A>=min;
+ $('rBig').textContent=f1(A)+' m²';$('rBig').className='big'+(ok?' zero':'');
+ const bedW=RO.t==='s'?1.2:RO.t==='d'?1.8:2.2,clear=(RO.W-bedW)/2;
+ $('rVer').innerHTML=`${ok?'Meets':'<b>Below</b>'} the ${RO.st}★ minimum of <b>${min} m²</b> for a ${RO.t==='s'?'single':'double or twin'} room (TCVN 4391:2015, bedroom and bathroom together; the terrace is extra). ${clear<0.6?'The bay is too narrow to walk round the bed; allow about 0.6 to 0.9 m each side.':''} ${RO.st>=4&&RO.W<4?'Upscale resorts usually use a 4.2 m bay or more.':''} A ${RO.st}★ resort needs at least <b>${m[2]} rooms</b>.`;
+ const tot=RO.D+RO.P+1.2,s=Math.min((W-180)/RO.W,(H-80)/tot),x0=(W-RO.W*s)/2,y0=40,X=v=>x0+v*s,Y=v=>y0+v*s;let o='';
+ o+=`<rect x="${X(-1.5)}" y="${Y(-1.2)}" width="${(RO.W+3)*s}" height="${1.2*s}" fill="var(--paper)"/>`+txt(X(RO.W/2),Y(-0.45),'corridor or garden path',{s:13,c:'var(--mute)'});
+ o+=`<rect x="${X(0)}" y="${Y(0)}" width="${RO.W*s}" height="${RO.D*s}" fill="var(--bg)" stroke="var(--ink)" stroke-width="5"/>`;
+ const bw=Math.max(1.2,RO.W-1.1);o+=`<rect x="${X(RO.W-bw)}" y="${Y(0)}" width="${bw*s}" height="${RO.B*s}" fill="var(--bluebg)" stroke="var(--ink)" stroke-width="3"/>`+txt(X(RO.W-bw/2),Y(RO.B/2)+5,'bathroom',{s:13,c:'var(--blue)',b:1});
+ o+=`<line x1="${X(0.1)}" y1="${Y(0)}" x2="${X(0.95)}" y2="${Y(0)}" stroke="var(--bg)" stroke-width="7"/><path d="M${X(0.1)} ${Y(0)} A${0.85*s} ${0.85*s} 0 0 0 ${X(0.95)} ${Y(0.85)}" fill="none" stroke="var(--mute)"/>`;
+ const bx=(RO.W-bedW)/2,by=RO.B+0.6+Math.max(0,(RO.D-RO.B-3.6)/4);o+=`<rect x="${X(bx)}" y="${Y(by)}" width="${bedW*s}" height="${2*s}" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>`;
+ if(RO.t==='t')o+=`<line x1="${X(RO.W/2)}" y1="${Y(by)}" x2="${X(RO.W/2)}" y2="${Y(by+2)}" stroke="var(--ink)"/>`;
+ o+=`<rect x="${X(bx)}" y="${Y(by)}" width="${bedW*s}" height="${0.4*s}" fill="var(--line)"/>`+txt(X(RO.W/2),Y(by+1.2),'bed',{s:13,c:'var(--mute)'});
+ if(RO.D-by-2>1.4)o+=`<rect x="${X(0.1)}" y="${Y(RO.D-1.1)}" width="${1.4*s}" height="${0.9*s}" fill="none" stroke="var(--mute)"/>`+txt(X(0.8),Y(RO.D-0.55),'sofa',{s:12,c:'var(--mute)'});
+ o+=`<line x1="${X(0.3)}" y1="${Y(RO.D)}" x2="${X(RO.W-0.3)}" y2="${Y(RO.D)}" stroke="var(--blue)" stroke-width="5"/>`;
+ if(RO.P>0)o+=`<rect x="${X(0)}" y="${Y(RO.D)}" width="${RO.W*s}" height="${RO.P*s}" fill="var(--okbg)" stroke="var(--ok)" stroke-dasharray="5 4"/>`+txt(X(RO.W/2),Y(RO.D+RO.P/2)+5,'terrace',{s:13,c:'var(--ok)',b:1});
+ o+=dimH(X(0),X(RO.W),Y(RO.D+RO.P)+28,f1(RO.W)+' m','var(--ink)')+dimV(X(RO.W)+20,Y(0),Y(RO.D),f1(RO.D)+' m','var(--ink)',1)+dimV(X(0)-20,Y(0),Y(RO.B),f1(RO.B)+' m','var(--blue)',-1);
+ if(RO.P>0)o+=dimV(X(RO.W)+20,Y(RO.D),Y(RO.D+RO.P),f1(RO.P)+' m','var(--ok)',1);
+ svg.innerHTML=o}
+function roomUI(){seg('rS',['1','2','3','4','5'].map(v=>[v,v+'★']),RO.st,v=>{RO.st=v;room()});seg('rT',[['s','Single'],['d','Double'],['t','Twin']],RO.t,v=>{RO.t=v;room()});
+ const m=v=>f1(v)+' m';bindR(RO,'rW','W',m,room);bindR(RO,'rD','D',m,room);bindR(RO,'rB','B',m,room);bindR(RO,'rP','P',m,room);
+ $('rTab').innerHTML='<thead><tr><th>Rating</th><th>Single room</th><th>Double or twin room</th><th>Resort: minimum rooms</th><th>Hotel: minimum rooms</th></tr></thead><tbody>'+[1,2,3,4,5].map(k=>`<tr><td>${k}★</td><td>${RMIN[k][0]} m²</td><td>${RMIN[k][1]} m²</td><td>${RMIN[k][2]}</td><td>${[10,20,50,80,100][k-1]}</td></tr>`).join('')+'</tbody>'}
+DRAW.room=room;INIT.push(roomUI);
+
+/* ================= CLIMATE ================= */
+const CL={pq:['Phu Quoc',[25.7,26.3,27.4,28.4,28.5,28.1,27.6,27.5,27.3,27.1,26.8,26.1],[25,20,55,105,250,365,420,450,380,300,145,45],'Southwest monsoon rain from May to October; dry, calm sea from November to April. Few typhoons. Open pavilions and deep eaves; plan pools and beach bars for the dry season and covered walkways for the wet one.'],
+ nt:['Nha Trang',[24,24.6,25.8,27.4,28.5,28.6,28.4,28.5,27.6,26.6,25.6,24.6],[45,15,25,35,60,50,40,50,165,330,385,190],'Dry most of the year; heavy rain from September to December, with typhoon risk. Hip roofs tied down against wind, and storm shutters on sea-facing glass.'],
+ dn:['Da Nang',[21.4,22.4,24.2,26.5,28.3,29.3,29.3,28.9,27.6,25.9,24.4,22.3],[96,33,22,27,62,87,85,103,350,613,366,199],'Beach season from March to August; September to December brings typhoons and floods. Raise floors, design roofs and glass for typhoon winds (TCVN 2737:2023), and shelter the arrival.'],
+ dl:['Da Lat',[16.4,17.4,18.4,19.3,19.7,19.3,18.9,18.8,18.7,18.3,17.6,16.6],[5,20,70,165,225,190,220,230,280,250,90,30],'Cool all year at 1,500 m; wet from May to October. Heating, not cooling: south-facing glass, insulation, fireplaces; steep roofs for the rain.'],
+ sp:['Sa Pa',[8.9,10.6,14.3,17.6,19.6,20.7,20.9,20.6,19.3,16.7,13.4,10.3],[60,75,110,240,380,450,520,480,300,190,90,50],'Cold, foggy winters with occasional frost; very wet summers and landslide risk on steep slopes. Heavy walls, fireplaces, drained terraces; check slope stability before siting rooms.']};
+const CP={p:'dn'};
+function clim(){const svg=$('svC'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const c=CL[CP.p],t=c[1],r=c[2],cool=Math.max(...t)<23;
+ const good=MON.filter((m,i)=>r[i]<100&&(cool?t[i]>=15:t[i]<=29.5&&t[i]>=22));
+ $('cBig').textContent=good.length?good[0]+' to '+good[good.length-1]+(good.length<12?'':''):'shoulder months';
+ $('cVer').innerHTML=`${good.length} months with under 100 mm of rain ${cool?'and mild days':'and comfortable warmth'}: ${good.join(', ')||'none'}. Annual rain about <b>${f0(r.reduce((a,b)=>a+b,0))} mm</b>; mean temperature ${f1(Math.min(...t))} to ${f1(Math.max(...t))} °C. ${c[3]} <span class="flag">Approximate normals</span>`;
+ const L=56,R2=56,T=24,B=40,bw=(W-L-R2)/12,mr=Math.max(...r,600),Y=v=>H-B-v/mr*(H-T-B),YT=v=>H-B-(v-5)/30*(H-T-B);let o='';
+ for(let v=0;v<=mr;v+=100)o+=`<line x1="${L}" x2="${W-R2}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/>`+txt(L-6,Y(v)+5,v,{a:'end',s:12,c:'var(--blue)'});
+ for(let v=5;v<=35;v+=5)o+=txt(W-R2+6,YT(v)+5,v+'°',{a:'start',s:12,c:'var(--red)'});
+ r.forEach((v,i)=>{const x=L+i*bw;o+=`<rect x="${x+bw*0.15}" y="${Y(v)}" width="${bw*0.7}" height="${H-B-Y(v)}" fill="${good.includes(MON[i])?'var(--ok)':'var(--blue)'}" fill-opacity=".7"/>`+txt(x+bw/2,H-B+20,MON[i],{s:13,c:'var(--mute)'})});
+ o+=`<polyline points="${t.map((v,i)=>(L+(i+0.5)*bw)+','+YT(v)).join(' ')}" fill="none" stroke="var(--red)" stroke-width="3"/>`+t.map((v,i)=>`<circle cx="${L+(i+0.5)*bw}" cy="${YT(v)}" r="4" fill="var(--red)"/>`).join('');
+ o+=txt(L,14,'rain, mm (green = good month)',{a:'start',s:13,c:'var(--blue)'})+txt(W-R2,14,'mean temperature, °C',{a:'end',s:13,c:'var(--red)'});
+ svg.innerHTML=o}
+INIT.push(()=>seg('cP',Object.entries(CL).map(([k,v])=>[k,v[0]]),CP.p,v=>{CP.p=v;clim()}));DRAW.clim=clim;
+
+/* ================= SLOPE ================= */
+const RTE={walk:['Walkway 1:20',5],ramp:['Ramp 1:12',8.33],buggy:['Buggy track',12],steps:['Outdoor steps',43]};
+const HS={r:'ramp',H:8,S:20};
+function slope(){const svg=$('svH'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const g=RTE[HS.r][1]/100,L=HS.H/g,run=HS.H/(HS.S/100),zig=g<HS.S/100,leg=30,legs=zig?Math.max(1,Math.ceil(L/leg)):1;
+ $('hBig').textContent=f0(L)+' m';
+ $('hVer').innerHTML=`${RTE[HS.r][0]} climbs ${f1(HS.H)} m in about <b>${f0(L)} m</b>; the hillside itself is only ${f0(run)} m long on plan. ${zig?`The path must zigzag: about <b>${legs} legs</b> of up to ${leg} m.`:'The land is gentler than the path: it can run straight up.'} ${HS.H>12&&HS.r!=='steps'?'For more than about 12 m, an inclined lift or funicular is kinder to guests and staff with luggage, as at InterContinental Danang.':''}`;
+ const ch=[li(HS.r==='ramp'?'ok':HS.r==='walk'?'ok':'ref',HS.r==='ramp'?'Ramp no steeper than 1:12 with handrails both sides and level landings':HS.r==='walk'?'At 1:20 or flatter a path is a walkway: no handrails needed, the most comfortable route':HS.r==='buggy'?'Buggy tracks steeper than 1:12 are not accessible routes; give guests in wheelchairs a buggy service and accessible villas near the arrival':'Steps are not an accessible route; provide a ramp or lift alongside','QCVN 10:2024/BXD '+(HS.r==='ramp'?VER+' on landing spacing':'')),
+  li('inf',`Landings: allow a level rest about every 0.75 m of rise on a ramp; that is ${Math.ceil(HS.H/0.75)} landings here`,PRA+' (ADA uses 0.76 m)'),
+  li(HS.S>30?'ref':'inf',HS.S>30?'Land steeper than 30 %: retaining walls, slope stability and drainage need a geotechnical study':'Drain the path: cross-fall 2 %, cut-off drains above each leg','Practice'),
+  li('inf','Lighting at least at every turn and step; non-slip paving for wet season','Practice')];
+ $('hChk').innerHTML=ch.join('');
+ const sw=W*0.48,s=Math.min((sw-80)/run,(H-80)/HS.H),gy=H-40,x0=40;let o=`<path d="M${x0} ${gy} L${x0+run*s} ${gy-HS.H*s} L${x0+run*s} ${gy} Z" fill="var(--soil)" fill-opacity=".5" stroke="var(--soil)"/>`;
+ o+=dimV(x0+run*s+16,gy,gy-HS.H*s,f1(HS.H)+' m','var(--ink)',1)+dimH(x0,x0+run*s,gy+24,f0(run)+' m on plan','var(--ink)');
+ o+=txt(x0+run*s/2-10,gy-HS.H*s/2-10,HS.S+' %',{s:16,b:1,c:'var(--ink)',h:1})+txt(x0,22,'Section through the hillside',{a:'start',s:14,b:1,c:'var(--mute)'});
+ const px=W*0.55,pw=W-px-40,ph=H-90,py=50;o+=`<rect x="${px}" y="${py}" width="${pw}" height="${ph}" fill="var(--okbg)" stroke="var(--ok)"/>`+txt(px,40,'Path on plan (not to scale across)',{a:'start',s:14,b:1,c:'var(--mute)'});
+ let d=`M${px+10} ${py+ph-6}`;for(let i=0;i<legs;i++){const y=py+ph-6-(i+1)*(ph-12)/legs,x=i%2?px+10:px+pw-10;d+=` L${x} ${y}`}
+ o+=`<path d="${d}" fill="none" stroke="${HS.r==='steps'?'var(--amber)':'var(--blue)'}" stroke-width="4" stroke-linejoin="round"/>`+txt(px+pw/2,py+ph+22,`${legs} leg${legs>1?'s':''}, ${f0(L)} m at ${RTE[HS.r][1]} %`,{s:14,b:1,c:'var(--blue)'});
+ svg.innerHTML=o}
+function slopeUI(){seg('hR',Object.entries(RTE).map(([k,v])=>[k,v[0]]),HS.r,v=>{HS.r=v;slope()});bindR(HS,'hH','H',v=>f1(v)+' m',slope);bindR(HS,'hS','S',v=>v+' %',slope)}
+DRAW.slope=slope;INIT.push(slopeUI);
+
+/* ================= CASES ================= */
+const KC=[['pdf','Aman Tokyo','"Amman Tokyo", a minimalist resort with natural materials and city views.','It is Aman Tokyo, and it is a city hotel, not a resort: it occupies the top floors of the Otemachi Tower, opened in 2014, designed by Kerry Hill Architects with stone, washi paper and camphor wood.','Corrected.'],
+ ['pdf','Four Seasons Costa Rica','"Peninsula Papago": rainforest and beaches built into the layout.','The peninsula is Papagayo, in Guanacaste. The resort (2004) sits between two beaches with buildings set into the dry tropical forest.','Name corrected.'],
+ ['pdf','Soneva Fushi, Maldives','Eco-resort on a private island; local craft; tree-top dining and open-air bathrooms.','On Kunfunadhoo island in Baa Atoll, a UNESCO biosphere reserve; open in 1995. Open-air bathrooms are a signature; the tree-top dining claim is not confirmed '+VER+'.','Mostly correct.'],
+ ['pdf','The Ritz-Carlton, Bali','Beachfront at Nusa Dua; Balinese thatched roofs and open pavilions; infinity pools and spa.','Correct in outline; the name is The Ritz-Carlton, Bali, on the Sawangan coast of Nusa Dua.','Correct.'],
+ ['vn','InterContinental Danang Sun Peninsula','Hillside resort on the Son Tra peninsula (2012, Bill Bensley).','Built down a steep slope in levels linked by a funicular: the answer to the Slopes and access tab when the height is too great for paths.',''],
+ ['vn','Six Senses Ninh Van Bay, Khanh Hoa','Villas among boulders and on the beach, reached by boat.','Shows siting on rock and sand without levelling the site; natural materials and deep roofs.',''],
+ ['vn','Amanoi, Ninh Thuan','Pavilions in Nui Chua National Park above Vinh Hy Bay (2013).','A resort inside a protected landscape: low buildings, long roofs and views from the slope.',''],
+ ['vn','Naman Retreat, Da Nang','Beach resort whose bamboo pavilions are by Vo Trong Nghia Architects (2015).','Local material used as structure; bamboo needs treatment, ventilation and roof overhangs to last in salt air.',''],
+ ['vn','Topas Ecolodge, Sa Pa','Mountain lodge of small stone bungalows on a ridge.','Mountain resort for Vietnam\'s cool north: heavy walls, fireplaces, small footprint on the slope.',''],
+ ['vn','Fusion Maia, Da Nang','All-spa-inclusive beach resort with pool villas (2011).','Wellness as the product, the first trend in the PDF.','']];
+function casesUI(){let f='pdf';const draw=()=>{$('kCards').innerHTML=KC.filter(k=>k[0]===f).map(k=>`<div class="card"><h3>${k[1]}</h3><p>${k[2]}</p>${k[4]?`<div class="fix">${k[4]} ${k[3]}</div>`:`<div class="vn">${k[3]}</div>`}</div>`).join('')};
+ seg('kF',[['pdf','The PDF\'s examples'],['vn','Resorts in Vietnam']],f,v=>{f=v;draw()});draw()}
+INIT.push(casesUI);
+
+/* ================= TYPES ================= */
+INIT.push(()=>{$('tyCards').innerHTML=[['Beach resorts','PDF: rooms and public areas face the sea; pools and beach lounges; relaxed materials.','In Vietnam: keep out of the coastal protection corridor; salt-resistant metals and finishes; typhoon-rated roofs and glass on the central coast; shade for the hot hours; raise floors above storm surge.'],
+ ['Mountain resorts','PDF: skiing and hiking, fire pits and hot tubs, cosy rustic materials.','There is no skiing in Vietnam. Mountain resorts are in Sa Pa, Da Lat and Ba Na: cool and foggy; fireplaces and insulation; slope stability and drainage first.'],
+ ['Urban resorts','PDF: near culture and nightlife; skyline views, rooftop bars and gardens.','In Hanoi and Ho Chi Minh City: rooftop pools and bars change the building\'s fire height and need guards of 1.4 m; noise control from the street.']].map(c=>`<div class="card"><h3>${c[0]}</h3><p>${c[1]}</p><div class="vn">${c[2]}</div></div>`).join('');
+ $('trBody').innerHTML=[['Wellness','Spa, gym, yoga pavilions, healthy kitchens, quiet zones','Longer stays, higher rates','Specialist staff, treatment rooms and water use'],
+  ['Eco-resort','Passive cooling, solar, rainwater, wastewater treatment, local materials','Lower running costs; guests choose it','Upfront cost; comfort must not drop; remote sites need own utilities'],
+  ['Immersive local experience','Craft workshops, cooking classes, village links, local architecture','Memorable, distinct','Partnerships, training, respect for the community']].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')});
+
+/* ================= TIPS, SPEC, SRC, QZ ================= */
+const TIPS=[['t','Draw the corridor first','Mark the average high-tide line and the coastal protection corridor before any villa goes on the plan.','Site'],
+ ['t','Stagger the rows','A half-step stagger lets the second row look through the gaps; a grid gives it a view of the roof in front.','Site'],
+ ['f','Room size includes the bathroom','TCVN 4391:2015 counts bedroom and bathroom together: 32 m² for a 5★ double.','Rooms'],
+ ['m','Every resort needs a beach','Vietnam\'s hill resorts (Sa Pa, Da Lat, Ba Na) sell cool air and views; their design is about warmth and slopes.','Types'],
+ ['f','Opposite rainy seasons','Phu Quoc is wet from May to October; Nha Trang and Da Nang from September to December.','Climate'],
+ ['t','Plan the back of house','Staff routes, laundry, deliveries and waste must reach every villa without crossing guest paths.','Operations'],
+ ['m','Open-air means no maintenance','Open pavilions in salt air need hardwood or treated bamboo, stainless fixings and regular care.','Materials'],
+ ['f','A ramp is 1:12 at most','QCVN 10:2024: an accessible route on a slope needs ramps of 1:12 or flatter, or a lift.','Access']];
+const SPEC=['Site survey: topography, high-tide line, vegetation, views','Coastal corridor and approved plan limits','Climate and typhoon exposure','Star rating and room count target','Room sizes to TCVN 4391:2015','Arrival sequence and drop-off','Guest and staff routes separated','Accessible route and rooms (QCVN 10:2024)','Fire access to villa clusters (QCVN 06:2022)','Water, wastewater and power for a remote site','Local materials and maintenance plan','Landscape and pools sized for the season'];
+const SRC=[['Resort design covers rooms, layout, pools, restaurants and outdoor spaces, and drives guest satisfaction.','Correct.','ok'],
+ ['Analyse topography, climate, landscape and culture before design.','Correct; see Climate of the site and Slopes and access for Vietnam.','ok'],
+ ['Hot, humid sites use natural ventilation and shading.','Correct; add typhoon design on the central coast.','up'],
+ ['Aman Tokyo / "Amman Tokyo" is a resort.','Aman Tokyo is a city hotel on the top floors of the Otemachi Tower (2014, Kerry Hill Architects).','fix'],
+ ['Four Seasons Resort Costa Rica at "Peninsula Papago".','Peninsula Papagayo.','fix'],
+ ['Soneva Fushi has tree-top dining platforms and open-air bathrooms.','Open-air bathrooms: correct. Tree-top dining not confirmed.','ver'],
+ ['The Ritz Carlton, Bali faces the Indian Ocean; Balinese thatched roofs.','Correct in outline (The Ritz-Carlton, Bali, Nusa Dua).','ok'],
+ ['Accessibility: ramps, lifts, signs, wider doors, accessible parking.','Correct; in Vietnam QCVN 10:2024/BXD sets the rules (ramps 1:12 or flatter).','up'],
+ ['Sustainability: passive cooling, water saving, local materials.','Correct; see the Sustainable Design page for solar and rainwater sizing.','ok'],
+ ['Trends: wellness, eco-resorts, immersive experiences, with their challenges.','Correct.','ok'],
+ ['Mountain resorts emphasise skiing.','Not in Vietnam; its mountain resorts are cool-climate retreats.','fix'],
+ ['No Vietnamese rules named.','TCVN 4391:2015 (rating and room sizes), coastal corridor law, QCVN 06, QCVN 10 and the approved plan apply.','up'],
+ ['The coastal protection corridor is at least 100 m wide.','Not in the PDF. The 2015 law set 100 m in principle; since the 2025 amendment, the width follows the decree and the province\'s approved corridor.','ver']];
+const QZ=[['What is the minimum area of a 5★ double room under TCVN 4391:2015?',['24 m²','28 m²','32 m²','40 m²'],2,'Bedroom and bathroom together.'],
+ ['How many rooms must a 5★ resort have at least?',['40','60','80','100'],2,'Hotels need 100; resorts 80.'],
+ ['What may be built in the coastal protection corridor?',['Villas','Pools and bars','Only listed public works, such as defence and erosion control','Anything with a permit'],2,'Law on Marine Resources and Islands, as amended.'],
+ ['Why stagger villa rows?',['Cheaper roads','So the second row looks through the gaps to the sea','Fire rules','Wind loads'],1,'A grid blocks the view.'],
+ ['When is Da Nang\'s rainy and typhoon season?',['January to April','May to August','September to December','All year'],2,'Opposite to Phu Quoc.'],
+ ['When is Phu Quoc\'s wet season?',['May to October','November to April','September to December','None'],0,'The southwest monsoon.'],
+ ['Steepest accessible ramp under QCVN 10:2024?',['1:6','1:8','1:12','1:20'],2,'Flatter is better.'],
+ ['Aman Tokyo is…',['A beach resort','A city hotel in a tower','A mountain lodge','A cruise ship'],1,'Top floors of the Otemachi Tower.'],
+ ['Which resort links its hillside levels by funicular?',['InterContinental Danang Sun Peninsula','Topas Ecolodge','Naman Retreat','Fusion Maia'],0,'Son Tra peninsula, Da Nang.'],
+ ['Vietnam\'s mountain resorts are mainly in…',['Sa Pa, Da Lat, Ba Na','Ca Mau','Vung Tau','Can Tho'],0,'No skiing; cool climate.']];
+
+/* ================= CHECK, QUIZ, TABS (shared) ================= */
+const SST={ok:['ok','Correct'],fix:['fix','Corrected'],up:['up','Added'],ver:['ver','Verify']};
+$('srcBody').innerHTML=SRC.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td><span class="st ${SST[r[2]][0]}">${SST[r[2]][1]}</span></td></tr>`).join('');
+let qi=0,qs=0;
+function quiz(){const q=QZ[qi];$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;$('qP').style.width=(100*qi/QZ.length)+'%';$('qQ').textContent=q[0];$('qF').innerHTML='';$('qNext').hidden=true;
+ const ord=q[1].map((t,i)=>i).sort(()=>Math.random()-0.5);$('qO').innerHTML=ord.map(i=>`<button class="opt" data-i="${i}">${esc(q[1][i])}</button>`).join('')}
+$('qO').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=QZ[qi],ok=+b.dataset.i===q[2];if(ok)qs++;$('qO').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.classList.add('right')});if(!ok)b.classList.add('wrong');$('qF').innerHTML=`<div class="fb"><b>${ok?'Correct.':'Not quite.'}</b> ${esc(q[3])}</div>`;$('qNext').hidden=false;$('qNext').textContent=qi===QZ.length-1?'See result':'Next question'});
+$('qNext').addEventListener('click',()=>{qi++;if(qi>=QZ.length){$('qP').style.width='100%';$('qN').textContent='Finished';$('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;$('qO').innerHTML='';$('qF').innerHTML='';$('qNext').hidden=false;$('qNext').textContent='Start again';qi=-1;qs=0;return}quiz()});
+function tipsUI(){if(!$('tCards'))return;
+ $('tFil').innerHTML=[['all','All'],['t','Tips'],['f','Facts'],['m','Myths']].map((f,i)=>`<button role="radio" data-v="${f[0]}" aria-checked="${i===0}">${f[1]}</button>`).join('');
+ const draw=f=>{$('tCards').innerHTML=TIPS.filter(t=>f==='all'||t[0]===f).map(t=>`<button class="fl${t[0]==='m'?' myth':t[0]==='f'?' fct':''}" aria-pressed="false"><span class="fi"><span class="fa2"><small>${t[0]==='t'?'Tip':t[0]==='m'?'Myth':'Fact'} · ${esc(t[3])}</small><b>${esc(t[1])}</b><small>Tap to turn</small></span><span class="fb2"><small>${t[0]==='m'?'The truth':'Why'}</small>${esc(t[2])}</span></span></button>`).join('')};draw('all');
+ $('tFil').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('tFil').querySelectorAll('button').forEach(q=>q.setAttribute('aria-checked',q===b));draw(b.dataset.v)});
+ $('tCards').addEventListener('click',e=>{const b=e.target.closest('.fl');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+ if($('tChk')){$('tChk').innerHTML=SPEC.map((s,i)=>`<li><label><input type="checkbox" data-i="${i}"> ${esc(s)}</label></li>`).join('');
+ const cnt=()=>{const n=$('tChk').querySelectorAll('input:checked').length;$('tChkN').textContent=`${n} of ${SPEC.length} checked${n===SPEC.length?': all done.':''}`};$('tChk').addEventListener('change',cnt);cnt()}
+}
+const NAMES=[...document.querySelectorAll('nav.tabs button')].map(b=>b.dataset.tab);
+const redraw=()=>{const on=document.querySelector('section.tab.on')?.id;if(DRAW[on])DRAW[on]()};
+function show(id){if(!NAMES.includes(id))id=NAMES[0];document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);requestAnimationFrame(redraw)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+let rt;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rt);rt=requestAnimationFrame(redraw)});document.querySelectorAll('.fig').forEach(f=>ro.observe(f));ro.observe(document.body);
+INIT.forEach(f=>f());tipsUI();quiz();show(location.hash.slice(1)||NAMES[0]);
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>
