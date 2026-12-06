@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>High-rise residential explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical design-office guide; calm, exact, no hype.
+   IDEA: a feasibility sheet for an apartment tower, where plate, core, section and mix redraw as the numbers change.
+   PICTURE: live floor plate plan; live core plan; live tower section; live unit-mix strip; live shading section.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red, construction blue, access amber; Arial 23px, same family as the series.
+   LAYOUT: full width; tools first; wrapped tabs for essentials, types, trends, green, process, source check, documents, quiz. */
+
+
+
+
+
+
+
+
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}h3{font-size:25px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 21px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+@media(max-width:600px){#fig{height:360px}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:21px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:88px;font:21px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:21px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.btn{font:bold 20px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(51px,5vw,74px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:21px}
+.fact b{display:block;font-size:17px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:21px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:23px;margin-bottom:6px}.term p{font-size:21px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+td[data-r]{cursor:pointer;font-weight:bold;font-size:25px;white-space:nowrap}
+td[data-r]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+td.v0{color:var(--ok)}td.v3,td.v4{color:var(--amber);background:var(--amberbg)}td.v6{color:var(--red);background:var(--redbg)}
+td.hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fact.w{border-color:var(--red);background:var(--redbg)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:21px}.cmp thead th:first-child{width:22%}
+.bars{display:grid;gap:10px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:34px;line-height:34px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--blue)}.bar span.x{background:var(--amber)}
+.tl{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl li{position:relative;padding:22px 16px 0 0}.tl li::before{content:"";position:absolute;top:-13px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}.tl li.now::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block;font-size:21px}.tl span{font-size:20px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 200px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:20px;background:var(--bg)}
+.flow.house li{border-top-color:var(--red)}.flow.plan li{border-top-color:var(--ok)}
+.flow li b{display:block;font-size:21px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.check{list-style:none;padding:0;margin:10px 0}.check li{border-bottom:1px solid var(--line)}.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:21px}.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.tag{font-size:15px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+.codes td,.codes th{text-align:left;font-size:20px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:30px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}.lay h3{margin-bottom:4px}.lay .fig{height:400px;margin:10px 0}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:20px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:20px;margin:10px 0 0}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:23px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}.lk li:last-child{border:0}
+.tpls{display:grid;gap:12px}.tpls details{border:1px solid var(--line);border-radius:10px;padding:0 16px}.tpls summary{cursor:pointer;font-weight:bold;padding:14px 0;min-height:44px}
+.tpls pre{white-space:pre-wrap;font:20px/1.6 Arial,sans-serif;background:var(--paper);padding:14px;border-radius:8px;margin:0 0 10px}.tpls .btn{margin-bottom:14px}
+.mini table{font-size:18px}.mini th,.mini td{padding:6px 8px}.mini td[data-r]{font-size:21px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:16px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.zones{display:grid;gap:14px}
+.zone{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.zone h3{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.key{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:21px}
+.k1{background:var(--red)}.k2{background:var(--amber)}.k3{background:var(--blue)}.k4{background:var(--ink);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:20px 0 0;border-left:4px solid var(--line)}
+.steps li{position:relative;padding:0 0 26px 28px}
+.steps li::before{content:"";position:absolute;left:-13px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.quiz{max-width:900px}
+.q{font-size:28px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:23px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:20px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){body{font-size:21px}.big{font-size:51px}th,td{padding:8px}td[data-r]{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+
+[hidden]{display:none!important}
+.ctl label.tog{justify-content:flex-start;font-weight:normal;margin:0}
+@media(min-width:1101px){.fa{position:sticky;top:76px}}
+.bar div span,.pair .tr span{color:light-dark(#fff,#0b0f14)!important}
+.gauge{display:grid;gap:8px;margin:12px 0}.gauge .bar{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+.bar span.r{background:var(--red)}.bar span.g{background:var(--ok)}.bar span.k{background:var(--mute)}
+.formula{font-size:clamp(23px,2.4vw,32px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.formula sub{font-size:.65em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+.work{font-size:21px;background:var(--bg);border-left:6px solid var(--blue);padding:12px 16px;margin:10px 0;border-radius:4px}
+.work code{font:21px Arial,sans-serif;font-weight:bold}
+td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.heat td[data-t]{cursor:pointer;font-size:22px}.heat td[data-t]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+.heat td[data-t]:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tblpick{margin:0 0 14px}
+.st{font-size:16px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:21px}.src td:last-child{white-space:nowrap}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:16px}
+.cnt ul{list-style:none;padding:0;margin:0}.cnt li{padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative;font-size:21px}
+.cnt li::before{position:absolute;left:4px;top:8px;font-weight:bold;font-size:25px}
+.cnt .yes li::before{content:"✓";color:var(--red)}.cnt .no li::before{content:"✕";color:var(--ok)}
+.pair{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px;margin:8px 0}
+.pair .tr{display:grid;gap:3px}.pair .tr div{background:var(--paper);border-radius:4px;overflow:hidden}
+.pair .tr span{display:block;height:24px;line-height:24px;padding:0 8px;color:#fff;font-weight:bold;font-size:17px;white-space:nowrap}
+.sel{font:21px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.why{font-size:18px;color:var(--mute)}
+.fact b:not(.ft){display:inline;font-size:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stk th,.stk td{padding:6px 8px;font-size:18px}.stk td input{width:100%;min-width:80px}.stk .sel{min-width:170px}.stk .btn{padding:6px 12px}
+.gfat td,.gfat th{font-size:20px}
+.btn:disabled{opacity:.45;cursor:default}
+
+
+.sib{font-size:20px;margin:14px 0 0}
+#fcA .ctl,#fcX .ctl,#fcM .ctl{margin-bottom:10px}
+#fcA input,#fcX input,#fcM input{height:36px}
+.gauge .bar>span:first-child{font-size:18px}
+
+
+/* ---- this page ---- */
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:20px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.chk li i{font-style:normal;font-weight:bold;font-size:23px;line-height:1.2}
+.chk li.ok{border-color:var(--ok)}.chk li.ok i{color:var(--ok)}
+.chk li.bad{border-color:var(--red);background:var(--redbg)}.chk li.bad i{color:var(--red)}
+.chk li.ref{border-color:var(--amber)}.chk li.ref i{color:var(--amber)}
+.chk li.inf{border-color:var(--blue)}.chk li.inf i{color:var(--blue)}
+.chk small{display:block;color:var(--mute);font-size:16px}
+.sel2{font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dims{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:20px;color:var(--mute);margin:6px 0 12px}.dims b{color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-bottom:8px}.card ul{font-size:21px;margin:0}.card p{font-size:21px}
+.card .fix{border-left:4px solid var(--red);padding:6px 10px;background:var(--redbg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:20px;border-radius:4px;margin-top:10px}
+.cnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:10px 0 16px}
+.cn{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper)}
+.cn b{display:block;font-size:clamp(34px,3.4vw,48px);line-height:1.05;color:var(--blue)}.cn span{font-size:17px;color:var(--mute)}
+.cn.acc b{color:var(--red)}
+.hrow td:first-child{text-align:left;font-weight:bold}.hrow td{font-size:20px}.hrow td:nth-child(2){white-space:nowrap;font-weight:bold}.hrow td:nth-child(3),.hrow td:nth-child(4){text-align:left}
+.hrow tr.on td{background:var(--bluebg)}
+#elev,#pl{touch-action:pan-y}
+.fig.short{height:clamp(340px,50vh,540px)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}
+.unit{white-space:nowrap}
+.ctl>input[type=range]{width:100%;display:block}
+.bar>.bl{font-style:normal;font-size:18px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:normal}.stack td:empty{display:none}}
+
+.cnum{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.cn b{font-size:clamp(28px,2.6vw,37px)}
+#lay button{flex:0 1 auto}
+.chk li span{min-width:0}
+.check .tag{margin-left:4px}
+#sBars .bar,#stBars .bar{grid-template-columns:minmax(0,230px) minmax(0,1fr)}
+#sBars .bar em b{font-size:17px}
+
+/* tabs: all visible, wrapping, no scroll bar */
+nav.tabs{flex-wrap:wrap;overflow-x:visible;gap:0 2px;padding-top:4px;padding-bottom:2px}
+nav.tabs button{padding:10px 12px 8px;font-size:19px}
+
+
+.tbln td,.tbln th{font-size:20px}.tbln td:first-child,.tbln th:first-child{text-align:left}
+
+/* ---- high-rise page ---- */
+.big.sm{font-size:clamp(40px,4vw,60px)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:20px;margin:10px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:bold;text-align:right;white-space:nowrap}
+.svgfoot{font-size:18px;color:var(--mute);margin-top:6px}
+.sel2{font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.mixt td,.mixt th{font-size:20px;padding:8px 10px}.mixt td input{width:100%;min-width:70px;font:20px Arial,sans-serif;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.mixt td:first-child{text-align:left;font-weight:bold;white-space:nowrap}
+.mixbar{display:flex;height:46px;border-radius:6px;overflow:hidden;margin:12px 0 4px;border:1px solid var(--line)}
+.mixbar span{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;font-size:17px;white-space:nowrap;overflow:hidden}
+.tcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;margin-top:16px}
+.tcard{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.tcard svg{width:100%;height:auto;background:var(--paper);border-radius:8px}
+.tcard h3{font-size:23px}.tcard p,.tcard li{font-size:20px;margin:0}.tcard ul{margin:0}
+.pill{display:inline-block;font-size:16px;font-weight:bold;border-radius:4px;padding:1px 8px;margin:0 6px 4px 0;background:var(--paper);border:1px solid var(--line);color:var(--mute)}
+.pill.law{color:var(--red);border-color:var(--red)}.pill.new{color:var(--ok);border-color:var(--ok)}.pill.op{color:var(--blue);border-color:var(--blue)}
+.filt{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin:12px 0}
+.dgm{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.dgm text{font-family:Arial,sans-serif}
+.cap{font-size:18px;color:var(--mute);margin:6px 0 18px}
+.lt td,.lt th{font-size:19px;padding:6px 8px}.lt tr.on td{background:var(--bluebg);font-weight:bold}.lt td.okc{color:var(--ok)}.lt td.badc{color:var(--red)}
+#svP,#svC,#svS,#svH{touch-action:pan-y}
+@media(max-width:600px){#figP,#figC,#figS{height:360px}}
+.ess{cursor:pointer}.ess:focus-visible{outline:3px solid var(--blue)}
+.essbox{min-height:150px}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>High-rise residential explorer</h1>
+  <p>Shape a modern apartment tower before the first sketch is fixed: try floor plates and cores to scale, size lifts by traffic as well as by the code minimum, stack refuge, amenity and plant floors in section, and turn a unit mix into saleable area and residents. Every figure is the Vietnamese rule in force on 6 Dec 2026, with the rules already issued for 2027 shown beside it. Topics covered by sister pages are linked, not repeated.</p>
+  <div class="chips"><span class="chip">QCVN 04:2021/BXD apartments + Amendment 01:2026 (from 15 Dec 2026)</span><span class="chip">QCVN 06:2022/BXD + Amendment 1:2023 (consolidated 92/VBHN-BXD)</span><span class="chip">QCVN 01:2021/BXD (QCVN 01:2026 from 1 Jan 2027)</span><span class="chip">QCVN 09:2017/BXD (QCVN 04-3:2026 from 1 Feb 2027)</span><span class="chip">QCVN 10:2024/BXD accessibility</span><span class="chip">TCVN 4451:2012 dwellings</span><span class="chip">Housing Law 27/2023/QH15</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Go deeper on sister pages: <a href="../unit-design/" target="_blank" rel="noopener noreferrer">Apartment Unit Design</a> (rooms and unit rules), <a href="../amenities/" target="_blank" rel="noopener noreferrer">Amenities</a>, <a href="../fire/" target="_blank" rel="noopener noreferrer">Fire Protection</a>, <a href="../parking/" target="_blank" rel="noopener noreferrer">Parking</a>, <a href="../basement/" target="_blank" rel="noopener noreferrer">Basement</a>, <a href="../refuge-room/" target="_blank" rel="noopener noreferrer">Refuge Floor</a>, <a href="../architecture-design/" target="_blank" rel="noopener noreferrer">Architecture Design</a>, <a href="../setback/" target="_blank" rel="noopener noreferrer">Setback</a>, <a href="../density/" target="_blank" rel="noopener noreferrer">Density</a>, <a href="../far/" target="_blank" rel="noopener noreferrer">Flexible FAR</a>, <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation</a>, <a href="../kitchen/" target="_blank" rel="noopener noreferrer">Kitchen</a>, <a href="../bathroom/" target="_blank" rel="noopener noreferrer">Bathroom</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="plate" aria-selected="true">Floor plate</button>
+ <button role="tab" data-tab="core" aria-selected="false">Core and lifts</button>
+ <button role="tab" data-tab="stack" aria-selected="false">Vertical zoning</button>
+ <button role="tab" data-tab="mix" aria-selected="false">Unit mix and yield</button>
+ <button role="tab" data-tab="essentials" aria-selected="false">Design essentials</button>
+ <button role="tab" data-tab="types" aria-selected="false">Building types in Vietnam</button>
+ <button role="tab" data-tab="trends" aria-selected="false">Amenity and tech trends</button>
+ <button role="tab" data-tab="green" aria-selected="false">Green and energy</button>
+ <button role="tab" data-tab="process" aria-selected="false">Challenges and process</button>
+ <button role="tab" data-tab="check" aria-selected="false">Source check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Documents</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ PLATE ============ -->
+<section class="tab on" id="plate" role="tabpanel">
+ <p class="lead">Pick a tower type and size the plate. The plan redraws to scale with the core, corridor and apartments, and the panel reports net-to-gross efficiency, apartments per floor, unit depth for daylight, façade per apartment and the exit rule that the floor triggers. The result feeds the core, zoning and mix tabs.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figP"><svg id="svP" role="img" aria-label="To-scale typical floor plan of the tower"></svg></div>
+   <div class="legend"><span><b style="background:var(--bldg)"></b>Apartment</span><span><b style="background:var(--okbg);border:1px solid var(--ok)"></b>Corner or dual-aspect apartment</span><span><b style="background:var(--paper);border:1px solid var(--road)"></b>Corridor</span><span><b style="background:var(--amberbg);border:1px solid var(--amber)"></b>Core: lifts, stairs, shafts</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="presets" id="pPre"><button class="btn" data-p="point">Point tower 36 × 36</button><button class="btn" data-p="slab">Slab 66 × 21</button><button class="btn" data-p="gal">Gallery 60 × 11</button><button class="btn" data-p="lux">Luxury 4 per floor</button></div>
+   <div class="ctl"><label>Tower type</label><div class="seg" id="pType"><button data-v="point" aria-pressed="true">Point tower</button><button data-v="slab" aria-pressed="false">Double-loaded slab</button><button data-v="gal" aria-pressed="false">Single-loaded gallery</button></div></div>
+   <div class="ctl"><label for="pA">Plate length <span>m</span></label><div class="row"><input type="range" id="pA" min="20" max="90" step="0.5" value="36"><input type="number" id="pAN" min="20" max="90" step="0.5" value="36" aria-label="Plate length"></div></div>
+   <div class="ctl"><label for="pB">Plate width <span>m</span></label><div class="row"><input type="range" id="pB" min="9" max="50" step="0.5" value="36"><input type="number" id="pBN" min="9" max="50" step="0.5" value="36" aria-label="Plate width"></div></div>
+   <div class="ctl"><label for="pCW">Core length <span>m</span></label><div class="row"><input type="range" id="pCW" min="5" max="24" step="0.1" value="14"><input type="number" id="pCWN" min="5" max="24" step="0.1" value="14" aria-label="Core length"></div></div>
+   <div class="ctl"><label for="pCD">Core depth <span>m</span></label><div class="row"><input type="range" id="pCD" min="5" max="16" step="0.1" value="10"><input type="number" id="pCDN" min="5" max="16" step="0.1" value="10" aria-label="Core depth"></div></div>
+   <div class="ctl"><label for="pC">Corridor width <span>m clear</span></label><div class="row"><input type="range" id="pC" min="1.2" max="3" step="0.1" value="1.8"><input type="number" id="pCN" min="1.2" max="3" step="0.1" value="1.8" aria-label="Corridor width"></div></div>
+   <div class="ctl"><label for="pU">Average apartment <span>m² clear (thông thủy)</span></label><div class="row"><input type="range" id="pU" min="25" max="250" step="1" value="75"><input type="number" id="pUN" min="25" max="250" step="1" value="75" aria-label="Average apartment area"></div></div>
+   <div class="ctl"><label for="pW">Walls, columns and shafts inside apartments <span>% of unit zone</span></label><div class="row"><input type="range" id="pW" min="3" max="15" step="0.5" value="8"><input type="number" id="pWN" min="3" max="15" step="0.5" value="8" aria-label="Wall allowance"></div></div>
+   <div class="result">
+    <div class="big" id="pBig">0%</div>
+    <div class="verdict" id="pVer"></div>
+    <div class="cnum" id="pNums"></div>
+    <ul class="chk" id="pChk"></ul>
+   </div>
+  </div>
+  <div class="ta">
+   <div class="terms">
+    <div class="term"><h3>Net-to-gross efficiency</h3><p>Saleable clear area of the apartments divided by the gross floor area of the plate. Vietnamese sales contracts use clear area (diện tích thông thủy), so walls, columns and shafts inside the unit come off too. Towers in Vietnam typically land between 70% and 82% <span class="flag">Verify</span>.</p></div>
+    <div class="term"><h3>Unit depth</h3><p>Distance from the window wall to the corridor wall. Rooms lit from one side work well up to about 2.5 times the window head height, so deep units push kitchens, bathrooms and storage inboard. This is daylight practice, not a code limit.</p></div>
+    <div class="term"><h3>Façade per apartment</h3><p>How much window wall each unit gets. Every habitable room and bedroom needs natural light and ventilation (QCVN 04:2021, 2.2.4.3 and 2.2.4.4), so a 2-bedroom unit usually needs 7 m or more of façade.</p></div>
+    <div class="term"><h3>Point, slab or gallery</h3><p>Point towers give corner units and small shadows; slabs give the most units per core; single-loaded galleries give every unit cross-ventilation, which suits the Vietnamese climate, at the cost of privacy at the corridor windows.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ CORE ============ -->
+<section class="tab" id="core" role="tabpanel">
+ <p class="lead">QCVN 04:2021 sets the minimum number of lifts, but residents judge a tower by how long they wait. This tab checks both: the code minimum and a round-trip traffic estimate, then lays out a core to scale from the lifts, stairs and shafts you need.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figC"><svg id="svC" role="img" aria-label="To-scale plan of the lift and stair core"></svg></div>
+   <div class="legend"><span><b style="background:var(--bluebg);border:1px solid var(--blue)"></b>Passenger lift</span><span><b style="background:var(--redbg);border:1px solid var(--red)"></b>Firefighting or stretcher lift</span><span><b style="background:var(--okbg);border:1px solid var(--ok)"></b>Escape stair and lobby</span><span><b style="background:var(--amberbg);border:1px solid var(--amber)"></b>Refuse, electrical, risers</span></div>
+   <div class="scroll" style="margin-top:16px"><table class="lt" id="cTbl"></table></div>
+   <p class="svgfoot">Round-trip time by the classical up-peak method (probable stops and highest reversal floor), 80% car loading, 1.2 s per passenger transfer, door and start-stop time per stop from the speed. Residential traffic is two-way, so treat this as a first check and ask the lift maker for a simulation.</p>
+  </div>
+  <div class="pa panel">
+   <div class="presets" id="cPre"><button class="btn" data-p="mid">25 storeys</button><button class="btn" data-p="tall">40 storeys</button><button class="btn" data-p="super">55 storeys</button><button class="btn" id="cFromP">Use floor plate</button></div>
+   <div class="ctl"><label for="cN">Storeys above ground <span>incl. ground</span></label><div class="row"><input type="range" id="cN" min="5" max="70" step="1" value="30"><input type="number" id="cNN" min="5" max="70" step="1" value="30" aria-label="Storeys"></div></div>
+   <div class="ctl"><label for="cU">Apartments per floor</label><div class="row"><input type="range" id="cU" min="2" max="30" step="1" value="10"><input type="number" id="cUN" min="2" max="30" step="1" value="10" aria-label="Apartments per floor"></div></div>
+   <div class="ctl"><label for="cPp">People per apartment <span>your assumption</span></label><div class="row"><input type="range" id="cPp" min="1.5" max="5" step="0.1" value="3.2"><input type="number" id="cPpN" min="1.5" max="5" step="0.1" value="3.2" aria-label="People per apartment"></div></div>
+   <div class="ctl"><label for="cH">Floor-to-floor <span>m</span></label><div class="row"><input type="range" id="cH" min="2.9" max="4" step="0.05" value="3.3"><input type="number" id="cHN" min="2.9" max="4" step="0.05" value="3.3" aria-label="Floor-to-floor"></div></div>
+   <div class="ctl"><label for="cB">Basement levels</label><div class="row"><input type="range" id="cB" min="0" max="5" step="1" value="2"><input type="number" id="cBN" min="0" max="5" step="1" value="2" aria-label="Basements"></div></div>
+   <div class="ctl"><label>Lift speed <span>m/s</span></label><div class="seg" id="cV"><button data-v="1.6" aria-pressed="false">1.6</button><button data-v="2.5" aria-pressed="true">2.5</button><button data-v="3.5" aria-pressed="false">3.5</button><button data-v="4" aria-pressed="false">4.0</button><button data-v="6" aria-pressed="false">6.0</button></div></div>
+   <div class="ctl"><label>Passenger car <span>rated load</span></label><div class="seg" id="cK"><button data-v="630" aria-pressed="false">630 kg</button><button data-v="800" aria-pressed="false">800 kg</button><button data-v="1000" aria-pressed="true">1000 kg</button><button data-v="1275" aria-pressed="false">1275 kg</button><button data-v="1600" aria-pressed="false">1600 kg</button></div></div>
+   <div class="ctl"><label>Design targets <span>office practice, not a code</span></label><div class="seg" id="cT"><button data-v="std" aria-pressed="true">Standard: HC 6%, 60 s</button><button data-v="prem" aria-pressed="false">Premium: HC 8%, 45 s</button></div></div>
+   <div class="ctl"><label>Escape stairs</label><div class="seg" id="cS"><button data-v="auto" aria-pressed="true">By rule</button><button data-v="1" aria-pressed="false">1</button><button data-v="2" aria-pressed="false">2</button><button data-v="3" aria-pressed="false">3</button></div></div>
+   <div class="result">
+    <div class="big" id="cBig">0</div>
+    <div class="verdict" id="cVer"></div>
+    <div class="cnum" id="cNums"></div>
+    <ul class="chk" id="cChk"></ul>
+    <p style="margin-top:12px"><button class="btn dark" id="cToP">Use this core in the floor plate</button> <span class="why" id="cMsg" role="status"></span></p>
+   </div>
+  </div>
+ </div>
+ <h2 class="sub">Typical lift sizes</h2>
+ <div class="scroll"><table class="tbln" id="cSizes"></table></div>
+ <p class="svgfoot">Car and shaft sizes follow the ISO 8100-30 (formerly ISO 4190-1) series used by most makers; shaft sizes vary by maker and door type <span class="flag">Verify</span>. Firefighting lifts follow TCVN 6396-72 (EN 81-72), named in QCVN 04:2021, 2.4.3.</p>
+</section>
+
+<!-- ============ STACK ============ -->
+<section class="tab" id="stack" role="tabpanel">
+ <p class="lead">Stack the tower in section: basements, podium, residential floors, refuge and plant floors, sky gardens and the roof. The section shows the height thresholds that change the rules and works out how many floors are lost to non-saleable uses and whether lifts should be split into zones.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figS" style="height:clamp(520px,80vh,900px)"><svg id="svS" role="img" aria-label="To-scale section of the tower showing vertical zones"></svg></div>
+   <div class="legend"><span><b style="background:var(--bldg)"></b>Apartments</span><span><b style="background:var(--okbg);border:1px solid var(--ok)"></b>Sky garden or amenity floor</span><span><b style="background:var(--redbg);border:1px solid var(--red)"></b>Refuge floor</span><span><b style="background:var(--amberbg);border:1px solid var(--amber)"></b>Plant or transfer floor</span><span><b style="background:var(--soil)"></b>Basement</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="presets" id="sPre"><button class="btn" data-p="a">30 storeys, no refuge</button><button class="btn" data-p="b">45 storeys, sky garden</button><button class="btn" data-p="c">60 storeys, over 150 m</button></div>
+   <div class="ctl"><label for="sN">Storeys above ground</label><div class="row"><input type="range" id="sN" min="10" max="80" step="1" value="45"><input type="number" id="sNN" min="10" max="80" step="1" value="45" aria-label="Storeys"></div></div>
+   <div class="ctl"><label for="sP">Podium storeys <span>shops, lobby, amenities</span></label><div class="row"><input type="range" id="sP" min="1" max="8" step="1" value="4"><input type="number" id="sPN" min="1" max="8" step="1" value="4" aria-label="Podium storeys"></div></div>
+   <div class="ctl"><label for="sHP">Podium floor-to-floor <span>m</span></label><div class="row"><input type="range" id="sHP" min="3.6" max="6" step="0.1" value="4.5"><input type="number" id="sHPN" min="3.6" max="6" step="0.1" value="4.5" aria-label="Podium height"></div></div>
+   <div class="ctl"><label for="sH">Typical floor-to-floor <span>m</span></label><div class="row"><input type="range" id="sH" min="2.9" max="4" step="0.05" value="3.3"><input type="number" id="sHN" min="2.9" max="4" step="0.05" value="3.3" aria-label="Typical height"></div></div>
+   <div class="ctl"><label for="sBw">Plate width, narrow side <span>m</span></label><div class="row"><input type="range" id="sBw" min="10" max="60" step="0.5" value="36"><input type="number" id="sBwN" min="10" max="60" step="0.5" value="36" aria-label="Plate width"></div></div>
+   <div class="ctl"><label for="sB">Basement levels</label><div class="row"><input type="range" id="sB" min="0" max="6" step="1" value="3"><input type="number" id="sBN" min="0" max="6" step="1" value="3" aria-label="Basements"></div></div>
+   <div class="ctl"><label for="sR">Refuge floor interval <span>storeys, max 20</span></label><div class="row"><input type="range" id="sR" min="10" max="20" step="1" value="20"><input type="number" id="sRN" min="10" max="20" step="1" value="20" aria-label="Refuge interval"></div></div>
+   <label class="tog"><input type="checkbox" id="sSky" checked> Sky garden floor at mid-height</label>
+   <label class="tog"><input type="checkbox" id="sTr" checked> Transfer and plant floor above the podium</label>
+   <label class="tog"><input type="checkbox" id="sRoof" checked> Rooftop amenity deck</label>
+   <div class="result">
+    <div class="big sm" id="sBig">0 m</div>
+    <div class="verdict" id="sVer"></div>
+    <div class="cnum" id="sNums"></div>
+    <ul class="chk" id="sChk"></ul>
+   </div>
+  </div>
+ </div>
+ <div class="warn"><b>Refuge floors.</b> QCVN 06:2022 (1.4.58) provides refuge floors in buildings with a fire height above 100 m; Annex A (A.3.2.1) places them no more than 20 storeys apart, the first no higher than the 21st storey, with refuge areas of 0.3 m² per person. The tool puts them at storeys 21, 41, 61 when the interval is 20. Size them on the <a href="../refuge-room/#tower" target="_blank" rel="noopener noreferrer">Refuge Floor</a> page.</div>
+</section>
+
+<!-- ============ MIX ============ -->
+<section class="tab" id="mix" role="tabpanel">
+ <p class="lead">Set the unit types and the share of each. The tool fills the typical floors, counts apartments and residents, checks the apartment-size rules, sizes community space, lifts and parking from the totals, and estimates sales value. Unit layouts and room sizes are on <a href="../unit-design/" target="_blank" rel="noopener noreferrer">Apartment Unit Design</a>.</p>
+ <div class="two">
+  <div>
+   <div class="scroll"><table class="mixt" id="mTbl"><thead><tr><th>Type</th><th>Clear area m²</th><th>Share %</th><th>People</th><th>Price, million VND/m²</th></tr></thead><tbody></tbody></table></div>
+   <div class="mixbar" id="mBar" aria-hidden="true"></div>
+   <p class="svgfoot" id="mSum"></p>
+   <div class="presets" id="mPre" style="margin-top:12px"><button class="btn" data-p="mid">Mid-market</button><button class="btn" data-p="lux">Luxury</button><button class="btn" data-p="soc">Social housing</button><button class="btn" data-p="btr">Build-to-rent</button></div>
+   <div class="ctl"><label for="mF">Typical residential floors</label><div class="row"><input type="range" id="mF" min="5" max="70" step="1" value="35"><input type="number" id="mFN" min="5" max="70" step="1" value="35" aria-label="Typical floors"></div></div>
+   <div class="ctl"><label for="mNSA">Saleable clear area per floor <span>m²</span></label><div class="row"><input type="range" id="mNSA" min="200" max="3000" step="10" value="760"><input type="number" id="mNSAN" min="200" max="3000" step="10" value="760" aria-label="Saleable area per floor"></div></div>
+   <p><button class="btn" id="mFromP">Use floor plate result</button></p>
+   <label class="tog"><input type="checkbox" id="mSoc"> Social, resettlement or low-income housing</label>
+   <svg class="dgm" id="svH" viewBox="0 0 900 360" role="img" aria-label="Typical floor stacking diagram"></svg>
+   <p class="cap">One typical floor laid out as a strip: each block is an apartment drawn in proportion to its area.</p>
+  </div>
+  <div class="panel">
+   <div class="big sm" id="mBig">0</div>
+   <div class="verdict" id="mVer"></div>
+   <div class="cnum" id="mNums"></div>
+   <ul class="chk" id="mChk"></ul>
+  </div>
+ </div>
+</section>
+
+<!-- ============ ESSENTIALS ============ -->
+<section class="tab" id="essentials" role="tabpanel">
+ <p class="lead">The PDF names five reasons design matters in an apartment tower (space efficiency, privacy, security, accessibility and social interaction) and four key elements (spatial planning, site selection, sustainability and user comfort). The diagram below layers them through the building, from the street to the bedroom. Tap a layer to see what to design and the Vietnamese rule behind it.</p>
+ <div class="two">
+  <div><svg class="dgm" id="svE" viewBox="0 0 900 640" role="img" aria-label="Layers of a tower from public street to private apartment"></svg>
+  <p class="cap">Privacy and security grow layer by layer: public, semi-public, semi-private, private. Accessibility runs through every layer.</p></div>
+  <div class="panel essbox" id="eBox" aria-live="polite"></div>
+ </div>
+ <h2 class="sub">The PDF's four key elements, made practical</h2>
+ <div class="cards" id="eCards"></div>
+</section>
+
+<!-- ============ TYPES ============ -->
+<section class="tab" id="types" role="tabpanel">
+ <p class="lead">The PDF describes apartments, condominiums, co-housing and dormitories in American terms. In Vietnam the type decides which rule applies: QCVN 04:2021 covers apartment buildings (chung cư) including serviced apartments and officetels; social housing adds Decree 100/2024; dormitories and worker housing follow their own standards. Each card shows the Vietnamese equivalent.</p>
+ <div class="tcards" id="tCards"></div>
+ <h2 class="sub">Ownership and management, Housing Law 2023</h2>
+ <div class="cards">
+  <div class="card"><h3>Maintenance fund</h3><p>Buyers pay 2% of the apartment price into the maintenance fund for common parts; the developer hands it to the owners' board <span class="flag">Verify</span>.</p><div class="vn">Housing Law 27/2023/QH15 (consolidated 2026), Articles 151 to 153.</div></div>
+  <div class="card"><h3>Building life</h3><p>The useful life of an apartment building follows its design life and later inspections, not a fixed number of years; when it expires the building is inspected and may be repaired or rebuilt.</p><div class="vn">Housing Law 2023, Article 58 <span class="flag">Verify</span>.</div></div>
+  <div class="card"><h3>Mini apartments</h3><p>Houses of 2 or more storeys built by individuals with apartments for sale or rent now count as apartment buildings and must meet QCVN 04 and the fire rules, which raised the bar after the 2023 Hanoi fire.</p><div class="vn">Housing Law 2023, Article 57 <span class="flag">Verify</span>.</div></div>
+  <div class="card"><h3>Class A, B or C</h3><p>Apartment buildings are graded by planning, building, services and management criteria. Grade matters for marketing and management fees, not for the technical rules.</p><div class="vn">Ministry of Construction circular on apartment management and grading <span class="flag">Verify</span>.</div></div>
+ </div>
+</section>
+
+<!-- ============ TRENDS ============ -->
+<section class="tab" id="trends" role="tabpanel">
+ <p class="lead">What new Vietnamese towers are adding, and what each one asks of the design. Filter by theme, tick the features in your brief, and the score shows what the brief covers. Amenity sizes and layouts (pools, gyms, play, courts) are on the <a href="../amenities/" target="_blank" rel="noopener noreferrer">Amenities</a> page.</p>
+ <div class="filt seg" id="tF"><button data-v="all" aria-pressed="true">All</button><button data-v="community" aria-pressed="false">Community</button><button data-v="wellness" aria-pressed="false">Wellness</button><button data-v="smart" aria-pressed="false">Smart building</button><button data-v="mobility" aria-pressed="false">Mobility</button><button data-v="green" aria-pressed="false">Green</button><button data-v="flex" aria-pressed="false">Flexible living</button></div>
+ <div class="score" id="tScore"></div>
+ <div class="tcards" id="trCards"></div>
+ <h2 class="sub">Community space check</h2>
+ <div class="two">
+  <div>
+   <div class="ctl"><label for="tU">Apartments in the project</label><div class="row"><input type="range" id="tU" min="50" max="3000" step="10" value="420"><input type="number" id="tUN" min="50" max="3000" step="10" value="420" aria-label="Apartments"></div></div>
+   <label class="tog"><input type="checkbox" id="tCl"> Shared by a cluster of buildings, each lobby within 300 m</label>
+   <svg class="dgm" id="svT" viewBox="0 0 900 300" role="img" aria-label="Community space compared with typical amenity rooms"></svg>
+  </div>
+  <div class="panel"><div class="big sm" id="tBig">0 m²</div><div class="verdict" id="tVer"></div><ul class="chk" id="tChk"></ul></div>
+ </div>
+ <h2 class="sub">Smart building layers</h2>
+ <svg class="dgm" viewBox="0 0 1200 430" role="img" aria-label="Diagram of smart building systems from devices to the building operating platform">
+  <defs><marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs>
+  <rect x="20" y="20" width="1160" height="80" rx="10" fill="var(--bluebg)" stroke="var(--blue)"/><text x="600" y="55" text-anchor="middle" font-size="24" font-weight="bold" fill="var(--ink)">Resident app and building operating platform</text><text x="600" y="84" text-anchor="middle" font-size="18" fill="var(--mute)">bookings · visitor QR · parcel alerts · fees · energy dashboard · fault reports</text>
+  <g font-size="19" text-anchor="middle" fill="var(--ink)">
+   <rect x="20" y="150" width="270" height="120" rx="10" fill="var(--bg)" stroke="var(--line)"/><text x="155" y="185" font-weight="bold">Access and security</text><text x="155" y="215" fill="var(--mute)">face ID or card at gate,</text><text x="155" y="240" fill="var(--mute)">lobby and lift; CCTV</text>
+   <rect x="317" y="150" width="270" height="120" rx="10" fill="var(--bg)" stroke="var(--line)"/><text x="452" y="185" font-weight="bold">Building management</text><text x="452" y="215" fill="var(--mute)">BMS: pumps, fans, lighting,</text><text x="452" y="240" fill="var(--mute)">lifts, metering</text>
+   <rect x="614" y="150" width="270" height="120" rx="10" fill="var(--bg)" stroke="var(--line)"/><text x="749" y="185" font-weight="bold">Fire and life safety</text><text x="749" y="215" fill="var(--mute)">alarm, sprinklers, smoke</text><text x="749" y="240" fill="var(--mute)">control: own network</text>
+   <rect x="910" y="150" width="270" height="120" rx="10" fill="var(--bg)" stroke="var(--line)"/><text x="1045" y="185" font-weight="bold">In-apartment</text><text x="1045" y="215" fill="var(--mute)">smart lock, AC, lighting,</text><text x="1045" y="240" fill="var(--mute)">leak and gas sensors</text>
+  </g>
+  <g stroke="var(--mute)" stroke-width="2" marker-end="url(#ar1)"><line x1="155" y1="150" x2="155" y2="104"/><line x1="452" y1="150" x2="452" y2="104"/><line x1="1045" y1="150" x2="1045" y2="104"/></g>
+  <line x1="749" y1="150" x2="749" y2="104" stroke="var(--red)" stroke-width="3" stroke-dasharray="8 6"/><text x="760" y="132" font-size="16" fill="var(--red)">interface only</text>
+  <rect x="20" y="320" width="1160" height="90" rx="10" fill="var(--paper)" stroke="var(--line)"/><text x="600" y="355" text-anchor="middle" font-size="21" font-weight="bold" fill="var(--ink)">Backbone: fibre riser in the core, telecom room per floor, rooftop antennas, EV charger network</text><text x="600" y="388" text-anchor="middle" font-size="18" fill="var(--mute)">Reserve riser space early: ICT, BMS and EV cabling grow faster than any other service.</text>
+ </svg>
+ <p class="cap">The fire alarm and suppression systems keep their own certified network; the platform reads their status but never controls them. QCVN 04:2021, 2.1.9 asks for security monitoring of shared spaces.</p>
+</section>
+
+<!-- ============ GREEN ============ -->
+<section class="tab" id="green" role="tabpanel">
+ <p class="lead">The PDF lists green roofs, efficient lighting, water saving, solar panels and passive design. In Vietnam these now sit inside a regulation: QCVN 09:2017/BXD today, replaced by QCVN 04-3:2026/BXD (Circular 61/2026/TT-BXD) from 1 Feb 2027 for buildings of 2,500 m² floor area or more, apartments included. Test a sun-shading fin below, then check the rest of the list.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig short" id="figG"><svg id="svG" role="img" aria-label="Section through a façade with balcony overhang and the sun angle"></svg></div>
+   <p class="svgfoot">Section through one floor. The overhang shades the glass fully when the sun's vertical shadow angle is above the line shown. Vietnam lies between about 8.5° and 23.4° N, so the noon sun is high in summer and comes from the north for part of the year in the south <span class="flag">Verify</span>.</p>
+  </div>
+  <div class="pa panel">
+   <div class="presets" id="gPre"><button class="btn" data-p="hcm">HCMC west façade</button><button class="btn" data-p="hn">Hanoi south façade</button><button class="btn" data-p="dn">Da Nang east façade</button></div>
+   <div class="ctl"><label for="gWin">Glass height <span>m, sill to head</span></label><div class="row"><input type="range" id="gWin" min="1" max="3" step="0.05" value="2.4"><input type="number" id="gWinN" min="1" max="3" step="0.05" value="2.4" aria-label="Glass height"></div></div>
+   <div class="ctl"><label for="gD">Overhang depth <span>m (balcony or fin)</span></label><div class="row"><input type="range" id="gD" min="0" max="3" step="0.05" value="1.5"><input type="number" id="gDN" min="0" max="3" step="0.05" value="1.5" aria-label="Overhang depth"></div></div>
+   <div class="ctl"><label for="gA">Sun vertical shadow angle <span>degrees</span></label><div class="row"><input type="range" id="gA" min="5" max="85" step="1" value="45"><input type="number" id="gAN" min="5" max="85" step="1" value="45" aria-label="Sun angle"></div></div>
+   <div class="ctl"><label for="gWWR">Window-to-wall ratio <span>%</span></label><div class="row"><input type="range" id="gWWR" min="10" max="90" step="1" value="40"><input type="number" id="gWWRN" min="10" max="90" step="1" value="40" aria-label="Window to wall ratio"></div></div>
+   <div class="result"><div class="big sm" id="gBig">0%</div><div class="verdict" id="gVer"></div><ul class="chk" id="gChk"></ul></div>
+  </div>
+ </div>
+ <h2 class="sub">PDF measures, with the Vietnamese rule</h2>
+ <div class="cards" id="gCards"></div>
+ <h2 class="sub">Green ratings used in Vietnam</h2>
+ <div class="scroll"><table class="cmp"><thead><tr><th>Rating</th><th>Who runs it</th><th>What it rewards</th><th>Notes</th></tr></thead><tbody>
+  <tr><td><b>LOTUS</b></td><td>Vietnam Green Building Council</td><td>Energy, water, materials, health, site, management</td><td>Local climate baseline; LOTUS Homes for houses</td></tr>
+  <tr><td><b>EDGE</b></td><td>IFC (World Bank Group)</td><td>At least 20% less energy, water and embodied carbon than a local baseline</td><td>Most certified apartments in Vietnam use EDGE; free online app</td></tr>
+  <tr><td><b>LEED</b></td><td>US Green Building Council</td><td>Wide set of credits, international recognition</td><td>Used for premium and foreign-funded projects</td></tr>
+  <tr><td><b>Green Mark</b></td><td>Singapore BCA</td><td>Energy-led, tropical</td><td>Seen on Singapore-developed projects</td></tr>
+ </tbody></table></div>
+</section>
+
+<!-- ============ PROCESS ============ -->
+<section class="tab" id="process" role="tabpanel">
+ <p class="lead">The PDF lists four challenges (budget, zoning, social needs, design standards) and four answers (research, stakeholders, technology, keeping up with rules). Here they are as the Vietnamese approval path of an apartment tower, with the check that removes each risk at the right step.</p>
+ <svg class="dgm" viewBox="0 0 1200 470" role="img" aria-label="Approval path of an apartment tower in Vietnam">
+  <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>
+  <g font-size="18" fill="var(--ink)">
+   <g><rect x="10" y="40" width="210" height="140" rx="10" fill="var(--bluebg)" stroke="var(--blue)"/><text x="115" y="72" text-anchor="middle" font-weight="bold">1. Site and brief</text><text x="115" y="100" text-anchor="middle">planning info,</text><text x="115" y="124" text-anchor="middle">market study,</text><text x="115" y="148" text-anchor="middle">unit mix</text></g>
+   <g><rect x="250" y="40" width="210" height="140" rx="10" fill="var(--bluebg)" stroke="var(--blue)"/><text x="355" y="72" text-anchor="middle" font-weight="bold">2. 1/500 plan</text><text x="355" y="100" text-anchor="middle">density, height,</text><text x="355" y="124" text-anchor="middle">FAR, setbacks,</text><text x="355" y="148" text-anchor="middle">population</text></g>
+   <g><rect x="490" y="40" width="210" height="140" rx="10" fill="var(--bluebg)" stroke="var(--blue)"/><text x="595" y="72" text-anchor="middle" font-weight="bold">3. Feasibility</text><text x="595" y="100" text-anchor="middle">basic design,</text><text x="595" y="124" text-anchor="middle">appraisal, fire</text><text x="595" y="148" text-anchor="middle">design approval</text></g>
+   <g><rect x="730" y="40" width="210" height="140" rx="10" fill="var(--bluebg)" stroke="var(--blue)"/><text x="835" y="72" text-anchor="middle" font-weight="bold">4. Technical design</text><text x="835" y="100" text-anchor="middle">BIM model,</text><text x="835" y="124" text-anchor="middle">permit or exemption,</text><text x="835" y="148" text-anchor="middle">fire re-approval</text></g>
+   <g><rect x="970" y="40" width="210" height="140" rx="10" fill="var(--okbg)" stroke="var(--ok)"/><text x="1075" y="72" text-anchor="middle" font-weight="bold">5. Build and hand over</text><text x="1075" y="100" text-anchor="middle">fire acceptance,</text><text x="1075" y="124" text-anchor="middle">completion check,</text><text x="1075" y="148" text-anchor="middle">owners' board</text></g>
+  </g>
+  <g stroke="var(--ink)" stroke-width="2.5" marker-end="url(#ar2)"><line x1="220" y1="110" x2="246" y2="110"/><line x1="460" y1="110" x2="486" y2="110"/><line x1="700" y1="110" x2="726" y2="110"/><line x1="940" y1="110" x2="966" y2="110"/></g>
+  <g font-size="17" fill="var(--ink)">
+   <rect x="10" y="230" width="450" height="96" rx="8" fill="var(--amberbg)" stroke="var(--amber)"/><text x="24" y="258" font-weight="bold">Zoning risk</text><text x="24" y="284">Fix height, FAR and population at step 2: later changes</text><text x="24" y="308">need a plan adjustment. See Density and FAR pages.</text>
+   <rect x="490" y="230" width="450" height="96" rx="8" fill="var(--amberbg)" stroke="var(--amber)"/><text x="504" y="258" font-weight="bold">Design-standard risk</text><text x="504" y="284">Core, stairs and fire compartments are fixed at step 3.</text><text x="504" y="308">Run the core tab here before the fire submission.</text>
+   <rect x="10" y="346" width="450" height="96" rx="8" fill="var(--amberbg)" stroke="var(--amber)"/><text x="24" y="374" font-weight="bold">Budget risk</text><text x="24" y="400">Efficiency and the façade decide cost per saleable m².</text><text x="24" y="424">Each 1% of efficiency is 1% more to sell.</text>
+   <rect x="490" y="346" width="450" height="96" rx="8" fill="var(--amberbg)" stroke="var(--amber)"/><text x="504" y="374" font-weight="bold">Social risk</text><text x="504" y="400">Mix, community space and management are set at step 1</text><text x="504" y="424">and decide how residents live together for decades.</text>
+   <rect x="970" y="230" width="210" height="212" rx="8" fill="var(--paper)" stroke="var(--line)"/><text x="984" y="258" font-weight="bold">Regulation dates</text><text x="984" y="286">15 Dec 2026: EV</text><text x="984" y="310">rules in QCVN 04</text><text x="984" y="342">1 Jan 2027:</text><text x="984" y="366">QCVN 01:2026</text><text x="984" y="398">1 Feb 2027:</text><text x="984" y="422">QCVN 04-3:2026</text>
+  </g>
+ </svg>
+ <p class="cap">The order of approvals follows the Construction Law 135/2025/QH15 and its decrees; which steps your project needs depends on its funding and grade. See the <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>.</p>
+ <div class="cards" id="prCards"></div>
+</section>
+
+<!-- ============ CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <p class="lead">Each claim in the uploaded PDF "Residential high-rise building", checked against Vietnamese practice today. The PDF is a general essay written for an American audience: it has no figures and names no regulation, so most findings map a general idea to the Vietnamese rule that now governs it.</p>
+ <div class="scroll"><table class="src stack"><thead><tr><th>PDF says</th><th>Finding</th><th>Status</th></tr></thead><tbody id="chkT"></tbody></table></div>
+ <p class="svgfoot"><span class="st up">Mapped</span> general idea tied to the Vietnamese rule. <span class="st fix">Corrected</span> wrong or misleading for Vietnam. <span class="st ver">Verify</span> could not be confirmed against an official text. <span class="st ok">Correct</span> as written.</p>
+</section>
+
+<!-- ============ DOCS ============ -->
+<section class="tab" id="docs" role="tabpanel">
+ <div class="cnt" id="docL"></div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz"><div class="why" id="qN"></div><div class="progress"><div id="qP"></div></div><div class="q" id="qQ"></div><div id="qO"></div><div id="qF"></div><button class="btn dark" id="qNext" hidden>Next question</button></div>
+</section>
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> QCVN 04:2021/BXD with Amendment 01:2026 (Circular 31/2026/TT-BXD; consolidated 95/VBHN-BXD); QCVN 06:2022/BXD with Amendment 1:2023 (consolidated 92/VBHN-BXD); QCVN 01:2021/BXD and QCVN 01:2026/BXD (Circular 46/2026/TT-BXD); QCVN 09:2017/BXD and QCVN 04-3:2026/BXD (Circular 61/2026/TT-BXD); QCVN 10:2024/BXD; QCXDVN 05:2008/BXD; TCVN 4451:2012; TCVN 6396-72; Housing Law 27/2023/QH15; Decree 100/2024/NĐ-CP; Construction Law 135/2025/QH15; CIBSE Guide D for lift traffic practice. Links in Documents.</p>
+ <p style="margin:0">Checked on 6 Dec 2026. This page is a learning aid, not a design calculation. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text. Drawings are to scale from the values you enter.</p>
+</div></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const f1=v=>(Math.round(v*10)/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=v=>(Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const V='<span class="flag">Verify</span>';
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function seg(id,cb){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.v)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.v)})}
+const segV=id=>$(id).querySelector('[aria-pressed=true]').dataset.v;
+function segSet(id,v){$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===String(v)))}
+function pair(r,cb){const R=$(r),N=$(r+'N');R.addEventListener('input',()=>{N.value=R.value;cb()});N.addEventListener('change',()=>{const v=clamp(+N.value||0,+N.min,+N.max);N.value=v;R.value=v;cb()})}
+function setPair(r,v){v=clamp(+v,+$(r).min,+$(r).max);$(r).value=v;$(r+'N').value=v}
+const num=id=>+$(id).value;
+const li=(c,t,r)=>`<li class="${c}"><i>${{ok:'✓',bad:'✕',ref:'!',inf:'i'}[c]}</i><span>${t}${r?`<small>${r}</small>`:''}</span></li>`;
+const cn=(v,l,cls)=>`<div class="cn${cls?' '+cls:''}"><b>${v}</b><span>${l}</span></div>`;
+const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.fs||16}" fill="${o.fill||'var(--ink)'}" text-anchor="${o.a||'middle'}"${o.w?' font-weight="bold"':''}${o.rot?` transform="rotate(${o.rot} ${x} ${y})"`:''}>${s}</text>`;
+const Rc=(x,y,w,h,fill,stroke,o={})=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" fill="${fill}" stroke="${stroke||'none'}" stroke-width="${o.sw||1.5}"${o.rx?` rx="${o.rx}"`:''}${o.dash?` stroke-dasharray="${o.dash}"`:''}/>`;
+const Ln=(x1,y1,x2,y2,st,o={})=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${st}" stroke-width="${o.sw||1.5}"${o.dash?` stroke-dasharray="${o.dash}"`:''}/>`;
+const size=sv=>{const r=sv.getBoundingClientRect();return [Math.max(300,r.width||800),Math.max(260,r.height||500)]};
+const defs=`<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="var(--amberbg)"/><line x1="0" y1="0" x2="0" y2="8" stroke="var(--amber)" stroke-width="1.5"/></pattern><marker id="dA" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="var(--mute)"/></marker></defs>`;
+function dimH(x1,x2,y,label){return `<line x1="${x1}" x2="${x2}" y1="${y}" y2="${y}" stroke="var(--mute)" stroke-width="1.2" marker-start="url(#dA)" marker-end="url(#dA)"/>`+Ln(x1,y-8,x1,y+8,'var(--mute)',{sw:1})+Ln(x2,y-8,x2,y+8,'var(--mute)',{sw:1})+`<rect x="${(x1+x2)/2-46}" y="${y-13}" width="92" height="24" fill="var(--paper)"/>`+T((x1+x2)/2,y+6,label,{fs:16,fill:'var(--mute)'})}
+function dimV(x,y1,y2,label){return `<line x1="${x}" x2="${x}" y1="${y1}" y2="${y2}" stroke="var(--mute)" stroke-width="1.2" marker-start="url(#dA)" marker-end="url(#dA)"/>`+Ln(x-8,y1,x+8,y1,'var(--mute)',{sw:1})+Ln(x-8,y2,x+8,y2,'var(--mute)',{sw:1})+`<rect x="${x-13}" y="${(y1+y2)/2-46}" width="24" height="92" fill="var(--paper)"/>`+T(x+6,(y1+y2)/2,label,{fs:16,fill:'var(--mute)',rot:-90})}
+function scaleBar(x,y,sc,m){const w=m*sc;return Rc(x,y,w/2,8,'var(--ink)')+Rc(x+w/2,y,w/2,8,'var(--bg)','var(--ink)',{sw:1})+T(x,y+26,'0',{fs:15,fill:'var(--mute)'})+T(x+w,y+26,m+' m',{fs:15,fill:'var(--mute)'})}
+function north(x,y){return `<g transform="translate(${x} ${y})"><circle r="18" fill="var(--bg)" stroke="var(--mute)"/><path d="M0 -14L6 6L0 2L-6 6z" fill="var(--red)"/></g>`+T(x,y-24,'N',{fs:15,w:1})}
+
+/* ================= FLOOR PLATE ================= */
+const P={};
+function calcP(){
+ const t=segV('pType'),A=num('pA'),c=num('pC'),u=num('pU'),w=num('pW')/100;let B=num('pB');
+ let cw=num('pCW'),cd=num('pCD');const warn=[];
+ Object.assign(P,{t,A,B,c,u,w});
+ if(t==='point'){
+  cw=Math.min(cw,A-2*c-8);cd=Math.min(cd,B-2*c-8);
+  if(cw<num('pCW')-0.01||cd<num('pCD')-0.01)warn.push('The core was trimmed to leave apartments at least 4 m deep.');
+  cw=Math.max(cw,3);cd=Math.max(cd,3);
+  const iw=cw+2*c,id=cd+2*c;P.inner=[(A-iw)/2,(B-id)/2,iw,id];P.coreR=[(A-cw)/2,(B-cd)/2,cw,cd];
+  P.core=cw*cd;P.corr=iw*id-P.core;P.zone=A*B-iw*id;P.depth=Math.min((A-iw)/2,(B-id)/2);P.facade=2*(A+B);
+  P.travel=(cw+cd)/2+c;
+  // units: 4 corner units + mid units per side
+  const per=2*(A+B),nT=Math.max(4,Math.round(P.zone*(1-w)/u));let f=per/nT;const L=[A,B,A,B];let a=0;const bd=[];
+  L.forEach(Ls=>{if(Ls<=f){bd.push(a+Ls/2)}else{const k=Math.max(0,Math.round((Ls-f)/f));bd.push(a+f/2);if(k>0){const wi=(Ls-f)/k;for(let j=1;j<k;j++)bd.push(a+f/2+j*wi)}bd.push(a+Ls-f/2)}a+=Ls});
+  const uniq=bd.filter((v,i)=>i===0||Math.abs(v-bd[i-1])>0.05);P.bd=uniq;P.n=uniq.length;P.dual=Math.min(4,P.n);
+ }else if(t==='slab'){
+  const d=(B-c)/2;cd=d;cw=Math.min(cw,A-10);cw=Math.max(cw,3);
+  P.coreR=[(A-cw)/2,0,cw,d];P.core=cw*d;P.corr=A*c;P.zone=A*B-P.corr-P.core;P.depth=d;P.facade=2*A+2*(B-c);
+  const n=Math.max(4,Math.round(P.zone*(1-w)/u));const nb=Math.max(2,Math.round(n*A/(2*A-cw)));const nt=Math.max(2,n-nb);
+  P.nl=Math.ceil(nt/2);P.nr=nt-P.nl;P.nb=nb;P.n=nb+nt;P.dual=4;P.travel=(A-cw)/2;P.d=d;
+  if(d<6)warn.push('Units are under 6 m deep: widen the plate.');
+ }else{
+  const d=B-c;cw=Math.min(cw,A-10);cw=Math.max(cw,3);
+  P.coreR=[(A-cw)/2,0,cw,d];P.core=cw*d;P.corr=A*c;P.zone=A*d-P.core;P.depth=d;P.facade=A;
+  const n=Math.max(2,Math.round(P.zone*(1-w)/u));P.nl=Math.ceil(n/2);P.nr=n-P.nl;P.n=n;P.dual=n;P.travel=(A-cw)/2;P.d=d;
+  if(d<5)warn.push('Units are under 5 m deep: widen the plate.');
+ }
+ P.cw=cw;P.cd=cd;P.gfa=A*B;P.net=P.zone*(1-w);P.eff=P.net/P.gfa;P.avg=P.net/P.n;P.fpu=P.facade/P.n;P.warn=warn;
+ return P;
+}
+function pUI(){
+ calcP();const p=P;
+ $('pBig').textContent=f0(p.eff*100)+'%';$('pBig').className='big'+(p.eff>=0.75?' zero':'');
+ $('pVer').innerHTML=`net-to-gross efficiency: <b>${f0(p.net)} m²</b> saleable clear area on a <b>${f0(p.gfa)} m²</b> plate`;
+ $('pNums').innerHTML=cn(p.n,'apartments per floor')+cn(f0(p.avg)+' m²','average clear area')+cn(f1(p.depth)+' m','unit depth')+cn(f1(p.fpu)+' m','façade per apartment')+cn(f0(p.core)+' m²','core ('+f0(p.core/p.gfa*100)+'% of plate)')+cn(p.dual,'corner or dual-aspect');
+ const L=[];
+ p.warn.forEach(x=>L.push(li('ref',x)));
+ L.push(li(p.avg>=25?'ok':'bad',p.avg>=25?`Average apartment ${f0(p.avg)} m² is above the 25 m² national minimum.`:`Average apartment ${f0(p.avg)} m² is below the 25 m² minimum.`,'QCVN 04:2021, 2.2.4.1'));
+ L.push(li(p.eff>=0.78?'ok':p.eff>=0.7?'inf':'ref',p.eff>=0.78?'Efficiency is high: check that the core still holds every lift, stair and shaft (Core tab).':p.eff>=0.7?'Efficiency is in the usual range for Vietnamese towers.':'Efficiency is low: shorten corridors, tighten the core or deepen units.','Office benchmark, not a rule '+V));
+ L.push(li(p.depth<=9?'ok':p.depth<=11?'inf':'ref',p.depth<=9?`Unit depth ${f1(p.depth)} m: living rooms and bedrooms can all sit on the façade.`:p.depth<=11?`Unit depth ${f1(p.depth)} m: put kitchens, bathrooms and storage inboard.`:`Unit depth ${f1(p.depth)} m is deep: inner rooms will lack daylight; every bedroom needs natural light.`,'QCVN 04:2021, 2.2.4.3 and 2.2.4.4; depth limit is daylight practice'));
+ L.push(li(p.fpu>=7?'ok':p.fpu>=5?'inf':'ref',p.fpu>=7?`${f1(p.fpu)} m of façade per apartment fits a 2-bedroom unit with both bedrooms on the outside wall.`:p.fpu>=5?`${f1(p.fpu)} m of façade per apartment suits studios and 1-bedroom units.`:`Only ${f1(p.fpu)} m of façade per apartment: units will be long and narrow.`,'Planning practice'));
+ L.push(li(p.net>500?'ref':'inf',p.net>500?`Apartments total ${f0(p.net)} m² on the floor, over 500 m²: the floor needs at least two escape exits.`:`Apartments total ${f0(p.net)} m², not over 500 m²: one exit may be allowed if the other conditions of QCVN 06 are met.`,'QCVN 06:2022, 3.2.6.1 c. Check on the <a href="../fire/#escape" target="_blank" rel="noopener noreferrer">Fire Protection</a> page'));
+ L.push(li('inf',`Longest corridor walk from a door to the core about ${f0(p.travel)} m. Compare it with the escape distance limits on the Fire Protection page.`,'QCVN 06:2022, Annex G; limits on the <a href="../fire/#dist" target="_blank" rel="noopener noreferrer">Fire Protection</a> page'));
+ if(p.t==='gal')L.push(li('inf','Gallery windows face the corridor: use high sills, obscured glass or a planted buffer for bedroom privacy.','Design practice'));
+ $('pChk').innerHTML=L.join('');
+ drawP();
+ store.set('hr-plate',{t:p.t,A:p.A,B:num('pB'),cw:num('pCW'),cd:num('pCD'),c:p.c,u:p.u,w:p.w*100});
+}
+function sPt(r,s){const [x,y,w,h]=r;const i=Math.floor(s)%4,f=s-Math.floor(s);return i===0?[x+w*f,y]:i===1?[x+w,y+h*f]:i===2?[x+w-w*f,y+h]:[x,y+h-h*f]}
+function drawP(){
+ const sv=$('svP');if(!sv||!sv.closest('.on'))return;const [W,H]=size(sv);const p=P;
+ const m=64,sc=Math.min((W-2*m)/p.A,(H-2*m-30)/p.B),ox=(W-p.A*sc)/2,oy=(H-p.B*sc)/2-8;
+ const X=x=>ox+x*sc,Y=y=>oy+y*sc;let g=defs;
+ g+=Rc(X(0),Y(0),p.A*sc,p.B*sc,'var(--paper)','var(--road)',{sw:1});
+ const unit=(pts,dual,lab)=>{const d='M'+pts.map(q=>X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1)).join('L')+'Z';return `<path d="${d}" fill="${dual?'var(--okbg)':'var(--bldg)'}" stroke="${dual?'var(--ok)':'var(--blue)'}" stroke-width="1.5"/>`};
+ const labs=[];
+ if(p.t==='point'){
+  const O=[0,0,p.A,p.B],I=p.inner,per=2*(p.A+p.B),Ls=[p.A,p.B,p.A,p.B];
+  const toS=a=>{a=((a%per)+per)%per;let s=0;for(let i=0;i<4;i++){if(a<=Ls[i])return i+a/Ls[i];a-=Ls[i]}return 4};
+  const bd=p.bd;
+  for(let k=0;k<bd.length;k++){
+   const a0=bd[k],a1=k+1<bd.length?bd[k+1]:bd[0]+per;let s0=toS(a0),s1=toS(a1);if(s1<=s0)s1+=4;
+   const ss=[s0];for(let c=Math.ceil(s0+1e-9);c<s1;c++)ss.push(c);ss.push(s1);
+   const outer=ss.map(s=>sPt(O,s%4)),inner=ss.slice().reverse().map(s=>sPt(I,s%4));
+   const dual=ss.length>2;g+=unit(outer.concat(inner),dual);
+   const sm=(s0+s1)/2,po=sPt(O,sm%4),pi=sPt(I,sm%4);labs.push([(po[0]+pi[0])/2,(po[1]+pi[1])/2,k+1]);
+  }
+  g+=Rc(X(I[0]),Y(I[1]),I[2]*sc,I[3]*sc,'var(--paper)','var(--road)',{sw:1});
+ }else{
+  const d=p.d,cr=p.coreR,left=cr[0],right=cr[0]+cr[2];
+  const row=(x0,x1,y0,y1,n,dualEnds)=>{const wi=(x1-x0)/n;for(let i=0;i<n;i++){const a=x0+i*wi;const du=p.t==='gal'||(dualEnds&&((i===0&&x0===0)||(i===n-1&&Math.abs(x1-p.A)<1e-6)));g+=unit([[a,y0],[a+wi,y0],[a+wi,y1],[a,y1]],du);labs.push([a+wi/2,(y0+y1)/2,labs.length+1])}};
+  row(0,left,0,d,p.nl,true);row(right,p.A,0,d,p.nr,true);
+  if(p.t==='slab'){g+=Rc(X(0),Y(d),p.A*sc,p.c*sc,'var(--paper)','var(--road)',{sw:1});row(0,p.A,d+p.c,p.B,p.nb,true)}
+  else{g+=Rc(X(0),Y(d),p.A*sc,p.c*sc,'var(--paper)','var(--road)',{sw:1,dash:'6 4'});g+=T(X(p.A/2),Y(d+p.c/2)+6,'open gallery corridor',{fs:15,fill:'var(--mute)'})}
+ }
+ const cr=p.coreR;g+=Rc(X(cr[0]),Y(cr[1]),cr[2]*sc,cr[3]*sc,'url(#hatch)','var(--amber)',{sw:2});
+ g+=`<rect x="${X(cr[0]+cr[2]/2)-40}" y="${Y(cr[1]+cr[3]/2)-22}" width="80" height="40" rx="6" fill="var(--bg)" stroke="var(--amber)"/>`+T(X(cr[0]+cr[2]/2),Y(cr[1]+cr[3]/2)+5,'CORE',{fs:16,w:1,fill:'var(--amber)'});
+ const fs=clamp(sc*1.3,11,17);labs.forEach(l=>{g+=T(X(l[0]),Y(l[1])+5,'A'+l[2],{fs,w:1,fill:'var(--ink)'})});
+ g+=dimH(X(0),X(p.A),Y(p.B)+30,f1(p.A)+' m');g+=dimV(X(0)-30,Y(0),Y(p.B),f1(p.B)+' m');
+ g+=scaleBar(W-30-10*sc,H-38,sc,10)+north(W-36,40);
+ g+=T(16,26,`${{point:'Point tower',slab:'Double-loaded slab',gal:'Single-loaded gallery'}[p.t]} · ${p.n} apartments · typical floor`,{fs:17,w:1,a:'start'});
+ sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.innerHTML=g;
+}
+const PP={point:{t:'point',A:36,B:36,cw:14,cd:10,c:1.8,u:75,w:8},slab:{t:'slab',A:66,B:21,cw:12,cd:9.6,c:1.8,u:70,w:8},gal:{t:'gal',A:60,B:11,cw:10,cd:9,c:2,u:55,w:7},lux:{t:'point',A:32,B:32,cw:12,cd:10,c:2.2,u:170,w:9}};
+function setPlate(o){segSet('pType',o.t);setPair('pA',o.A);setPair('pB',o.B);setPair('pCW',o.cw);setPair('pCD',o.cd);setPair('pC',o.c);setPair('pU',o.u);setPair('pW',o.w)}
+function plateInit(){
+ ['pA','pB','pCW','pCD','pC','pU','pW'].forEach(i=>pair(i,pUI));
+ seg('pType',v=>{const o=PP[v==='point'?'point':v];setPlate(o);pUI()});
+ $('pPre').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;setPlate(PP[b.dataset.p]);pUI()});
+ const s=store.get('hr-plate',null);if(s&&s.t)setPlate(s);pUI();
+}
+
+/* ================= CORE AND LIFTS ================= */
+const LIFT={630:{p:8,car:'1100 × 1400',sh:[1.7,1.75],cd:1.4},800:{p:10,car:'1350 × 1400',sh:[1.95,1.75],cd:1.4},1000:{p:13,car:'1100 × 2100',sh:[1.8,2.6],cd:2.1},1275:{p:16,car:'2000 × 1400',sh:[2.6,1.85],cd:1.4},1600:{p:21,car:'1400 × 2400',sh:[2.3,2.95],cd:2.4}};
+const FFL={car:'1100 × 2100',sh:[1.8,2.6],cd:2.1};
+const C={};
+function rtt(n,P,v,h){n=Math.max(1,n);const S=n*(1-Math.pow(1-1/n,P));let hs=0;for(let i=1;i<n;i++)hs+=Math.pow(i/n,P);const Hr=n-hs;const tv=h/v,ts=7+0.4*v;return {S,Hr,t:2*Hr*tv+(S+1)*ts+2*P*1.2}}
+function calcC(){
+ const N=num('cN'),U=num('cU'),pp=num('cPp'),h=num('cH'),B=num('cB'),v=+segV('cV'),k=+segV('cK'),tg=segV('cT');
+ const hcT=tg==='prem'?8:6,intT=tg==='prem'?45:60;
+ const n=N-1,units=n*U,pop=units*pp,Lk=LIFT[k],Pc=0.8*Lk.p;
+ const r=rtt(n,Pc,v,h);
+ const rows=[];let Ltr=0;
+ for(let L=1;L<=16;L++){const iv=r.t/L,hc=300*Pc*L/r.t/pop*100;rows.push({L,iv,hc});if(!Ltr&&hc>=hcT&&iv<=intT)Ltr=L}
+ if(!Ltr)Ltr=16;
+ const minS=N>=10?2:N>=5?1:0,capL=Math.max(Math.ceil(pop/200),Math.ceil(units/70)),code=Math.max(minS,capL);
+ const L=Math.max(code,Ltr);
+ const fh=(N-1)*h,bd=B*3.3,ff=fh>50||bd>9,ff2=!ff&&fh>28;
+ const avgA=(P.avg||70),area=U*avgA;
+ const sv=segV('cS');const stAuto=(area>500||fh>50)?2:1;const st=sv==='auto'?stAuto:+sv;const smoke=fh>28;
+ // geometry (m)
+ const sp=Lk.sh,big=FFL.sh;const nRows=L>4?2:1;const r1=Math.ceil(L/nRows),r2=L-r1;
+ const lob=nRows===2?Math.max(3.0,2*Math.max(Lk.cd,FFL.cd)):Math.max(2.4,1.5*Math.max(Lk.cd,FFL.cd));
+ const row1W=big[0]+(r1-1)*sp[0],row2W=r2*sp[0],rowW=Math.max(row1W,row2W);
+ const rowD=Math.max(big[1],sp[1])+lob+(r2?sp[1]:0);
+ const stW=2.9,stL=6.0+(smoke?2.4:0),servW=2.6;
+ const W=st*stW+rowW+servW+(st===1?0.2:0),D=Math.max(rowD,stL,7.0);
+ Object.assign(C,{N,U,pp,h,B,v,k,n,units,pop,Pc,r,rows,Ltr,minS,capL,code,L,fh,bd,ff,ff2,area,st,stAuto,smoke,nRows,r1,r2,lob,rowW,rowD,stW,stL,servW,W,D,hcT,intT,sp,big});
+ return C;
+}
+function cUI(){
+ const c=calcC();
+ $('cBig').textContent=c.L+' lifts';$('cBig').className='big';
+ const row=c.rows[c.L-1];
+ $('cVer').innerHTML=`passenger lifts including the ${c.ff?'firefighting':'stretcher'} lift · interval <b>${f0(row.iv)} s</b>, 5-minute capacity <b>${f1(row.hc)}%</b> of ${f0(c.pop)} residents`;
+ $('cNums').innerHTML=cn(c.code,'code minimum')+cn(c.Ltr,'for '+c.hcT+'% and '+c.intT+' s')+cn(f0(c.r.t)+' s','round trip')+cn(c.st,'escape stairs')+cn(f1(c.W)+' × '+f1(c.D),'core, m')+cn(f0(c.W*c.D)+' m²','core area');
+ const L=[];
+ L.push(li('inf',`Code minimum ${c.code}: ${c.minS} by storeys; ${c.capL} by capacity (${f0(c.pop)} residents ÷ 200 or ${f0(c.units)} apartments ÷ 70). Rated load at least 450 kg, 630 kg if there is only one lift.`,'QCVN 04:2021, 2.4.1 and 2.4.2'));
+ L.push(li(c.Ltr>c.code?'ref':'ok',c.Ltr>c.code?`Traffic needs ${c.Ltr} lifts, more than the code minimum: residents would wait too long with ${c.code}.`:`The code minimum also meets the ${c.intT} s interval and ${c.hcT}% capacity target.`,'Up-peak estimate; targets are office practice (CIBSE Guide D) '+V));
+ L.push(li('inf','At least one lift must take an emergency stretcher: a 1100 × 2100 mm car is the usual choice.','QCVN 04:2021, 2.4.1 note; car size '+V));
+ L.push(li(c.ff?'ref':c.ff2?'ref':'ok',c.ff?`Firefighting lift in each fire compartment (fire height about ${f0(c.fh)} m${c.bd>9?', basement about '+f1(c.bd)+' m deep':''}), to TCVN 6396-72, with its own protected lobby.`:c.ff2?`Fire height about ${f0(c.fh)} m (28 to 50 m): with up to 500 m² of apartments per floor one lift must be reserved for firefighters.`:'No firefighting lift required at this height.',c.ff?'QCVN 04:2021, 2.4.3; see <a href="../fire/#lift" target="_blank" rel="noopener noreferrer">Fire Protection</a>':c.ff2?'QCVN 06:2022, 3.2.6.2 c':'QCVN 04:2021, 2.4.3'));
+ L.push(li(c.smoke?'ref':'ok',c.smoke?'Top floor above 28 m: escape stairs must be smoke-free (N1, or N2 or N3 with pressurised lobby). The core drawing adds a lobby to each stair.':'Top floor under 28 m: ordinary enclosed stairs may be used.','QCVN 06:2022, 3.2.6.2. Details on the <a href="../fire/#stairs" target="_blank" rel="noopener noreferrer">Fire Protection</a> page'));
+ L.push(li(c.st>=c.stAuto?'ok':'bad',c.stAuto===2?`Two escape stairs needed (apartments about ${f0(c.area)} m² per floor${c.fh>50?', or fire height over 50 m':''}).`:`One stair may be allowed (apartments about ${f0(c.area)} m² per floor) if every QCVN 06 condition for single-exit floors is met.`,'QCVN 06:2022, 3.2.6.1 c and 3.2.6.2'));
+ if(c.L>8)L.push(li('ref','More than 8 lifts: split them into two groups or into low-rise and high-rise zones; one group should not exceed 8 cars.','Lift planning practice'));
+ if(c.n>35)L.push(li('ref',`${c.n} floors above the lobby: zoning (low and high banks) or a sky lobby cuts round-trip time. Try the Vertical zoning tab.`,'Lift planning practice'));
+ L.push(li('inf','Refuse room with a chute on every floor, chute door fire-rated class 1, chute vent at least 0.7 m above the roof, chute room clear height at least 2.5 m.','QCVN 04:2021, 2.7.3 and 2.7.4'));
+ $('cChk').innerHTML=L.join('');
+ $('cTbl').innerHTML='<thead><tr><th>Lifts</th><th>Interval s</th><th>5-min capacity</th><th>Meets target</th></tr></thead><tbody>'+c.rows.slice(0,Math.min(16,Math.max(c.L+3,8))).map(r=>{const okI=r.iv<=c.intT,okH=r.hc>=c.hcT;return `<tr class="${r.L===c.L?'on':''}"><td>${r.L}${r.L===c.code?' (code)':''}</td><td class="${okI?'okc':'badc'}">${f0(r.iv)}</td><td class="${okH?'okc':'badc'}">${f1(r.hc)}%</td><td>${okI&&okH?'✓':'✕'}</td></tr>`}).join('')+'</tbody>';
+ drawC();store.set('hr-core',{N:c.N,U:c.U,pp:c.pp,h:c.h,B:c.B,v:c.v,k:c.k});
+}
+function drawC(){
+ const sv=$('svC');if(!sv||!sv.closest('.on'))return;const [W,H]=size(sv);const c=C;
+ const m=60,sc=Math.min((W-2*m)/c.W,(H-2*m-20)/c.D),ox=(W-c.W*sc)/2,oy=(H-c.D*sc)/2-6;const X=x=>ox+x*sc,Y=y=>oy+y*sc;let g=defs;
+ g+=Rc(X(0),Y(0),c.W*sc,c.D*sc,'var(--paper)','var(--ink)',{sw:3});
+ const stair=(x,lab)=>{let s='';const y0=0;if(c.smoke){s+=Rc(X(x),Y(y0),c.stW*sc,2.4*sc,'var(--okbg)','var(--ok)');s+=T(X(x+c.stW/2),Y(y0+1.2)+5,'lobby',{fs:13,fill:'var(--ok)'})}
+  const yS=y0+(c.smoke?2.4:0);s+=Rc(X(x),Y(yS),c.stW*sc,6*sc,'var(--okbg)','var(--ok)',{sw:2});
+  const fw=(c.stW-0.3)/2;for(let i=0;i<=10;i++){const yy=yS+1.4+i*0.27;s+=Ln(X(x+0.05),Y(yy),X(x+0.05+fw),Y(yy),'var(--ok)',{sw:1});s+=Ln(X(x+c.stW-0.05-fw),Y(yy),X(x+c.stW-0.05),Y(yy),'var(--ok)',{sw:1})}
+  s+=T(X(x+c.stW/2),Y(yS+0.8)+5,lab,{fs:15,w:1,fill:'var(--ok)'});return s};
+ let x=0;g+=stair(0,'S1');x=c.stW;
+ // lift rows
+ const x0=x+(c.rowW-(c.big[0]+(c.r1-1)*c.sp[0]))/2;let xx=x0;const lift=(lx,ly,w,d,lab,red)=>{let s=Rc(X(lx),Y(ly),w*sc,d*sc,red?'var(--redbg)':'var(--bluebg)',red?'var(--red)':'var(--blue)',{sw:1.5});const i=0.18;s+=Ln(X(lx+i),Y(ly+i),X(lx+w-i),Y(ly+d-i),red?'var(--red)':'var(--blue)',{sw:1})+Ln(X(lx+w-i),Y(ly+i),X(lx+i),Y(ly+d-i),red?'var(--red)':'var(--blue)',{sw:1});s+=`<rect x="${X(lx+w/2)-17}" y="${Y(ly+d/2)-12}" width="34" height="22" fill="var(--bg)"/>`+T(X(lx+w/2),Y(ly+d/2)+5,lab,{fs:14,w:1,fill:red?'var(--red)':'var(--blue)'});return s};
+ const d1=Math.max(c.big[1],c.sp[1]);
+ g+=lift(xx,d1-c.big[1],c.big[0],c.big[1],c.ff?'FF':'ST',true);xx+=c.big[0];
+ let lab=2;for(let i=1;i<c.r1;i++){g+=lift(xx,d1-c.sp[1],c.sp[0],c.sp[1],'L'+lab++,false);xx+=c.sp[0]}
+ const ly=d1;g+=Rc(X(x),Y(ly),c.rowW*sc,c.lob*sc,'var(--bg)','var(--line)',{sw:1});g+=T(X(x+c.rowW/2),Y(ly+c.lob/2)+6,(c.rowW*sc<140?'lobby':'lift lobby '+f1(c.lob)+' m'),{fs:15,fill:'var(--mute)'});
+ if(c.r2){let x2=x+(c.rowW-c.r2*c.sp[0])/2;for(let i=0;i<c.r2;i++){g+=lift(x2,ly+c.lob,c.sp[0],c.sp[1],'L'+lab++,false);x2+=c.sp[0]}}
+ x+=c.rowW;
+ // services
+ const sv2=[['Refuse + chute',2.2],['Electrical',1.8],['Telecom',1.3],['Water risers',1.2],['Pressurisation',1.2]];let sy=0;const sh=c.D/sv2.reduce((a,b)=>a+b[1],0);
+ sv2.forEach(s=>{const hh=s[1]*sh;g+=Rc(X(x),Y(sy),c.servW*sc,hh*sc,'var(--amberbg)','var(--amber)',{sw:1});g+=T(X(x+c.servW/2),Y(sy+hh/2)+5,c.servW*sc<90?s[0].split(/[ +]/)[0].slice(0,6):s[0],{fs:clamp(sc*0.75,10,14),fill:'var(--amber)'});sy+=hh});
+ x+=c.servW;
+ for(let i=1;i<c.st;i++){g+=stair(x,'S'+(i+1));x+=c.stW}
+ g+=dimH(X(0),X(c.W),Y(c.D)+30,f1(c.W)+' m');g+=dimV(X(0)-30,Y(0),Y(c.D),f1(c.D)+' m');
+ g+=scaleBar(W-30-5*sc,H-36,sc,5);
+ g+=T(16,26,`Core: ${c.L} lifts${c.nRows===2?' in facing rows':''}, ${c.st} stair${c.st>1?'s':''}${c.smoke?' with lobbies':''}`,{fs:17,w:1,a:'start'});
+ sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.innerHTML=g;
+}
+function coreInit(){
+ ['cN','cU','cPp','cH','cB'].forEach(i=>pair(i,cUI));['cV','cK','cT','cS'].forEach(i=>seg(i,cUI));
+ const CP={mid:{N:25,U:8,v:'2.5',k:'1000'},tall:{N:40,U:10,v:'4',k:'1000'},super:{N:55,U:8,v:'6',k:'1275'}};
+ $('cPre').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;const o=CP[b.dataset.p];setPair('cN',o.N);setPair('cU',o.U);segSet('cV',o.v);segSet('cK',o.k);cUI()});
+ $('cFromP').addEventListener('click',()=>{setPair('cU',P.n);cUI()});
+ $('cToP').addEventListener('click',()=>{setPair('pCW',Math.round(C.W*10)/10);setPair('pCD',Math.round(C.D*10)/10);pUI();$('cMsg').textContent=`Floor plate core set to ${f1(C.W)} × ${f1(C.D)} m.`});
+ const s=store.get('hr-core',null);if(s){setPair('cN',s.N);setPair('cU',s.U);setPair('cPp',s.pp);setPair('cH',s.h);setPair('cB',s.B);segSet('cV',s.v);segSet('cK',s.k)}else setPair('cU',P.n);
+ $('cSizes').innerHTML='<thead><tr><th>Rated load</th><th>Persons</th><th>Car, mm (W × D)</th><th>Shaft, m (W × D), typical</th><th>Use</th></tr></thead><tbody>'+Object.entries(LIFT).map(([k,o])=>`<tr><td>${k} kg</td><td>${o.p}</td><td>${o.car}</td><td>${f2(o.sh[0])} × ${f2(o.sh[1])}</td><td>${{630:'Small towers; minimum if only one lift',800:'Mid-rise towers',1000:'Deep car: stretcher, furniture, firefighting',1275:'Wide car for busy towers',1600:'Large deep car: service and furniture'}[k]}</td></tr>`).join('')+'</tbody>';
+ cUI();
+}
+
+/* ================= VERTICAL ZONING ================= */
+const S={};
+function calcS(){
+ const N=num('sN'),p=Math.min(num('sP'),N-3),hp=num('sHP'),h=num('sH'),Bw=num('sBw'),B=num('sB'),R=num('sR');
+ const sky=$('sSky').checked,tr=$('sTr').checked,roof=$('sRoof').checked;
+ const fl=[];let z=0;for(let i=1;i<=N;i++){const hh=i<=p?hp:h;fl.push({i,z,hh,k:i<=p?'pod':'apt'});z+=hh}
+ const top=fl[N-1].z,roofZ=z,total=roofZ+(roof?3.5:1.2);
+ if(tr&&p<N-2)fl[p].k='tr';
+ const refuge=top>100;const ref=[];
+ if(refuge){for(let i=R+1;i<N;i+=R){if(i>p+1)ref.push(i)}ref.forEach(i=>fl[i-1].k='ref')}
+ let skyI=0;if(sky){skyI=Math.round((p+1+N)/2);if(fl[skyI-1].k==='ref'){skyI=skyI+1}if(skyI<N&&fl[skyI-1].k==='apt')fl[skyI-1].k='sky';else skyI=0}
+ const cnt=k=>fl.filter(f=>f.k===k).length;
+ Object.assign(S,{N,p,hp,h,Bw,B,R,sky,tr,roof,fl,top,roofZ,total,refuge,ref,skyI,apt:cnt('apt'),lost:cnt('tr')+cnt('ref')+cnt('sky'),bd:B*3.3,slen:total/Bw});
+ return S;
+}
+function sUI(){
+ const s=calcS();
+ $('sBig').textContent=f0(s.total)+' m';
+ $('sVer').innerHTML=`to the roof deck · top storey floor at about <b>${f1(s.top)} m</b>, the stand-in for fire height`;
+ $('sNums').innerHTML=cn(s.apt,'apartment floors')+cn(s.lost,'refuge, sky and plant floors')+cn('1:'+f1(s.slen),'slenderness')+cn(f1(s.bd)+' m','basement depth');
+ const L=[];
+ L.push(li(s.top>28?'ref':'ok',s.top>28?'Above 28 m: smoke-free stairs and 6 m+ setbacks apply in most city rules.':'Under 28 m: ordinary stairs may serve.','QCVN 06:2022, 3.2.6.2; setbacks on the Setback page'));
+ L.push(li(s.top>50||s.bd>9?'ref':'ok',s.top>50||s.bd>9?'Firefighting lift in every fire compartment.':'No firefighting lift by QCVN 04 (28 to 50 m: one lift reserved for firefighters if floors are small).','QCVN 04:2021, 2.4.3'));
+ L.push(li(s.refuge?'ref':'ok',s.refuge?`Fire height over 100 m: refuge floors needed. This stack places ${s.ref.length} (storeys ${s.ref.join(', ')||'none'}) at your interval of ${s.R}.`:'Fire height under 100 m: no refuge floor needed.','QCVN 06:2022, 1.4.58 and Annex A, A.3.2.1: no more than 20 storeys apart, the first no higher than the 21st storey. Size them on the <a href="../refuge-room/#tower" target="_blank" rel="noopener noreferrer">Refuge Floor</a> page'));
+ L.push(li(s.top>150||s.B>=4?'bad':'ok',s.top>150||s.B>=4?`Outside the standard scope (${s.top>150?'over 150 m':''}${s.top>150&&s.B>=4?', ':''}${s.B>=4?s.B+' basements':''}): extra fire measures need approval by the competent authority.`:'Within QCVN 04 scope: up to 150 m and up to 3 basements.','QCVN 04:2021, 1.1.1 and 1.1.2'));
+ L.push(li(s.slen>8?'ref':s.slen>6?'inf':'ok',s.slen>8?`Slenderness 1:${f1(s.slen)}: wind sway will govern. Plan a wind tunnel test and space for a damper on the top floors.`:s.slen>6?`Slenderness 1:${f1(s.slen)}: wind comfort on the top floors needs checking.`:`Slenderness 1:${f1(s.slen)}: wind is unlikely to govern.`,'Structural practice; wind loads to TCVN 2737:2023 '+V));
+ L.push(li(s.apt+s.lost>35?'ref':'inf',s.apt+s.lost>35?'Over 35 floors above the podium: split lifts into low and high zones, or add a sky lobby at the sky garden.':'One lift zone is enough for this height.','Lift planning practice'));
+ if(s.top>100)L.push(li('inf','Stack effect: above about 100 m, warm-season pressure differences jam lift and lobby doors. Use vestibules at the ground and basement lift lobbies.','Building physics practice'));
+ if(s.sky&&s.refuge)L.push(li('inf','A refuge floor can double as a sky garden if the open area stays clear for evacuation and the planting is non-combustible in the refuge zone.','Practice in Hong Kong and Singapore; check with the fire authority '+V));
+ $('sChk').innerHTML=L.join('');drawS();
+}
+function drawS(){
+ const sv=$('svS');if(!sv||!sv.closest('.on'))return;const [W,H]=size(sv);const s=S;
+ const podW=s.Bw+24,mt=40,mb=30,bdep=s.bd;const sc=Math.min((H-mt-mb)/(s.total+bdep+4),(W-260)/podW);
+ const gx=W/2-40,gy=mt+(s.total+2)*sc;const Y=z=>gy-z*sc;let g=defs;
+ // ground
+ g+=Rc(0,gy,W,bdep*sc+mb,'var(--soil)',null);g+=Ln(0,gy,W,gy,'var(--ink)',{sw:2});
+ for(let i=0;i<s.B;i++){g+=Rc(gx-podW*sc/2,gy+i*3.3*sc,podW*sc,3.3*sc,'var(--paper)','var(--road)',{sw:1});if(3.3*sc>12)g+=T(gx,gy+(i+0.5)*3.3*sc+5,'B'+(i+1),{fs:clamp(3.3*sc*0.6,9,14),fill:'var(--mute)'})}
+ const col={pod:['var(--paper)','var(--road)'],apt:['var(--bldg)','var(--blue)'],tr:['var(--amberbg)','var(--amber)'],ref:['var(--redbg)','var(--red)'],sky:['var(--okbg)','var(--ok)']};
+ s.fl.forEach(f=>{const w=(f.k==='pod'?podW:s.Bw)*sc;const c=col[f.k];g+=Rc(gx-w/2,Y(f.z+f.hh),w,f.hh*sc,c[0],c[1],{sw:f.k==='apt'?0.6:1.2});
+  const lab={tr:'PLANT / TRANSFER',ref:'REFUGE',sky:'SKY GARDEN'}[f.k];if(lab&&f.hh*sc>=7)g+=T(gx,Y(f.z+f.hh/2)+4,lab,{fs:clamp(f.hh*sc*0.8,9,13),w:1,fill:c[1]})});
+ if(s.p*s.hp*sc>16)g+=T(gx,Y(s.fl[s.p-1].z/2+s.hp/2)+5,'PODIUM',{fs:14,w:1,fill:'var(--mute)'});
+ if(s.roof){g+=Rc(gx-s.Bw*sc/2,Y(s.total),s.Bw*sc,(s.total-s.roofZ)*sc,'var(--okbg)','var(--ok)',{dash:'4 3'});g+=T(gx,Y(s.total)-6,'roof deck',{fs:13,fill:'var(--ok)'})}
+ // thresholds
+ [[28,'28 m smoke-free stairs'],[50,'50 m firefighting lift'],[100,'100 m refuge floors'],[150,'150 m QCVN 04 scope']].forEach(([v,t])=>{if(v<s.total+5){const y=Y(v);g+=Ln(gx-podW*sc/2-20,y,W-8,y,'var(--red)',{dash:'7 6'});g+=T(W-10,y-6,t,{fs:15,fill:'var(--red)',a:'end'})}});
+ g+=Ln(gx-podW*sc/2-20,Y(s.top),gx+s.Bw*sc/2+30,Y(s.top),'var(--ink)',{sw:1.2,dash:'2 3'});g+=T(gx+s.Bw*sc/2+34,Y(s.top)+5,'top storey '+f1(s.top)+' m',{fs:14,a:'start'});
+ g+=dimV(gx-podW*sc/2-50,Y(s.total),gy,f0(s.total)+' m');
+ g+=scaleBar(16,H-24-12,sc,20);
+ sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.innerHTML=g;
+}
+function stackInit(){
+ ['sN','sP','sHP','sH','sBw','sB','sR'].forEach(i=>pair(i,sUI));['sSky','sTr','sRoof'].forEach(i=>$(i).addEventListener('change',sUI));
+ const SP={a:{N:30,p:3,B:2,sky:false,tr:false},b:{N:45,p:4,B:3,sky:true,tr:true},c:{N:60,p:5,B:4,sky:true,tr:true}};
+ $('sPre').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;const o=SP[b.dataset.p];setPair('sN',o.N);setPair('sP',o.p);setPair('sB',o.B);$('sSky').checked=o.sky;$('sTr').checked=o.tr;sUI()});
+ setPair('sBw',Math.min(P.A,P.B));sUI();
+}
+
+/* ================= UNIT MIX ================= */
+const MT=['Studio','1 bedroom','2 bedrooms','3 bedrooms','Duplex or penthouse'];
+const MCOL=['#7a5af5','#0469a8','#1d6b3f','#b45f06','#c8191e'];
+const MP={mid:[[32,10,1.5,62],[50,20,2,60],[72,45,3.2,58],[98,22,4,56],[160,3,5,70]],lux:[[40,0,1.5,120],[62,10,2,125],[98,35,3.2,120],[135,40,4,118],[260,15,5,150]],soc:[[30,10,1.5,20],[45,30,2,20],[62,45,3.2,20],[70,15,4,20],[70,0,5,20]],btr:[[28,35,1.3,45],[42,40,1.8,45],[62,25,3,45],[85,0,4,45],[120,0,5,45]]};
+function mRows(d){$('mTbl').querySelector('tbody').innerHTML=MT.map((t,i)=>`<tr><td><span style="display:inline-block;width:14px;height:14px;background:${MCOL[i]};border-radius:3px;margin-right:8px"></span>${t}</td>${[0,1,2,3].map(j=>`<td><input type="number" data-r="${i}" data-c="${j}" value="${d[i][j]}" min="0" step="${j===2?0.1:1}" aria-label="${t} ${['area','share','people','price'][j]}"></td>`).join('')}</tr>`).join('')}
+function mData(){const d=MT.map(()=>[0,0,0,0]);$('mTbl').querySelectorAll('input').forEach(x=>{d[+x.dataset.r][+x.dataset.c]=Math.max(0,+x.value||0)});return d}
+function mUI(){
+ const d=mData(),F=num('mF'),NSA=num('mNSA'),soc=$('mSoc').checked;
+ const tot=d.reduce((a,r)=>a+r[1],0)||1;const sh=d.map(r=>r[1]/tot);
+ const avg=d.reduce((a,r,i)=>a+sh[i]*r[0],0)||1;const upf=Math.max(1,Math.floor(NSA/avg));const units=upf*F;
+ const cnt=sh.map(x=>Math.round(x*units));const U=cnt.reduce((a,b)=>a+b,0);
+ const people=cnt.reduce((a,c,i)=>a+c*d[i][2],0),area=cnt.reduce((a,c,i)=>a+c*d[i][0],0),value=cnt.reduce((a,c,i)=>a+c*d[i][0]*d[i][3],0)/1000;
+ const small=cnt.reduce((a,c,i)=>a+(d[i][0]<45?c:0),0)/U;
+ $('mBar').innerHTML=d.map((r,i)=>sh[i]>0?`<span style="width:${sh[i]*100}%;background:${MCOL[i]}">${sh[i]>=0.08?f0(sh[i]*100)+'%':''}</span>`:'').join('');
+ $('mSum').textContent=tot===100?`Shares add up to 100%. Average apartment ${f1(avg)} m².`:`Shares add up to ${f0(tot)}%; the tool scales them to 100%. Average apartment ${f1(avg)} m².`;
+ $('mBig').textContent=f0(U)+' apartments';
+ $('mVer').innerHTML=`${upf} per floor × ${F} floors · <b>${f0(people)}</b> residents · <b>${f0(area)} m²</b> clear area`;
+ const park=Math.max(25*U/4,0.2*area)*(soc?0.6:1);
+ $('mNums').innerHTML=cn(f0(value)+' bn','sales value, VND')+cn(f0(0.8*U)+' m²','community space')+cn(Math.max(Math.ceil(people/200),Math.ceil(U/70)),'lifts by capacity')+cn(f0(park)+' m²','car parking area')+cn(f0(6*U)+' m²','motorbike parking')+cn(f0(small*100)+'%','units under 45 m²');
+ const L=[];
+ d.forEach((r,i)=>{if(sh[i]>0&&r[0]<25)L.push(li('bad',`${MT[i]} at ${r[0]} m² is below the 25 m² minimum.`,'QCVN 04:2021, 2.2.4.1'))});
+ if(!soc)L.push(li(small<=0.25?'ok':'bad',small<=0.25?`Units under 45 m² are ${f0(small*100)}% of the total: within the 25% cap for commercial housing.`:`Units under 45 m² are ${f0(small*100)}%, over the 25% cap for commercial housing.`,'QCVN 04:2021, 2.2.4.2'));
+ else{const over=d.some((r,i)=>sh[i]>0&&r[0]>70);const over77=d.some((r,i)=>sh[i]>0&&r[0]>77);const shOver=d.reduce((a,r,i)=>a+(r[0]>70?sh[i]:0),0);
+  L.push(li(over77||shOver>0.1?'bad':over?'ref':'ok',over77||shOver>0.1?'Social housing apartments must be 25 to 70 m²; up to 77 m² is allowed for no more than 10% of units if the province agrees.':over?'Some units are over 70 m²: allowed for up to 10% of units, up to 77 m², with the province\'s agreement.':'All units within the 25 to 70 m² social housing band.','Decree 100/2024/NĐ-CP, Article 27'))}
+ L.push(li('inf',`Community space at least ${f0(0.8*U)} m² (0.8 m² per apartment); a cluster may share it and cut it by up to 30% if every lobby is within 300 m.`,'QCVN 04:2021, 2.2.7'));
+ L.push(li('inf',`Car parking at least ${f0(park)} m²: the larger of 25 m² per 4 apartments and 20 m² per 100 m² of apartment area${soc?', × 60% for social housing':''}; plus 6 m² per apartment for motorbikes and bicycles. Lay it out on the <a href="../parking/" target="_blank" rel="noopener noreferrer">Parking</a> page.`,'QCVN 04:2021, 2.2.17 (Amendment 01:2026)'));
+ L.push(li('inf','Prices are your inputs. The value is clear area × price, before VAT and the 2% maintenance fund.','Housing Law 2023'));
+ $('mChk').innerHTML=L.join('');
+ // floor strip
+ let g='';const fl=[];sh.forEach((x,i)=>{const k=Math.round(x*upf);for(let j=0;j<k;j++)fl.push(i)});while(fl.length>upf)fl.pop();
+ const sum=fl.reduce((a,i)=>a+d[i][0],0)||1;let x=20;const w=860;
+ g+=T(20,30,`Typical floor: ${fl.length} apartments, ${f0(sum)} m² of ${f0(NSA)} m² saleable`,{fs:18,w:1,a:'start'});
+ fl.forEach(i=>{const ww=d[i][0]/Math.max(sum,NSA)*w;g+=Rc(x,60,ww-2,110,MCOL[i],'none',{rx:4});if(ww>34)g+=T(x+ww/2,122,f0(d[i][0]),{fs:15,w:1,fill:'#fff'});x+=ww});
+ if(sum<NSA)g+=Rc(x,60,(NSA-sum)/NSA*w-2,110,'var(--bg)','var(--line)',{dash:'4 4',rx:4});
+ g+=Rc(20,200,860,26,'var(--paper)','var(--line)',{rx:4})+T(450,219,'corridor and core',{fs:14,fill:'var(--mute)'});
+ const rows=MT.map((t,i)=>[t,cnt[i]]).filter(r=>r[1]>0);rows.forEach((r,j)=>{const xx=20+(j%3)*290,yy=(j<3?0:34);g+=Rc(xx,262+yy,18,18,MCOL[MT.indexOf(r[0])],'none',{rx:3})+T(xx+26,277+yy,`${r[0]}: ${f0(r[1])} units`,{fs:15,a:'start'})});
+ $('svH').innerHTML=g;
+ store.set('hr-mix',{d,F,NSA,soc});
+}
+function mixInit(){
+ const s=store.get('hr-mix',null);mRows(s&&s.d?s.d:MP.mid);if(s){setPair('mF',s.F);setPair('mNSA',s.NSA);$('mSoc').checked=!!s.soc}else{setPair('mNSA',Math.round(P.net))}
+ $('mTbl').addEventListener('input',mUI);['mF','mNSA'].forEach(i=>pair(i,mUI));$('mSoc').addEventListener('change',mUI);
+ $('mPre').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;mRows(MP[b.dataset.p]);$('mSoc').checked=b.dataset.p==='soc';mUI()});
+ $('mFromP').addEventListener('click',()=>{setPair('mNSA',Math.round(P.net));setPair('mF',Math.max(5,(S.apt||30)));mUI()});
+ mUI();
+}
+
+/* ================= GREEN: SHADING ================= */
+function gUI(){
+ const hw=num('gWin'),D=num('gD'),a=num('gA'),wwr=num('gWWR');const t=Math.tan(a*Math.PI/180);const sh=Math.min(1,D*t/hw),need=hw/t;
+ $('gBig').textContent=f0(sh*100)+'%';$('gBig').className='big sm'+(sh>=0.99?' zero':'');
+ $('gVer').innerHTML=`of the glass shaded at a ${a}° sun · full shade needs a <b>${f2(need)} m</b> overhang`;
+ const L=[];
+ L.push(li(sh>=0.99?'ok':sh>=0.6?'inf':'ref',sh>=0.99?'The glass is fully shaded at this sun angle.':sh>=0.6?'Partly shaded: add a fin, deeper balcony or low-SHGC glass.':'Mostly unshaded: low sun on east and west façades needs vertical fins or screens, not overhangs.','Geometry: shaded height = depth × tan(vertical shadow angle)'));
+ L.push(li(wwr<=40?'ok':wwr<=60?'inf':'ref',wwr<=40?`WWR ${wwr}%: moderate glazing; the envelope rules are easier to meet.`:wwr<=60?`WWR ${wwr}%: needs glass with a lower solar heat gain coefficient.`:`WWR ${wwr}%: high glazing; expect solar-control glass and a full envelope calculation.`,'QCVN 09:2017/BXD, envelope SHGC by WWR; QCVN 04-3:2026 from 1 Feb 2027 '+V));
+ L.push(li('inf','Balconies and loggias double as shading. Guards must be at least 1.4 m high measured to the window opening on balconies and loggias of apartments.','QCVN 04:2021, 2.2.12'));
+ $('gChk').innerHTML=L.join('');drawG();
+}
+function drawG(){
+ const sv=$('svG');if(!sv||!sv.closest('.on'))return;const [W,H]=size(sv);
+ const hw=num('gWin'),D=num('gD'),a=num('gA');const fh=3.3,sc=Math.min((H-60)/(fh+1.5),(W-160)/(Math.max(D,1)+5));
+ const fx=W/2+40,gy=H-30;const X=x=>fx+x*sc,Y=y=>gy-y*sc;let g=defs;
+ g+=Rc(X(-4),Y(0),4*sc+2,0.25*sc,'var(--road)')+Rc(X(-4),Y(fh),(4+D)*sc,0.25*sc,'var(--road)');
+ g+=T(X(-2),Y(fh/2),'room',{fs:16,fill:'var(--mute)'});
+ const head=fh-0.1,sill=Math.max(0.05,head-hw);g+=Rc(X(-0.05),Y(Math.min(head,fh-0.05)),0.1*sc+3,(Math.min(head,fh-0.05)-sill)*sc,'var(--bluebg)','var(--blue)',{sw:2});
+ if(D>0)g+=Rc(X(0),Y(fh)-1,D*sc,0.18*sc,'var(--ink)');
+ const t=Math.tan(a*Math.PI/180);const shadeY=Math.max(sill,fh-D*t);
+ // sun ray through overhang tip to glass
+ const rr=1.3,x0=D+rr*Math.cos(a*Math.PI/180),y0=fh+rr*Math.sin(a*Math.PI/180);g+=Ln(X(x0),Y(y0),X(0),Y(fh-D*t),'var(--amber)',{sw:2.5,dash:'8 5'});
+ g+=`<circle cx="${X(x0)}" cy="${Y(y0)}" r="12" fill="var(--amber)"/>`;
+ const hTop=Math.min(fh-0.05,head),hBot=Math.max(shadeY,sill);if(hTop>hBot)g+=Rc(X(0.08)+3,Y(hTop),10,(hTop-hBot)*sc,'var(--mute)','none');
+ if(shadeY>sill)g+=T(X(-0.15),Y((hTop+hBot)/2)+5,'shaded',{fs:14,fill:'var(--mute)',a:'end'});
+ g+=T(X(D/2),Y(fh)-14,'overhang '+f2(D)+' m',{fs:15});g+=T(X(x0)+16,Y(y0)-14,a+'°',{fs:16,w:1,fill:'var(--amber)',a:'start'});
+ g+=dimV(X(-1.3),Y(head),Y(sill),f2(hw)+' m');
+ sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.innerHTML=g;
+}
+function greenInit(){['gWin','gD','gA','gWWR'].forEach(i=>pair(i,gUI));
+ const GP={hcm:{A:25,D:1.2,W:2.4},hn:{A:60,D:1.2,W:2.4},dn:{A:35,D:1.5,W:2.2}};
+ $('gPre').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;const o=GP[b.dataset.p];setPair('gA',o.A);setPair('gD',o.D);setPair('gWin',o.W);gUI()});gUI()}
+
+/* ================= ESSENTIALS ================= */
+const ES=[
+ ['street','Public: street and site edge','Security, accessibility, social',['Gate house and a single controlled vehicle entry; separate pedestrian gate.','Drop-off bay off the street, covered, step-free to the lobby.','Shops and cafés on the podium edge keep the street watched (natural surveillance).'],'Accessible route from the street to every lobby: QCVN 10:2024/BXD. Site layout on the <a href="../siteplan/" target="_blank" rel="noopener noreferrer">Site Plan</a> page.'],
+ ['plaza','Semi-public: plaza, podium and amenities','Social interaction, space efficiency',['Landscape deck and amenities on the podium roof, open to every resident.','Residential entrance separate from shops and offices.','CCTV and lighting in every shared space; children\'s play within sight of seating.'],'QCVN 04:2021, 2.1.7: apartments in a mixed-use building need their own entrance; 2.1.9: security monitoring of shared spaces; 2.2.7: community space 0.8 m² per apartment.'],
+ ['lobby','Semi-public: lobby and lift hall','Security, accessibility',['Concierge in sight of the door and the lifts; parcel room next to the desk.','Access control at the lift: residents reach only their own floor and the amenity floors.','Mailboxes, waiting seats and a wheelchair-accessible toilet.'],'Lifts per QCVN 04:2021, 2.4; one lift takes a stretcher. Accessible lift and toilet: QCVN 10:2024/BXD.'],
+ ['corr','Semi-private: floor corridor','Privacy, space efficiency',['Short corridors (fewer apartments per core) feel private and cut walking.','Daylight and natural ventilation at corridor ends where possible.','Front doors staggered, not facing each other directly.'],'Escape distances and widths: QCVN 06:2022, Annex G, on the <a href="../fire/#dist" target="_blank" rel="noopener noreferrer">Fire Protection</a> page.'],
+ ['apt','Private: the apartment','Privacy, user comfort',['Entry foyer screens the living room from the corridor.','Bedrooms away from the lift core and party walls with bathrooms between.','Every habitable room and bedroom with daylight and natural ventilation.'],'QCVN 04:2021, 2.2.4 (25 m² minimum, bedrooms 9 m², daylight), 2.2.10 (2.6 m clear height). Room design on <a href="../unit-design/" target="_blank" rel="noopener noreferrer">Apartment Unit Design</a>.']
+];
+function drawE(sel){
+ let g='';const c=[['var(--paper)','var(--road)'],['var(--bluebg)','var(--blue)'],['var(--bldg)','var(--blue)'],['var(--amberbg)','var(--amber)'],['var(--okbg)','var(--ok)']];
+ ES.forEach((e,i)=>{const m=i*48,x=40+m,y=40+m*0.9,w=700-2*m,h=560-1.8*m;g+=`<g class="ess" tabindex="0" role="button" data-i="${i}" aria-label="${esc(e[1])}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="${c[i][0]}" stroke="${c[i][1]}" stroke-width="${sel===i?5:2}"/><text x="${x+18}" y="${y+32}" font-size="20" font-weight="bold" fill="var(--ink)">${esc(e[1].split(':')[0])}</text><text x="${x+w-16}" y="${y+30}" font-size="16" fill="var(--mute)" text-anchor="end">${esc(e[1].split(': ')[1])}</text></g>`});
+ g+=`<rect x="770" y="40" width="100" height="560" rx="14" fill="var(--redbg)" stroke="var(--red)" stroke-width="2"/><text x="820" y="320" font-size="20" font-weight="bold" fill="var(--red)" text-anchor="middle" transform="rotate(-90 820 320)">Accessibility runs through every layer</text>`;
+ g+=`<text x="40" y="625" font-size="16" fill="var(--mute)">more public</text><text x="740" y="625" font-size="16" fill="var(--mute)" text-anchor="end">more private</text>`;
+ $('svE').innerHTML=g;
+}
+function showE(i){const e=ES[i];$('eBox').innerHTML=`<h3>${esc(e[1])}</h3><p><span class="pill op">${esc(e[2])}</span></p><ul>${e[3].map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="hint">${e[4]}</div>`;drawE(i)}
+function essInit(){drawE(4);showE(4);$('svE').addEventListener('click',e=>{const g=e.target.closest('.ess');if(g)showE(+g.dataset.i)});$('svE').addEventListener('keydown',e=>{const g=e.target.closest('.ess');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showE(+g.dataset.i);const n=$('svE').querySelector(`.ess[data-i="${g.dataset.i}"]`);if(n)n.focus()}});
+ $('eCards').innerHTML=[
+  ['Spatial planning','Plate, core and unit depth decide efficiency, daylight and walking distance before any room is drawn.','Try the Floor plate and Core tabs; aim for 75% or more net-to-gross on typical floors.'],
+  ['Site selection','Transit, schools, flood level, soil and noise decide value and cost. Ask for the planning information and the geotechnical survey first.','Planning information portals for HCMC and Hanoi are in Documents; site analysis on the <a href="../siteplan/" target="_blank" rel="noopener noreferrer">Site Plan</a> page.'],
+  ['Sustainability','From 1 Feb 2027 QCVN 04-3:2026 sets energy rules for buildings of 2,500 m² or more, apartments included, and asks for energy metering.','Green and energy tab.'],
+  ['User comfort','Daylight, cross-ventilation, sound insulation between units and quiet lift cores matter more to residents than finishes.','QCVN 04:2021, 2.6.6: mechanical ventilation and air conditioning must not exceed noise limits. Façade and ventilation on the <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation</a> page.']
+ ].map(c=>`<div class="card"><h3>${c[0]}</h3><p>${c[1]}</p><div class="vn">${c[2]}</div></div>`).join('');
+}
+
+/* ================= TYPES ================= */
+function tIcon(k){
+ const base=`<svg viewBox="0 0 320 150" role="img" aria-hidden="true">`;let g=Ln(10,135,310,135,'var(--ink)',{sw:2});
+ const tw=(x,w,n,col)=>{let s='';for(let i=0;i<n;i++)s+=Rc(x,135-(i+1)*11,w,11,col||'var(--bldg)','var(--blue)',{sw:0.8});return s};
+ if(k==='com'){g+=Rc(60,113,200,22,'var(--paper)','var(--road)')+tw(110,100,9)+T(160,126,'shops',{fs:12,fill:'var(--mute)'})+Rc(118,24,84,10,'var(--okbg)','var(--ok)')+T(240,40,'roof amenity',{fs:12,fill:'var(--ok)',a:'start'})}
+ if(k==='soc'){g+=tw(40,110,8)+tw(170,110,8)+Rc(152,113,16,22,'var(--okbg)','var(--ok)')+T(160,20,'25 to 70 m² units',{fs:13,fill:'var(--mute)'})}
+ if(k==='svc'){g+=tw(90,140,10)+Rc(90,113,140,22,'var(--amberbg)','var(--amber)')+T(160,128,'reception · offices',{fs:12,fill:'var(--amber)'})}
+ if(k==='co'){g+=tw(60,200,6)+[0,1,2,3,4,5].map(i=>Rc(150,135-(i+1)*11,20,11,'var(--okbg)','var(--ok)',{sw:0.8})).join('')+T(160,58,'shared kitchen and lounge on each floor',{fs:12,fill:'var(--ok)'})}
+ if(k==='dorm'){g+=tw(50,220,7)+[...Array(10)].map((_,i)=>Ln(50+i*22,135-77,50+i*22,135,'var(--blue)',{sw:0.6})).join('')+T(160,48,'rooms off a long corridor',{fs:12,fill:'var(--mute)'})}
+ if(k==='mini'){g+=tw(120,80,8)+T(160,38,'2+ storeys, flats for sale or rent',{fs:12,fill:'var(--mute)'})+Rc(205,113,10,22,'var(--redbg)','var(--red)')}
+ return base+g+'</svg>'}
+const TY=[
+ ['com','Commercial apartment building','PDF: "Apartments" and "Condominiums"',['Chung cư thương mại: apartments sold with ownership; the owners elect a management board.','Mixed-use towers: apartments need their own entrance, separate from shops and offices.','Units under 45 m² at most 25% of the project.'],'QCVN 04:2021, 2.1.7, 2.2.4; Housing Law 2023'],
+ ['soc','Social housing','No equivalent in the PDF',['Nhà ở xã hội for eligible buyers and renters, apartments 25 to 70 m² (up to 77 m² for 10% if the province allows).','Car parking may be 60% of the commercial figure.','Fast-track approvals and land incentives under the Housing Law 2023.'],'Decree 100/2024, Article 27; QCVN 04:2021, 2.2.17'],
+ ['svc','Serviced apartments and officetels','Part of "Apartments" in the PDF',['Căn hộ lưu trú: short-stay units of at least 25 m².','Officetel: at least 25 m² with a 9 m² work area and no kitchen.','Parking 20 m² per 160 m² of usable area.'],'QCVN 04:2021, 2.2.5, 2.2.6, 2.2.17.2'],
+ ['co','Co-living and co-housing','PDF: "Co-housing"',['Private rooms or studios with shared kitchens, lounges and laundries.','No separate Vietnamese category: built as apartments (each unit at least 25 m² with its own bathroom) or as rental housing.','Shared rooms count toward community space only if open to all residents.'],'QCVN 04:2021, 2.2.4.1 and 2.2.7 '+V],
+ ['dorm','Dormitories and worker housing','PDF: "Dormitories"',['Ký túc xá and workers\' housing follow school and accommodation standards, not QCVN 04.','Fire group F1.2 (hostels) under QCVN 06, not F1.3.','Students and workers may rent social housing under the Housing Law 2023.'],'QCVN 06:2022, Table 6 (F1.2); Housing Law 2023 '+V],
+ ['mini','Mini apartment buildings','No equivalent in the PDF',['Chung cư mini: buildings of 2 or more storeys by individuals with flats for sale or rent.','Now must meet apartment, fire and permit rules, with escape routes and a second exit.','After the 2023 Hanoi fire, cities inspect existing ones.'],'Housing Law 2023, Article 57 '+V]
+];
+function typesInit(){$('tCards').innerHTML=TY.map(t=>`<div class="tcard">${tIcon(t[0])}<h3>${t[1]}</h3><p><span class="pill">${t[2]}</span></p><ul>${t[3].map(x=>`<li>${x}</li>`).join('')}</ul><div class="vn" style="border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:19px;border-radius:4px">${t[4]}</div></div>`).join('')}
+
+/* ================= TRENDS ================= */
+const TR=[
+ ['cowork','community','Co-working lounge and study rooms','Booths, a meeting room and fast Wi-Fi near the lobby; residents work from home part of the week.','Counts toward the 0.8 m² community space if open to all residents.','law'],
+ ['kitchen','community','Community kitchen and dining room','Bookable kitchen for parties; reduces pressure on small unit kitchens.','Gas and grease extraction like a commercial kitchen; place away from bedrooms.','op'],
+ ['sky','community','Sky garden or sky lounge','Shared floor mid-height with views; can double as a refuge floor in towers over 100 m.','QCVN 06:2022, 1.4.58; keep the refuge area clear.','new'],
+ ['kids','community','Kids club and indoor play','Air-conditioned play for rainy and hot days; next to parents\' seating.','Safe surfaces and guards; sizes on the Amenities page.','op'],
+ ['gym','wellness','Gym, yoga and wellness deck','Gym with acoustic floor away from apartments; outdoor yoga deck on the podium.','Impact sound isolation under equipment.','op'],
+ ['pool','wellness','Lap or infinity pool','Podium or roof pool with a sun deck; check the structure and waterproofing early.','Loads, water treatment and safety on the Amenities page.','op'],
+ ['air','wellness','Air and water quality monitoring','PM2.5 and CO₂ sensors in shared spaces and the app; filtered fresh air in lobbies.','Popular with buyers in Hanoi and HCMC; no rule.','new'],
+ ['face','smart','Face ID access and visitor QR','One credential for gate, lobby, lift and amenities; visitors get a time-limited QR.','Personal data protection law applies to face data '+V,'new'],
+ ['parcel','smart','Smart parcel lockers and cold room','Lockers near the lobby for e-commerce; a chilled locker for groceries.','Plan power and space at the lobby; no rule.','new'],
+ ['app','smart','Resident app and building platform','Bookings, fees, notices, fault reports and energy use in one app linked to the BMS.','Fire systems stay on their own certified network.','op'],
+ ['ev','mobility','EV charging (new rules)','Charging zones are their own fire compartment with automatic suppression; at most 25 car chargers per partition in basements, chargers at most 22 kW in basements; outdoor and ground level preferred.','QCVN 04:2021 Amendment 01:2026, 2.10 and 2.11, from 15 Dec 2026; existing buildings review within 6 months.','law'],
+ ['bike','mobility','Bike room and e-bike storage','Secure, ground-level bike room; e-bike batteries charged only in approved zones.','Battery-swap cabinets: 6 m from stairs and exits indoors (or 1 m with EI 60).','law'],
+ ['solar','green','Rooftop solar','PV on the roof and podium canopies for common-area loads.','Rooftop solar for self-consumption decree '+V+'; keep fire access paths on the roof.','op'],
+ ['rain','green','Rainwater harvesting','Tank in the basement for irrigation and toilet flushing.','Separate pipes, labelled non-potable.','op'],
+ ['plant','green','Green walls and planted balconies','Planters on balconies and podium edges; irrigation and drainage built in.','Plant boxes must not reduce guard height below 1.4 m.','law'],
+ ['flex','flex','Flexible layouts and lock-off units','Dry partitions and a second entry so a room can become a rental or office.','Each lock-off must still meet the 25 m² unit minimum if sold separately.','law'],
+ ['pet','flex','Pet-friendly facilities','Pet wash, dog run and service-lift rules for pets.','Building rules set by the owners\' conference.','op'],
+ ['btr','flex','Build-to-rent and co-living floors','Whole floors held for rent with shared lounges and managed services.','No separate code: apartments or serviced apartments under QCVN 04.','new'],
+ ['store','flex','Storage lockers','Lockable cages in the basement or on each floor for bulky items.','Combustible storage in basements needs fire separation '+V,'op']
+];
+function trUI(){
+ const f=segV('tF'),on=store.get('hr-trends',{});
+ $('trCards').innerHTML=TR.filter(t=>f==='all'||t[1]===f).map(t=>`<div class="tcard"><label class="tog" style="font-weight:bold;font-size:22px"><input type="checkbox" data-k="${t[0]}" ${on[t[0]]?'checked':''}> ${t[2]}</label><p><span class="pill ${t[5]}">${{law:'Rule applies',new:'New trend',op:'Optional'}[t[5]]}</span><span class="pill">${t[1]}</span></p><p>${t[3]}</p><p style="color:var(--mute)">${t[4]}</p></div>`).join('');
+ const cats=['community','wellness','smart','mobility','green','flex'];
+ $('tScore').innerHTML=cats.map(c=>{const all=TR.filter(t=>t[1]===c),n=all.filter(t=>on[t[0]]).length;return cn(n+' / '+all.length,c==='flex'?'flexible living':c)}).join('');
+}
+function tUI(){
+ const U=num('tU'),cl=$('tCl').checked;const req=0.8*U*(cl?0.7:1);
+ $('tBig').textContent=f0(req)+' m²';$('tVer').innerHTML=`community space for ${f0(U)} apartments${cl?', cluster reduction 30% applied':''}`;
+ $('tChk').innerHTML=li('inf','At least 0.8 m² of usable area per apartment, including space for residents\' meetings.','QCVN 04:2021, 2.2.7 a')+li(cl?'ref':'inf',cl?'Shared in a cluster: the total may be cut by up to 30% if each lobby is within 300 m of it.':'A cluster of buildings may share it and cut the total by up to 30%.','QCVN 04:2021, 2.2.7 b')+li('inf','Amenities open to all residents (lounge, co-working, kids club) are the usual way to meet the figure; a pool deck rarely counts.','Practice '+V);
+ // to scale
+ const s=Math.min(14,200/Math.sqrt(req));let g='';const side=Math.sqrt(req)*s;g+=Rc(30,250-side,side,side,'var(--okbg)','var(--ok)',{sw:2})+T(30+side/2,250-side/2,f0(req)+' m²',{fs:16,w:1,fill:'var(--ok)'})+T(30,280,'required community space',{fs:15,a:'start',fill:'var(--mute)'});
+ let x=60+Math.max(side,180);[['Badminton court',13.4,6.1],['2-bedroom apartment',10,7.2],['Lift lobby',8,3]].forEach(r=>{g+=Rc(x,250-r[2]*s,r[1]*s,r[2]*s,'var(--bldg)','var(--blue)')+T(x,280,r[0]+' '+f0(r[1]*r[2])+' m²',{fs:15,a:'start',fill:'var(--mute)'});x+=Math.max(r[1]*s,170)+30});
+ g+=T(880,24,'drawn to the same scale',{fs:14,a:'end',fill:'var(--mute)'});$('svT').innerHTML=g;
+}
+function trendsInit(){seg('tF',trUI);$('trCards').addEventListener('change',e=>{const x=e.target.closest('input[data-k]');if(!x)return;const on=store.get('hr-trends',{});on[x.dataset.k]=x.checked;store.set('hr-trends',on);trUI()});trUI();pair('tU',tUI);$('tCl').addEventListener('change',tUI);tUI()}
+
+/* ================= GREEN CARDS, PROCESS ================= */
+function cardsInit(){
+ $('gCards').innerHTML=[
+  ['Green roofs','Cool the roof, hold back storm water and give residents garden space.','Waterproofing and root barrier; soil loads in the structure; keep fire service access and solar zones clear.'],
+  ['Efficient lighting','LED with occupancy sensors and timers in corridors, stairs and car parks.','Lighting power limits and controls: QCVN 09:2017/BXD now, QCVN 04-3:2026 from 1 Feb 2027 '+V+'. Emergency lighting stays on.'],
+  ['Water conservation','Low-flow taps, dual-flush WCs, rainwater and grey-water reuse.','Not in the energy regulation; rewarded by LOTUS and EDGE. Water supply design to the plumbing standards.'],
+  ['Solar panels','Roof and canopy PV for lifts, pumps and common lighting.','Rooftop solar for self-consumption under the 2025 decree '+V+'. A tower roof is small: expect a few percent of common-area demand.'],
+  ['Passive design','Orientation, shading, cross-ventilation and loggias cut cooling loads in Vietnam\'s climate.','See the <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation and Orientation</a> page and the shading tool above.'],
+  ['Low-carbon materials','The PDF names bamboo, recycled steel and cross-laminated timber.','Timber high-rise is not covered by QCVN 06 classes for towers and would need special approval; recycled steel and low-carbon concrete are easier wins '+V+'.']
+ ].map(c=>`<div class="card"><h3>${c[0]}</h3><p>${c[1]}</p><div class="vn">${c[2]}</div></div>`).join('');
+ $('prCards').innerHTML=[
+  ['Conduct thorough research','Get the planning information certificate, the 1/500 plan, the geotechnical survey and a market study before fixing the mix.','HCMC and Hanoi planning portals in Documents.'],
+  ['Collaborate with stakeholders','Developer, city planners, the fire police, lift and façade makers, and later the owners\' board.','Fire design approval comes before the permit; involve the fire consultant at concept.'],
+  ['Use technology','BIM coordinates structure, MEP and the core early; clash checks before tender.','BIM is being phased in for large public projects under the national roadmap '+V+'.'],
+  ['Stay up to date','Three rule changes land within two months: EV rules (15 Dec 2026), QCVN 01:2026 (1 Jan 2027) and QCVN 04-3:2026 (1 Feb 2027). A new QCVN 06 is in draft.','Projects approved before an effective date usually continue under the old rule; check each transition clause.']
+ ].map(c=>`<div class="card"><h3>${c[0]}</h3><p>${c[1]}</p><div class="vn">${c[2]}</div></div>`).join('');
+}
+
+/* ================= SOURCE CHECK ================= */
+const CK=[
+ ['"Space efficiency … maximize space usage"','In Vietnam efficiency is measured on clear area (thông thủy), the area in the sales contract. Typical floors reach 70 to 82%.','up','Mapped'],
+ ['"Privacy … residents require privacy"','QCVN 04:2021, 2.1.7 gives apartments in mixed-use buildings their own entrance; layering from public to private is shown in Design essentials.','up','Mapped'],
+ ['"Security … secure living environment"','QCVN 04:2021, 2.1.9 asks for security monitoring of shared spaces. Access control and CCTV are standard in new towers.','up','Mapped'],
+ ['"Accessibility … ramps, lifts"','QCVN 10:2024/BXD for accessible routes; lifts from 5 storeys, 2 from 10 storeys, one taking a stretcher (QCVN 04:2021, 2.4.1).','up','Mapped'],
+ ['"Site selection … soil quality, wind patterns"','Correct. In Vietnam the planning information and 1/500 plan come first; wind loads to TCVN 2737.','ok','Correct'],
+ ['"Mixed-use development"','Allowed and common (podium shops, offices). Separate residential entrance and fire separation between occupancy groups apply.','up','Mapped'],
+ ['"Apartments … units rented out to tenants"','In Vietnam chung cư means an apartment building whatever the tenure; most units are sold. Rental is social rental housing or build-to-rent.','fix','Corrected'],
+ ['"Condominiums … homeowners\' association"','The Vietnamese equivalent is the owners\' conference and the management board (Ban quản trị), with a 2% maintenance fund.','up','Mapped'],
+ ['"Creating distinct entrances and elevator access for each unit"','Private lift lobbies exist only in luxury towers; every apartment still needs access to the escape stairs through the common corridor.','fix','Corrected'],
+ ['"Dormitories … for college students"','Dormitories are fire group F1.2, not apartment buildings (F1.3), and follow their own design standards.','up','Mapped'],
+ ['"Zoning regulations can limit size and height"','QCVN 01:2021 (QCVN 01:2026 from 1 Jan 2027) and the city architecture rules set density, height and setbacks. See Density, FAR and Setback pages.','up','Mapped'],
+ ['"Energy-efficient designs … insulation, passive solar heating"','Vietnam is hot and humid: passive design means shading and ventilation, not solar heating. QCVN 09:2017, then QCVN 04-3:2026 from 1 Feb 2027.','fix','Corrected'],
+ ['"Green roofs … reduce heat island"','Correct.','ok','Correct'],
+ ['"Low-flow faucets … rainwater harvesting"','Correct; rewarded by LOTUS and EDGE, not required by regulation.','ok','Correct'],
+ ['"Cross-laminated timber … for high-rise"','Not covered for apartment towers by Vietnamese fire rules today; would need special approval.','ver','Verify'],
+ ['"Use CAD and BIM"','BIM is being phased in under the national roadmap; required for some public projects.','ver','Verify'],
+ ['Spelling: "RESIDENTAIL", "STRATERGIES"','Residential, strategies.','fix','Corrected'],
+ ['Regulations named in the PDF','None. This page adds QCVN 04:2021 (with Amendment 01:2026), QCVN 06:2022, QCVN 01, QCVN 09/04-3, QCVN 10:2024 and the Housing Law 2023.','up','Mapped']
+];
+function checkInit(){$('chkT').innerHTML=CK.map(r=>`<tr><td data-l="PDF says">${esc(r[0])}</td><td data-l="Finding">${esc(r[1])}</td><td data-l="Status"><span class="st ${r[2]}">${r[3]}</span></td></tr>`).join('')}
+
+/* ================= DOCUMENTS ================= */
+const DOC=[
+ ['Apartment, fire and planning rules',[
+  ['QCVN 04:2021/BXD apartment buildings, consolidated 95/VBHN-BXD (2026)','https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/95-vbhn-bxd-2026.pdf'],
+  ['Amendment 01:2026 to QCVN 04:2021 (Circular 31/2026/TT-BXD, EV, from 15 Dec 2026)','https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/6/31-bxd-kem.pdf'],
+  ['Circular 31/2026/TT-BXD summary (LuatVietnam)','https://luatvietnam.vn/dat-dai/thong-tu-31-2026-tt-bxd-sua-doi-quy-chuan-ky-thuat-quoc-gia-ve-nha-chung-cu-437972-d1.html'],
+  ['QCVN 06:2022/BXD fire safety, consolidated 92/VBHN-BXD (2026)','https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/92-vbhn-bxd.signed.pdf'],
+  ['Draft new QCVN 06 (version 3, Sep 2026): status note','https://thietbipcccbinhduong.com/dt-2026-qcvn-06-quy-chuan-an-toan-chay/'],
+  ['QCVN 01:2026/BXD planning (Circular 46/2026/TT-BXD, from 1 Jan 2027)','https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/46-bxd-kem.pdf'],
+  ['QCVN 10:2024/BXD accessible buildings','https://dns1.moc.gov.vn/Images/FileVanBan/BXD_06-2024-TT-BXD_01082024.pdf'],
+  ['QCXDVN 05:2008/BXD safety of life and health','https://thuvienphapluat.vn/tcvn/Xay-dung/QCXDVN-05-2008-BXD-Nha-o-cong-trinh-cong-cong-An-toan-sinh-mang-suc-khoe-908005.aspx'],
+  ['TCVN 4451:2012 dwellings, basic design principles','https://thuvienphapluat.vn/TCVN/Xay-dung/TCVN-4451-2012-Dwellings-Basic-principles-for-design-920764.aspx?tab=1']]],
+ ['Energy and green',[
+  ['QCVN 04-3:2026/BXD energy-efficient buildings (Circular 61/2026/TT-BXD, from 1 Feb 2027)','https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/61-bxd-kem.pdf'],
+  ['QCVN 04-3:2026 summary (VnEconomy)','https://vneconomy.vn/quy-chuan-ve-cong-trinh-xay-dung-su-dung-nang-luong-hieu-qua.htm'],
+  ['QCVN 09:2017/BXD energy efficiency (English)','https://policy.asiapacificenergy.org/sites/default/files/National%20Technical%20Regulation%20on%20Energy%20Efficiency%20Buildings.pdf'],
+  ['Green building certification in Vietnam (LOTUS, EDGE, LEED)','https://resourcehub.bakermckenzie.com/en/resources/global-sustainable-buildings/asia-pacific/vietnam/topics/green-certification'],
+  ['IFC EDGE: Vietnam green building market sheet (2023)','https://edgebuildings.com/wp-content/uploads/2023/11/IFC0077-2023-Vietnam-Green-Building-Market-Maturity-Sheet.pdf']]],
+ ['Housing law and approvals',[
+  ['Housing Law 27/2023/QH15','https://luatvietnam.vn/dat-dai/luat-nha-o-2023-so-27-2023-qh15-284800-d1.html'],
+  ['Decree 100/2024/NĐ-CP, Article 27 (social housing unit sizes)','https://hethongphapluat.com/decree-no-100-2024-nd-cp-dated-july-26-2024-on-elaborating-law-on-housing-pertaining-to-social-housing-development-and-management/dieu-27'],
+  ['Construction Law 135/2025/QH15','https://qlda.gxd.vn/van-ban/luat/luat-xay-dung-135-2025'],
+  ['HCMC planning information map','https://thongtinquyhoach.hochiminhcity.gov.vn/ban-do-quy-hoach'],
+  ['Hanoi planning portal','https://quyhoach.hanoi.vn'],
+  ['EV charging in apartments from 15 Dec 2026 (LuatVietnam)','https://luatvietnam.vn/tin-van-ban-moi/tu-15-12-2026-khu-vuc-sac-xe-dien-trong-chung-cu-bat-buoc-co-he-thong-chua-chay-tu-dong-186-109684-article.html']]],
+ ['This series',[
+  ['Project execution guidelines','../guidelines/'],['Apartment Unit Design','../unit-design/'],['Amenities','../amenities/'],['Fire Protection','../fire/'],['Refuge Floor','../refuge-room/'],['Parking','../parking/'],['Basement','../basement/'],['Architecture Design','../architecture-design/'],['Site Plan','../siteplan/'],['Setback','../setback/'],['Density','../density/'],['Flexible FAR','../far/'],['Ventilation and Orientation','../ventilation/'],['Building Components','../components/'],['Kitchen','../kitchen/'],['Bathroom','../bathroom/']]]
+];
+function docsInit(){$('docL').innerHTML=DOC.map(g=>`<div><h3>${g[0]}</h3><ul>${g[1].map(d=>`<li><a href="${d[1]}" target="_blank" rel="noopener noreferrer">${esc(d[0])}</a></li>`).join('')}</ul></div>`).join('')}
+
+/* ================= QUIZ ================= */
+const QZ=[
+ ['A tower has 20 storeys, 10 apartments per floor and 3.2 people per apartment. Minimum lifts by QCVN 04:2021 capacity (ground floor excluded)?',['2','3','4','5'],2,'190 apartments ÷ 70 = 2.7 → 3; 608 residents ÷ 200 = 3.04 → 4. The larger governs: 4.'],
+ ['Above which fire height does QCVN 04:2021 require a firefighting lift in each fire compartment?',['28 m','50 m','100 m','150 m'],1,'2.4.3: over 50 m, or a lowest basement deeper than 9 m.'],
+ ['From what fire height does QCVN 06:2022 provide refuge floors?',['Over 50 m','Over 75 m','Over 100 m','Over 150 m'],2,'1.4.58 defines refuge floors in buildings with a fire height over 100 m.'],
+ ['A floor has 620 m² of apartments. How many escape exits does it need at least?',['1','2','3','It depends only on height'],1,'QCVN 06:2022, 3.2.6.1 c: floors of F1.3 buildings with more than 500 m² of apartments need at least two exits.'],
+ ['What is the smallest apartment allowed by QCVN 04:2021?',['20 m²','25 m²','30 m²','45 m²'],1,'2.2.4.1: usable area at least 25 m², with at least one habitable room and one bathroom.'],
+ ['In a commercial project, units under 45 m² may be at most what share?',['10%','20%','25%','40%'],2,'QCVN 04:2021, 2.2.4.2.'],
+ ['How much community space does a 500-apartment building need?',['250 m²','400 m²','500 m²','800 m²'],1,'0.8 m² × 500 = 400 m² (QCVN 04:2021, 2.2.7). A cluster may cut it by up to 30%.'],
+ ['From 15 Dec 2026, what is the largest EV charger allowed in an apartment basement?',['7 kW','11 kW','22 kW','50 kW'],2,'Amendment 01:2026 to QCVN 04:2021: chargers in basements at most 22 kW, in their own fire compartment with automatic suppression.'],
+ ['When does QCVN 04-3:2026/BXD on energy-efficient buildings take effect?',['1 Jan 2026','15 Dec 2026','1 Jan 2027','1 Feb 2027'],3,'Circular 61/2026/TT-BXD: from 1 Feb 2027, for buildings of 2,500 m² or more, replacing QCVN 09:2017.'],
+ ['Minimum clear height of a habitable room in an apartment?',['2.4 m','2.5 m','2.6 m','2.7 m'],2,'QCVN 04:2021, 2.2.10: 2.6 m for habitable rooms; 2.3 m for kitchens and toilets.'],
+ ['A point tower plate is 36 × 36 m with 1,000 m² of saleable clear area. Efficiency?',['about 65%','about 77%','about 85%','about 92%'],1,'1,000 ÷ 1,296 = 77%.'],
+ ['Social housing apartments must normally be…',['20 to 60 m²','25 to 70 m²','30 to 90 m²','No limit'],1,'Decree 100/2024, Article 27: 25 to 70 m²; up to 77 m² for no more than 10% if the province allows.'],
+ ['Which is the better shading for a west façade in HCMC?',['A deep horizontal overhang only','Vertical fins or screens','Clear glass with a high SHGC','No shading; air conditioning'],1,'The late sun is low: overhangs shade little. Vertical fins, screens or deep loggias work better.'],
+ ['What does a building over 150 m need under QCVN 04:2021?',['Nothing extra','A sky garden','Extra fire measures approved by the competent authority','A second tower'],2,'1.1.2: over 150 m or 4 or more basements, additional fire measures need approval.']
+];
+let qi=0,qs=0;
+function quiz(){const q=QZ[qi];$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;$('qP').style.width=(100*qi/QZ.length)+'%';$('qQ').textContent=q[0];$('qF').innerHTML='';$('qNext').hidden=true;$('qNext').textContent='Next question';$('qO').innerHTML=q[1].map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}
+$('qO').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=QZ[qi],i=+b.dataset.i;$('qO').querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===q[2])x.classList.add('right')});if(i===q[2])qs++;else b.classList.add('wrong');$('qF').innerHTML=`<div class="fb"><b>${i===q[2]?'Right.':'Not quite.'}</b> ${esc(q[3])}</div>`;$('qNext').hidden=false;$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`});
+$('qNext').addEventListener('click',()=>{qi++;if(qi>=QZ.length){$('qP').style.width='100%';$('qN').textContent='Finished';$('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;$('qO').innerHTML='';$('qF').innerHTML='';$('qNext').hidden=false;$('qNext').textContent='Start again';qi=-1;qs=0;return}quiz()});
+
+/* ================= TABS ================= */
+const NAMES=['plate','core','stack','mix','essentials','types','trends','green','process','check','docs','quiz'];
+function redraw(){drawP();drawC();drawS();drawG()}
+function show(id){if(!NAMES.includes(id))id='plate';document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);requestAnimationFrame(redraw)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const ro=new ResizeObserver(()=>requestAnimationFrame(redraw));['svP','svC','svS','svG'].forEach(i=>ro.observe($(i)));
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+plateInit();coreInit();stackInit();mixInit();greenInit();essInit();typesInit();trendsInit();cardsInit();checkInit();docsInit();quiz();show(location.hash.slice(1)||'plate');
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>
