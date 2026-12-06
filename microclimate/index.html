@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Microclimate design explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical design-office guide; calm, exact, no hype.
+   IDEA: read and shape the small climate around a building in Vietnam: mix site surfaces, trees and water and see surface heat and comfort; test a street canyon for sun, sky view and wind; adjust for altitude and region; pick passive and active strategies.
+   PICTURE: live site plan with surface temperatures; street-canyon section with sun and shade; altitude ladder; strategy matrix by Vietnamese climate region; case-study cards.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red, construction blue, amber cautions, green passes; Arial 23px, same family as the series.
+   LAYOUT: full width; site heat mixer first; tabs for street canyon, regions and altitude, strategies, case studies, tips, PDF check, documents, quiz. */
+
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}h3{font-size:25px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 21px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+@media(max-width:600px){#fig{height:360px}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:21px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:88px;font:21px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:21px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.btn{font:bold 20px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(51px,5vw,74px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:21px}
+.fact b{display:block;font-size:17px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:21px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:23px;margin-bottom:6px}.term p{font-size:21px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+td[data-r]{cursor:pointer;font-weight:bold;font-size:25px;white-space:nowrap}
+td[data-r]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+td.v0{color:var(--ok)}td.v3,td.v4{color:var(--amber);background:var(--amberbg)}td.v6{color:var(--red);background:var(--redbg)}
+td.hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fact.w{border-color:var(--red);background:var(--redbg)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:21px}.cmp thead th:first-child{width:22%}
+.bars{display:grid;gap:10px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:34px;line-height:34px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--blue)}.bar span.x{background:var(--amber)}
+.tl{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl li{position:relative;padding:22px 16px 0 0}.tl li::before{content:"";position:absolute;top:-13px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}.tl li.now::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block;font-size:21px}.tl span{font-size:20px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 200px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:20px;background:var(--bg)}
+.flow.house li{border-top-color:var(--red)}.flow.plan li{border-top-color:var(--ok)}
+.flow li b{display:block;font-size:21px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.check{list-style:none;padding:0;margin:10px 0}.check li{border-bottom:1px solid var(--line)}.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:21px}.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.tag{font-size:15px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+.codes td,.codes th{text-align:left;font-size:20px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:30px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}.lay h3{margin-bottom:4px}.lay .fig{height:400px;margin:10px 0}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:20px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:20px;margin:10px 0 0}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:23px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}.lk li:last-child{border:0}
+.tpls{display:grid;gap:12px}.tpls details{border:1px solid var(--line);border-radius:10px;padding:0 16px}.tpls summary{cursor:pointer;font-weight:bold;padding:14px 0;min-height:44px}
+.tpls pre{white-space:pre-wrap;font:20px/1.6 Arial,sans-serif;background:var(--paper);padding:14px;border-radius:8px;margin:0 0 10px}.tpls .btn{margin-bottom:14px}
+.mini table{font-size:18px}.mini th,.mini td{padding:6px 8px}.mini td[data-r]{font-size:21px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:16px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.zones{display:grid;gap:14px}
+.zone{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.zone h3{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.key{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:21px}
+.k1{background:var(--red)}.k2{background:var(--amber)}.k3{background:var(--blue)}.k4{background:var(--ink);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:20px 0 0;border-left:4px solid var(--line)}
+.steps li{position:relative;padding:0 0 26px 28px}
+.steps li::before{content:"";position:absolute;left:-13px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.quiz{max-width:900px}
+.q{font-size:28px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:23px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:20px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){body{font-size:21px}.big{font-size:51px}th,td{padding:8px}td[data-r]{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+
+[hidden]{display:none!important}
+.ctl label.tog{justify-content:flex-start;font-weight:normal;margin:0}
+@media(min-width:1101px){.fa{position:sticky;top:76px}}
+.bar div span,.pair .tr span{color:light-dark(#fff,#0b0f14)!important}
+.gauge{display:grid;gap:8px;margin:12px 0}.gauge .bar{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+.bar span.r{background:var(--red)}.bar span.g{background:var(--ok)}.bar span.k{background:var(--mute)}
+.formula{font-size:clamp(23px,2.4vw,32px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.formula sub{font-size:.65em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+.work{font-size:21px;background:var(--bg);border-left:6px solid var(--blue);padding:12px 16px;margin:10px 0;border-radius:4px}
+.work code{font:21px Arial,sans-serif;font-weight:bold}
+td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.heat td[data-t]{cursor:pointer;font-size:22px}.heat td[data-t]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+.heat td[data-t]:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tblpick{margin:0 0 14px}
+.st{font-size:16px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:21px}.src td:last-child{white-space:nowrap}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:16px}
+.cnt ul{list-style:none;padding:0;margin:0}.cnt li{padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative;font-size:21px}
+.cnt li::before{position:absolute;left:4px;top:8px;font-weight:bold;font-size:25px}
+.cnt .yes li::before{content:"✓";color:var(--red)}.cnt .no li::before{content:"✕";color:var(--ok)}
+.pair{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px;margin:8px 0}
+.pair .tr{display:grid;gap:3px}.pair .tr div{background:var(--paper);border-radius:4px;overflow:hidden}
+.pair .tr span{display:block;height:24px;line-height:24px;padding:0 8px;color:#fff;font-weight:bold;font-size:17px;white-space:nowrap}
+.sel{font:21px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.why{font-size:18px;color:var(--mute)}
+.fact b:not(.ft){display:inline;font-size:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stk th,.stk td{padding:6px 8px;font-size:18px}.stk td input{width:100%;min-width:80px}.stk .sel{min-width:170px}.stk .btn{padding:6px 12px}
+.gfat td,.gfat th{font-size:20px}
+.btn:disabled{opacity:.45;cursor:default}
+
+
+.sib{font-size:20px;margin:14px 0 0}
+#fcA .ctl,#fcX .ctl,#fcM .ctl{margin-bottom:10px}
+#fcA input,#fcX input,#fcM input{height:36px}
+.gauge .bar>span:first-child{font-size:18px}
+
+
+/* ---- this page ---- */
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:20px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.chk li i{font-style:normal;font-weight:bold;font-size:23px;line-height:1.2}
+.chk li.ok{border-color:var(--ok)}.chk li.ok i{color:var(--ok)}
+.chk li.bad{border-color:var(--red);background:var(--redbg)}.chk li.bad i{color:var(--red)}
+.chk li.ref{border-color:var(--amber)}.chk li.ref i{color:var(--amber)}
+.chk li.inf{border-color:var(--blue)}.chk li.inf i{color:var(--blue)}
+.chk small{display:block;color:var(--mute);font-size:16px}
+.sel2{font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dims{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:20px;color:var(--mute);margin:6px 0 12px}.dims b{color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-bottom:8px}.card ul{font-size:21px;margin:0}.card p{font-size:21px}
+.card .fix{border-left:4px solid var(--red);padding:6px 10px;background:var(--redbg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:20px;border-radius:4px;margin-top:10px}
+.cnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:10px 0 16px}
+.cn{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper)}
+.cn b{display:block;font-size:clamp(34px,3.4vw,48px);line-height:1.05;color:var(--blue)}.cn span{font-size:17px;color:var(--mute)}
+.cn.acc b{color:var(--red)}
+.hrow td:first-child{text-align:left;font-weight:bold}.hrow td{font-size:20px}.hrow td:nth-child(2){white-space:nowrap;font-weight:bold}.hrow td:nth-child(3),.hrow td:nth-child(4){text-align:left}
+.hrow tr.on td{background:var(--bluebg)}
+#elev,#pl{touch-action:pan-y}
+.fig.short{height:clamp(340px,50vh,540px)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}
+.unit{white-space:nowrap}
+.ctl>input[type=range]{width:100%;display:block}
+.bar>.bl{font-style:normal;font-size:18px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:normal}.stack td:empty{display:none}}
+
+.cnum{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.cn b{font-size:clamp(28px,2.6vw,37px)}
+#lay button{flex:0 1 auto}
+.chk li span{min-width:0}
+.check .tag{margin-left:4px}
+#sBars .bar,#stBars .bar{grid-template-columns:minmax(0,230px) minmax(0,1fr)}
+#sBars .bar em b{font-size:17px}
+
+/* tabs: all visible, wrapping, no scroll bar */
+nav.tabs{flex-wrap:wrap;overflow-x:visible;gap:0 2px;padding-top:4px;padding-bottom:2px}
+nav.tabs button{padding:10px 12px 8px;font-size:19px}
+
+/* ---- shared ---- */
+.big.sm{font-size:clamp(40px,4vw,60px)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:20px;margin:10px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:bold;text-align:right;white-space:nowrap}
+.tbln td,.tbln th{font-size:20px}.tbln td:first-child,.tbln th:first-child{text-align:left}
+.svgfoot{font-size:18px;color:var(--mute);margin-top:6px}
+.inline-num{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+.sfig{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:10px;margin:14px 0}
+.sfig svg{display:block;width:100%;height:auto}
+.sfig figcaption{font-size:18px;color:var(--mute);margin:8px 4px 2px}
+.kv{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.kv dd{white-space:normal}
+.big.sm{font-size:clamp(34px,3vw,48px);white-space:normal}
+
+
+/* ---- this page ---- */
+.fig.tall{height:clamp(520px,74vh,820px)}
+@media(max-width:600px){.fig.tall{height:540px}}
+.mix .ctl{margin-bottom:10px}
+.mix .ctl label span b{color:var(--ink)}
+.sw{display:inline-block;width:18px;height:18px;border-radius:3px;vertical-align:-3px;margin-right:8px;border:1px solid var(--line)}
+.mat td,.mat th{font-size:19px;text-align:center}.mat th:first-child,.mat td:first-child{text-align:left}
+.mat td.v3{background:var(--okbg);color:var(--ok);font-weight:bold}.mat td.v2{background:var(--bluebg)}.mat td.v1{color:var(--mute)}.mat td.v0{background:var(--redbg);color:var(--red)}
+
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Microclimate design explorer</h1>
+  <p>A microclimate is the small climate of a site, a street or a courtyard, which can be several degrees hotter or cooler than the city weather station. Mix the surfaces, trees and water of a site and see how hot the ground gets and how it feels to stand there; test a street canyon for sun, sky view and wind; adjust for Vietnam's regions and altitude; and rank the passive and active strategies that work where you build. The source PDF's case studies are checked and joined by Vietnamese examples.</p>
+  <div class="chips"><span class="chip">QCVN 01:2026/BXD green space (from 1 Jan 2027)</span><span class="chip">QCVN 02:2022/BXD climate data</span><span class="chip">QCVN 04-3:2026/BXD energy efficiency</span><span class="chip">TCVN 9258:2012 heat protection</span><span class="chip">LOTUS and EDGE green ratings</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Sister pages: <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation and Orientation</a>, <a href="../siteplan/" target="_blank" rel="noopener noreferrer">Site Plan</a>, <a href="../thermal/" target="_blank" rel="noopener noreferrer">Heat Transfer</a>, <a href="../masterplan/" target="_blank" rel="noopener noreferrer">Urban Master Planning</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="site" aria-selected="true">Site heat mixer</button>
+ <button role="tab" data-tab="canyon" aria-selected="false">Street canyon</button>
+ <button role="tab" data-tab="region" aria-selected="false">Regions and altitude</button>
+ <button role="tab" data-tab="strat" aria-selected="false">Strategies</button>
+ <button role="tab" data-tab="cases" aria-selected="false">Case studies</button>
+ <button role="tab" data-tab="tips" aria-selected="false">Tips and facts</button>
+ <button role="tab" data-tab="check" aria-selected="false">PDF check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Standards and documents</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ SITE ============ -->
+<section class="tab on" id="site" role="tabpanel">
+ <p class="lead">Share out the open ground of a site between surfaces, then add tree canopy and water. The plan redraws; each surface gets its typical surface temperature at 2 pm on a clear hot-season day, and the panel estimates the mean surface temperature, the mean radiant temperature of a person standing there, and how the place feels. The numbers are indicative, from published field measurements in tropical cities, not a simulation.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig tall" id="figS"><svg id="svS" role="img" aria-label="Site plan with surfaces coloured by temperature"></svg></div>
+  <div class="legend" id="sLeg"></div></div>
+  <div class="pa panel mix">
+   <div class="ctl"><label>Climate</label><div class="seg" id="sCity"></div></div>
+   <div id="sMix"></div>
+   <div class="ctl"><label for="sTree">Tree canopy over the ground <span id="sTreeT"></span></label><input type="range" id="sTree" min="0" max="80" step="5" value="10"></div>
+   <div class="ctl"><label for="sWind">Wind at 2 m <span id="sWindT"></span></label><input type="range" id="sWind" min="0" max="5" step="0.5" value="1.5"></div>
+   <div class="result"><div class="why">Mean surface temperature</div><div class="big" id="sBig"></div><div class="verdict" id="sVer"></div></div>
+  </div>
+  <div class="ta"><ul class="chk" id="sChk"></ul></div>
+ </div>
+</section>
+
+<!-- ============ CANYON ============ -->
+<section class="tab" id="canyon" role="tabpanel">
+ <p class="lead">A street between buildings is a canyon. Its height-to-width ratio decides how much sky the street sees (and so how fast it cools at night), how many hours the sun reaches the pavement, and how wind flows over or through it. Set the canyon and the hour.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig tall" id="figC"><svg id="svC" role="img" aria-label="Street canyon section with sun and shadow"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>City</label><div class="seg" id="cCity"></div></div>
+   <div class="ctl"><label for="cH">Building height <span id="cHT"></span></label><input type="range" id="cH" min="3" max="80" step="1" value="16"></div>
+   <div class="ctl"><label for="cW">Street width, wall to wall <span id="cWT"></span></label><input type="range" id="cW" min="3" max="60" step="0.5" value="12"></div>
+   <div class="ctl"><label for="cO">Street runs <span id="cOT"></span></label><input type="range" id="cO" min="0" max="165" step="15" value="0"></div>
+   <div class="ctl"><label for="cMon">Month (15th) <span id="cMonT"></span></label><input type="range" id="cMon" min="1" max="12" step="1" value="4"></div>
+   <div class="ctl"><label for="cHr">Solar time <span id="cHrT"></span></label><input type="range" id="cHr" min="6" max="18" step="0.25" value="13"></div>
+   <div class="result"><div class="why">Height to width H/W</div><div class="big" id="cBig"></div><div class="verdict" id="cVer"></div></div>
+  </div>
+  <div class="ta"><ul class="chk" id="cChk"></ul></div>
+ </div>
+</section>
+
+<!-- ============ REGION ============ -->
+<section class="tab" id="region" role="tabpanel">
+ <p class="lead">Vietnam spans 15 degrees of latitude and 3,000 m of altitude. Pick a region and a site altitude: the panel adjusts the regional temperatures by the standard lapse rate and lists what the microclimate design must handle there.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig mid" id="figR"><svg id="svR" role="img" aria-label="Altitude ladder with temperatures"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Region</label><div class="seg" id="rReg"></div></div>
+   <div class="ctl"><label for="rAlt">Site altitude <span id="rAltT"></span></label><input type="range" id="rAlt" min="0" max="2500" step="50" value="0"></div>
+   <div class="result"><div class="why">Hottest-month mean at the site</div><div class="big" id="rBig"></div><div class="verdict" id="rVer"></div></div>
+  </div>
+  <div class="ta"><div class="cards" id="rCards" style="margin-top:0"></div></div>
+ </div>
+</section>
+
+<!-- ============ STRATEGIES ============ -->
+<section class="tab" id="strat" role="tabpanel">
+ <p class="lead">The PDF lists passive strategies (shading and insulation, natural ventilation, thermal mass) and active ones (HVAC, lighting, water). How well each works depends on the region. Pick the region and building type; the matrix rates each strategy from ✕ (counter-productive) to ●●● (essential).</p>
+ <div class="ctl"><label>Region</label><div class="seg" id="tReg"></div></div>
+ <div class="ctl"><label>Building</label><div class="seg" id="tBld"></div></div>
+ <div class="scroll"><table class="mat stack" id="tMat"></table></div>
+</section>
+
+<!-- ============ CASES ============ -->
+<section class="tab" id="cases" role="tabpanel">
+ <p class="lead">The PDF's three case studies, with their facts corrected, and Vietnamese buildings that shape their own microclimate.</p>
+ <div class="cards" id="caseCards"></div>
+</section>
+
+<!-- ============ TIPS ============ -->
+<section class="tab" id="tips" role="tabpanel">
+ <p class="lead">Tips, facts and myths. Tap a card to turn it.</p>
+ <div class="seg" id="tFil"></div>
+ <div class="flip" id="tCards"></div>
+ <h2 class="sub">Microclimate site survey checklist</h2>
+ <ul class="check" id="tChk"></ul><p class="why" id="tChkN"></p>
+</section>
+
+<!-- ============ CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <p class="lead">Each claim in the source PDF "Microclimates Design" checked. <span class="st ok">Correct</span> agrees; <span class="st fix">Corrected</span> wrong or misleading; <span class="st up">Added</span> missing; <span class="st ver">Verify</span> not confirmed against an official text.</p>
+ <div class="scroll"><table class="src stack"><thead><tr><th>PDF says</th><th>Correct statement</th><th>Status</th></tr></thead><tbody id="srcBody"></tbody></table></div>
+</section>
+
+<!-- ============ DOCS ============ -->
+<section class="tab" id="docs" role="tabpanel">
+ <p class="lead">Rules and data for microclimate design in Vietnam.</p>
+ <div class="scroll"><table class="codes stack"><thead><tr><th>Document</th><th>What it controls</th><th>Status on 6 Dec 2026</th></tr></thead><tbody>
+  <tr><td>QCVN 01:2026/BXD</td><td>Green space: at least 2 m² of public green space per person in a residential unit (cl. 2.2.3.1); 20 % of apartment lots and 30 % of public-service lots green (cl. 2.5.5); setbacks and building spacing that shape canyons.</td><td>In force 1 Jan 2027 (Circular 46/2026/TT-BXD); QCVN 01:2021/BXD until then.</td></tr>
+  <tr><td>QCVN 02:2022/BXD</td><td>Natural conditions data for construction: temperature, humidity, sun, wind and rain by station.</td><td>In force.</td></tr>
+  <tr><td>QCVN 04-3:2026/BXD</td><td>Envelope and system efficiency; credits shading and roofs shaded by a ventilated layer.</td><td>In force 1 Feb 2027.</td></tr>
+  <tr><td>TCVN 9258:2012</td><td>Heat protection of dwellings, including site planning and greenery.</td><td>In force.</td></tr>
+  <tr><td>Law on Environmental Protection 2020; Decree 06/2022/NĐ-CP</td><td>Climate change adaptation and greenhouse gas reduction obligations.</td><td>In force.</td></tr>
+  <tr><td>LOTUS (VGBC), EDGE (IFC)</td><td>Voluntary green ratings; LOTUS rewards site heat-island reduction and green cover.</td><td>Voluntary.</td></tr>
+ </tbody></table></div>
+ <div class="links">
+  <div class="lk"><h3>Data and guidance</h3><ul>
+   <li><a href="https://www.wmo.int/topics/urban" target="_blank" rel="noopener noreferrer">WMO: urban climate</a></li>
+   <li><a href="https://www.epa.gov/heatislands" target="_blank" rel="noopener noreferrer">US EPA: heat island effect and cool pavements</a></li>
+   <li><a href="https://vgbc.vn/en/lotus-en/" target="_blank" rel="noopener noreferrer">VGBC: LOTUS rating</a></li>
+  </ul></div>
+  <div class="lk"><h3>Sister pages</h3><ul>
+   <li><a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation and Orientation: site analysis</a></li>
+   <li><a href="../siteplan/" target="_blank" rel="noopener noreferrer">Site Plan: stormwater and green space</a></li>
+   <li><a href="../thermal/" target="_blank" rel="noopener noreferrer">Heat Transfer: sol-air and humidity</a></li>
+  </ul></div>
+ </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz"><div class="why" id="qN"></div><div class="progress"><div id="qP"></div></div><div class="q" id="qQ"></div><div id="qO"></div><div id="qF"></div><button class="btn dark" id="qNext" hidden>Next question</button></div>
+</section>
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> Source PDF "Microclimates Design"; QCVN 01:2026/BXD; QCVN 02:2022/BXD; QCVN 04-3:2026/BXD; TCVN 9258:2012; Oke, Boundary Layer Climates and Urban Climates (canyon flow regimes, sky view factor); standard atmosphere lapse rate 6.5 K/km; NOAA heat index (Rothfusz).</p>
+ <p style="margin:0">Checked on 6 Dec 2026. Surface and comfort values are indicative for teaching, not a microclimate simulation. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const f1=v=>(Math.round(v*10)/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=v=>(Math.round(v*100)/100).toFixed(2);
+const VER='<span class="flag">Verify</span>',PRA='<span class="tag typ">Practice</span>',REQ=t=>`<span class="tag req">${t}</span>`;
+const DRAW={},INIT=[];
+/* svg helpers: S(w,h) returns builder; dimension line with ticks */
+const NS='http://www.w3.org/2000/svg';
+const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o}>${t}</text>`;
+const dimH=(x1,x2,y,t,c='var(--red)')=>`<g stroke="${c}" stroke-width="2"><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/><line x1="${x1}" y1="${y-7}" x2="${x1}" y2="${y+7}"/><line x1="${x2}" y1="${y-7}" x2="${x2}" y2="${y+7}"/></g><text x="${(x1+x2)/2}" y="${y-8}" text-anchor="middle" font-size="17" font-weight="bold" fill="${c}" class="halo">${t}</text>`;
+const dimV=(x,y1,y2,t,c='var(--red)',side=1)=>`<g stroke="${c}" stroke-width="2"><line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/><line x1="${x-7}" y1="${y1}" x2="${x+7}" y2="${y1}"/><line x1="${x-7}" y1="${y2}" x2="${x+7}" y2="${y2}"/></g><text x="${x+side*10}" y="${(y1+y2)/2+6}" text-anchor="${side>0?'start':'end'}" font-size="17" font-weight="bold" fill="${c}" class="halo">${t}</text>`;
+const seg=(id,opts,val,cb)=>{const el=$(id);el.setAttribute('role','radiogroup');el.innerHTML=opts.map(o=>`<button role="radio" data-v="${o[0]}" aria-checked="${o[0]==val}">${o[1]}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(q=>q.setAttribute('aria-checked',q===b));cb(b.dataset.v)})};
+const rng=(id,cb)=>{const r=$(id),n=$(id+'n');const go=v=>{r.value=v;if(n)n.value=v;cb(+v)};r.addEventListener('input',()=>go(r.value));if(n)n.addEventListener('change',()=>go(clamp(+n.value,+r.min,+r.max)));};
+/* ================= SHARED SUN + ENERGY TABLES (same as Ventilation page) ================= */
+const R=Math.PI/180;
+const T1=[[20,.90,.90,.80],[30,.64,.70,.58],[40,.50,.56,.46],[50,.40,.45,.38],[60,.33,.39,.32],[70,.27,.33,.27],[80,.23,.28,.23],[90,.20,.25,.20],[100,.17,.22,.17]];
+const T2=[[0.1,1.23,1.20,1.09],[0.2,1.43,1.39,1.19],[0.3,1.56,1.39,1.30],[0.4,1.64,1.39,1.41],[0.5,1.69,1.39,1.54],[0.6,1.75,1.39,1.64],[0.7,1.79,1.39,1.75],[0.8,1.82,1.39,1.85],[0.9,1.85,1.39,1.96],[1.0,1.85,1.39,2.08]];
+const col=o=>o==='North'?1:o==='South'?2:3;
+function shgcMax(wwr,o){const c=col(o);if(wwr<=20)return T1[0][c];for(let i=1;i<T1.length;i++){if(wwr<=T1[i][0]){const a=T1[i-1],b=T1[i],t=(wwr-a[0])/(b[0]-a[0]);return a[c]+t*(b[c]-a[c])}}return T1[T1.length-1][c]}
+function factorA(pf,o){if(pf<0.1)return 1;const c=col(o);let row=T2[0];T2.forEach(r=>{if(pf>=r[0]-1e-9)row=r});return row[c]}
+const norm=a=>((a%360)+360)%360,adiff=(a,b)=>{const d=Math.abs(norm(a)-norm(b));return Math.min(d,360-d)};
+const q04=az=>adiff(az,0)<=22.5?'North':adiff(az,180)<=22.5?'South':'Other';
+const decl=n=>23.45*Math.sin(R*360*(284+n)/365);
+function sun(lat,n,h){const d=decl(n)*R,p=lat*R,H=(h-12)*15*R;const sa=Math.sin(p)*Math.sin(d)+Math.cos(p)*Math.cos(d)*Math.cos(H);const alt=Math.asin(clamp(sa,-1,1));const E=-Math.cos(d)*Math.sin(H),N=Math.cos(p)*Math.sin(d)-Math.sin(p)*Math.cos(d)*Math.cos(H);return{alt:alt/R,az:norm(Math.atan2(E,N)/R)}}
+const MDAY=[15,46,74,105,135,166,196,227,258,288,319,349],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const CITIES={hcm:['Ho Chi Minh City',10.8],dn:['Da Nang',16.05],hn:['Hanoi',21.0]};
+const DIRN=a=>['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(norm(a)/22.5)%16];
+const li=(c,t,r)=>`<li class="${c}"><i>${c==='ok'?'✓':c==='bad'?'✕':c==='ref'?'!':'i'}</i><span>${t}${r?`<small>${r}</small>`:''}</span></li>`;
+const GL='#9cc7df';
+
+
+/* ================= SITE MIXER ================= */
+const SC={hcm:['Ho Chi Minh City, April',34,55],hn:['Hanoi, July',33.5,62],dn:['Da Nang, June',34,58]};
+/* surface: name, colour, excess over air at 2 pm in calm sun (K) */
+const SURF=[['asph','Asphalt',22,'#3a3f45'],['conc','Concrete paving',13,'#a7a9a6'],['light','Light reflective paving',7,'#e6e1d6'],['grass','Grass and planting',2.5,'#6fae5b'],['water','Water',-2.5,'#4fb3f0']];
+const SM={city:'hcm',sh:{asph:30,conc:30,light:5,grass:30,water:5},tree:10,wind:1.5};
+const heatIndex=(T,RH)=>{const F=T*9/5+32;let HI=0.5*(F+61+(F-68)*1.2+RH*0.094);if(HI>=80)HI=-42.379+2.04901523*F+10.14333127*RH-.22475541*F*RH-.00683783*F*F-.05481717*RH*RH+.00122874*F*F*RH+.00085282*F*RH*RH-.00000199*F*F*RH*RH;return(HI-32)*5/9};
+function siteCalc(){const c=SC[SM.city],Ta=c[1],tot=SURF.reduce((s,x)=>s+SM.sh[x[0]],0)||1,ft=SM.tree/100,wf=1/(1+0.15*SM.wind);
+ const ts={};SURF.forEach(s=>ts[s[0]]=Ta+s[2]*wf);const shadeT=Ta+1.5;let mean=0;SURF.forEach(s=>{const sh=SM.sh[s[0]]/tot;const under=s[0]==='water'?0:ft;mean+=sh*(under*shadeT+(1-under)*ts[s[0]])});
+ const exposed=SURF.reduce((a,s)=>a+SM.sh[s[0]]/tot*ts[s[0]],0);const mrt=ft*(Ta+3+0.3*(shadeT-Ta))+(1-ft)*(Ta+18+0.35*(exposed-Ta));
+ const hi=heatIndex(Ta,c[2]);const feel=hi+0.25*(mrt-Ta)-Math.min(SM.wind,4)*0.7;return{Ta,ts,mean,mrt,feel,hi,tot,ft}}
+function site(){const svg=$('svS'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const r=siteCalc();
+ const nx=24,ny=16,cw=(W-40)/nx,ch=(H-40)/ny;const cells=[];for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const bld=i>=8&&i<16&&j>=5&&j<11;cells.push({i,j,bld})}
+ const open=cells.filter(c=>!c.bld);open.sort((a,b)=>(Math.abs(a.i-11.5)+Math.abs(a.j-7.5))-(Math.abs(b.i-11.5)+Math.abs(b.j-7.5)));
+ const order=['water','grass','light','conc','asph'];let idx=0;order.forEach(k=>{const n=Math.round(SM.sh[k]/r.tot*open.length);for(let q=0;q<n&&idx<open.length;q++)open[idx++].s=k});while(idx<open.length)open[idx++].s='asph';
+ // reorder so asphalt is along the street edge (bottom): sort open by j desc for asphalt
+ const col=t=>{const x=clamp((t-28)/32,0,1);const r1=Math.round(40+215*x),g=Math.round(120+60*(1-Math.abs(x-.5)*2)-40*x),b=Math.round(220*(1-x));return`rgb(${r1},${g},${b})`};
+ let o='';cells.forEach(c=>{const x=20+c.i*cw,y=20+c.j*ch;if(c.bld){return}const S=SURF.find(s=>s[0]===c.s);o+=`<rect x="${x}" y="${y}" width="${cw+0.5}" height="${ch+0.5}" fill="${col(r.ts[c.s])}"/>`});
+ o+=`<rect x="${20+8*cw}" y="${20+5*ch}" width="${8*cw}" height="${6*ch}" fill="var(--bldg)" stroke="var(--ink)" stroke-width="2"/><text x="${20+12*cw}" y="${20+8*ch+6}" text-anchor="middle" font-size="17" fill="var(--ink)">building</text>`;
+ const nT=Math.round(r.ft*open.length*ch*cw/(Math.PI*Math.pow(Math.min(cw,ch)*1.6,2)));for(let t=0;t<nT;t++){const c=open[(t*37)%open.length];const x=20+(c.i+.5)*cw,y=20+(c.j+.5)*ch;o+=`<circle cx="${x}" cy="${y}" r="${Math.min(cw,ch)*1.6}" fill="#2f7d32" opacity=".55" stroke="#1b4d1e"/>`}
+ svg.innerHTML=o;$('sLeg').innerHTML=SURF.map(s=>`<span><b style="background:${col(r.ts[s[0]])}"></b>${s[1]} ${f0(r.ts[s[0]])} °C</span>`).join('')+`<span><b style="background:#2f7d32"></b>Tree shade about ${f0(r.Ta+1.5)} °C</span>`;
+ $('sBig').textContent=f1(r.mean)+' °C';$('sBig').className='big'+(r.mean<r.Ta+5?' zero':'');
+ const band=r.feel<27?'comfortable':r.feel<32?'caution':r.feel<41?'extreme caution':r.feel<54?'danger':'extreme danger';
+ $('sVer').innerHTML=`Air ${f1(r.Ta)} °C. A person in the open would feel about <b>${f0(r.feel)} °C</b> (${band}); mean radiant temperature about ${f0(r.mrt)} °C.`;
+ const ch2=[li(r.ft>=0.3?'ok':'ref',`Tree canopy ${SM.tree} %: ${r.ft>=0.3?'good shade for people':'aim for 30 % or more over paths, parking and play areas'}`,'Practice; LOTUS site credits')];
+ const gr=(SM.sh.grass+SM.sh.water)/r.tot*100;ch2.push(li(gr>=20?'ok':'ref',`Green and water ${f0(gr)} % of the open ground. Apartment lots need 20 % green, public-service lots 30 %`,'QCVN 01:2026/BXD, cl. 2.5.5'));
+ if(SM.sh.asph/r.tot>0.3)ch2.push(li('bad','Over 30 % asphalt: replace parking and paths with light or permeable paving and shade them','Practice'));
+ ch2.push(li('inf','Wind at 2 m helps: each 1 m/s cuts the feel-like temperature by roughly 0.5 to 1 K in this humid heat','Indicative'));$('sChk').innerHTML=ch2.join('')}
+function siteUI(){seg('sCity',Object.entries(SC).map(([k,v])=>[k,v[0].split(',')[0]]),SM.city,v=>{SM.city=v;site()});
+ $('sMix').innerHTML=SURF.map(s=>`<div class="ctl"><label for="m_${s[0]}"><span style="color:var(--ink);font-weight:bold;font-size:20px"><span class="sw" style="background:${s[3]}"></span>${s[1]}</span><span id="m_${s[0]}T"></span></label><input type="range" id="m_${s[0]}" min="0" max="100" step="5" value="${SM.sh[s[0]]}"></div>`).join('');
+ const upd=()=>{const tot=SURF.reduce((a,s)=>a+SM.sh[s[0]],0)||1;SURF.forEach(s=>$('m_'+s[0]+'T').textContent=f0(SM.sh[s[0]]/tot*100)+' %')};
+ SURF.forEach(s=>$('m_'+s[0]).addEventListener('input',e=>{SM.sh[s[0]]=+e.target.value;upd();site()}));upd();
+ const b=(id,k,fm)=>{const r=$(id);const go=()=>{SM[k]=+r.value;$(id+'T').textContent=fm(SM[k]);site()};r.addEventListener('input',go);$(id+'T').textContent=fm(SM[k])};b('sTree','tree',v=>v+' %');b('sWind','wind',v=>f1(v)+' m/s')}
+DRAW.site=site;INIT.push(siteUI);
+
+/* ================= CANYON ================= */
+const CN={city:'hcm',H:16,W:12,o:0,mon:4,hr:13};
+function prof(h){const s=sun(CITIES[CN.city][1],MDAY[CN.mon-1],h);if(s.alt<=0)return null;const n=CN.o+90,g=((s.az-n+540)%360)-180;const c=Math.abs(Math.cos(g*R));const p=c<1e-3?89.9:Math.atan(Math.tan(s.alt*R)/c)/R;return{s,p,fromLeft:Math.cos(g*R)>0}}
+function canyon(){const svg=$('svC'),W=svg.clientWidth,Hh=svg.clientHeight;if(!W||!Hh)return;const hw=CN.H/CN.W,svf=Math.cos(Math.atan(2*hw));
+ const k=Math.min((W-80)/(CN.W+2*Math.max(6,CN.W*0.4)),(Hh-110)/(CN.H*1.15)),cx=W/2,gy=Hh-50,X=m=>cx+(m-CN.W/2)*k,Y=m=>gy-m*k,bw=Math.max(6,CN.W*0.4);
+ let o=`<rect x="0" y="${gy}" width="${W}" height="50" fill="var(--soil)" opacity=".4"/><rect x="${X(-bw)}" y="${Y(CN.H)}" width="${bw*k}" height="${CN.H*k}" fill="var(--bldg)" stroke="var(--ink)" stroke-width="2"/><rect x="${X(CN.W)}" y="${Y(CN.H)}" width="${bw*k}" height="${CN.H*k}" fill="var(--bldg)" stroke="var(--ink)" stroke-width="2"/><rect x="${X(0)}" y="${gy-4}" width="${CN.W*k}" height="8" fill="var(--road)"/>`;
+ // sky view lines from centre
+ o+=`<path d="M${X(CN.W/2)} ${gy} L${X(0)} ${Y(CN.H)} M${X(CN.W/2)} ${gy} L${X(CN.W)} ${Y(CN.H)}" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+ const p=prof(CN.hr);let lit=0,out='';
+ if(p){const s=CN.H/Math.tan(p.p*R);const shade=Math.min(CN.W,s);lit=CN.W-shade;const x0=p.fromLeft?0:CN.W-shade;// shaded strip next to sunward wall? shadow cast by sunward building onto its own side
+  const sx0=p.fromLeft?0:CN.W-shade;o+=`<rect x="${X(sx0)}" y="${gy-4}" width="${shade*k}" height="8" fill="var(--ink)" opacity=".6"/>`;
+  if(lit>0)o+=`<rect x="${X(p.fromLeft?shade:0)}" y="${gy-4}" width="${lit*k}" height="8" fill="var(--amber)"/>`;
+  const ex=p.fromLeft?X(0):X(CN.W),ey=Y(CN.H),tx=p.fromLeft?X(shade):X(CN.W-shade);const dx=tx-ex,dy=gy-ey,len=Math.hypot(dx,dy);o+=`<line x1="${ex-dx/len*120}" y1="${ey-dy/len*120}" x2="${tx}" y2="${gy}" stroke="var(--amber)" stroke-width="3"/><circle cx="${ex-dx/len*130}" cy="${ey-dy/len*130}" r="12" fill="var(--amber)"/>`;
+  out=`Sun altitude ${f0(p.s.alt)}°, ${f0(p.p)}° across the street: ${lit>0?`${f1(lit)} m of the ${f1(CN.W)} m street in sun`:'the whole street floor in shade'}.`}else out='The sun is down.';
+ o+=dimV(X(-bw)+16,gy,Y(CN.H),CN.H+' m','var(--ink)',1)+dimH(X(0),X(CN.W),gy+28,f1(CN.W)+' m','var(--ink)');
+ svg.innerHTML=o;let hrs=0;for(let h=6;h<=18;h+=0.25){const q=prof(h);if(q&&CN.H/Math.tan(q.p*R)<CN.W/2)hrs+=0.25}
+ $('cBig').textContent=f2(hw);$('cBig').className='big'+(hw>=0.5&&hw<=2?' zero':'');const reg=hw<0.3?'isolated roughness flow: wind sweeps the street':hw<0.7?'wake interference: turbulent, some flushing':'skimming flow: wind passes over the top, a slow vortex below';
+ $('cVer').innerHTML=`${out} Sky view factor at the centre about <b>${f2(svf)}</b>. Wind: ${reg}.`;
+ $('cChk').innerHTML=[li(hrs<=4?'ok':'ref',`Street centre in sun about ${f1(hrs)} h a day in mid-${MON[CN.mon-1]}${hrs>4?': plant trees, add arcades or awnings':''}`,'Sun model'),li(svf>=0.4?'ok':'ref',`Sky view ${f2(svf)}: ${svf<0.4?'deep canyons trap heat at night and cut daylight; widen, step back upper floors or leave gaps':'the street can cool to the sky at night'}`,'Oke; urban heat island'),
+  li(CN.o>=60&&CN.o<=120?'ok':'inf',`Street runs ${CN.o===0?'north–south':CN.o===90?'east–west':CN.o+'° from north'}. ${CN.o>=60&&CN.o<=120?'East–west streets: buildings face north and south, easiest to shade; the street itself needs trees':'North–south streets get midday sun on the pavement but morning and afternoon shade'}`,'Practice'),
+  li('inf','Leave gaps between blocks facing the prevailing breeze: south-west in the south\'s wet season, south-east in the north\'s summer','Ventilation and Orientation page')].join('')}
+function canyonUI(){seg('cCity',Object.entries(CITIES).map(([k,v])=>[k,v[0]]),CN.city,v=>{CN.city=v;canyon()});
+ const b=(id,k,fm)=>{const r=$(id);const go=()=>{CN[k]=+r.value;$(id+'T').textContent=fm(CN[k]);canyon()};r.addEventListener('input',go);$(id+'T').textContent=fm(CN[k])};
+ b('cH','H',v=>v+' m');b('cW','W',v=>f1(v)+' m');b('cO','o',v=>v===0?'N–S':v===90?'E–W':v+'° from N');b('cMon','mon',v=>MON[v-1]);b('cHr','hr',v=>`${Math.floor(v)}:${String(Math.round(v%1*60)).padStart(2,'0')}`)}
+DRAW.canyon=canyon;INIT.push(canyonUI);
+
+/* ================= REGIONS ================= */
+const REG={nd:['North delta','Hanoi',6,29.5,16.5,['Cold, damp winters (13 to 17 °C) with north-east monsoon wind: shelter north and east faces','Nồm season (Feb to Apr): condensation on cold floors and walls','Hot, humid summers: shade, ventilate, catch the south-east breeze','Summer typhoons and heavy rain']],
+ nm:['North mountains','Sa Pa',1600,20,9,['Frost and occasional snow above 1,500 m: insulate, seal, use the sun','Fog and cloud: daylight and drying matter','Steep slopes: cold air drains into valleys at night, build on mid-slope','Landslides and flash floods in the rainy season']],
+ cc:['Central coast','Da Nang',5,29.6,21.5,['Typhoons and floods from September to November: raise floors, strong roofs, storm shutters','Hot dry "Lào" wind (gió Lào) from the west in May to August in the north-central provinces: block west openings','Salt air near the sea: corrosion-resistant materials','Strong sun: deep shade on east and west']],
+ hl:['Central Highlands','Buôn Ma Thuột',490,26,21,['Mild all year with a distinct dry season: storage of rainwater','Cooler nights: some thermal mass helps','Strong dry-season wind and dust','Higher plateaus (Đà Lạt 1,500 m) need some heating in the cool months']],
+ so:['South','Ho Chi Minh City',10,29.5,26,['Hot all year; hottest in April and May; little cooling at night','Wet season May to November with south-west monsoon: cross-ventilate to the south-west, shelter from driving rain','Flooding from rain and high tides in low areas: raise floors','Strong urban heat island in the dense city']]};
+const RG={r:'so',alt:0};
+function region(){const svg=$('svR'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const g=REG[RG.r],hot=g[3]+6.5*(g[2]-RG.alt)/1000,cold=g[4]+6.5*(g[2]-RG.alt)/1000;
+ $('rBig').textContent=f1(hot)+' °C';$('rBig').className='big'+(hot<25?' zero':'');$('rVer').innerHTML=`Coldest-month mean about <b>${f1(cold)} °C</b>. Reference station ${g[1]} at ${g[2]} m, adjusted by 6.5 K per 1,000 m. Approximate climate normals ${VER}.`;
+ const y0=30,y1=H-40,A=m=>y1-(m/2500)*(y1-y0);let o=`<line x1="80" y1="${y0}" x2="80" y2="${y1}" stroke="var(--ink)" stroke-width="2"/>`;for(let a=0;a<=2500;a+=500)o+=`<line x1="74" y1="${A(a)}" x2="${W-20}" y2="${A(a)}" stroke="var(--line)"/><text x="68" y="${A(a)+5}" text-anchor="end" font-size="14" fill="var(--mute)">${a} m</text>`;
+ const T=t=>100+(t+5)/40*(W-140);let ph='',pc='';for(let a=0;a<=2500;a+=100){ph+=(ph?' L':'M')+T(g[3]+6.5*(g[2]-a)/1000)+' '+A(a);pc+=(pc?' L':'M')+T(g[4]+6.5*(g[2]-a)/1000)+' '+A(a)}
+ o+=`<path d="${ph}" stroke="var(--red)" stroke-width="3" fill="none"/><path d="${pc}" stroke="var(--blue)" stroke-width="3" fill="none"/>`;for(let t=0;t<=35;t+=5)o+=`<text x="${T(t)}" y="${H-14}" text-anchor="middle" font-size="14" fill="var(--mute)">${t} °C</text>`;
+ o+=`<line x1="80" y1="${A(RG.alt)}" x2="${W-20}" y2="${A(RG.alt)}" stroke="var(--amber)" stroke-width="2" stroke-dasharray="6 4"/><circle cx="${T(hot)}" cy="${A(RG.alt)}" r="8" fill="var(--red)"/><circle cx="${T(cold)}" cy="${A(RG.alt)}" r="8" fill="var(--blue)"/><text x="${T(hot)+12}" y="${A(RG.alt)-8}" font-size="15" fill="var(--red)" class="halo">hottest month</text><text x="${T(cold)-12}" y="${A(RG.alt)-8}" text-anchor="end" font-size="15" fill="var(--blue)" class="halo">coldest month</text>`;
+ o+=`<line x1="${T(18)}" y1="${y0}" x2="${T(18)}" y2="${y1}" stroke="var(--ok)" stroke-dasharray="3 4"/><text x="${T(18)+4}" y="${y0+12}" font-size="13" fill="var(--ok)">18 °C: heating needed below</text>`;svg.innerHTML=o;
+ $('rCards').innerHTML=`<div class="card"><h3>${g[0]}: what to design for</h3><ul>${g[5].map(x=>`<li>${x}</li>`).join('')}</ul></div>`}
+function regionUI(){seg('rReg',Object.entries(REG).map(([k,v])=>[k,v[0]]),RG.r,v=>{RG.r=v;region()});const r=$('rAlt');r.addEventListener('input',()=>{RG.alt=+r.value;$('rAltT').textContent=RG.alt+' m';region()});$('rAltT').textContent=RG.alt+' m'}
+DRAW.region=region;INIT.push(regionUI);
+
+/* ================= STRATEGIES ================= */
+/* values per region [nd,nm,cc,hl,so]; -1 = counter-productive */
+const ST=[['External shading of windows','P',[3,2,3,2,3]],['Light, reflective roofs and walls','P',[3,1,3,2,3]],['Roof insulation or ventilated double roof','P',[3,3,3,2,3]],['Wall insulation','P',[2,3,1,1,1]],['Cross ventilation','P',[3,1,3,2,3]],['Stack ventilation and night flushing','P',[2,1,2,3,1]],['Heavy thermal mass','P',[1,3,1,2,-1]],['Passive solar heating (winter sun)','P',[1,3,0,1,-1]],['Trees, green walls and green roofs','P',[3,2,3,2,3]],['Water features and evaporative cooling','P',[1,0,1,2,1]],['Raised floors and flood-resilient ground floor','P',[2,1,3,1,3]],['Inverter heat-pump air-conditioning','A',[3,1,3,1,3]],['Dehumidification','A',[3,2,2,1,2]],['Heating','A',[1,3,0,1,-1]],['LED lighting with daylight controls','A',[3,3,3,3,3]],['Rainwater harvesting','A',[2,2,2,3,2]],['Rooftop solar PV','A',[2,1,3,3,3]]];
+const TS={r:'so',b:'house'};
+function strat(){const ix=Object.keys(REG).indexOf(TS.r);const mod=(n,v)=>{if(TS.b==='office'){if(/Cross ventilation|Stack/.test(n))return Math.max(0,v-1);if(/air-conditioning/.test(n))return 3;if(/thermal mass/.test(n))return Math.min(v,1)}return v};
+ const rows=ST.map(s=>[s[0],s[1],mod(s[0],s[2][ix])]).sort((a,b)=>b[2]-a[2]);const sym=v=>v<0?'✕':v===0?'–':'●'.repeat(v);
+ $('tMat').innerHTML=`<thead><tr><th>Strategy</th><th>Type</th><th>${REG[TS.r][0]}</th></tr></thead><tbody>`+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]==='P'?'Passive':'Active'}</td><td class="v${Math.max(0,r[2])}${r[2]<0?' v0':''}">${sym(r[2])}</td></tr>`).join('')+'</tbody>'}
+function stratUI(){seg('tReg',Object.entries(REG).map(([k,v])=>[k,v[0]]),TS.r,v=>{TS.r=v;strat()});seg('tBld',[['house','House or low-rise'],['office','Office or AC building']],TS.b,v=>{TS.b=v;strat()});strat()}
+INIT.push(stratUI);
+
+/* ================= CASES ================= */
+const CASES=[['Bullitt Center, Seattle (2013)','Six-storey office certified to the Living Building Challenge: a 242 kW roof PV array, rainwater treated to drinking standard, composting toilets, ground-source heat pumps from 26 wells and automatic windows for natural ventilation.','The PDF credits "passive solar heating"; the building relies far more on its heat pumps, airtight envelope and PV. Its strategies suit a cool, cloudy climate, not Vietnam.','fix'],
+ ['Yellow Treehouse Restaurant, near Auckland (2008)','A pod built around a redwood trunk about 10 m up, in Warkworth north of Auckland, by Pacific Environments, as a temporary promotion for Yellow Pages; later used as an events venue.','Lightweight timber and a lifted footprint protect the forest floor; it is a pavilion, not a working restaurant.','fix'],
+ ['Green School, Bali (2008)','Open-sided bamboo buildings with alang-alang grass roofs, designed by PT Bambu (John and Elora Hardy): deep shade, open air and gardens instead of air-conditioning.','Close to Vietnam\'s south in climate; its bamboo must be treated against insects to last.','ok'],
+ ['Stacking Green, Ho Chi Minh City (2011)','Vo Trong Nghia Architects: a 4 m wide townhouse whose front and back facades are stacked planter boxes; shade, privacy and filtered air, with a roof garden and cross-ventilation.','Shows how a narrow Vietnamese townhouse can make its own cool microclimate.','vn'],
+ ['House for Trees, Ho Chi Minh City (2014)','Vo Trong Nghia Architects: five concrete "pots" with trees on their roofs around a shaded courtyard; the pots also hold rainwater.','Trees on the roofs shade and cool both house and courtyard.','vn'],
+ ['Farming Kindergarten, Biên Hòa, Đồng Nai (2013)','Vo Trong Nghia Architects: a looping green roof with a vegetable garden over classrooms, shading and cooling them; narrow wings for cross-ventilation.','A large green roof as climate control and as teaching ground.','vn']];
+function casesUI(){$('caseCards').innerHTML=CASES.map(c=>`<div class="card"><h3>${c[0]}</h3><p>${c[1]}</p><div class="${c[3]==='fix'?'fix':'vn'}">${c[3]==='fix'?'<b>Correction:</b> ':c[3]==='vn'?'<b>In Vietnam:</b> ':''}${c[2]}</div></div>`).join('')}
+INIT.push(casesUI);
+
+/* ================= DATA ================= */
+const TIPS=[['f','Asphalt can reach 60 °C','On a clear April afternoon in Ho Chi Minh City dark asphalt can be over 20 K hotter than the air; tree-shaded grass stays within a few degrees.','Surfaces'],
+ ['t','Shade people, not only buildings','Mean radiant temperature, not air temperature, decides how hot it feels outside. A tree over a bench is worth more than a degree of air cooling.','Comfort'],
+ ['m','Fountains cool the whole site','Water cools the air only within a few tens of metres downwind and adds humidity, which is unwelcome in the humid south. Shade does more.','Water'],
+ ['m','Thermal mass always helps','In the south nights stay warm and humid; heavy walls store the day\'s heat and release it at night. Use light, shaded, ventilated construction or cool the mass at night.','Mass'],
+ ['f','Valleys collect cold air','On calm nights cold air drains downhill and pools in hollows; in the northern mountains build on mid-slope.','Topography'],
+ ['t','Use the breeze direction','South-west in the south\'s wet season, south-east in the north\'s summer: leave gaps and lower buildings on that side.','Wind'],
+ ['f','Deep canyons stay warm at night','Narrow, tall streets see little sky and lose heat slowly: one cause of the urban heat island.','Urban'],
+ ['t','Permeable and light paving','Grass-crete and light pavers stay cooler and let rain soak in, cutting both heat and flooding.','Surfaces']];
+const SPEC=['Climate data for the site from QCVN 02:2022 or the nearest station','Prevailing winds by season and gaps to let them through','Sun paths and shadows of neighbours','Surface materials on and around the site','Existing trees surveyed and kept where possible','Water bodies, slopes and cold-air drainage','Flood levels and drainage paths','Noise, dust and air pollution sources','Green space share checked (QCVN 01:2026, 2.5.5)','Outdoor comfort plan: shade over paths, seating and play'];
+const SRC=[['Microclimates are small areas with distinct climate conditions; factors: topography, vegetation, surfaces, water, human activity.','Correct.','ok'],
+ ['Climate change is a factor of microclimates.','It is a change in the background climate that all microclimates sit in, not a local factor. Design for it with future climate data and more extreme events.','fix'],
+ ['Insulation reduces heat loss and maintains indoor temperatures.','In Vietnam the aim is mostly to cut heat gain: roof insulation and shading matter most; wall insulation mainly in air-conditioned buildings and the cold north.','fix'],
+ ['Thermal mass stabilises indoor temperature.','Only where nights are cool enough to discharge it (north, highlands) or with night ventilation. In the humid south heavy mass can keep rooms warm at night.','fix'],
+ ['Passive solar heating reduces the need for heating.','Relevant only in the northern mountains and highlands; for most of Vietnam, keep the sun out.','fix'],
+ ['Desert microclimates.','Vietnam has no deserts; the semi-arid coast of Ninh Thuận and Bình Thuận is the nearest case.','up'],
+ ['Use LED or fluorescent bulbs.','Use LED. Fluorescent lamps contain mercury and are being phased out under the Minamata Convention.','fix'],
+ ['Bullitt Center: passive solar heating, natural ventilation, rainwater harvesting, green roof and solar panels.','It has a large PV roof, rainwater to potable water, composting toilets and ground-source heat pumps; it has no green roof on its PV-covered roof.','fix'],
+ ['Yellow Treehouse Restaurant: built around a tree, elevated.','Correct, but it was a temporary promotional pod (2008) in Warkworth, north of Auckland.','fix'],
+ ['Green School, Bali: bamboo and mud bricks, permaculture.','Mostly correct: bamboo frames, grass roofs and some rammed-earth or mud walls.','ok'],
+ ['(Not in the PDF) Vietnamese rules and regions.','Added: QCVN 01:2026 green-space shares; QCVN 02:2022 climate data; five climate regions with their own risks.','up']];
+const QZ=[['Which surface gets hottest in the afternoon sun?',['Grass','Water','Dark asphalt','Tree-shaded paving'],2,'Low albedo, no evaporation.'],
+ ['What mainly decides how hot it feels outdoors on a sunny day?',['Air temperature only','Mean radiant temperature: sun and hot surfaces','Altitude','Street name'],1,'Shade cuts MRT the most.'],
+ ['A street canyon with H/W above about 0.7 has…',['Isolated roughness flow','Skimming flow: wind passes over the top','No wind','Stronger wind at street level'],1,'Oke\'s flow regimes.'],
+ ['Temperature falls with altitude by about…',['1 K per 1,000 m','6.5 K per 1,000 m','20 K per 1,000 m','Not at all'],1,'Standard lapse rate.'],
+ ['Under QCVN 01:2026, what share of an apartment lot must be green?',['5 %','10 %','20 %','50 %'],2,'Cl. 2.5.5; 30 % for public-service lots.'],
+ ['In Ho Chi Minh City, heavy thermal mass in a bedroom is…',['Always good','Often counter-productive without night cooling','Required by law','Only for offices'],1,'Warm nights cannot discharge it.'],
+ ['The hot dry west wind of north-central Vietnam is called…',['Gió mùa','Gió Lào','Gió bấc','Nồm'],1,'Gió Lào, May to August.'],
+ ['Which strategy is essential in every Vietnamese region?',['Passive solar heating','LED lighting with daylight controls','Heavy mass','Evaporative cooling'],1,'Efficient lighting pays everywhere.']];
+
+/* ================= CHECK, QUIZ, TABS (shared) ================= */
+const SST={ok:['ok','Correct'],fix:['fix','Corrected'],up:['up','Added'],ver:['ver','Verify']};
+$('srcBody').innerHTML=SRC.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td><span class="st ${SST[r[2]][0]}">${SST[r[2]][1]}</span></td></tr>`).join('');
+let qi=0,qs=0;
+function quiz(){const q=QZ[qi];$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;$('qP').style.width=(100*qi/QZ.length)+'%';$('qQ').textContent=q[0];$('qF').innerHTML='';$('qNext').hidden=true;
+ const ord=q[1].map((t,i)=>i).sort(()=>Math.random()-0.5);$('qO').innerHTML=ord.map(i=>`<button class="opt" data-i="${i}">${esc(q[1][i])}</button>`).join('')}
+$('qO').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=QZ[qi],ok=+b.dataset.i===q[2];if(ok)qs++;$('qO').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.classList.add('right')});if(!ok)b.classList.add('wrong');$('qF').innerHTML=`<div class="fb"><b>${ok?'Correct.':'Not quite.'}</b> ${esc(q[3])}</div>`;$('qNext').hidden=false;$('qNext').textContent=qi===QZ.length-1?'See result':'Next question'});
+$('qNext').addEventListener('click',()=>{qi++;if(qi>=QZ.length){$('qP').style.width='100%';$('qN').textContent='Finished';$('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;$('qO').innerHTML='';$('qF').innerHTML='';$('qNext').hidden=false;$('qNext').textContent='Start again';qi=-1;qs=0;return}quiz()});
+function tipsUI(){if(!$('tCards'))return;
+ $('tFil').innerHTML=[['all','All'],['t','Tips'],['f','Facts'],['m','Myths']].map((f,i)=>`<button role="radio" data-v="${f[0]}" aria-checked="${i===0}">${f[1]}</button>`).join('');
+ const draw=f=>{$('tCards').innerHTML=TIPS.filter(t=>f==='all'||t[0]===f).map(t=>`<button class="fl${t[0]==='m'?' myth':t[0]==='f'?' fct':''}" aria-pressed="false"><span class="fi"><span class="fa2"><small>${t[0]==='t'?'Tip':t[0]==='m'?'Myth':'Fact'} · ${esc(t[3])}</small><b>${esc(t[1])}</b><small>Tap to turn</small></span><span class="fb2"><small>${t[0]==='m'?'The truth':'Why'}</small>${esc(t[2])}</span></span></button>`).join('')};draw('all');
+ $('tFil').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('tFil').querySelectorAll('button').forEach(q=>q.setAttribute('aria-checked',q===b));draw(b.dataset.v)});
+ $('tCards').addEventListener('click',e=>{const b=e.target.closest('.fl');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+ if($('tChk')){$('tChk').innerHTML=SPEC.map((s,i)=>`<li><label><input type="checkbox" data-i="${i}"> ${esc(s)}</label></li>`).join('');
+ const cnt=()=>{const n=$('tChk').querySelectorAll('input:checked').length;$('tChkN').textContent=`${n} of ${SPEC.length} checked${n===SPEC.length?': all done.':''}`};$('tChk').addEventListener('change',cnt);cnt()}
+}
+const NAMES=[...document.querySelectorAll('nav.tabs button')].map(b=>b.dataset.tab);
+const redraw=()=>{const on=document.querySelector('section.tab.on')?.id;if(DRAW[on])DRAW[on]()};
+function show(id){if(!NAMES.includes(id))id=NAMES[0];document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);requestAnimationFrame(redraw)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+let rt;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rt);rt=requestAnimationFrame(redraw)});document.querySelectorAll('.fig').forEach(f=>ro.observe(f));ro.observe(document.body);
+INIT.forEach(f=>f());tipsUI();quiz();show(location.hash.slice(1)||NAMES[0]);
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>

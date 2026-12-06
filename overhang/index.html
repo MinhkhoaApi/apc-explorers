@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overhang (ô văng) explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical design-office guide; calm, exact, no hype.
+   IDEA: size and detail a door and window overhang (ô văng) for the Vietnamese sun: the page finds the depth and side extension that shade the glass, draws the reinforced concrete section with fall and drip, and checks the street rules.
+   PICTURE: live section and elevation with the sun patch; hour-by-hour shading bars; RC details of the three overhang types; projection over the sidewalk.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red, construction blue, amber cautions, green passes; Arial 23px, same family as the series.
+   LAYOUT: full width; overhang sizer first; tabs for structure details, types, street rules, tips, PDF check, documents, quiz. */
+
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}h3{font-size:25px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 21px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+@media(max-width:600px){#fig{height:360px}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:21px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:88px;font:21px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:21px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.btn{font:bold 20px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(51px,5vw,74px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:21px}
+.fact b{display:block;font-size:17px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:21px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:23px;margin-bottom:6px}.term p{font-size:21px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+td[data-r]{cursor:pointer;font-weight:bold;font-size:25px;white-space:nowrap}
+td[data-r]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+td.v0{color:var(--ok)}td.v3,td.v4{color:var(--amber);background:var(--amberbg)}td.v6{color:var(--red);background:var(--redbg)}
+td.hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fact.w{border-color:var(--red);background:var(--redbg)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:21px}.cmp thead th:first-child{width:22%}
+.bars{display:grid;gap:10px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:34px;line-height:34px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--blue)}.bar span.x{background:var(--amber)}
+.tl{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl li{position:relative;padding:22px 16px 0 0}.tl li::before{content:"";position:absolute;top:-13px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}.tl li.now::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block;font-size:21px}.tl span{font-size:20px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 200px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:20px;background:var(--bg)}
+.flow.house li{border-top-color:var(--red)}.flow.plan li{border-top-color:var(--ok)}
+.flow li b{display:block;font-size:21px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.check{list-style:none;padding:0;margin:10px 0}.check li{border-bottom:1px solid var(--line)}.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:21px}.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.tag{font-size:15px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+.codes td,.codes th{text-align:left;font-size:20px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:30px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}.lay h3{margin-bottom:4px}.lay .fig{height:400px;margin:10px 0}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:20px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:20px;margin:10px 0 0}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:23px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}.lk li:last-child{border:0}
+.tpls{display:grid;gap:12px}.tpls details{border:1px solid var(--line);border-radius:10px;padding:0 16px}.tpls summary{cursor:pointer;font-weight:bold;padding:14px 0;min-height:44px}
+.tpls pre{white-space:pre-wrap;font:20px/1.6 Arial,sans-serif;background:var(--paper);padding:14px;border-radius:8px;margin:0 0 10px}.tpls .btn{margin-bottom:14px}
+.mini table{font-size:18px}.mini th,.mini td{padding:6px 8px}.mini td[data-r]{font-size:21px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:16px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.zones{display:grid;gap:14px}
+.zone{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.zone h3{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.key{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:21px}
+.k1{background:var(--red)}.k2{background:var(--amber)}.k3{background:var(--blue)}.k4{background:var(--ink);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:20px 0 0;border-left:4px solid var(--line)}
+.steps li{position:relative;padding:0 0 26px 28px}
+.steps li::before{content:"";position:absolute;left:-13px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.quiz{max-width:900px}
+.q{font-size:28px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:23px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:20px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){body{font-size:21px}.big{font-size:51px}th,td{padding:8px}td[data-r]{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+
+[hidden]{display:none!important}
+.ctl label.tog{justify-content:flex-start;font-weight:normal;margin:0}
+@media(min-width:1101px){.fa{position:sticky;top:76px}}
+.bar div span,.pair .tr span{color:light-dark(#fff,#0b0f14)!important}
+.gauge{display:grid;gap:8px;margin:12px 0}.gauge .bar{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+.bar span.r{background:var(--red)}.bar span.g{background:var(--ok)}.bar span.k{background:var(--mute)}
+.formula{font-size:clamp(23px,2.4vw,32px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.formula sub{font-size:.65em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+.work{font-size:21px;background:var(--bg);border-left:6px solid var(--blue);padding:12px 16px;margin:10px 0;border-radius:4px}
+.work code{font:21px Arial,sans-serif;font-weight:bold}
+td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.heat td[data-t]{cursor:pointer;font-size:22px}.heat td[data-t]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+.heat td[data-t]:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tblpick{margin:0 0 14px}
+.st{font-size:16px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:21px}.src td:last-child{white-space:nowrap}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:16px}
+.cnt ul{list-style:none;padding:0;margin:0}.cnt li{padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative;font-size:21px}
+.cnt li::before{position:absolute;left:4px;top:8px;font-weight:bold;font-size:25px}
+.cnt .yes li::before{content:"✓";color:var(--red)}.cnt .no li::before{content:"✕";color:var(--ok)}
+.pair{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px;margin:8px 0}
+.pair .tr{display:grid;gap:3px}.pair .tr div{background:var(--paper);border-radius:4px;overflow:hidden}
+.pair .tr span{display:block;height:24px;line-height:24px;padding:0 8px;color:#fff;font-weight:bold;font-size:17px;white-space:nowrap}
+.sel{font:21px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.why{font-size:18px;color:var(--mute)}
+.fact b:not(.ft){display:inline;font-size:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stk th,.stk td{padding:6px 8px;font-size:18px}.stk td input{width:100%;min-width:80px}.stk .sel{min-width:170px}.stk .btn{padding:6px 12px}
+.gfat td,.gfat th{font-size:20px}
+.btn:disabled{opacity:.45;cursor:default}
+
+
+.sib{font-size:20px;margin:14px 0 0}
+#fcA .ctl,#fcX .ctl,#fcM .ctl{margin-bottom:10px}
+#fcA input,#fcX input,#fcM input{height:36px}
+.gauge .bar>span:first-child{font-size:18px}
+
+
+/* ---- this page ---- */
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:20px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.chk li i{font-style:normal;font-weight:bold;font-size:23px;line-height:1.2}
+.chk li.ok{border-color:var(--ok)}.chk li.ok i{color:var(--ok)}
+.chk li.bad{border-color:var(--red);background:var(--redbg)}.chk li.bad i{color:var(--red)}
+.chk li.ref{border-color:var(--amber)}.chk li.ref i{color:var(--amber)}
+.chk li.inf{border-color:var(--blue)}.chk li.inf i{color:var(--blue)}
+.chk small{display:block;color:var(--mute);font-size:16px}
+.sel2{font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dims{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:20px;color:var(--mute);margin:6px 0 12px}.dims b{color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-bottom:8px}.card ul{font-size:21px;margin:0}.card p{font-size:21px}
+.card .fix{border-left:4px solid var(--red);padding:6px 10px;background:var(--redbg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:20px;border-radius:4px;margin-top:10px}
+.cnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:10px 0 16px}
+.cn{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper)}
+.cn b{display:block;font-size:clamp(34px,3.4vw,48px);line-height:1.05;color:var(--blue)}.cn span{font-size:17px;color:var(--mute)}
+.cn.acc b{color:var(--red)}
+.hrow td:first-child{text-align:left;font-weight:bold}.hrow td{font-size:20px}.hrow td:nth-child(2){white-space:nowrap;font-weight:bold}.hrow td:nth-child(3),.hrow td:nth-child(4){text-align:left}
+.hrow tr.on td{background:var(--bluebg)}
+#elev,#pl{touch-action:pan-y}
+.fig.short{height:clamp(340px,50vh,540px)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}
+.unit{white-space:nowrap}
+.ctl>input[type=range]{width:100%;display:block}
+.bar>.bl{font-style:normal;font-size:18px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:normal}.stack td:empty{display:none}}
+
+.cnum{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.cn b{font-size:clamp(28px,2.6vw,37px)}
+#lay button{flex:0 1 auto}
+.chk li span{min-width:0}
+.check .tag{margin-left:4px}
+#sBars .bar,#stBars .bar{grid-template-columns:minmax(0,230px) minmax(0,1fr)}
+#sBars .bar em b{font-size:17px}
+
+/* tabs: all visible, wrapping, no scroll bar */
+nav.tabs{flex-wrap:wrap;overflow-x:visible;gap:0 2px;padding-top:4px;padding-bottom:2px}
+nav.tabs button{padding:10px 12px 8px;font-size:19px}
+
+/* ---- shared ---- */
+.big.sm{font-size:clamp(40px,4vw,60px)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:20px;margin:10px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:bold;text-align:right;white-space:nowrap}
+.tbln td,.tbln th{font-size:20px}.tbln td:first-child,.tbln th:first-child{text-align:left}
+.svgfoot{font-size:18px;color:var(--mute);margin-top:6px}
+.inline-num{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+.sfig{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:10px;margin:14px 0}
+.sfig svg{display:block;width:100%;height:auto}
+.sfig figcaption{font-size:18px;color:var(--mute);margin:8px 4px 2px}
+.kv{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.kv dd{white-space:normal}
+.big.sm{font-size:clamp(34px,3vw,48px);white-space:normal}
+
+
+/* ---- this page ---- */
+.fig.tall{height:clamp(520px,74vh,820px)}
+@media(max-width:600px){.fig.tall{height:540px}}
+.hbars{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;align-items:end;height:160px;margin:10px 0 4px}
+.hbars div{background:var(--paper);border-radius:4px 4px 0 0;position:relative;height:100%;display:flex;align-items:flex-end}
+.hbars span{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--ok)}
+.hbars span.sun{background:var(--amber)}
+.hlab{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;font-size:15px;color:var(--mute);text-align:center}
+.tgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px;margin-top:14px}
+.tg{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.tg svg{display:block;width:100%;height:170px;background:var(--paper)}
+.tg div{padding:12px 14px;font-size:19px}.tg h3{font-size:22px;margin-bottom:4px}
+
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Door and window overhang explorer (ô văng)</h1>
+  <p>Size, detail and check the small roof over a door or window that Vietnamese builders call ô văng. Set the window, the direction it faces and the hours you want shaded: the page finds the depth and side extension that keep the sun off the glass, draws the section and elevation to scale, and shows the shading hour by hour. Then detail the reinforced concrete section with its fall and drip, compare the types, and check how far an overhang may project over the street. Every rule cited is the one in force on 6 Dec 2026.</p>
+  <div class="chips"><span class="chip">QCVN 04-3:2026/BXD shading credit (from 1 Feb 2027)</span><span class="chip">QCVN 01:2026/BXD projections (from 1 Jan 2027)</span><span class="chip">Hanoi Decision 73/2024, HCMC Decision 81/2026</span><span class="chip">TCVN 5574:2018 concrete structures</span><span class="chip">TCVN 2737:2023 loads and wind</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Sister pages: <a href="../facades/" target="_blank" rel="noopener noreferrer">Facade Design</a>, <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation and Orientation</a>, <a href="../components/" target="_blank" rel="noopener noreferrer">Building Components</a>, <a href="../setback/" target="_blank" rel="noopener noreferrer">Setback Explorer</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="size" aria-selected="true">Overhang sizer</button>
+ <button role="tab" data-tab="detail" aria-selected="false">Structure and detail</button>
+ <button role="tab" data-tab="types" aria-selected="false">Types</button>
+ <button role="tab" data-tab="rules" aria-selected="false">Street rules</button>
+ <button role="tab" data-tab="tips" aria-selected="false">Tips and facts</button>
+ <button role="tab" data-tab="check" aria-selected="false">PDF check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Standards and documents</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ SIZER ============ -->
+<section class="tab on" id="size" role="tabpanel">
+ <p class="lead">An overhang works when the sun is high and square on to the wall: on south faces in the north of Vietnam, on north faces in the summer months, and on every face around noon. Set the window and the hours you need shade; the sizer finds the smallest depth and side extension that shade the whole glass for every hour in the months you choose, and tells you when an overhang alone cannot do it.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig tall" id="figO"><svg id="svO" role="img" aria-label="Section and elevation of the window and overhang with the sun patch"></svg></div>
+   <div class="legend"><span><b style="background:#9cc7df"></b>Glass</span><span><b style="background:var(--amber)"></b>Sun on the glass</span><span><b style="background:#8a8f8a"></b>Overhang</span><span><i style="color:var(--red)"></i>Dimension</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>City</label><div class="seg" id="oCity"></div></div>
+   <div class="ctl"><label for="oAz">Window faces <span id="oAzT"></span></label><input type="range" id="oAz" min="0" max="345" step="15" value="180"></div>
+   <div class="ctl"><label for="oW">Window width <span id="oWT"></span></label><input type="range" id="oW" min="0.6" max="4" step="0.1" value="1.6"></div>
+   <div class="ctl"><label for="oH">Window height <span id="oHT"></span></label><input type="range" id="oH" min="0.6" max="2.8" step="0.05" value="1.6"></div>
+   <div class="ctl"><label for="oG">Gap from window head to overhang <span id="oGT"></span></label><input type="range" id="oG" min="0" max="0.8" step="0.05" value="0.15"></div>
+   <div class="ctl"><label for="oD">Overhang depth <span id="oDT"></span></label><input type="range" id="oD" min="0" max="2" step="0.05" value="0.6"></div>
+   <div class="ctl"><label for="oE">Side extension, each side <span id="oET"></span></label><input type="range" id="oE" min="0" max="1.5" step="0.05" value="0.3"></div>
+   <div class="ctl"><label>Months to shade</label><div class="seg" id="oSea"></div></div>
+   <div class="ctl"><label>Hours to shade</label><div class="seg" id="oHrs"></div></div>
+   <div class="ctl"><label for="oMon">Show month (15th) <span id="oMonT"></span></label><input type="range" id="oMon" min="1" max="12" step="1" value="5"></div>
+   <div class="ctl"><label for="oHr">Show hour <span id="oHrT"></span></label><input type="range" id="oHr" min="6" max="18" step="0.25" value="11"></div>
+   <div class="result"><div class="why">Depth needed for full shade</div><div class="big" id="oBig"></div><div class="verdict" id="oVer"></div>
+   <button class="btn dark" id="oApply">Use this depth and extension</button></div>
+  </div>
+  <div class="ta">
+   <h3>Share of the glass in shade, hour by hour, mid-<span id="oMN"></span></h3>
+   <div class="hbars" id="oBars"></div><div class="hlab" id="oLab"></div>
+   <p class="svgfoot">Green: share of the window in shade. Amber: the sun reaches the face and part of the glass is in sun. Grey: the sun is behind the face or set. Solar time; the patch is an approximation that ignores the corner triangles.</p>
+   <ul class="chk" id="oChk"></ul>
+  </div>
+ </div>
+ <div class="terms">
+  <div class="term"><h3>Vertical shadow angle (VSA)</h3><p>The sun's altitude seen in a section cut square through the wall. Shadow depth down the wall = overhang depth × tan(VSA).</p></div>
+  <div class="term"><h3>Horizontal shadow angle</h3><p>How far the sun is to the side of the wall's normal. The shadow slides sideways by depth × tan(angle), so the overhang must run past the window on that side.</p></div>
+  <div class="term"><h3>Projection factor (PF)</h3><p>Depth ÷ (window height + gap). QCVN 04-3:2026 Table 2 multiplies the allowed glass SHGC by factor A for PF from 0.1 to 1.0, if the shade is no higher above the glass than 10 % of that height.</p></div>
+  <div class="term"><h3>Lintel (lanh tô)</h3><p>The beam over the opening that carries the wall above. An ô văng is often cast with it as one cantilever.</p></div>
+ </div>
+</section>
+
+<!-- ============ DETAIL ============ -->
+<section class="tab" id="detail" role="tabpanel">
+ <p class="lead">The source PDF shows three standard sections: two cast with the lintel (ô văng liền lanh tô) and one separate from it (ô văng rời lanh tô). Pick a type and a depth; the section redraws to scale with the fall, the drip, the thickness at root and tip, the top reinforcement and its anchorage. These are good-practice proportions for a small cantilever; the structural engineer sizes the real one.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig mid" id="figD"><svg id="svD" role="img" aria-label="Reinforced concrete section through the overhang"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Type</label><div class="seg" id="dType"></div></div>
+   <div class="ctl"><label for="dL">Cantilever depth <span id="dLT"></span></label><input type="range" id="dL" min="0.3" max="1.8" step="0.05" value="0.8"></div>
+   <div class="ctl"><label for="dWall">Wall thickness <span id="dWallT"></span></label><input type="range" id="dWall" min="0.1" max="0.3" step="0.01" value="0.22"></div>
+   <div class="ctl"><label>Finish on top</label><div class="seg" id="dTop"></div></div>
+   <div class="result"><div class="why">Thickness at the root, at least</div><div class="big sm" id="dBig"></div><div class="verdict" id="dVer"></div></div>
+  </div>
+  <div class="ta"><ul class="chk" id="dChk"></ul></div>
+ </div>
+</section>
+
+<!-- ============ TYPES ============ -->
+<section class="tab" id="types" role="tabpanel">
+ <p class="lead">Overhangs by material and by design, from the PDF's list, with what each is good for. Pick a filter.</p>
+ <div class="seg" id="tyF"></div>
+ <div class="tgal" id="tyG"></div>
+</section>
+
+<!-- ============ RULES ============ -->
+<section class="tab" id="rules" role="tabpanel">
+ <p class="lead">On a street front an overhang is a projection like a balcony. Set the road, the sidewalk and the overhang; the check applies the city rule.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig mid" id="figJ"><svg id="svJ" role="img" aria-label="Section through street, sidewalk and overhang"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>City rule</label><div class="seg" id="jCity"></div></div>
+   <div class="ctl"><label for="jR">Road width (lộ giới) <span id="jRT"></span></label><input type="range" id="jR" min="4" max="40" step="0.5" value="10"></div>
+   <div class="ctl"><label for="jS">Sidewalk width <span id="jST"></span></label><input type="range" id="jS" min="0" max="8" step="0.25" value="2.5"></div>
+   <div class="ctl"><label for="jB">Building setback from the red line <span id="jBT"></span></label><input type="range" id="jB" min="0" max="6" step="0.5" value="0"></div>
+   <div class="ctl"><label for="jP">Overhang depth <span id="jPT"></span></label><input type="range" id="jP" min="0" max="2" step="0.05" value="0.8"></div>
+   <div class="ctl"><label for="jZ">Underside above the sidewalk <span id="jZT"></span></label><input type="range" id="jZ" min="2" max="6" step="0.1" value="3.0"></div>
+   <div class="result"><div class="why">Largest projection past the red line</div><div class="big" id="jBig"></div><div class="verdict" id="jVer"></div></div>
+  </div>
+ </div>
+ <div class="cards">
+  <div class="card"><h3>Below 3.5 m</h3><p>Nothing may project past the red line below 3.5 m above the sidewalk except downpipes (0.2 m) and sills, mouldings and decoration from 1.0 m up (0.2 m). A ground-floor door canopy on a street front must therefore stay behind the red line, or start at 3.5 m.</p></div>
+  <div class="card"><h3>Above 3.5 m</h3><p>Hanoi Decision 73/2024: 0.9 m on roads under 12 m, 1.2 m on 12 to 19 m, 1.4 m over 19 m, and never more than the sidewalk width less 1.0 m. In Ho Chi Minh City check Decision 81/2026 <span class="flag">Verify</span>.</p></div>
+  <div class="card"><h3>Set-back buildings</h3><p>Overhangs, balconies and eaves may project up to 1.4 m beyond the construction line but never past the red line (QCVN 01:2026, cl. 2.5.7, as read on the Setback page).</p></div>
+  <div class="card"><h3>Neighbours</h3><p>On a side boundary an overhang may not cross the boundary and must drain onto your own land: no water onto the neighbour (Civil Code 2015, Art. 252).</p></div>
+ </div>
+</section>
+
+<!-- ============ TIPS ============ -->
+<section class="tab" id="tips" role="tabpanel">
+ <p class="lead">Practical tips, facts and myths. Tap a card to turn it.</p>
+ <div class="seg" id="tFil"></div>
+ <div class="flip" id="tCards"></div>
+ <h2 class="sub">Overhang checklist</h2>
+ <ul class="check" id="tChk"></ul><p class="why" id="tChkN"></p>
+</section>
+
+<!-- ============ CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <p class="lead">Each claim in the source PDF "Overhang Door Window" checked. <span class="st ok">Correct</span> agrees; <span class="st fix">Corrected</span> wrong or misleading; <span class="st up">Added</span> missing; <span class="st ver">Verify</span> not confirmed against an official text.</p>
+ <div class="scroll"><table class="src stack"><thead><tr><th>PDF says</th><th>Correct statement</th><th>Status</th></tr></thead><tbody id="srcBody"></tbody></table></div>
+</section>
+
+<!-- ============ DOCS ============ -->
+<section class="tab" id="docs" role="tabpanel">
+ <p class="lead">Rules and standards that touch an overhang.</p>
+ <div class="scroll"><table class="codes stack"><thead><tr><th>Document</th><th>What it controls</th><th>Status on 6 Dec 2026</th></tr></thead><tbody>
+  <tr><td>QCVN 04-3:2026/BXD</td><td>Shading credit for horizontal shades: factor A on the SHGC limit by projection factor (Table 2), for buildings of 2,500 m² or more.</td><td>In force 1 Feb 2027 (Circular 61/2026/TT-BXD); QCVN 09:2017/BXD until then.</td></tr>
+  <tr><td>QCVN 01:2026/BXD</td><td>Projections past the red line follow local rules; never past it where the building is set back (cl. 2.5.7).</td><td>In force 1 Jan 2027 (Circular 46/2026/TT-BXD); QCVN 01:2021/BXD until then.</td></tr>
+  <tr><td>Hanoi Decision 73/2024/QĐ-UBND</td><td>Projection limits by road width; nothing below 3.5 m.</td><td>In force since 10 Jan 2025.</td></tr>
+  <tr><td>HCMC Decision 81/2026/QĐ-UBND</td><td>Ho Chi Minh City architecture rules, including projections.</td><td>In force since 29 Oct 2026 <span class="flag">Verify</span> figures.</td></tr>
+  <tr><td>TCVN 5574:2018</td><td>Design of concrete and reinforced concrete structures: cover, anchorage, crack and deflection limits for the cantilever.</td><td>In force.</td></tr>
+  <tr><td>TCVN 2737:2023</td><td>Loads and actions: self-weight, maintenance load, and wind uplift on projecting elements.</td><td>In force (replaced TCVN 2737:1995).</td></tr>
+  <tr><td>Civil Code 2015, Art. 252</td><td>Rainwater from a roof or overhang must not fall onto the neighbour's land.</td><td>In force.</td></tr>
+ </tbody></table></div>
+ <div class="links">
+  <div class="lk"><h3>Regulations</h3><ul>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/61-bxd.signed.pdf" target="_blank" rel="noopener noreferrer">Circular 61/2026/TT-BXD, QCVN 04-3:2026/BXD</a></li>
+   <li><a href="https://hethongphapluat.com/quyet-dinh-73-2024-qd-ubnd-ve-quy-che-quan-ly-kien-truc-thanh-pho-ha-noi.html" target="_blank" rel="noopener noreferrer">Hanoi Decision 73/2024/QĐ-UBND</a></li>
+  </ul></div>
+  <div class="lk"><h3>Sister pages</h3><ul>
+   <li><a href="../facades/" target="_blank" rel="noopener noreferrer">Facade Design: shading and composition</a></li>
+   <li><a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation and Orientation: sun paths</a></li>
+   <li><a href="../setback/" target="_blank" rel="noopener noreferrer">Setback Explorer: red line and zones</a></li>
+   <li><a href="../components/" target="_blank" rel="noopener noreferrer">Building Components: lintels and roofs</a></li>
+  </ul></div>
+ </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz"><div class="why" id="qN"></div><div class="progress"><div id="qP"></div></div><div class="q" id="qQ"></div><div id="qO"></div><div id="qF"></div><button class="btn dark" id="qNext" hidden>Next question</button></div>
+</section>
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> Source PDF "Overhang Door Window"; QCVN 04-3:2026/BXD; QCVN 01:2026/BXD; Hanoi Decision 73/2024/QĐ-UBND; HCMC Decision 81/2026/QĐ-UBND; TCVN 5574:2018; TCVN 2737:2023; Civil Code 2015. Sun positions by the standard declination and hour-angle formulas.</p>
+ <p style="margin:0">Checked on 6 Dec 2026. This page is a learning aid, not a structural design. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const f1=v=>(Math.round(v*10)/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=v=>(Math.round(v*100)/100).toFixed(2);
+const VER='<span class="flag">Verify</span>',PRA='<span class="tag typ">Practice</span>',REQ=t=>`<span class="tag req">${t}</span>`;
+const DRAW={},INIT=[];
+/* svg helpers: S(w,h) returns builder; dimension line with ticks */
+const NS='http://www.w3.org/2000/svg';
+const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o}>${t}</text>`;
+const dimH=(x1,x2,y,t,c='var(--red)')=>`<g stroke="${c}" stroke-width="2"><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/><line x1="${x1}" y1="${y-7}" x2="${x1}" y2="${y+7}"/><line x1="${x2}" y1="${y-7}" x2="${x2}" y2="${y+7}"/></g><text x="${(x1+x2)/2}" y="${y-8}" text-anchor="middle" font-size="17" font-weight="bold" fill="${c}" class="halo">${t}</text>`;
+const dimV=(x,y1,y2,t,c='var(--red)',side=1)=>`<g stroke="${c}" stroke-width="2"><line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/><line x1="${x-7}" y1="${y1}" x2="${x+7}" y2="${y1}"/><line x1="${x-7}" y1="${y2}" x2="${x+7}" y2="${y2}"/></g><text x="${x+side*10}" y="${(y1+y2)/2+6}" text-anchor="${side>0?'start':'end'}" font-size="17" font-weight="bold" fill="${c}" class="halo">${t}</text>`;
+const seg=(id,opts,val,cb)=>{const el=$(id);el.setAttribute('role','radiogroup');el.innerHTML=opts.map(o=>`<button role="radio" data-v="${o[0]}" aria-checked="${o[0]==val}">${o[1]}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(q=>q.setAttribute('aria-checked',q===b));cb(b.dataset.v)})};
+const rng=(id,cb)=>{const r=$(id),n=$(id+'n');const go=v=>{r.value=v;if(n)n.value=v;cb(+v)};r.addEventListener('input',()=>go(r.value));if(n)n.addEventListener('change',()=>go(clamp(+n.value,+r.min,+r.max)));};
+/* ================= SHARED SUN + ENERGY TABLES (same as Ventilation page) ================= */
+const R=Math.PI/180;
+const T1=[[20,.90,.90,.80],[30,.64,.70,.58],[40,.50,.56,.46],[50,.40,.45,.38],[60,.33,.39,.32],[70,.27,.33,.27],[80,.23,.28,.23],[90,.20,.25,.20],[100,.17,.22,.17]];
+const T2=[[0.1,1.23,1.20,1.09],[0.2,1.43,1.39,1.19],[0.3,1.56,1.39,1.30],[0.4,1.64,1.39,1.41],[0.5,1.69,1.39,1.54],[0.6,1.75,1.39,1.64],[0.7,1.79,1.39,1.75],[0.8,1.82,1.39,1.85],[0.9,1.85,1.39,1.96],[1.0,1.85,1.39,2.08]];
+const col=o=>o==='North'?1:o==='South'?2:3;
+function shgcMax(wwr,o){const c=col(o);if(wwr<=20)return T1[0][c];for(let i=1;i<T1.length;i++){if(wwr<=T1[i][0]){const a=T1[i-1],b=T1[i],t=(wwr-a[0])/(b[0]-a[0]);return a[c]+t*(b[c]-a[c])}}return T1[T1.length-1][c]}
+function factorA(pf,o){if(pf<0.1)return 1;const c=col(o);let row=T2[0];T2.forEach(r=>{if(pf>=r[0]-1e-9)row=r});return row[c]}
+const norm=a=>((a%360)+360)%360,adiff=(a,b)=>{const d=Math.abs(norm(a)-norm(b));return Math.min(d,360-d)};
+const q04=az=>adiff(az,0)<=22.5?'North':adiff(az,180)<=22.5?'South':'Other';
+const decl=n=>23.45*Math.sin(R*360*(284+n)/365);
+function sun(lat,n,h){const d=decl(n)*R,p=lat*R,H=(h-12)*15*R;const sa=Math.sin(p)*Math.sin(d)+Math.cos(p)*Math.cos(d)*Math.cos(H);const alt=Math.asin(clamp(sa,-1,1));const E=-Math.cos(d)*Math.sin(H),N=Math.cos(p)*Math.sin(d)-Math.sin(p)*Math.cos(d)*Math.cos(H);return{alt:alt/R,az:norm(Math.atan2(E,N)/R)}}
+const MDAY=[15,46,74,105,135,166,196,227,258,288,319,349],MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const CITIES={hcm:['Ho Chi Minh City',10.8],dn:['Da Nang',16.05],hn:['Hanoi',21.0]};
+const DIRN=a=>['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(norm(a)/22.5)%16];
+const li=(c,t,r)=>`<li class="${c}"><i>${c==='ok'?'✓':c==='bad'?'✕':c==='ref'?'!':'i'}</i><span>${t}${r?`<small>${r}</small>`:''}</span></li>`;
+const GL='#9cc7df';
+
+const J={city:'hn',r:13,s:3,b:0,p:1.2,z:3.6};
+function hnLim(r){return r<12?0.9:r<=19?1.2:1.4}
+function rules(){const svg=$('svJ'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+ let lim,src;if(J.b>0){lim=0;src='Set back: nothing may pass the red line; balconies may project up to 1.4 m beyond the construction line inside the setback.'}
+ else if(J.city==='hn'){lim=Math.min(hnLim(J.r),Math.max(0,J.s-1));src=`Hanoi Decision 73/2024: ${f1(hnLim(J.r))} m for a ${f1(J.r)} m road, and no more than the sidewalk less 1.0 m (${f2(Math.max(0,J.s-1))} m).`}
+ else{lim=Math.min(hnLim(J.r),Math.max(0,J.s-1));src=`HCMC Decision 81/2026 sets its own figures, not confirmed here ${VER}. Shown with the commonly cited national table (0.9 / 1.2 / 1.4 m) and the sidewalk less 1.0 m.`}
+ const past=Math.max(0,J.p-J.b),okH=J.z>=3.5,okP=past<=lim+1e-9,inSet=J.b>0?J.p<=J.b+1e-9&&J.p<=1.4+1e-9:true;
+ $('jBig').textContent=f2(lim)+' m';$('jBig').className='big'+(okH&&okP&&inSet?' zero':'');
+ $('jVer').innerHTML=src+'<ul class="chk" style="margin-top:10px">'+li(okH?'ok':'bad',`Underside ${f1(J.z)} m above the sidewalk (at least 3.5 m)`,'QCVN 01; Decision 73/2024')+(J.b>0?li(inSet?'ok':'bad',`Projection ${f2(J.p)} m in a ${f1(J.b)} m setback: ${J.p>J.b?'passes the red line':J.p>1.4?'more than 1.4 m':'inside the setback'}`,'QCVN 01:2026, 2.5.7'):li(okP?'ok':'bad',`Projection ${f2(J.p)} m past the red line against ${f2(lim)} m allowed`,J.city==='hn'?'Decision 73/2024':'Verify locally'))+li('inf','A balcony over the sidewalk may not be enclosed into a room or loggia','QCVN 01; city rules')+'</ul>';
+ const k=Math.min((W-60)/(J.s+J.b+6),(H-80)/8),gy=H-40,rl=30+(J.s+1.5)*k,X=m=>rl+m*k,Y=m=>gy-m*k;
+ let o=`<rect x="0" y="${gy}" width="${rl}" height="40" fill="var(--road)" opacity=".5"/><rect x="${rl-J.s*k}" y="${gy-6}" width="${J.s*k}" height="6" fill="var(--soil)"/><rect x="${rl}" y="${gy}" width="${W-rl}" height="40" fill="var(--soil)" opacity=".4"/>`;
+ o+=`<line x1="${rl}" y1="20" x2="${rl}" y2="${gy+40}" stroke="var(--red)" stroke-width="2" stroke-dasharray="10 5"/><text x="${rl+6}" y="34" font-size="15" fill="var(--red)">red line</text>`;
+ o+=`<rect x="${X(J.b)}" y="${Y(7.5)}" width="${W-X(J.b)}" height="${7.5*k}" fill="var(--bldg)" stroke="var(--ink)" stroke-width="2"/>`;
+ if(J.b>0)o+=`<text x="${X(J.b)+6}" y="${Y(7.5)-8}" font-size="15" fill="var(--blue)">construction line</text>`;
+ const bx=X(J.b)-J.p*k;o+=`<rect x="${bx}" y="${Y(J.z+0.15)}" width="${J.p*k}" height="${0.15*k}" fill="var(--amber)"/><line x1="${bx}" y1="${Y(J.z+0.15)}" x2="${bx}" y2="${Y(J.z+1.25)}" stroke="var(--ink)" stroke-width="2"/>`;
+ o+=dimV(bx-10,Y(0),Y(J.z),`${f1(J.z)} m`,okH?'var(--ok)':'var(--red)',-1);o+=dimH(bx,X(J.b),Y(J.z+1.25)-12,`${f2(J.p)} m`,okP&&inSet?'var(--ok)':'var(--red)');
+ if(J.b===0&&lim>0)o+=`<rect x="${rl-lim*k}" y="${Y(J.z+0.15)-3}" width="${lim*k}" height="3" fill="var(--ok)"/>`;
+ o+=`<text x="${rl-J.s*k/2}" y="${gy+24}" font-size="15" text-anchor="middle" fill="var(--ink)">sidewalk ${f1(J.s)} m</text><text x="20" y="${gy+24}" font-size="15" fill="var(--bg)">road</text><circle cx="${rl-J.s*k+0.6*k}" cy="${Y(1.6)}" r="${0.12*k}" fill="var(--mute)"/><line x1="${rl-J.s*k+0.6*k}" y1="${Y(1.48)}" x2="${rl-J.s*k+0.6*k}" y2="${Y(0)}" stroke="var(--mute)" stroke-width="${0.1*k}"/>`;
+ svg.innerHTML=o}
+/* ================= SIZER ================= */
+const O={city:'hn',az:180,w:1.6,h:1.6,g:0.15,d:0.6,e:0.3,sea:'hot',hrs:'day',mon:5,hr:11};
+const SEAS={hot:['Hot months',[4,5,6,7,8,9]],all:['All year',[1,2,3,4,5,6,7,8,9,10,11,12]],dry:['Dry season (south)',[1,2,3,4]]};
+const HRS={day:['8:00 to 16:00',8,16],am:['Morning 7 to 12',7,12],pm:['Afternoon 12 to 17',12,17]};
+function geo(city,az,mon,h){const s=sun(CITIES[city][1],MDAY[mon-1],h),g=((s.az-az+540)%360)-180;if(s.alt<=0||Math.abs(g)>=90)return{s,g,on:false};return{s,g,on:true,vsa:Math.atan(Math.tan(s.alt*R)/Math.cos(g*R))/R}}
+function shadeMask(r,D,E,N=24){/* rows of [x0,x1] sunlit segments, row i at depth (i+.5)/N*h below the head */const rows=[];let sh=0;
+ for(let i=0;i<N;i++){const y=O.g+(i+.5)/N*O.h;const seg=[];let st=null;for(let j=0;j<N;j++){const x=(j+.5)/N*O.w;let shaded=true;
+  if(r.on){const t=y/Math.tan(r.vsa*R);const xs=x-t*Math.tan(r.g*R);shaded=t<=D&&xs>=-E&&xs<=O.w+E}
+  if(shaded)sh++;else{if(st===null)st=j}if((shaded||j===N-1)&&st!==null){seg.push([st/N*O.w,(shaded?j:j+1)/N*O.w]);st=null}}rows.push(seg)}
+ return{rows,frac:sh/(N*N)}}
+function shadeFrac(r,D,E){return r.on?shadeMask(r,D,E,16).frac:1}
+function need(){let D=0,E=0,imp=false,worst=null;const sh=HRS[O.hrs];
+ SEAS[O.sea][1].forEach(m=>{for(let h=sh[1];h<=sh[2];h+=0.5){const r=geo(O.city,O.az,m,h);if(!r.on)continue;
+  if(r.vsa<12){imp=true;continue}const dd=(O.h+O.g)/Math.tan(r.vsa*R);if(dd>D){D=dd;worst={m,h,vsa:r.vsa}}const ee=dd*Math.tan(Math.abs(r.g)*R);if(ee>E)E=ee}});
+ return{D,E,imp,worst}}
+function size(){const svg=$('svO'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const r=geo(O.city,O.az,O.mon,O.hr),fr=shadeFrac(r,O.d,O.e),n=need();
+ const totH=O.h+O.g+1.4,k=Math.min((W*0.42-80)/(Math.max(O.d,0.6)+0.6),(H-90)/totH,(W*0.5-60)/(O.w+2*Math.max(O.e,0.3)+0.6));
+ const gy=H-50,Y=m=>gy-m*k,sill=0.9,top=sill+O.h,oy=top+O.g;
+ // section (left)
+ const wx=W*0.42;let o=`<text x="20" y="28" font-size="18" font-weight="bold" fill="var(--ink)">Section</text><text x="${W*0.5}" y="28" font-size="18" font-weight="bold" fill="var(--ink)">Elevation, looking at the wall</text>`;
+ o+=`<line x1="10" y1="${gy}" x2="${W*0.46}" y2="${gy}" stroke="var(--ink)" stroke-width="2"/>`;
+ o+=`<rect x="${wx}" y="${Y(oy+0.6)}" width="${0.22*k}" height="${(oy+0.6)*k}" fill="#c9ccc8" stroke="var(--ink)"/><rect x="${wx+0.05*k}" y="${Y(top)}" width="${0.1*k}" height="${O.h*k}" fill="${GL}" stroke="var(--ink)"/>`;
+ if(O.d>0)o+=`<rect x="${wx-O.d*k}" y="${Y(oy+0.1)}" width="${O.d*k+0.22*k}" height="${0.1*k}" fill="#8a8f8a"/>`;
+ if(r.on){const ang=r.vsa*R,L=Math.max(W*0.3,200);const tx=wx-O.d*k,ty=Y(oy);const hy=ty+(O.d*k)*Math.tan(ang);
+  o+=`<polygon points="${tx},${ty} ${wx},${hy} ${wx},${ty}" fill="var(--ink)" opacity=".15"/><line x1="${tx-L*Math.cos(ang)}" y1="${ty-L*Math.sin(ang)}" x2="${wx}" y2="${hy}" stroke="var(--amber)" stroke-width="3"/><circle cx="${Math.max(16,tx-L*Math.cos(ang))}" cy="${Math.max(40,ty-L*Math.sin(ang))}" r="12" fill="var(--amber)"/>`;
+  o+=`<text x="${tx-10}" y="${ty+24}" text-anchor="end" font-size="15" fill="var(--amber)" class="halo">VSA ${f0(r.vsa)}°</text>`}
+ o+=dimH(wx-O.d*k,wx,Y(oy+0.1)-12,`${f2(O.d)} m`,'var(--ink)')+dimV(wx+0.22*k+14,Y(top),Y(sill),`${f2(O.h)} m`,'var(--blue)',1)+(O.g>0?dimV(wx+0.22*k+14,Y(oy),Y(top),`${f2(O.g)}`,'var(--mute)',1):'');
+ // elevation (right)
+ const ex=W*0.5+Math.max(O.e,0.3)*k+20;o+=`<line x1="${W*0.48}" y1="${gy}" x2="${W}" y2="${gy}" stroke="var(--ink)" stroke-width="2"/><rect x="${W*0.48}" y="${Y(oy+0.6)}" width="${W*0.52-10}" height="${(oy+0.6)*k}" fill="var(--bldg)" opacity=".5"/>`;
+ o+=`<rect x="${ex}" y="${Y(top)}" width="${O.w*k}" height="${O.h*k}" fill="${GL}" stroke="var(--ink)" stroke-width="1.5"/>`;
+ if(r.on&&fr<1){const m=shadeMask(r,O.d,O.e),N=m.rows.length;m.rows.forEach((sg,i)=>sg.forEach(([x0,x1])=>{o+=`<rect x="${ex+x0*k}" y="${Y(top)+i/N*O.h*k}" width="${(x1-x0)*k}" height="${O.h*k/N+0.5}" fill="var(--amber)" opacity=".8"/>`}))}
+ if(O.d>0)o+=`<rect x="${ex-O.e*k}" y="${Y(oy+0.1)}" width="${(O.w+2*O.e)*k}" height="${0.1*k}" fill="#8a8f8a"/>`;
+ o+=dimH(ex,ex+O.w*k,Y(sill)+20,`${f2(O.w)} m`,'var(--blue)');if(O.e>0)o+=dimH(ex+O.w*k,ex+(O.w+O.e)*k,Y(oy+0.1)-12,`${f2(O.e)}`,'var(--ink)');
+ svg.innerHTML=o;
+ const pf=O.d/(O.h+O.g),oq=q04(O.az),A=factorA(pf,oq);
+ $('oBig').textContent=n.D>2.5?'> 2.5 m':f2(n.D)+' m';$('oBig').className='big'+(n.D<=O.d+1e-6&&!n.imp?' zero':'');
+ $('oVer').innerHTML=`${n.worst?`Worst case mid-${MON[n.worst.m-1]} at ${Math.floor(n.worst.h)}:${n.worst.h%1?'30':'00'}, VSA ${f0(n.worst.vsa)}°. `:'The sun never reaches this face in those hours. '}Side extension needed: <b>${n.E>2?'> 2 m':f2(n.E)+' m'}</b> each side.${n.imp?' <b>Some hours have the sun under 12° above the face: no practical overhang can stop it; add fins, a screen or planting.</b>':''}${n.D>1.5?' Over 1.5 m an overhang darkens the room and costs a lot: combine a shorter one with fins or a louvre.':''}`;
+ const c=[];c.push(li(fr>=0.999?'ok':'ref',`At ${Math.floor(O.hr)}:${String(Math.round(O.hr%1*60)).padStart(2,'0')} mid-${MON[O.mon-1]}: ${r.on?`${f0(fr*100)} % of the glass in shade`:'no sun on this face'}`,'Section and elevation'));
+ c.push(li(O.g<=0.1*(O.h+O.g)+1e-9?'ok':'ref',`PF = ${f2(O.d)} ÷ ${f2(O.h+O.g)} = ${f2(pf)}; factor A = ${f2(A)} for a ${oq==='Other'?'east or west':oq.toLowerCase()} face${O.g>0.1*(O.h+O.g)?'. The shade sits more than 10 % of the height above the glass: QCVN 04-3 gives no credit unless it is lowered':''}`,'QCVN 04-3:2026, Table 2'));
+ if(oq==='Other')c.push(li('ref','East and west faces: low sun in the early morning and late afternoon slides under any overhang. Use fins or a screen as well','Practice'));
+ c.push(li('inf','Rain: a 0.6 m overhang 0.2 m above the head keeps most vertical rain off the frame; wind-driven monsoon rain needs a deeper one or good window seals','Practice'));
+ $('oChk').innerHTML=c.join('');
+ // bars
+ let b='',l='';for(let h=6;h<=18;h++){const g=geo(O.city,O.az,O.mon,h),f=shadeFrac(g,O.d,O.e);b+=`<div title="${h}:00"><span class="${g.on&&f<0.999?'sun':''}" style="height:${g.on?Math.max(4,f*100):100}%;${g.on?'':'background:var(--line)'}"></span></div>`;l+=`<span>${h}</span>`}
+ $('oBars').innerHTML=b;$('oLab').innerHTML=l;$('oMN').textContent=MON[O.mon-1]}
+function sizeUI(){seg('oCity',Object.entries(CITIES).map(([k,v])=>[k,v[0]]),O.city,v=>{O.city=v;size()});seg('oSea',Object.entries(SEAS).map(([k,v])=>[k,v[0]]),O.sea,v=>{O.sea=v;size()});seg('oHrs',Object.entries(HRS).map(([k,v])=>[k,v[0]]),O.hrs,v=>{O.hrs=v;size()});
+ const b=(id,k,fm)=>{const r=$(id);const go=()=>{O[k]=+r.value;$(id+'T').textContent=fm(O[k]);size()};r.addEventListener('input',go);$(id+'T').textContent=fm(O[k])};
+ b('oAz','az',v=>`${v}° (${DIRN(v)})`);b('oW','w',v=>f1(v)+' m');b('oH','h',v=>f2(v)+' m');b('oG','g',v=>f2(v)+' m');b('oD','d',v=>f2(v)+' m');b('oE','e',v=>f2(v)+' m');b('oMon','mon',v=>MON[v-1]);b('oHr','hr',v=>`${Math.floor(v)}:${String(Math.round(v%1*60)).padStart(2,'0')}`);
+ $('oApply').addEventListener('click',()=>{const n=need();O.d=Math.min(2,Math.ceil(n.D*20)/20);O.e=Math.min(1.5,Math.ceil(n.E*20)/20);$('oD').value=O.d;$('oE').value=O.e;$('oDT').textContent=f2(O.d)+' m';$('oET').textContent=f2(O.e)+' m';size()})}
+DRAW.size=size;INIT.push(sizeUI);
+
+/* ================= DETAIL ================= */
+const Dt={type:'lin',L:0.8,wall:0.22,top:'mem'};
+function detail(){const svg=$('svD'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+ const L=Dt.L*1000,wt=Dt.wall*1000,hr=Math.max(80,Math.ceil(L/10/10)*10),ht=Math.max(60,Math.round(hr*0.7/10)*10),lin=Math.max(200,Math.round((Dt.type==='sep'?220:250)/10)*10);
+ const k=Math.min((W-200)/(L+wt+600),(H-80)/(lin+900)),wx=W-140-wt*k-300*k,y0=80,X=m=>wx-m*k,Y=m=>y0+m*k;
+ let o='';const conc='#c9ccc8',brick='#d9a48a';
+ // wall above and below
+ o+=`<rect x="${wx}" y="${Y(-60)}" width="${wt*k}" height="${(Dt.type==='sep'?60:60)*k}" fill="${brick}" stroke="var(--ink)"/>`;
+ const lt=Dt.type==='sep'?380:0;// lintel offset below overhang for separate type
+ o+=`<rect x="${wx}" y="${Y(lt)}" width="${wt*k}" height="${lin*k}" fill="${conc}" stroke="var(--ink)"/>`;
+ o+=`<rect x="${wx+wt*k*0.25}" y="${Y(lt+lin)}" width="${wt*k*0.5}" height="${500*k}" fill="${GL}" stroke="var(--ink)"/><text x="${wx+wt*k/2}" y="${Y(lt+lin+300)}" font-size="14" text-anchor="middle" fill="var(--ink)" class="halo">window</text>`;
+ if(Dt.type==='sep')o+=`<rect x="${wx}" y="${Y(hr)}" width="${wt*k}" height="${(lt-hr)*k}" fill="${brick}" stroke="var(--ink)"/>`;
+ // cantilever plate: root at wall face x=0 top y=0 thickness hr; tip at x=L thickness ht; top falls 1.5%
+ const fall=L*0.015,rb=Dt.type==='sep'?hr:hr;const pts=[[0,0],[L,fall],[L,fall+ht],[0,rb]];
+ o+=`<polygon points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="${conc}" stroke="var(--ink)" stroke-width="1.5"/>`;
+ if(Dt.type==='up')o+=`<rect x="${X(L)}" y="${Y(fall-100)}" width="${60*k}" height="${(100+ht)*k}" fill="${conc}" stroke="var(--ink)"/>`;
+ // drip groove
+ o+=`<rect x="${X(L-40)}" y="${Y(fall+ht)-1}" width="${15*k}" height="${Math.max(4,15*k)}" fill="var(--paper)" stroke="var(--red)"/>`;
+ // rebar top
+ const c=30;o+=`<path d="M${X(L-c)} ${Y(fall+c+10)} L${X(L-c)} ${Y(fall+c)} L${X(0)} ${Y(c)} L${X(-wt+c)} ${Y(c)} L${X(-wt+c)} ${Y(Dt.type==='sep'?hr-c:lin+lt-c)}" stroke="var(--red)" stroke-width="3" fill="none"/>`;
+ // membrane
+ if(Dt.top==='mem')o+=`<path d="M${X(L)} ${Y(fall-4)} L${X(0)} ${Y(-4)} L${X(0)} ${Y(-180)}" stroke="var(--blue)" stroke-width="3" fill="none"/>`;
+ if(Dt.top==='tile')o+=`<path d="M${X(L)} ${Y(fall-30)} L${X(0)} ${Y(-30)}" stroke="#a9452a" stroke-width="${Math.max(3,30*k)}" fill="none"/>`;
+ // arrow fall
+ o+=`<text x="${X(L/2)}" y="${Y(-110)}" text-anchor="middle" font-size="16" fill="var(--blue)" class="halo">i = 1 to 2 % →</text>`;
+ o+=dimH(X(L),X(0),Y(-260),`${f0(L)} mm`,'var(--ink)');o+=dimV(X(0)+wt*k+30,Y(0),Y(rb),`${hr} root`,'var(--red)',1);o+=dimV(X(L)-24,Y(fall),Y(fall+ht),`${ht} tip`,'var(--red)',-1);
+ o+=`<text x="${X(L-40)}" y="${Y(fall+ht)+30}" font-size="15" fill="var(--red)" class="halo">drip groove 15 × 15</text><text x="${X(L*0.5)}" y="${Y(fall+ht)+54}" font-size="15" fill="var(--red)" class="halo">top bars, cover ≥ 20 to 30</text>`;
+ o+=`<text x="${wx+wt*k+12}" y="${Y(lt+lin/2)}" font-size="15" fill="var(--ink)">lintel ${lin}</text>`;
+ svg.innerHTML=o;
+ $('dBig').textContent=hr+' mm';$('dVer').innerHTML=`Tip ${ht} mm. Span-to-root ratio ${f1(L/hr)} : 1 (keep at or below about 10 for a cantilever slab). Top bars Ø${L>1200?10:8} at ${L>1200?150:200} mm, distribution bars Ø6 at 250 mm.`;
+ const ch=[];ch.push(li('inf','Main bars at the TOP: a cantilever is in tension on its upper face. Bars at the bottom are the most common and most dangerous site error','TCVN 5574:2018; practice'));
+ ch.push(li(Dt.type==='sep'?'ref':'ok',Dt.type==='sep'?'Separate overhang: anchor the bars into a beam or a slab, never into brick only; the back-span or beam must resist the overturning moment':'Cast with the lintel: the lintel carries the overturning moment as torsion; extend its bearing at least 200 mm into the wall each side','Practice'));
+ ch.push(li(L<=1200?'ok':'ref',`Depth ${f0(L)} mm${L>1200?': beyond about 1.2 m use a beam-supported slab or steel brackets, and check deflection and wind uplift':''}`,'TCVN 5574:2018, TCVN 2737:2023'));
+ ch.push(li('inf','Fall 1 to 2 % away from the wall, drip groove 15 to 20 mm wide about 30 to 50 mm in from the edge so water cannot run back to the wall','Source PDF; practice'));
+ ch.push(li(Dt.top==='none'?'bad':'ok',Dt.top==='mem'?'Waterproofing membrane turned up the wall 150 to 200 mm under a flashing or into a chase':Dt.top==='tile'?'Tiles on a screed laid to fall, with a membrane below and upstand at the wall':'Bare concrete top: cracks let water reach the bars; add a membrane or a waterproof coating','Practice'));
+ ch.push(li('inf','Cover to bars of exposed outdoor concrete: 20 mm is too little near the coast; use 30 mm or more','TCVN 5574:2018 '+VER));
+ $('dChk').innerHTML=ch.join('')}
+function detailUI(){seg('dType',[['lin','With lintel, flat'],['up','With lintel, upstand'],['sep','Separate from lintel']],Dt.type,v=>{Dt.type=v;detail()});seg('dTop',[['mem','Membrane'],['tile','Tiles'],['none','Bare']],Dt.top,v=>{Dt.top=v;detail()});
+ const b=(id,k,fm)=>{const r=$(id);const go=()=>{Dt[k]=+r.value;$(id+'T').textContent=fm(Dt[k]);detail()};r.addEventListener('input',go);$(id+'T').textContent=fm(Dt[k])};b('dL','L',v=>f0(v*1000)+' mm');b('dWall','wall',v=>f0(v*1000)+' mm')}
+DRAW.detail=detail;INIT.push(detailUI);
+
+/* ================= TYPES ================= */
+const TY=[
+ ['rc','Reinforced concrete, simple rectangular','mat','The Vietnamese standard: cast with the lintel or the slab. Cheap, fire-safe, lasts the life of the building.','Heavy; needs a waterproof top and a drip. Keep under 1.2 m.',s=>`<rect x="150" y="60" width="30" height="100" fill="#c9ccc8" stroke="currentColor"/><polygon points="40,70 150,70 150,82 40,78" fill="#8a8f8a"/>`],
+ ['tim','Traditional timber','mat','Timber brackets and boards or tiles; warm and repairable, common on traditional and resort houses.','Treat against termites; keep the end grain covered; combustible.',s=>`<rect x="150" y="60" width="30" height="100" fill="#c9ccc8"/><path d="M40 75 L150 60 M70 71 L150 100" stroke="#a8743f" stroke-width="8"/>`],
+ ['gls','Glass canopy on steel','mat','Laminated glass on stainless or steel arms or rods: light and modern at entrances.','Must be laminated (heat-strengthened or toughened plies) so broken glass stays up; clean often.',s=>`<rect x="150" y="60" width="30" height="100" fill="#c9ccc8"/><line x1="40" y1="70" x2="150" y2="66" stroke="#4fb3f0" stroke-width="6"/><line x1="60" y1="70" x2="150" y2="30" stroke="currentColor" stroke-width="2"/>`],
+ ['stl','Steel frame with sheet or polycarbonate','mat','Fast and light, bolted to the wall; used where a cantilever slab is not possible or for later additions.','Galvanise and paint; polycarbonate yellows and gets loud in rain.',s=>`<rect x="150" y="60" width="30" height="100" fill="#c9ccc8"/><path d="M40 72 L150 64 L150 110 Z" fill="none" stroke="currentColor" stroke-width="3"/>`],
+ ['ren','Classical, with mouldings and brackets','des','Renaissance-style cornice or pediment over the opening, with brackets (con sơn) and mouldings.','Heavier and costly; mouldings collect dirt and need drips of their own.',s=>`<rect x="150" y="60" width="30" height="100" fill="#c9ccc8"/><path d="M50 70 L150 50 L150 74 Z" fill="#e7e1d6" stroke="currentColor"/><path d="M110 76 q20 0 20 20 h20" fill="none" stroke="currentColor" stroke-width="3"/>`],
+ ['tile','Tiled canopy (mái ngói)','des','A small pitched roof of clay tiles on a concrete or timber base: the PDF\'s "paddle sofa with tiled panel".','Pitch 30 to 40° for clay tiles; fix every tile in typhoon areas.',s=>`<rect x="150" y="60" width="30" height="100" fill="#c9ccc8"/><polygon points="40,90 150,50 150,62 40,98" fill="#a9452a"/>`],
+ ['iron','Modern wrought-iron or aluminium','des','Decorative iron or aluminium frame with glass or polycarbonate; common on townhouse doors.','Rust at welds; powder-coat after galvanising.',s=>`<rect x="150" y="60" width="30" height="100" fill="#c9ccc8"/><path d="M40 70 Q95 40 150 66" fill="none" stroke="currentColor" stroke-width="4"/><path d="M60 64 L150 90 M90 58 L150 80" stroke="currentColor"/>`],
+ ['comb','Combined with the roof','des','The roof eave or slab extended to shade the openings below: one move, no extra element.','Deep eaves need wind-uplift design (TCVN 2737:2023).',s=>`<rect x="150" y="60" width="30" height="100" fill="#c9ccc8"/><polygon points="20,52 180,40 180,52 20,62" fill="#8a8f8a"/>`],
+ ['lou','Aluminium louvre or fin canopy','des','Blades at an angle let light and air through and block the sun: lighter than a solid slab.','Blades do not stop rain unless they overlap; design for wind.',s=>`<rect x="150" y="60" width="30" height="100" fill="#c9ccc8"/>${[50,75,100,125].map(x=>`<line x1="${x}" y1="74" x2="${x+16}" y2="62" stroke="currentColor" stroke-width="4"/>`).join('')}`],
+ ['aw','Retractable fabric awning','des','Opens in the sun, folds away in storms; good for shopfronts and cafés.','Must be retracted in high wind; fabric lasts 5 to 10 years.',s=>`<rect x="150" y="60" width="30" height="100" fill="#c9ccc8"/><polygon points="40,100 150,62 150,70 50,104" fill="#c8191e"/>`]];
+function typesUI(){seg('tyF',[['all','All'],['mat','By material'],['des','By design']],'all',v=>dr(v));const dr=f=>{$('tyG').innerHTML=TY.filter(t=>f==='all'||t[2]===f).map(t=>`<div class="tg"><svg viewBox="0 0 220 170" style="color:var(--ink)">${t[5]()}<line x1="0" y1="160" x2="220" y2="160" stroke="currentColor"/></svg><div><h3>${t[1]}</h3><p style="margin:0 0 6px">${t[3]}</p><p style="margin:0;color:var(--mute)">${t[4]}</p></div></div>`).join('')};dr('all')}
+INIT.push(typesUI);
+
+/* ================= RULES ================= */
+function rulesUI(){seg('jCity',[['hn','Hanoi'],['hcm','Ho Chi Minh City']],J.city,v=>{J.city=v;rules()});
+ const b=(id,k)=>{const r=$(id);const go=()=>{J[k]=+r.value;$(id+'T').textContent=f2(J[k])+' m';rules()};r.addEventListener('input',go);$(id+'T').textContent=f2(J[k])+' m'};['jR','jS','jB','jP','jZ'].forEach((id,i)=>b(id,'rsbpz'[i]))}
+DRAW.rules=rules;INIT.push(rulesUI);
+
+/* ================= DATA ================= */
+const TIPS=[
+ ['t','Size for the hot months, not all year','In Hanoi a little winter sun through a south window is welcome; size the overhang for April to September.','Sizing'],
+ ['f','South faces are the easy ones','In the north of Vietnam the midday sun on a south face is high, so a 0.5 to 0.7 m overhang shades a 1.6 m window for most of the hot season.','Sun'],
+ ['m','A deep overhang works on every face','On east and west faces the sun is low in the morning and afternoon: even a 2 m overhang lets it in. Add fins or a screen.','Sun'],
+ ['f','In the south, north faces get summer sun','Ho Chi Minh City is at 10.8° N: from about late April to mid-August the sun is north of overhead at noon, so north windows need shade too.','Sun'],
+ ['t','Extend it past the window','The shadow slides sideways when the sun is off the normal; run the overhang 0.2 to 0.5 m past each side.','Sizing'],
+ ['t','Bars at the top','A cantilever cracks on its top face. Check the bars are at the top before every pour.','Structure'],
+ ['m','A small overhang needs no drip','Without a drip, water runs back along the soffit and down the wall and window frame, staining and leaking.','Detail'],
+ ['t','Keep the gap small','The higher the overhang above the window head, the deeper it must be. QCVN 04-3 only credits a shade within 10 % of the height above the glass.','Sizing'],
+ ['f','Light-coloured tops reflect into the room','A pale overhang top bounces daylight deep into the room through a high window: a light shelf.','Daylight']];
+const SPEC=['Depth and side extension sized for the hot months and design hours','East and west openings given fins or screens as well','Cantilever with top reinforcement anchored into a lintel, beam or slab','Root thickness about span/10 and at least 80 mm','Fall 1 to 2 % away from the wall','Drip groove under the tip','Waterproofing turned up the wall','Street front: underside at least 3.5 m and within the city projection limit','No water onto the neighbour','Wind uplift checked for deep or light canopies'];
+const SRC=[
+ ['"Types of sofas…", "reinforced concrete sofa", "steel frame couch".','Mistranslation: the Vietnamese word is ô văng (an overhang or canopy over a door or window), not a sofa. The list should read reinforced concrete overhang, timber or glass overhang, steel-frame overhang.','fix'],
+ ['Wooden or glass overhang.','Correct, but glass overhead must be laminated so it stays in place when broken.','up'],
+ ['Steel frame: "use when one is needed".','Steel frames are used where a concrete cantilever is impractical: additions, light canopies, long spans on brackets or tie rods.','fix'],
+ ['Classical (Renaissance) overhangs with mouldings and patterns.','Correct as a style; heavy mouldings need their own drips.','ok'],
+ ['"Paddle sofa with tiled panel".','A small tiled canopy (mái ngói) over the opening.','fix'],
+ ['Combined roof canopy.','Correct: extending the roof eave is often the simplest overhang.','ok'],
+ ['Sections: ô văng cast with the lintel (two variants) and separate from the lintel, fall i = 1 to 2 %, drip (gờ móc nước), thickness 60 to 80.','Correct as good practice. Added: the main bars go at the top, the root is thicker (about span/10, at least 80 mm), and a separate overhang must be anchored into a beam or slab.','up'],
+ ['(Not in the PDF) How deep should it be?','Added: depth = (window height + gap) ÷ tan(vertical shadow angle) for the design hours; the sizer computes it for Vietnamese cities.','up'],
+ ['(Not in the PDF) Street rules.','Added: nothing below 3.5 m past the red line; Hanoi limits 0.9 / 1.2 / 1.4 m by road width and sidewalk less 1 m.','up']];
+const QZ=[
+ ['What does "ô văng" mean in the source PDF?',['A sofa','A door or window overhang','A window sill','A balcony guard'],1,'The PDF\'s "sofa" is a machine mistranslation of ô văng.'],
+ ['Where are the main bars in a cantilever overhang?',['Bottom','Top','Middle','Not needed'],1,'A cantilever is in tension on its top face.'],
+ ['What fall should the top of an overhang have?',['0 %','1 to 2 % away from the wall','5 to 10 %','Towards the wall'],1,'The PDF shows i = 1 to 2 %.'],
+ ['What stops water running back under the soffit to the wall?',['A drip groove','A thicker root','A membrane','Paint'],0,'The gờ móc nước, or drip, breaks the water\'s path.'],
+ ['Shadow depth on the wall equals…',['depth × tan(VSA)','depth ÷ tan(VSA)','depth × sin(altitude)','depth × cos(azimuth)'],0,'Using the vertical shadow angle in the section.'],
+ ['Which faces are hardest to shade with an overhang?',['North','South','East and west','None'],2,'Low morning and afternoon sun.'],
+ ['In Hanoi, an overhang over the sidewalk must start at least…',['2.5 m','3.0 m','3.5 m','4.0 m'],2,'Nothing projects past the red line below 3.5 m.'],
+ ['QCVN 04-3:2026 gives shading credit only if the shade sits above the glass by no more than…',['10 % of the height','50 % of the height','1 m','Any height'],0,'d/H ≤ 0.1.'],
+ ['A rule of thumb for the root thickness of a small RC cantilever?',['Span/30','Span/10 and at least 80 mm','Span/2','Always 50 mm'],1,'About L/10; the engineer checks deflection.']];
+
+/* ================= CHECK, QUIZ, TABS (shared) ================= */
+const SST={ok:['ok','Correct'],fix:['fix','Corrected'],up:['up','Added'],ver:['ver','Verify']};
+$('srcBody').innerHTML=SRC.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td><span class="st ${SST[r[2]][0]}">${SST[r[2]][1]}</span></td></tr>`).join('');
+let qi=0,qs=0;
+function quiz(){const q=QZ[qi];$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;$('qP').style.width=(100*qi/QZ.length)+'%';$('qQ').textContent=q[0];$('qF').innerHTML='';$('qNext').hidden=true;
+ const ord=q[1].map((t,i)=>i).sort(()=>Math.random()-0.5);$('qO').innerHTML=ord.map(i=>`<button class="opt" data-i="${i}">${esc(q[1][i])}</button>`).join('')}
+$('qO').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=QZ[qi],ok=+b.dataset.i===q[2];if(ok)qs++;$('qO').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.classList.add('right')});if(!ok)b.classList.add('wrong');$('qF').innerHTML=`<div class="fb"><b>${ok?'Correct.':'Not quite.'}</b> ${esc(q[3])}</div>`;$('qNext').hidden=false;$('qNext').textContent=qi===QZ.length-1?'See result':'Next question'});
+$('qNext').addEventListener('click',()=>{qi++;if(qi>=QZ.length){$('qP').style.width='100%';$('qN').textContent='Finished';$('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;$('qO').innerHTML='';$('qF').innerHTML='';$('qNext').hidden=false;$('qNext').textContent='Start again';qi=-1;qs=0;return}quiz()});
+function tipsUI(){if(!$('tCards'))return;
+ $('tFil').innerHTML=[['all','All'],['t','Tips'],['f','Facts'],['m','Myths']].map((f,i)=>`<button role="radio" data-v="${f[0]}" aria-checked="${i===0}">${f[1]}</button>`).join('');
+ const draw=f=>{$('tCards').innerHTML=TIPS.filter(t=>f==='all'||t[0]===f).map(t=>`<button class="fl${t[0]==='m'?' myth':t[0]==='f'?' fct':''}" aria-pressed="false"><span class="fi"><span class="fa2"><small>${t[0]==='t'?'Tip':t[0]==='m'?'Myth':'Fact'} · ${esc(t[3])}</small><b>${esc(t[1])}</b><small>Tap to turn</small></span><span class="fb2"><small>${t[0]==='m'?'The truth':'Why'}</small>${esc(t[2])}</span></span></button>`).join('')};draw('all');
+ $('tFil').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('tFil').querySelectorAll('button').forEach(q=>q.setAttribute('aria-checked',q===b));draw(b.dataset.v)});
+ $('tCards').addEventListener('click',e=>{const b=e.target.closest('.fl');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+ if($('tChk')){$('tChk').innerHTML=SPEC.map((s,i)=>`<li><label><input type="checkbox" data-i="${i}"> ${esc(s)}</label></li>`).join('');
+ const cnt=()=>{const n=$('tChk').querySelectorAll('input:checked').length;$('tChkN').textContent=`${n} of ${SPEC.length} checked${n===SPEC.length?': all done.':''}`};$('tChk').addEventListener('change',cnt);cnt()}
+}
+const NAMES=[...document.querySelectorAll('nav.tabs button')].map(b=>b.dataset.tab);
+const redraw=()=>{const on=document.querySelector('section.tab.on')?.id;if(DRAW[on])DRAW[on]()};
+function show(id){if(!NAMES.includes(id))id=NAMES[0];document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);requestAnimationFrame(redraw)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+let rt;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rt);rt=requestAnimationFrame(redraw)});document.querySelectorAll('.fig').forEach(f=>ro.observe(f));ro.observe(document.body);
+INIT.forEach(f=>f());tipsUI();quiz();show(location.hash.slice(1)||NAMES[0]);
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>

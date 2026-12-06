@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Architectural space explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical design-office guide; calm, exact, no hype.
+   IDEA: make the theory of space operable: an adjacency matrix that draws its own bubble diagram; the five spatial organizations and four spatial relationships drawn live; a room whose proportions and height you can tune; the public-to-private gradient of real Vietnamese building types.
+   PICTURE: live bubble diagram from the matrix; live organization diagrams; live isometric room with a person for scale; nested territory plan from street to bedroom.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red, construction blue, amber cautions, green passes; Arial 23px, same family as the series.
+   LAYOUT: full width; adjacency planner first; tabs for organization, relationships, volume and proportion, public to private, qualities, tips, PDF check, documents, quiz. */
+
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}h3{font-size:25px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 21px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+@media(max-width:600px){#fig{height:360px}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:21px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:88px;font:21px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:21px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.btn{font:bold 20px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(51px,5vw,74px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:21px}
+.fact b{display:block;font-size:17px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:21px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:23px;margin-bottom:6px}.term p{font-size:21px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+td[data-r]{cursor:pointer;font-weight:bold;font-size:25px;white-space:nowrap}
+td[data-r]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+td.v0{color:var(--ok)}td.v3,td.v4{color:var(--amber);background:var(--amberbg)}td.v6{color:var(--red);background:var(--redbg)}
+td.hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fact.w{border-color:var(--red);background:var(--redbg)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:21px}.cmp thead th:first-child{width:22%}
+.bars{display:grid;gap:10px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:34px;line-height:34px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--blue)}.bar span.x{background:var(--amber)}
+.tl{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl li{position:relative;padding:22px 16px 0 0}.tl li::before{content:"";position:absolute;top:-13px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}.tl li.now::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block;font-size:21px}.tl span{font-size:20px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 200px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:20px;background:var(--bg)}
+.flow.house li{border-top-color:var(--red)}.flow.plan li{border-top-color:var(--ok)}
+.flow li b{display:block;font-size:21px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.check{list-style:none;padding:0;margin:10px 0}.check li{border-bottom:1px solid var(--line)}.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:21px}.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.tag{font-size:15px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+.codes td,.codes th{text-align:left;font-size:20px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:30px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}.lay h3{margin-bottom:4px}.lay .fig{height:400px;margin:10px 0}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:20px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:20px;margin:10px 0 0}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:23px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}.lk li:last-child{border:0}
+.tpls{display:grid;gap:12px}.tpls details{border:1px solid var(--line);border-radius:10px;padding:0 16px}.tpls summary{cursor:pointer;font-weight:bold;padding:14px 0;min-height:44px}
+.tpls pre{white-space:pre-wrap;font:20px/1.6 Arial,sans-serif;background:var(--paper);padding:14px;border-radius:8px;margin:0 0 10px}.tpls .btn{margin-bottom:14px}
+.mini table{font-size:18px}.mini th,.mini td{padding:6px 8px}.mini td[data-r]{font-size:21px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:16px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.zones{display:grid;gap:14px}
+.zone{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.zone h3{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.key{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:21px}
+.k1{background:var(--red)}.k2{background:var(--amber)}.k3{background:var(--blue)}.k4{background:var(--ink);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:20px 0 0;border-left:4px solid var(--line)}
+.steps li{position:relative;padding:0 0 26px 28px}
+.steps li::before{content:"";position:absolute;left:-13px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.quiz{max-width:900px}
+.q{font-size:28px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:23px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:20px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){body{font-size:21px}.big{font-size:51px}th,td{padding:8px}td[data-r]{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+
+[hidden]{display:none!important}
+.ctl label.tog{justify-content:flex-start;font-weight:normal;margin:0}
+@media(min-width:1101px){.fa{position:sticky;top:76px}}
+.bar div span,.pair .tr span{color:light-dark(#fff,#0b0f14)!important}
+.gauge{display:grid;gap:8px;margin:12px 0}.gauge .bar{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+.bar span.r{background:var(--red)}.bar span.g{background:var(--ok)}.bar span.k{background:var(--mute)}
+.formula{font-size:clamp(23px,2.4vw,32px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.formula sub{font-size:.65em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+.work{font-size:21px;background:var(--bg);border-left:6px solid var(--blue);padding:12px 16px;margin:10px 0;border-radius:4px}
+.work code{font:21px Arial,sans-serif;font-weight:bold}
+td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.heat td[data-t]{cursor:pointer;font-size:22px}.heat td[data-t]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+.heat td[data-t]:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tblpick{margin:0 0 14px}
+.st{font-size:16px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:21px}.src td:last-child{white-space:nowrap}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:16px}
+.cnt ul{list-style:none;padding:0;margin:0}.cnt li{padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative;font-size:21px}
+.cnt li::before{position:absolute;left:4px;top:8px;font-weight:bold;font-size:25px}
+.cnt .yes li::before{content:"✓";color:var(--red)}.cnt .no li::before{content:"✕";color:var(--ok)}
+.pair{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px;margin:8px 0}
+.pair .tr{display:grid;gap:3px}.pair .tr div{background:var(--paper);border-radius:4px;overflow:hidden}
+.pair .tr span{display:block;height:24px;line-height:24px;padding:0 8px;color:#fff;font-weight:bold;font-size:17px;white-space:nowrap}
+.sel{font:21px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.why{font-size:18px;color:var(--mute)}
+.fact b:not(.ft){display:inline;font-size:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stk th,.stk td{padding:6px 8px;font-size:18px}.stk td input{width:100%;min-width:80px}.stk .sel{min-width:170px}.stk .btn{padding:6px 12px}
+.gfat td,.gfat th{font-size:20px}
+.btn:disabled{opacity:.45;cursor:default}
+
+
+.sib{font-size:20px;margin:14px 0 0}
+#fcA .ctl,#fcX .ctl,#fcM .ctl{margin-bottom:10px}
+#fcA input,#fcX input,#fcM input{height:36px}
+.gauge .bar>span:first-child{font-size:18px}
+
+
+/* ---- this page ---- */
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:20px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.chk li i{font-style:normal;font-weight:bold;font-size:23px;line-height:1.2}
+.chk li.ok{border-color:var(--ok)}.chk li.ok i{color:var(--ok)}
+.chk li.bad{border-color:var(--red);background:var(--redbg)}.chk li.bad i{color:var(--red)}
+.chk li.ref{border-color:var(--amber)}.chk li.ref i{color:var(--amber)}
+.chk li.inf{border-color:var(--blue)}.chk li.inf i{color:var(--blue)}
+.chk small{display:block;color:var(--mute);font-size:16px}
+.sel2{font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dims{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:20px;color:var(--mute);margin:6px 0 12px}.dims b{color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-bottom:8px}.card ul{font-size:21px;margin:0}.card p{font-size:21px}
+.card .fix{border-left:4px solid var(--red);padding:6px 10px;background:var(--redbg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:20px;border-radius:4px;margin-top:10px}
+.cnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:10px 0 16px}
+.cn{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper)}
+.cn b{display:block;font-size:clamp(34px,3.4vw,48px);line-height:1.05;color:var(--blue)}.cn span{font-size:17px;color:var(--mute)}
+.cn.acc b{color:var(--red)}
+.hrow td:first-child{text-align:left;font-weight:bold}.hrow td{font-size:20px}.hrow td:nth-child(2){white-space:nowrap;font-weight:bold}.hrow td:nth-child(3),.hrow td:nth-child(4){text-align:left}
+.hrow tr.on td{background:var(--bluebg)}
+#elev,#pl{touch-action:pan-y}
+.fig.short{height:clamp(340px,50vh,540px)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}
+.unit{white-space:nowrap}
+.ctl>input[type=range]{width:100%;display:block}
+.bar>.bl{font-style:normal;font-size:18px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:normal}.stack td:empty{display:none}}
+
+.cnum{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.cn b{font-size:clamp(28px,2.6vw,37px)}
+#lay button{flex:0 1 auto}
+.chk li span{min-width:0}
+.check .tag{margin-left:4px}
+#sBars .bar,#stBars .bar{grid-template-columns:minmax(0,230px) minmax(0,1fr)}
+#sBars .bar em b{font-size:17px}
+
+/* tabs: all visible, wrapping, no scroll bar */
+nav.tabs{flex-wrap:wrap;overflow-x:visible;gap:0 2px;padding-top:4px;padding-bottom:2px}
+nav.tabs button{padding:10px 12px 8px;font-size:19px}
+
+/* ---- shared ---- */
+.big.sm{font-size:clamp(40px,4vw,60px)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:20px;margin:10px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:bold;text-align:right;white-space:nowrap}
+.tbln td,.tbln th{font-size:20px}.tbln td:first-child,.tbln th:first-child{text-align:left}
+.svgfoot{font-size:18px;color:var(--mute);margin-top:6px}
+.inline-num{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+.sfig{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:10px;margin:14px 0}
+.sfig svg{display:block;width:100%;height:auto}
+.sfig figcaption{font-size:18px;color:var(--mute);margin:8px 4px 2px}
+.kv{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.kv dd{white-space:normal}
+.big.sm{font-size:clamp(34px,3vw,48px);white-space:normal}
+
+
+/* ---- this page ---- */
+.mx{border-collapse:collapse;font-size:15px}.mx td,.mx th{border:1px solid var(--line);padding:0;text-align:center;min-width:34px;height:34px}.mx th{font-size:14px;padding:4px 6px;background:var(--paper);color:var(--ink);font-weight:bold;white-space:nowrap}
+.mx td button{width:100%;height:34px;border:0;background:transparent;font:inherit;font-weight:bold;cursor:pointer}.mx td button:hover{background:var(--paper)}.mx td.na{background:var(--paper)}
+.mx .d{color:var(--ok)}.mx .i{color:var(--blue)}.mx .x{color:var(--red)}
+
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Architectural space explorer</h1>
+  <p>Space is what a building is for. This page turns the ideas in the source PDF into tools: set how rooms connect (direct, indirect or apart) and watch the bubble diagram arrange itself; draw the five ways of organizing space and the four ways two spaces relate; tune a room's length, width and height and see whether it feels right and meets the minimum heights; and trace the steps from the public street to the private bedroom in Vietnamese building types.</p>
+  <div class="chips"><span class="chip">Ching, Architecture: Form, Space and Order (the PDF's source)</span><span class="chip">QCVN 04:2021/BXD apartment heights</span><span class="chip">TCVN 13967:2024 houses</span><span class="chip">QCVN 10:2024/BXD accessibility</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Sister pages: <a href="../architecture-design/" target="_blank" rel="noopener noreferrer">Architecture Design</a>, <a href="../architecture-styles/" target="_blank" rel="noopener noreferrer">Architecture Styles</a>, <a href="../unit-design/" target="_blank" rel="noopener noreferrer">Apartment Unit Design</a>, <a href="../lowrise/" target="_blank" rel="noopener noreferrer">Low-rise Building</a>, <a href="../lighting/" target="_blank" rel="noopener noreferrer">Lighting</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="adj" aria-selected="true">Adjacency planner</button>
+ <button role="tab" data-tab="org" aria-selected="false">Organizing space</button>
+ <button role="tab" data-tab="rel" aria-selected="false">Spatial relationships</button>
+ <button role="tab" data-tab="vol" aria-selected="false">Volume and proportion</button>
+ <button role="tab" data-tab="pub" aria-selected="false">Public to private</button>
+ <button role="tab" data-tab="qual" aria-selected="false">Qualities of good space</button>
+ <button role="tab" data-tab="tips" aria-selected="false">Tips and facts</button>
+ <button role="tab" data-tab="check" aria-selected="false">PDF check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Standards and documents</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ ADJACENCY ============ -->
+<section class="tab on" id="adj" role="tabpanel">
+ <p class="lead">The PDF names three kinds of connection: <b>direct</b> (kitchen opens to dining), <b>indirect</b> (through a door or corridor) and <b>distant</b> (at opposite ends). Pick a building, then tap a cell in the matrix to change how two rooms relate. The bubble diagram rearranges itself: bubbles are sized by area and coloured by zone, and the list flags connections that usually cause trouble.</p>
+ <div class="ctl"><label>Building</label><div class="seg" id="aB"></div></div>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figA"><svg id="svA" role="img" aria-label="Bubble diagram of room relationships"></svg></div>
+  <div class="legend"><span><i style="border-color:var(--ok);border-top-style:solid"></i>direct</span><span><i style="border-color:var(--blue)"></i>indirect</span><span><i style="border-color:var(--red);border-top-style:dotted"></i>keep apart</span><span><b style="background:#f0b46a"></b>public</span><span><b style="background:#9cc7e6"></b>semi-private</span><span><b style="background:#8fd0a5"></b>private</span><span><b style="background:#c9c3b4"></b>service</span></div></div>
+  <div class="pa panel">
+   <div class="why">Tap to cycle: · none, <b class="d">D</b> direct, <b class="i">I</b> indirect, <b class="x">X</b> apart</div>
+   <div class="scroll"><table class="mx" id="aM"></table></div>
+   <ul class="chk" id="aChk"></ul>
+  </div>
+ </div>
+</section>
+
+<!-- ============ ORGANIZATION ============ -->
+<section class="tab" id="org" role="tabpanel">
+ <p class="lead">The PDF lists five ways to organize spaces, from Francis Ching's <i>Architecture: Form, Space and Order</i>. Pick one and change the number of spaces: the diagram redraws, with what each suits and a Vietnamese example.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figO"><svg id="svO" role="img" aria-label="Spatial organization diagram"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Organization</label><div class="seg" id="oT"></div></div>
+   <div class="ctl"><label for="oN">Number of spaces <span id="oNT"></span></label><input type="range" id="oN" min="3" max="12" step="1" value="6"></div>
+   <div class="result"><div class="big sm" id="oBig"></div><div class="verdict" id="oVer"></div><dl class="kv" id="oKv"></dl></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ RELATIONSHIPS ============ -->
+<section class="tab" id="rel" role="tabpanel">
+ <p class="lead">Two spaces can relate in four ways (Ching). Pick one and move the slider to see how much the two spaces share; the panel explains when to use it.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig short" id="figL"><svg id="svL" role="img" aria-label="Spatial relationship diagram"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Relationship</label><div class="seg" id="lT"></div></div>
+   <div class="ctl"><label for="lK">Overlap or separation <span id="lKT"></span></label><input type="range" id="lK" min="0" max="100" step="1" value="40"></div>
+   <div class="result"><div class="big sm" id="lBig"></div><div class="verdict" id="lVer"></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ VOLUME ============ -->
+<section class="tab" id="vol" role="tabpanel">
+ <p class="lead">"Too low a height or too much would make the interior unpleasant," says the PDF. Set the room: the drawing shows it with a 1.7 m person for scale, the panel compares its proportions with the classic ratios and checks the minimum ceiling height.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figV"><svg id="svV" role="img" aria-label="Isometric room with person for scale"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Room</label><div class="seg" id="vR"></div></div>
+   <div class="ctl"><label for="vL">Length <span id="vLT"></span></label><input type="range" id="vL" min="2" max="20" step="0.1" value="6"></div>
+   <div class="ctl"><label for="vW">Width <span id="vWT"></span></label><input type="range" id="vW" min="1.5" max="12" step="0.1" value="4"></div>
+   <div class="ctl"><label for="vH">Ceiling height <span id="vHT"></span></label><input type="range" id="vH" min="2.1" max="6" step="0.05" value="2.9"></div>
+   <div class="result"><div class="why">Plan proportion</div><div class="big sm" id="vBig"></div><div class="verdict" id="vVer"></div><dl class="kv" id="vKv"></dl></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ PUBLIC TO PRIVATE ============ -->
+<section class="tab" id="pub" role="tabpanel">
+ <p class="lead">The PDF names public, semi-private and private space. Planners use four steps, from public through semi-public and semi-private to private, each crossed at a threshold. Pick a building: the plan nests the territories like spaces within spaces.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figP"><svg id="svP" role="img" aria-label="Nested territories from public to private"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Building</label><div class="seg" id="pB"></div></div>
+   <div class="result"><div class="verdict" id="pVer"></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ QUALITIES ============ -->
+<section class="tab" id="qual" role="tabpanel">
+ <p class="lead">The PDF's seven qualities of a well-designed space and its four pairs of universal concepts, each with what it means in a Vietnamese building.</p>
+ <div class="cards" id="qCards"></div>
+ <h2 class="sub">Four pairs of concepts</h2>
+ <div class="cards" id="cCards"></div>
+</section>
+
+<!-- ============ TIPS ============ -->
+<section class="tab" id="tips" role="tabpanel">
+ <p class="lead">Tips, facts and myths. Tap a card to turn it.</p>
+ <div class="seg" id="tFil"></div>
+ <div class="flip" id="tCards"></div>
+ <h2 class="sub">Space planning checklist</h2>
+ <ul class="check" id="tChk"></ul><p class="why" id="tChkN"></p>
+</section>
+
+<!-- ============ CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <p class="lead">Each claim in the source PDF "Space of Architecture Design" checked. <span class="st ok">Correct</span> agrees; <span class="st fix">Corrected</span> wrong or misleading; <span class="st up">Added</span> missing; <span class="st ver">Verify</span> not confirmed.</p>
+ <div class="scroll"><table class="src stack"><thead><tr><th>PDF says</th><th>Correct statement</th><th>Status</th></tr></thead><tbody id="srcBody"></tbody></table></div>
+</section>
+
+<!-- ============ DOCS ============ -->
+<section class="tab" id="docs" role="tabpanel">
+ <p class="lead">Books behind the PDF, and the Vietnamese rules that put numbers on space.</p>
+ <div class="scroll"><table class="codes stack"><thead><tr><th>Document</th><th>What it gives</th><th>Status</th></tr></thead><tbody>
+  <tr><td>Francis D. K. Ching, <i>Architecture: Form, Space and Order</i> (4th ed., 2014)</td><td>The spatial relationships and organizations the PDF lists, with diagrams.</td><td>Textbook.</td></tr>
+  <tr><td>Oscar Newman, <i>Defensible Space</i> (1972)</td><td>The public, semi-public, semi-private and private hierarchy.</td><td>Classic reference.</td></tr>
+  <tr><td>Laozi, <i>Tao Te Ching</i>, chapter 11</td><td>"The usefulness of a room lies in its emptiness", the idea Frank Lloyd Wright quoted.</td><td>Classic text.</td></tr>
+  <tr><td>QCVN 04:2021/BXD (consolidated 95/VBHN-BXD, 2026)</td><td>Apartments: clear height of habitable rooms at least 2.6 m; kitchens, toilets and corridors 2.3 m.</td><td>In force.</td></tr>
+  <tr><td>TCVN 13967:2024</td><td>Individual houses: room sizes and heights.</td><td>In force <span class="flag">Verify</span> figures</td></tr>
+  <tr><td>QCVN 10:2024/BXD</td><td>Accessible doors, corridors, turning spaces: the PDF's "wide doorways".</td><td>In force.</td></tr>
+ </tbody></table></div>
+ <div class="links">
+  <div class="lk"><h3>Sister pages</h3><ul>
+   <li><a href="../unit-design/" target="_blank" rel="noopener noreferrer">Apartment Unit Design: room sizes</a></li>
+   <li><a href="../architecture-styles/#principles" target="_blank" rel="noopener noreferrer">Architecture Styles: proportion</a></li>
+   <li><a href="../lighting/#day" target="_blank" rel="noopener noreferrer">Lighting: daylight</a></li>
+  </ul></div>
+ </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz"><div class="why" id="qN"></div><div class="progress"><div id="qP"></div></div><div class="q" id="qQ"></div><div id="qO"></div><div id="qF"></div><button class="btn dark" id="qNext" hidden>Next question</button></div>
+</section>
+</main>
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> Source PDF "Space of Architecture Design"; F. D. K. Ching, Architecture: Form, Space and Order; O. Newman, Defensible Space; QCVN 04:2021/BXD; QCVN 10:2024/BXD.</p>
+ <p style="margin:0">Checked on 6 Dec 2026. Diagrams are schematic. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const f1=v=>(Math.round(v*10)/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=v=>(Math.round(v*100)/100).toFixed(2);
+const VER='<span class="flag">Verify</span>',PRA='<span class="tag typ">Practice</span>',REQ=t=>`<span class="tag req">${t}</span>`;
+const DRAW={},INIT=[];
+/* svg helpers: S(w,h) returns builder; dimension line with ticks */
+const NS='http://www.w3.org/2000/svg';
+const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o}>${t}</text>`;
+const dimH=(x1,x2,y,t,c='var(--red)')=>`<g stroke="${c}" stroke-width="2"><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/><line x1="${x1}" y1="${y-7}" x2="${x1}" y2="${y+7}"/><line x1="${x2}" y1="${y-7}" x2="${x2}" y2="${y+7}"/></g><text x="${(x1+x2)/2}" y="${y-8}" text-anchor="middle" font-size="17" font-weight="bold" fill="${c}" class="halo">${t}</text>`;
+const dimV=(x,y1,y2,t,c='var(--red)',side=1)=>`<g stroke="${c}" stroke-width="2"><line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/><line x1="${x-7}" y1="${y1}" x2="${x+7}" y2="${y1}"/><line x1="${x-7}" y1="${y2}" x2="${x+7}" y2="${y2}"/></g><text x="${x+side*10}" y="${(y1+y2)/2+6}" text-anchor="${side>0?'start':'end'}" font-size="17" font-weight="bold" fill="${c}" class="halo">${t}</text>`;
+const seg=(id,opts,val,cb)=>{const el=$(id);el.setAttribute('role','radiogroup');el.innerHTML=opts.map(o=>`<button role="radio" data-v="${o[0]}" aria-checked="${o[0]==val}">${o[1]}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(q=>q.setAttribute('aria-checked',q===b));cb(b.dataset.v)})};
+const rng=(id,cb)=>{const r=$(id),n=$(id+'n');const go=v=>{r.value=v;if(n)n.value=v;cb(+v)};r.addEventListener('input',()=>go(r.value));if(n)n.addEventListener('change',()=>go(clamp(+n.value,+r.min,+r.max)));};
+const li=(c,t,r)=>`<li class="${c}"><i>${c==='ok'?'✓':c==='bad'?'✕':c==='ref'?'!':'i'}</i><span>${t}${r?`<small>${r}</small>`:''}</span></li>`;
+const bindR=(o,id,k,fm,cb)=>{const r=$(id);r.value=o[k];const go=()=>{o[k]=+r.value;$(id+'T').textContent=fm(o[k]);cb()};r.addEventListener('input',go);$(id+'T').textContent=fm(o[k])};
+const kv=rows=>rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+const txt=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${o.s||15}" text-anchor="${o.a||'middle'}" fill="${o.c||'var(--ink)'}"${o.b?' font-weight="bold"':''}${o.h?' class="halo"':''}>${t}</text>`;
+const ZF={pub:'#f0b46a',semi:'#9cc7e6',priv:'#8fd0a5',serv:'#c9c3b4'};
+
+/* ================= ADJACENCY ================= */
+const BLD={house:{n:'Town house (nhà phố)',r:[['Entry','pub',6],['Living','semi',24],['Dining','semi',12],['Kitchen','serv',10],['WC','serv',4],['Lightwell','semi',8],['Worship','priv',10],['Master bed','priv',18],['Bedroom 2','priv',12],['Motorbikes','pub',15]],
+  l:{'0-1':'d','0-9':'d','1-2':'d','2-3':'d','3-4':'x','1-5':'d','2-5':'i','7-8':'i','6-4':'x','6-0':'x','7-0':'x','4-7':'i','6-1':'i'}},
+ apt:{n:'Apartment',r:[['Entry','pub',4],['Living','semi',22],['Dining','semi',10],['Kitchen','serv',8],['Loggia','serv',5],['Master bed','priv',15],['Bedroom 2','priv',11],['Bathroom','serv',5],['Guest WC','serv',3]],
+  l:{'0-1':'d','1-2':'d','2-3':'d','3-4':'d','5-7':'d','6-7':'i','0-8':'i','0-5':'x','1-5':'i','1-6':'i','3-8':'x'}},
+ off:{n:'Small office',r:[['Reception','pub',20],['Waiting','pub',15],['Meeting','semi',25],['Open office','semi',120],['Manager','priv',18],['Pantry','serv',12],['WC','serv',15],['Server room','serv',8],['Archive','serv',12]],
+  l:{'0-1':'d','0-2':'d','1-2':'i','2-3':'i','3-4':'i','3-5':'i','3-6':'i','3-7':'i','3-8':'i','0-4':'x','5-6':'x','1-3':'x','1-7':'x'}}};
+const AD={b:'house',L:{}};
+const key=(a,b)=>a<b?a+'-'+b:b+'-'+a;
+function loadB(){AD.L={};const l=BLD[AD.b].l;for(const k in l){const[a,b]=k.split('-').map(Number);AD.L[key(a,b)]=l[k]}}
+function layout(n,W,H){const R=BLD[AD.b].r,p=R.map((r,i)=>({x:W/2+Math.cos(i/n*2*Math.PI)*W*0.3,y:H/2+Math.sin(i/n*2*Math.PI)*H*0.3,r:Math.max(22,Math.sqrt(r[2])*7.5)}));const sc=Math.min(W,H)/480;p.forEach(q=>q.r*=Math.max(0.7,Math.min(1.3,sc)));
+ for(let it=0;it<500;it++){const f=p.map(()=>({x:0,y:0}));
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const dx=p[j].x-p[i].x,dy=p[j].y-p[i].y,d=Math.max(1,Math.hypot(dx,dy)),t=AD.L[key(i,j)];
+   let rest=t==='d'?p[i].r+p[j].r+20:t==='i'?p[i].r+p[j].r+90:null,k=0;if(rest){k=(d-rest)*0.02}
+   const rep=(t==='x'?60000:16000)/(d*d);const min=p[i].r+p[j].r+10,ov=d<min?(min-d)*0.25:0;const F=k-rep-ov;
+   f[i].x+=F*dx/d;f[i].y+=F*dy/d;f[j].x-=F*dx/d;f[j].y-=F*dy/d}
+  p.forEach((q,i)=>{q.x+=clamp(f[i].x,-8,8)+(W/2-q.x)*0.004;q.y+=clamp(f[i].y,-8,8)+(H/2-q.y)*0.004;q.x=clamp(q.x,q.r+6,W-q.r-6);q.y=clamp(q.y,q.r+6,H-q.r-6)})}
+ return p}
+function adj(){const svg=$('svA'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const B=BLD[AD.b],R=B.r,n=R.length,p=layout(n,W,H);let o='';
+ for(const k in AD.L){const[a,b]=k.split('-').map(Number),t=AD.L[k];const st=t==='d'?'stroke="var(--ok)" stroke-width="6"':t==='i'?'stroke="var(--blue)" stroke-width="3" stroke-dasharray="9 6"':'stroke="var(--red)" stroke-width="2" stroke-dasharray="2 6" opacity=".7"';o+=`<line x1="${p[a].x}" y1="${p[a].y}" x2="${p[b].x}" y2="${p[b].y}" ${st}/>`}
+ p.forEach((q,i)=>{o+=`<circle cx="${q.x}" cy="${q.y}" r="${q.r}" fill="${ZF[R[i][1]]}" stroke="var(--ink)" stroke-width="1.5"/>`+txt(q.x,q.y+5,R[i][0],{s:14,b:1,h:1,c:'#14181f'})});
+ svg.innerHTML=o;
+ const ch=[],nm=i=>R[i][0];
+ for(const k in AD.L){const[a,b]=k.split('-').map(Number),t=AD.L[k],za=R[a][1],zb=R[b][1];
+  if(t==='d'&&((za==='pub'&&zb==='priv')||(zb==='pub'&&za==='priv')))ch.push(li('bad',`${nm(a)} opens straight into ${nm(b)}`,'A private room should be reached through a semi-private space, not from the public entry'));
+  const wc=/WC|Bath/,kit=/Kitchen|Pantry/;if(t==='d'&&((wc.test(nm(a))&&kit.test(nm(b)))||(wc.test(nm(b))&&kit.test(nm(a)))))ch.push(li('bad',`${nm(a)} and ${nm(b)} connect directly`,'Hygiene and smell: a toilet should not open into a kitchen; put a lobby or corridor between '+PRA));
+  if(t==='d'&&/Worship/.test(nm(a)+nm(b))&&/WC|Kitchen|Motorbikes/.test(nm(a)+nm(b)))ch.push(li('ref',`Worship room directly linked to ${/Worship/.test(nm(a))?nm(b):nm(a)}`,'Vietnamese households place the altar room on a quiet upper floor, away from WCs and the kitchen'))}
+ const dl=Object.values(AD.L).filter(t=>t==='d').length,il=Object.values(AD.L).filter(t=>t==='i').length,xl=Object.values(AD.L).filter(t=>t==='x').length;
+ if(!ch.length)ch.push(li('ok','No conflicting connections','Public, semi-private and private rooms are reached in order'));
+ ch.push(li('inf',`${dl} direct, ${il} indirect, ${xl} kept apart`,'Total area '+f0(R.reduce((a,r)=>a+r[2],0))+' m² before circulation and walls'));
+ $('aChk').innerHTML=ch.join('');
+ let m='<tr><th></th>'+R.map((r,j)=>j<n-1?`<th title="${r[0]}">${j+1}</th>`:'').join('')+'</tr>';
+ for(let i=1;i<n;i++){m+=`<tr><th style="text-align:left">${i+1}. ${R[i][0]}</th>`;for(let j=0;j<n-1;j++){if(j>=i){m+='<td class="na"></td>';continue}const t=AD.L[key(i,j)]||'';m+=`<td><button data-k="${key(i,j)}" class="${t}" aria-label="${R[i][0]} and ${R[j][0]}: ${{d:'direct',i:'indirect',x:'apart','':'none'}[t]}">${{d:'D',i:'I',x:'X','':'·'}[t]}</button></td>`}m+='</tr>'}
+ m+=`<tr><th style="text-align:left">1. ${R[0][0]}</th><td colspan="${n-1}" class="na"></td></tr>`;$('aM').innerHTML=m}
+function adjUI(){loadB();seg('aB',Object.entries(BLD).map(([k,v])=>[k,v.n]),AD.b,v=>{AD.b=v;loadB();adj()});
+ $('aM').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const cy=['','d','i','x'],t=AD.L[b.dataset.k]||'',nx=cy[(cy.indexOf(t)+1)%4];if(nx)AD.L[b.dataset.k]=nx;else delete AD.L[b.dataset.k];adj()})}
+DRAW.adj=adj;INIT.push(adjUI);
+
+/* ================= ORGANIZATION ================= */
+const OG={cen:['Centralized','A dominant central space with secondary spaces around it.','Gathering around one focus: atrium, courtyard, hall.','Traditional courtyard house; the central atrium of a shopping centre.','Strong focus and orientation; the centre must be big enough to dominate.'],
+ lin:['Linear','A sequence of spaces along a line, each opening to the next or to a corridor.','Movement and growth: corridors of rooms, galleries, row houses.','The tube house (nhà ống): rooms one behind another with a lightwell; hotel corridors.','Easy to extend; long walks and dark middles if too deep.'],
+ rad:['Radial','A central space with linear arms reaching out.','Hubs: airports, prisons, hospitals; views outward in several directions.','Y- and cross-shaped apartment towers around a lift core.','Many outward views; awkward wedge spaces where arms meet.'],
+ clu:['Clustered','Spaces grouped by nearness or a shared feature, without a strict geometry.','Varied sizes and uses, growing over time: villages, resorts, campuses.','Resort villas grouped around pools; hamlets around a communal house (đình).','Flexible and informal; needs clear paths to avoid confusion.'],
+ grd:['Grid','Spaces set within a regular three-dimensional grid of columns or modules.','Repetition and flexibility: offices, car parks, apartment blocks.','A concrete frame of 8 to 9 m bays under most Vietnamese office and apartment towers.','Efficient structure and easy change; can feel monotonous.']};
+const OR={t:'cen',N:6};
+function org(){const svg=$('svO'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const g=OG[OR.t],n=OR.N,cx=W/2,cy=H/2,S=Math.min(W,H);let o='';
+ $('oBig').textContent=g[0];$('oVer').innerHTML=g[1];$('oKv').innerHTML=kv([['Suits',g[2]],['In Vietnam',g[3]],['Watch',g[4]]]);
+ const box=(x,y,w,h,f,lab)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="var(--ink)" stroke-width="2"/>`+(lab?txt(x+w/2,y+h/2+5,lab,{s:13,b:1,c:'#14181f'}):'');
+ if(OR.t==='cen'){const c=S*0.32;o+=box(cx-c/2,cy-c/2,c,c,ZF.pub,'centre');for(let i=0;i<n;i++){const a=i/n*2*Math.PI-Math.PI/2,r=c/2+S*0.09,w=S*0.13;o+=box(cx+Math.cos(a)*r*1.25-w/2,cy+Math.sin(a)*r*1.25-w/2,w,w,ZF.semi,i+1)}}
+ else if(OR.t==='lin'){const w=Math.min(110,(W-80)/n),h=S*0.22,x0=(W-n*w)/2;o+=`<rect x="${x0}" y="${cy+h/2}" width="${n*w}" height="26" fill="var(--paper)" stroke="var(--mute)"/>`+txt(cx,cy+h/2+18,'corridor or spine',{s:13,c:'var(--mute)'});for(let i=0;i<n;i++)o+=box(x0+i*w,cy-h/2,w,h,i%2?ZF.semi:ZF.priv,i+1)}
+ else if(OR.t==='rad'){const c=S*0.14;o+=box(cx-c/2,cy-c/2,c,c,ZF.pub,'hub');for(let i=0;i<n;i++){const a=i/n*2*Math.PI,L=S*0.34,w=S*0.07;o+=`<g transform="translate(${cx} ${cy}) rotate(${a*180/Math.PI})"><rect x="${c/2}" y="${-w/2}" width="${L-c/2}" height="${w}" fill="${ZF.semi}" stroke="var(--ink)" stroke-width="2"/></g>`+txt(cx+Math.cos(a)*(L+16),cy+Math.sin(a)*(L+16)+5,i+1,{s:13,b:1})}}
+ else if(OR.t==='clu'){let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;o+=`<circle cx="${cx}" cy="${cy}" r="${S*0.09}" fill="var(--bluebg)" stroke="var(--blue)"/>`+txt(cx,cy+5,'pool',{s:13,c:'var(--blue)',b:1});for(let i=0;i<n;i++){const a=i/n*2*Math.PI+rnd()*0.5,r=S*(0.2+rnd()*0.12),w=S*(0.08+rnd()*0.07),h=S*(0.07+rnd()*0.07);o+=box(cx+Math.cos(a)*r-w/2,cy+Math.sin(a)*r-h/2,w,h,i%3?ZF.priv:ZF.semi,i+1)}}
+ else{const cols=Math.ceil(Math.sqrt(n*2)),rows=Math.ceil(n*2/cols),m=Math.min((W-80)/cols,(H-80)/rows),x0=(W-cols*m)/2,y0=(H-rows*m)/2;for(let i=0;i<=cols;i++)o+=`<line x1="${x0+i*m}" y1="${y0-10}" x2="${x0+i*m}" y2="${y0+rows*m+10}" stroke="var(--red)" stroke-dasharray="6 4"/>`;for(let j=0;j<=rows;j++)o+=`<line x1="${x0-10}" y1="${y0+j*m}" x2="${x0+cols*m+10}" y2="${y0+j*m}" stroke="var(--red)" stroke-dasharray="6 4"/>`;
+  let k=0;for(let j=0;j<rows&&k<n;j++)for(let i=0;i<cols&&k<n;i+=1){const span=(k%3===0&&i+1<cols)?2:1;o+=box(x0+i*m+3,y0+j*m+3,span*m-6,m-6,k%2?ZF.semi:ZF.priv,++k);i+=span-1}
+  for(let i=0;i<=cols;i++)for(let j=0;j<=rows;j++)o+=`<rect x="${x0+i*m-4}" y="${y0+j*m-4}" width="8" height="8" fill="var(--ink)"/>`}
+ svg.innerHTML=o}
+function orgUI(){seg('oT',Object.entries(OG).map(([k,v])=>[k,v[0]]),OR.t,v=>{OR.t=v;org()});bindR(OR,'oN','N',v=>v,org)}
+DRAW.org=org;INIT.push(orgUI);
+
+/* ================= RELATIONSHIPS ================= */
+const RL={win:['Space within a space','A large space contains a smaller one. The smaller can differ in shape or angle to stand out.','A mezzanine office inside a warehouse; a glass meeting box in an open office; the altar niche in a living room.'],
+ int:['Interlocking spaces','Two spaces overlap; the shared zone can belong to either, to both, or become a third space.','Kitchen and dining sharing an island; a double-height living room overlooked by a gallery.'],
+ lnk:['Linked by a common space','Two separate spaces joined by a third, intermediate space.','Two wings joined by a lobby; bedrooms off a family hall; the lightwell between front and back rooms of a tube house.'],
+ adj:['Adjacent spaces','Two spaces side by side, separated by a wall, screen, columns or a change of level.','Living and bedroom divided by a wall; a wooden lattice screen (bình phong) between entry and living room.']};
+const RLS={t:'int',K:40};
+function rel(){const svg=$('svL'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const r=RL[RLS.t],k=RLS.K/100,S=Math.min(W*0.32,H*0.6),cy=H/2;let o='';
+ $('lBig').textContent=r[0];$('lVer').innerHTML=`${r[1]}<br><br><b>Examples:</b> ${r[2]}`;
+ const A=(x,y,w,h,f,t)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" fill-opacity=".75" stroke="var(--ink)" stroke-width="2"/>`+(t?txt(x+w/2,y+18,t,{s:14,b:1,c:'#14181f'}):'');
+ if(RLS.t==='win'){const s2=S*(0.25+k*0.5);o+=A(W/2-S*0.9,cy-S/2,S*1.8,S,ZF.semi,'A');o+=`<g transform="rotate(${k*30} ${W/2} ${cy+10})">${A(W/2-s2/2,cy+10-s2*0.35,s2,s2*0.7,ZF.priv,'B')}</g>`}
+ else if(RLS.t==='int'){const ov=S*k;const x1=W/2-S+ov/2;o+=A(x1,cy-S/2,S,S,ZF.semi,'A')+A(x1+S-ov,cy-S/2+S*0.15,S,S*0.7,ZF.priv,'B');if(ov>0)o+=`<rect x="${x1+S-ov}" y="${cy-S/2+S*0.15}" width="${ov}" height="${S*0.7}" fill="${ZF.pub}" stroke="var(--red)" stroke-width="3" stroke-dasharray="6 4"/>`+txt(x1+S-ov/2,cy+5,'shared',{s:13,b:1,c:'var(--red)',h:1})}
+ else if(RLS.t==='lnk'){const g=S*(0.3+k*0.9),w=S*0.7;o+=A(W/2-g/2-w,cy-S/2,w,S,ZF.semi,'A')+A(W/2+g/2,cy-S/2,w,S,ZF.priv,'B')+A(W/2-g/2,cy-S*0.2,g,S*0.4,ZF.pub,'link')}
+ else{const w=S*0.9;o+=A(W/2-w,cy-S/2,w,S,ZF.semi,'A')+A(W/2,cy-S/2,w,S,ZF.priv,'B');const op=k;o+=`<line x1="${W/2}" y1="${cy-S/2}" x2="${W/2}" y2="${cy-S/2+S*(1-op)/2}" stroke="var(--ink)" stroke-width="8"/><line x1="${W/2}" y1="${cy+S/2-S*(1-op)/2}" x2="${W/2}" y2="${cy+S/2}" stroke="var(--ink)" stroke-width="8"/>`+txt(W/2,cy+S/2+24,op>0.85?'open: columns or a level change only':op>0.3?'partial wall or screen':'solid wall with a door',{s:14,c:'var(--mute)'})}
+ svg.innerHTML=o}
+function relUI(){seg('lT',Object.entries(RL).map(([k,v])=>[k,v[0]]),RLS.t,v=>{RLS.t=v;rel()});bindR(RLS,'lK','K',v=>v+' %',rel)}
+DRAW.rel=rel;INIT.push(relUI);
+
+/* ================= VOLUME ================= */
+const VR={liv:['Living room',2.6],bed:['Bedroom',2.6],kit:['Kitchen or WC',2.3],hall:['Hall or lobby',2.6]};
+const VO={r:'liv',L:6,W:4,H:2.9};
+function vol(){const svg=$('svV'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const L=Math.max(VO.L,VO.W),Wd=Math.min(VO.L,VO.W),ratio=L/Wd,A=VO.L*VO.W,min=VR[VO.r][1];
+ const near=[[1,'square, 1:1'],[1.414,'√2, 1:1.41'],[1.618,'golden, 1:1.62'],[2,'double square, 1:2'],[3,'1:3, corridor-like']].reduce((a,b)=>Math.abs(b[0]-ratio)<Math.abs(a[0]-ratio)?b:a);
+ $('vBig').textContent='1 : '+f2(ratio);
+ const good=2.6+Math.max(0,(A-20)*0.015);
+ $('vVer').innerHTML=`Closest classic ratio: <b>${near[1]}</b>. ${ratio>2.5?'Long and narrow: it reads as a passage; break it with furniture or a change of ceiling.':''} Height ${f2(VO.H)} m ${VO.H>=min?'meets':'<b>is below</b>'} the ${f1(min)} m minimum for ${VR[VO.r][0].toLowerCase()}s in apartments (QCVN 04:2021). ${VO.H<good-0.2?`For ${f0(A)} m² a ceiling of about ${f1(good)} m will feel less low `+PRA+'.':VO.H>good+1.5&&A<30?'A tall ceiling in a small room feels like a shaft; use it for a mezzanine or high windows.':''}`;
+ $('vKv').innerHTML=kv([['Floor area',f1(A)+' m²'],['Volume',f0(A*VO.H)+' m³'],['Height to width',f2(VO.H/Wd)],['Daylight reaches about',f1(2*Math.min(VO.H-0.3,VO.H))+' m from a window with its head near the ceiling']]);
+ const c30=Math.cos(Math.PI/6),s30=0.5,ext=(VO.L+VO.W)*c30,hgt=(VO.L+VO.W)*s30+VO.H,s=Math.min((W-100)/ext,(H-80)/hgt),ox=W/2-(VO.L-VO.W)*c30*s/2,oy=H-40-0*s;
+ const P=(x,y,z)=>[ox+(x-y)*c30*s,oy-(x+y)*s30*s-z*s],pt=a=>a.map(q=>q.join(',')).join(' ');
+ let o=`<polygon points="${pt([P(0,0,0),P(VO.L,0,0),P(VO.L,VO.W,0),P(0,VO.W,0)])}" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>`;
+ o+=`<polygon points="${pt([P(0,VO.W,0),P(VO.L,VO.W,0),P(VO.L,VO.W,VO.H),P(0,VO.W,VO.H)])}" fill="var(--bldg)" fill-opacity=".6" stroke="var(--ink)" stroke-width="2"/>`;
+ o+=`<polygon points="${pt([P(VO.L,0,0),P(VO.L,VO.W,0),P(VO.L,VO.W,VO.H),P(VO.L,0,VO.H)])}" fill="var(--bldg)" fill-opacity=".35" stroke="var(--ink)" stroke-width="2"/>`;
+ const wx=Math.min(VO.L*0.6,3),w0=(VO.L-wx)/2;o+=`<polygon points="${pt([P(w0,VO.W,0.9),P(w0+wx,VO.W,0.9),P(w0+wx,VO.W,Math.min(VO.H-0.2,2.4)),P(w0,VO.W,Math.min(VO.H-0.2,2.4))])}" fill="var(--bluebg)" stroke="var(--blue)" stroke-width="2"/>`;
+ const pp=P(VO.L*0.55,VO.W*0.35,0),ph=1.7*s;o+=`<line x1="${pp[0]}" y1="${pp[1]}" x2="${pp[0]}" y2="${pp[1]-ph*0.55}" stroke="var(--red)" stroke-width="4"/><circle cx="${pp[0]}" cy="${pp[1]-ph*0.88}" r="${ph*0.1}" fill="var(--red)"/><line x1="${pp[0]-ph*0.18}" y1="${pp[1]-ph*0.68}" x2="${pp[0]+ph*0.18}" y2="${pp[1]-ph*0.68}" stroke="var(--red)" stroke-width="3"/><line x1="${pp[0]}" y1="${pp[1]-ph*0.55}" x2="${pp[0]}" y2="${pp[1]-ph*0.76}" stroke="var(--red)" stroke-width="4"/>`+txt(pp[0]+ph*0.25,pp[1]-ph*0.5,'1.7 m',{a:'start',s:13,c:'var(--red)',b:1});
+ const a=P(VO.L,0,0),b=P(VO.L,0,VO.H);o+=dimV(a[0]+16,a[1],b[1],f2(VO.H)+' m','var(--ink)',1);
+ const c1=P(0,0,0),c2=P(VO.L,0,0);o+=txt((c1[0]+c2[0])/2+10,(c1[1]+c2[1])/2+24,f1(VO.L)+' m',{s:15,b:1});const d1=P(0,VO.W,0);o+=txt((c1[0]+d1[0])/2-12,(c1[1]+d1[1])/2+24,f1(VO.W)+' m',{s:15,b:1,a:'end'});
+ svg.innerHTML=o}
+function volUI(){seg('vR',Object.entries(VR).map(([k,v])=>[k,v[0]]),VO.r,v=>{VO.r=v;vol()});const m=v=>f1(v)+' m';bindR(VO,'vL','L',m,vol);bindR(VO,'vW','W',m,vol);bindR(VO,'vH','H',v=>f2(v)+' m',vol)}
+DRAW.vol=vol;INIT.push(volUI);
+
+/* ================= PUBLIC TO PRIVATE ================= */
+const PB={house:['Town house',[['Public','Street and sidewalk'],['Semi-public','Front yard and motorbike space behind the gate'],['Semi-private','Living room where guests are received'],['Private','Bedrooms and the worship room upstairs']],['gate','front door','stair']],
+ apt:['Apartment building',[['Public','Street, plaza, shops in the podium'],['Semi-public','Residents\' lobby inside the security line'],['Semi-private','Lift lobby and corridor on each floor'],['Private','The apartment']],['security gate','card reader','apartment door']],
+ hotel:['Hotel or resort',[['Public','Arrival court and lobby'],['Semi-public','Restaurants, bars, spa, pool'],['Semi-private','Guest corridors and lifts'],['Private','Guest room']],['entrance','key-card lift','room door']],
+ school:['School',[['Public','Street and drop-off'],['Semi-public','Yard, hall, library'],['Semi-private','Classroom corridors'],['Private','Staff rooms, sick bay']],['gate','building door','staff door']]};
+const PS={b:'house'};
+function pub(){const svg=$('svP'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const b=PB[PS.b],cols=[ZF.pub,'#f6d6a8',ZF.semi,ZF.priv];let o='';
+ $('pVer').innerHTML=b[1].map((r,i)=>`<b>${r[0]}:</b> ${r[1]}`).join('<br>')+`<br><br>Thresholds: ${b[2].join(', ')}. The PDF calls a school library or hospital waiting room "semi-private"; open to visitors but controlled, they are <b>semi-public</b> (Newman).`;
+ for(let i=0;i<4;i++){const m=i*Math.min(W,H)*0.11,x=20+m*1.3,y=20+m,w=W-40-2*m*1.3,h=H-40-2*m;o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${cols[i]}" stroke="var(--ink)" stroke-width="${i?2:1}"/>`+txt(x+14,y+24,b[1][i][0],{a:'start',s:15,b:1,c:'#14181f'})+txt(x+14,y+44,b[1][i][1],{a:'start',s:13,c:'#14181f'});
+  if(i){o+=`<rect x="${x+w/2-22}" y="${y-5}" width="44" height="10" fill="var(--bg)" stroke="var(--red)" stroke-width="2"/>`+txt(x+w/2+30,y+5,b[2][i-1],{a:'start',s:12,b:1,c:'var(--red)',h:1})}}
+ svg.innerHTML=o}
+INIT.push(()=>seg('pB',Object.entries(PB).map(([k,v])=>[k,v[0]]),PS.b,v=>{PS.b=v;pub()}));DRAW.pub=pub;
+
+/* ================= QUALITIES ================= */
+INIT.push(()=>{$('qCards').innerHTML=[['Functionality','First: the space must fit what people do in it.','Start from furniture and movement: the Apartment Unit Design page sizes rooms from what goes in them.'],
+ ['Proportion','Balance and harmony through size and ratio.','See Volume and proportion: classic ratios and the minimum ceiling heights.'],
+ ['Natural light','Brighter, more inviting, a sense of depth.','In the tropics, daylight without direct sun: shade the glass and bring light from the side or a lightwell.'],
+ ['Materials','Wood and stone feel warm; glass and steel feel modern.','Local brick, timber, bamboo and stone age well in Vietnam\'s humidity; detail them against damp and termites.'],
+ ['Colour','Warmth and energy, or calm.','Light, matte ceilings spread daylight; dark ceilings make a room feel lower.'],
+ ['Flexibility','Spaces that change use over time.','Regular grids and few internal structural walls; a tube house ground floor that can become a shop.'],
+ ['Accessibility','Ramps, lifts, wide doors, clear signs and light.','QCVN 10:2024/BXD sets the numbers for public and apartment buildings.']].map(c=>`<div class="card"><h3>${c[0]}</h3><p>${c[1]}</p><div class="vn">${c[2]}</div></div>`).join('');
+ $('cCards').innerHTML=[['Inside and outside','Where the room meets the open air.','Verandas, loggias and courtyards are the Vietnamese answer: shaded outdoor rooms.'],
+  ['Individual and community','Space for one and space for many.','Private rooms upstairs; family life around the ground-floor living room and altar.'],
+  ['Openness and enclosure','Prospect and refuge.','Open fronts for breeze, enclosed backs for privacy; screens (bình phong) in between.'],
+  ['Integration and segregation','What mixes and what is kept apart.','Mixed-use buildings keep residents\' entrances apart from shops (QCVN 04:2021, 2.1.7).']].map(c=>`<div class="card"><h3>${c[0]}</h3><p>${c[1]}</p><div class="vn">${c[2]}</div></div>`).join('')});
+
+/* ================= TIPS, SPEC, SRC, QZ ================= */
+const TIPS=[['t','Start with a bubble diagram','Fix relationships before shapes: what must touch, what must not.','Planning'],
+ ['f','Three kinds of connection','Direct (open to each other), indirect (through a door or corridor) and distant (apart).','Planning'],
+ ['t','Sequence from public to private','Each step deeper into a building should pass a threshold: gate, door, lobby, stair.','Planning'],
+ ['m','Higher ceilings are always better','A high ceiling in a small room feels like a shaft; match height to area.','Volume'],
+ ['f','Minimum heights','QCVN 04:2021: 2.6 m for apartment living rooms and bedrooms, 2.3 m for kitchens and toilets.','Volume'],
+ ['t','Use the lightwell','In a tube house, a lightwell links front and back rooms and brings light and air to the middle.','Vietnam'],
+ ['m','Open plan suits everyone','Open plans lose acoustic privacy and smell control; keep kitchens and studies closable.','Planning'],
+ ['f','The idea is older than Wright','"The usefulness of a room lies in its emptiness": Laozi, quoted by Frank Lloyd Wright.','History']];
+const SPEC=['Room list with areas and users','Adjacency matrix agreed with the client','Bubble diagram drawn','Organization chosen (central, linear, radial, cluster, grid)','Public to private sequence with thresholds','Service and staff routes separated','Room proportions and heights checked','Daylight to every habitable room','Accessible route through the main spaces','Flexibility for future change'];
+const SRC=[['Connections can be direct, indirect or distant.','Correct; see the Adjacency planner.','ok'],
+ ['Public, private and semi-private spaces; semi-private = school library or hospital waiting room.','Those examples are semi-public (open to visitors, controlled). Semi-private spaces serve a known group, such as an apartment corridor (Newman).','fix'],
+ ['"The reality of a house is not in the exterior forms, but in the space within…" (Frank Lloyd Wright).','Wright was paraphrasing Laozi, Tao Te Ching chapter 11; he credited the idea to Laozi.','fix'],
+ ['Seven factors: functionality, proportion, light, materials, colour, flexibility, accessibility.','Correct; see Qualities of good space.','ok'],
+ ['Too low or too high a height makes an interior unpleasant.','Correct; Vietnam sets minimums (QCVN 04:2021: 2.6 m and 2.3 m) but no maximum.','up'],
+ ['Four spatial relationships: within, interlocking, linked by a common space, adjacent.','Correct; from Ching, Architecture: Form, Space and Order.','up'],
+ ['Five organizations: centralized, linear, radial, clustered, grid.','Correct; also from Ching.','up'],
+ ['Four pairs of universal concepts.','Reasonable; no source given in the PDF.','ok'],
+ ['Duplicated "relaxation relaxation".','Typo in the PDF.','fix']];
+const QZ=[['Kitchen opening straight into dining is a…',['Direct connection','Indirect connection','Distant connection','Interlocking space'],0,'The PDF\'s own example.'],
+ ['Rooms joined through a corridor are…',['Direct','Indirect','Distant','Within'],1,'Through a door or corridor.'],
+ ['A hospital waiting room is best called…',['Private','Semi-private','Semi-public','Public street'],2,'Open to visitors, but controlled.'],
+ ['A Vietnamese tube house is mainly which organization?',['Radial','Linear','Centralized','Grid'],1,'Rooms one behind another along the plot.'],
+ ['Resort villas grouped round pools form a…',['Clustered organization','Grid','Linear','Radial'],0,'Grouped by nearness and a shared feature.'],
+ ['A glass meeting box inside an open office is…',['Adjacent spaces','Space within a space','Interlocking','Linked'],1,'Ching\'s first relationship.'],
+ ['Minimum clear height of an apartment bedroom (QCVN 04:2021)?',['2.3 m','2.6 m','3.0 m','3.3 m'],1,'Kitchens and toilets 2.3 m.'],
+ ['The golden ratio is about…',['1 : 1.41','1 : 1.62','1 : 2','1 : 3'],1,'√2 is 1.41.'],
+ ['Who first wrote that a room\'s usefulness is its emptiness?',['Le Corbusier','Laozi','Frank Lloyd Wright','Vitruvius'],1,'Tao Te Ching, chapter 11.'],
+ ['Which book is the source of the PDF\'s relationships and organizations?',['Ching, Form, Space and Order','Neufert','Newman, Defensible Space','Alexander, A Pattern Language'],0,'Ching.']];
+
+/* ================= CHECK, QUIZ, TABS (shared) ================= */
+const SST={ok:['ok','Correct'],fix:['fix','Corrected'],up:['up','Added'],ver:['ver','Verify']};
+$('srcBody').innerHTML=SRC.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td><span class="st ${SST[r[2]][0]}">${SST[r[2]][1]}</span></td></tr>`).join('');
+let qi=0,qs=0;
+function quiz(){const q=QZ[qi];$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;$('qP').style.width=(100*qi/QZ.length)+'%';$('qQ').textContent=q[0];$('qF').innerHTML='';$('qNext').hidden=true;
+ const ord=q[1].map((t,i)=>i).sort(()=>Math.random()-0.5);$('qO').innerHTML=ord.map(i=>`<button class="opt" data-i="${i}">${esc(q[1][i])}</button>`).join('')}
+$('qO').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=QZ[qi],ok=+b.dataset.i===q[2];if(ok)qs++;$('qO').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.classList.add('right')});if(!ok)b.classList.add('wrong');$('qF').innerHTML=`<div class="fb"><b>${ok?'Correct.':'Not quite.'}</b> ${esc(q[3])}</div>`;$('qNext').hidden=false;$('qNext').textContent=qi===QZ.length-1?'See result':'Next question'});
+$('qNext').addEventListener('click',()=>{qi++;if(qi>=QZ.length){$('qP').style.width='100%';$('qN').textContent='Finished';$('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;$('qO').innerHTML='';$('qF').innerHTML='';$('qNext').hidden=false;$('qNext').textContent='Start again';qi=-1;qs=0;return}quiz()});
+function tipsUI(){if(!$('tCards'))return;
+ $('tFil').innerHTML=[['all','All'],['t','Tips'],['f','Facts'],['m','Myths']].map((f,i)=>`<button role="radio" data-v="${f[0]}" aria-checked="${i===0}">${f[1]}</button>`).join('');
+ const draw=f=>{$('tCards').innerHTML=TIPS.filter(t=>f==='all'||t[0]===f).map(t=>`<button class="fl${t[0]==='m'?' myth':t[0]==='f'?' fct':''}" aria-pressed="false"><span class="fi"><span class="fa2"><small>${t[0]==='t'?'Tip':t[0]==='m'?'Myth':'Fact'} · ${esc(t[3])}</small><b>${esc(t[1])}</b><small>Tap to turn</small></span><span class="fb2"><small>${t[0]==='m'?'The truth':'Why'}</small>${esc(t[2])}</span></span></button>`).join('')};draw('all');
+ $('tFil').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('tFil').querySelectorAll('button').forEach(q=>q.setAttribute('aria-checked',q===b));draw(b.dataset.v)});
+ $('tCards').addEventListener('click',e=>{const b=e.target.closest('.fl');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+ if($('tChk')){$('tChk').innerHTML=SPEC.map((s,i)=>`<li><label><input type="checkbox" data-i="${i}"> ${esc(s)}</label></li>`).join('');
+ const cnt=()=>{const n=$('tChk').querySelectorAll('input:checked').length;$('tChkN').textContent=`${n} of ${SPEC.length} checked${n===SPEC.length?': all done.':''}`};$('tChk').addEventListener('change',cnt);cnt()}
+}
+const NAMES=[...document.querySelectorAll('nav.tabs button')].map(b=>b.dataset.tab);
+const redraw=()=>{const on=document.querySelector('section.tab.on')?.id;if(DRAW[on])DRAW[on]()};
+function show(id){if(!NAMES.includes(id))id=NAMES[0];document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);requestAnimationFrame(redraw)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+let rt;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rt);rt=requestAnimationFrame(redraw)});document.querySelectorAll('.fig').forEach(f=>ro.observe(f));ro.observe(document.body);
+INIT.forEach(f=>f());tipsUI();quiz();show(location.hash.slice(1)||NAMES[0]);
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>

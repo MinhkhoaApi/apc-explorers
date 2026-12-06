@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Podium design explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical design-office guide; calm, exact, no hype.
+   IDEA: a podium-and-tower drawing set you can operate: massing against setbacks, density and FAR; fire-truck reach past the podium; parking ramps inside it; the amenity deck on top; the PDF's Indian rules mapped to Vietnam.
+   PICTURE: live street section of podium and tower with setbacks and heights; live fire-access section with hardstanding and reach; live ramp section; live roof-deck section with soil, pool and guard.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red, construction blue, amber cautions, green passes; Arial 23px, same family as the series.
+   LAYOUT: full width; massing first; tabs for fire access, ramps, roof deck, uses and structure, tips, PDF check, documents, quiz. */
+
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}h3{font-size:25px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 21px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+@media(max-width:600px){#fig{height:360px}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:21px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:88px;font:21px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:21px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.btn{font:bold 20px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(51px,5vw,74px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:21px}
+.fact b{display:block;font-size:17px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:21px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:23px;margin-bottom:6px}.term p{font-size:21px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+td[data-r]{cursor:pointer;font-weight:bold;font-size:25px;white-space:nowrap}
+td[data-r]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+td.v0{color:var(--ok)}td.v3,td.v4{color:var(--amber);background:var(--amberbg)}td.v6{color:var(--red);background:var(--redbg)}
+td.hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fact.w{border-color:var(--red);background:var(--redbg)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:21px}.cmp thead th:first-child{width:22%}
+.bars{display:grid;gap:10px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:34px;line-height:34px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--blue)}.bar span.x{background:var(--amber)}
+.tl{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl li{position:relative;padding:22px 16px 0 0}.tl li::before{content:"";position:absolute;top:-13px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}.tl li.now::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block;font-size:21px}.tl span{font-size:20px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 200px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:20px;background:var(--bg)}
+.flow.house li{border-top-color:var(--red)}.flow.plan li{border-top-color:var(--ok)}
+.flow li b{display:block;font-size:21px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.check{list-style:none;padding:0;margin:10px 0}.check li{border-bottom:1px solid var(--line)}.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:21px}.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.tag{font-size:15px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+.codes td,.codes th{text-align:left;font-size:20px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:30px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}.lay h3{margin-bottom:4px}.lay .fig{height:400px;margin:10px 0}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:20px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:20px;margin:10px 0 0}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:23px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}.lk li:last-child{border:0}
+.tpls{display:grid;gap:12px}.tpls details{border:1px solid var(--line);border-radius:10px;padding:0 16px}.tpls summary{cursor:pointer;font-weight:bold;padding:14px 0;min-height:44px}
+.tpls pre{white-space:pre-wrap;font:20px/1.6 Arial,sans-serif;background:var(--paper);padding:14px;border-radius:8px;margin:0 0 10px}.tpls .btn{margin-bottom:14px}
+.mini table{font-size:18px}.mini th,.mini td{padding:6px 8px}.mini td[data-r]{font-size:21px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:16px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.zones{display:grid;gap:14px}
+.zone{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.zone h3{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.key{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:21px}
+.k1{background:var(--red)}.k2{background:var(--amber)}.k3{background:var(--blue)}.k4{background:var(--ink);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:20px 0 0;border-left:4px solid var(--line)}
+.steps li{position:relative;padding:0 0 26px 28px}
+.steps li::before{content:"";position:absolute;left:-13px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.quiz{max-width:900px}
+.q{font-size:28px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:23px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:20px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){body{font-size:21px}.big{font-size:51px}th,td{padding:8px}td[data-r]{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+
+[hidden]{display:none!important}
+.ctl label.tog{justify-content:flex-start;font-weight:normal;margin:0}
+@media(min-width:1101px){.fa{position:sticky;top:76px}}
+.bar div span,.pair .tr span{color:light-dark(#fff,#0b0f14)!important}
+.gauge{display:grid;gap:8px;margin:12px 0}.gauge .bar{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+.bar span.r{background:var(--red)}.bar span.g{background:var(--ok)}.bar span.k{background:var(--mute)}
+.formula{font-size:clamp(23px,2.4vw,32px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.formula sub{font-size:.65em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+.work{font-size:21px;background:var(--bg);border-left:6px solid var(--blue);padding:12px 16px;margin:10px 0;border-radius:4px}
+.work code{font:21px Arial,sans-serif;font-weight:bold}
+td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.heat td[data-t]{cursor:pointer;font-size:22px}.heat td[data-t]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+.heat td[data-t]:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tblpick{margin:0 0 14px}
+.st{font-size:16px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:21px}.src td:last-child{white-space:nowrap}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:16px}
+.cnt ul{list-style:none;padding:0;margin:0}.cnt li{padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative;font-size:21px}
+.cnt li::before{position:absolute;left:4px;top:8px;font-weight:bold;font-size:25px}
+.cnt .yes li::before{content:"✓";color:var(--red)}.cnt .no li::before{content:"✕";color:var(--ok)}
+.pair{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px;margin:8px 0}
+.pair .tr{display:grid;gap:3px}.pair .tr div{background:var(--paper);border-radius:4px;overflow:hidden}
+.pair .tr span{display:block;height:24px;line-height:24px;padding:0 8px;color:#fff;font-weight:bold;font-size:17px;white-space:nowrap}
+.sel{font:21px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.why{font-size:18px;color:var(--mute)}
+.fact b:not(.ft){display:inline;font-size:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stk th,.stk td{padding:6px 8px;font-size:18px}.stk td input{width:100%;min-width:80px}.stk .sel{min-width:170px}.stk .btn{padding:6px 12px}
+.gfat td,.gfat th{font-size:20px}
+.btn:disabled{opacity:.45;cursor:default}
+
+
+.sib{font-size:20px;margin:14px 0 0}
+#fcA .ctl,#fcX .ctl,#fcM .ctl{margin-bottom:10px}
+#fcA input,#fcX input,#fcM input{height:36px}
+.gauge .bar>span:first-child{font-size:18px}
+
+
+/* ---- this page ---- */
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:20px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.chk li i{font-style:normal;font-weight:bold;font-size:23px;line-height:1.2}
+.chk li.ok{border-color:var(--ok)}.chk li.ok i{color:var(--ok)}
+.chk li.bad{border-color:var(--red);background:var(--redbg)}.chk li.bad i{color:var(--red)}
+.chk li.ref{border-color:var(--amber)}.chk li.ref i{color:var(--amber)}
+.chk li.inf{border-color:var(--blue)}.chk li.inf i{color:var(--blue)}
+.chk small{display:block;color:var(--mute);font-size:16px}
+.sel2{font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dims{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:20px;color:var(--mute);margin:6px 0 12px}.dims b{color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-bottom:8px}.card ul{font-size:21px;margin:0}.card p{font-size:21px}
+.card .fix{border-left:4px solid var(--red);padding:6px 10px;background:var(--redbg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:20px;border-radius:4px;margin-top:10px}
+.cnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:10px 0 16px}
+.cn{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper)}
+.cn b{display:block;font-size:clamp(34px,3.4vw,48px);line-height:1.05;color:var(--blue)}.cn span{font-size:17px;color:var(--mute)}
+.cn.acc b{color:var(--red)}
+.hrow td:first-child{text-align:left;font-weight:bold}.hrow td{font-size:20px}.hrow td:nth-child(2){white-space:nowrap;font-weight:bold}.hrow td:nth-child(3),.hrow td:nth-child(4){text-align:left}
+.hrow tr.on td{background:var(--bluebg)}
+#elev,#pl{touch-action:pan-y}
+.fig.short{height:clamp(340px,50vh,540px)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}
+.unit{white-space:nowrap}
+.ctl>input[type=range]{width:100%;display:block}
+.bar>.bl{font-style:normal;font-size:18px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:normal}.stack td:empty{display:none}}
+
+.cnum{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.cn b{font-size:clamp(28px,2.6vw,37px)}
+#lay button{flex:0 1 auto}
+.chk li span{min-width:0}
+.check .tag{margin-left:4px}
+#sBars .bar,#stBars .bar{grid-template-columns:minmax(0,230px) minmax(0,1fr)}
+#sBars .bar em b{font-size:17px}
+
+/* tabs: all visible, wrapping, no scroll bar */
+nav.tabs{flex-wrap:wrap;overflow-x:visible;gap:0 2px;padding-top:4px;padding-bottom:2px}
+nav.tabs button{padding:10px 12px 8px;font-size:19px}
+
+/* ---- shared ---- */
+.big.sm{font-size:clamp(40px,4vw,60px)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:20px;margin:10px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:bold;text-align:right;white-space:nowrap}
+.tbln td,.tbln th{font-size:20px}.tbln td:first-child,.tbln th:first-child{text-align:left}
+.svgfoot{font-size:18px;color:var(--mute);margin-top:6px}
+.inline-num{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+.sfig{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:10px;margin:14px 0}
+.sfig svg{display:block;width:100%;height:auto}
+.sfig figcaption{font-size:18px;color:var(--mute);margin:8px 4px 2px}
+.kv{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}.kv dd{white-space:normal}
+.big.sm{font-size:clamp(34px,3vw,48px);white-space:normal}
+
+
+/* ---- this page ---- */
+
+
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Podium design explorer</h1>
+  <p>Design the base of a tower: the podium (khối đế) of shops, offices, parking and amenities under the apartments or offices above. Fit the podium and tower to the street setbacks, density and floor area ratio; check that fire trucks can still reach the tower past the podium; size the parking ramps inside it; and build up the amenity deck on its roof. The source PDF copies India's National Building Code; this page gives the Vietnamese rule in force on 6 Dec 2026 beside each Indian figure.</p>
+  <div class="chips"><span class="chip">QCVN 01:2026/BXD planning (from 1 Jan 2027)</span><span class="chip">QCVN 06:2022/BXD fire safety + Amendment 1:2023</span><span class="chip">QCVN 04:2021/BXD apartments</span><span class="chip">QCVN 13:2018/BXD garages; QCVN 07-11:2026 from 30 Mar 2027</span><span class="chip">QCVN 10:2024/BXD accessibility</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Sister pages: <a href="../setback/" target="_blank" rel="noopener noreferrer">Setback</a>, <a href="../density/" target="_blank" rel="noopener noreferrer">Density</a>, <a href="../far/" target="_blank" rel="noopener noreferrer">Flexible FAR</a>, <a href="../fire/" target="_blank" rel="noopener noreferrer">Fire Protection</a>, <a href="../parking/" target="_blank" rel="noopener noreferrer">Parking</a>, <a href="../highrise/" target="_blank" rel="noopener noreferrer">High-rise Residential</a>, <a href="../amenities/" target="_blank" rel="noopener noreferrer">Amenities</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="mass" aria-selected="true">Podium and tower massing</button>
+ <button role="tab" data-tab="fire" aria-selected="false">Fire-truck reach</button>
+ <button role="tab" data-tab="ramp" aria-selected="false">Parking ramps</button>
+ <button role="tab" data-tab="deck" aria-selected="false">Roof deck</button>
+ <button role="tab" data-tab="uses" aria-selected="false">Uses and structure</button>
+ <button role="tab" data-tab="tips" aria-selected="false">Tips and facts</button>
+ <button role="tab" data-tab="check" aria-selected="false">PDF check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Standards and documents</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ MASSING ============ -->
+<section class="tab on" id="mass" role="tabpanel">
+ <p class="lead">Set the plot, the street and the two parts of the building. QCVN 01:2026 checks the podium and the tower each against its own height (clause 2.5.2.2): a low podium can sit on the street line while the tower above steps back. Density is checked for each part too, but the floor area of both counts toward one floor area ratio.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figM"><svg id="svM" role="img" aria-label="Street section through podium and tower"></svg></div>
+  <ul class="chk" id="mChk"></ul></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Tower use</label><div class="seg" id="mU"></div></div>
+   <div class="ctl"><label for="mR">Road width (lộ giới) <span id="mRT"></span></label><input type="range" id="mR" min="8" max="60" step="1" value="20"></div>
+   <div class="ctl"><label for="mA">Plot area <span id="mAT"></span></label><input type="range" id="mA" min="1000" max="40000" step="100" value="6000"></div>
+   <div class="ctl"><label for="mPN">Podium storeys <span id="mPNT"></span></label><input type="range" id="mPN" min="1" max="8" step="1" value="4"></div>
+   <div class="ctl"><label for="mPC">Podium footprint <span id="mPCT"></span></label><input type="range" id="mPC" min="20" max="80" step="1" value="60"></div>
+   <div class="ctl"><label for="mTN">Tower storeys above the podium <span id="mTNT"></span></label><input type="range" id="mTN" min="3" max="60" step="1" value="25"></div>
+   <div class="ctl"><label for="mTC">Tower footprint <span id="mTCT"></span></label><input type="range" id="mTC" min="10" max="60" step="1" value="30"></div>
+   <div class="result"><div class="why">Floor area ratio</div><div class="big" id="mBig"></div><div class="verdict" id="mVer"></div><dl class="kv" id="mKv"></dl></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ FIRE ============ -->
+<section class="tab" id="fire" role="tabpanel">
+ <p class="lead">A podium that sticks out in front of the tower pushes the fire trucks away from the tower face. QCVN 06:2022 puts the hardstanding (bãi đỗ xe chữa cháy) at least 6 m wide with its near edge 2 to 10 m from the external wall the firefighters work on (6.2.2.2). Either keep the podium edge close to the tower on the access side, or bring the hardstanding up onto a podium roof built for the truck.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figF"><svg id="svF" role="img" aria-label="Section with fire truck, podium and tower"></svg></div>
+  <ul class="chk" id="fChk"></ul></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Hardstanding</label><div class="seg" id="fH"></div></div>
+   <div class="ctl"><label for="fP">Podium projection beyond the tower, access side <span id="fPT"></span></label><input type="range" id="fP" min="0" max="25" step="0.5" value="8"></div>
+   <div class="ctl"><label for="fD">Hardstanding edge to the wall in front <span id="fDT"></span></label><input type="range" id="fD" min="0" max="15" step="0.5" value="4"></div>
+   <div class="ctl"><label for="fPH">Podium height <span id="fPHT"></span></label><input type="range" id="fPH" min="4" max="30" step="0.5" value="16"></div>
+   <div class="ctl"><label for="fTH">Tower fire height <span id="fTHT"></span></label><input type="range" id="fTH" min="16" max="150" step="1" value="90"></div>
+   <div class="result"><div class="why">Distance from hardstanding to the tower wall</div><div class="big" id="fBig"></div><div class="verdict" id="fVer"></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ RAMP ============ -->
+<section class="tab" id="ramp" role="tabpanel">
+ <p class="lead">Parking in the podium is reached by ramps or car lifts. Set the storey height, the number of parking levels and the slope: the section shows one ramp flight to scale with its transitions, and the panel gives the length on plan and how many ramps the car count needs. The PDF's 3, 4.5 and 6 m widths and its 30 m and 9 m height limits are Indian rules; Vietnam's are below.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig short" id="figR"><svg id="svR" role="img" aria-label="Ramp section between two levels"></svg></div>
+  <ul class="chk" id="rChk"></ul></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Ramp type</label><div class="seg" id="rT"></div></div>
+   <div class="ctl"><label for="rH">Floor-to-floor <span id="rHT"></span></label><input type="range" id="rH" min="2.8" max="5" step="0.1" value="3.3"></div>
+   <div class="ctl"><label for="rS">Main slope <span id="rST"></span></label><input type="range" id="rS" min="5" max="20" step="0.5" value="15"></div>
+   <div class="ctl"><label for="rL">Parking levels in the podium <span id="rLT"></span></label><input type="range" id="rL" min="1" max="8" step="1" value="3"></div>
+   <div class="ctl"><label for="rC">Cars <span id="rCT"></span></label><input type="range" id="rC" min="20" max="2000" step="10" value="350"></div>
+   <div class="result"><div class="why">Ramp length on plan, one level</div><div class="big" id="rBig"></div><div class="verdict" id="rVer"></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ DECK ============ -->
+<section class="tab" id="deck" role="tabpanel">
+ <p class="lead">The podium roof is often the residents' garden: pool, lawn, trees, play and gym terrace. Choose what sits on it: the section builds up the layers and the panel adds the load the slab must carry. Soil and water are heavy; decide the planting and pool positions before the structure is sized.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig short" id="figD"><svg id="svD" role="img" aria-label="Section through the podium roof deck"></svg></div>
+  <ul class="chk" id="dChk"></ul></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Zone</label><div class="seg" id="dZ"></div></div>
+   <div class="ctl"><label for="dS">Soil or water depth <span id="dST"></span></label><input type="range" id="dS" min="0.1" max="2" step="0.05" value="0.6"></div>
+   <div class="ctl"><label for="dG">Guard height at the edge <span id="dGT"></span></label><input type="range" id="dG" min="0.9" max="1.8" step="0.05" value="1.4"></div>
+   <div class="ctl"><label for="dP">Planter or step next to the guard <span id="dPT"></span></label><input type="range" id="dP" min="0" max="0.8" step="0.05" value="0"></div>
+   <div class="result"><div class="why">Added load on the slab</div><div class="big" id="dBig"></div><div class="verdict" id="dVer"></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ USES ============ -->
+<section class="tab" id="uses" role="tabpanel">
+ <p class="lead">What goes in a podium, the PDF's advantages and disadvantages, and how each is handled in a Vietnamese project.</p>
+ <div class="cards" id="uCards"></div>
+ <h2 class="sub">Stacking the podium, bottom to top</h2>
+ <ol class="steps" id="uSteps"></ol>
+</section>
+
+<!-- ============ TIPS ============ -->
+<section class="tab" id="tips" role="tabpanel">
+ <p class="lead">Tips, facts and myths. Tap a card to turn it.</p>
+ <div class="seg" id="tFil"></div>
+ <div class="flip" id="tCards"></div>
+ <h2 class="sub">Podium design checklist</h2>
+ <ul class="check" id="tChk"></ul><p class="why" id="tChkN"></p>
+</section>
+
+<!-- ============ CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <p class="lead">Each claim in the source PDF "Podium Architecture" checked. Most of it is India's National Building Code 2016 (Part 3); the Vietnamese rule is given beside each. <span class="st ok">Correct</span> agrees; <span class="st fix">Corrected</span> wrong or not the Vietnamese rule; <span class="st up">Added</span> missing; <span class="st ver">Verify</span> not confirmed against an official text.</p>
+ <div class="scroll"><table class="src stack"><thead><tr><th>PDF says</th><th>Vietnamese rule or correct statement</th><th>Status</th></tr></thead><tbody id="srcBody"></tbody></table></div>
+</section>
+
+<!-- ============ DOCS ============ -->
+<section class="tab" id="docs" role="tabpanel">
+ <p class="lead">Rules that shape a podium in Vietnam.</p>
+ <div class="scroll"><table class="codes stack"><thead><tr><th>Document</th><th>What it does for a podium</th><th>Status on 6 Dec 2026</th></tr></thead><tbody>
+  <tr><td>QCVN 01:2026/BXD (Circular 46/2026/TT-BXD)</td><td>Setbacks by height and road width (Table 7), podium and tower checked separately (2.5.2.2); density Tables 9 and 10; FAR 13 for buildings of 46 m or more (2.5.3.5).</td><td>In force 1 Jan 2027; QCVN 01:2021 until then.</td></tr>
+  <tr><td>QCVN 06:2022/BXD + Amendment 1:2023</td><td>Fire-truck roads (3.5 m wide, 4.5 m clear height), hardstanding 6 m wide and 2 to 10 m from the wall (6.2.2.2), mixed-use podium rule (6.2.2.3), fire separation between uses.</td><td>In force.</td></tr>
+  <tr><td>QCVN 04:2021/BXD (consolidated 95/VBHN-BXD, 2026)</td><td>Apartments in mixed-use buildings: own entrance and lifts (2.1.7); guards 1.4 m (2.2.12).</td><td>In force.</td></tr>
+  <tr><td>QCVN 13:2018/BXD; QCVN 07-11:2026/BXD</td><td>Garages and car parks: ramp slopes (straight covered ≤ 18 %, curved ≤ 13 %, open ≤ 10 %), number of ramps, headroom, aisle widths.</td><td>QCVN 13:2018 in force; QCVN 07-11:2026 from 30 Mar 2027.</td></tr>
+  <tr><td>QCVN 10:2024/BXD</td><td>Accessible route to every lobby and deck, accessible parking and WCs.</td><td>In force.</td></tr>
+  <tr><td>TCVN 2737:2023</td><td>Loads: soil, water, people on the deck; fire-truck load on a podium roof used as hardstanding.</td><td>In force.</td></tr>
+ </tbody></table></div>
+ <div class="links">
+  <div class="lk"><h3>Sister pages</h3><ul>
+   <li><a href="../setback/" target="_blank" rel="noopener noreferrer">Setback: Table 7 and the podium rule</a></li>
+   <li><a href="../density/" target="_blank" rel="noopener noreferrer">Density: Tables 9, 10 and 12</a></li>
+   <li><a href="../fire/" target="_blank" rel="noopener noreferrer">Fire Protection: truck access</a></li>
+   <li><a href="../parking/" target="_blank" rel="noopener noreferrer">Parking: ramps and bays</a></li>
+   <li><a href="../amenities/" target="_blank" rel="noopener noreferrer">Amenities: pools and decks</a></li>
+  </ul></div>
+  <div class="lk"><h3>The PDF's source</h3><ul>
+   <li>National Building Code of India 2016, Part 3 Development Control Rules, clause on buildings on podium (India, not Vietnam)</li>
+  </ul></div>
+ </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz"><div class="why" id="qN"></div><div class="progress"><div id="qP"></div></div><div class="q" id="qQ"></div><div id="qO"></div><div id="qF"></div><button class="btn dark" id="qNext" hidden>Next question</button></div>
+</section>
+</main>
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> Source PDF "Podium Architecture" (from India's NBC 2016 Part 3); QCVN 01:2026/BXD; QCVN 06:2022/BXD and Amendment 1:2023; QCVN 04:2021/BXD; QCVN 13:2018/BXD; QCVN 07-11:2026/BXD; QCVN 10:2024/BXD; TCVN 2737:2023.</p>
+ <p style="margin:0">Checked on 6 Dec 2026. Loads and dimensions are for early design; the structural and fire engineers confirm them. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const f1=v=>(Math.round(v*10)/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=v=>(Math.round(v*100)/100).toFixed(2);
+const VER='<span class="flag">Verify</span>',PRA='<span class="tag typ">Practice</span>',REQ=t=>`<span class="tag req">${t}</span>`;
+const DRAW={},INIT=[];
+/* svg helpers: S(w,h) returns builder; dimension line with ticks */
+const NS='http://www.w3.org/2000/svg';
+const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o}>${t}</text>`;
+const dimH=(x1,x2,y,t,c='var(--red)')=>`<g stroke="${c}" stroke-width="2"><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}"/><line x1="${x1}" y1="${y-7}" x2="${x1}" y2="${y+7}"/><line x1="${x2}" y1="${y-7}" x2="${x2}" y2="${y+7}"/></g><text x="${(x1+x2)/2}" y="${y-8}" text-anchor="middle" font-size="17" font-weight="bold" fill="${c}" class="halo">${t}</text>`;
+const dimV=(x,y1,y2,t,c='var(--red)',side=1)=>`<g stroke="${c}" stroke-width="2"><line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/><line x1="${x-7}" y1="${y1}" x2="${x+7}" y2="${y1}"/><line x1="${x-7}" y1="${y2}" x2="${x+7}" y2="${y2}"/></g><text x="${x+side*10}" y="${(y1+y2)/2+6}" text-anchor="${side>0?'start':'end'}" font-size="17" font-weight="bold" fill="${c}" class="halo">${t}</text>`;
+const seg=(id,opts,val,cb)=>{const el=$(id);el.setAttribute('role','radiogroup');el.innerHTML=opts.map(o=>`<button role="radio" data-v="${o[0]}" aria-checked="${o[0]==val}">${o[1]}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(q=>q.setAttribute('aria-checked',q===b));cb(b.dataset.v)})};
+const rng=(id,cb)=>{const r=$(id),n=$(id+'n');const go=v=>{r.value=v;if(n)n.value=v;cb(+v)};r.addEventListener('input',()=>go(r.value));if(n)n.addEventListener('change',()=>go(clamp(+n.value,+r.min,+r.max)));};
+const li=(c,t,r)=>`<li class="${c}"><i>${c==='ok'?'✓':c==='bad'?'✕':c==='ref'?'!':'i'}</i><span>${t}${r?`<small>${r}</small>`:''}</span></li>`;
+const bindR=(o,id,k,fm,cb)=>{const r=$(id);r.value=o[k];const go=()=>{o[k]=+r.value;$(id+'T').textContent=fm(o[k]);cb()};r.addEventListener('input',go);$(id+'T').textContent=fm(o[k])};
+const kv=rows=>rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+const txt=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${o.s||15}" text-anchor="${o.a||'middle'}" fill="${o.c||'var(--ink)'}"${o.b?' font-weight="bold"':''}${o.h?' class="halo"':''}>${t}</text>`;
+
+/* ================= QCVN 01:2026 data (as on the Setback and Density pages) ================= */
+const HB=[19,22,28,Infinity],RB=[{max:19,v:[0,3,4,6]},{max:22,v:[0,0,3,6]},{max:Infinity,v:[0,0,0,6]}];
+const setback=(w,h)=>RB[RB.findIndex(x=>w<x.max)].v[HB.findIndex(x=>h<x)];
+const HR=[16,19,22,25,28,31,34,37,40,43,46,Infinity],AC=[3000,10000,18000,35000];
+const T9=[[75,65,63,60],[75,60,58,55],[75,57,55,52],[75,53,51,48],[75,50,48,45],[75,48,46,43],[75,46,44,41],[75,44,42,39],[75,43,41,38],[75,42,40,37],[75,41,39,36],[75,40,38,35]];
+const T10=[[80,70,68,65],[80,65,63,60],[80,62,60,57],[80,58,56,53],[80,55,53,50],[80,53,51,48],[80,51,49,46],[80,49,47,44],[80,48,46,43],[80,47,45,42],[80,46,44,41],[80,45,43,40]];
+function dens(T,h,a){const r=HR.findIndex(x=>h<=x),p=AC.map((c,j)=>[c,T[r][j]]);if(a<=p[0][0])return p[0][1];if(a>=p[3][0])return p[3][1];for(let i=1;i<4;i++)if(a<=p[i][0]){const b=p[i-1],c=p[i];return b[1]-(b[1]-c[1])*(a-b[0])/(c[0]-b[0])}}
+
+/* ================= MASSING ================= */
+const M={u:'apt',R:20,A:6000,PN:4,PC:60,TN:25,TC:30};
+function massCalc(){const F=Math.sqrt(M.A*1.3),D=M.A/F,Hp=5+(M.PN-1)*4.5,ft=M.u==='apt'?3.3:3.9,Ht=Hp+M.TN*ft,sp=setback(M.R,Hp),st=setback(M.R,Ht);
+ const Ap=M.A*M.PC/100,At=M.A*M.TC/100,dP=Math.min(D-sp,Ap/(F-6)),dT=Math.min(Math.sqrt(At),D-st);
+ const lp=dens(T10,Hp,M.A),lt=dens(M.u==='apt'?T9:T10,Ht,M.A),far=(Ap*M.PN+At*M.TN)/M.A,cap=Ht>=46?13:null;
+ return{F,D,Hp,ft,Ht,sp,st,Ap,At,dP,dT,lp,lt,far,cap}}
+function mass(){const svg=$('svM'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const c=massCalc();
+ $('mBig').textContent=f2(c.far)+'×';const farOk=c.cap===null||c.far<=c.cap;$('mBig').className='big'+(farOk?' zero':'');
+ $('mVer').innerHTML=`Podium ${f1(c.Hp)} m high and ${f0(c.Ap)} m² a floor; tower top at <b>${f1(c.Ht)} m</b> with ${f0(c.At)} m² a floor. ${c.cap?`Buildings of 46 m or more are capped at FAR 13 (QCVN 01:2026, 2.5.3.5)${farOk?'':': <b>over the cap</b>'}.`:'Under 46 m the FAR comes from the approved plan; the density limits below still apply.'} The approved 1/500 plan may set stricter figures.`;
+ $('mKv').innerHTML=kv([['Gross floor area',f0(c.Ap*M.PN+c.At*M.TN)+' m²'],['Podium storeys',M.PN+' ('+f1(c.Hp)+' m: ground 5.0 m, upper 4.5 m)'],['Tower storeys',M.TN+' at '+f1(c.ft)+' m']]);
+ const ch=[];
+ ch.push(li('inf',`Podium (${f1(c.Hp)} m) front at least <b>${c.sp} m</b> behind the red line on a ${M.R} m road`,'QCVN 01:2026 Table 7, each part at its own height (2.5.2.2)'));
+ ch.push(li('inf',`Tower (${f1(c.Ht)} m) front at least <b>${c.st} m</b> behind the red line`,'QCVN 01:2026 Table 7'));
+ ch.push(li(M.PC<=c.lp?'ok':'bad',`Podium footprint ${M.PC} % ${M.PC<=c.lp?'≤':'>'} ${f0(c.lp)} % allowed for service and mixed use at ${f1(c.Hp)} m`,'QCVN 01:2026 Table 10, interpolated for '+f0(M.A)+' m²'));
+ ch.push(li(M.TC<=c.lt?'ok':'bad',`Tower footprint ${M.TC} % ${M.TC<=c.lt?'≤':'>'} ${f0(c.lt)} % allowed for ${M.u==='apt'?'apartments (Table 9)':'service and mixed use (Table 10)'} at ${f1(c.Ht)} m`,'Checked at the tower\'s own height'));
+ ch.push(li(M.TC<=M.PC?'ok':'ref',M.TC<=M.PC?'Tower footprint sits within the podium':'Tower footprint larger than the podium: this is no longer a podium building','Definition'));
+ if(c.cap)ch.push(li(farOk?'ok':'bad',`FAR ${f2(c.far)} ${farOk?'≤':'>'} 13`,'QCVN 01:2026, 2.5.3.5: up to 18 only on large landmark plots with all listed conditions'));
+ ch.push(li('inf','Rear and side distances, and distance between towers, also apply','See the Setback and Site Plan pages'));
+ $('mChk').innerHTML=ch.join('');
+ const road=M.R/2,tot=road+c.D+4,padL=60,padR=110,s=Math.min((W-padL-padR)/tot,(H-90)/(c.Ht+4)),gy=H-46,X=v=>padL+(v+road)*s,Y=v=>gy-v*s;
+ let o=`<rect x="${X(-road)}" y="${gy}" width="${road*s}" height="8" fill="var(--road)"/>`+txt(X(-road/2),gy+26,'road (half)',{s:13,c:'var(--mute)'});
+ o+=`<line x1="${X(0)}" y1="${gy}" x2="${X(c.D)}" y2="${gy}" stroke="var(--soil)" stroke-width="6"/>`;
+ o+=`<line x1="${X(0)}" y1="${Y(c.Ht+3)}" x2="${X(0)}" y2="${gy+10}" stroke="var(--red)" stroke-width="2" stroke-dasharray="8 5"/>`+txt(X(0)+4,gy+42,'red line',{a:'start',s:13,b:1,c:'var(--red)'});
+ o+=`<line x1="${X(c.D)}" y1="${Y(c.Ht*0.5)}" x2="${X(c.D)}" y2="${gy}" stroke="var(--mute)" stroke-width="2" stroke-dasharray="4 4"/>`+txt(X(c.D),Y(c.Ht*0.5)-6,'plot edge',{s:13,c:'var(--mute)'});
+ const pf=c.sp,tf=Math.max(c.st,c.sp);
+ o+=`<rect x="${X(pf)}" y="${Y(c.Hp)}" width="${c.dP*s}" height="${c.Hp*s}" fill="var(--amberbg)" stroke="var(--amber)" stroke-width="2"/>`;
+ for(let i=1;i<M.PN;i++){const z=5+(i-1)*4.5;o+=`<line x1="${X(pf)}" y1="${Y(z)}" x2="${X(pf+c.dP)}" y2="${Y(z)}" stroke="var(--amber)" stroke-width=".8"/>`}
+ o+=`<rect x="${X(tf)}" y="${Y(c.Ht)}" width="${c.dT*s}" height="${(c.Ht-c.Hp)*s}" fill="var(--bldg)" stroke="var(--blue)" stroke-width="2"/>`;
+ if((c.Ht-c.Hp)*s>40)o+=txt(X(tf+c.dT/2),Y((c.Ht+c.Hp)/2),'tower',{s:15,b:1,c:'var(--blue)',h:1});o+=txt(X(pf+c.dP/2),Y(c.Hp/2)+5,'podium',{s:15,b:1,c:'var(--amber)',h:1});
+ if(c.sp>0)o+=dimH(X(0),X(c.sp),Y(c.Hp)-12,c.sp+' m','var(--red)');
+ if(c.st>0)o+=dimH(X(0),X(c.st),Y(c.Ht)-12,c.st+' m','var(--red)');
+ o+=dimV(X(c.D)+30,Y(0),Y(c.Hp),f1(c.Hp)+' m','var(--amber)',-1)+dimV(X(c.D)+70,Y(0),Y(c.Ht),f1(c.Ht)+' m','var(--blue)',1);
+ if(c.Ht>=46)o+=`<line x1="${X(-road)}" y1="${Y(46)}" x2="${X(c.D)}" y2="${Y(46)}" stroke="var(--mute)" stroke-dasharray="3 5"/>`+txt(X(-road)+4,Y(46)-5,'46 m: FAR cap 13',{a:'start',s:12,c:'var(--mute)'});
+ o+=`<line x1="${X(-road)}" y1="${Y(28)}" x2="${X(0)}" y2="${Y(28)}" stroke="var(--mute)" stroke-dasharray="3 5"/>`+txt(X(-road)+4,Y(28)-5,'28 m',{a:'start',s:12,c:'var(--mute)'});
+ svg.innerHTML=o}
+function massUI(){seg('mU',[['apt','Apartments'],['off','Offices or hotel']],M.u,v=>{M.u=v;mass()});
+ bindR(M,'mR','R',v=>v+' m',mass);bindR(M,'mA','A',v=>f0(v)+' m²',mass);bindR(M,'mPN','PN',v=>v,mass);bindR(M,'mPC','PC',v=>v+' % of plot',mass);bindR(M,'mTN','TN',v=>v,mass);bindR(M,'mTC','TC',v=>v+' % of plot',mass)}
+DRAW.mass=mass;INIT.push(massUI);
+
+/* ================= FIRE ================= */
+const FA={h:'ground',P:8,D:4,PH:16,TH:90};
+function fire(){const svg=$('svF'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const roof=FA.h==='roof',dist=roof?FA.D:FA.D+FA.P,ok=dist>=2&&dist<=10;
+ $('fBig').textContent=f1(dist)+' m';$('fBig').className='big'+(ok?' zero':'');
+ $('fVer').innerHTML=ok?`Inside the 2 to 10 m band: the truck can work on the tower face.`:dist<2?'Closer than 2 m: falling glass and debris endanger the crew; move the hardstanding out.':`Beyond 10 m: the tower cannot be reached from here. ${roof?'Move the hardstanding nearer the tower.':`Cut the podium back to ${f1(Math.max(0,10-FA.D))} m or less on this side, or put the hardstanding on the podium roof.`}`;
+ const ch=[];ch.push(li(ok?'ok':'bad',`Hardstanding to tower wall ${f1(dist)} m, band 2 to 10 m`,'QCVN 06:2022, 6.2.2.2 '+VER+' on applying it past a podium'));
+ ch.push(li('inf','Hardstanding at least 6 m wide; length by Table 14 (apartments, at least 15 m) or Table 15','6.2.2.2'));
+ if(!roof){const pd=FA.D;ch.push(li(FA.PH>15?(pd>=2&&pd<=10?'ok':'bad'):'ok',FA.PH>15?`The podium itself is ${f1(FA.PH)} m high, so it needs its own hardstanding 2 to 10 m away: ${f1(pd)} m`:`Podium ${f1(FA.PH)} m: up to 15 m a road within 60 m of every point is enough`,'6.2.2.1 and 6.2.2.3: the podium part uses its own height'))}
+ else{const L=FA.PH*8.3;ch.push(li('ref',`Ramp to the podium roof at 1:8.3 or flatter: at least ${f0(L)} m long to climb ${f1(FA.PH)} m`,'6.2 road gradient '+(FA.PH>8?'; impractical above about 8 m':'')));
+  ch.push(li('ref','Podium roof and ramp designed for the fire truck\'s axle and outrigger loads; ask the local fire police for the vehicle','TCVN 2737:2023 and the fire authority '+VER));
+  ch.push(li('inf','Road on the roof at least 3.5 m wide with 4.5 m clear height, and a turning area if a dead end is over 46 m','6.2.1, 6.2.5'))}
+ ch.push(li(FA.TH>28?'ref':'inf',FA.TH>28?'Above 28 m firefighters mostly fight from inside: fire lift, smoke-free stairs and risers decide safety more than the ladder':'Ladder can reach the whole tower','Fire Protection page'));
+ $('fChk').innerHTML=ch.join('');
+ const span=Math.max(FA.D+FA.P+30,40),s=Math.min((W-120)/span,(H-100)/Math.min(FA.TH+8,80)),gy=H-60,x0=50,X=v=>x0+v*s,Y=v=>gy-v*s,top=Math.min(FA.TH,(gy-30)/s);
+ let o=`<line x1="0" y1="${gy}" x2="${W}" y2="${gy}" stroke="var(--soil)" stroke-width="6"/>`;
+ const tx=FA.D+FA.P+(roof?0:0),hsX=roof?FA.P-FA.D-6:0;
+ const tw=X(FA.P+6+(roof?0:FA.D));
+ // positions: hardstanding (6 m) at x=0..6; gap D; podium projection P; tower face
+ const hs0=roof?Math.max(0,FA.P-FA.D-6):0,face=roof?FA.P+6:6+FA.D+FA.P,pod0=roof?0:6+FA.D;
+ if(!roof)o+=`<rect x="${X(0)}" y="${gy-6}" width="${6*s}" height="6" fill="var(--amber)"/>`;
+ o+=`<rect x="${X(pod0)}" y="${Y(FA.PH)}" width="${(face-pod0+14)*s}" height="${FA.PH*s}" fill="var(--amberbg)" stroke="var(--amber)" stroke-width="2"/>`+txt(X(pod0)+8,Y(FA.PH/2)+5,'podium',{a:'start',s:14,b:1,c:'var(--amber)',h:1});
+ o+=`<rect x="${X(face)}" y="${Y(top)}" width="${14*s}" height="${(top-FA.PH)*s}" fill="var(--bldg)" stroke="var(--blue)" stroke-width="2"/>`+txt(X(face+7),Y((top+FA.PH)/2),'tower',{s:14,b:1,c:'var(--blue)',h:1});
+ if(top<FA.TH)o+=`<path d="M${X(face)} ${Y(top)} l${7*s} 10 l${7*s} -10" fill="none" stroke="var(--blue)"/>`;
+ const ty=roof?FA.PH:0,tx0=roof?hs0:0;if(roof)o+=`<rect x="${X(tx0)}" y="${Y(FA.PH)-6}" width="${6*s}" height="6" fill="var(--amber)"/>`;
+ const tc=X(tx0+3),tyy=Y(ty);o+=`<rect x="${tc-3.5*s}" y="${tyy-3.2*s}" width="${7*s}" height="${2.4*s}" rx="3" fill="var(--red)"/><circle cx="${tc-2*s}" cy="${tyy-0.6*s}" r="${0.6*s}" fill="var(--ink)"/><circle cx="${tc+2*s}" cy="${tyy-0.6*s}" r="${0.6*s}" fill="var(--ink)"/>`;
+ const lx=tc,ly=tyy-3.2*s,tgt=Math.min(top,ty+40);o+=`<line x1="${lx}" y1="${ly}" x2="${X(face)}" y2="${Y(tgt)}" stroke="${ok?'var(--ok)':'var(--red)'}" stroke-width="4" stroke-dasharray="${ok?'':'10 6'}"/>`;
+ o+=dimH(X(tx0+6),X(face),Y(ty)-(roof?14:FA.PH*s+18),'to tower '+f1(dist)+' m',ok?'var(--ok)':'var(--red)');
+ if(!roof)o+=dimH(X(6),X(pod0),gy+22,f1(FA.D)+' m','var(--ink)');
+ o+=dimH(X(tx0),X(tx0+6),roof?Y(FA.PH)+22:gy+48,'6 m','var(--amber)');
+ o+=dimV(X(face+14)+16,Y(0),Y(FA.PH),f1(FA.PH)+' m','var(--amber)',1);
+ svg.innerHTML=o}
+function fireUI(){seg('fH',[['ground','On the ground'],['roof','On the podium roof']],FA.h,v=>{FA.h=v;fire()});
+ bindR(FA,'fP','P',v=>f1(v)+' m',fire);bindR(FA,'fD','D',v=>f1(v)+' m',fire);bindR(FA,'fPH','PH',v=>f1(v)+' m',fire);bindR(FA,'fTH','TH',v=>v+' m',fire)}
+DRAW.fire=fire;INIT.push(fireUI);
+
+/* ================= RAMP ================= */
+const RT={str:['Straight, covered',18],cur:['Curved',13],open:['Open to the sky',10]};
+const RP={t:'str',H:3.3,S:15,L:3,C:350};
+function ramp(){const svg=$('svR'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const s=RP.S/100,tr=RP.S>10?3:0,rise=tr*s,main=(RP.H-rise)/s,len=main+2*tr,max=RT[RP.t][1],ok=RP.S<=max;
+ $('rBig').textContent=f1(len)+' m';$('rBig').className='big'+(ok?' zero':'');
+ const nr=RP.C<=100?'one single-lane ramp with traffic signals':RP.C<=1000?'one two-lane ramp or two single-lane ramps':'two two-lane ramps';
+ $('rVer').innerHTML=`${f1(main)} m at ${RP.S} % plus ${tr?`two ${tr} m transitions at ${f1(RP.S/2)} %`:'no transitions (slope 10 % or less)'}, per level. ${RP.L} levels need about <b>${f0(len*RP.L)} m</b> of ramp in all. ${RP.C} cars need ${nr} (QCVN 13:2018, 2.2.1.11).`;
+ const ch=[li(ok?'ok':'bad',`Main slope ${RP.S} % ${ok?'≤':'>'} ${max} % for a ${RT[RP.t][0].toLowerCase()} ramp`,'QCVN 13:2018, 2.2.1.28 a; same in QCVN 07-11:2026, 2.5.5'),
+  li(RP.S/2<=12.5||!tr?'ok':'bad',`Transitions ${tr?f1(RP.S/2)+' %':'not needed'}: QCVN 07-11:2026 caps them at 12.5 % at the top and 15 % at the bottom`,'From 30 Mar 2027 '+VER),
+  li('inf','Headroom: tallest vehicle + 0.2 m and at least 2.0 m today; at least 2.2 m from 30 Mar 2027','QCVN 13:2018, 2.2.1.22; QCVN 07-11:2026, 2.2.3'),
+  li('inf','Lane: one-way aisle 4 m, two-way 6 m; curved two-way ramp at least 7 m','QCVN 07-11:2026, 2.5.3.1'),
+  li('inf','Footpath on a ramp used by people at least 0.8 m; cross slope 6 % or less','QCVN 13:2018, 2.2.1.28 c'),
+  li('ref','India\'s 30 m (with ramp) and 9 m (car lift only) podium height limits do not exist in Vietnam; podium height follows the plan, setbacks and fire rules','The PDF quotes NBC 2016 Part 3')];
+ $('rChk').innerHTML=ch.join('');
+ const pad=60,sc=Math.min((W-2*pad-50)/(len+6),(H-100)/(RP.H*1.5)),gy=H/2+RP.H*sc/2,x0=pad+3*sc,X=v=>x0+v*sc,Y=v=>gy-v*sc*1;
+ let o=`<rect x="${pad-20}" y="${gy}" width="${(len+6)*sc+40}" height="${0.3*sc}" fill="var(--mute)"/>`;
+ o+=`<rect x="${X(len)}" y="${Y(RP.H)}" width="${(3)*sc+20}" height="${0.3*sc}" fill="var(--mute)"/>`+`<rect x="${pad-20}" y="${Y(RP.H)}" width="${(3)*sc+20}" height="${0.3*sc}" fill="var(--mute)"/>`;
+ const pts=[[0,0],[tr,tr*s/2],[tr+main,tr*s/2+main*s],[len,RP.H]];o+=`<polyline points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="none" stroke="${ok?'var(--ok)':'var(--red)'}" stroke-width="5"/>`;
+ o+=`<path d="M${pts.map(p=>X(p[0])+' '+Y(p[1])).join(' L')} L${X(len)} ${gy} Z" fill="${ok?'var(--okbg)':'var(--redbg)'}"/>`;
+ o+=dimH(X(0),X(len),gy+0.3*sc+34,'on plan '+f1(len)+' m','var(--ink)')+dimV(X(len)+3*sc+34,Y(0),Y(RP.H),f1(RP.H)+' m','var(--ink)',1);
+ o+=txt(X(tr+main/2),Y(tr*s/2+main*s/2)-14,RP.S+' %',{s:17,b:1,c:ok?'var(--ok)':'var(--red)',h:1});
+ if(tr)o+=txt(X(tr/2),Y(0)-10,f1(RP.S/2)+' %',{s:13,c:'var(--mute)'})+txt(X(len-tr/2),Y(RP.H)-10,f1(RP.S/2)+' %',{s:13,c:'var(--mute)'});
+ svg.innerHTML=o}
+function rampUI(){seg('rT',Object.entries(RT).map(([k,v])=>[k,v[0]+' ≤ '+v[1]+' %']),RP.t,v=>{RP.t=v;ramp()});
+ bindR(RP,'rH','H',v=>f1(v)+' m',ramp);bindR(RP,'rS','S',v=>f1(v)+' %',ramp);bindR(RP,'rL','L',v=>v,ramp);bindR(RP,'rC','C',v=>f0(v),ramp)}
+DRAW.ramp=ramp;INIT.push(rampUI);
+
+/* ================= DECK ================= */
+const DZ={lawn:{n:'Lawn and shrubs',min:0.3,good:0.6,d:18,live:4},tree:{n:'Trees',min:1.0,good:1.5,d:18,live:4},pool:{n:'Pool',min:1.0,good:1.4,d:10,live:0},pave:{n:'Paved terrace or play',min:0.1,good:0.15,d:22,live:4}};
+const DK={z:'lawn',S:0.6,G:1.4,P:0};
+function deck(){const svg=$('svD'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const z=DZ[DK.z],layers=DK.z==='pool'?0.35*25:DK.z==='pave'?0:1.5+0.5,mat=DK.S*z.d,load=mat+layers+z.live,eff=DK.G-DK.P;
+ $('dBig').textContent=f1(load)+' kN/m²';
+ $('dVer').innerHTML=`${z.n}: ${f1(DK.S)} m × ${z.d} kN/m³ = ${f1(mat)} kN/m²${DK.z==='pool'?' of water, plus about '+f1(layers)+' for the shell':DK.z==='pave'?'':', plus about 2 kN/m² for waterproofing, protection screed and drainage'}${z.live?`, plus about ${z.live} kN/m² for people`:''} ${VER}. Compare a plain roof at about 2 to 3 kN/m² in all: a deep planter can triple the slab load.`;
+ const ch=[li(DK.S>=z.min?'ok':'bad',`Depth ${f2(DK.S)} m ${DK.S>=z.min?'≥':'<'} ${z.min} m minimum for ${z.n.toLowerCase()}${DK.S<z.good?`; ${z.good} m is better`:''}`,PRA+' landscape practice'),
+  li(eff>=1.4?'ok':'bad',`Guard ${f2(DK.G)} m${DK.P?` minus a ${f2(DK.P)} m planter or step = ${f2(eff)} m`:''} ${eff>=1.4?'≥':'<'} 1.4 m`,'QCVN 04:2021, 2.2.12 for apartment buildings '+VER+' on podium decks; no gap over 100 mm, nothing to climb'),
+  li('inf','Falls of 1 to 2 % to outlets; two outlets or an overflow for every area','Practice'),
+  li('inf','Root barrier over the waterproofing; inspection access to drains under planters','Practice'),
+  li(DK.z==='pool'?'ref':'inf',DK.z==='pool'?'Pool: balance tank and plant room below, overlooking screened from towers, lifeguard post':'Separate deck for residents from shops and offices below','QCVN 04:2021, 2.1.7: apartments need their own entrance and access')];
+ $('dChk').innerHTML=ch.join('');
+ const sc=Math.min((W-160)/8,(H-60)/(DK.S+DK.G+1.4)),gy=H-40,x0=50,X=v=>x0+v*sc,Y=v=>gy-v*sc,sl=0.3;
+ let o=`<rect x="${X(0)}" y="${Y(0)}" width="${8*sc}" height="${sl*sc}" fill="var(--mute)"/>`+txt(X(4),Y(0)+sl*sc/2+5,'podium roof slab',{s:13,c:'var(--bg)'});
+ const base=sl;let y=base;
+ if(DK.z!=='pave'){o+=`<rect x="${X(0.6)}" y="${Y(y+0.05)}" width="${6.8*sc}" height="${0.05*sc}" fill="var(--ink)"/>`;y+=0.05}
+ if(DK.z==='pool'){o+=`<rect x="${X(0.6)}" y="${Y(y+DK.S+0.25)}" width="${6.8*sc}" height="${(DK.S+0.25)*sc}" fill="var(--paper)" stroke="var(--mute)" stroke-width="3"/><rect x="${X(0.8)}" y="${Y(y+DK.S+0.05)}" width="${6.4*sc}" height="${DK.S*sc}" fill="var(--bluebg)"/>`+txt(X(4),Y(y+DK.S/2)+5,'water '+f2(DK.S)+' m',{s:15,b:1,c:'var(--blue)',h:1});y+=DK.S+0.25}
+ else if(DK.z==='pave'){o+=`<rect x="${X(0.6)}" y="${Y(y+DK.S)}" width="${6.8*sc}" height="${DK.S*sc}" fill="var(--paper)" stroke="var(--mute)"/>`+txt(X(4),Y(y+DK.S)-8,'screed and tiles '+f2(DK.S)+' m',{s:14,c:'var(--mute)'});y+=DK.S}
+ else{o+=`<rect x="${X(0.6)}" y="${Y(y+0.1)}" width="${6.8*sc}" height="${0.1*sc}" fill="var(--bluebg)" stroke="var(--blue)"/><rect x="${X(0.6)}" y="${Y(y+0.1+DK.S)}" width="${6.8*sc}" height="${DK.S*sc}" fill="var(--soil)" fill-opacity=".7"/>`+txt(X(4),Y(y+0.1+DK.S/2)+5,'soil '+f2(DK.S)+' m',{s:15,b:1,h:1});y+=0.1+DK.S;
+  if(DK.z==='tree'){o+=`<rect x="${X(3.9)}" y="${Y(y+2)}" width="${0.2*sc}" height="${2*sc}" fill="#7a5a3a"/><circle cx="${X(4)}" cy="${Y(y+2.6)}" r="${1.1*sc}" fill="var(--ok)" fill-opacity=".6"/>`}
+  else for(let i=0;i<7;i++)o+=`<circle cx="${X(1+i*0.95)}" cy="${Y(y+0.25)}" r="${0.28*sc}" fill="var(--ok)" fill-opacity=".6"/>`}
+ const ex=7.6;o+=`<rect x="${X(ex)}" y="${Y(base+DK.G)}" width="${0.08*sc}" height="${DK.G*sc}" fill="var(--bluebg)" stroke="var(--blue)"/><line x1="${X(ex)-4}" y1="${Y(base+DK.G)}" x2="${X(ex+0.08)+4}" y2="${Y(base+DK.G)}" stroke="var(--ink)" stroke-width="5"/>`;
+ if(DK.P)o+=`<rect x="${X(ex-0.6)}" y="${Y(base+DK.P)}" width="${0.6*sc}" height="${DK.P*sc}" fill="var(--amberbg)" stroke="var(--amber)"/>`;
+ o+=dimV(X(ex+0.08)+20,Y(base),Y(base+DK.G),'guard '+f2(DK.G)+' m','var(--ink)',1);if(DK.P)o+=dimV(X(ex-0.6)-14,Y(base+DK.P),Y(base+DK.G),'net '+f2(eff)+' m',eff>=1.4?'var(--ok)':'var(--red)',-1);
+ o+=dimV(X(0.6)-14,Y(base),Y(y),f2(y-base)+' m','var(--ink)',-1);
+ svg.innerHTML=o}
+function deckUI(){seg('dZ',Object.entries(DZ).map(([k,v])=>[k,v.n]),DK.z,v=>{DK.z=v;DK.S=DZ[v].good;$('dS').value=DK.S;$('dST').textContent=f2(DK.S)+' m';deck()});
+ bindR(DK,'dS','S',v=>f2(v)+' m',deck);bindR(DK,'dG','G',v=>f2(v)+' m',deck);bindR(DK,'dP','P',v=>f2(v)+' m',deck)}
+DRAW.deck=deck;INIT.push(deckUI);
+
+/* ================= USES ================= */
+INIT.push(()=>{$('uCards').innerHTML=[['Retail and shophouses','PDF advantage: street frontage near the entrance reaches the most customers.','Shops at street level need their own entrance, separate from the residents\' lobby (QCVN 04:2021, 2.1.7) and a fire separation from the floors above.'],
+ ['Offices and services','PDF: an attractive, profitable use.','Office floors in the podium follow the Office page for plate depth and lifts; give them their own lifts or a shuttle so visitors do not enter the residential core.'],
+ ['Parking','PDF: allowed, with one WC, two urinals and two basins per 500 cars on each floor (India).','Vietnam: ramps and bays to QCVN 13:2018 and, from 30 Mar 2027, QCVN 07-11:2026; parking area is left out of the FAR (QCVN 01:2026, 1.4.22). Above-ground parking behind screens is common where basements are costly.'],
+ ['Amenity deck on the roof','PDF: pool and gym on top serve residents without going far; 1.6 m parapet (India).','Vietnam: guard 1.4 m to QCVN 04:2021 2.2.12 '+VER+'; deck shared by all residents; pool privacy from towers. See the Roof deck tab and the Amenities page.'],
+ ['Transfer structure','PDF disadvantage: the podium links the tower\'s structure and services to the base, which is complicated.','Tower columns at 6 to 8 m land on long-span podium grids of 8 to 12 m for shops and parking, so a transfer slab or beams 1.5 to 3 m deep is often needed. Align as many columns as possible to avoid it '+PRA+'.'],
+ ['MEP transit','PDF: services passing through the podium are complex.','Plan a services transfer floor or a deep ceiling zone at the podium top: drainage from the tower must be offset over shops; riser positions fixed early.'],
+ ['Circulation conflict','PDF: podium access and circulation conflicts with the tower.','Separate residents, shoppers, office staff, service and cars: separate lobbies, lift groups, loading bay and car park entrances; security line around the residential part.'],
+ ['Fire separation','Not in the PDF.','Different fire hazard classes (F1.3 apartments over F3 shops or F4.3 offices) are separated by fire walls and floors; the podium may need sprinklers and smoke control by its own area and height (QCVN 06:2022) '+VER+'.']].map(c=>`<div class="card"><h3>${c[0]}</h3><p>${c[1]}</p><div class="vn">${c[2]}</div></div>`).join('');
+ $('uSteps').innerHTML=['Basements: parking, plant, water tanks','Ground floor: shops on the street, separate residents\' lobby, drop-off inside the security line, loading bay','Upper podium: offices, services, parking behind screens','Transfer and services floor: structure and pipes change grid here','Podium roof: amenity deck, pool, gardens, gym; protected access from residents\' lifts','Tower: apartments or offices'].map(s=>`<li>${s}</li>`).join('')});
+
+/* ================= TIPS, SPEC, SRC, QZ ================= */
+const TIPS=[['f','Each part has its own setback','QCVN 01:2026 checks the podium and tower each at its own height, so a low podium can meet the street while the tower steps back.','Planning'],
+ ['t','Keep the tower face reachable','Plan the hardstanding first; keep the podium within about 10 m of the tower face on that side, or design a podium-roof hardstanding.','Fire'],
+ ['m','Parking above ground counts in the FAR','Parking area is left out of the FAR in Vietnam (QCVN 01:2026, 1.4.22), above or below ground.','Planning'],
+ ['f','Soil is heavy','Saturated soil weighs about 18 kN/m³: a 1 m planter adds about 18 kN/m², several times a plain roof.','Structure'],
+ ['t','Align columns','Every tower column that lands on a podium column saves transfer structure; set the grid with both uses in mind.','Structure'],
+ ['m','India\'s podium rules apply here','Plot of 1,500 m², 30 m with ramps, 9 m with car lifts, 11 m projection: all Indian NBC figures, not Vietnamese.','Law'],
+ ['t','Separate the flows','Residents, shoppers, staff, service and cars each need their own way in; mixing them is the most common podium complaint.','Planning'],
+ ['f','Guard height on decks','Apartment-building terraces need guards of 1.4 m; a planter next to the guard lowers the effective height.','Safety']];
+const SPEC=['Podium and tower setbacks from QCVN 01 Table 7','Density of each part and total FAR checked','Fire hardstanding and tower reach checked','Fire separation between uses','Separate entrances and lifts for residents','Loading bay and service route','Parking ramps, slopes and headroom','Column grid and transfer structure agreed','Services transfer zone planned','Roof deck loads, drainage and waterproofing','Guards 1.4 m, nothing climbable','Accessible route to every lobby and the deck'];
+const SRC=[['The podium is the lower part next to the ground, with a height limit set by the urban zone.','Correct in principle. In Vietnam the podium is checked against setbacks and density at its own height (QCVN 01:2026, 2.5.2.2) and the approved plan.','ok'],
+ ['Podium uses: shophouse, office, commercial, retail; near the entrance and main road.','Correct. Apartments need their own entrance in a mixed-use building (QCVN 04:2021, 2.1.7).','up'],
+ ['Disadvantages: complex structure and MEP; circulation conflicts.','Correct; see Uses and structure for the transfer and services floor.','ok'],
+ ['Parking floors: one WC, two urinals, two basins per 500 cars; an accessible toilet near accessible parking; drivers\' rest room.','Indian NBC rule. Vietnam: accessible WCs and bays per QCVN 10:2024; no per-500-car fixture rule found '+VER+'.','fix'],
+ ['Top podium slab open to the sky may be landscaped, with a 1.6 m parapet.','India. Vietnam: guards 1.4 m on apartment-building terraces (QCVN 04:2021, 2.2.12) '+VER+'.','fix'],
+ ['Parking, services and landscaped roof not counted in FAR; habitable uses counted.','Close. Vietnam leaves out parking, technical, fire and refuge areas (QCVN 01:2026, 1.4.22); all other podium floors count.','ok'],
+ ['A podium may be permitted on a plot of 1,500 m² or more.','India only. Vietnam has no minimum plot for a podium; density tables start at 3,000 m² and below.','fix'],
+ ['With ramps, total podium height ≤ 30 m; with car lift only ≤ 9 m.','India only. No such limit in Vietnam; height follows the plan, setbacks and fire rules.','fix'],
+ ['Ramp widths 3.0/6.0, 4.5/9.0 and 6.0/12.0 m (one-way/two-way).','The PDF lost the conditions (India sets them by car numbers). Vietnam: aisle one-way 4 m, two-way 6 m, curved two-way ramp 7 m (QCVN 07-11:2026, 2.5.3.1).','fix'],
+ ['Ramp slope: after 40 m of ramp, a 6 m flat.','India. Vietnam: straight covered ≤ 18 %, curved ≤ 13 %, open ≤ 10 % (QCVN 13:2018, 2.2.1.28).','fix'],
+ ['Fire-tender ramp at least 7.5 m wide, max 1 in 10; podium designed for a 45 t fire tender.','India. Vietnam: fire road 3.5 m wide, 4.5 m clear, gradient 1:8.3; load per the local fire police vehicle '+VER+'.','fix'],
+ ['Podium not allowed in the required front open space.','Vietnam allows the podium up to its own setback line, which may be 0 m on narrower roads for low podiums (Table 7).','fix'],
+ ['Buildings over 15 m must be accessible by fire tender; under 10,000 m² floor area, one-third of the perimeter, 6 m wide, 9 m turning radius.','Vietnam: over 15 m fire height needs a hardstanding 6 m wide, 2 to 10 m from the wall, length by Tables 14 to 16 (QCVN 06:2022, 6.2.2.2).','fix'],
+ ['If the podium is not accessible by fire tender, it may extend at most 11 m beyond the tower on the access side.','India. Vietnam\'s 2 to 10 m band from hardstanding to wall gives a similar limit; see Fire-truck reach '+VER+'.','fix'],
+ ['Accessibility per NBC.','Vietnam: QCVN 10:2024/BXD.','fix']];
+const QZ=[['Under QCVN 01:2026, how are podium and tower setbacks checked?',['Both at the tower height','Each at its own height','Podium only','By plot area'],1,'Clause 2.5.2.2.'],
+ ['On a 16 m road, what is the minimum setback for a tower of 28 m or more?',['0 m','3 m','4 m','6 m'],3,'Table 7.'],
+ ['On a 16 m road, a podium under 19 m may sit…',['6 m back','On the red line (0 m)','3 m back','Not allowed'],1,'Table 7.'],
+ ['What is the FAR cap for buildings of 46 m or more?',['7','10','13','25'],2,'2.5.3.5; up to 18 only with all listed conditions.'],
+ ['Hardstanding near edge to the external wall must be…',['0 to 2 m','2 to 10 m','10 to 20 m','Any distance'],1,'QCVN 06:2022, 6.2.2.2.'],
+ ['Maximum slope of a straight covered car ramp?',['10 %','13 %','18 %','25 %'],2,'QCVN 13:2018, 2.2.1.28 a.'],
+ ['Maximum slope of a ramp open to the sky?',['10 %','13 %','15 %','18 %'],0,'Rain and oil make it slippery.'],
+ ['Is parking area counted in the FAR in Vietnam?',['Yes, always','No, parking area is left out','Only above ground','Only in basements'],1,'QCVN 01:2026, 1.4.22.'],
+ ['The PDF\'s 1,500 m² minimum plot for a podium comes from…',['QCVN 01:2026','India\'s NBC 2016','Hanoi rules','QCVN 06'],1,'No such rule in Vietnam.'],
+ ['Guard height on an apartment-building roof deck?',['0.9 m','1.1 m','1.4 m','1.6 m'],2,'QCVN 04:2021, 2.2.12; 1.6 m is India.']];
+
+/* ================= CHECK, QUIZ, TABS (shared) ================= */
+const SST={ok:['ok','Correct'],fix:['fix','Corrected'],up:['up','Added'],ver:['ver','Verify']};
+$('srcBody').innerHTML=SRC.map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]}</td><td><span class="st ${SST[r[2]][0]}">${SST[r[2]][1]}</span></td></tr>`).join('');
+let qi=0,qs=0;
+function quiz(){const q=QZ[qi];$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;$('qP').style.width=(100*qi/QZ.length)+'%';$('qQ').textContent=q[0];$('qF').innerHTML='';$('qNext').hidden=true;
+ const ord=q[1].map((t,i)=>i).sort(()=>Math.random()-0.5);$('qO').innerHTML=ord.map(i=>`<button class="opt" data-i="${i}">${esc(q[1][i])}</button>`).join('')}
+$('qO').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=QZ[qi],ok=+b.dataset.i===q[2];if(ok)qs++;$('qO').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.classList.add('right')});if(!ok)b.classList.add('wrong');$('qF').innerHTML=`<div class="fb"><b>${ok?'Correct.':'Not quite.'}</b> ${esc(q[3])}</div>`;$('qNext').hidden=false;$('qNext').textContent=qi===QZ.length-1?'See result':'Next question'});
+$('qNext').addEventListener('click',()=>{qi++;if(qi>=QZ.length){$('qP').style.width='100%';$('qN').textContent='Finished';$('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;$('qO').innerHTML='';$('qF').innerHTML='';$('qNext').hidden=false;$('qNext').textContent='Start again';qi=-1;qs=0;return}quiz()});
+function tipsUI(){if(!$('tCards'))return;
+ $('tFil').innerHTML=[['all','All'],['t','Tips'],['f','Facts'],['m','Myths']].map((f,i)=>`<button role="radio" data-v="${f[0]}" aria-checked="${i===0}">${f[1]}</button>`).join('');
+ const draw=f=>{$('tCards').innerHTML=TIPS.filter(t=>f==='all'||t[0]===f).map(t=>`<button class="fl${t[0]==='m'?' myth':t[0]==='f'?' fct':''}" aria-pressed="false"><span class="fi"><span class="fa2"><small>${t[0]==='t'?'Tip':t[0]==='m'?'Myth':'Fact'} · ${esc(t[3])}</small><b>${esc(t[1])}</b><small>Tap to turn</small></span><span class="fb2"><small>${t[0]==='m'?'The truth':'Why'}</small>${esc(t[2])}</span></span></button>`).join('')};draw('all');
+ $('tFil').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('tFil').querySelectorAll('button').forEach(q=>q.setAttribute('aria-checked',q===b));draw(b.dataset.v)});
+ $('tCards').addEventListener('click',e=>{const b=e.target.closest('.fl');if(b)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')});
+ if($('tChk')){$('tChk').innerHTML=SPEC.map((s,i)=>`<li><label><input type="checkbox" data-i="${i}"> ${esc(s)}</label></li>`).join('');
+ const cnt=()=>{const n=$('tChk').querySelectorAll('input:checked').length;$('tChkN').textContent=`${n} of ${SPEC.length} checked${n===SPEC.length?': all done.':''}`};$('tChk').addEventListener('change',cnt);cnt()}
+}
+const NAMES=[...document.querySelectorAll('nav.tabs button')].map(b=>b.dataset.tab);
+const redraw=()=>{const on=document.querySelector('section.tab.on')?.id;if(DRAW[on])DRAW[on]()};
+function show(id){if(!NAMES.includes(id))id=NAMES[0];document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);requestAnimationFrame(redraw)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+let rt;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rt);rt=requestAnimationFrame(redraw)});document.querySelectorAll('.fig').forEach(f=>ro.observe(f));ro.observe(document.body);
+INIT.forEach(f=>f());tipsUI();quiz();show(location.hash.slice(1)||NAMES[0]);
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>
