@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Landscape utilities explorer</title>
+<meta name="description" content="Landscape utilities: sewerage, water and irrigation, fire lines, external electrical and lighting, telecom, gas and HVAC in the landscape, with utility corridors, tree pits against services, calculators and Vietnamese codes.">
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: practical design-office guide for landscape services coordination; calm, exact.
+   IDEA: every buried line in the garden drawn to the same sheet: plan, corridor section, tree pit, chambers, circuits.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red; one colour per service; Arial 23px, same family as the series.
+   LAYOUT: full width; utility master plan with layers first; tabs wrap; tools redraw live. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);
+ --ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222);
+ --uw:light-dark(#1f6fd1,#5aa2ff);--ui:light-dark(#7a4fc9,#b495f0);--us:light-dark(#8a5a2b,#d0a06a);--ud:light-dark(#178a60,#4fd09e);
+ --uf:light-dark(#d11f2a,#ff6b72);--ue:light-dark(#d46a00,#ffa040);--ul:light-dark(#b88a00,#f0c838);--ut:light-dark(#c2407f,#f07ab4);
+ --ug:light-dark(#5f6b00,#c3d14a);--uh:light-dark(#5c6875,#a7b3c0);
+ --soil:light-dark(#c9b79a,#5b5040);--soil2:light-dark(#a8926f,#7a6a50);--grass:light-dark(#6aa84f,#3f7a2c);--grassbg:light-dark(#e4f1dc,#1a2c17);
+ --conc:light-dark(#d9dde2,#3a434e);--bldg:light-dark(#d7eaf7,#1c3349);--road:light-dark(#8a939e,#4c5662);--waterbg:light-dark(#cfe6fb,#16334f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px;margin-bottom:12px}h3{font-size:25px;margin-bottom:8px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:95ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:18px 0 10px}
+.hero a{display:block;border:1px solid var(--line);border-left:6px solid var(--red);border-radius:8px;padding:12px 16px;background:var(--bg);color:var(--mute);text-decoration:none;font-size:19px}
+.hero a b{display:block;color:var(--ink);font-size:22px}
+.hero a:hover{border-color:var(--ink)}
+.sib{font-size:19px;color:var(--mute);margin:8px 0 0}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:2px 4px;padding:4px clamp(16px,3vw,48px)}
+@media(max-width:900px){nav.tabs{position:static}}
+nav.tabs button{flex:none;font:bold 20px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:10px 12px 8px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:95ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:24px;align-items:start}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr)}}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:16px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:20px;margin-bottom:4px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:40px}
+input[type=number]{width:96px;font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+select{font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.tog{display:flex;gap:10px;align-items:center;font-size:20px;min-height:40px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red);flex:none}
+.btn{font:bold 19px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.big{font-size:clamp(44px,4.4vw,64px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.ok{color:var(--ok)}.big.bad{color:var(--red)}
+.facts{display:grid;gap:10px;margin-top:12px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:20px}
+.fact b{display:block;font-size:16px;color:var(--mute)}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:20px}
+.warn{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--amberbg);font-size:20px}
+.flag{display:inline-block;font-size:16px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+.src{display:block;font-size:17px;color:var(--mute);margin-top:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:20px}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{background:var(--paper)}
+td.n{text-align:center;font-weight:bold;white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin:18px 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{font-size:23px}.card ul{margin:0;padding-left:22px;font-size:20px}.card li{margin:4px 0}.card p{font-size:20px}
+.card.tag{border-top:6px solid var(--c,var(--line))}
+/* drawings */
+.dwg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,620px),1fr));gap:22px;margin:22px 0}
+figure.dwg{margin:0;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:10px}
+figure.dwg.wide{grid-column:1/-1}
+figure.dwg svg{display:block;width:100%;height:auto}
+figcaption{font-size:19px;color:var(--mute);padding:8px 6px 2px}figcaption b{color:var(--ink)}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.sk{stroke:var(--ink);fill:none;stroke-width:2}.sk1{stroke:var(--ink);fill:none;stroke-width:1}.sk3{stroke:var(--ink);fill:none;stroke-width:3}
+.sm{stroke:var(--mute);fill:none;stroke-width:1.2}.dsh{stroke-dasharray:8 6}.dot{stroke-dasharray:2 5}
+.t{fill:var(--ink);font-size:17px}.ts{fill:var(--mute);font-size:15px}.tb{fill:var(--ink);font-size:19px;font-weight:bold}.tl{fill:var(--ink);font-size:23px;font-weight:bold}
+.tr{fill:var(--red);font-size:17px;font-weight:bold}.tok{fill:var(--ok);font-size:17px;font-weight:bold}
+.frame{fill:var(--bg);stroke:var(--line);stroke-width:2}
+.dim{stroke:var(--mute);stroke-width:1.2;fill:none}.dimt{fill:var(--mute);font-size:15px;font-weight:bold}
+.bld{fill:var(--bldg);stroke:var(--ink);stroke-width:2}.road{fill:var(--road);opacity:.35}.lawn{fill:var(--grassbg)}.pave{fill:var(--conc)}
+.water{fill:var(--waterbg);stroke:var(--uw);stroke-width:1.5}
+.lw{stroke:var(--uw)}.li{stroke:var(--ui)}.ls{stroke:var(--us)}.ld{stroke:var(--ud)}.lf{stroke:var(--uf)}.le{stroke:var(--ue)}.ll{stroke:var(--ul)}.lt{stroke:var(--ut)}.lg{stroke:var(--ug)}.lh{stroke:var(--uh)}
+.fw{fill:var(--uw)}.fi{fill:var(--ui)}.fs{fill:var(--us)}.fd{fill:var(--ud)}.ff{fill:var(--uf)}.fe{fill:var(--ue)}.fl{fill:var(--ul)}.ft{fill:var(--ut)}.fg{fill:var(--ug)}.fh{fill:var(--uh)}
+.svc{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.bad{stroke:var(--red);fill:var(--red);fill-opacity:.12;stroke-width:3}
+/* plan legend */
+.layers{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.layers button{display:flex;align-items:center;gap:8px;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 12px;border:2px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
+.layers button i{display:inline-block;width:26px;height:6px;border-radius:3px;background:var(--c)}
+.layers button[aria-pressed=false]{opacity:.45}
+.layers button.sel{border-color:var(--ink)}
+.info{border:1px solid var(--line);border-left:8px solid var(--c,var(--red));border-radius:8px;padding:14px 18px;background:var(--bg);margin-top:12px}
+.info h3{margin-bottom:6px}.info ul{margin:4px 0 8px;padding-left:22px;font-size:20px}
+/* checklist */
+.chk{list-style:none;padding:0;margin:0}.chk li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:20px}
+.chk input{width:24px;height:24px;margin-top:3px;accent-color:var(--ok);flex:none}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0 16px}.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+/* quiz */
+.opt{display:block;width:100%;text-align:left;font:22px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+.qbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:8px 0 18px}.qbar i{display:block;height:100%;background:var(--red);width:0}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:19px}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 15px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:26px;line-height:1}
+.theme{float:right;font:bold 17px Arial,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer}
+@media print{nav.tabs,.toTop,.theme{display:none}section.tab{display:block!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <pattern id="h-earth" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" style="fill:var(--soil)"/><path d="M0 12L12 0" style="stroke:var(--soil2);stroke-width:1"/></pattern>
+ <pattern id="h-gravel" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" style="fill:var(--conc)"/><circle cx="3" cy="4" r="2" style="fill:var(--mute)"/><circle cx="10" cy="10" r="2.4" style="fill:var(--mute)"/><circle cx="11" cy="3" r="1.2" style="fill:var(--mute)"/></pattern>
+ <pattern id="h-conc" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" style="fill:var(--conc)"/><circle cx="3" cy="3" r="1" style="fill:var(--mute)"/><circle cx="8" cy="7" r=".8" style="fill:var(--mute)"/></pattern>
+ <pattern id="h-sand" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" style="fill:light-dark(#efe2b8,#5a5030)"/><circle cx="2" cy="2" r=".8" style="fill:var(--soil2)"/><circle cx="6" cy="6" r=".8" style="fill:var(--soil2)"/></pattern>
+ <pattern id="h-grass" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" style="fill:var(--grassbg)"/><path d="M2 10L4 4M6 10L7 5" style="stroke:var(--grass);stroke-width:1.2"/></pattern>
+ <pattern id="h-root" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" style="fill:light-dark(#d9c7a6,#5f5240)"/><path d="M0 8Q4 4 8 8T16 8" style="stroke:var(--soil2);fill:none;stroke-width:1"/></pattern>
+ <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--mute)"/></marker>
+ <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--uw)"/></marker>
+ <marker id="ard" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--ud)"/></marker>
+ <marker id="ars" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--us)"/></marker>
+</defs></svg>
+
+<header>
+ <div class="wrap">
+  <button class="theme" id="theme" type="button">Light / dark</button>
+  <h1>Landscape utilities explorer</h1>
+  <p>Every service that runs through, under or beside the landscape: sewerage and treatment, water supply and irrigation, fire lines and hydrants, external power and lighting, telecom, fuel and gas, and HVAC shafts and plant. Stack the lines in a corridor, keep them away from tree roots, size a septic tank, an irrigation tank, a fire tank and a lighting circuit, and check how chambers, hydrants and kiosks sit in the paving. Figures follow the Vietnamese rules in force on 6 Dec 2026; the source guideline's foreign practice is corrected or flagged.</p>
+  <div class="chips"><span class="chip">QCVN 07:2023/BXD + SĐ1:2025 infrastructure</span><span class="chip">QCVN 01:2021/BXD planning</span><span class="chip">TCVN 13606:2023 water networks</span><span class="chip">TCVN 7957:2023 drainage</span><span class="chip">QCVN 14:2025/BTNMT wastewater</span><span class="chip">QCVN 06:2022/BXD + SĐ1:2023 fire</span><span class="chip">TCVN 6379:2024 hydrants</span><span class="chip">TCVN 9206 / 9207:2012 electrical</span><span class="chip">QCVN 10:2024/BXD access</span></div>
+  <div class="hero">
+   <a href="#plan"><b>Utility master plan</b>Ten service layers, click to learn, show tree conflicts</a>
+   <a href="#corridor"><b>Corridor stacker</b>Order the lines, get the minimum strip width</a>
+   <a href="#trees"><b>Tree pits vs services</b>Root zone, soil volume, root barrier</a>
+   <a href="#sewer"><b>Septic tank sizer</b>Liquid plus sludge volume, compartments</a>
+   <a href="#irrig"><b>Irrigation demand</b>Daily water, tank, zones, hydrants</a>
+   <a href="#elec"><b>Lighting circuit</b>Voltage drop along a row of lights</a>
+  </div>
+  <p class="sib">Series index: <a href="../guidelines/">Project execution guidelines</a>. Landscape family: <a href="../landscape/">Landscape design</a>, <a href="../landscape-elements/">Landscape elements</a>, <a href="../green-roof/">Green roofs</a>. Related: <a href="../lighting/">Architectural lighting</a> (lux levels and fixtures), <a href="../siteplan/">Site plan</a> (stormwater runoff and levels), <a href="../fire/">Fire protection</a>, <a href="../basement/">Basement design</a>, <a href="../parking/">Parking</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="plan" aria-selected="true">Utility master plan</button>
+ <button role="tab" data-tab="corridor" aria-selected="false">Corridor stacker</button>
+ <button role="tab" data-tab="trees" aria-selected="false">Tree pits vs services</button>
+ <button role="tab" data-tab="sewer" aria-selected="false">Sewage disposal</button>
+ <button role="tab" data-tab="storm" aria-selected="false">Surface drainage</button>
+ <button role="tab" data-tab="irrig" aria-selected="false">Water and irrigation</button>
+ <button role="tab" data-tab="firel" aria-selected="false">Fire lines</button>
+ <button role="tab" data-tab="elec" aria-selected="false">Electrical and lighting</button>
+ <button role="tab" data-tab="other" aria-selected="false">Telecom, gas, HVAC</button>
+ <button role="tab" data-tab="integr" aria-selected="false">Integration guidelines</button>
+ <button role="tab" data-tab="check" aria-selected="false">Coordination checklist</button>
+ <button role="tab" data-tab="codes" aria-selected="false">Codes and corrections</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Quiz</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ PLAN ============ -->
+<section class="tab on" id="plan" role="tabpanel">
+ <h2>Utility master plan</h2>
+ <p class="lead">A residential block with a tower, a clubhouse, an internal road and a garden, and every external service the source guideline lists. Switch layers on and off, click a layer to read what it includes and which rule governs it, and turn on tree conflicts to see where planting sits over a buried line.</p>
+ <div class="layers" id="layers"></div>
+ <div class="btns"><button class="btn" id="lyAll" type="button">All layers</button><button class="btn" id="lyNone" type="button">Base only</button><label class="tog"><input type="checkbox" id="lyConf"> Show tree conflicts</label><label class="tog"><input type="checkbox" id="lyCorr" checked> Show utility corridor</label></div>
+ <figure class="dwg wide"><div id="planSvg"></div><figcaption><b>Fig. 1.</b> Utility master plan, schematic. Services enter from the street mains at the gate, run in a soft corridor beside the internal road, and branch to the buildings, the garden and the plant. Red circles mark tree canopies whose root zone falls over a buried line. <span class="src">Source: guideline list of external services; distances per the Tree pits tab.</span></figcaption></figure>
+ <div class="info" id="lyInfo"></div>
+ <h3 style="margin-top:28px">Typical depths and colours used on this page</h3>
+ <div class="scroll"><table>
+  <thead><tr><th>Service</th><th>Typical line</th><th>Cover to top of pipe or cable</th><th>Where it usually runs</th><th>Rule to check</th></tr></thead>
+  <tbody id="depthTbl"></tbody></table></div>
+ <p class="src">Cover depths are common Vietnamese design values for soft and paved landscape; the minimum under a road is larger. Confirm each against the utility owner's connection terms and the standard named. <span class="flag">Verify</span> Colours are this page's drawing convention; Vietnam has no single national colour code for buried services, so use the warning tape and marker each utility owner specifies.</p>
+</section>
+
+<!-- ============ CORRIDOR ============ -->
+<section class="tab" id="corridor" role="tabpanel">
+ <h2>Utility corridor stacker</h2>
+ <p class="lead">The guideline asks that underground lines be "coordinated and stacked appropriately in the design stage" and run "in soft areas with no tree plantation". Pick the services in the strip, let the tool order them for the narrowest corridor, and see the cross-section with the horizontal clearances between neighbours and the distance to the nearest tree.</p>
+ <div class="calc">
+  <div>
+   <figure class="dwg"><div id="corSvg"></div><figcaption><b>Fig. 2.</b> Live corridor cross-section. Circles are drawn to scale; clearances are edge-to-edge. The tree on the right is checked against the line nearest to it. <span class="src">Clearances: QCVN 07:2023/BXD and QCVN 01:2021/BXD tables of minimum distances between underground works, typical values <span class="flag">Verify</span></span></figcaption></figure>
+  </div>
+  <div class="panel">
+   <div class="ctl"><label>Services in the corridor</label><div id="corSvc"></div></div>
+   <div class="ctl"><label>Order <span>gravity lines deepest</span></label><div class="btns"><button class="btn dark" id="corBest" type="button">Narrowest order</button><button class="btn" id="corList" type="button">As listed</button></div></div>
+   <div class="ctl"><label for="corW">Strip width available <span id="corWv"></span></label><div class="row"><input type="range" id="corW" min="1.5" max="10" step="0.1" value="5"></div></div>
+   <div class="ctl"><label for="corT">Tree trunk from strip edge <span id="corTv"></span></label><div class="row"><input type="range" id="corT" min="0" max="5" step="0.1" value="1.2"></div></div>
+   <div id="corOut"></div>
+  </div>
+ </div>
+ <h3 style="margin-top:26px">Minimum horizontal clearance used, edge to edge (m)</h3>
+ <div class="scroll"><table id="clrTbl"></table></div>
+ <p class="src">Typical values from the minimum-distance tables of QCVN 07:2023/BXD (as amended by SĐ1:2025) and QCVN 01:2021/BXD, with the water-above-sewer rule of TCVN 13606:2023. Larger pipes and higher gas pressure need more; the owner of each network may ask for more. <span class="flag">Verify</span></p>
+ <div class="cards">
+  <div class="card"><h3>Stacking rules</h3><ul><li>Gravity sewer lowest and furthest from the water main; water always above sewer at crossings.</li><li>Power and telecom in separate ducts; cross at right angles with a concrete slab or duct where they must.</li><li>Gas away from basements and enclosed chambers; never in the same trench as power.</li><li>Shallow irrigation and lighting cables nearest the planting they serve.</li></ul></div>
+  <div class="card"><h3>Why soft areas</h3><ul><li>Lines under lawn or shrubs can be dug without breaking paving or kerbs.</li><li>No trees on top: roots crush and enter joints, and a tree cannot be moved for a repair.</li><li>Leave access for an excavator along the strip; mark the line with surface markers.</li></ul></div>
+  <div class="card"><h3>Common trench or utility tunnel</h3><p>Where many lines meet (a main road of a new urban area) QCVN 07:2023 asks for shared trenches or technical tunnels (hào, tuy nen kỹ thuật) and the amended clause 2.6.2.1 puts water networks in them. Inside one plot a shared soft strip is the usual equivalent. <span class="flag">Verify</span></p></div>
+ </div>
+</section>
+
+<!-- ============ TREES ============ -->
+<section class="tab" id="trees" role="tabpanel">
+ <h2>Tree pits versus services</h2>
+ <p class="lead">Trees and buried lines compete for the same soil. Set the tree, its pit and the nearest service; the section shows the root zone, the soil volume against what the tree needs, and whether a root barrier or a relocation is needed.</p>
+ <div class="calc">
+  <div>
+   <figure class="dwg"><div id="trSvg"></div><figcaption><b>Fig. 3.</b> Live tree pit section with the nearest service. Dashed circle: expected root spread at maturity, taken as the canopy radius. <span class="src">Trunk distances: QCVN 01:2021/BXD and TCVN 9257:2012 urban greenery planning, typical <span class="flag">Verify</span>; soil volumes: international practice <span class="flag">Verify</span></span></figcaption></figure>
+  </div>
+  <div class="panel">
+   <div class="ctl"><label for="trSize">Tree at maturity</label><select id="trSize"><option value="s">Small, canopy about 5 m (frangipani, crape myrtle)</option><option value="m" selected>Medium, canopy about 8 m (Lagerstroemia speciosa, Bauhinia)</option><option value="l">Large, canopy about 12 m (rain tree, Terminalia, Khaya)</option></select></div>
+   <div class="ctl"><label for="trSvc">Nearest service</label><select id="trSvc"></select></div>
+   <div class="ctl"><label for="trD">Trunk to service, centre to edge <span id="trDv"></span></label><div class="row"><input type="range" id="trD" min="0.5" max="6" step="0.1" value="1.4"></div></div>
+   <div class="ctl"><label for="trW">Pit width (square) <span id="trWv"></span></label><div class="row"><input type="range" id="trW" min="1" max="5" step="0.1" value="1.5"></div></div>
+   <div class="ctl"><label for="trH">Pit depth <span id="trHv"></span></label><div class="row"><input type="range" id="trH" min="0.6" max="1.5" step="0.05" value="1"></div></div>
+   <label class="tog"><input type="checkbox" id="trCells"> Extend under paving with soil cells (5 m run)</label>
+   <div id="trOut"></div>
+  </div>
+ </div>
+ <div class="dwg-grid">
+  <figure class="dwg"><div id="fig4"></div><figcaption><b>Fig. 4.</b> Tree pit in paving beside a service strip: grate, root barrier on the service side only, soil cells under the footpath to reach the soil volume, and the line kept outside the barrier. <span class="src">Source: guideline principle; dimensions typical <span class="flag">Verify</span></span></figcaption></figure>
+  <figure class="dwg"><div id="fig5"></div><figcaption><b>Fig. 5.</b> Plan rule of thumb: keep tree trunks out of the strip and at least the table distance from each line; put services in a lawn band and trees in a separate band. <span class="src">Source: QCVN 01:2021/BXD, TCVN 9257:2012 <span class="flag">Verify</span></span></figcaption></figure>
+ </div>
+ <h3>Minimum distance from tree trunk to underground works (m)</h3>
+ <div class="scroll"><table><thead><tr><th>Work</th><th>From trunk of a tree</th><th>From a shrub</th><th>Note</th></tr></thead><tbody id="trTbl"></tbody></table></div>
+ <p class="src">Values as commonly applied in Vietnamese planning from QCVN 01:2021/BXD and TCVN 9257:2012 (they derive from the Soviet SNiP 2.07.01 table). Check the consolidated text (82/VBHN-BXD of 2026) for the current table. <span class="flag">Verify</span></p>
+</section>
+
+<!-- ============ SEWER ============ -->
+<section class="tab" id="sewer" role="tabpanel">
+ <h2>Sewage disposal system</h2>
+ <p class="lead">The guideline lists the sewerage network; manholes, inspection chambers and grease traps; septic tanks, soak pits, sewage treatment plants and root-zone units; solid waste units; and the connections up to the outfall. In Vietnam the outfall is a public sewer where one exists, and every discharge must meet QCVN 14:2025/BTNMT (in force from 1 Sep 2025, replacing QCVN 14:2008).</p>
+ <div class="calc">
+  <div><figure class="dwg"><div id="stSvg"></div><figcaption><b>Fig. 6.</b> Live septic tank section, three compartments 2 : 1 : 1, sized by the panel. <span class="src">Method: liquid volume plus sludge volume, Vietnamese design practice for septic tanks (TCVN 10334:2014 precast tanks) <span class="flag">Verify</span></span></figcaption></figure></div>
+  <div class="panel">
+   <div class="ctl"><label for="stN">People served <span id="stNv"></span></label><div class="row"><input type="range" id="stN" min="5" max="300" step="5" value="40"></div></div>
+   <div class="ctl"><label for="stQ">Flow into the tank, L/person/day <span id="stQv"></span></label><div class="row"><input type="range" id="stQ" min="20" max="200" step="5" value="50"></div><span class="src">About 30 to 50 for toilet waste only; 120 to 200 when all household wastewater goes in.</span></div>
+   <div class="ctl"><label for="stT">Retention time, days <span id="stTv"></span></label><div class="row"><input type="range" id="stT" min="1" max="3" step="0.5" value="1"></div></div>
+   <div class="ctl"><label for="stM">Desludging interval, months <span id="stMv"></span></label><div class="row"><input type="range" id="stM" min="6" max="36" step="6" value="12"></div></div>
+   <div id="stOut"></div>
+  </div>
+ </div>
+ <div class="dwg-grid">
+  <figure class="dwg"><div id="fig7"></div><figcaption><b>Fig. 7.</b> Inspection chamber in paving: cover set flush with the finished level, rotated to the paving grid, with a recessed tray filled with the same paver. <span class="src">Source: guideline (flush, aligned covers); load class per EN 124 practice <span class="flag">Verify</span></span></figcaption></figure>
+  <figure class="dwg"><div id="fig8"></div><figcaption><b>Fig. 8.</b> Grease trap for a clubhouse kitchen: inlet baffle, grease layer, outlet drawn from the middle of the depth, vented, accessible cover. <span class="src">Source: guideline list; sizing by kitchen supplier <span class="flag">Verify</span></span></figcaption></figure>
+  <figure class="dwg"><div id="fig9"></div><figcaption><b>Fig. 9.</b> Soak pit after a septic tank, where there is no public sewer and the soil drains: keep it away from wells and foundations. <span class="src">Distances: typical health-authority practice <span class="flag">Verify</span></span></figcaption></figure>
+  <figure class="dwg"><div id="fig10"></div><figcaption><b>Fig. 10.</b> Root-zone unit (constructed wetland, subsurface flow) as a landscape feature: settled effluent flows through gravel planted with reeds or canna, then to a tank for irrigation reuse or to the drain. <span class="src">Source: guideline list; outlet quality per QCVN 14:2025/BTNMT</span></figcaption></figure>
+ </div>
+ <div class="cards">
+  <div class="card tag" style="--c:var(--us)"><h3>Sewerage network</h3><ul><li>Gravity pipes, typically DN150 to DN300 inside a plot; minimum slope about 1/D (D in mm) <span class="flag">Verify</span> TCVN 7957:2023.</li><li>A chamber at every change of direction, slope, size and junction, and at regular spacing on straight runs.</li><li>Sewer below water pipes; keep 1.5 m horizontal from water mains.</li></ul></div>
+  <div class="card tag" style="--c:var(--us)"><h3>Sewage treatment plant (STP)</h3><ul><li>Required for projects that cannot discharge to a public treatment plant; outlet to QCVN 14:2025/BTNMT column for the receiving water.</li><li>Often buried under a lawn or car park: plan vent stacks, odour control, a maintenance hatch and a truck stand.</li><li>Keep a buffer to housing and screen it with planting.</li></ul></div>
+  <div class="card tag" style="--c:var(--us)"><h3>Solid waste units</h3><ul><li>Refuse room or bin enclosure on a service route, not on the main entrance path.</li><li>Washable floor with a drain to the sewer, not to the storm drain.</li><li>Truck access and turning; screen with walls and climbers. QCVN 07:2023 sets the rules for transfer stations.</li></ul></div>
+ </div>
+</section>
+
+<!-- ============ STORM ============ -->
+<section class="tab" id="storm" role="tabpanel">
+ <h2>Surface drainage in the landscape</h2>
+ <p class="lead">Runoff sizing lives on the <a href="../siteplan/#storm">Site plan</a> page. Here are the landscape parts of the storm system the guideline touches: catch basins near irrigation hydrants, gully grates aligned with paving, swales and rain gardens that keep water on the site, and the overflow to the public drain.</p>
+ <div class="dwg-grid">
+  <figure class="dwg"><div id="fig11"></div><figcaption><b>Fig. 11.</b> Catch basin with silt trap and grate at the edge of a lawn, the irrigation hydrant beside it so leaks and wash water drain away. <span class="src">Source: guideline (hydrants near a drainage chamber)</span></figcaption></figure>
+  <figure class="dwg"><div id="fig12"></div><figcaption><b>Fig. 12.</b> Rain garden or bioswale beside a path: ponding depth, filter media, perforated underdrain to the storm chamber, overflow inlet set above the ponding level. <span class="src">Source: sustainable drainage practice <span class="flag">Verify</span> against TCVN 7957:2023</span></figcaption></figure>
+ </div>
+ <div class="cards">
+  <div class="card"><h3>Separate systems</h3><ul><li>Storm and sewer are separate inside the plot even where the street sewer is combined; connect each to the point the drainage company names.</li><li>Pool backwash and bin-store wash water go to the sewer.</li></ul></div>
+  <div class="card"><h3>Gratings and channels</h3><ul><li>Grates with slots across the walking direction and small enough for wheelchairs and heels (QCVN 10:2024/BXD).</li><li>Linear channel drains at the foot of ramps and in front of entrances.</li></ul></div>
+  <div class="card"><h3>Keep water on site</h3><ul><li>Rain gardens, permeable paving and a detention tank cut the peak flow; many city rules now ask for it.</li><li>Harvested roof water can feed irrigation: see the Water and irrigation tab.</li></ul></div>
+ </div>
+</section>
+
+<!-- ============ IRRIGATION ============ -->
+<section class="tab" id="irrig" role="tabpanel">
+ <h2>Water supply and irrigation</h2>
+ <p class="lead">Irrigation is the artificial watering of plants. It depends on the plants, the soil or substrate depth and the climate; water is delivered by sprinklers, drip or micro-irrigation, and a controller sets the timing and amount. Size the daily demand and the storage, then lay out zones and hydrants.</p>
+ <div class="calc">
+  <div><figure class="dwg"><div id="irSvg"></div><figcaption><b>Fig. 13.</b> Live daily water use by planting type and the storage tank for the dry-season days chosen. <span class="src">Rates: typical tropical design values; check the city water demand in QCVN 01:2021/BXD and TCVN 13606:2023 <span class="flag">Verify</span></span></figcaption></figure></div>
+  <div class="panel">
+   <div class="ctl"><label for="irLawn">Lawn, spray <span id="irLawnv"></span></label><div class="row"><input type="range" id="irLawn" min="0" max="5000" step="50" value="1200"></div></div>
+   <div class="ctl"><label for="irShr">Shrubs and groundcover, drip <span id="irShrv"></span></label><div class="row"><input type="range" id="irShr" min="0" max="5000" step="50" value="900"></div></div>
+   <div class="ctl"><label for="irRoof">Green roof, drip <span id="irRoofv"></span></label><div class="row"><input type="range" id="irRoof" min="0" max="3000" step="50" value="300"></div></div>
+   <div class="ctl"><label for="irTree">Trees, bubbler <span id="irTreev"></span></label><div class="row"><input type="range" id="irTree" min="0" max="300" step="5" value="40"></div></div>
+   <div class="ctl"><label for="irDays">Storage, days <span id="irDaysv"></span></label><div class="row"><input type="range" id="irDays" min="1" max="7" step="1" value="2"></div></div>
+   <div class="ctl"><label for="irWin">Watering window, hours <span id="irWinv"></span></label><div class="row"><input type="range" id="irWin" min="2" max="8" step="1" value="4"></div></div>
+   <div id="irOut"></div>
+  </div>
+ </div>
+ <div class="dwg-grid">
+  <figure class="dwg wide"><div id="fig14"></div><figcaption><b>Fig. 14.</b> Irrigation layout: tank and pump, controller with rain sensor, backflow preventer at the potable connection, zone valves in valve boxes, spray zones for lawn, drip for shrubs, bubblers for trees, and quick-coupler hydrants at shrub edges beside catch basins. <span class="src">Source: guideline; backflow rule TCVN 13606:2023 <span class="flag">Verify</span></span></figcaption></figure>
+  <figure class="dwg"><div id="fig15"></div><figcaption><b>Fig. 15.</b> Irrigation hydrant detail: outlet 200 mm above ground on a post at the shrub edge, isolation valve in a box, gravel soakaway, next to (never inside) the drainage chamber. <span class="src">Source: guideline (200 mm above ground)</span></figcaption></figure>
+  <figure class="dwg"><div id="fig16"></div><figcaption><b>Fig. 16.</b> Drip line in a planting bed and on a roof: in-line emitters, pressure regulator and filter at the zone valve, flush valve at the end. Roof build-up details are on the <a href="../green-roof/">Green roofs</a> page. <span class="src">Source: guideline (green roof irrigation)</span></figcaption></figure>
+ </div>
+ <div class="cards">
+  <div class="card tag" style="--c:var(--uw)"><h3>Water supply network</h3><ul><li>Connection and meter at the boundary as the water company sets.</li><li>Domestic, irrigation and fire supplies separated after the meter; irrigation on its own sub-meter.</li><li>Pipe and fittings, depths and tests per TCVN 13606:2023 (replaced TCXDVN 33:2006).</li></ul></div>
+  <div class="card tag" style="--c:var(--ui)"><h3>Irrigation hydrants</h3><ul><li>Unobtrusive, at the edge of shrub planting.</li><li>Near a catch basin or drainage chamber to stop waterlogging, never inside the chamber.</li><li>Outlet 200 mm above ground level.</li><li>Spacing so a 20 to 30 m hose reaches every bed <span class="flag">Verify</span>.</li></ul></div>
+  <div class="card tag" style="--c:var(--ui)"><h3>Water sources</h3><ul><li>Treated wastewater from the STP and harvested rainwater can irrigate, if quality meets the reuse limits; mark pipes "non-potable".</li><li>Never cross-connect non-potable and potable networks; fit a backflow preventer or air gap.</li></ul></div>
+ </div>
+</section>
+
+<!-- ============ FIRE ============ -->
+<section class="tab" id="firel" role="tabpanel">
+ <h2>Fire lines</h2>
+ <p class="lead">Yard hydrant lines, yard hydrants and hose reel boxes, the fire water tank and pumps, and inspection and valve chambers. Hydrants must be prominent, in clear view and with clear access, aligned with building or landscape lines, and must not block vehicles or people. Size a ring main and the tank below; fire truck roads and hardstands are on the <a href="../fire/">Fire protection</a> and <a href="../siteplan/#fire">Site plan</a> pages.</p>
+ <div class="calc">
+  <div><figure class="dwg"><div id="frSvg"></div><figcaption><b>Fig. 17.</b> Live fire ring main around the site with hydrants at the chosen spacing. <span class="src">Hydrant spacing and position: QCVN 06:2022/BXD (as amended, 92/VBHN-BXD) and TCVN 13606:2023 outdoor fire water; typical values <span class="flag">Verify</span></span></figcaption></figure></div>
+  <div class="panel">
+   <div class="ctl"><label for="frL">Site length <span id="frLv"></span></label><div class="row"><input type="range" id="frL" min="60" max="400" step="10" value="180"></div></div>
+   <div class="ctl"><label for="frB">Site width <span id="frBv"></span></label><div class="row"><input type="range" id="frB" min="40" max="300" step="10" value="110"></div></div>
+   <div class="ctl"><label for="frS">Hydrant spacing on the ring <span id="frSv"></span></label><div class="row"><input type="range" id="frS" min="50" max="200" step="10" value="120"></div></div>
+   <div class="ctl"><label for="frQ">Outdoor fire flow, L/s <span id="frQv"></span></label><div class="row"><input type="range" id="frQ" min="10" max="40" step="5" value="20"></div><span class="src">Set by building use, fire hazard class and volume in the fire code tables.</span></div>
+   <div class="ctl"><label for="frH">Duration, hours <span id="frHv"></span></label><div class="row"><input type="range" id="frH" min="1" max="3" step="0.5" value="3"></div></div>
+   <div id="frOut"></div>
+  </div>
+ </div>
+ <div class="dwg-grid">
+  <figure class="dwg"><div id="fig18"></div><figcaption><b>Fig. 18.</b> Yard hydrant and hose cabinet set in the landscape: clear zone, distance to the road edge and to the façade, valve chamber, marker, and a cabinet designed as street furniture. <span class="src">Source: guideline; positions typical <span class="flag">Verify</span></span></figcaption></figure>
+  <figure class="dwg"><div id="fig19"></div><figcaption><b>Fig. 19.</b> Fire water tank and pump room integrated in the landscape: buried tank under lawn, pump room in a planted mound, fire brigade inlet and suction point at the road. <span class="src">Source: guideline</span></figcaption></figure>
+ </div>
+</section>
+
+<!-- ============ ELECTRICAL ============ -->
+<section class="tab" id="elec" role="tabpanel">
+ <h2>Landscape electrical works</h2>
+ <p class="lead">The electrical network, light fixtures for roads, paths, landscape features and façades, inspection chambers, junction boxes and feeder pillars, poles and lines, transformers, substations and distribution boxes. Size a lighting circuit for voltage drop here; lux levels and fixtures are on the <a href="../lighting/">Architectural lighting</a> page.</p>
+ <div class="calc">
+  <div><figure class="dwg"><div id="elSvg"></div><figcaption><b>Fig. 20.</b> Live single-line diagram of one outdoor lighting circuit from the feeder pillar, with the voltage along the run. <span class="src">ΔU = 2·ρ·L·I / S, single phase 230 V; limits per IEC 60364-5-52 adopted as TCVN 7447-5-52 <span class="flag">Verify</span></span></figcaption></figure></div>
+  <div class="panel">
+   <div class="ctl"><label for="elN">Number of fittings <span id="elNv"></span></label><div class="row"><input type="range" id="elN" min="1" max="40" step="1" value="14"></div></div>
+   <div class="ctl"><label for="elP">Load per fitting incl. driver, W <span id="elPv"></span></label><div class="row"><input type="range" id="elP" min="5" max="150" step="5" value="40"></div></div>
+   <div class="ctl"><label for="elS">Spacing, m <span id="elSv"></span></label><div class="row"><input type="range" id="elS" min="3" max="35" step="1" value="12"></div></div>
+   <div class="ctl"><label for="elL0">Pillar to first fitting, m <span id="elL0v"></span></label><div class="row"><input type="range" id="elL0" min="2" max="150" step="1" value="25"></div></div>
+   <div class="ctl"><label for="elA">Copper cable size</label><select id="elA"><option>1.5</option><option>2.5</option><option selected>4</option><option>6</option><option>10</option><option>16</option><option>25</option></select></div>
+   <div class="ctl"><label for="elLim">Limit</label><select id="elLim"><option value="3" selected>3 %, lighting fed from a public LV network</option><option value="5">5 %, design target used by many consultants</option><option value="6">6 %, lighting fed from a private transformer</option></select></div>
+   <div id="elOut"></div>
+  </div>
+ </div>
+ <div class="dwg-grid">
+  <figure class="dwg"><div id="fig21"></div><figcaption><b>Fig. 21.</b> Cable trench in a soft strip: sand bed, power cable in HDPE duct, warning tape, marker, and the separation from telecom. Under roads the duct is encased and deeper. <span class="src">Depths: TCVN 9207:2012 and power company terms, typical <span class="flag">Verify</span></span></figcaption></figure>
+  <figure class="dwg"><div id="fig22"></div><figcaption><b>Fig. 22.</b> Feeder pillar and kiosk transformer as landscape objects: modular screen, plinth above flood level, clear working space in front, earth pit, and planting set back from the doors. <span class="src">Source: guideline (designed façades for service structures); clearances typical <span class="flag">Verify</span></span></figcaption></figure>
+  <figure class="dwg"><div id="fig23"></div><figcaption><b>Fig. 23.</b> Fountain and pool electrical zones: only extra-low voltage (SELV, 12 V AC or 30 V DC) in the water, the transformer outside the zones, and 30 mA RCD protection on every outdoor circuit. <span class="src">IEC 60364-7-702 practice; TCVN 7447 series <span class="flag">Verify</span></span></figcaption></figure>
+  <figure class="dwg"><div id="fig24"></div><figcaption><b>Fig. 24.</b> Pole-top versus bollard: the guideline prefers pole-mounted fittings in public landscape because bollards are prone to vandalism; poles also light faces and give better uniformity. <span class="src">Source: guideline</span></figcaption></figure>
+ </div>
+ <div class="cards">
+  <div class="card tag" style="--c:var(--ue)"><h3>Safety on every outdoor circuit</h3><ul><li>RCD 30 mA on socket and lighting circuits in the landscape.</li><li>Fittings at least IP65 above ground, IP67 or IP68 for in-ground and underwater.</li><li>Class II or earthed metal poles; earth electrode resistance as the power company requires.</li></ul></div>
+  <div class="card tag" style="--c:var(--ul)"><h3>Lighting plan by a specialist</h3><ul><li>The guideline asks an illumination consultant to plan energy saving, safety, light pollution and levels.</li><li>Astronomical timer or photocell plus a late-night dimming step; DALI or 1-10 V for scenes.</li><li>Shield fittings above the horizontal near homes; see the obtrusive light tool on the <a href="../lighting/#facade">lighting page</a>.</li></ul></div>
+  <div class="card tag" style="--c:var(--ue)"><h3>Substations and overhead lines</h3><ul><li>Kiosk or room transformer located with the power company at the edge of the site, with truck access.</li><li>Keep safety corridors under high-voltage lines free of tall trees and buildings (Decree 14/2014/NĐ-CP, as amended) <span class="flag">Verify</span>.</li><li>Prefer underground cables inside the project.</li></ul></div>
+ </div>
+</section>
+
+<!-- ============ OTHER ============ -->
+<section class="tab" id="other" role="tabpanel">
+ <h2>Telecom, fuel and gas, HVAC</h2>
+ <p class="lead">Smaller in size but just as visible: telecom pits and cabinets, gas and fuel tanks with their valve chambers, and the ventilation shafts, chillers and cooling towers of the buildings, which often land in the garden.</p>
+ <div class="dwg-grid">
+  <figure class="dwg"><div id="fig25"></div><figcaption><b>Fig. 25.</b> Telecom duct bank and pull pit: multiple HDPE ducts, a pit at every bend and at regular intervals, cover flush with the paving. <span class="src">QCVN 33:2019/BTTTT outdoor cable installation, typical <span class="flag">Verify</span></span></figcaption></figure>
+  <figure class="dwg"><div id="fig26"></div><figcaption><b>Fig. 26.</b> LPG tank enclosure designed into the landscape: open-sided ventilated screen, separation to buildings, boundaries and drains, no planting that traps gas, vehicle protection. <span class="src">TCVN 7441:2004 LPG installations and the fire code, distances depend on tank size <span class="flag">Verify</span></span></figcaption></figure>
+  <figure class="dwg"><div id="fig27"></div><figcaption><b>Fig. 27.</b> Basement ventilation shaft in a garden: louvre top above the flood and splash level, distance from windows, seats and play areas, intake separated from exhaust, planting as a screen not a block. <span class="src">QCVN 06:2022/BXD smoke control and TCVN 5687:2024 ventilation <span class="flag">Verify</span></span></figcaption></figure>
+  <figure class="dwg"><div id="fig28"></div><figcaption><b>Fig. 28.</b> Chiller and cooling tower yard: screen wall with open area for air flow, clear distance for intake, drift and noise away from terraces, and a service route. <span class="src">Source: guideline; distances from the plant supplier <span class="flag">Verify</span></span></figcaption></figure>
+ </div>
+ <div class="cards">
+  <div class="card tag" style="--c:var(--ut)"><h3>Telephone and cable network</h3><ul><li>Underground ducts in the corridor; pits at bends.</li><li>Shared telecom infrastructure for the building as the 2023 Telecommunications Law and the city require.</li><li>Cabinets as part of the street furniture.</li></ul></div>
+  <div class="card tag" style="--c:var(--ug)"><h3>Fuel and gas</h3><ul><li>Supply network, inspection and valve chambers, fuel and gas tanks.</li><li>Tanks in designed enclosures that meet all the statutory distances.</li><li>No gas pipe through a basement or under a building without the gas supplier's approval.</li></ul></div>
+  <div class="card tag" style="--c:var(--uh)"><h3>HVAC in the landscape</h3><ul><li>Basement ventilation shafts (supply, exhaust and smoke).</li><li>Chillers and cooling towers, on the ground or the podium roof.</li><li>Plan noise, hot air and drift; the shafts need fire-brigade access in some cases.</li></ul></div>
+ </div>
+</section>
+
+<!-- ============ INTEGRATION ============ -->
+<section class="tab" id="integr" role="tabpanel">
+ <h2>Integration guidelines</h2>
+ <p class="lead">The eight guideline rules for fitting the external services into the landscape, each with the Vietnamese rule that now backs it and a drawing.</p>
+ <div class="dwg-grid">
+  <figure class="dwg wide"><div id="fig29"></div><figcaption><b>Fig. 29.</b> The same courtyard drawn twice. Left: covers at random angles, a hydrant in the path, a bollard row, a tree on the water main, a kiosk with no screen. Right: covers aligned to the paving grid and flush, the hydrant at the edge in a cabinet, pole lights, the line in a lawn band, a screened kiosk. <span class="src">Source: guideline principles 1 to 8</span></figcaption></figure>
+ </div>
+ <div class="cards" id="rules"></div>
+</section>
+
+<!-- ============ CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <h2>Coordination checklist</h2>
+ <p class="lead">Tick through before issuing the landscape services drawings. Progress is kept in this browser.</p>
+ <div class="bar"><i id="chkBar"></i></div><p id="chkTxt" class="src"></p>
+ <div class="cards" id="chkWrap"></div>
+ <div class="btns"><button class="btn" id="chkReset" type="button">Clear all ticks</button><button class="btn" id="chkPrint" type="button">Print</button></div>
+</section>
+
+<!-- ============ CODES ============ -->
+<section class="tab" id="codes" role="tabpanel">
+ <h2>Codes and corrections</h2>
+ <p class="lead">The source guideline is written in general (South Asian public-works) terms and quotes no Vietnamese code. The table gives the rule to use in Vietnam on 6 Dec 2026, and corrects outdated references a designer may still carry.</p>
+ <div class="scroll"><table><thead><tr><th>Topic in the guideline</th><th>Use in Vietnam now</th><th>Replaces or corrects</th></tr></thead><tbody id="codeTbl"></tbody></table></div>
+ <p class="src">Rows tagged Verify could not be checked against the full official text on the date above. Confirm with the Ministry of Construction (moc.gov.vn), the Ministry of Agriculture and Environment and the national legal database before using a figure in a submission.</p>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <h2>Quiz</h2>
+ <p id="qN" class="src"></p><div class="qbar"><i id="qP"></i></div>
+ <h3 id="qQ"></h3><div id="qO"></div><div id="qF"></div>
+ <button class="btn dark" id="qNext" type="button" hidden>Next question</button>
+</section>
+</main>
+
+<footer><div class="wrap">Landscape utilities explorer, part of the APC project execution guideline series. Based on the "Landscape utilities" guideline (sewage, water and irrigation, fire, electrical, telecom, gas, HVAC and integration rules), redrawn and checked against Vietnamese codes on 6 Dec 2026. Design aid only: confirm every figure with the current official text and the utility owners. <a href="../">All explorers</a></div></footer>
+<button class="toTop" id="toTop" type="button" aria-label="Back to top"><b>↑</b>Top</button>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f1=v=>(Math.round(v*10)/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=v=>(Math.round(v*100)/100).toFixed(2);
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const VF='<span class="flag">Verify</span>';
+
+/* ---------- SVG helpers ---------- */
+const L=(x1,y1,x2,y2,c='sk',st='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${c}"${st?` style="${st}"`:''}/>`;
+const R=(x,y,w,h,c='sk',st='',rx=0)=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}"${rx?` rx="${rx}"`:''} class="${c}"${st?` style="${st}"`:''}/>`;
+const C=(x,y,r,c='sk',st='')=>`<circle cx="${x}" cy="${y}" r="${r}" class="${c}"${st?` style="${st}"`:''}/>`;
+const P=(d,c='sk',st='')=>`<path d="${d}" class="${c}"${st?` style="${st}"`:''}/>`;
+const PL=(pts,c='sk',st='')=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" class="${c}"${st?` style="${st}"`:''}/>`;
+const T=(x,y,s,c='t',a='start',st='')=>`<text x="${x}" y="${y}" class="${c}" text-anchor="${a}"${st?` style="${st}"`:''}>${esc(s)}</text>`;
+const TM=(x,y,lines,c='t',a='start',lh=20)=>`<text x="${x}" y="${y}" class="${c}" text-anchor="${a}">${lines.map((s,i)=>`<tspan x="${x}" dy="${i?lh:0}">${esc(s)}</tspan>`).join('')}</text>`;
+const fillS=v=>`fill:${v}`;
+function dimH(x1,x2,y,txt,up=true){const t=up?y-7:y+18;return L(x1,y-10,x1,y+10,'dim')+L(x2,y-10,x2,y+10,'dim')+L(x1,y,x2,y,'dim')+L(x1-5,y+5,x1+5,y-5,'dim','stroke-width:2')+L(x2-5,y+5,x2+5,y-5,'dim','stroke-width:2')+T((x1+x2)/2,t,txt,'dimt','middle')}
+function dimV(y1,y2,x,txt,left=true){const tx=left?x-8:x+8;return L(x-10,y1,x+10,y1,'dim')+L(x-10,y2,x+10,y2,'dim')+L(x,y1,x,y2,'dim')+L(x-5,y1+5,x+5,y1-5,'dim','stroke-width:2')+L(x-5,y2+5,x+5,y2-5,'dim','stroke-width:2')+`<text x="${tx}" y="${(y1+y2)/2+5}" class="dimt" text-anchor="${left?'end':'start'}">${esc(txt)}</text>`}
+function lead(x,y,tx,ty,txt,a){a=a||(tx>=x?'start':'end');const lines=Array.isArray(txt)?txt:[txt];return C(x,y,3,'sk1','fill:var(--ink)')+L(x,y,tx,ty,'sm')+TM(tx+(a==='start'?6:a==='end'?-6:0),ty+5,lines,'t',a,19)}
+function sheet(w,h,n,title,scale,body){return `<svg viewBox="0 0 ${w} ${h+52}" role="img" aria-label="${esc(title)}"><rect class="frame" x="1" y="1" width="${w-2}" height="${h+50}" rx="6"/>${body}${L(16,h+6,w-16,h+6,'sm')}${C(44,h+28,17,'sk1')}${L(27,h+28,61,h+28,'sk1')}${T(44,h+23,n,'t','middle','font-size:15px;font-weight:bold')}${T(44,h+42,'FIG','ts','middle','font-size:11px')}${T(74,h+35,title,'tb')}${T(w-24,h+35,scale,'ts','end')}</svg>`}
+const ground=(x1,x2,y,d=40)=>R(x1,y,x2-x1,d,'','fill:url(#h-earth)')+L(x1,y,x2,y,'sk');
+const grassTop=(x1,x2,y)=>R(x1,y-6,x2-x1,6,'','fill:url(#h-grass)')+L(x1,y,x2,y,'sk');
+function tree(x,y,r,trunkH=60){return R(x-5,y-trunkH,10,trunkH,'','fill:var(--soil2);stroke:var(--ink);stroke-width:1')+C(x,y-trunkH-r*0.7,r,'','fill:var(--grass);opacity:.55;stroke:var(--ok);stroke-width:1.5')+C(x-r*.45,y-trunkH-r*.5,r*.6,'','fill:var(--grass);opacity:.45')+C(x+r*.5,y-trunkH-r*.55,r*.55,'','fill:var(--grass);opacity:.45')}
+function shrub(x,y,r=16){return C(x,y-r*.7,r,'','fill:var(--grass);opacity:.6;stroke:var(--ok);stroke-width:1')}
+function person(x,y,s=1){return `<g transform="translate(${x},${y}) scale(${s})">${C(0,-158,11,'sk1','fill:var(--bg)')}${P('M0 -146V-80M0 -132L-18 -100M0 -132L18 -100M0 -80L-12 0M0 -80L12 0','sk','stroke-width:2.2')}</g>`}
+const pipe=(x,y,r,cls)=>C(x,y,r,'','fill:var(--bg);stroke:var(--u'+cls+');stroke-width:3');
+
+/* ---------- services data ---------- */
+const SVC=[
+ {k:'w',n:'Water supply',c:'--uw',items:['Connection, meter and backflow preventer at the boundary','Domestic main to the buildings','Valve chambers and washouts'],vn:['TCVN 13606:2023 networks and works (replaced TCXDVN 33:2006)','QCVN 07:2023/BXD as amended by SĐ1:2025 (from 23 Jan 2026): networks in trenches or technical tunnels where provided','Drinking water quality QCVN 01-1:2018/BYT'],depth:'0.7 m; 1.0 m under roads '+VF,where:'Corridor, building side; above sewer',rule:'TCVN 13606:2023'},
+ {k:'i',n:'Irrigation',c:'--ui',items:['Tank, pump and controller','Zone valves, drip, spray and bubblers','Quick-coupler hydrants at shrub edges, 200 mm above ground'],vn:['Separate sub-meter or a non-potable source','Backflow protection at any potable connection (TCVN 13606:2023)','Reuse of treated water to the reuse limits '+VF],depth:'0.3 to 0.45 m',where:'In beds, beside the planting',rule:'TCVN 13606:2023'},
+ {k:'s',n:'Sewerage',c:'--us',items:['Gravity sewer and inspection chambers','Grease trap for kitchens','Septic tank, soak pit, STP, root-zone unit','Connection up to the outfall'],vn:['TCVN 7957:2023 external drainage networks','QCVN 14:2025/BTNMT discharge limits, from 1 Sep 2025','QCVN 07:2023/BXD drainage part'],depth:'0.7 to 2.5 m, by gradient',where:'Lowest; 1.5 m from water mains',rule:'TCVN 7957:2023'},
+ {k:'d',n:'Storm drainage',c:'--ud',items:['Catch basins and gullies','Pipes and channels to the outfall','Swales, rain gardens, detention'],vn:['TCVN 7957:2023 design rainfall and pipes','Connection terms of the city drainage company','Runoff sizing: Site plan page'],depth:'0.7 to 1.5 m',where:'Road edge, under kerb line',rule:'TCVN 7957:2023'},
+ {k:'f',n:'Fire lines',c:'--uf',items:['Yard hydrant ring main','Yard hydrants and hose reel boxes','Fire water tank and pumps','Inspection and valve chambers'],vn:['QCVN 06:2022/BXD + SĐ1:2023 (consolidated 92/VBHN-BXD)','Law 55/2024/QH15 on fire prevention, fighting and rescue (from 1 Jul 2025)','TCVN 6379:2024 hydrant equipment'],depth:'0.8 to 1.0 m '+VF,where:'Ring around buildings, near roads',rule:'QCVN 06:2022/BXD'},
+ {k:'e',n:'Power',c:'--ue',items:['Incoming HV or MV cable and kiosk transformer','LV feeders to buildings','Feeder pillars, junction boxes, earth pits'],vn:['TCVN 9206:2012 design and TCVN 9207:2012 cable installation','Power company connection terms','HV corridor rules (Decree 14/2014/NĐ-CP as amended) '+VF],depth:'0.7 m; 1.0 m under roads '+VF,where:'Corridor, in ducts',rule:'TCVN 9207:2012'},
+ {k:'l',n:'Landscape lighting',c:'--ul',items:['Road and path poles','Bollards, uplights, feature lights','Façade lighting from the ground'],vn:['QCVN 07:2023/BXD lighting part','Lux levels and glare: Architectural lighting page','RCD 30 mA, IP65 and above'],depth:'0.5 to 0.7 m',where:'Near the edge it lights',rule:'QCVN 07:2023/BXD'},
+ {k:'t',n:'Telecom',c:'--ut',items:['Duct bank from the street','Pull pits and cabinets','Building entry'],vn:['QCVN 33:2019/BTTTT outdoor cable installation '+VF,'Telecommunications Law 24/2023/QH15 shared infrastructure'],depth:'0.6 to 0.8 m '+VF,where:'Corridor, 0.5 m from power',rule:'QCVN 33:2019/BTTTT'},
+ {k:'g',n:'Fuel and gas',c:'--ug',items:['LPG tank or bulk store in an enclosure','Supply pipe to the kitchen','Valve chambers'],vn:['TCVN 7441:2004 LPG systems at consumer sites '+VF,'Fire code distances (QCVN 06:2022/BXD)','Gas supplier rules'],depth:'0.8 m '+VF,where:'Away from basements and chambers',rule:'TCVN 7441:2004'},
+ {k:'h',n:'HVAC',c:'--uh',items:['Basement ventilation and smoke shafts','Chillers and cooling towers'],vn:['TCVN 5687:2024 ventilation and air conditioning '+VF,'QCVN 06:2022/BXD smoke exhaust outlets'],depth:'Above ground',where:'Lawn islands, screened',rule:'TCVN 5687:2024'}
+];
+const SK={};SVC.forEach(s=>SK[s.k]=s);
+
+/* ---------- PLAN ---------- */
+const PX=0.15; // metres per px
+const PATHS={
+ w:[[[720,770],[720,500],[200,500]],[[720,500],[1220,500]],[[300,500],[300,330]],[[960,500],[960,290]]],
+ i:[[[350,600],[350,555],[160,555]],[[350,555],[1240,555]],[[200,555],[200,395]],[[820,555],[820,395]],[[1190,555],[1190,395]],[[560,555],[560,640]]],
+ s:[[[380,330],[380,525],[820,525],[820,570]],[[1100,290],[1100,525],[820,525]],[[820,650],[820,745]]],
+ d:[[[160,422],[1230,422]],[[600,422],[600,700],[600,748]],[[230,422],[230,560]]],
+ f:[[[740,770],[740,512],[1290,512],[1290,85],[110,85],[110,512],[740,512]]],
+ e:[[[900,770],[900,640]],[[910,600],[910,518],[560,518],[560,330]],[[910,518],[1010,518],[1010,290]]],
+ l:[[[620,560],[620,488],[150,488]],[[620,488],[1235,488]],[[1235,488],[1235,430]]],
+ t:[[[960,770],[960,535],[420,535],[420,330]],[[960,535],[1060,535],[1060,290]]],
+ g:[[[1225,175],[1160,175]]],
+ h:[]
+};
+const TREES=[[180,365],[330,395],[470,380],[700,372],[860,380],[1040,470],[1150,600],[450,512],[1010,524],[420,640],[680,620],[980,640],[180,640],[1250,640],[1270,330],[860,90],[300,610]];
+function segD(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy;let t=l2?((px-a[0])*dx+(py-a[1])*dy)/l2:0;t=Math.max(0,Math.min(1,t));const x=a[0]+t*dx-px,y=a[1]+t*dy-py;return Math.hypot(x,y)}
+const TDIST={w:2,i:0,s:1.5,d:1.5,f:2,e:2,l:1,t:2,g:1.5,h:0};
+function treeConflicts(on){const out=[];TREES.forEach(([x,y])=>{let hit=null;for(const k of Object.keys(PATHS)){if(!on[k]||!TDIST[k])continue;for(const p of PATHS[k])for(let i=0;i<p.length-1;i++){const dm=segD(x,y,p[i],p[i+1])*PX;if(dm<TDIST[k]){hit=hit||{k,d:dm}}}}out.push(hit)});return out}
+const LY={};SVC.forEach(s=>LY[s.k]=true);let LSEL='w';
+function drawPlan(){
+ const W=1400,H=790;let b='';
+ b+=R(40,20,W-80,H-40,'','fill:var(--grassbg)');
+ b+=R(40,700,W-80,90,'','fill:var(--road);opacity:.3')+T(70,778,'STREET, public mains','ts','start','font-weight:bold');
+ [[725,'w'],[735,'s'],[748,'d'],[758,'e'],[768,'t']].forEach(([y,k])=>{b+=L(60,y,1340,y,'svc l'+k,'stroke-width:2;opacity:.6')});
+ b+=R(60,40,1280,660,'','fill:none;stroke:var(--red);stroke-width:3;stroke-dasharray:18 6 4 6')+T(1330,60,'Site boundary (red line)','tr','end');
+ b+=R(140,430,1100,50,'pave')+R(630,480,70,222,'pave')+T(250,462,'Internal road','ts','start','font-weight:bold');
+ b+=R(460,330,40,100,'pave')+R(1160,290,36,140,'pave');
+ if($('lyCorr').checked){b+=R(140,484,1100,58,'','fill:var(--amber);opacity:.08;stroke:var(--amber);stroke-dasharray:10 6;stroke-width:2')+T(1236,538,'Utility corridor, soft strip','t','end','fill:var(--amber);font-weight:bold')}
+ b+=R(260,110,420,220,'bld')+T(470,215,'Residential tower','tb','middle')+T(470,240,'basement below','ts','middle');
+ b+=R(900,120,260,170,'bld')+T(1030,200,'Clubhouse','tb','middle')+T(1030,224,'kitchen east side','ts','middle');
+ b+=R(920,330,220,70,'water',' ',8)+T(1030,371,'Pool','t','middle');
+ b+=R(160,560,140,80,'','fill:var(--ud);opacity:.18;stroke:var(--ud);stroke-width:1.5',10)+T(230,656,'Rain garden','ts','middle');
+ b+=R(1060,566,140,70,'','fill:none;stroke:var(--uf);stroke-width:2;stroke-dasharray:6 4')+T(1130,606,'Fire tank (buried)','ts','middle')+R(1205,572,50,58,'','fill:var(--bg);stroke:var(--uf);stroke-width:2')+T(1230,648,'Pumps','ts','middle');
+ b+=R(770,570,100,80,'','fill:none;stroke:var(--us);stroke-width:2;stroke-dasharray:6 4')+T(820,615,'STP','t','middle','fill:var(--us);font-weight:bold');
+ b+=R(320,595,60,40,'','fill:var(--bg);stroke:var(--ui);stroke-width:2')+T(350,620,'IT','ts','middle');
+ const conf=$('lyConf').checked?treeConflicts(LY):[];
+ TREES.forEach(([x,y],i)=>{b+=C(x,y,26,'','fill:var(--grass);opacity:.35;stroke:var(--ok);stroke-width:1.5')+C(x,y,3,'','fill:var(--ok)');if(conf[i])b+=C(x,y,31,'bad')});
+ const sym={
+  w:()=>C(720,700,8,'','fill:var(--bg);stroke:var(--uw);stroke-width:3')+T(732,694,'Meter','t','start','fill:var(--uw)'),
+  i:()=>[[210,398],[810,398],[1180,398],[560,640]].map(([x,y])=>C(x,y,7,'fi')).join('')+T(1170,380,'Hydrant','ts','end'),
+  s:()=>[[380,330],[380,430],[380,525],[600,525],[820,525],[1100,400],[1100,525],[820,700]].map(([x,y])=>C(x,y,9,'','fill:var(--bg);stroke:var(--us);stroke-width:3')).join('')+R(1108,292,28,20,'','fill:var(--us)')+T(1140,310,'GT','t','start','fill:var(--us);font-weight:bold'),
+  d:()=>[160,330,480,780,930,1080,1230].map(x=>R(x-8,414,16,16,'','fill:var(--bg);stroke:var(--ud);stroke-width:3')).join(''),
+  f:()=>[[740,512],[1290,512],[1290,300],[1290,85],[700,85],[110,85],[110,300],[420,512]].map(([x,y])=>C(x,y,11,'ff')+T(x,y+5,'H','t','middle','fill:#fff;font-weight:bold;font-size:13px')).join(''),
+  e:()=>R(880,600,60,40,'','fill:var(--ue);opacity:.9')+T(910,626,'TX','t','middle','fill:#fff;font-weight:bold')+R(606,548,28,24,'','fill:var(--bg);stroke:var(--ue);stroke-width:3')+T(640,575,'FP','t','start','fill:var(--ue);font-weight:bold'),
+  l:()=>{let s='';for(let x=170;x<=1230;x+=88)s+=C(x,488,6,'fl')+L(x-8,488,x+8,488,'sk1')+L(x,480,x,496,'sk1');return s},
+  t:()=>[[960,535],[420,535],[1060,535]].map(([x,y])=>R(x-9,y-9,18,18,'','fill:var(--bg);stroke:var(--ut);stroke-width:3')).join(''),
+  g:()=>R(1210,148,70,54,'','fill:none;stroke:var(--ug);stroke-width:3;stroke-dasharray:4 3')+T(1245,180,'LPG','t','middle','fill:var(--ug);font-weight:bold'),
+  h:()=>[[200,260],[720,250],[620,380]].map(([x,y])=>R(x-18,y-14,36,28,'','fill:var(--bg);stroke:var(--uh);stroke-width:3')+L(x-12,y-6,x+12,y-6,'lh','stroke-width:2')+L(x-12,y+2,x+12,y+2,'lh','stroke-width:2')).join('')+R(1185,215,80,70,'','fill:none;stroke:var(--uh);stroke-width:3')+T(1225,255,'CT','t','middle','fill:var(--uh);font-weight:bold')+T(200,295,'Vent shaft','ts','middle')
+ };
+ SVC.forEach(s=>{if(!LY[s.k])return;const dash=s.k==='l'?'stroke-dasharray:10 6;':s.k==='g'?'stroke-dasharray:14 4 3 4;':s.k==='i'?'stroke-dasharray:3 4;':'';
+  b+=`<g data-k="${s.k}" style="cursor:pointer">`+PATHS[s.k].map(p=>PL(p,'svc l'+s.k,dash+(LSEL===s.k?'stroke-width:7':''))).join('')+sym[s.k]()+'</g>'});
+ // north arrow and scale
+ b+=`<g transform="translate(1310,130)">${C(0,0,22,'sk1')}${P('M0 -20L8 10L0 4L-8 10Z','','fill:var(--ink)')}${T(0,-28,'N','tb','middle')}</g>`;
+ b+=R(80,680,133,8,'','fill:var(--ink)')+R(80+66.5,680,66.5,8,'','fill:var(--bg);stroke:var(--ink)')+T(80,672,'0','ts','middle')+T(213,672,'20 m','ts','middle');
+ $('planSvg').innerHTML=sheet(W,H,'1','Utility master plan','Plan, schematic, 1 px ≈ 0.15 m',b);
+ $('planSvg').querySelectorAll('g[data-k]').forEach(g=>g.addEventListener('click',()=>{LSEL=g.dataset.k;planUI()}));
+ const n=conf.filter(Boolean).length;if($('lyConf').checked){const c=conf.map((h,i)=>h?`tree ${i+1} over ${SK[h.k].n.toLowerCase()} (${f1(h.d)} m, needs ${f1(TDIST[h.k])} m)`:null).filter(Boolean);$('lyInfo').dataset.conf=n?`${n} tree conflict${n>1?'s':''}: ${c.join('; ')}.`:'No tree conflicts with the layers shown.'}else $('lyInfo').dataset.conf='';
+}
+function planUI(){
+ $('layers').innerHTML=SVC.map(s=>`<button type="button" style="--c:var(${s.c})" data-k="${s.k}" aria-pressed="${LY[s.k]}" class="${LSEL===s.k?'sel':''}"><i></i>${esc(s.n)}</button>`).join('');
+ $('layers').querySelectorAll('button').forEach(bt=>bt.addEventListener('click',()=>{const k=bt.dataset.k;if(LSEL===k)LY[k]=!LY[k];else{LSEL=k;LY[k]=true}planUI()}));
+ drawPlan();
+ const s=SK[LSEL],cf=$('lyInfo').dataset.conf;
+ $('lyInfo').style.setProperty('--c',`var(${s.c})`);
+ $('lyInfo').innerHTML=`<h3>${esc(s.n)}</h3><div class="cards" style="margin:6px 0"><div><b>What the guideline includes</b><ul>${s.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><b>Vietnamese rule</b><ul>${s.vn.map(x=>`<li>${x.replace(/&(?!amp;|lt;|gt;)/g,'&amp;')}</li>`).join('')}</ul></div></div><p class="src">Click a layer button once to select it, again to hide it. ${cf?'<b>'+esc(cf)+'</b>':''}</p>`;
+}
+$('lyAll').addEventListener('click',()=>{SVC.forEach(s=>LY[s.k]=true);planUI()});
+$('lyNone').addEventListener('click',()=>{SVC.forEach(s=>LY[s.k]=false);planUI()});
+$('lyConf').addEventListener('change',planUI);$('lyCorr').addEventListener('change',planUI);
+$('depthTbl').innerHTML=SVC.map(s=>`<tr><th><span style="display:inline-block;width:22px;height:6px;border-radius:3px;background:var(${s.c});vertical-align:middle;margin-right:8px"></span>${esc(s.n)}</th><td>${esc(s.items[0])}</td><td>${s.depth}</td><td>${esc(s.where)}</td><td>${esc(s.rule)}</td></tr>`).join('');
+
+/* ---------- CORRIDOR ---------- */
+const CS={
+ w:{n:'Water main DN150',d:.17,c:.8},f:{n:'Fire main DN150',d:.17,c:1.0},s:{n:'Sewer DN200',d:.22,c:1.5},d:{n:'Storm drain DN400',d:.42,c:1.0},
+ e:{n:'LV power, ducts Ø110',d:.25,c:.7},l:{n:'Lighting cable',d:.05,c:.6},t:{n:'Telecom, ducts Ø110',d:.25,c:.6},g:{n:'Gas PE Ø63',d:.07,c:.8},i:{n:'Irrigation PE Ø40',d:.04,c:.35}};
+const CK=Object.keys(CS);
+const CLR={ws:1.5,wd:1,fs:1.5,fd:1,wf:.4,we:.5,wt:.5,wg:1,wl:.5,wi:.3,se:.5,st:.5,sg:1,sd:.4,sl:.5,si:.5,de:.5,dt:.5,dg:1,dl:.5,di:.3,et:.5,eg:1,el:.1,ei:.3,fe:.5,ft:.5,fg:1,fl:.5,fi:.3,tg:1,tl:.3,ti:.3,gl:1,gi:.5,li:.2};
+const clr=(a,b)=>CLR[a+b]??CLR[b+a]??.5;
+const EDGE=.3;
+let COR={on:{w:1,f:1,s:1,d:0,e:1,l:1,t:1,g:0,i:1},order:null,W:5,T:1.2};
+function corLayout(ord){let x=EDGE,pos=[];ord.forEach((k,i)=>{if(i)x+=clr(ord[i-1],k);pos.push({k,x0:x,x1:x+CS[k].d});x+=CS[k].d});return{pos,w:x+EDGE}}
+function corEval(ord,W,Tt){const lay=corLayout(ord);let viol=0,worst=0;lay.pos.forEach(p=>{const dist=Tt+(W-p.x1);const need=TDIST[p.k];if(dist<need){viol++;worst+=need-dist}});return{...lay,viol,worst}}
+function perms(a){if(a.length<=1)return[a];const out=[];a.forEach((x,i)=>{perms(a.slice(0,i).concat(a.slice(i+1))).forEach(p=>out.push([x,...p]))});return out}
+function corBest(){const ks=CK.filter(k=>COR.on[k]);let best=null;for(const p of perms(ks)){const e=corEval(p,Math.max(COR.W,corLayout(p).w),COR.T);const score=e.w*100+e.worst*10+e.viol;if(!best||score<best.s-1e-9)best={s:score,p}}COR.order=best?best.p:[]}
+function corDraw(){
+ const ks=COR.order.filter(k=>COR.on[k]);const lay=corEval(ks,COR.W,COR.T);const Wd=Math.max(COR.W,lay.w);
+ const span=Wd+COR.T+1.6;const s=Math.min(820/span,170);const x0=120,gy=230;const X=m=>x0+m*s,Y=m=>gy+m*s;
+ const maxD=Math.max(1.2,...ks.map(k=>CS[k].c+CS[k].d))+.4;const H=gy+maxD*s+170;
+ let b='';
+ b+=R(20,gy,980,maxD*s,'','fill:url(#h-earth)');
+ b+=R(20,gy-14,x0-20,14,'','fill:var(--conc);stroke:var(--ink)')+T(30,gy-24,'Road / path','ts');
+ b+=R(x0,gy-6,COR.W*s,6,'','fill:url(#h-grass)');
+ b+=L(20,gy,1000,gy,'sk');
+ b+=R(x0,gy,COR.W*s,maxD*s,'','fill:none;stroke:var(--amber);stroke-dasharray:8 5;stroke-width:2');
+ if(lay.w>COR.W)b+=R(X(COR.W),gy,(lay.w-COR.W)*s,maxD*s,'','fill:var(--red);opacity:.12');
+ const tx=X(COR.W+COR.T);b+=tree(tx,gy,Math.min(70,2.5*s),Math.min(90,2.2*s));
+ const nearest=lay.pos.length?lay.pos[lay.pos.length-1]:null;
+ // root zone
+ const rz=2*s;b+=P(`M${tx-rz} ${gy}A${rz} ${rz*0.6} 0 0 0 ${tx+rz} ${gy}`,'','fill:none;stroke:var(--ok);stroke-width:2;stroke-dasharray:6 5')+T(tx+rz-4,gy+rz*.6+18,'root zone ≈ 2 m','ts','end');
+ lay.pos.forEach((p,i)=>{const cx=X((p.x0+p.x1)/2),cy=Y(CS[p.k].c+CS[p.k].d/2),r=Math.max(4,CS[p.k].d*s/2);
+  b+=C(cx,cy,r,'','fill:var(--bg);stroke:var(--u'+p.k+');stroke-width:3');
+  if(p.k==='e'||p.k==='t')b+=L(cx-r,cy,cx+r,cy,'l'+p.k,'stroke-width:1.5');
+  const ly=gy+maxD*s+34+(i%3)*42;b+=L(cx,cy+r,cx,ly-16,'sm','stroke-dasharray:2 3');
+  b+=T(cx,ly,CS[p.k].n.split(/[ ,]/)[0],'t','middle','fill:var(--u'+p.k+');font-weight:bold;font-size:15px');
+  b+=T(cx,ly+16,'cover '+f2(CS[p.k].c)+' m','ts','middle','font-size:13px');
+  if(i){const pr=lay.pos[i-1];b+=L(X(pr.x1),gy+maxD*s-14,X(p.x0),gy+maxD*s-14,'dim')+T((X(pr.x1)+X(p.x0))/2,gy+maxD*s-20,f1(clr(pr.k,p.k)),'dimt','middle','font-size:13px')}
+  const dt=COR.T+(COR.W-p.x1);if(dt<TDIST[p.k])b+=C(cx,cy,r+6,'bad');
+ });
+ b+=dimH(X(0),X(COR.W),gy-52,`available ${f1(COR.W)} m`);
+ b+=dimH(X(0),X(lay.w),gy-92,`needed ${f2(lay.w)} m`);
+ b+=dimH(X(COR.W),tx,gy-52,`${f1(COR.T)} m`);
+ if(nearest){const dt=COR.T+(COR.W-nearest.x1);b+=T(990,gy+maxD*s-14,`trunk to ${CS[nearest.k].n.split(' ')[0].toLowerCase()} ${f2(dt)} m`,dt<TDIST[nearest.k]?'tr':'tok','end')}
+ $('corSvg').innerHTML=sheet(1020,H,'2','Utility corridor section','Section, scale varies with width',b);
+ const ok=lay.w<=COR.W+1e-9,v=lay.viol;
+ $('corOut').innerHTML=`<div class="big ${ok&&!v?'ok':'bad'}">${f2(lay.w)} m</div><p>minimum strip width for ${ks.length} services in this order.</p><div class="facts"><div class="fact ${ok?'g':'r'}"><b>Width</b>${ok?`Fits the ${f1(COR.W)} m strip with ${f2(COR.W-lay.w)} m to spare.`:`Over the ${f1(COR.W)} m strip by ${f2(lay.w-COR.W)} m. Widen the strip, drop a line to a second route, or share a trench where allowed.`}</div><div class="fact ${v?'r':'g'}"><b>Tree</b>${v?`${v} line${v>1?'s are':' is'} closer to the trunk than the table distance. Move the tree further away, put the shallow lines (irrigation, lighting) on the tree side, or fit a root barrier.`:'Every line clears the tree by its table distance.'}</div><div class="fact b"><b>Order, building side to tree side</b>${ks.map(k=>esc(CS[k].n)).join(' → ')}</div></div>`;
+}
+function corUI(){
+ $('corSvc').innerHTML=CK.map(k=>`<label class="tog"><input type="checkbox" data-k="${k}" ${COR.on[k]?'checked':''}><span style="display:inline-block;width:20px;height:6px;border-radius:3px;background:var(--u${k})"></span>${esc(CS[k].n)}</label>`).join('');
+ $('corSvc').querySelectorAll('input').forEach(i=>i.addEventListener('change',()=>{COR.on[i.dataset.k]=i.checked?1:0;corBest();corDraw()}));
+}
+$('corW').addEventListener('input',e=>{COR.W=+e.target.value;$('corWv').textContent=f1(COR.W)+' m';corDraw()});
+$('corT').addEventListener('input',e=>{COR.T=+e.target.value;$('corTv').textContent=f1(COR.T)+' m';corDraw()});
+$('corBest').addEventListener('click',()=>{corBest();corDraw()});
+$('corList').addEventListener('click',()=>{COR.order=CK.filter(k=>COR.on[k]);corDraw()});
+$('clrTbl').innerHTML='<thead><tr><th></th>'+CK.map(k=>`<th>${esc(CS[k].n.split(' ')[0])}</th>`).join('')+'</tr></thead><tbody>'+CK.map(a=>`<tr><th>${esc(CS[a].n.split(' ')[0])}</th>`+CK.map(b=>a===b?'<td class="n">–</td>':`<td class="n">${f1(clr(a,b))}</td>`).join('')+'</tr>').join('')+'</tbody>';
+
+/* ---------- TREES ---------- */
+const TS={s:{c:5,v:10,n:'small'},m:{c:8,v:25,n:'medium'},l:{c:12,v:45,n:'large'}};
+$('trSvc').innerHTML=CK.filter(k=>k!=='i').map(k=>`<option value="${k}"${k==='w'?' selected':''}>${esc(CS[k].n)}</option>`).join('');
+$('trTbl').innerHTML=[['Water supply main','2.0','–',''],['Sewer, gravity','1.5','–',''],['Storm drain','1.5','–',''],['Gas pipe','1.5','–','More for higher pressure'],['Power cable','2.0','0.7',''],['Telecom cable or duct','2.0','0.7',''],['Lighting cable, shallow','1.0','0.5','This page\'s value; often laid to tree uplights'],['Lighting pole, from trunk','4.0','–','So the canopy does not block the light'],['Building wall','5.0','1.5','Small trees closer'],['Kerb or road edge','2.0','1.0','']].map(r=>`<tr><th>${esc(r[0])}</th><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td>${esc(r[3])}</td></tr>`).join('');
+function trDraw(){
+ const t=TS[$('trSize').value],k=$('trSvc').value,D=+$('trD').value,W=+$('trW').value,Hh=+$('trH').value,cells=$('trCells').checked;
+ $('trDv').textContent=f1(D)+' m';$('trWv').textContent=f1(W)+' m';$('trHv').textContent=f2(Hh)+' m';
+ const s=62,tx=330,gy=330;const X=m=>tx+m*s;
+ const svc=CS[k],need=TDIST[k];
+ const vol=W*W*Hh+(cells?5*Math.max(W,1.2)*.8*.85:0);
+ const barrier=D<need,tooClose=D<1;
+ const bdep=Math.min(1.5,Math.max(.6,svc.c+svc.d+.3));
+ let b='';const depth=Math.max(Hh,svc.c+svc.d)+.7;
+ b+=R(20,gy,960,depth*s+70,'','fill:url(#h-earth)');
+ b+=R(20,gy-10,960,10,'','fill:var(--conc);stroke:var(--ink)');
+ b+=R(X(-W/2),gy,W*s,Hh*s,'','fill:url(#h-root);stroke:var(--ink);stroke-width:2');
+ if(cells)b+=R(X(W/2),gy,Math.min(5,(960-X(W/2))/s)*s,.8*s,'','fill:url(#h-root);stroke:var(--ink);stroke-dasharray:6 4;stroke-width:1.5')+T(X(W/2)+10,gy+.8*s+20,'soil cells under paving','ts');
+ b+=R(X(-W/2),gy-10,W*s,10,'','fill:var(--grassbg);stroke:var(--ink)')+T(X(0),gy-18,'grate / mulch','ts','middle');
+ b+=tree(X(0),gy-10,Math.min(105,t.c*s/2*.55),130);
+ const rr=t.c/2*s;b+=P(`M${X(0)-rr} ${gy}A${rr} ${rr*.5} 0 0 0 ${X(0)+rr} ${gy}`,'','fill:none;stroke:var(--ok);stroke-width:2;stroke-dasharray:7 5')+T(X(0)+rr-6,gy+rr*.5+18,'root spread at maturity','ts','end');
+ const sx=X(-D-svc.d/2),sy=gy+(svc.c+svc.d/2)*s,sr=Math.max(5,svc.d*s/2);
+ b+=C(sx,sy,sr,'','fill:var(--bg);stroke:var(--u'+k+');stroke-width:3')+T(sx-12,sy+sr+20,svc.n,'t','end','fill:var(--u'+k+');font-weight:bold');
+ if(barrier){const bx=X(-W/2)-4;b+=L(bx,gy,bx,gy+bdep*s,'','stroke:var(--red);stroke-width:5')+lead(bx,gy+bdep*s*.6,640,gy+bdep*s+60,[`root barrier ${f2(bdep)} m deep`],'start')}
+ b+=dimH(sx+sr,X(0),gy-70,`${f1(D)} m`)+dimH(X(-W/2),X(W/2),gy+Hh*s+30,`${f1(W)} m`,false)+dimV(gy,gy+Hh*s,X(W/2)+40,`${f2(Hh)} m`,false);
+ b+=L(sx,gy,sx,sy-sr,'sm','stroke-dasharray:3 3')+T(sx-8,gy+(svc.c*s)/2+5,`${f2(svc.c)} m`,'dimt','end');
+ b+=T(40,40,`${t.n} tree, canopy ${t.c} m`,'tb');
+ $('trSvg').innerHTML=sheet(1000,gy+depth*s+150,'3','Tree pit and nearest service','Section, 1 m ≈ 62 px',b);
+ const vOk=vol>=t.v;
+ $('trOut').innerHTML=`<div class="big ${tooClose?'bad':barrier?'':'ok'}">${tooClose?'Move':barrier?'Barrier':'Clear'}</div><div class="facts"><div class="fact ${barrier?'r':'g'}"><b>Distance to ${esc(svc.n.toLowerCase())}</b>${f1(D)} m against ${f1(need)} m in the table. ${tooClose?'Under 1 m: move the tree or the line; a barrier cannot protect a pipe this close and the line cannot be dug without killing the tree.':barrier?`Fit a root barrier on the service side, about ${f2(bdep)} m deep (cover plus pipe plus 0.3 m), and get the utility owner's consent.`:'No barrier needed.'}</div><div class="fact ${vOk?'g':'a'}"><b>Soil volume</b>${f1(vol)} m³ of rootable soil against about ${t.v} m³ for a ${t.n} tree ${VF}. ${vOk?'Enough.':'Too little: widen the pit, link pits in a trench, or extend under the paving with soil cells or structural soil.'}</div></div>`;
+}
+['trSize','trSvc','trD','trW','trH','trCells'].forEach(i=>$(i).addEventListener('input',trDraw));
+
+/* ---------- SEPTIC ---------- */
+function stDraw(){
+ const N=+$('stN').value,q=+$('stQ').value,t=+$('stT').value,M=+$('stM').value;
+ $('stNv').textContent=N+' people';$('stQv').textContent=q+' L';$('stTv').textContent=t;$('stMv').textContent=M;
+ const a=q>80?0.8:0.5,Tday=M*30;
+ const Wn=N*q*t/1000,Wc=a*Tday*(100-95)*0.7*1.2*N/((100-90)*1000),Wt=Math.max(Wn+Wc,1.5);
+ const Hl=Wt<6?1.2:Wt<20?1.5:2.0;const B=Math.min(3.5,Math.max(.9,Math.sqrt(Wt/(Hl*2.4))));const Lt=Wt/(Hl*B);
+ const s=Math.min(780/Lt,200),x0=110,top=120,X=m=>x0+m*s,Y=m=>top+m*s;
+ const fb=.35,wall=.15;let b='';
+ b+=R(20,top-12,960,(Hl+fb+.6)*s+30,'','fill:url(#h-earth)')+R(20,top-12,960,12,'','fill:url(#h-grass)');
+ b+=R(X(-wall),Y(0),(Lt+2*wall)*s,(Hl+fb+wall)*s,'','fill:url(#h-conc);stroke:var(--ink);stroke-width:2');
+ b+=R(X(0),Y(wall),Lt*s,(Hl+fb-wall)*s,'','fill:var(--bg);stroke:var(--ink)');
+ const ly=Y(fb),sl=Math.min(Hl*.6,Hl*Wc/Wt+.1);
+ b+=R(X(0),ly,Lt*s,Hl*s,'','fill:var(--us);opacity:.18');
+ b+=R(X(0),Y(fb+Hl-sl),Lt*.5*s,sl*s,'','fill:var(--us);opacity:.55');
+ b+=R(X(0),ly,Lt*s,.06*s+4,'','fill:var(--soil2);opacity:.7');
+ const xs=[0,Lt*.5,Lt*.75,Lt];
+ [1,2].forEach(i=>{const x=X(xs[i]);b+=R(x-.05*s,Y(wall),.1*s,(Hl+fb-wall)*s,'','fill:url(#h-conc);stroke:var(--ink)');b+=R(x-.05*s-1,Y(fb+Hl*.35),.1*s+2,Hl*.2*s,'','fill:var(--us);opacity:.4');b+=P(`M${x-30} ${Y(fb+Hl*.45)}h60`,'sk1','marker-end:url(#ars)')});
+ ['1 · settling','2','3'].forEach((n,i)=>b+=T((X(xs[i])+X(xs[i+1]))/2,Y(fb+Hl*.2)+8,n,'tb','middle'));
+ b+=P(`M${X(-wall)-80} ${Y(fb)-10}H${X(.25)}v${Hl*.4*s}`,'','fill:none;stroke:var(--us);stroke-width:5')+T(X(-wall)-80,Y(fb)-22,'Inlet','t');
+ b+=P(`M${X(Lt-.25)} ${Y(fb+Hl*.4)}V${Y(fb)+6}H${X(Lt+wall)+80}`,'','fill:none;stroke:var(--us);stroke-width:5;marker-end:url(#ars)')+T(X(Lt+wall)+80,Y(fb)-8,'To STP / sewer','t','end');
+ b+=L(X(.6),Y(0),X(.6),top-70,'','stroke:var(--uh);stroke-width:4')+T(X(.6)+8,top-62,'Vent ≥ 0.7 m above ground','ts');
+ [0,1,2].forEach(i=>{const cx=(X(xs[i])+X(xs[i+1]))/2;b+=R(cx-24,Y(0)-6,48,8,'','fill:var(--ink)')});
+ b+=T(X(Lt/2),Y(fb+Hl-sl/2)+6,'sludge','t','middle','fill:var(--us);font-weight:bold');
+ b+=T(X(Lt/2),ly+.06*s+22,'scum','ts','middle');
+ b+=dimH(X(0),X(Lt),Y(fb+Hl+wall)+36,`L ${f2(Lt)} m (2 : 1 : 1)`,false)+dimV(ly,Y(fb+Hl),X(-wall)-24,`H ${f2(Hl)}`);
+ $('stSvg').innerHTML=sheet(1000,Y(fb+Hl+wall)+70,'6','Septic tank, three compartments','Section, scale varies',b);
+ $('stOut').innerHTML=`<div class="big">${f1(Wt)} m³</div><p>wet volume, ${f2(Lt)} × ${f2(B)} m inside, ${f2(Hl)} m liquid depth.</p><div class="facts"><div class="fact b"><b>Liquid part</b>W<sub>n</sub> = N × q × t = ${N} × ${q} × ${t} / 1000 = ${f2(Wn)} m³</div><div class="fact a"><b>Sludge part</b>W<sub>c</sub> = a·T·(100−W₁)·b·c·N / ((100−W₂)·1000) = ${f2(Wc)} m³ with a ${a} L/person/day, T ${Tday} days, W₁ 95 %, W₂ 90 %, b 0.7, c 1.2 ${VF}</div><div class="fact r"><b>Not the end of the line</b>Septic effluent alone does not meet QCVN 14:2025/BTNMT. Send it to a public sewer with a treatment plant, or to an STP or root-zone unit on site.</div></div>`;
+}
+['stN','stQ','stT','stM'].forEach(i=>$(i).addEventListener('input',stDraw));
+
+/* ---------- IRRIGATION ---------- */
+function irDraw(){
+ const a={lawn:+$('irLawn').value,shr:+$('irShr').value,roof:+$('irRoof').value,tree:+$('irTree').value},days=+$('irDays').value,win=+$('irWin').value;
+ $('irLawnv').textContent=f0(a.lawn)+' m²';$('irShrv').textContent=f0(a.shr)+' m²';$('irRoofv').textContent=f0(a.roof)+' m²';$('irTreev').textContent=a.tree+' trees';$('irDaysv').textContent=days;$('irWinv').textContent=win;
+ const rows=[['Lawn, spray',a.lawn*5/.75/1000,'5 L/m²/day, 75 % efficient','i'],['Shrubs, drip',a.shr*3/.9/1000,'3 L/m²/day, 90 % efficient','d'],['Green roof, drip',a.roof*3/.9/1000,'3 L/m²/day, 90 % efficient','w'],['Trees, bubbler',a.tree*40/1000,'40 L/tree/day','s']];
+ const tot=rows.reduce((s,r)=>s+r[1],0),tank=tot*days,flow=tot/win;
+ const zones=Math.ceil(a.lawn/250)+Math.ceil((a.shr+a.roof)/400)+Math.ceil(a.tree/40);
+ const mx=Math.max(1,...rows.map(r=>r[1]));let b='';
+ rows.forEach((r,i)=>{const y=60+i*72,w=r[1]/mx*430;b+=T(30,y+26,r[0],'tb')+R(240,y,Math.max(2,w),36,'','fill:var(--u'+r[3]+');opacity:.75',4)+T(250+w,y+25,f1(r[1])+' m³/day','t')+T(240,y+56,r[2],'ts')});
+ b+=L(30,360,980,360,'sm');b+=T(30,395,`Total ${f1(tot)} m³/day`,'tl');
+ const th=Math.min(260,40+Math.sqrt(tank)*22),tw=200,tx=680,ty=330-th;
+ b+=R(tx,ty-20,tw,th+20,'','fill:url(#h-conc);stroke:var(--ink);stroke-width:2')+R(tx+12,ty,tw-24,th-12,'water')+T(tx+tw/2,ty+th/2,`${f1(tank)} m³`,'tb','middle')+T(tx+tw/2,ty+th/2+24,`${days} day${days>1?'s':''} storage`,'ts','middle');
+ b+=P(`M${tx+tw} ${ty+th-30}h30v60`,'','fill:none;stroke:var(--uw);stroke-width:4')+T(tx+tw+36,ty+th+40,'to pump','ts');
+ $('irSvg').innerHTML=sheet(1000,420,'13','Irrigation demand and storage','Diagram',b);
+ $('irOut').innerHTML=`<div class="big">${f1(tot)} m³</div><p>per day in the dry season.</p><div class="facts"><div class="fact b"><b>Tank</b>${f1(tank)} m³ for ${days} day${days>1?'s':''}; add the fire reserve separately, never shared without a protected suction level.</div><div class="fact a"><b>Pump</b>${f1(flow)} m³/h (${f2(flow/3.6)} L/s) to finish in a ${win}-hour night window.</div><div class="fact g"><b>Zones</b>About ${zones} valve zones (lawn about 250 m², drip about 400 m², 40 trees per zone) ${VF}.</div><div class="hint">Roof water: 1 mm of rain on 1,000 m² of roof is about 0.9 m³ after losses; a wet-season storm fills a ${f0(tank)} m³ tank from ${f0(tank/0.9/0.05)} m² of roof with 50 mm of rain.</div></div>`;
+}
+['irLawn','irShr','irRoof','irTree','irDays','irWin'].forEach(i=>$(i).addEventListener('input',irDraw));
+
+/* ---------- FIRE ---------- */
+function frDraw(){
+ const Ls=+$('frL').value,Bs=+$('frB').value,S=+$('frS').value,Q=+$('frQ').value,Hd=+$('frH').value;
+ $('frLv').textContent=Ls+' m';$('frBv').textContent=Bs+' m';$('frSv').textContent=S+' m';$('frQv').textContent=Q;$('frHv').textContent=Hd;
+ const ins=10,rl=Ls-2*ins,rb=Bs-2*ins,per=2*(rl+rb),n=Math.max(2,Math.ceil(per/S)),gap=per/n,tank=Q*Hd*3.6;
+ const s=Math.min(900/Ls,440/Bs),x0=50+(900-Ls*s)/2,y0=40;const X=m=>x0+m*s,Y=m=>y0+m*s;let b='';
+ b+=R(X(0),Y(0),Ls*s,Bs*s,'','fill:var(--grassbg);stroke:var(--red);stroke-width:3;stroke-dasharray:16 5 4 5');
+ const bw=Math.max(10,Ls*.5),bh=Math.max(8,Bs*.4);b+=R(X((Ls-bw)/2),Y((Bs-bh)/2),bw*s,bh*s,'bld')+T(X(Ls/2),Y(Bs/2)+6,'Buildings','tb','middle');
+ const rw=Math.min(6,ins*.8);b+=R(X(ins-rw/2),Y(ins-rw/2),(rl+rw)*s,(rb+rw)*s,'','fill:none;stroke:var(--road);stroke-width:'+Math.max(4,rw*s)+';opacity:.45');
+ b+=R(X(ins),Y(ins),rl*s,rb*s,'','fill:none;stroke:var(--uf);stroke-width:4');
+ const pt=d=>{d=((d%per)+per)%per;if(d<rl)return[ins+d,ins];d-=rl;if(d<rb)return[ins+rl,ins+d];d-=rb;if(d<rl)return[ins+rl-d,ins+rb];d-=rl;return[ins,ins+rb-d]};
+ for(let i=0;i<n;i++){const[px,py]=pt(i*gap);b+=C(X(px),Y(py),11,'ff')+T(X(px),Y(py)+5,'H','t','middle','fill:#fff;font-weight:bold;font-size:13px')}
+ const[ax,ay]=pt(0),[bx2,by2]=pt(gap);if(Math.abs(ay-by2)<.01)b+=dimH(X(ax),X(bx2),Y(ay)-26,f0(gap)+' m');else b+=T(X(ax)+14,Y(ay)-16,f0(gap)+' m between hydrants','dimt');
+ b+=R(X(Ls)-80,Y(Bs)-50,70,40,'','fill:none;stroke:var(--uf);stroke-dasharray:5 4;stroke-width:2')+T(X(Ls)-45,Y(Bs)-25,'Tank','ts','middle');
+ b+=dimH(X(0),X(Ls),Y(Bs)+30,Ls+' m',false)+dimV(Y(0),Y(Bs),X(0)-20,Bs+' m');
+ $('frSvg').innerHTML=sheet(1000,Y(Bs)+60,'17','Fire hydrant ring main','Plan, scale varies',b);
+ const ok=gap<=150;
+ $('frOut').innerHTML=`<div class="big ${ok?'ok':'bad'}">${n} hydrants</div><p>on a ${f0(per)} m ring, ${f0(gap)} m apart.</p><div class="facts"><div class="fact ${ok?'g':'r'}"><b>Spacing</b>${ok?'Within 150 m between hydrants.':'Over 150 m: add hydrants.'} Hydrants about 2.5 m or less from the road edge and at least 5 m from the building wall ${VF}.</div><div class="fact b"><b>Fire water reserve</b>${Q} L/s × ${Hd} h × 3.6 = ${f0(tank)} m³ for outdoor fighting; add the indoor hydrant and sprinkler reserves from their own design.</div><div class="fact a"><b>Ring main</b>Looped, with isolating valves so a break shuts no more than 5 hydrants ${VF}; DN100 minimum, DN150 typical.</div></div>`;
+}
+['frL','frB','frS','frQ','frH'].forEach(i=>$(i).addEventListener('input',frDraw));
+
+/* ---------- LIGHTING CIRCUIT ---------- */
+const RHO=0.0225;
+function vdrop(n,P,sp,L0,A){const I=P/(230*.9);let u=0,out=[];for(let k=1;k<=n;k++){const len=k===1?L0:sp;u+=2*RHO*len*(n-k+1)*I/A;out.push(u)}return out}
+function elDraw(){
+ const n=+$('elN').value,P=+$('elP').value,sp=+$('elS').value,L0=+$('elL0').value,A=+$('elA').value,lim=+$('elLim').value;
+ $('elNv').textContent=n;$('elPv').textContent=P+' W';$('elSv').textContent=sp+' m';$('elL0v').textContent=L0+' m';
+ const du=vdrop(n,P,sp,L0,A),end=du[du.length-1],pct=end/230*100,Itot=n*P/(230*.9),Ltot=L0+(n-1)*sp;
+ const sizes=[1.5,2.5,4,6,10,16,25,35],min=sizes.find(a=>vdrop(n,P,sp,L0,a).slice(-1)[0]/230*100<=lim);
+ const x0=190,xw=760,X=m=>x0+m/Ltot*xw;let b='';
+ b+=R(20,60,150,150,'','fill:var(--bg);stroke:var(--ue);stroke-width:3',6)+T(95,50,'Feeder pillar','tb','middle');
+ ['MCB','RCD 30 mA','Contactor','Timer / photocell'].forEach((t,i)=>b+=R(28,72+i*33,134,26,'','fill:var(--paper);stroke:var(--ink)',3)+T(95,90+i*33,t,'ts','middle'));
+ b+=L(170,135,X(Ltot)+10,135,'','stroke:var(--ue);stroke-width:4');
+ let x=0;for(let k=0;k<n;k++){x=k?x+sp:L0;const px=X(x);b+=L(px,135,px,100,'sk1')+C(px,92,8,'fl')+(n<=20||k%2===0?T(px,80,k+1,'ts','middle','font-size:12px'):'')}
+ b+=T(X(L0/2)+40,155,`${A} mm² Cu, ${f0(Ltot)} m`,'t','start');
+ const cy0=220,ch=200,maxU=Math.max(lim*1.3,pct*1.1);const Yv=p=>cy0+p/maxU*ch;
+ b+=R(x0,cy0,xw,ch,'','fill:var(--paper);stroke:var(--line)');
+ b+=L(x0,Yv(lim),x0+xw,Yv(lim),'','stroke:var(--red);stroke-width:2;stroke-dasharray:8 5')+T(x0+xw-4,Yv(lim)-6,`limit ${lim} %`,'tr','end');
+ let pts=[[x0,cy0]];x=0;du.forEach((u,k)=>{x=k?x+sp:L0;pts.push([X(x),Yv(u/230*100)])});
+ b+=PL(pts,'','fill:none;stroke:var(--ue);stroke-width:3');
+ pts.slice(1).forEach(p=>b+=C(p[0],p[1],3,'fe'));
+ b+=T(x0-10,cy0+5,'0 %','ts','end')+T(x0-10,cy0+ch,f1(maxU)+' %','ts','end')+T(x0-10,cy0+ch/2,'ΔU','ts','end');
+ b+=T(pts[pts.length-1][0],pts[pts.length-1][1]+22,f2(pct)+' %',pct<=lim?'tok':'tr','end');
+ $('elSvg').innerHTML=sheet(1000,440,'20','Lighting circuit, single line and voltage drop','Diagram',b);
+ const ok=pct<=lim;
+ $('elOut').innerHTML=`<div class="big ${ok?'ok':'bad'}">${f2(pct)} %</div><p>voltage drop at the last fitting (${f1(230-end)} V).</p><div class="facts"><div class="fact ${ok?'g':'r'}"><b>Cable</b>${ok?`${A} mm² meets the ${lim} % limit.`:`${A} mm² is too small.`} ${min?`Smallest size that meets it: ${min} mm².`:'Even 35 mm² fails: split the circuit or feed from the middle.'}</div><div class="fact b"><b>Load</b>${n} × ${P} W = ${f0(n*P)} W, ${f1(Itot)} A at the pillar (cos φ 0.9). Protect with a ${Itot<=6?6:Itot<=10?10:Itot<=16?16:Itot<=20?20:Itot<=25?25:32} A MCB.</div><div class="fact a"><b>LED inrush</b>Many drivers on one MCB trip it at switch-on: check the driver maker's limit per breaker, or use a contactor with inrush limiter.</div></div>`;
+}
+['elN','elP','elS','elL0','elA','elLim'].forEach(i=>$(i).addEventListener('input',elDraw));
+
+/* ---------- STATIC FIGURES ---------- */
+const F={};
+F.fig4=()=>{let b='';const gy=270;
+ b+=R(20,gy,960,320,'','fill:url(#h-earth)');
+ b+=R(20,gy-14,280,14,'','fill:url(#h-grass)')+T(160,gy-40,'Service strip (lawn)','tb','middle');
+ b+=pipe(90,gy+70,12,'w')+pipe(150,gy+60,14,'t')+pipe(210,gy+90,10,'e')+pipe(250,gy+150,16,'s');
+ b+=R(300,gy-14,680,14,'','fill:url(#h-conc);stroke:var(--ink)');
+ b+=R(330,gy,220,140,'','fill:url(#h-root);stroke:var(--ink);stroke-width:2');
+ b+=R(550,gy+14,400,90,'','fill:url(#h-root);stroke:var(--ink);stroke-dasharray:6 4');
+ for(let x=560;x<950;x+=40)b+=R(x,gy+18,34,82,'','fill:none;stroke:var(--mute);stroke-width:1');
+ b+=L(326,gy-14,326,gy+160,'','stroke:var(--red);stroke-width:6');
+ b+=R(330,gy-18,220,8,'','fill:var(--ink)');
+ b+=tree(440,gy-18,90,120);
+ b+=lead(326,gy+120,40,gy+215,['Root barrier, service side only,','0.6 to 1.2 m deep'],'start');
+ b+=lead(440,gy-14,620,gy-120,'Tree grate, level with paving');
+ b+=lead(450,gy+100,470,gy+250,'Pit soil 1.5 × 1.5 × 1.0 m','start');
+ b+=lead(750,gy+60,760,gy+200,['Soil cells under the footpath','link the pit to more soil volume']);
+ b+=lead(150,gy+60,40,gy+290,'Services stay outside the barrier','start');
+ b+=dimH(330,550,gy+160,'1.5 m',false);
+ return sheet(1000,600,'4','Tree pit beside a service strip','Section, nominal 1:50',b)};
+F.fig5=()=>{let b='';
+ b+=R(30,40,940,80,'','fill:var(--road);opacity:.35')+T(50,90,'Road','tb');
+ b+=R(30,120,940,20,'','fill:var(--conc);stroke:var(--ink)')+T(40,136,'Kerb','ts');
+ b+=R(30,140,940,110,'','fill:var(--grassbg);stroke:var(--amber);stroke-dasharray:8 5')+T(40,165,'Service band (lawn): no trees','t','start','fill:var(--amber);font-weight:bold');
+ [[180,'w'],[205,'t'],[225,'e'],[240,'i']].forEach(([y,k])=>b+=L(30,y,970,y,'svc l'+k,'stroke-width:3'));
+ b+=R(30,250,940,110,'','fill:var(--grassbg)')+T(40,350,'Tree band','t','start','fill:var(--ok);font-weight:bold');
+ for(let x=120;x<960;x+=200){b+=C(x,300,48,'','fill:var(--grass);opacity:.4;stroke:var(--ok)')+C(x,300,4,'','fill:var(--ok)')}
+ b+=R(30,360,940,60,'','fill:var(--conc);stroke:var(--ink)')+T(40,398,'Footpath','ts');
+ b+=dimV(240,300,330,'≥ 2.0 m to water / power',false);
+ b+=L(120,300,320,300,'sm','stroke-dasharray:3 3');
+ b+=dimH(120,320,440,'Trees 8 to 10 m apart (medium)',false);
+ return sheet(1000,470,'5','Service band and tree band','Plan, nominal 1:200',b)};
+F.fig7=()=>{let b='';const gy=130;
+ b+=R(20,gy,460,320,'','fill:url(#h-earth)');b+=R(20,gy-16,460,16,'','fill:url(#h-conc);stroke:var(--ink)');
+ b+=R(140,gy,220,280,'','fill:url(#h-conc);stroke:var(--ink);stroke-width:2')+R(165,gy+10,170,250,'','fill:var(--bg);stroke:var(--ink)');
+ b+=R(160,gy-16,180,16,'','fill:var(--paper);stroke:var(--ink);stroke-width:2')+R(166,gy-12,168,8,'','fill:url(#h-conc)');
+ b+=P(`M20 ${gy+210}H165M335 ${gy+222}H480`,'','fill:none;stroke:var(--us);stroke-width:10');
+ b+=P(`M165 ${gy+222}q85 30 170 0`,'','fill:none;stroke:var(--us);stroke-width:4');
+ b+=lead(250,gy-8,250,gy-70,['Recessed tray cover, paver infill','flush with finished level'],'middle');
+ b+=lead(150,gy+120,40,gy+60,'Chamber wall','start');
+ b+=lead(250,gy+236,250,gy+300,'Benching to channel','middle');
+ b+=dimV(gy-16,gy+222,400,'Depth by invert',false);
+ // plan
+ const px=560,py=80;b+=T(760,py-10,'Plan: cover follows the paving grid','tb','middle');
+ for(let i=0;i<=8;i++){b+=L(px+i*50,py,px+i*50,py+400,'sm');}for(let j=0;j<=8;j++)b+=L(px,py+j*50,px+400,py+j*50,'sm');
+ b+=R(px+150,py+150,100,100,'','fill:none;stroke:var(--ok);stroke-width:5')+T(px+200,py+205,'✓','tok','middle','font-size:28px');
+ b+=`<g transform="rotate(23 ${px+300} ${py+330})">${R(px+260,py+290,80,80,'','fill:none;stroke:var(--red);stroke-width:4')}</g>`+T(px+300,py+392,'✗ skewed','tr','middle');
+ return sheet(1000,470,'7','Inspection chamber with flush tray cover','Section and plan, nominal 1:20',b)};
+F.fig8=()=>{let b='';const gy=110;
+ b+=R(20,gy,960,330,'','fill:url(#h-earth)')+R(20,gy-12,960,12,'','fill:url(#h-conc)');
+ b+=R(220,gy,520,280,'','fill:url(#h-conc);stroke:var(--ink);stroke-width:2')+R(240,gy+16,480,250,'','fill:var(--bg);stroke:var(--ink)');
+ b+=R(240,gy+70,480,196,'','fill:var(--us);opacity:.15')+R(240,gy+70,480,34,'','fill:var(--ul);opacity:.5')+T(480,gy+93,'grease layer','t','middle');
+ b+=R(240,gy+236,480,30,'','fill:var(--us);opacity:.5')+T(480,gy+258,'settled solids','ts','middle');
+ b+=R(330,gy+16,12,190,'','fill:url(#h-conc);stroke:var(--ink)')+R(610,gy+16,12,190,'','fill:url(#h-conc);stroke:var(--ink)');
+ b+=P(`M40 ${gy+60}H290v80`,'','fill:none;stroke:var(--us);stroke-width:6');
+ b+=P(`M670 ${gy+170}V${gy+60}H940`,'','fill:none;stroke:var(--us);stroke-width:6;marker-end:url(#ars)');
+ b+=L(700,gy-12,700,gy-80,'','stroke:var(--uh);stroke-width:4')+T(708,gy-70,'Vent','ts');
+ [300,480,660].forEach(x=>b+=R(x-40,gy-12,80,10,'','fill:var(--ink)'));
+ b+=T(40,gy+50,'From kitchen','t')+T(940,gy+50,'To sewer','t','end');
+ b+=lead(670,gy+170,960,gy+215,['Outlet drawn from','mid-depth, under grease'],'end');
+ b+=lead(336,gy+180,140,gy+220,'Baffles','end');
+ b+=lead(480,gy-8,480,gy-60,'Gas-tight covers, kept clear of planting','middle');
+ return sheet(1000,450,'8','Grease trap','Section, nominal 1:20',b)};
+F.fig9=()=>{let b='';const gy=120;
+ b+=R(20,gy,960,320,'','fill:url(#h-earth)')+R(20,gy-10,960,10,'','fill:url(#h-grass)');
+ b+=R(60,gy,240,150,'','fill:url(#h-conc);stroke:var(--ink);stroke-width:2')+T(180,gy+80,'Septic tank','tb','middle');
+ b+=P(`M300 ${gy+50}H520`,'','fill:none;stroke:var(--us);stroke-width:6;marker-end:url(#ars)');
+ b+=P(`M520 ${gy}h220l-20 260h-180z`,'','fill:url(#h-gravel);stroke:var(--ink);stroke-width:2');
+ b+=R(560,gy,140,250,'','fill:none;stroke:var(--ink);stroke-dasharray:8 5');
+ b+=lead(630,gy+150,800,gy+150,['Honeycomb brick or','perforated ring, gravel fill']);
+ for(let i=0;i<5;i++)b+=P(`M${560+i*35} ${gy+260}q-10 30 -20 50`,'','fill:none;stroke:var(--us);stroke-width:2;marker-end:url(#ars)');
+ b+=dimV(gy+260,gy+330,760,'≥ 1.2 m to groundwater',false);
+ b+=L(20,gy+330,980,gy+330,'','stroke:var(--uw);stroke-width:2;stroke-dasharray:10 6')+T(30,gy+320,'Highest groundwater','ts','start','fill:var(--uw)');
+ b+=T(620,gy-40,'Keep ≥ 15 m from any well, ≥ 3 m from foundations','tr','middle');
+ return sheet(1000,450,'9','Soak pit','Section, nominal 1:50',b)};
+F.fig10=()=>{let b='';const gy=150;
+ b+=R(20,gy,960,240,'','fill:url(#h-earth)');
+ b+=P(`M120 ${gy}h760l-40 150h-680z`,'','fill:var(--soil2);opacity:.5;stroke:var(--ink);stroke-width:2');
+ b+=P(`M130 ${gy+6}h740l-34 130h-672z`,'','fill:url(#h-gravel)');
+ b+=L(120,gy+150,880,gy+150,'','stroke:var(--ink);stroke-width:4')+T(500,gy+174,'Impermeable liner','ts','middle');
+ for(let x=180;x<840;x+=60){b+=P(`M${x} ${gy}q-6 -70 -18 -100M${x} ${gy}q4 -80 14 -110M${x} ${gy}q10 -60 26 -84`,'','fill:none;stroke:var(--grass);stroke-width:3');b+=P(`M${x} ${gy}v60M${x} ${gy+30}l-14 30M${x} ${gy+30}l14 30`,'','fill:none;stroke:var(--soil2);stroke-width:1.5')}
+ b+=P(`M30 ${gy+30}H140`,'','fill:none;stroke:var(--us);stroke-width:6;marker-end:url(#ars)')+T(30,gy+20,'Settled effluent','t');
+ b+=P(`M860 ${gy+110}H970`,'','fill:none;stroke:var(--ud);stroke-width:6;marker-end:url(#ard)')+T(970,gy+140,'To reuse or drain','t','end');
+ b+=P(`M150 ${gy+70}H850`,'sm','marker-end:url(#ar)')+T(500,gy+64,'horizontal flow below the surface','ts','middle');
+ b+=lead(500,gy-70,500,gy-110,'Reeds, canna, vetiver: no open water, no mosquitoes','middle');
+ b+=dimV(gy,gy+150,95,'0.6 to 0.8 m');
+ return sheet(1000,410,'10','Root-zone unit, subsurface flow wetland','Section, nominal 1:50',b)};
+F.fig11=()=>{let b='';const gy=150;
+ b+=R(20,gy,960,280,'','fill:url(#h-earth)')+R(20,gy-10,420,10,'','fill:url(#h-grass)')+R(440,gy-14,540,14,'','fill:url(#h-conc);stroke:var(--ink)');
+ b+=R(300,gy,180,240,'','fill:url(#h-conc);stroke:var(--ink);stroke-width:2')+R(318,gy+10,144,212,'','fill:var(--bg);stroke:var(--ink)');
+ b+=R(318,gy+160,144,62,'','fill:var(--soil2);opacity:.5')+T(390,gy+196,'silt trap','ts','middle');
+ for(let x=304;x<478;x+=12)b+=L(x,gy-12,x,gy-2,'','stroke:var(--ink);stroke-width:4');
+ b+=P(`M462 ${gy+130}H980`,'','fill:none;stroke:var(--ud);stroke-width:8;marker-end:url(#ard)')+T(970,gy+120,'To storm drain','t','end');
+ b+=L(200,gy+120,200,gy-200+60,'','stroke:var(--ui);stroke-width:8')+R(186,gy-140,28,20,'','fill:var(--ui)')+T(220,gy-150,'Irrigation hydrant','t');
+ b+=shrub(90,gy-8,40)+shrub(150,gy-8,30);
+ b+=dimH(200,300,gy+60,'≈ 1 m',false);
+ b+=lead(390,gy-8,560,gy-80,'Grate flush, slots across the walking line');
+ return sheet(1000,440,'11','Catch basin with hydrant beside it','Section, nominal 1:20',b)};
+F.fig12=()=>{let b='';const gy=170;
+ b+=R(20,gy,960,240,'','fill:url(#h-earth)');
+ b+=R(20,gy-14,200,14,'','fill:url(#h-conc);stroke:var(--ink)')+T(30,gy-24,'Path','ts');
+ b+=P(`M220 ${gy}l60 60h440l60 -60`,'','fill:var(--waterbg);stroke:var(--ink);stroke-width:2');
+ b+=P(`M280 ${gy+60}h440v130h-440z`,'','fill:url(#h-sand);stroke:var(--ink)');
+ b+=R(280,gy+150,440,40,'','fill:url(#h-gravel)');b+=C(500,gy+170,12,'','fill:var(--bg);stroke:var(--ud);stroke-width:3');
+ b+=L(250,gy+30,750,gy+30,'','stroke:var(--uw);stroke-width:2;stroke-dasharray:8 5')+T(500,gy+24,'Ponding ≤ 0.2 to 0.3 m, drains within 24 to 48 h','ts','middle');
+ b+=R(760,gy-50,30,110,'','fill:url(#h-conc);stroke:var(--ink)')+lead(775,gy-50,860,gy-90,'Overflow inlet');
+ for(let x=320;x<700;x+=70)b+=shrub(x,gy+60,22);
+ b+=lead(500,gy+170,500,gy+240,'Perforated underdrain to storm chamber','middle');
+ b+=lead(620,gy+110,860,gy+130,['Filter media','sandy loam 0.5 to 0.8 m']);
+ b+=R(780,gy-14,200,14,'','fill:url(#h-conc);stroke:var(--ink)');
+ return sheet(1000,440,'12','Rain garden beside a path','Section, nominal 1:50',b)};
+F.fig14=()=>{let b='';
+ b+=R(30,30,1340,560,'','fill:var(--grassbg)');
+ b+=R(60,60,170,110,'','fill:var(--waterbg);stroke:var(--uw);stroke-width:2')+T(145,110,'Tank + pump','tb','middle')+T(145,135,'filter','ts','middle');
+ b+=R(60,200,170,60,'','fill:var(--bg);stroke:var(--ui);stroke-width:3',6)+T(145,236,'Controller','tb','middle');
+ b+=C(270,230,12,'','fill:var(--bg);stroke:var(--uw);stroke-width:2')+T(290,226,'Rain sensor','ts');
+ b+=R(60,300,170,50,'','fill:var(--bg);stroke:var(--uw);stroke-width:2')+T(145,330,'Backflow preventer','ts','middle');
+ b+=L(145,350,145,600,'','stroke:var(--uw);stroke-width:4')+T(155,580,'Potable top-up','ts');
+ b+=P('M230 115H330V520H1300','','fill:none;stroke:var(--ui);stroke-width:5');
+ b+=P('M230 230H330','','fill:none;stroke:var(--ui);stroke-width:1.5;stroke-dasharray:4 4');
+ const zone=(x,y,w,h,lab,kind,vx)=>{let s=R(x,y,w,h,'','fill:none;stroke:var(--ui);stroke-dasharray:8 6;stroke-width:1.5',8)+T(x+10,y+26,lab,'tb');
+  s+=R(vx-12,520-12,24,24,'','fill:var(--bg);stroke:var(--ui);stroke-width:3')+L(vx,508,vx,y+h,'','stroke:var(--ui);stroke-width:3');
+  if(kind==='spray'){for(let i=x+40;i<x+w;i+=80)for(let j=y+50;j<y+h;j+=70){s+=C(i,j,6,'fi')+C(i,j,40,'','fill:none;stroke:var(--ui);stroke-dasharray:2 4;opacity:.6')}}
+  else if(kind==='drip'){for(let j=y+45;j<y+h-5;j+=30)s+=L(x+15,j,x+w-15,j,'','stroke:var(--ui);stroke-width:1.5;stroke-dasharray:1 6')}
+  else{for(let i=x+50;i<x+w;i+=90){s+=C(i,y+h/2,26,'','fill:var(--grass);opacity:.4')+C(i,y+h/2,5,'fi')}}return s};
+ b+=zone(380,60,330,250,'Zone 1 · lawn spray','spray',520)+zone(740,60,260,250,'Zone 2 · shrubs drip','drip',870)+zone(1030,60,300,250,'Zone 3 · tree bubblers','tree',1180);
+ b+=zone(380,360,500,120,'Zone 4 · roof drip (via riser)','drip',600);
+ [[1000,330],[730,560],[1300,560]].forEach(([x,y])=>{b+=C(x,y,9,'fi')+R(x+18,y-8,18,18,'','fill:var(--bg);stroke:var(--ud);stroke-width:3')});
+ b+=T(1040,350,'Quick-coupler hydrant + catch basin','ts');
+ b+=T(330,545,'Main line PE, 0.45 m deep, valve boxes at each zone','ts');
+ return sheet(1400,600,'14','Irrigation layout','Plan, schematic',b)};
+F.fig15=()=>{let b='';const gy=300;
+ b+=R(20,gy,960,150,'','fill:url(#h-earth)')+R(20,gy-10,960,10,'','fill:url(#h-grass)');
+ b+=R(310,90,40,330,'','fill:var(--paper);stroke:var(--ink);stroke-width:2');
+ b+=L(345,gy+100,345,gy-100,'','stroke:var(--ui);stroke-width:6');
+ b+=P(`M345 ${gy-100}h20v16`,'','fill:none;stroke:var(--ui);stroke-width:6')+R(355,gy-84,22,14,'','fill:var(--ui)');
+ b+=dimV(gy-10,gy-80,420,'200 mm',false);
+ b+=L(20,gy+100,980,gy+100,'','stroke:var(--ui);stroke-width:6');
+ b+=R(500,gy-6,140,90,'','fill:url(#h-conc);stroke:var(--ink);stroke-width:2')+C(570,gy+50,14,'','fill:var(--bg);stroke:var(--red);stroke-width:3')+T(570,gy-14,'Valve box','ts','middle');
+ b+=P(`M200 ${gy+150}l40 -60h120l40 60z`,'','fill:url(#h-gravel);stroke:var(--ink)')+T(300,gy+144,'gravel soakaway','ts','middle');
+ b+=R(720,gy-12,160,10,'','fill:var(--ink)')+R(730,gy,140,130,'','fill:url(#h-conc);stroke:var(--ink);stroke-width:2')+T(800,gy+70,'Drain chamber','ts','middle');
+ b+=shrub(120,gy-10,50)+shrub(220,gy-10,38);
+ b+=T(560,140,'Beside, never inside, the chamber','tr','middle');
+ b+=lead(345,gy-120,500,180,'Hose bib on a timber or concrete post');
+ return sheet(1000,450,'15','Irrigation hydrant at a shrub edge','Section, nominal 1:20',b)};
+F.fig16=()=>{let b='';const gy=230;
+ b+=R(20,gy,460,150,'','fill:url(#h-earth)')+R(20,gy-10,460,10,'','fill:url(#h-grass)');
+ for(let x=60;x<460;x+=80){b+=shrub(x,gy-10,30);b+=C(x+20,gy+20,5,'fi')}
+ b+=L(30,gy+20,470,gy+20,'','stroke:var(--ui);stroke-width:4');
+ b+=lead(100,gy+20,120,gy+100,['Drip line, emitters','0.3 to 0.5 m apart, 50 to 100 mm deep']);
+ b+=T(250,60,'In a bed','tb','middle');
+ // roof
+ b+=T(760,60,'On a roof','tb','middle');
+ const ry=260;b+=R(540,ry,440,40,'','fill:url(#h-conc);stroke:var(--ink)');b+=R(540,ry-18,440,18,'','fill:url(#h-gravel)');b+=R(540,ry-100,440,82,'','fill:var(--soil);stroke:var(--ink)');
+ for(let x=570;x<970;x+=70)b+=shrub(x,ry-100,24);
+ b+=L(550,ry-80,970,ry-80,'','stroke:var(--ui);stroke-width:4');
+ b+=lead(600,ry-80,640,ry-170,'Drip line in or under the substrate');
+ b+=lead(700,ry-9,740,ry+80,'Drainage layer and filter');
+ b+=R(40,110,150,60,'','fill:var(--bg);stroke:var(--ui);stroke-width:2',6)+T(115,135,'Valve, filter,','ts','middle')+T(115,155,'pressure regulator','ts','middle');
+ return sheet(1000,400,'16','Drip irrigation in beds and on roofs','Section, nominal 1:20',b)};
+F.fig18=()=>{let b='';const gy=360;
+ b+=R(20,gy,960,90,'','fill:url(#h-earth)');
+ b+=R(20,gy-10,280,10,'','fill:var(--road);opacity:.6')+T(40,gy+30,'Fire road','t');
+ b+=R(300,gy-10,300,10,'','fill:url(#h-grass)')+R(600,gy-10,380,10,'','fill:url(#h-conc);stroke:var(--ink)');
+ b+=R(780,60,200,gy-70,'bld')+T(880,200,'Façade','tb','middle');
+ b+=R(352,gy-150,36,140,'','fill:var(--uf);stroke:var(--ink)')+R(340,gy-164,60,18,'','fill:var(--uf)')+C(330,gy-90,10,'ff')+C(410,gy-90,10,'ff');
+ b+=R(470,gy-220,110,210,'','fill:var(--bg);stroke:var(--uf);stroke-width:3',4)+T(525,gy-120,'Hose','tb','middle')+T(525,gy-96,'cabinet','tb','middle');
+ b+=R(330,gy,80,60,'','fill:url(#h-conc);stroke:var(--ink)')+T(370,gy+80,'Valve chamber','ts','middle');
+ b+=P(`M370 ${gy+60}V${gy+80}`,'','stroke:var(--uf);stroke-width:6');
+ b+=dimH(300,370,gy-260,'≤ 2.5 m to road edge')+dimH(370,780,gy-300,'≥ 5 m from the wall');
+ b+=R(300,gy-240,160,230,'','fill:none;stroke:var(--amber);stroke-dasharray:6 5;stroke-width:2')+T(380,gy-246,'clear zone','ts','middle','fill:var(--amber)');
+ return sheet(1000,450,'18','Yard hydrant and hose cabinet','Elevation, nominal 1:50',b)};
+F.fig19=()=>{let b='';const gy=200;
+ b+=R(20,gy,960,230,'','fill:url(#h-earth)')+P(`M20 ${gy}H560q100 -80 200 0H980`,'','fill:url(#h-grass);stroke:var(--ink);stroke-width:2');
+ b+=R(80,gy+30,440,180,'','fill:url(#h-conc);stroke:var(--ink);stroke-width:2')+R(100,gy+50,400,140,'water')+T(300,gy+125,'Fire water tank, buried','tb','middle');
+ b+=R(590,gy-40,140,140,'','fill:var(--bg);stroke:var(--uf);stroke-width:3')+T(660,gy+30,'Pump room','tb','middle')+T(660,gy+54,'in a planted mound','ts','middle');
+ b+=P(`M500 ${gy+170}H620V${gy+100}`,'','fill:none;stroke:var(--uf);stroke-width:6');
+ b+=P(`M730 ${gy+60}H940`,'','fill:none;stroke:var(--uf);stroke-width:6')+R(900,gy-60,40,60,'','fill:var(--uf)')+T(920,gy-70,'Brigade inlet','ts','middle');
+ b+=R(140,gy-16,60,16,'','fill:var(--ink)')+T(170,gy-26,'Access hatch','ts','middle')+R(380,gy-60,26,60,'','fill:var(--uf)')+T(393,gy-70,'Suction point at road','ts','middle');
+ return sheet(1000,440,'19','Fire water tank and pump room in the landscape','Section, schematic',b)};
+F.fig21=()=>{let b='';const gy=110;
+ b+=R(20,gy,960,330,'','fill:url(#h-earth)')+R(20,gy-10,960,10,'','fill:url(#h-grass)');
+ b+=R(200,gy,260,280,'','fill:var(--soil);opacity:.6;stroke:var(--ink);stroke-dasharray:6 4');
+ b+=R(200,gy+180,260,100,'','fill:url(#h-sand)');b+=pipe(290,gy+230,26,'e')+pipe(370,gy+230,26,'e');
+ b+=L(200,gy+120,460,gy+120,'','stroke:var(--red);stroke-width:4;stroke-dasharray:14 6')+T(210,gy+112,'Warning tape','ts');
+ b+=R(560,gy,220,260,'','fill:var(--soil);opacity:.6;stroke:var(--ink);stroke-dasharray:6 4');b+=R(560,gy+160,220,100,'','fill:url(#h-sand)');b+=pipe(630,gy+200,24,'t')+pipe(710,gy+200,24,'t');
+ b+=dimV(gy,gy+204,170,'≥ 0.7 m');b+=dimH(460,560,gy+300,'≥ 0.5 m to telecom',false);
+ b+=R(325,gy-80,10,70,'','fill:var(--ue)')+T(340,gy-60,'Cable marker post','ts');
+ b+=T(330,gy+330,'LV power in HDPE ducts','t','middle','fill:var(--ue);font-weight:bold')+T(670,gy+330,'Telecom ducts','t','middle','fill:var(--ut);font-weight:bold');
+ return sheet(1000,450,'21','Cable trench in a soft strip','Section, nominal 1:20',b)};
+F.fig22=()=>{let b='';const gy=380;
+ b+=R(20,gy,960,60,'','fill:url(#h-earth)')+R(20,gy-10,960,10,'','fill:url(#h-grass)');
+ b+=R(100,gy-40,360,30,'','fill:url(#h-conc);stroke:var(--ink)')+R(130,gy-240,300,200,'','fill:var(--ue);opacity:.25;stroke:var(--ink);stroke-width:2')+T(280,gy-140,'Kiosk transformer','tb','middle');
+ for(let x=90;x<=470;x+=20)b+=L(x,gy-280,x,gy-40,'','stroke:var(--mute);stroke-width:4;opacity:.7');
+ b+=T(280,gy-292,'Modular slatted screen, doors free','ts','middle');
+ b+=dimV(gy-10,gy-40,480,'plinth above flood',false);
+ b+=R(640,gy-170,90,150,'','fill:var(--bg);stroke:var(--ue);stroke-width:3',4)+R(630,gy-20,110,10,'','fill:url(#h-conc);stroke:var(--ink)')+T(685,gy-190,'Feeder pillar','tb','middle');
+ b+=R(740,gy-10,160,10,'','fill:var(--amber);opacity:.5')+dimH(740,900,gy+30,'≥ 1.0 m working space',false);
+ b+=shrub(560,gy-10,30)+shrub(960,gy-10,24);
+ b+=C(600,gy+30,10,'','fill:none;stroke:var(--ok);stroke-width:3')+T(560,gy+34,'Earth pit','ts','end');
+ return sheet(1000,450,'22','Feeder pillar and kiosk as landscape objects','Elevation, nominal 1:50',b)};
+F.fig23=()=>{let b='';const gy=250;
+ b+=R(20,gy,960,240,'','fill:url(#h-earth)');
+ b+=P(`M260 ${gy}V${gy+160}H740V${gy}`,'','fill:var(--waterbg);stroke:var(--ink);stroke-width:3');
+ b+=R(260,gy-14,480,14,'','fill:var(--uw);opacity:.2');b+=T(500,gy+90,'Zone 0 · SELV 12 V AC only','tb','middle');
+ b+=R(140,gy-200,120,200,'','fill:var(--ul);opacity:.12;stroke:var(--ul);stroke-dasharray:6 4')+R(740,gy-200,120,200,'','fill:var(--ul);opacity:.12;stroke:var(--ul);stroke-dasharray:6 4');
+ b+=T(200,gy-176,'Zone 1','tb','middle')+T(800,gy-176,'Zone 1','tb','middle')+T(200,gy-152,'2 m','ts','middle')+T(800,gy-152,'2 m','ts','middle');
+ b+=R(40,gy-200,100,200,'','fill:var(--ue);opacity:.08;stroke:var(--ue);stroke-dasharray:6 4')+T(90,gy-176,'Zone 2','tb','middle')+T(90,gy-152,'1.5 m','ts','middle');
+ b+=R(880,gy-60,70,50,'','fill:var(--bg);stroke:var(--ue);stroke-width:3')+T(915,gy-30,'SELV TX','ts','middle')+T(915,gy-80,'outside zones','ts','middle');
+ b+=C(400,gy+150,10,'fl')+C(600,gy+150,10,'fl')+P(`M600 ${gy+150}H760V${gy+40}H915V${gy-10}`,'','fill:none;stroke:var(--ul);stroke-width:3;stroke-dasharray:8 5');
+ b+=T(500,gy+210,'IPX8 underwater fittings, 30 mA RCD on the primary','t','middle');
+ return sheet(1000,500,'23','Fountain and pool electrical zones','Section, schematic',b)};
+F.fig24=()=>{let b='';const gy=380;
+ b+=R(20,gy,960,40,'','fill:url(#h-conc)');
+ b+=L(220,gy,220,100,'','stroke:var(--ink);stroke-width:8')+P(`M220 100h60`,'','stroke:var(--ink);stroke-width:6')+R(260,94,60,14,'','fill:var(--ul)');
+ b+=P(`M290 108L120 ${gy}H460Z`,'','fill:var(--ul);opacity:.15');b+=person(380,gy,1);b+=T(250,80,'Pole 4 to 6 m: lights faces, wide spacing','tb','middle');
+ for(let x=600;x<=900;x+=100){b+=R(x-10,gy-100,20,100,'','fill:var(--paper);stroke:var(--ink)')+P(`M${x} ${gy-60}l-50 60h100z`,'','fill:var(--ul);opacity:.15')}
+ b+=person(650,gy,1);b+=T(750,80,'Bollard 1 m: lights feet, easily damaged','tb','middle');
+ b+=T(750,gy-220,'✗ face in shadow','tr','middle')+T(380,gy-230,'✓ face lit','tok','middle');
+ return sheet(1000,420,'24','Pole-mounted fittings versus bollards','Elevation, nominal 1:50',b)};
+F.fig25=()=>{let b='';const gy=120;
+ b+=R(20,gy,960,300,'','fill:url(#h-earth)')+R(20,gy-14,960,14,'','fill:url(#h-conc);stroke:var(--ink)');
+ b+=R(400,gy,200,260,'','fill:url(#h-conc);stroke:var(--ink);stroke-width:2')+R(420,gy+14,160,230,'','fill:var(--bg);stroke:var(--ink)')+R(395,gy-18,210,14,'','fill:var(--paper);stroke:var(--ink)');
+ for(let i=0;i<3;i++)for(let j=0;j<2;j++){b+=pipe(260+i*40,gy+150+j*40,15,'t');b+=pipe(640+i*40,gy+150+j*40,15,'t')}
+ b+=T(500,gy+110,'Pull pit','tb','middle');
+ b+=lead(260,gy+150,40,gy+60,'HDPE ducts Ø110, spare ways','start');
+ b+=lead(500,gy-10,560,gy-60,'Pit at every bend, 50 to 100 m apart');
+ b+=dimV(gy-14,gy+136,970,'≥ 0.6 m',true);
+ return sheet(1000,430,'25','Telecom duct bank and pull pit','Section, nominal 1:20',b)};
+F.fig26=()=>{let b='';
+ b+=R(30,30,940,420,'','fill:var(--grassbg)');
+ b+=R(60,60,280,360,'bld')+T(200,240,'Clubhouse','tb','middle')+T(200,264,'kitchen','ts','middle');
+ b+=R(600,140,220,160,'','fill:none;stroke:var(--ug);stroke-width:4;stroke-dasharray:4 4')+P('M620 220a90 40 0 1 0 180 0a90 40 0 1 0 -180 0','','fill:var(--bg);stroke:var(--ug);stroke-width:3')+T(710,226,'LPG tank','tb','middle');
+ for(let x=600;x<=820;x+=20)b+=C(x,140,3,'fg');
+ b+=dimH(340,600,110,'distance to building per tank size '+'(Verify)');
+ b+=P('M600 260H340','','fill:none;stroke:var(--ug);stroke-width:4;stroke-dasharray:14 4 3 4');
+ b+=R(870,120,60,200,'','fill:var(--red);opacity:.12;stroke:var(--red)')+T(900,350,'Boundary','tr','middle');
+ b+=C(560,360,14,'','fill:var(--bg);stroke:var(--ud);stroke-width:3')+L(560,360,700,300,'','stroke:var(--red);stroke-width:2;stroke-dasharray:4 3')+T(580,400,'No drain or pit near: LPG is heavier than air','tr');
+ [[600,330],[820,330],[600,120],[820,120]].forEach(([x,y])=>b+=C(x,y,8,'','fill:var(--amber)'));
+ b+=T(710,330,'bollards','ts','middle');
+ return sheet(1000,460,'26','LPG tank enclosure','Plan, schematic',b)};
+F.fig27=()=>{let b='';const gy=330;
+ b+=R(20,gy,960,120,'','fill:url(#h-earth)')+R(20,gy-10,960,10,'','fill:url(#h-grass)');
+ b+=R(20,gy+40,960,80,'','fill:var(--bldg);opacity:.6;stroke:var(--ink)')+T(500,gy+90,'Basement','tb','middle');
+ b+=R(380,gy-180,120,220,'','fill:url(#h-conc);stroke:var(--ink);stroke-width:2');for(let y=gy-170;y<gy-60;y+=14)b+=L(386,y,494,y+8,'','stroke:var(--uh);stroke-width:3');
+ b+=P(`M440 ${gy-190}q30 -60 90 -70`,'','fill:none;stroke:var(--uh);stroke-width:3;marker-end:url(#ar)');
+ b+=dimV(gy-10,gy-60,360,'≥ 0.5 m above flood');
+ b+=shrub(300,gy-10,30)+shrub(580,gy-10,30);
+ b+=R(760,gy-140,60,140,'','fill:var(--bg);stroke:var(--ink)')+T(790,gy-150,'Window','ts','middle');
+ b+=dimH(500,760,gy-210,'distance to openings and seats '+'(Verify)');
+ b+=person(680,gy-10,.8);
+ return sheet(1000,460,'27','Basement ventilation shaft in a garden','Section, nominal 1:50',b)};
+F.fig28=()=>{let b='';
+ b+=R(30,30,940,400,'','fill:var(--grassbg)');
+ b+=R(100,80,440,260,'','fill:var(--paper);stroke:var(--ink);stroke-width:3');for(let x=100;x<=540;x+=16)b+=L(x,72,x,88,'sk1');
+ [[200,170],[340,170],[200,270],[340,270]].forEach(([x,y])=>b+=C(x,y,40,'','fill:var(--bg);stroke:var(--uh);stroke-width:3')+C(x,y,8,'fh'));
+ b+=R(420,140,90,160,'','fill:var(--bg);stroke:var(--uh);stroke-width:3')+T(465,225,'Chillers','ts','middle');
+ b+=T(320,66,'Screen with ≥ 50 % open area','ts','middle');
+ b+=R(700,120,240,220,'','fill:var(--waterbg);opacity:.5;stroke:var(--uw)')+T(820,230,'Terrace / pool','tb','middle');
+ b+=dimH(540,700,380,'drift and noise buffer (Verify)',false);
+ b+=P('M100 360H60V420','','fill:none;stroke:var(--amber);stroke-width:4;stroke-dasharray:10 6')+T(70,415,'Service route','ts');
+ b+=P('M320 340v60','','stroke:var(--uh);stroke-width:3;marker-end:url(#ar)')+T(330,395,'Air in at low level','ts');
+ return sheet(1000,440,'28','Cooling tower and chiller yard','Plan, schematic',b)};
+F.fig29=()=>{let b='';
+ const half=(ox,good)=>{let s=R(ox,40,640,480,'','fill:var(--grassbg);stroke:var(--line)');
+  for(let i=0;i<=8;i++)s+=L(ox+i*40+160,40,ox+i*40+160,520,'sm');for(let j=0;j<=12;j++)s+=L(ox+160,40+j*40,ox+480,40+j*40,'sm');
+  s+=R(ox+160,40,320,480,'','fill:var(--conc);opacity:.5');
+  s+=T(ox+320,32,good?'Integrated':'Not integrated',good?'tok':'tr','middle');
+  if(good){
+   s+=R(ox+40,40,90,480,'','fill:none;stroke:var(--amber);stroke-dasharray:8 5')+L(ox+85,40,ox+85,520,'svc lw','stroke-width:4');
+   s+=R(ox+240,120,40,40,'','fill:none;stroke:var(--us);stroke-width:4')+R(ox+360,320,40,40,'','fill:none;stroke:var(--ud);stroke-width:4');
+   s+=R(ox+484,200,36,60,'','fill:var(--bg);stroke:var(--uf);stroke-width:3')+C(ox+502,280,9,'ff');
+   [100,260,420].forEach(y=>s+=C(ox+150,y,8,'fl')+L(ox+142,y,ox+158,y,'sk1'));
+   s+=C(ox+580,140,40,'','fill:var(--grass);opacity:.45;stroke:var(--ok)')+C(ox+580,380,40,'','fill:var(--grass);opacity:.45;stroke:var(--ok)');
+   s+=R(ox+530,450,90,60,'','fill:var(--ue);opacity:.25;stroke:var(--ink)');for(let x=ox+525;x<=ox+625;x+=10)s+=L(x,445,x,515,'','stroke:var(--mute);stroke-width:3');
+  }else{
+   s+=L(ox+300,40,ox+300,520,'svc lw','stroke-width:4')+C(ox+300,260,40,'','fill:var(--grass);opacity:.45;stroke:var(--ok)')+C(ox+300,260,46,'bad');
+   s+=`<g transform="rotate(27 ${ox+235} ${ox?140:140})">${R(ox+215,120,40,40,'','fill:none;stroke:var(--us);stroke-width:4')}</g><g transform="rotate(-15 ${ox+380} 340)">${R(ox+360,320,40,40,'','fill:none;stroke:var(--ud);stroke-width:4')}</g>`;
+   s+=C(ox+330,420,10,'ff');s+=C(ox+330,420,16,'bad');
+   for(let y=80;y<520;y+=40)s+=R(ox+170,y,10,10,'','fill:var(--ul)');
+   s+=R(ox+530,450,90,60,'','fill:var(--ue);opacity:.7;stroke:var(--ink)');
+  }return s};
+ b+=half(40,false)+half(720,true);
+ b+=T(360,560,'Hydrant in the path, tree on the main, skewed covers, bollards, bare kiosk','ts','middle')+T(1040,560,'Line in a lawn band, covers on the grid, hydrant at the edge, poles, screened kiosk','ts','middle');
+ return sheet(1400,580,'29','Courtyard before and after integration','Plan, schematic',b)};
+
+/* ---------- RULES / CHECKLIST / CODES / QUIZ ---------- */
+const RULES=[
+ ['Covers and chambers','Covers designed for the load (pedestrian or vehicle), flush with the paving or ground, and set parallel or square to the building or landscape lines, so they do not trip people or block wheelchairs.','QCVN 10:2024/BXD accessible routes (no level change over about 5 mm without a bevel); load class to EN 124 practice (A15 lawn, B125 footpath, C250 kerb side, D400 road) '+VF,'us'],
+ ['Fire hydrants','Prominent, in clear view, with clear access as the fire code requires; in a designed hose cabinet; aligned to building or landscape lines; never blocking vehicles or people.','QCVN 06:2022/BXD + SĐ1:2023; Law 55/2024/QH15; Decree 105/2025/NĐ-CP on fire prevention '+VF,'uf'],
+ ['Irrigation hydrants','Unobtrusive, at the edge of shrub planting, close to a drainage chamber or catch basin, never inside the chamber, outlet 200 mm above ground.','Guideline value kept; backflow protection per TCVN 13606:2023','ui'],
+ ['Landscape lighting','Planned by an illumination consultant for energy, safety, light pollution and lux levels; pole-mounted fittings preferred to vandal-prone bollards in public landscape.','QCVN 07:2023/BXD lighting part; QCVN 09:2017/BXD energy (QCVN 04-3:2026/BXD from 1 Feb 2027 as reported '+VF+')','ul'],
+ ['Water bodies and fountains','Filtration to avoid stagnant water; piping concealed; pump room, balance tank and plant designed into the landscape.','Electrical zones (Fig. 23); Ministry of Health dengue guidance on standing water','uw'],
+ ['Fuel and gas storage','Designed enclosures that meet every statutory distance for flammable liquids and gas.','TCVN 7441:2004 LPG; QCVN 06:2022/BXD; Petroleum and gas trading decrees '+VF,'ug'],
+ ['Underground lines','Coordinated and stacked at design stage, no overlaps, marked above ground; run in soft areas without trees so repairs do not break hard surfaces.','QCVN 07:2023/BXD + SĐ1:2025 shared trenches and tunnels; QCVN 01:2021/BXD minimum distances','ue'],
+ ['Above-ground service structures','Designed façades, modular, part of the street furniture.','Ownership and access rules of each utility; kiosk doors and working space kept clear','uh']];
+$('rules').innerHTML=RULES.map((r,i)=>`<div class="card tag" style="--c:var(--${r[3]})"><h3>${i+1}. ${esc(r[0])}</h3><p>${esc(r[1])}</p><p class="src"><b>Vietnam now:</b> ${r[2]}</p></div>`).join('');
+const CHK=[['Survey and inputs',['Utility search of existing buried lines and overhead lines on and next to the site','Connection points, levels and terms from water, drainage, power, telecom and gas companies','Groundwater and flood level for chambers, tanks and soak pits','Tree survey of trees to keep, with root protection zones']],
+ ['Coordination',['One combined utilities plan over the landscape plan, all services on it','Corridor sections at every pinch point, with clearances','Crossings checked: water above sewer, right angles, protection slabs','No tree within the table distance of a line, or a barrier agreed','Gravity falls checked from building to outfall']],
+ ['Landscape integration',['Every cover rotated to the paving grid and set flush, load class marked','Hydrants and hose cabinets in clear zones, aligned, signed','Irrigation hydrants at shrub edges, beside catch basins, 200 mm above ground','Kiosks, pillars, LPG and plant screened, doors and working space clear','Vent shafts placed away from seats, windows and play areas']],
+ ['Systems',['Septic tank, STP or root-zone unit sized and its outlet meets QCVN 14:2025/BTNMT','Irrigation demand, tank and zones sized; backflow protection at potable connection','Fire ring main looped, hydrant spacing ≤ 150 m, tank volume confirmed','Lighting circuits: voltage drop, RCD 30 mA, IP rating, timer and dimming','Fountain and pool electrics in SELV, transformer outside the zones']],
+ ['Handover',['As-built survey of every buried line with depths','Surface markers and warning tape installed','Maintenance access and keys handed over to each operator']]];
+const CKEY='apc-landscape-utilities-chk';let ckd={};try{ckd=JSON.parse(localStorage.getItem(CKEY)||'{}')}catch(e){}
+function chkUI(){let n=0,d=0;$('chkWrap').innerHTML=CHK.map((g,gi)=>`<div class="card"><h3>${esc(g[0])}</h3><ul class="chk">${g[1].map((t,ti)=>{const id=gi+'-'+ti;n++;if(ckd[id])d++;return `<li><input type="checkbox" id="ck${id}" data-id="${id}" ${ckd[id]?'checked':''}><label for="ck${id}">${esc(t)}</label></li>`}).join('')}</ul></div>`).join('');
+ $('chkBar').style.width=(100*d/n)+'%';$('chkTxt').textContent=`${d} of ${n} done`;
+ $('chkWrap').querySelectorAll('input').forEach(i=>i.addEventListener('change',()=>{ckd[i.dataset.id]=i.checked;try{localStorage.setItem(CKEY,JSON.stringify(ckd))}catch(e){}chkUI()}))}
+$('chkReset').addEventListener('click',()=>{ckd={};try{localStorage.removeItem(CKEY)}catch(e){}chkUI()});
+$('chkPrint').addEventListener('click',()=>window.print());
+const CODES=[
+ ['Sewerage network, chambers','TCVN 7957:2023 external drainage; QCVN 07:2023/BXD (Circular 15/2023/TT-BXD, in force 1 Jul 2024) as amended by SĐ1:2025 (Circular 42/2025/TT-BXD, from 23 Jan 2026)','TCVN 7957:2008; QCVN 07-2:2016/BXD'],
+ ['Septic tank, STP, root-zone unit, outfall','QCVN 14:2025/BTNMT domestic and urban wastewater (Circular 05/2025/TT-BTNMT, from 1 Sep 2025); TCVN 10334:2014 precast septic tanks '+VF,'QCVN 14:2008/BTNMT. Soak pits are acceptable only where the authority allows on-site disposal'],
+ ['Solid waste units','QCVN 07:2023/BXD solid waste part; Law on Environmental Protection 72/2020/QH14 sorting at source','QCVN 07-9:2016/BXD'],
+ ['Water supply and irrigation','TCVN 13606:2023 water networks; QCVN 01:2021/BXD water demand (consolidated 82/VBHN-BXD, 2026); QCVN 01-1:2018/BYT drinking water','TCXDVN 33:2006; QCVN 07-1:2016/BXD'],
+ ['Fire lines, hydrants, tank and pumps','QCVN 06:2022/BXD + SĐ1:2023 (consolidated 92/VBHN-BXD, 2026); Law 55/2024/QH15 (from 1 Jul 2025); TCVN 6379:2024 hydrant equipment','TCVN 2622:1995 (outdoor fire water now in QCVN 06 and TCVN 13606); the guideline\'s "statutory norms" means these in Vietnam'],
+ ['Electrical network, pillars, transformers','TCVN 9206:2012 and TCVN 9207:2012; TCVN 7447 (IEC 60364) series; power company connection rules; Decree 14/2014/NĐ-CP HV safety corridors as amended '+VF,'11 TCN 18/19:2006 rules still quoted by some designers '+VF],
+ ['Landscape and road lighting','QCVN 07:2023/BXD lighting part; QCVN 09:2017/BXD energy efficiency (QCVN 04-3:2026/BXD from 1 Feb 2027 as reported '+VF+'); lux targets on the Architectural lighting page','QCVN 07-7:2016/BXD; TCXDVN 259:2001 '+VF],
+ ['Telephone and cable network','QCVN 33:2019/BTTTT outdoor telecom cable installation '+VF+'; Telecommunications Law 24/2023/QH15','QCVN 33:2011/BTTTT'],
+ ['Fuel and gas line, tanks','TCVN 7441:2004 LPG systems at the consumer; QCVN 06:2022/BXD; gas supplier rules '+VF,'Foreign tank separation tables: use only where the Vietnamese rule is silent, and say so'],
+ ['HVAC shafts, chillers, cooling towers','TCVN 5687:2024 ventilation and air conditioning '+VF+'; QCVN 06:2022/BXD smoke exhaust','TCVN 5687:2010'],
+ ['Covers flush for wheelchair users','QCVN 10:2024/BXD accessible buildings and routes','QCVN 10:2014/BXD'],
+ ['Distances between lines and to trees','QCVN 01:2021/BXD and QCVN 07:2023/BXD tables; TCVN 9257:2012 urban greenery planning; Decree 64/2010/NĐ-CP urban trees','QCXDVN 01:2008 tables still found in old templates']];
+$('codeTbl').innerHTML=CODES.map(r=>`<tr><th>${esc(r[0])}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+const QZ=[
+ ['Where should the guideline place irrigation hydrants?',['At the edge of shrub planting, near a catch basin','In the middle of the lawn','Inside the drainage chamber','Next to the building entrance'],0,'Unobtrusive, at the shrub edge, near (not inside) a drainage chamber, outlet 200 mm above ground.'],
+ ['How high above ground is the irrigation hydrant outlet?',['200 mm','50 mm','600 mm','1,200 mm'],0,'The guideline sets 200 mm.'],
+ ['At a crossing of a water main and a sewer, which goes on top?',['The water main','The sewer','Either','Whichever is larger'],0,'Water above sewer, so a leaking sewer cannot contaminate the supply.'],
+ ['Why run service lines in soft areas without trees?',['Repairs do not break paving, and roots do not attack the lines','Soft areas are cheaper to buy','Trees need the pipe heat','Codes forbid paving over pipes'],0,'The guideline: easy maintenance without disrupting hard surfaces.'],
+ ['Which code sets domestic wastewater discharge limits in Vietnam now?',['QCVN 14:2025/BTNMT','QCVN 14:2008/BTNMT','TCVN 4474:1987','QCVN 01:2021/BXD'],0,'QCVN 14:2025/BTNMT, in force from 1 Sep 2025, replaced QCVN 14:2008.'],
+ ['Which standard replaced TCXDVN 33:2006 for water networks?',['TCVN 13606:2023','TCVN 7957:2023','QCVN 06:2022','TCVN 9257:2012'],0,'TCVN 13606:2023 covers water supply networks and works.'],
+ ['What voltage may supply lights inside a fountain basin (zone 0)?',['SELV, 12 V AC','230 V with RCD','400 V three phase','Any, if IP68'],0,'Only safety extra-low voltage in zone 0, transformer outside the zones.'],
+ ['Why does the guideline prefer pole lights to bollards in public landscape?',['Bollards are prone to vandalism and damage','Poles use less energy always','Bollards are banned','Poles need no cables'],0,'Its stated reason is vandalism; poles also light faces better.'],
+ ['A cover in a paved plaza should be…',['Flush and aligned to the paving grid','Raised 50 mm to be seen','Rotated to the pipe direction','Painted red'],0,'Flush and square to the building or landscape lines.'],
+ ['Typical minimum distance from a tree trunk to a water main?',['About 2 m','0.3 m','10 m','No limit'],0,'About 2.0 m in the Vietnamese planning tables; check the current text.'],
+ ['Septic tank effluent can go straight to a canal if…',['Never without further treatment to QCVN 14:2025','The tank has three compartments','It is under 5 m³','It is rainy season'],0,'Septic effluent alone does not meet the discharge limits.'],
+ ['Fire hydrants on a ring main are typically spaced at most…',['150 m','500 m','30 m','1 km'],0,'About 150 m in Vietnamese practice; verify in the current fire code.'],
+ ['LPG enclosures should avoid nearby drains because…',['LPG is heavier than air and collects in low points','Drains are too hot','Gas corrodes covers','Drains attract insects'],0,'Leaked LPG sinks and can collect in pits and drains.']];
+let qi=0,qs=0;
+function quiz(){const q=QZ[qi];$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;$('qP').style.width=(100*qi/QZ.length)+'%';$('qQ').textContent=q[0];$('qF').innerHTML='';$('qNext').hidden=true;
+ const ord=q[1].map((t,i)=>i).sort(()=>Math.random()-0.5);$('qO').innerHTML=ord.map(i=>`<button class="opt" data-i="${i}">${esc(q[1][i])}</button>`).join('')}
+$('qO').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=QZ[qi],ok=+b.dataset.i===q[2];if(ok)qs++;$('qO').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.classList.add('right')});if(!ok)b.classList.add('wrong');$('qF').innerHTML=`<div class="fb"><b>${ok?'Correct.':'Not quite.'}</b> ${esc(q[3])}</div>`;$('qNext').hidden=false;$('qNext').textContent=qi===QZ.length-1?'See result':'Next question'});
+$('qNext').addEventListener('click',()=>{qi++;if(qi>=QZ.length){$('qP').style.width='100%';$('qN').textContent='Finished';$('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;$('qO').innerHTML='';$('qF').innerHTML='';$('qNext').textContent='Start again';qi=-1;qs=0;return}quiz()});
+
+/* ---------- TABS, THEME ---------- */
+const NAMES=[...document.querySelectorAll('nav.tabs button')].map(b=>b.dataset.tab);
+function show(id){if(!NAMES.includes(id))id='plan';document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);const n=document.querySelector('nav.tabs');if(scrollY>n.offsetTop)window.scrollTo({top:n.offsetTop})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const id=a.getAttribute('href').slice(1);if(NAMES.includes(id)){e.preventDefault();show(id);document.querySelector('nav.tabs').scrollIntoView()}}));
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});
+tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+$('theme').addEventListener('click',()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark'});
+Object.keys(F).forEach(k=>{const el=$(k);if(el)el.innerHTML=F[k]()});
+$('corWv').textContent=f1(COR.W)+' m';$('corTv').textContent=f1(COR.T)+' m';
+planUI();corUI();corBest();corDraw();trDraw();stDraw();irDraw();frDraw();elDraw();chkUI();quiz();
+show(location.hash.slice(1)||'plan');
+})();
+
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>
