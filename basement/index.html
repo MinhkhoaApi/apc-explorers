@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Basement design explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical design-office guide; calm, exact, no hype.
+   IDEA: a to-scale basement drawing set, where sections, plans, ramps and escape routes redraw as the numbers change.
+   PICTURE: live storey classifier; live basement section; live plot plan; live ramp profile and curved ramp plan; live escape heat map; stair section; corridor width; shafts; sump; fire truck plan; plus annotated static diagrams.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red, construction blue, access amber; Arial 23px, same family as the series.
+   LAYOUT: full width; wrapped tabs. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}h3{font-size:25px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 21px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+@media(max-width:600px){#fig{height:360px}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:21px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:88px;font:21px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:21px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.btn{font:bold 20px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(51px,5vw,74px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:21px}
+.fact b{display:block;font-size:17px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:21px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:23px;margin-bottom:6px}.term p{font-size:21px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+td[data-r]{cursor:pointer;font-weight:bold;font-size:25px;white-space:nowrap}
+td[data-r]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+td.v0{color:var(--ok)}td.v3,td.v4{color:var(--amber);background:var(--amberbg)}td.v6{color:var(--red);background:var(--redbg)}
+td.hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fact.w{border-color:var(--red);background:var(--redbg)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:21px}.cmp thead th:first-child{width:22%}
+.bars{display:grid;gap:10px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:34px;line-height:34px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--blue)}.bar span.x{background:var(--amber)}
+.tl{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl li{position:relative;padding:22px 16px 0 0}.tl li::before{content:"";position:absolute;top:-13px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}.tl li.now::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block;font-size:21px}.tl span{font-size:20px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 200px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:20px;background:var(--bg)}
+.flow.house li{border-top-color:var(--red)}.flow.plan li{border-top-color:var(--ok)}
+.flow li b{display:block;font-size:21px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.check{list-style:none;padding:0;margin:10px 0}.check li{border-bottom:1px solid var(--line)}.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:21px}.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.tag{font-size:15px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+.codes td,.codes th{text-align:left;font-size:20px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:30px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}.lay h3{margin-bottom:4px}.lay .fig{height:400px;margin:10px 0}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:20px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:20px;margin:10px 0 0}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:23px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}.lk li:last-child{border:0}
+.tpls{display:grid;gap:12px}.tpls details{border:1px solid var(--line);border-radius:10px;padding:0 16px}.tpls summary{cursor:pointer;font-weight:bold;padding:14px 0;min-height:44px}
+.tpls pre{white-space:pre-wrap;font:20px/1.6 Arial,sans-serif;background:var(--paper);padding:14px;border-radius:8px;margin:0 0 10px}.tpls .btn{margin-bottom:14px}
+.mini table{font-size:18px}.mini th,.mini td{padding:6px 8px}.mini td[data-r]{font-size:21px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:16px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.zones{display:grid;gap:14px}
+.zone{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.zone h3{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.key{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:21px}
+.k1{background:var(--red)}.k2{background:var(--amber)}.k3{background:var(--blue)}.k4{background:var(--ink);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:20px 0 0;border-left:4px solid var(--line)}
+.steps li{position:relative;padding:0 0 26px 28px}
+.steps li::before{content:"";position:absolute;left:-13px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.quiz{max-width:900px}
+.q{font-size:28px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:23px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:20px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){body{font-size:21px}.big{font-size:51px}th,td{padding:8px}td[data-r]{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+
+[hidden]{display:none!important}
+.ctl label.tog{justify-content:flex-start;font-weight:normal;margin:0}
+@media(min-width:1101px){.fa{position:sticky;top:76px}}
+.bar div span,.pair .tr span{color:light-dark(#fff,#0b0f14)!important}
+.gauge{display:grid;gap:8px;margin:12px 0}.gauge .bar{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+.bar span.r{background:var(--red)}.bar span.g{background:var(--ok)}.bar span.k{background:var(--mute)}
+.formula{font-size:clamp(23px,2.4vw,32px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.formula sub{font-size:.65em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+.work{font-size:21px;background:var(--bg);border-left:6px solid var(--blue);padding:12px 16px;margin:10px 0;border-radius:4px}
+.work code{font:21px Arial,sans-serif;font-weight:bold}
+td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.heat td[data-t]{cursor:pointer;font-size:22px}.heat td[data-t]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+.heat td[data-t]:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tblpick{margin:0 0 14px}
+.st{font-size:16px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:21px}.src td:last-child{white-space:nowrap}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:16px}
+.cnt ul{list-style:none;padding:0;margin:0}.cnt li{padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative;font-size:21px}
+.cnt li::before{position:absolute;left:4px;top:8px;font-weight:bold;font-size:25px}
+.cnt .yes li::before{content:"✓";color:var(--red)}.cnt .no li::before{content:"✕";color:var(--ok)}
+.pair{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px;margin:8px 0}
+.pair .tr{display:grid;gap:3px}.pair .tr div{background:var(--paper);border-radius:4px;overflow:hidden}
+.pair .tr span{display:block;height:24px;line-height:24px;padding:0 8px;color:#fff;font-weight:bold;font-size:17px;white-space:nowrap}
+.sel{font:21px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.why{font-size:18px;color:var(--mute)}
+.fact b:not(.ft){display:inline;font-size:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stk th,.stk td{padding:6px 8px;font-size:18px}.stk td input{width:100%;min-width:80px}.stk .sel{min-width:170px}.stk .btn{padding:6px 12px}
+.gfat td,.gfat th{font-size:20px}
+.btn:disabled{opacity:.45;cursor:default}
+
+
+.sib{font-size:20px;margin:14px 0 0}
+#fcA .ctl,#fcX .ctl,#fcM .ctl{margin-bottom:10px}
+#fcA input,#fcX input,#fcM input{height:36px}
+.gauge .bar>span:first-child{font-size:18px}
+
+
+/* ---- this page ---- */
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:20px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.chk li i{font-style:normal;font-weight:bold;font-size:23px;line-height:1.2}
+.chk li.ok{border-color:var(--ok)}.chk li.ok i{color:var(--ok)}
+.chk li.bad{border-color:var(--red);background:var(--redbg)}.chk li.bad i{color:var(--red)}
+.chk li.ref{border-color:var(--amber)}.chk li.ref i{color:var(--amber)}
+.chk li.inf{border-color:var(--blue)}.chk li.inf i{color:var(--blue)}
+.chk small{display:block;color:var(--mute);font-size:16px}
+.sel2{font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dims{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:20px;color:var(--mute);margin:6px 0 12px}.dims b{color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-bottom:8px}.card ul{font-size:21px;margin:0}.card p{font-size:21px}
+.card .fix{border-left:4px solid var(--red);padding:6px 10px;background:var(--redbg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:20px;border-radius:4px;margin-top:10px}
+.cnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:10px 0 16px}
+.cn{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper)}
+.cn b{display:block;font-size:clamp(34px,3.4vw,48px);line-height:1.05;color:var(--blue)}.cn span{font-size:17px;color:var(--mute)}
+.cn.acc b{color:var(--red)}
+.hrow td:first-child{text-align:left;font-weight:bold}.hrow td{font-size:20px}.hrow td:nth-child(2){white-space:nowrap;font-weight:bold}.hrow td:nth-child(3),.hrow td:nth-child(4){text-align:left}
+.hrow tr.on td{background:var(--bluebg)}
+#elev,#pl{touch-action:pan-y}
+.fig.short{height:clamp(340px,50vh,540px)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}
+.unit{white-space:nowrap}
+.ctl>input[type=range]{width:100%;display:block}
+.bar>.bl{font-style:normal;font-size:18px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:normal}.stack td:empty{display:none}}
+
+.cnum{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.cn b{font-size:clamp(28px,2.6vw,37px)}
+#lay button{flex:0 1 auto}
+.chk li span{min-width:0}
+.check .tag{margin-left:4px}
+#sBars .bar,#stBars .bar{grid-template-columns:minmax(0,230px) minmax(0,1fr)}
+#sBars .bar em b{font-size:17px}
+
+/* tabs: all visible, wrapping, no scroll bar */
+nav.tabs{flex-wrap:wrap;overflow-x:visible;gap:0 2px;padding-top:4px;padding-bottom:2px}
+nav.tabs button{padding:10px 12px 8px;font-size:19px}
+
+/* ---- parking page ---- */
+.big.sm{font-size:clamp(40px,4vw,60px)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:20px;margin:10px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:bold;text-align:right;white-space:nowrap}
+.tbln td,.tbln th{font-size:20px}.tbln td:first-child,.tbln th:first-child{text-align:left}
+.svgfoot{font-size:18px;color:var(--mute);margin-top:6px}
+@media(max-width:600px){#figL,#figR,#figM{height:280px}#figT{height:340px}}
+.inline-num{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+/* ---- basement page ---- */
+svg.stat{display:block;width:100%;min-width:760px;height:auto;background:var(--paper);border:1px solid var(--line);border-radius:10px;margin-top:12px}
+svg.stat a{cursor:pointer}
+svg.stat a:hover rect{fill:var(--bluebg)}
+#kLay button,#ckF button{flex:1 1 auto}
+.cnt h3{margin-bottom:6px}
+.cnt .okl li::before{content:"✓";color:var(--ok)}.cnt .ban li::before{content:"✕";color:var(--red)}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="var(--blue)"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--blue)"/></marker>
+<marker id="ak" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--mute)"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--amber)"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--ok)"/></marker>
+<marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="var(--red)"/></marker>
+</defs></svg>
+<header>
+ <div class="wrap">
+  <h1>Basement design explorer</h1>
+  <p>Classify a storey as a basement or semi-basement, build a basement section to scale, set its extent on the plot, size ramps, check escape distances, stairs, smoke ventilation and drainage, and plan fire truck access over the basement roof. Every figure is the Vietnamese rule in force on 6 Dec 2026, with rules already issued for 2027 beside it. Figures in the uploaded PDF that come from Indian or other foreign codes are kept for comparison and labelled.</p>
+  <div class="chips"><span class="chip">QCVN 06:2022/BXD fire safety + Amendment 1:2023 (92/VBHN-BXD, 2026)</span><span class="chip">QCVN 13:2018/BXD garages (in force)</span><span class="chip">QCVN 07-11:2026/BXD car parks (from 30 Mar 2027)</span><span class="chip">QCVN 04:2021/BXD apartments</span><span class="chip">QCVN 01:2021/BXD planning (QCVN 01:2026 from 1 Jan 2027)</span><span class="chip">TCVN 13967:2024 houses</span><span class="chip">TCVN 5687:2024 ventilation</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Sister pages: <a href="../parking/" target="_blank" rel="noopener noreferrer">Parking Design Explorer</a>, <a href="../siteplan/" target="_blank" rel="noopener noreferrer">Site Plan Explorer</a>, <a href="../setback/" target="_blank" rel="noopener noreferrer">Setback Explorer</a>, <a href="../architecture-design/" target="_blank" rel="noopener noreferrer">Architecture Design Explorer</a>, <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation Explorer</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="types" aria-selected="true">Basement types</button>
+ <button role="tab" data-tab="section" aria-selected="false">Section and depth</button>
+ <button role="tab" data-tab="plot" aria-selected="false">Extent on the plot</button>
+ <button role="tab" data-tab="ramp" aria-selected="false">Ramps</button>
+ <button role="tab" data-tab="escape" aria-selected="false">Compartments and escape</button>
+ <button role="tab" data-tab="stairs" aria-selected="false">Stairs and lobbies</button>
+ <button role="tab" data-tab="vent" aria-selected="false">Smoke and ventilation</button>
+ <button role="tab" data-tab="water" aria-selected="false">Waterproofing and drainage</button>
+ <button role="tab" data-tab="firetruck" aria-selected="false">Fire truck access</button>
+ <button role="tab" data-tab="intl" aria-selected="false">International codes</button>
+ <button role="tab" data-tab="check" aria-selected="false">Source check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Documents</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ================= TYPES ================= -->
+<section class="tab on" id="types" role="tabpanel">
+ <h2>Basement or semi-basement?</h2>
+ <p class="lead">Vietnam decides by how much of the storey height lies below the planned ground level, not by where the ceiling sits. Move the sliders: the section is drawn to scale and the storey is classified under QCVN 06:2022/BXD.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figTy"><svg id="svTy" role="img" aria-label="Section of a storey against the planned ground level"></svg></div>
+   <div class="legend"><span><b style="background:var(--soil)"></b>Soil below planned ground</span><span><b style="background:var(--bldg)"></b>Storey</span><span><i style="color:var(--red)"></i>Half-height line</span><span><i style="color:var(--amber)"></i>PDF band 0.9 to 1.2 m (Indian rule)</span></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label for="tH">Floor-to-floor height <span>m</span></label><div class="row"><input type="range" id="tH" min="2.4" max="6" step="0.1" value="3.3"><input type="number" id="tHN" min="2.4" max="6" step="0.1" value="3.3"></div></div>
+   <div class="ctl"><label for="tD">Floor level below planned ground <span>m</span></label><div class="row"><input type="range" id="tD" min="0" max="6" step="0.05" value="2.2"><input type="number" id="tDN" min="0" max="6" step="0.05" value="2.2"></div></div>
+   <div class="presets"><button class="btn" data-ty="b">Full basement</button><button class="btn" data-ty="s">Semi-basement</button><button class="btn" data-ty="g">Raised ground floor</button></div>
+   <div class="result"><div class="big sm" id="tyBig">Basement</div><ul class="chk" id="tyChk"></ul></div>
+  </div>
+  <div class="ta"><div class="terms">
+   <div class="term"><h3>Basement (tầng hầm)</h3><p>QCVN 06:2022 clause 1.4.57: a storey with more than half its height below the planned ground level of the approved plan.</p></div>
+   <div class="term"><h3>Semi-basement (tầng nửa hầm)</h3><p>Clause 1.4.59: a storey with at least half its height above that level. It still counts as an underground storey for exits and use limits.</p></div>
+   <div class="term"><h3>Planned ground level</h3><p>The level set by the approved 1/500 plan or permit, not today's field level. Use it for every depth on this page.</p></div>
+  </div></div>
+ </div>
+
+ <h2 class="sub">Four ways to go below ground</h2>
+ <p class="lead">The PDF names three types (extended basement, sunken courtyard, semi-basement). The drawing adds the ordinary basement under the building footprint, which is the most common case in Vietnam.</p>
+ <div class="scroll"><svg class="stat" viewBox="0 0 1240 470" role="img" aria-label="Four basement types in section" id="stTypes"></svg></div>
+
+ <h2 class="sub">Seven design concerns</h2>
+ <p class="lead">The PDF's first page lists what every basement has to solve. Each concern links to the tab that works it out.</p>
+ <div class="scroll"><svg class="stat" viewBox="0 0 1240 520" role="img" aria-label="Map of basement design concerns" id="stMap"></svg></div>
+
+ <h2 class="sub">What a basement may hold</h2>
+ <div class="cnt">
+  <div><h3>Allowed (with fire design)</h3><ul class="okl"><li>Car, motorbike and bicycle parking (QCVN 13:2018; QCVN 07-11:2026 from 30 Mar 2027)</li><li>Plant rooms: pumps, tanks, transformers, generators, chillers</li><li>Storage of non-combustible goods; strong rooms and bank vaults</li><li>Shops, supermarkets and restaurants deeper than B1 only in buildings with 2 to 3 basements, designed to an approved standard or justified under clause 1.1.10 (QCVN 06, 3.1.7)</li><li>Hospital and school basements: offices and outpatient-type uses only (3.1.7)</li></ul></div>
+  <div><h3>Not allowed</h3><ul class="ban"><li>Any F1.1, F1.2 or F1.3 room: dwellings, apartments, hotels, dormitories, nurseries, care homes (QCVN 06, 3.1.6)</li><li>F5 rooms of fire hazard class A or B: flammable liquids, gases, explosive dust (3.1.6)</li><li>Car garages under nurseries, kindergartens, homes for the elderly or disabled, hospitals and schools <span class="flag">Verify</span></li><li>Storage rooms over 50 m² each in car parks, from 30 Mar 2027 (QCVN 07-11:2026, 2.6.2.11)</li></ul></div>
+ </div>
+</section>
+
+<!-- ================= SECTION ================= -->
+<section class="tab" id="section" role="tabpanel">
+ <h2>Section and depth builder</h2>
+ <p class="lead">Stack the basement levels. The section redraws to scale with clear heights, excavation depth and groundwater, and the checks follow the number of levels and the depth.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figSe" style="height:clamp(460px,70vh,760px)"><svg id="svSe" role="img" aria-label="Basement section to scale"></svg></div>
+   <div class="legend"><span><b style="background:var(--soil)"></b>Soil</span><span><b style="background:var(--bldg)"></b>Basement level</span><span><b style="background:var(--mute)"></b>Slab, beams and raft</span><span><i style="color:var(--blue)"></i>Groundwater</span></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Use of the basement</label><div class="seg" id="sUse"><button data-v="car" aria-pressed="true">Car parking</button><button data-v="moto" aria-pressed="false">Motorbikes</button><button data-v="plant" aria-pressed="false">Plant and storage</button></div></div>
+   <div class="ctl"><label for="sN">Basement levels <span>count</span></label><div class="row"><input type="range" id="sN" min="1" max="6" step="1" value="3"><input type="number" id="sNN" min="1" max="6" step="1" value="3"></div></div>
+   <div class="ctl"><label for="sF">Floor-to-floor, B1 <span>m</span></label><div class="row"><input type="range" id="sF" min="2.8" max="5.5" step="0.05" value="3.6"><input type="number" id="sFN" min="2.8" max="5.5" step="0.05" value="3.6"></div></div>
+   <div class="ctl"><label for="sF2">Floor-to-floor, lower levels <span>m</span></label><div class="row"><input type="range" id="sF2" min="2.8" max="5.5" step="0.05" value="3.2"><input type="number" id="sF2N" min="2.8" max="5.5" step="0.05" value="3.2"></div></div>
+   <div class="ctl"><label for="sS">Slab and beam depth <span>m</span></label><div class="row"><input type="range" id="sS" min="0.2" max="1.2" step="0.05" value="0.6"><input type="number" id="sSN" min="0.2" max="1.2" step="0.05" value="0.6"></div></div>
+   <div class="ctl"><label for="sM">Pipes, ducts, sprinklers under beams <span>m</span></label><div class="row"><input type="range" id="sM" min="0" max="0.8" step="0.05" value="0.3"><input type="number" id="sMN" min="0" max="0.8" step="0.05" value="0.3"></div></div>
+   <div class="ctl"><label for="sR">Raft or base slab <span>m</span></label><div class="row"><input type="range" id="sR" min="0.3" max="3" step="0.1" value="1.5"><input type="number" id="sRN" min="0.3" max="3" step="0.1" value="1.5"></div></div>
+   <div class="ctl"><label for="sG">Ground floor above planned ground <span>m</span></label><div class="row"><input type="range" id="sG" min="0" max="1.5" step="0.05" value="0.45"><input type="number" id="sGN" min="0" max="1.5" step="0.05" value="0.45"></div></div>
+   <div class="ctl"><label for="sW">Groundwater below planned ground <span>m</span></label><div class="row"><input type="range" id="sW" min="0" max="20" step="0.5" value="3"><input type="number" id="sWN" min="0" max="20" step="0.5" value="3"></div></div>
+   <div class="result"><dl class="kv" id="seKv"></dl><ul class="chk" id="seChk"></ul></div>
+  </div>
+ </div>
+ <div class="note"><b>Clear height.</b> Measure from the finished floor to the lowest beam, duct, pipe or sprinkler head. Today QCVN 13:2018 asks for the tallest vehicle plus 0.2 m and never under 2.0 m (2.2.1.22); from 30 Mar 2027 QCVN 07-11:2026 asks 2.2 m to the lowest obstruction (2.2.3). Apartment and house basements without cars: at least 2.0 m (QCVN 04:2021 2.2.10; TCVN 13967:2024 5.9). The PDF's 2.4 m comes from the Indian National Building Code.</div>
+</section>
+
+<!-- ================= PLOT ================= -->
+<section class="tab" id="plot" role="tabpanel">
+ <h2>How far the basement may spread</h2>
+ <p class="lead">Below ground, Vietnam draws one hard line: nothing may cross the red line under the pavement or road. Inside the plot, a basement may run beyond the building's construction line, under the setback area, if the structure, neighbours and fire access are handled. The PDF's 6 m, 4.5 m and 3 m margins are Indian rules and are shown for comparison.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figPl"><svg id="svPl" role="img" aria-label="Plot plan with building and basement outline"></svg></div>
+   <div class="legend"><span><i style="color:var(--red)"></i>Red line</span><span><i style="color:var(--ink)"></i>Plot boundary</span><span><b style="background:var(--bldg)"></b>Building above ground</span><span><i style="color:var(--blue)"></i>Basement outline</span><span><b style="background:var(--amberbg);border:1px solid var(--amber)"></b>Ramp</span></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Basement extent</label><div class="seg" id="pMode"><button data-v="vn" aria-pressed="true">To the boundary offset</button><button data-v="fp" aria-pressed="false">Footprint only</button><button data-v="in" aria-pressed="false">India 4.5 / 3 m</button><button data-v="ex" aria-pressed="false">India extended, 6 m</button></div></div>
+   <div class="ctl"><label for="pW">Plot frontage <span>m</span></label><div class="row"><input type="range" id="pW" min="12" max="120" step="1" value="50"><input type="number" id="pWN" min="12" max="120" step="1" value="50"></div></div>
+   <div class="ctl"><label for="pD">Plot depth <span>m</span></label><div class="row"><input type="range" id="pD" min="15" max="150" step="1" value="70"><input type="number" id="pDN" min="15" max="150" step="1" value="70"></div></div>
+   <div class="ctl"><label for="pF">Front setback, red line to building <span>m</span></label><div class="row"><input type="range" id="pF" min="0" max="20" step="0.5" value="6"><input type="number" id="pFN" min="0" max="20" step="0.5" value="6"></div></div>
+   <div class="ctl"><label for="pS">Side and rear setbacks <span>m</span></label><div class="row"><input type="range" id="pS" min="0" max="20" step="0.5" value="6"><input type="number" id="pSN" min="0" max="20" step="0.5" value="6"></div></div>
+   <div class="ctl"><label for="pO">Basement wall offset from boundary <span>m</span></label><div class="row"><input type="range" id="pO" min="0" max="6" step="0.1" value="1"><input type="number" id="pON" min="0" max="6" step="0.1" value="1"></div></div>
+   <div class="ctl"><label for="pL">Basement levels <span>count</span></label><div class="row"><input type="range" id="pL" min="1" max="6" step="1" value="2"><input type="number" id="pLN" min="1" max="6" step="1" value="2"></div></div>
+   <div class="result"><dl class="kv" id="plKv"></dl><ul class="chk" id="plChk"></ul></div>
+  </div>
+ </div>
+ <div class="cards">
+  <div class="card"><h3>Hard limits in Vietnam</h3><ul><li>Basements, piles, ground anchors and footings stay inside the red line; nothing under the pavement (QCVN 01:2021 red-line rules; same in QCVN 01:2026) <span class="flag">Verify</span> clause number.</li><li>The basement counts in FAR unless it holds parking, technical systems, fire safety or refuge floors (QCVN 01:2026 clause 1.4.22, from 1 Jan 2027).</li><li>Ramps start inside the plot, never on the pavement.</li></ul></div>
+  <div class="card"><h3>City rules (houses and small plots)</h3><ul><li>HCMC architecture rules: up to 3 basement levels for a house; ramp edge at least 0.3 m from the plot boundary; ground floor at most 1.2 m above natural ground <span class="flag">Verify</span> against Decision 81/2026.</li><li>Where an older plan is silent, one basement may be allowed for a house.</li><li>See the <a href="../setback/" target="_blank" rel="noopener noreferrer">Setback Explorer</a> for each city's numbers.</li></ul></div>
+  <div class="card"><h3>Why keep an offset</h3><ul><li>Diaphragm walls or secant piles need 0.6 to 1.2 m plus working space; a neighbour's footing may sit on the line.</li><li>Ground anchors that cross the boundary need the neighbour's written consent.</li><li>A landscaped strip over soil (not over slab) helps trees, drainage and stormwater soakage.</li></ul></div>
+ </div>
+</section>
+
+<!-- ================= RAMP ================= -->
+<section class="tab" id="ramp" role="tabpanel">
+ <h2>Ramp length and profile</h2>
+ <p class="lead">Set the height to climb, the ramp type and the transitions. The profile is drawn to scale with a car on it, and the length is what you must find on the plan. For bay and aisle layout and turning paths, use the <a href="../parking/" target="_blank" rel="noopener noreferrer">Parking Design Explorer</a>.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig short" id="figRa"><svg id="svRa" role="img" aria-label="Ramp profile to scale"></svg></div>
+   <div class="legend"><span><b style="background:var(--road)"></b>Ramp slab</span><span><b style="background:var(--amberbg);border:1px solid var(--amber)"></b>Transition</span><span><b style="background:var(--okbg);border:1px solid var(--ok)"></b>Flat landing</span></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Ramp type</label><div class="seg" id="rTy"><button data-v="s" aria-pressed="true">Straight, covered</button><button data-v="c" aria-pressed="false">Curved</button><button data-v="o" aria-pressed="false">Open to rain</button></div></div>
+   <div class="ctl"><label for="rH">Height to climb <span>m</span></label><div class="row"><input type="range" id="rH" min="1" max="20" step="0.05" value="4.05"><input type="number" id="rHN" min="1" max="20" step="0.05" value="4.05"></div></div>
+   <div class="ctl"><label for="rS">Main slope <span>%</span></label><div class="row"><input type="range" id="rS" min="5" max="20" step="0.5" value="15"><input type="number" id="rSN" min="5" max="20" step="0.5" value="15"></div></div>
+   <div class="ctl"><label for="rT">Transition length at each end <span>m</span></label><div class="row"><input type="range" id="rT" min="0" max="6" step="0.5" value="3.5"><input type="number" id="rTN" min="0" max="6" step="0.5" value="3.5"></div></div>
+   <label class="tog"><input type="checkbox" id="rE"> Ramp is also an escape route (walkway needed)</label>
+   <div class="result"><div class="big sm" id="rBig">0 m</div><dl class="kv" id="rKv"></dl><ul class="chk" id="rChk"></ul></div>
+  </div>
+ </div>
+
+ <h2 class="sub">Curved ramp in plan</h2>
+ <p class="lead">Set the inner radius and lanes. The plan is to scale with the swept band of a 4.8 m car.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig short" id="figCu"><svg id="svCu" role="img" aria-label="Curved ramp plan to scale"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Lanes</label><div class="seg" id="cL"><button data-v="1" aria-pressed="true">One-way</button><button data-v="2" aria-pressed="false">Two-way</button></div></div>
+   <div class="ctl"><label for="cR">Inner kerb radius <span>m</span></label><div class="row"><input type="range" id="cR" min="3" max="15" step="0.25" value="5"><input type="number" id="cRN" min="3" max="15" step="0.25" value="5"></div></div>
+   <div class="ctl"><label for="cW">Clear width between kerbs <span>m</span></label><div class="row"><input type="range" id="cW" min="3" max="10" step="0.1" value="4"><input type="number" id="cWN" min="3" max="10" step="0.1" value="4"></div></div>
+   <div class="result"><ul class="chk" id="cChk"></ul></div>
+  </div>
+ </div>
+
+ <h2 class="sub">Widths and slopes side by side</h2>
+ <div class="scroll"><table class="cmp stack"><thead><tr><th>Item</th><th>Vietnam, in force (QCVN 13:2018)</th><th>Vietnam from 30 Mar 2027 (QCVN 07-11:2026)</th><th>PDF (Indian NBC and a European guide)</th></tr></thead><tbody>
+  <tr><td>Straight covered ramp</td><td>≤ 18% (2.2.1.28 a)</td><td>≤ 18% (2.5.5 a)</td><td>1 in 8 (12.5%)</td></tr>
+  <tr><td>Curved ramp</td><td>≤ 13%</td><td>≤ 13%</td><td>Not stated</td></tr>
+  <tr><td>Open ramp</td><td>≤ 10%</td><td>≤ 10%</td><td>Not stated</td></tr>
+  <tr><td>Cross slope</td><td>≤ 6%</td><td>≤ 6%</td><td>Not stated</td></tr>
+  <tr><td>Transitions</td><td>No figure</td><td>≤ 12.5% at the top, ≤ 15% at the bottom <span class="flag">Verify</span> wording</td><td>Not stated; the photo shows a 6 m flat at the turn</td></tr>
+  <tr><td>Walkway on a ramp used by people</td><td>≥ 0.8 m (2.2.1.28 c)</td><td>≥ 0.8 m, marked or separated</td><td>≥ 0.8 m when used for escape</td></tr>
+  <tr><td>Lane width</td><td>Left to the design standard</td><td>Aisles: one-way 4 m, two-way 6 m, curved two-way 7 m (2.5.3.1)</td><td>Cars: one-way 3.0 m, two-way 6.0 m; light trucks 4.5 / 9.0 m; heavy 6.0 / 12.0 m. Table: straight one-way 3.0 m (4.0 recommended), two-way 4.5 m (6.0)</td></tr>
+  <tr><td>Curve radius</td><td>Left to the design standard</td><td>Turning radii in its annex <span class="flag">Verify</span></td><td>Inner radius one-way 7.0 m (7.5 recommended), two-way 8.25 m (11.65)</td></tr>
+  <tr><td>Number of ramps</td><td>≤ 100 cars: 1 single with signals; ≤ 1,000: 1 double or 2 single; more: 2 double (2.2.1.11)</td><td>Same steps (2.5.4)</td><td>Not stated</td></tr>
+  <tr><td>Long ramps</td><td>No figure</td><td>No figure</td><td>Flat of ≥ 6 m after 40 m of ramp (preferred)</td></tr>
+  <tr><td>Fire engine on a podium ramp</td><td>Fire road slope ≤ 1:8.3 (QCVN 06, 6.2.4)</td><td>Same</td><td>7.5 m wide at ≤ 1 in 10</td></tr>
+ </tbody></table></div>
+</section>
+
+<!-- ================= ESCAPE ================= -->
+<section class="tab" id="escape" role="tabpanel">
+ <h2>Fire compartments and escape distances</h2>
+ <p class="lead">Draw one basement floor and place its exits. The plan shades every point by its walking distance to the nearest exit, measured along a grid of aisles (|dx| + |dy|), so it errs on the long side. The limits are those for underground garages.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figEs"><svg id="svEs" role="img" aria-label="Basement floor plan with exits and travel distances"></svg></div>
+   <div class="legend"><span><b style="background:var(--okbg);border:1px solid var(--ok)"></b>Within 20 m</span><span><b style="background:var(--amberbg);border:1px solid var(--amber)"></b>20 to 40 m: allowed only with exits both ways</span><span><b style="background:var(--redbg);border:1px solid var(--red)"></b>Over the limit</span><span><i style="color:var(--blue)"></i>Diagonal D and exit spacing L</span></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label for="eL">Floor length <span>m</span></label><div class="row"><input type="range" id="eL" min="15" max="150" step="1" value="80"><input type="number" id="eLN" min="15" max="150" step="1" value="80"></div></div>
+   <div class="ctl"><label for="eW">Floor width <span>m</span></label><div class="row"><input type="range" id="eW" min="10" max="100" step="1" value="40"><input type="number" id="eWN" min="10" max="100" step="1" value="40"></div></div>
+   <div class="ctl"><label>Exits</label><div class="seg" id="eX"><button data-v="1" aria-pressed="false">1 at one end</button><button data-v="2s" aria-pressed="false">2, same side</button><button data-v="2e" aria-pressed="true">2, opposite ends</button><button data-v="2d" aria-pressed="false">2, diagonal</button><button data-v="3" aria-pressed="false">3</button><button data-v="4" aria-pressed="false">4</button></div></div>
+   <div class="ctl"><label for="eP">People present at once <span>persons</span></label><div class="row"><input type="range" id="eP" min="0" max="200" step="1" value="30"><input type="number" id="ePN" min="0" max="200" step="1" value="30"></div></div>
+   <label class="tog"><input type="checkbox" id="eSp" checked> Sprinklers throughout</label>
+   <div class="result"><div class="big sm" id="eBig">0 m</div><dl class="kv" id="eKv"></dl><ul class="chk" id="eChk"></ul></div>
+  </div>
+ </div>
+ <div class="scroll"><table class="cmp stack"><thead><tr><th>Rule</th><th>Vietnam today</th><th>From 30 Mar 2027</th><th>The PDF says</th></tr></thead><tbody>
+  <tr><td>Two exits from a basement storey</td><td>When over 300 m² or more than 15 people at once (QCVN 06:2022, 3.2.6.1 e). Rooms in basements with more than 15 people: two exits (3.2.5 b)</td><td>Same</td><td>Same, quoted from QCVN 06:2021 (replaced)</td></tr>
+  <tr><td>Rooms with 6 to 15 people</td><td>One of two exits may be an emergency exit under 3.2.13 d <span class="flag">Verify</span> in the 2022 numbering</td><td>Same</td><td>Cites 3.2.13 d of QCVN 06:2021</td></tr>
+  <tr><td>Exits per garage compartment</td><td>At least 2, dispersed, to outside or a stair (QCVN 13:2018)</td><td>At least 2; one may be a ramp with a ≥ 0.8 m walkway (QCVN 07-11, 2.6.1.2)</td><td>Same</td></tr>
+  <tr><td>Fire compartment, underground garage</td><td>≤ 3,000 m² per floor (QCVN 13, Table 4)</td><td>≤ 3,000 m² for 2 to 3 basements (2.7.3.1)</td><td>3,000 m²</td></tr>
+  <tr><td>Travel distance, underground garage</td><td>40 m between exits, 20 m from a dead end (QCVN 13, Table 3)</td><td>Same (Table 1)</td><td>Same</td></tr>
+  <tr><td>Dispersed exits</td><td>Two exits at least half the diagonal D of the space apart <span class="flag">Verify</span> clause</td><td>Same</td><td>Shown in the figure "fire safety distance"</td></tr>
+  <tr><td>Basement levels</td><td>QCVN 06 covers up to 3 basements; 4 or more need extra measures (1.1.2, 1.1.3). Garages: up to 5 levels at grade I, 3 at grade II (QCVN 13, Table 4)</td><td>Mechanical: semi-automatic ≤ 3, automatic ≤ 8 basements</td><td>Not covered</td></tr>
+  <tr><td>Sprinklers</td><td>All underground garages (QCVN 13, 2.3.5.2)</td><td>Plus automatic suppression in EV charging zones</td><td>Not covered</td></tr>
+ </tbody></table></div>
+</section>
+
+<!-- ================= STAIRS ================= -->
+<section class="tab" id="stairs" role="tabpanel">
+ <h2>Basement exits and stairs</h2>
+ <p class="lead">An exit from a basement is a true escape exit only when it leads straight outside and stays apart from the stair that serves the floors above (QCVN 06:2022, 3.2.2). The drawing shows the three layouts the code accepts; pick one.</p>
+ <div class="seg" id="kLay" style="max-width:900px;margin-bottom:12px"><button data-v="a" aria-pressed="true">Own stair to outside</button><button data-v="b" aria-pressed="false">Shared core, separate exit</button><button data-v="c" aria-pressed="false">Through a fire lobby (under 28 m)</button></div>
+ <div class="scroll"><svg class="stat" viewBox="0 0 1240 560" role="img" aria-label="Stair core section showing the basement exit" id="stCore"></svg></div>
+ <p class="svgfoot" id="kTxt"></p>
+
+ <h2 class="sub">Stair geometry checker</h2>
+ <p class="lead">Enter the floor-to-floor height and the step you want. The flight is drawn to scale and checked against QCVN 06 and the PDF's figures.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig short" id="figSt"><svg id="svSt" role="img" aria-label="Stair section to scale"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label for="kH">Floor-to-floor height <span>m</span></label><div class="row"><input type="range" id="kH" min="2.6" max="6" step="0.05" value="3.6"><input type="number" id="kHN" min="2.6" max="6" step="0.05" value="3.6"></div></div>
+   <div class="ctl"><label for="kR">Target riser <span>mm</span></label><div class="row"><input type="range" id="kR" min="140" max="220" step="1" value="170"><input type="number" id="kRN" min="140" max="220" step="1" value="170"></div></div>
+   <div class="ctl"><label for="kT">Tread (going) <span>mm</span></label><div class="row"><input type="range" id="kT" min="220" max="350" step="5" value="280"><input type="number" id="kTN" min="220" max="350" step="5" value="280"></div></div>
+   <div class="ctl"><label for="kW">Flight width <span>mm</span></label><div class="row"><input type="range" id="kW" min="800" max="2000" step="10" value="1200"><input type="number" id="kWN" min="800" max="2000" step="10" value="1200"></div></div>
+   <div class="ctl"><label>Flights per storey</label><div class="seg" id="kF"><button data-v="1" aria-pressed="false">1</button><button data-v="2" aria-pressed="true">2 (dog-leg)</button><button data-v="3" aria-pressed="false">3</button></div></div>
+   <div class="result"><dl class="kv" id="kKv"></dl><ul class="chk" id="kChk"></ul></div>
+  </div>
+ </div>
+
+ <h2 class="sub">Fire lobbies in front of stairs and lifts</h2>
+ <div class="two">
+  <div><div class="scroll"><svg class="stat" viewBox="0 0 900 520" role="img" aria-label="Plan of a pressurised fire lobby" id="stLob"></svg></div></div>
+  <div><ul>
+   <li>Garages with two or more basements: exits from the parking floors into stairs, and from lift shafts, pass through a fire lobby (khoang đệm) kept at positive air pressure in a fire (QCVN 13:2018) <span class="flag">Verify</span> clause.</li>
+   <li>Ramps that serve every floor of an enclosed garage are separated from each parking floor by walls, doors and pressurised lobbies. The PDF gives walls EI 90 and columns EI 60 underground, EI 45 and EI 30 above ground <span class="flag">Verify</span> these ratings.</li>
+   <li>Lobby deep enough for the doors to swing, and at least 1.5 m <span class="flag">Verify</span>.</li>
+   <li>Doors in fire walls and lobbies close themselves in a fire.</li>
+   <li>A single-basement garage needs no lobby before a ramp that is not an escape route.</li>
+   <li>Every basement floor reaches the escape stair through a smoke lobby behind a Type 1 fire wall with self-closing doors (QCVN 06:2022, 3.1.7).</li>
+   <li>Firefighting lift in each compartment when the lowest basement is deeper than 9 m (apartments, QCVN 04:2021 2.4.3), or with 3 or more basements (car parks, QCVN 07-11:2026 2.6.2.5, from 30 Mar 2027).</li>
+  </ul></div>
+ </div>
+
+ <h2 class="sub">Corridor width where doors open into it</h2>
+ <p class="lead">The PDF's figure shows how door leaves reduce the clear escape width b of a corridor of width b1. Set the sizes to see the clear width in each case.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig short" id="figCw"><svg id="svCw" role="img" aria-label="Corridor with doors opening into it"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label>Doors</label><div class="seg" id="wCase"><button data-v="2" aria-pressed="true">Both sides, facing</button><button data-v="1" aria-pressed="false">One side</button><button data-v="0" aria-pressed="false">In recesses</button></div></div>
+   <div class="ctl"><label for="wB">Corridor width b1 <span>m</span></label><div class="row"><input type="range" id="wB" min="1.2" max="4" step="0.05" value="2.4"><input type="number" id="wBN" min="1.2" max="4" step="0.05" value="2.4"></div></div>
+   <div class="ctl"><label for="wD">Door leaf width <span>m</span></label><div class="row"><input type="range" id="wD" min="0.7" max="1.2" step="0.05" value="0.9"><input type="number" id="wDN" min="0.7" max="1.2" step="0.05" value="0.9"></div></div>
+   <div class="result"><div class="big sm" id="wBig">0 m</div><ul class="chk" id="wChk"></ul></div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= VENT ================= -->
+<section class="tab" id="vent" role="tabpanel">
+ <h2>Smoke control and ventilation</h2>
+ <p class="lead">A car park basement is ventilated every day for exhaust fumes and, in a fire, cleared of smoke so firefighters can reach the seat of the fire. The drawing follows the PDF's jet-fan scheme: fresh air in by the ramp and supply grilles, jet fans push smoke towards exhaust shafts.</p>
+ <div class="scroll"><svg class="stat" viewBox="0 0 1240 600" role="img" aria-label="Jet fan ventilation plan of a basement car park" id="stVent"></svg></div>
+ <h2 class="sub">Airflow estimate</h2>
+ <p class="lead">A first sizing for the plant room and shaft areas. The air-change rates are the UK Approved Document B and common practice; the fire engineer sizes the real system under QCVN 06:2022 Annex D and TCVN 5687:2024.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig short" id="figVe"><svg id="svVe" role="img" aria-label="Shaft size comparison"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label for="vA">Floor area of one level <span>m²</span></label><div class="row"><input type="range" id="vA" min="300" max="12000" step="50" value="3000"><input type="number" id="vAN" min="300" max="12000" step="50" value="3000"></div></div>
+   <div class="ctl"><label for="vH">Average height <span>m</span></label><div class="row"><input type="range" id="vH" min="2.2" max="5" step="0.1" value="3"><input type="number" id="vHN" min="2.2" max="5" step="0.1" value="3"></div></div>
+   <div class="ctl"><label for="vN">Normal air changes <span>per hour</span></label><div class="row"><input type="range" id="vN" min="3" max="10" step="0.5" value="6"><input type="number" id="vNN" min="3" max="10" step="0.5" value="6"></div></div>
+   <div class="ctl"><label for="vF">Fire air changes <span>per hour</span></label><div class="row"><input type="range" id="vF" min="6" max="15" step="0.5" value="10"><input type="number" id="vFN" min="6" max="15" step="0.5" value="10"></div></div>
+   <div class="ctl"><label for="vV">Shaft air speed <span>m/s</span></label><div class="row"><input type="range" id="vV" min="4" max="15" step="0.5" value="8"><input type="number" id="vVN" min="4" max="15" step="0.5" value="8"></div></div>
+   <div class="result"><div class="big sm" id="vBig">0</div><dl class="kv" id="vKv"></dl><ul class="chk" id="vChk"></ul></div>
+  </div>
+ </div>
+ <div class="cards">
+  <div class="card"><h3>What the code asks</h3><ul><li>Smoke exhaust and make-up air for basement garages and for basement corridors and rooms without windows (QCVN 06:2022, Annex D) <span class="flag">Verify</span> item numbers.</li><li>Fans, ducts and dampers with the fire resistance set in Annex D; fans keep running at 400 °C for the stated time.</li><li>CO sensors linked to the fans; fuel-gas sensors start ventilation at 10% of the lower explosive limit (QCVN 07-11:2026, 2.6.2.12).</li></ul></div>
+  <div class="card"><h3>Light wells and sunken courts</h3><ul><li>The PDF allows a sunken court up to 3 m deep inside the building envelope (Indian rule). Vietnam sets no depth; a court counts as outdoor space if open to the sky.</li><li>Drain it with its own sump and an overflow; set the basement threshold above the court's flood level.</li><li>An open court can provide natural smoke venting only if the fire engineer accepts it; openings must be clear of escape routes.</li></ul></div>
+  <div class="card"><h3>Semi-basements</h3><ul><li>High-level windows can give daylight and natural ventilation.</li><li>Keep window sills above the flood level and above ground water splash.</li><li>See the <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation Explorer</a> for natural ventilation of the floors above.</li></ul></div>
+ </div>
+</section>
+
+<!-- ================= WATER ================= -->
+<section class="tab" id="water" role="tabpanel">
+ <h2>Keeping water out</h2>
+ <p class="lead">The PDF asks for watertight walls and floors designed for soil and moisture, with damp proofing. In practice that means a structural choice, a membrane, and a plan for water that still gets in. The section shows a typical layered wall and base.</p>
+ <div class="scroll"><svg class="stat" viewBox="0 0 1240 620" role="img" aria-label="Basement wall and floor waterproofing section" id="stWall"></svg></div>
+ <div class="scroll"><table class="cmp stack"><thead><tr><th>Approach</th><th>How it works</th><th>Where it fits</th></tr></thead><tbody>
+  <tr><td>Type A, barrier</td><td>Membrane outside the wall and under the raft (sheet, bentonite or liquid)</td><td>Open-cut excavation where the outer face can be reached</td></tr>
+  <tr><td>Type B, structurally integral</td><td>Watertight concrete: crystalline admixture, water stops at every joint, crack width limited to about 0.2 mm</td><td>Diaphragm walls and secant piles, where the outside cannot be reached</td></tr>
+  <tr><td>Type C, drained cavity</td><td>Inner lining wall and floor channels lead seepage to a sump and pump</td><td>Plant rooms and storage where a dry finish matters</td></tr>
+ </tbody></table></div>
+ <p class="svgfoot">Types A, B and C follow BS 8102:2022 (UK), widely used in Vietnam for specifications. Vietnam has no national basement waterproofing standard; check TCVN 9345 and TCVN 5718 for concrete and slab waterproofing <span class="flag">Verify</span>.</p>
+
+ <h2 class="sub">Ramp drainage and sump sizing</h2>
+ <p class="lead">Rain that falls on an open ramp runs to the bottom. Size the trench drain at the ramp foot and the sump that takes it.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig short" id="figDr"><svg id="svDr" role="img" aria-label="Ramp drainage section with sump"></svg></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label for="dA">Open catchment draining in <span>m²</span></label><div class="row"><input type="range" id="dA" min="20" max="600" step="5" value="120"><input type="number" id="dAN" min="20" max="600" step="5" value="120"></div></div>
+   <div class="ctl"><label for="dI">Design rain intensity <span>mm/h</span></label><div class="row"><input type="range" id="dI" min="50" max="250" step="5" value="150"><input type="number" id="dIN" min="50" max="250" step="5" value="150"></div></div>
+   <div class="ctl"><label for="dT">Storage time if a pump fails <span>min</span></label><div class="row"><input type="range" id="dT" min="5" max="60" step="5" value="15"><input type="number" id="dTN" min="5" max="60" step="5" value="15"></div></div>
+   <div class="result"><div class="big sm" id="dBig">0</div><dl class="kv" id="dKv"></dl><ul class="chk" id="dChk"></ul></div>
+  </div>
+ </div>
+ <div class="warn"><b>Flood level.</b> Set the ramp crest, light-well kerbs and vent openings above the local flood level plus a margin. HCMC and Hanoi streets flood often; many projects add a 0.3 to 0.5 m hump or a flood barrier at the ramp head. The rain intensity above is a user input: take it from TCVN 7957:2023 drainage design for the city <span class="flag">Verify</span>.</div>
+</section>
+
+<!-- ================= FIRE TRUCK ================= -->
+<section class="tab" id="firetruck" role="tabpanel">
+ <h2>Fire truck access over and around the basement</h2>
+ <p class="lead">When a basement runs under the forecourt, the fire road and hardstand sit on its roof slab. QCVN 06:2022 section 6.2 sets their size and position; the slab must carry the fire truck. The plan below redraws to scale.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figFt"><svg id="svFt" role="img" aria-label="Site plan with fire truck road over the basement"></svg></div>
+   <div class="legend"><span><b style="background:var(--bldg)"></b>Building</span><span><i style="color:var(--blue)"></i>Basement under</span><span><b style="background:var(--road)"></b>Fire road</span><span><b style="background:var(--redbg);border:1px solid var(--red)"></b>Hardstand</span></div></div>
+  <div class="pa panel">
+   <div class="ctl"><label for="fH">Fire safety height <span>m</span></label><div class="row"><input type="range" id="fH" min="6" max="150" step="1" value="45"><input type="number" id="fHN" min="6" max="150" step="1" value="45"></div></div>
+   <div class="ctl"><label for="fL">Building length along the road <span>m</span></label><div class="row"><input type="range" id="fL" min="15" max="120" step="1" value="60"><input type="number" id="fLN" min="15" max="120" step="1" value="60"></div></div>
+   <div class="ctl"><label for="fRw">Road clear width <span>m</span></label><div class="row"><input type="range" id="fRw" min="3" max="8" step="0.1" value="4"><input type="number" id="fRwN" min="3" max="8" step="0.1" value="4"></div></div>
+   <div class="ctl"><label for="fD">Hardstand edge to façade <span>m</span></label><div class="row"><input type="range" id="fD" min="0" max="15" step="0.5" value="5"><input type="number" id="fDN" min="0" max="15" step="0.5" value="5"></div></div>
+   <div class="ctl"><label for="fX">Dead-end length <span>m</span></label><div class="row"><input type="range" id="fX" min="0" max="120" step="1" value="30"><input type="number" id="fXN" min="0" max="120" step="1" value="30"></div></div>
+   <label class="tog"><input type="checkbox" id="fT"> A turnaround at the dead end</label>
+   <label class="tog"><input type="checkbox" id="fS" checked> Slab under the road designed for fire truck loads</label>
+   <div class="result"><ul class="chk" id="fChk"></ul></div>
+  </div>
+ </div>
+ <div class="scroll"><svg class="stat" viewBox="0 0 1240 430" role="img" aria-label="Section of fire truck on basement roof slab" id="stTruck"></svg></div>
+ <div class="cards">
+  <div class="card"><h3>Road and hardstand (QCVN 06:2022, 6.2)</h3><ul><li>Clear width at least 3.5 m (6.2.1.1); clear headroom 4.25 m <span class="flag">Verify</span>.</li><li>Up to 15 m fire height: the road reaches within 60 m of every point of the plan, measured to the building footprint, as in the PDF's figure.</li><li>Above 15 m, apartments: hardstand at least 6 m wide along a whole façade, 2 to 10 m from it (6.2.2.2, Table 14). Other uses: length by Table 15 or 16.</li><li>Slope: road ≤ 1:8.3, hardstand ≤ 1:15 (6.2.4). Dead end over 46 m: turnaround (6.2.5).</li></ul></div>
+  <div class="card"><h3>Loads on the basement roof</h3><ul><li>QCVN 06 asks that roads and hardstands carry the fire trucks; it gives no single figure. Ask the local fire police for the heaviest truck (ladder trucks reach 30 t and more) <span class="flag">Verify</span>.</li><li>Show outrigger pad loads for ladder trucks on the structural drawings, not only wheel loads.</li><li>Mark the hardstand on site so it is not used for parking or planters.</li></ul></div>
+  <div class="card"><h3>Other items in the PDF</h3><ul><li>Fire control room: on the entrance floor (or the first basement), with a direct exit outside and links to every floor (QCVN 06; TCVN 3890:2023 for fire equipment) <span class="flag">Verify</span> clause.</li><li>Horizontal exits: same width as exit doors; a fire door of at least EI 60 that closes itself; ramps of 1 in 10 at level changes, no steps. These are Indian NBC rules; QCVN 06 treats a door into another fire compartment on the same floor as an exit (3.2.1).</li><li>Mixed-use buildings: where the non-residential part is only at the bottom, its height sets the road rules; F1.3 parts take the larger of the two requirements (6.2.2).</li></ul></div>
+ </div>
+ <p class="svgfoot">For the full site-plan check of fire roads and hardstands, open the <a href="../siteplan/" target="_blank" rel="noopener noreferrer">Site Plan Explorer</a>.</p>
+</section>
+
+<!-- ================= INTL ================= -->
+<section class="tab" id="intl" role="tabpanel">
+ <h2>International codes compared</h2>
+ <p class="lead">Most of the PDF's numbers come from India's National Building Code and local development rules. This is how they line up with Vietnam and two other systems often used by consultants here.</p>
+ <div class="scroll"><table class="cmp stack"><thead><tr><th>Item</th><th>Vietnam</th><th>India (NBC 2016, the PDF)</th><th>UK (Approved Document B)</th><th>Singapore (SCDF Fire Code 2023)</th></tr></thead><tbody>
+  <tr><td>Definition</td><td>More than half the height below planned ground</td><td>Storey below ground; ceiling 0.9 to 1.2 m above average ground</td><td>Storey with floor more than 1.2 m below the highest adjacent ground</td><td>Storey below the first storey <span class="flag">Verify</span></td></tr>
+  <tr><td>Clear height</td><td>2.0 m (houses, apartments); car parks 2.2 m from 2027</td><td>2.4 m to the underside of the slab</td><td>Not set by Part B</td><td>2.2 m car parks (LTA) <span class="flag">Verify</span></td></tr>
+  <tr><td>Extent on the plot</td><td>Inside the red line</td><td>Front 4.5 m, sides and rear 3 m; extended basement 6 m all round</td><td>Set by planning</td><td>Set by URA <span class="flag">Verify</span></td></tr>
+  <tr><td>Two exits</td><td>Over 300 m² or 15 people</td><td>Depends on occupancy</td><td>Basement storeys: protected stair separate from upper floors</td><td>Separate basement stairs at ground level</td></tr>
+  <tr><td>Car park ramp slope</td><td>18% straight covered</td><td>1 in 8</td><td>Not set; designers use 1:10</td><td>1:5 max with transitions <span class="flag">Verify</span></td></tr>
+  <tr><td>Car park ventilation</td><td>QCVN 06 Annex D, TCVN 5687</td><td>Mechanical, 12 air changes in fire <span class="flag">Verify</span></td><td>6 air changes normal, 10 in fire (mechanical)</td><td>Jet fans with smoke control by SS 553 <span class="flag">Verify</span></td></tr>
+  <tr><td>Firefighting access</td><td>Fire lift if lowest basement deeper than 9 m (apartments)</td><td>Fire lift in basements per occupancy</td><td>Firefighting shaft if basement deeper than 10 m or 2+ basements over 900 m²</td><td>Firefighting lift for basements deeper than 9 m <span class="flag">Verify</span></td></tr>
+ </tbody></table></div>
+</section>
+
+<!-- ================= CHECK ================= -->
+<section class="tab" id="check" role="tabpanel">
+ <h2>Source check of the PDF</h2>
+ <p class="lead">Each claim in the uploaded "Basement design", checked against the rule in force in Vietnam today. The PDF mixes Indian National Building Code rules, garage rules from QCVN 13 and QCVN 06:2021 (now replaced), and pages copied from an Australian housing guideline on entries and roofing that have nothing to do with basements.</p>
+ <div class="seg" id="ckF" style="max-width:820px;margin-bottom:14px"><button data-v="all" aria-pressed="true">All</button><button data-v="ok" aria-pressed="false">Correct</button><button data-v="fix" aria-pressed="false">Replaced</button><button data-v="for" aria-pressed="false">Foreign rule</button><button data-v="ver" aria-pressed="false">Verify</button></div>
+ <div class="scroll"><table class="src stack"><thead><tr><th>The PDF says</th><th>Vietnam today</th><th>Status</th></tr></thead><tbody id="ckB"></tbody></table></div>
+</section>
+
+<!-- ================= DOCS ================= -->
+<section class="tab" id="docs" role="tabpanel">
+ <h2>Documents</h2>
+ <div class="links">
+  <div class="lk"><h3>Fire safety</h3><ul>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/92-vbhn-bxd.signed.pdf" target="_blank" rel="noopener noreferrer">QCVN 06:2022/BXD with Amendment 1:2023, consolidated 92/VBHN-BXD</a></li>
+   <li><a href="https://thuvienphapluat.vn/van-ban/xay-dung-do-thi/thong-tu-06-2022-tt-bxd-quy-chuan-qcvn-06-2022-bxd-an-toan-chay-cho-nha-va-cong-trinh-544059.aspx" target="_blank" rel="noopener noreferrer">Circular 06/2022/TT-BXD issuing QCVN 06:2022</a></li>
+   <li><a href="https://luatvietnam.vn/dat-dai/thong-tu-09-2023-tt-bxd-sua-quy-chuan-ky-thuat-quoc-gia-ve-an-toan-chay-cho-nha-va-cong-trinh-271728-d1.html" target="_blank" rel="noopener noreferrer">Circular 09/2023/TT-BXD, Amendment 1:2023</a></li>
+   <li><a href="https://thuvienphapluat.vn/van-ban/xay-dung-do-thi/circular-06-2022-tt-bxd-the-qcvn-06-2022-bxd-on-fire-safety-of-buildings-and-constructions-552945.aspx" target="_blank" rel="noopener noreferrer">QCVN 06:2022, English translation</a></li>
+  </ul></div>
+  <div class="lk"><h3>Garages and car parks</h3><ul>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Xay-dung/QCVN-13-2018-BXD-ve-Gara-o-to-917827.aspx" target="_blank" rel="noopener noreferrer">QCVN 13:2018/BXD, Car garages</a></li>
+   <li><a href="https://thuvienphapluat.vn/van-ban/Xay-dung-Do-thi/Thong-tu-12-2018-TT-BXD-Quy-chuan-ky-thuat-quoc-gia-ve-Gara-oto-406693.aspx" target="_blank" rel="noopener noreferrer">Circular 12/2018/TT-BXD issuing QCVN 13:2018</a></li>
+   <li><a href="https://luatvietnam.vn/xay-dung/qcvn-07-112026-bxd-he-thong-cong-trinh-ha-tang-ky-thuat-bai-do-xe-452429-d3.html" target="_blank" rel="noopener noreferrer">QCVN 07-11:2026/BXD, Car parks (from 30 Mar 2027)</a></li>
+  </ul></div>
+  <div class="lk"><h3>Buildings and planning</h3><ul>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/95-vbhn-bxd-2026.pdf" target="_blank" rel="noopener noreferrer">QCVN 04:2021/BXD apartments, consolidated 95/VBHN-BXD</a></li>
+   <li><a href="https://luatvietnam.vn/xay-dung/quy-chuan-ky-thuat-quoc-gia-qcvn-01-2021-bxd-quy-hoach-xay-dung-202714-d3.html" target="_blank" rel="noopener noreferrer">QCVN 01:2021/BXD planning</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/46-bxd-kem.pdf" target="_blank" rel="noopener noreferrer">QCVN 01:2026/BXD planning (from 1 Jan 2027)</a></li>
+  </ul></div>
+  <div class="lk"><h3>Sister pages</h3><ul>
+   <li><a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines index</a></li>
+   <li><a href="../parking/" target="_blank" rel="noopener noreferrer">Parking Design Explorer</a></li>
+   <li><a href="../siteplan/" target="_blank" rel="noopener noreferrer">Site Plan Explorer</a></li>
+   <li><a href="../setback/" target="_blank" rel="noopener noreferrer">Setback Explorer</a></li>
+   <li><a href="../far/" target="_blank" rel="noopener noreferrer">Flexible FAR Explorer</a></li>
+   <li><a href="../components/" target="_blank" rel="noopener noreferrer">Building Components Explorer</a></li>
+   <li><a href="../architecture-design/" target="_blank" rel="noopener noreferrer">Architecture Design Explorer</a></li>
+   <li><a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation Explorer</a></li>
+  </ul></div>
+ </div>
+ <h2 class="sub">Basement checklist for the design report</h2>
+ <ul class="check" id="cl"></ul>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz"><div class="why" id="qN"></div><div class="progress"><div id="qP"></div></div><div class="q" id="qQ"></div><div id="qO"></div><div id="qF"></div><button class="btn dark" id="qNext" hidden>Next question</button></div>
+</section>
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> QCVN 06:2022/BXD with Amendment 1:2023 (consolidated 92/VBHN-BXD, 2026); QCVN 13:2018/BXD; QCVN 07-11:2026/BXD (Circular 74/2026/TT-BXD); QCVN 04:2021/BXD (consolidated 95/VBHN-BXD); QCVN 01:2021/BXD and QCVN 01:2026/BXD; TCVN 13967:2024; TCVN 5687:2024; India NBC 2016; UK Approved Document B; BS 8102:2022; SCDF Fire Code 2023. Links in Documents.</p>
+ <p style="margin:0">Checked on 6 Dec 2026. This page is a learning aid, not a design calculation. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text. Drawings are to scale from the values you enter.</p>
+</div></footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const f1=v=>(Math.round(v*10)/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=v=>(Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const V='<span class="flag">Verify</span>';
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function seg(id,cb){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(b.dataset.v)})}
+const segV=id=>$(id).querySelector('[aria-pressed=true]').dataset.v;
+function segSet(id,v){$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===String(v)))}
+function pair(r,cb){const R=$(r),N=$(r+'N');R.addEventListener('input',()=>{N.value=R.value;cb()});N.addEventListener('change',()=>{const v=clamp(+N.value||0,+N.min,+N.max);N.value=v;R.value=v;cb()})}
+function setPair(r,v){$(r).value=v;$(r+'N').value=v}
+const num=id=>+$(id).value;
+const li=(c,t,r)=>`<li class="${c}"><i>${{ok:'✓',bad:'✕',ref:'!',inf:'i'}[c]}</i><span>${t}${r?`<small>${r}</small>`:''}</span></li>`;
+const kv=a=>a.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');
+const T=(x,y,t,o={})=>`<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" font-size="${o.s||16}" text-anchor="${o.a||'middle'}" fill="${o.c||'var(--ink)'}" ${o.b?'font-weight="bold"':''} class="${o.nh?'':'halo'}" ${o.r?`transform="rotate(${o.r} ${(+x).toFixed(1)} ${(+y).toFixed(1)})"`:''}>${t}</text>`;
+const R_=(x,y,w,h,f,o={})=>`<rect x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" width="${Math.max(0,w).toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" fill="${f}" ${o.s?`stroke="${o.s}" stroke-width="${o.w||1.5}"`:''} ${o.d?`stroke-dasharray="${o.d}"`:''} ${o.rx?`rx="${o.rx}"`:''} ${o.op?`opacity="${o.op}"`:''}/>`;
+const L_=(x1,y1,x2,y2,c,o={})=>`<line x1="${(+x1).toFixed(1)}" y1="${(+y1).toFixed(1)}" x2="${(+x2).toFixed(1)}" y2="${(+y2).toFixed(1)}" stroke="${c}" stroke-width="${o.w||1.5}" ${o.d?`stroke-dasharray="${o.d}"`:''} ${o.m?`marker-end="url(#${o.m})"`:''} ${o.ms?`marker-start="url(#${o.ms})"`:''}/>`;
+const P_=(pts,f,o={})=>`<polygon points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="${f}" ${o.s?`stroke="${o.s}" stroke-width="${o.w||1.5}"`:''} ${o.d?`stroke-dasharray="${o.d}"`:''} ${o.op?`opacity="${o.op}"`:''}/>`;
+const PL=(pts,c,o={})=>`<polyline points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="${o.w||2}" ${o.d?`stroke-dasharray="${o.d}"`:''} ${o.m?`marker-end="url(#${o.m})"`:''} stroke-linejoin="round"/>`;
+function dimH(x1,x2,y,t,s,c){c=c||'var(--blue)';return L_(x1,y,x2,y,c,{m:'ar',ms:'ar'})+L_(x1,y-7,x1,y+7,c,{w:1})+L_(x2,y-7,x2,y+7,c,{w:1})+T((x1+x2)/2,y-7,t,{s:s||15,c,b:1})}
+function dimV(x,y1,y2,t,s,c,side){c=c||'var(--blue)';const tx=side==='r'?x+8:x-8;return L_(x,y1,x,y2,c,{m:'ar',ms:'ar'})+L_(x-7,y1,x+7,y1,c,{w:1})+L_(x-7,y2,x+7,y2,c,{w:1})+T(tx,(y1+y2)/2,t,{s:s||15,c,b:1,r:-90})}
+function scaleBar(x,y,k,m){m=m||5;const w=m*k;return R_(x,y,w/2,6,'var(--ink)')+R_(x+w/2,y,w/2,6,'var(--bg)',{s:'var(--ink)',w:1})+T(x,y-5,'0',{s:13,a:'start'})+T(x+w,y-5,m+' m',{s:13,a:'end'})}
+function car(x,y,w,h,ang,cx,cy){return `<g ${ang?`transform="rotate(${ang} ${cx} ${cy})"`:''}><rect x="${x}" y="${y+h*0.35}" width="${w}" height="${h*0.45}" rx="${h*0.12}" fill="var(--blue)" opacity=".85"/><path d="M${x+w*0.22},${y+h*0.36} L${x+w*0.32},${y} L${x+w*0.7},${y} L${x+w*0.82},${y+h*0.36} Z" fill="var(--blue)" opacity=".7"/><circle cx="${x+w*0.22}" cy="${y+h*0.82}" r="${h*0.18}" fill="var(--ink)"/><circle cx="${x+w*0.78}" cy="${y+h*0.82}" r="${h*0.18}" fill="var(--ink)"/></g>`}
+const box=id=>{const s=$(id);return {s,W:s.clientWidth||0,H:s.clientHeight||0}};
+
+/* ================= TYPES ================= */
+function tyUI(){
+ const h=num('tH'),d=num('tD'),up=h-d;
+ const cls=d<=0?'g':d>h/2?'b':'s';
+ $('tyBig').textContent={b:'Basement',s:'Semi-basement',g:'Above ground'}[cls];
+ $('tyBig').style.color=cls==='b'?'var(--red)':cls==='s'?'var(--amber)':'var(--ok)';
+ const c=[];
+ if(cls==='b')c.push(li('inf',`${f2(d)} m of ${f2(h)} m is below ground: more than half, so a basement (tầng hầm)`,'QCVN 06:2022, 1.4.57'));
+ else if(cls==='s')c.push(li('inf',`${f2(d)} m of ${f2(h)} m is below ground: at least half is above, so a semi-basement (tầng nửa hầm)`,'QCVN 06:2022, 1.4.59'));
+ else c.push(li('ok','The floor is at or above planned ground: an ordinary storey','QCVN 06:2022, 1.4'));
+ if(cls!=='g'){c.push(li('ref','No dwellings, apartments, hotels, dormitories, nurseries or care rooms on this storey','QCVN 06:2022, 3.1.6'));
+  c.push(li('ref','Two exits once the storey is over 300 m² or holds more than 15 people','QCVN 06:2022, 3.2.6.1 e'));
+  c.push(li(up>=0.9&&up<=1.2?'ok':'inf',`Ceiling ${f2(Math.max(up,0))} m above ground. The PDF's 0.9 to 1.2 m band is an Indian rule, not Vietnamese`,'India NBC 2016, Part 3'));}
+ if(up>1.2&&cls!=='b')c.push(li('ref',`The floor above sits ${f2(up)} m over ground. HCMC limits a house ground floor to 1.2 m above natural ground ${V}`,'HCMC Decision 81/2026 (architecture rules)'));
+ if(cls==='s'&&up>=0.6)c.push(li('ok',`${f2(up)} m above ground leaves room for high windows: daylight and natural ventilation`,'Design note'));
+ $('tyChk').innerHTML=c.join('');
+ drawTy();
+}
+function drawTy(){
+ const {s,W,H}=box('svTy');if(!W)return;
+ const h=num('tH'),d=num('tD'),top=Math.max(h-d,0)+1.6,bot=d+1.2;
+ const k=Math.min((W-120)/12,(H-60)/(top+bot)),x0=(W-12*k)/2,gy=30+top*k,Y=v=>gy-v*k,X=v=>x0+v*k;
+ let o=`<defs><pattern id="sH" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="var(--soil)"/><line x1="0" y1="0" x2="0" y2="10" stroke="var(--bg)" stroke-width="1.5" opacity=".5"/></pattern></defs>`;
+ o+=R_(0,gy,W,H-gy,'url(#sH)');
+ o+=R_(X(2.5),Y(h-d),8.5*k,h*k,'var(--bldg)',{s:'var(--ink)',w:2});
+ o+=R_(X(2.5)-0.3*k,Y(-d),9.1*k,0.3*k,'var(--mute)');o+=R_(X(2.5)-0.3*k,Y(h-d),9.1*k,0.3*k,'var(--mute)');
+ if(d>0)o+=R_(X(2.5)-0.3*k,Y(0),0.3*k,d*k+0.3*k,'var(--mute)');
+ o+=L_(0,gy,W,gy,'var(--ink)',{w:3});
+ o+=T(12,gy-8,'Planned ground ±0.00',{s:15,a:'start',b:1});
+ const hy=Y(-d+h/2);o+=L_(X(2.2),hy,X(11.3),hy,'var(--red)',{w:2,d:'8 5'})+T(X(11.4),hy+5,'half height',{s:14,a:'start',c:'var(--red)'});
+ o+=R_(X(11),Y(1.2),0.5*k,0.3*k,'var(--amberbg)',{s:'var(--amber)',w:1})+T(X(11.6),Y(1.05)+5,'0.9 to 1.2 m',{s:13,a:'start',c:'var(--amber)'});
+ o+=dimV(X(1.7),Y(h-d),Y(-d),f2(h)+' m',15);
+ if(d>0)o+=dimV(X(1),Y(0),Y(-d),f2(d)+' m below',15,'var(--red)');
+ if(h-d>0)o+=dimV(X(2.1),Y(h-d),Y(0),'',13,'var(--ok)');
+ const cls=d<=0?'Above ground':d>h/2?'BASEMENT':'SEMI-BASEMENT';
+ o+=T(X(6.75),Y(-d+h*0.55),cls,{s:Math.min(26,k*0.6),b:1});
+ o+=scaleBar(W-24-2*k,H-22,k,2);
+ s.innerHTML=o;
+}
+pair('tH',tyUI);pair('tD',tyUI);
+document.querySelectorAll('[data-ty]').forEach(b=>b.addEventListener('click',()=>{const p={b:[3.3,3.1],s:[3.3,1.3],g:[3.3,0]}[b.dataset.ty];setPair('tH',p[0]);setPair('tD',p[1]);tyUI()}));
+
+/* static: types */
+function stTypes(){
+ const soil='url(#sH2)';let o=`<defs><pattern id="sH2" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="var(--soil)"/><line x1="0" y1="0" x2="0" y2="10" stroke="var(--bg)" stroke-width="1.5" opacity=".5"/></pattern></defs>`;
+ const panel=(x,title,sub,inner)=>R_(x,10,295,450,'var(--paper)',{s:'var(--line)',rx:10})+T(x+147,42,title,{s:20,b:1})+inner+sub.map((t,i)=>T(x+147,388+i*22,t,{s:15,c:'var(--mute)'})).join('');
+ const gy=230;
+ // 1 ordinary basement
+ let a=R_(15,gy,285,150,soil)+L_(15,gy,300,gy,'var(--ink)',{w:3})+R_(70,80,170,150,'var(--bldg)',{s:'var(--ink)'})+R_(70,gy,170,110,'var(--bldg)',{s:'var(--ink)',w:2.5})+L_(70,gy+55,240,gy+55,'var(--ink)')+T(155,gy+35,'B1',{s:16,b:1})+T(155,gy+90,'B2',{s:16,b:1})+T(155,160,'Building',{s:15});
+ o+=panel(10,'Basement under footprint',['Walls follow the building','The usual case in Vietnam'],a);
+ // 2 extended basement
+ let b=R_(325,gy,285,150,soil)+L_(325,gy,610,gy,'var(--ink)',{w:3})+R_(410,90,115,140,'var(--bldg)',{s:'var(--ink)'})+R_(345,gy,245,100,'var(--bldg)',{s:'var(--ink)',w:2.5})+R_(345,gy-6,245,6,'var(--mute)')+`<g transform="translate(535 ${gy-32})"><rect x="0" y="6" width="52" height="20" rx="3" fill="var(--red)"/><rect x="34" y="0" width="16" height="12" fill="var(--red)"/><circle cx="10" cy="28" r="5" fill="var(--ink)"/><circle cx="42" cy="28" r="5" fill="var(--ink)"/></g>`+T(467,gy+55,'Basement beyond the building line',{s:14,b:1})+dimH(325,345,gy+120,'',12,'var(--red)')+T(335,gy+140,'offset',{s:12,c:'var(--red)'})+T(467,160,'Tower',{s:15});
+ o+=panel(320,'Extended basement',['Roof slab carries the fire truck','PDF (India): 6 m clear all round'],b);
+ // 3 semi-basement
+ let c=R_(635,gy,285,150,soil)+L_(635,gy,920,gy,'var(--ink)',{w:3})+R_(690,110,170,60,'var(--bldg)',{s:'var(--ink)'})+R_(690,170,170,110,'var(--bldg)',{s:'var(--ink)',w:2.5})+R_(696,185,24,30,'var(--bluebg)',{s:'var(--blue)'})+R_(830,185,24,30,'var(--bluebg)',{s:'var(--blue)'})+L_(680,225,870,225,'var(--red)',{d:'6 4'})+T(775,255,'Half or more above',{s:14,b:1})+T(775,150,'Ground floor',{s:15})+T(890,221,'½',{s:15,c:'var(--red)'});
+ o+=panel(630,'Semi-basement',['High windows for light and air','QCVN 06: 1.4.59'],c);
+ // 4 sunken court
+ let d=R_(945,gy,285,150,soil)+L_(945,gy,1230,gy,'var(--ink)',{w:3})+R_(965,90,110,140,'var(--bldg)',{s:'var(--ink)'})+R_(965,gy,110,90,'var(--bldg)',{s:'var(--ink)',w:2.5})+R_(1075,gy,75,90,'var(--bg)',{s:'var(--ink)',w:2.5})+R_(1150,gy,60,90,soil)+PL([[1110,140],[1100,190],[1060,270]],'var(--amber)',{w:3,m:'aa'})+T(1112,gy+75,'court',{s:14,b:1})+dimV(1220,gy,gy+90,'≤ 3 m',13,'var(--red)','r')+T(1020,160,'Building',{s:15});
+ o+=panel(940,'Sunken courtyard',['Light well inside the envelope','PDF (India): up to 3 m deep'],d);
+ $('stTypes').innerHTML=o;
+}
+function stMap(){
+ const items=[['Moisture and drainage','Stop leaks, cracks and flooding','water'],['Lighting and emergency light','General, task and exit lighting','vent'],['Ventilation and smoke','Fumes daily, smoke in a fire','vent'],['Clear height','Structure, ducts and sprinklers','section'],['Floor finish','Hard-wearing concrete, epoxy, falls to drains','water'],['Access and escape','Ramps, stairs, lobbies, fire code','escape'],['Function','The use it was planned for','types']];
+ let o=`<circle cx="160" cy="260" r="95" fill="var(--ink)"/>`+T(160,252,'BASEMENT',{s:22,b:1,c:'var(--bg)',nh:1})+T(160,280,'DESIGN',{s:22,b:1,c:'var(--bg)',nh:1});
+ items.forEach((it,i)=>{const y=40+i*70,col=['var(--blue)','var(--amber)','var(--blue)','var(--red)','var(--ok)','var(--red)','var(--ink)'][i];
+  o+=`<path d="M255,260 C330,260 330,${y+22} 420,${y+22}" fill="none" stroke="var(--line)" stroke-width="3"/>`;
+  o+=`<a href="#${it[2]}"><rect x="420" y="${y}" width="330" height="48" rx="24" fill="var(--bg)" stroke="${col}" stroke-width="3"/>`+T(585,y+31,it[0],{s:19,b:1,nh:1})+`</a>`;
+  o+=L_(752,y+24,800,y+24,'var(--mute)',{m:'ak'})+T(810,y+30,it[1],{s:18,a:'start',c:'var(--mute)'});});
+ $('stMap').innerHTML=o;
+ $('stMap').querySelectorAll('a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();show(a.getAttribute('href').slice(1));window.scrollTo({top:document.querySelector('nav.tabs').offsetTop})}));
+}
+
+/* ================= SECTION ================= */
+function seCalc(){
+ const n=num('sN'),F1=num('sF'),F2=num('sF2'),S=num('sS'),M=num('sM'),R=num('sR'),G=num('sG'),Wt=num('sW'),use=segV('sUse');
+ const lv=[];let fl=G;
+ for(let i=1;i<=n;i++){const ftf=i===1?F1:F2;fl-=ftf;lv.push({i,ftf,floor:fl,clear:ftf-S-M})}
+ const Dl=-fl,Ex=Dl+R+0.1,up=Math.max(0,Ex-Wt)*10;
+ return {n,F1,F2,S,M,R,G,Wt,use,lv,Dl,Ex,up};
+}
+function seUI(){
+ const g=seCalc(),c=[];const minC=Math.min(...g.lv.map(l=>l.clear));
+ store.set('bs-se',{n:g.n,F1:g.F1,F2:g.F2,S:g.S,M:g.M,R:g.R,G:g.G,W:g.Wt,u:g.use});
+ const rise=g.Dl+g.G;
+ $('seKv').innerHTML=kv([['Lowest floor below ground',f2(g.Dl)+' m'],['Excavation depth',f2(g.Ex)+' m'],['Smallest clear height',f2(minC)+' m'],['Water uplift under the raft',f0(g.up)+' kPa'],['Straight ramp run, lowest level to ground at 15%',f0(rise/0.15)+' m']]);
+ if(minC<2.0)c.push(li('bad',`Clear height ${f2(minC)} m is under 2.0 m`,'QCVN 13:2018, 2.2.1.22; QCVN 04:2021, 2.2.10; TCVN 13967:2024, 5.9'));
+ else if(g.use!=='plant'&&minC<2.2)c.push(li('ref',`Clear height ${f2(minC)} m meets 2.0 m today but not the 2.2 m car park rule from 30 Mar 2027`,'QCVN 07-11:2026, 2.2.3'));
+ else c.push(li('ok',`Clear height ${f2(minC)} m ≥ ${g.use==='plant'?'2.0':'2.2'} m`,g.use==='plant'?'QCVN 04:2021, 2.2.10':'QCVN 07-11:2026, 2.2.3 (from 30 Mar 2027); QCVN 13:2018, 2.2.1.22'));
+ c.push(li(minC>=2.4?'ok':'inf',`PDF's 2.4 m to the slab (Indian rule): ${minC>=2.4?'met':'not met, and not required in Vietnam'}`,'India NBC 2016'));
+ if(g.n>3)c.push(li('bad',`${g.n} basements is beyond QCVN 06's normal scope (up to 3). Extra fire safety measures must be set out and approved`,'QCVN 06:2022, 1.1.2 and 1.1.3'));
+ if(g.n>=2)c.push(li('ref',`${g.n} basements: basement structure at least R 120; floors over basements REI 90 for grades I to III`,'QCVN 06:2022, Table 4 and its note 3'));
+ if(g.use==='car'){
+  if(g.n>5)c.push(li('bad',`${g.n} levels exceed the 5-level limit for a conventional underground garage`,'QCVN 13:2018, Table 4'));
+  else if(g.n>3)c.push(li('ref',`${g.n} garage levels need fire resistance grade I (grade II allows 3)`,'QCVN 13:2018, Table 4'));
+  if(g.n>=2)c.push(li('ref','Pressurised fire lobbies at stairs and lifts on every parking level',`QCVN 13:2018 ${V}`));
+  if(g.n>=3)c.push(li('ref','A firefighting lift in each fire compartment','QCVN 07-11:2026, 2.6.2.5 (from 30 Mar 2027)'));
+  c.push(li('ref','Sprinklers throughout the underground garage','QCVN 13:2018, 2.3.5.2'));}
+ if(g.Dl>9)c.push(li('ref',`Lowest basement ${f1(g.Dl)} m deep (> 9 m): firefighting lift in each fire compartment of an apartment building`,'QCVN 04:2021, 2.4.3'));
+ if(g.up>0)c.push(li('ref',`Groundwater ${f1(g.Ex-g.Wt)} m above the raft base pushes up ≈ ${f0(g.up)} kPa. Check flotation with the building only partly built; use tension piles or a heavier raft, and dewater during works`,'Structural design (TCVN 10304:2014 piles)'));
+ else c.push(li('ok','Raft base is above the groundwater level you set','Check the seasonal high level in the soil report'));
+ if(g.Ex>10)c.push(li('inf',`${f1(g.Ex)} m excavation: diaphragm wall or secant piles with struts or top-down construction are usual`,'Geotechnical design'));
+ $('seChk').innerHTML=c.join('');drawSe(g);
+}
+function drawSe(g){
+ g=g||seCalc();const {s,W,H}=box('svSe');if(!W)return;
+ const top=g.G+3.2,bot=g.Ex+1.5,ww=18,mx=4,wt=0.8;
+ const k=Math.min((W-150)/(ww+2*mx),(H-50)/(top+bot)),x0=(W-(ww+2*mx)*k)/2+30,gy=24+top*k,Y=v=>gy-v*k,X=v=>x0+v*k;
+ let o=`<defs><pattern id="sH3" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="var(--soil)"/><line x1="0" y1="0" x2="0" y2="10" stroke="var(--bg)" stroke-width="1.5" opacity=".5"/></pattern></defs>`;
+ o+=R_(0,gy,W,H-gy,'url(#sH3)');
+ const bx=X(mx),bw=ww*k;
+ o+=R_(bx-wt*k,gy,bw+2*wt*k,(g.Ex)*k,'var(--mute)');
+ o+=R_(bx,Y(g.G),bw,(g.G+g.Dl)*k,'var(--bldg)');
+ o+=R_(bx-wt*k,Y(-g.Dl),bw+2*wt*k,g.R*k,'var(--mute)');
+ // ground floor
+ o+=R_(bx,Y(g.G+3.2),bw,3.2*k,'var(--paper)',{s:'var(--line)'})+T(bx+bw/2,Y(g.G+1.4),'Ground floor',{s:15,c:'var(--mute)'});
+ o+=R_(bx-wt*k,Y(g.G),bw+2*wt*k,g.S*k,'var(--mute)');
+ g.lv.forEach((l,j)=>{const fy=Y(l.floor);
+  if(j<g.lv.length-1)o+=R_(bx,fy,bw,Math.min(g.S,0.35)*k,'var(--mute)');
+  const cy=Y(l.floor+l.ftf-g.S);
+  // beams
+  for(let b=1;b<4;b++)o+=R_(bx+bw*b/4-0.25*k,cy,0.5*k,0.001,'none');
+  if(g.M>0)o+=R_(bx,cy,bw,g.M*k,'none',{s:'var(--amber)',w:1,d:'4 3'});
+  if(g.use==='car'){const cw=4.5*k,ch=1.5*k;o+=car(bx+bw*0.18,fy-ch,cw,ch)+car(bx+bw*0.6,fy-ch,cw,ch)}
+  else if(g.use==='moto'){for(let m=0;m<6;m++){const mx2=bx+bw*(0.12+m*0.13);o+=`<circle cx="${mx2}" cy="${fy-0.3*k}" r="${0.3*k}" fill="none" stroke="var(--blue)" stroke-width="2"/><circle cx="${mx2+1.3*k}" cy="${fy-0.3*k}" r="${0.3*k}" fill="none" stroke="var(--blue)" stroke-width="2"/>`+L_(mx2,fy-0.3*k,mx2+0.9*k,fy-1.0*k,'var(--blue)',{w:2})}}
+  else{o+=R_(bx+bw*0.15,fy-1.8*k,3*k,1.8*k,'var(--paper)',{s:'var(--ink)'})+T(bx+bw*0.15+1.5*k,fy-0.8*k,'plant',{s:13})}
+  o+=T(bx+12,fy-8-(l.clear*k)/2+6,'B'+l.i,{s:18,b:1,a:'start'});
+  o+=dimV(bx+bw-18,cy+g.M*k,fy,f2(l.clear)+' m',14,'var(--red)');
+  o+=T(bx-wt*k-8,fy+5,(l.floor>=0?'+':'−')+f2(Math.abs(l.floor)),{s:14,a:'end',b:1});
+ });
+ o+=T(bx-wt*k-8,Y(g.G)+5,'+'+f2(g.G),{s:14,a:'end',b:1});
+ o+=L_(0,gy,bx-wt*k,gy,'var(--ink)',{w:3})+L_(bx+bw+wt*k,gy,W,gy,'var(--ink)',{w:3})+T(8,gy-8,'±0.00 planned ground',{s:14,a:'start',b:1});
+ if(g.Wt<g.Ex+1.5){const wy=Y(-g.Wt);o+=L_(0,wy,bx-wt*k,wy,'var(--blue)',{w:2.5,d:'10 5'})+L_(bx+bw+wt*k,wy,W,wy,'var(--blue)',{w:2.5,d:'10 5'})+T(W-8,wy-6,'▽ groundwater −'+f1(g.Wt),{s:14,a:'end',c:'var(--blue)',b:1});
+  if(g.up>0){for(let a=0;a<5;a++){const ax=bx+bw*(0.1+a*0.2);o+=L_(ax,Y(-g.Ex)+0.9*k+20,ax,Y(-g.Ex)+4,'var(--blue)',{w:2,m:'ab'})}}}
+ o+=dimV(bx+bw+wt*k+22,gy,Y(-g.Ex),'excavation '+f1(g.Ex)+' m',14,'var(--ink)','r');
+ o+=scaleBar(14,H-18,k,5);
+ s.innerHTML=o;
+}
+['sN','sF','sF2','sS','sM','sR','sG','sW'].forEach(id=>pair(id,seUI));seg('sUse',seUI);
+
+/* ================= PLOT ================= */
+function plUI(){
+ const W=num('pW'),D=num('pD'),F=num('pF'),S=num('pS'),O=num('pO'),n=num('pL'),m=segV('pMode');
+ store.set('bs-pl',{W,D,F,S,O,n,m});
+ const bw=Math.max(W-2*S,4),bd=Math.max(D-F-S,4);
+ let r;if(m==='fp')r=[S,F,bw,bd];else if(m==='in')r=[3,4.5,W-6,D-7.5];else if(m==='ex')r=[6,6,W-12,D-12];else r=[O,O,W-2*O,D-2*O];
+ r[2]=Math.max(r[2],0);r[3]=Math.max(r[3],0);
+ const A=r[2]*r[3],c=[];
+ const ramp=Math.min(r[3]-2,(3.6+0.45)/0.15+7);
+ $('plKv').innerHTML=kv([['Basement area per level',f0(A)+' m²'],['Total for '+n+' level'+(n>1?'s':''),f0(A*n)+' m²'],['Building footprint',f0(bw*bd)+' m²'],['Rough car count per level (≈ 32 m² gross each)',f0(A/32)],['Fire compartments per level (≤ 3,000 m²)',f0(Math.max(1,Math.ceil(A/3000)))]]);
+ c.push(li('ok','The basement stays inside the plot and behind the red line','QCVN 01:2021 red-line rules '+V));
+ if(m==='vn'&&O<0.6)c.push(li('ref',`Wall ${f1(O)} m from the boundary: no room for a diaphragm wall outside it. Build the wall inside the line and survey neighbours' footings first`,'Construction practice'));
+ if(m==='in'||m==='ex')c.push(li('inf',m==='in'?'Front 4.5 m and side and rear 3 m margins are Indian development rules, kept from the PDF. Vietnam has no fixed basement margin':'A 6 m clear strip all round for fire tenders is an Indian rule. In Vietnam the fire road may run over the basement if the slab carries it','India NBC 2016; QCVN 06:2022, 6.2'));
+ if(A>bw*bd*1.05)c.push(li('ref',`${f0(A-bw*bd)} m² of basement lies outside the building: its roof slab carries soil, planting or the fire road. Design it for fire truck loads and waterproof it as a roof`,'QCVN 06:2022, 6.2; see the Fire truck access tab'));
+ if(A>3000)c.push(li('ref',`${f0(A)} m² per level needs ${Math.ceil(A/3000)} fire compartments for car parking, each with two exits`,'QCVN 13:2018, Table 4'));
+ if(A>300)c.push(li('ref','Over 300 m² per level: two exits from each basement storey','QCVN 06:2022, 3.2.6.1 e'));
+ if(r[3]<ramp+8)c.push(li('ref',`Plot depth leaves ${f0(r[3])} m; a straight ramp from B1 needs about ${f0(ramp)} m plus a level stretch at the top. Use a curved or folded ramp`,'See the Ramps tab'));
+ $('plChk').innerHTML=c.join('');drawPl({W,D,F,S,O,n,m,r,bw,bd,ramp});
+}
+let PLG=null;
+function drawPl(g){
+ if(g)PLG=g;g=PLG;if(!g)return;const {s,W,H}=box('svPl');if(!W)return;
+ const road=8,k=Math.min((W-120)/g.W,(H-70)/(g.D+road)),x0=(W-g.W*k)/2,y0=24,X=v=>x0+v*k,Y=v=>y0+v*k;
+ let o=R_(0,Y(g.D),W,road*k+40,'var(--road)',{op:.25})+T(W/2,Y(g.D+road/2)+6,'ROAD',{s:18,b:1,c:'var(--mute)'});
+ o+=R_(X(0),Y(0),g.W*k,g.D*k,'var(--okbg)',{s:'var(--ink)',w:2.5});
+ o+=L_(X(0)-30,Y(g.D),X(g.W)+30,Y(g.D),'var(--red)',{w:4})+T(X(g.W)+34,Y(g.D)+5,'red line',{s:14,a:'start',c:'var(--red)',b:1});
+ o+=R_(X(g.S),Y(g.S),g.bw*k,g.bd*k,'var(--bldg)',{s:'var(--ink)',w:2})+T(X(g.S+g.bw/2),Y(g.S+g.bd/2),'Building',{s:18,b:1});
+ const [rx,ry,rw,rh]=g.r;o+=R_(X(rx),Y(ry),rw*k,rh*k,'none',{s:'var(--blue)',w:3,d:'12 6'});
+ o+=T(X(rx)+8,Y(ry)+22,'Basement '+f0(rw)+' × '+f0(rh)+' m',{s:15,a:'start',c:'var(--blue)',b:1});
+ // ramp along right side starting near front
+ const rpW=6,rl=Math.max(Math.min(g.ramp,rh-2),4),rxx=rx+rw-rpW-1,ryy=ry+rh-rl-1;
+ if(rw>rpW+2){o+=R_(X(rxx),Y(ryy),rpW*k,rl*k,'var(--amberbg)',{s:'var(--amber)'});for(let t=1;t<6;t++)o+=L_(X(rxx),Y(ryy+rl*t/6),X(rxx+rpW),Y(ryy+rl*t/6),'var(--amber)',{w:1});
+  o+=L_(X(rxx+rpW/2),Y(ryy+rl)+8,X(rxx+rpW/2),Y(ryy)+8,'var(--amber)',{w:2.5,m:'aa'})+T(X(rxx+rpW/2),Y(ryy+rl/2),'ramp',{s:14,b:1,r:-90,c:'var(--amber)'});}
+ // dims
+ o+=dimH(X(0),X(g.W),Y(0)-10,f0(g.W)+' m',14,'var(--ink)');
+ o+=dimV(X(0)-14,Y(0),Y(g.D),f0(g.D)+' m',14,'var(--ink)');
+ if(g.S>0)o+=dimH(X(0),X(g.S),Y(g.S+g.bd/2),f1(g.S),13);
+ if(g.F>0)o+=dimV(X(g.S+g.bw*0.3),Y(g.D-g.F),Y(g.D),f1(g.F),13,'var(--blue)','r');
+ if(rx>0)o+=dimH(X(0),X(rx),Y(g.D)-16,f1(rx),13,'var(--red)');
+ o+=scaleBar(W-24-10*k,H-14,k,10);
+ s.innerHTML=o;
+}
+['pW','pD','pF','pS','pO','pL'].forEach(id=>pair(id,plUI));seg('pMode',plUI);
+
+/* ================= RAMP ================= */
+const RLIM={s:18,c:13,o:10};
+function rUI(){
+ const ty=segV('rTy'),Hh=num('rH'),sp=num('rS'),t=num('rT'),ev=$('rE').checked,s=sp/100;
+ const tr=Math.min(t,Hh/s),main=Math.max(Hh/s-tr,0),len=main+2*tr*(main>0?1:0.5)+(main>0?0:0);
+ const L=Hh/s+tr,c=[];
+ $('rBig').textContent=f1(L)+' m';
+ const lands=Math.floor(main/40);
+ $('rKv').innerHTML=kv([['Main run at '+f1(sp)+'%',f1(main)+' m'],['Transitions at '+f1(sp/2)+'%',tr>0?'2 × '+f1(tr)+' m':'none'],['Total plan length',f1(L)+' m'],['PDF (India) 6 m flats after each 40 m',lands?lands+' → +'+(lands*6)+' m':'none']]);
+ const lim=RLIM[ty];
+ c.push(sp<=lim?li('ok',`${f1(sp)}% ≤ ${lim}% for a ${{s:'straight covered',c:'curved',o:'open'}[ty]} ramp`,'QCVN 13:2018, 2.2.1.28 a; QCVN 07-11:2026, 2.5.5 a'):li('bad',`${f1(sp)}% is steeper than ${lim}% for a ${{s:'straight covered',c:'curved',o:'open'}[ty]} ramp`,'QCVN 13:2018, 2.2.1.28 a'));
+ const ch=tr>0?sp/2:sp;
+ c.push(ch<=12.5?li('ok',`Grade change ${f1(ch)}% at each end: within 12.5% top and 15% bottom`,'QCVN 07-11:2026, 2.5.5 a (from 30 Mar 2027) '+V):li('ref',`Grade change ${f1(ch)}% at the ${ch>15?'top and bottom':'top'}: lengthen the transitions`,'QCVN 07-11:2026, 2.5.5 a (from 30 Mar 2027) '+V));
+ c.push(li(sp<=12.5?'ok':'inf',`PDF's 1 in 8 (12.5%) limit is Indian; ${sp<=12.5?'met':'Vietnam allows up to '+lim+'%'}`,'India NBC 2016'));
+ if(ev){c.push(li('ref','Walkway at least 0.8 m wide, open on one side, along the ramp','QCVN 13:2018, 2.2.1.28 c'));c.push(li(sp<=16.7?'ok':'bad',`From 2027 a ramp counted as an exit may be no steeper than 1:6 (16.7%)`,'QCVN 07-11:2026, 2.6.1.2'))}
+ c.push(li('inf','Cross slope at most 6%; kerb 0.3 m wide and 0.15 m high along open edges from 2027','QCVN 13:2018, 2.2.1.28; QCVN 07-11:2026, 2.5.1.5'));
+ $('rChk').innerHTML=c.join('');drawRa({Hh,s,tr,main,L,lands});
+}
+let RAG=null;
+function drawRa(g){
+ if(g)RAG=g;g=RAG;if(!g)return;const {s,W,H}=box('svRa');if(!W)return;
+ const pad=6,tw=g.L+2*pad,k=Math.min((W-80)/tw,(H-80)/(g.Hh+3.5)),x0=40,yTop=Math.max(40,(H-(g.Hh+0.35)*k)/2),X=v=>x0+v*k,Y=v=>yTop+v*k;
+ const sl=g.s,pts=[[0,0],[pad,0]];let x=pad,y=0;
+ if(g.tr>0){x+=g.tr;y+=g.tr*sl/2;pts.push([x,y])}
+ x+=g.main;y+=g.main*sl;pts.push([x,y]);
+ if(g.tr>0){x+=g.tr;y+=g.tr*sl/2;pts.push([x,y])}
+ pts.push([x+pad,y]);
+ let o=R_(0,0,W,Y(0),'none');
+ const poly=pts.map(p=>[X(p[0]),Y(p[1])]);
+ o+=P_([...poly,[X(x+pad),Y(y)+0.35*k],[X(0),Y(0)+0.35*k]].map(p=>p),'var(--road)',{op:.9});
+ // transitions highlight
+ if(g.tr>0){o+=PL([poly[1],poly[2]],'var(--amber)',{w:6});o+=PL([poly[3],poly[4]],'var(--amber)',{w:6})}
+ o+=PL(poly,'var(--ink)',{w:2.5});
+ // ground slab at top
+ o+=L_(X(0),Y(0),X(pad*0.9),Y(0),'var(--ok)',{w:6})+T(X(pad/2),Y(0)-10,'ground',{s:14,b:1});
+ o+=L_(X(x),Y(y),X(x+pad),Y(y),'var(--ok)',{w:6})+T(X(x+pad/2),Y(y)-10,'basement floor',{s:14,b:1});
+ // car on main run
+ const cx=pad+(g.tr)+g.main*0.45,cy=(g.tr*sl/2)+g.main*0.45*sl,ang=Math.atan(sl)*180/Math.PI;
+ o+=car(X(cx)-2.4*k,Y(cy)-1.5*k,4.8*k,1.5*k,ang,X(cx),Y(cy));
+ o+=dimV(X(x+pad)+20,Y(0),Y(y),f2(g.Hh)+' m',15,'var(--red)','r');
+ o+=dimH(X(pad),X(x),Y(y)+0.35*k+30,f1(g.L)+' m plan length',15);
+ o+=T(X(pad+g.tr+g.main/2)+18,Y(g.tr*sl/2+g.main*sl/2)-14,f1(sl*100)+'%',{s:18,b:1,c:'var(--red)'});
+ o+=scaleBar(W-24-5*k,H-14,k,5);
+ s.innerHTML=o;
+}
+['rH','rS','rT'].forEach(id=>pair(id,rUI));seg('rTy',rUI);$('rE').addEventListener('change',rUI);
+
+function cUI(){
+ const n=+segV('cL'),Ri=num('cR'),w=num('cW'),c=[];
+ const wb=2.7,fo=0.9,cw=1.84;
+ const lane=r=>{const rr=r+0.3,Ro=Math.hypot(rr+cw,wb+fo);return Ro-rr+0.6};
+ const need=n===1?lane(Ri):lane(Ri)+lane(Ri+lane(Ri));
+ c.push(w>=need?li('ok',`Width ${f1(w)} m ≥ ${f1(need)} m swept by a 4.8 m car${n===2?' in each lane':''} with 0.3 m clearances`,'Geometric check; confirm with swept-path software'):li('bad',`Width ${f1(w)} m is less than the ${f1(need)} m a 4.8 m car sweeps here`,'Geometric check'));
+ if(n===2)c.push(li(w>=7?'ok':'ref',`Two-way curved aisle ${f1(w)} m ${w>=7?'≥':'<'} 7 m from 30 Mar 2027`,'QCVN 07-11:2026, 2.5.3.1'));
+ else c.push(li(w>=4?'ok':'ref',`One-way ${f1(w)} m ${w>=4?'≥':'<'} 4 m aisle from 30 Mar 2027`,'QCVN 07-11:2026, 2.5.3.1'));
+ const pr=n===1?[3,4,7,7.5]:[4.5,6.5,8.25,11.65];
+ c.push(li(w>=pr[0]?'ok':'bad',`PDF table: width ${pr[0]} m minimum, ${pr[1]} m recommended`,'PDF guide (origin not stated)'));
+ c.push(li(Ri>=pr[2]?'ok':'inf',`PDF table: radius ${pr[2]} m minimum, ${pr[3]} m recommended (you have ${f2(Ri)} m inner)`,'PDF guide; Vietnam sets no radius today'));
+ c.push(li('inf','Curved ramp slope at most 13%','QCVN 13:2018, 2.2.1.28 a'));
+ $('cChk').innerHTML=c.join('');drawCu({n,Ri,w,need,lane});
+}
+let CUG=null;
+function drawCu(g){
+ if(g)CUG=g;g=CUG;if(!g)return;const {s,W,H}=box('svCu');if(!W)return;
+ const Ro=g.Ri+g.w,k=Math.min((W-80)/(Ro*2+2),(H-60)/(Ro+2)),cx=W/2,cy=30+(Ro+0.5)*k;
+ const arc=(r,a0,a1)=>{const p=[];for(let a=a0;a<=a1+1e-6;a+=3)p.push([cx+r*k*Math.cos(a*Math.PI/180),cy-r*k*Math.sin(a*Math.PI/180)]);return p};
+ let o=P_([...arc(Ro,0,180),...arc(g.Ri,0,180).reverse()],'var(--road)',{op:.35});
+ o+=PL(arc(Ro,0,180),'var(--ink)',{w:3})+PL(arc(g.Ri,0,180),'var(--ink)',{w:3});
+ const l1=g.lane(g.Ri);
+ o+=P_([...arc(g.Ri+0.3+Math.min(l1-0.6,g.w),20,160),...arc(g.Ri+0.3,20,160).reverse()],'var(--amber)',{op:.35});
+ if(g.n===2){o+=PL(arc(g.Ri+g.w/2,0,180),'var(--bg)',{w:3,d:'14 10'});const l2=g.lane(g.Ri+l1);o+=P_([...arc(Math.min(g.Ri+l1+0.3+l2-0.6,Ro),20,160),...arc(g.Ri+l1+0.3,20,160).reverse()],'var(--amber)',{op:.25})}
+ o+=`<circle cx="${cx}" cy="${cy}" r="4" fill="var(--ink)"/>`;
+ o+=L_(cx,cy,cx-g.Ri*k,cy,'var(--blue)',{w:2,m:'ar'})+T(cx-g.Ri*k/2,cy-8,'R '+f2(g.Ri),{s:15,b:1,c:'var(--blue)'});
+ o+=dimH(cx+g.Ri*k,cx+Ro*k,cy+22,f1(g.w)+' m',15,'var(--red)');
+ o+=PL(arc(g.Ri+g.w*0.5,100,140),'var(--ink)',{w:2,m:'ak'});
+ o+=T(cx,cy-g.Ri*k*0.45,'swept band of a 4.8 m car',{s:14,c:'var(--amber)',b:1});
+ o+=scaleBar(16,H-14,k,5);
+ s.innerHTML=o;
+}
+seg('cL',cUI);pair('cR',cUI);pair('cW',cUI);
+
+/* ================= ESCAPE ================= */
+const EXP={'1':[[0,0.5]],'2s':[[0.15,0],[0.85,0]],'2e':[[0,0.5],[1,0.5]],'2d':[[0,0],[1,1]],'3':[[0,0.5],[1,0.5],[0.5,1]],'4':[[0,0],[1,0],[0,1],[1,1]]};
+function eCalc(){
+ const L=num('eL'),Wd=num('eW'),P=num('eP'),sp=$('eSp').checked,ex=segV('eX');
+ const E=EXP[ex].map(p=>[p[0]*L,p[1]*Wd]);
+ const nx=Math.min(75,Math.ceil(L)),ny=Math.min(50,Math.ceil(Wd)),cx=L/nx,cy=Wd/ny;
+ const cells=[];let mx=0;
+ for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const x=(i+0.5)*cx,y=(j+0.5)*cy;const d=Math.min(...E.map(e=>Math.abs(e[0]-x)+Math.abs(e[1]-y)));mx=Math.max(mx,d);cells.push([i,j,d])}
+ let Lsp=0;for(let a=0;a<E.length;a++)for(let b=a+1;b<E.length;b++)Lsp=Math.max(Lsp,Math.hypot(E[a][0]-E[b][0],E[a][1]-E[b][1]));
+ return {L,Wd,P,sp,ex,E,nx,ny,cx,cy,cells,mx,Lsp,D:Math.hypot(L,Wd)};
+}
+function eUI(){
+ const g=eCalc(),A=g.L*g.Wd,n=g.E.length,lim=n>=2?40:20,c=[];
+ store.set('bs-es',{L:g.L,W:g.Wd,P:g.P,ex:g.ex,sp:g.sp});
+ $('eBig').textContent=f0(g.mx)+' m';$('eBig').style.color=g.mx<=lim?'var(--ok)':'var(--red)';
+ $('eKv').innerHTML=kv([['Floor area',f0(A)+' m²'],['Fire compartments (≤ 3,000 m²)',f0(Math.ceil(A/3000))],['Longest walk to nearest exit',f0(g.mx)+' m'],['Half the diagonal, D/2',f1(g.D/2)+' m'],['Exit spacing L',n>1?f1(g.Lsp)+' m':'—']]);
+ const need2=A>300||g.P>15;
+ c.push(n>=2||!need2?li('ok',`${n} exit${n>1?'s':''}: ${need2?'two needed (over 300 m² or more than 15 people)':'one is enough (≤ 300 m², ≤ 15 people)'}`,'QCVN 06:2022, 3.2.6.1 e'):li('bad','Two exits needed: over 300 m² or more than 15 people','QCVN 06:2022, 3.2.6.1 e'));
+ c.push(g.mx<=lim?li('ok',`Longest walk ${f0(g.mx)} m ≤ ${lim} m`,n>=2?'QCVN 13:2018, Table 3 (exits in two directions)':'QCVN 13:2018, Table 3 (dead end, one direction)'):li('bad',`Longest walk ${f0(g.mx)} m > ${lim} m${n>=2?'':' (one exit: dead-end limit)'}`,'QCVN 13:2018, Table 3; same in QCVN 07-11:2026, Table 1'));
+ if(n>=2)c.push(g.Lsp>=g.D/2?li('ok',`Exits ${f1(g.Lsp)} m apart ≥ D/2 = ${f1(g.D/2)} m: dispersed`,'QCVN 06:2022, dispersed exits '+V):li('bad',`Exits only ${f1(g.Lsp)} m apart, less than D/2 = ${f1(g.D/2)} m`,'QCVN 06:2022, dispersed exits '+V));
+ if(A>3000)c.push(li('ref',`${f0(A)} m² > 3,000 m²: split into ${Math.ceil(A/3000)} fire compartments with fire walls or fire curtains, each with 2 exits`,'QCVN 13:2018, Table 4; QCVN 07-11:2026, 2.7.3.1'));
+ c.push(g.sp?li('ok','Sprinklers throughout','QCVN 13:2018, 2.3.5.2'):li('bad','Underground garages must have automatic sprinklers','QCVN 13:2018, 2.3.5.2'));
+ c.push(li('inf','Distances here use |dx| + |dy| along aisles. Check the real route around cars, walls and ramps on the plan','Method'));
+ $('eChk').innerHTML=c.join('');drawEs(g);
+}
+let ESG=null;
+function drawEs(g){
+ if(g)ESG=g;g=ESG;if(!g)return;const {s,W,H}=box('svEs');if(!W)return;
+ const k=Math.min((W-90)/g.L,(H-80)/g.Wd),x0=(W-g.L*k)/2,y0=(H-g.Wd*k)/2+6,X=v=>x0+v*k,Y=v=>y0+v*k,n=g.E.length;
+ let o='';
+ g.cells.forEach(([i,j,d])=>{const ok=d<=20?'var(--okbg)':(n>=2&&d<=40)?'var(--amberbg)':'var(--redbg)';o+=`<rect x="${(X(i*g.cx)).toFixed(1)}" y="${(Y(j*g.cy)).toFixed(1)}" width="${(g.cx*k+0.6).toFixed(1)}" height="${(g.cy*k+0.6).toFixed(1)}" fill="${ok}"/>`});
+ // columns grid 8.1 m
+ for(let x=8.1;x<g.L;x+=8.1)for(let y=8.1;y<g.Wd;y+=8.1)o+=R_(X(x)-0.3*k,Y(y)-0.3*k,0.6*k,0.6*k,'var(--mute)');
+ o+=R_(X(0),Y(0),g.L*k,g.Wd*k,'none',{s:'var(--ink)',w:4});
+ o+=L_(X(0),Y(0),X(g.L),Y(g.Wd),'var(--blue)',{w:1.5,d:'6 5'})+T(X(g.L*0.62),Y(g.Wd*0.62)-8,'D '+f1(g.D)+' m',{s:14,c:'var(--blue)',b:1});
+ if(n>=2){let a=0,b=1,best=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const d=Math.hypot(g.E[i][0]-g.E[j][0],g.E[i][1]-g.E[j][1]);if(d>best){best=d;a=i;b=j}}
+  o+=L_(X(g.E[a][0]),Y(g.E[a][1]),X(g.E[b][0]),Y(g.E[b][1]),'var(--blue)',{w:2.5,m:'ar',ms:'ar'})}
+ g.E.forEach((e,i)=>{const ex=X(e[0]),ey=Y(e[1]);o+=`<g><rect x="${ex-15}" y="${ey-15}" width="30" height="30" rx="4" fill="var(--ok)"/><text x="${ex}" y="${ey+6}" font-size="17" text-anchor="middle" fill="#fff" font-weight="bold">E${i+1}</text></g>`});
+ o+=dimH(X(0),X(g.L),Y(0)-18,f0(g.L)+' m',14,'var(--ink)')+dimV(X(0)-18,Y(0),Y(g.Wd),f0(g.Wd)+' m',14,'var(--ink)');
+ o+=scaleBar(W-24-10*k,H-12,k,10);
+ s.innerHTML=o;
+}
+['eL','eW','eP'].forEach(id=>pair(id,eUI));seg('eX',eUI);$('eSp').addEventListener('change',eUI);
+
+/* ================= STAIRS ================= */
+function stCore(v){
+ v=v||segV('kLay');
+ const gy=300,fh=72,X0=380,sw=240;
+ let o=`<defs><pattern id="sH4" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="var(--soil)"/><line x1="0" y1="0" x2="0" y2="10" stroke="var(--bg)" stroke-width="1.5" opacity=".5"/></pattern></defs>`;
+ o+=R_(0,gy,1240,260,'url(#sH4)')+L_(0,gy,1240,gy,'var(--ink)',{w:3})+T(20,gy-10,'Ground ±0.00',{s:16,a:'start',b:1});
+ // building outline
+ o+=R_(X0-40,gy-3*fh,720,3*fh,'var(--paper)',{s:'var(--line)'})+R_(X0-40,gy,720,2*fh,'var(--bldg)',{s:'var(--ink)',w:2.5});
+ ['B2','B1','G','1','2'].forEach((t,i)=>{const y=gy+2*fh-i*fh;o+=L_(X0-40,y,X0+680,y,'var(--ink)',{w:2.5});o+=T(X0-55,y-fh/2+6,t,{s:17,b:1,a:'end'})});
+ const flight=(x,yb,dir,c)=>{const p=[];const steps=8;for(let i=0;i<=steps;i++){const xx=x+dir*i*(sw/2-20)/steps,yy=yb-i*fh/2/steps;p.push([xx,yy]);if(i<steps)p.push([xx+dir*(sw/2-20)/steps,yy])}return PL(p,c,{w:2.5})};
+ const stair=(x,from,to,c)=>{let s='';for(let f=from;f<to;f++){const yb=gy+2*fh-(f)*fh;s+=flight(x+10,yb,1,c)+L_(x+sw/2-10,yb-fh/2,x+sw-10,yb-fh/2,c,{w:3})+flight(x+sw-10,yb-fh/2,-1,c)}return s};
+ const up=X0+380;
+ o+=R_(up,gy-3*fh,sw,3*fh,'var(--bg)',{s:'var(--red)',w:3})+stair(up,2,5,'var(--ink)')+T(up+sw/2,gy-3*fh-10,'Stair for upper floors',{s:16,b:1,c:'var(--red)'});
+ o+=`<path d="M${up+sw},${gy-12} l60,0" stroke="var(--ok)" stroke-width="4" marker-end="url(#ag)"/>`+T(up+sw+66,gy-18,'exit',{s:15,a:'start',c:'var(--ok)',b:1});
+ let txt='';
+ if(v==='a'){const bx=X0+60;o+=R_(bx,gy-fh,sw,3*fh,'var(--bg)',{s:'var(--blue)',w:3})+stair(bx,0,2,'var(--ink)')+flight(bx+10,gy,1,'var(--ink)');
+  o+=`<path d="M${bx},${gy-14} l-90,0" stroke="var(--ok)" stroke-width="4" marker-end="url(#ag)"/>`+T(bx-100,gy+22,'own exit',{s:15,a:'end',c:'var(--ok)',b:1})+T(bx+sw/2,gy-fh-10,'Basement stair',{s:16,b:1,c:'var(--blue)'});
+  txt='A separate stair for the basements, with its own door straight outside at ground level. This is the base rule (QCVN 06:2022, 3.2.2).'}
+ else if(v==='b'){o+=R_(up,gy,sw,2*fh,'var(--bg)',{s:'var(--blue)',w:3})+stair(up,0,2,'var(--ink)');
+  o+=R_(up-4,gy-fh/2-6,sw+8,12,'var(--red)')+T(up+sw/2,gy-fh/2-14,'Type 1 fire wall, solid',{s:15,b:1,c:'var(--red)'});
+  o+=`<path d="M${up},${gy-10} l-110,0" stroke="var(--ok)" stroke-width="4" marker-end="url(#ag)"/>`+T(up-120,gy-18,'separate exit for basements',{s:15,a:'end',c:'var(--ok)',b:1});
+  txt='The basement flights share the core but are cut off from the upper flights by a solid Type 1 fire wall at ground level, and have their own door to the outside (QCVN 06:2022, 3.2.2 a).'}
+ else{o+=R_(up,gy,sw,2*fh,'var(--bg)',{s:'var(--blue)',w:3})+stair(up,0,2,'var(--ink)');
+  o+=R_(up-150,gy-fh,140,fh,'var(--amberbg)',{s:'var(--amber)',w:3})+T(up-80,gy-fh/2,'fire lobby',{s:15,b:1,c:'var(--amber)'})+T(up-80,gy-fh/2+20,'Type 1',{s:14,c:'var(--amber)'});
+  o+=R_(up-4,gy-fh/2-6,sw+8,12,'var(--red)');
+  o+=`<path d="M${up+20},${gy-14} L${up-20},${gy-14}" stroke="var(--ok)" stroke-width="4" marker-end="url(#ag)"/><path d="M${up-150},${gy-14} l-90,0" stroke="var(--ok)" stroke-width="4" marker-end="url(#ag)"/>`+T(up-250,gy-22,'to outside',{s:15,a:'end',c:'var(--ok)',b:1});
+  txt='For buildings under 28 m, where a separate exit cannot be made, the basement flight may reach the outside through a lobby built like a Type 1 fire lobby, with a Type 1 fire wall (QCVN 06:2022, 3.2.2 a).'}
+ o+=R_(150,512,940,34,'var(--paper)',{rx:6})+T(620,535,'Smoke-free stairs N1, N2 and N3 serving upper floors must not continue into the basement; the basement part is its own escape route.',{s:16,c:'var(--mute)'});
+ $('stCore').innerHTML=o;$('kTxt').textContent=txt;
+}
+seg('kLay',stCore);
+
+function kUI(){
+ const H=num('kH')*1000,r0=num('kR'),t=num('kT'),w=num('kW'),f=+segV('kF');
+ const n=Math.max(2,Math.round(H/r0)),R=H/n,per=Math.ceil(n/f),c=[];
+ const run=per*t-t;
+ $('kKv').innerHTML=kv([['Risers per storey',n],['Actual riser',f0(R)+' mm'],['Most risers in a flight',per],['2R + T',f0(2*R+t)+' mm'],['Flight going (plan)',f2((per-1)*t/1000)+' m']]);
+ c.push(R<=220?li('ok',`Riser ${f0(R)} mm ≤ 220 mm`,'QCVN 06:2022, escape stairs '+V):li('bad',`Riser ${f0(R)} mm > 220 mm`,'QCVN 06:2022 '+V));
+ c.push(t>=250?li('ok',`Tread ${t} mm ≥ 250 mm`,'QCVN 06:2022 '+V+'; same in the PDF'):li('bad',`Tread ${t} mm < 250 mm`,'QCVN 06:2022 '+V));
+ c.push(per>=3&&per<=18?li('ok',`${per} risers in the longest flight, within 3 to 18`,'QCVN 06:2022 '+V):li('bad',`${per} risers in a flight: keep between 3 and 18`,'QCVN 06:2022 '+V));
+ c.push(li(R<=190&&per<=15&&w>=1250?'ok':'inf',`PDF (Indian): riser ≤ 190 mm, ≤ 15 risers per flight, width ≥ 1,250 mm: ${R<=190&&per<=15&&w>=1250?'met':'not all met'}`,'India NBC 2016, external stairs'));
+ c.push(w>=1050?li('ok',`Flight width ${w} mm ≥ 1,050 mm`,'QCVN 06:2022 general case; 1,350 mm where more than 200 people use a floor '+V):li(w>=900?'ref':'bad',`Flight width ${w} mm: below the 1,050 mm general minimum`,'QCVN 06:2022 '+V));
+ const k2=2*R+t;c.push(li(k2>=600&&k2<=650?'ok':'inf',`2R + T = ${f0(k2)} mm ${k2>=600&&k2<=650?'is comfortable (600 to 650)':'is outside the 600 to 650 comfort band'}`,'Blondel rule'));
+ c.push(li('inf','Handrail 0.9 m or more (PDF 1.0 to 1.2 m); balusters close enough that a 0.1 m sphere cannot pass','QCVN 04:2021 '+V+'; the PDF allows 150 mm gaps'));
+ $('kChk').innerHTML=c.join('');drawSt({H,n,R,t,per,f});
+}
+let STG=null;
+function drawSt(g){
+ if(g)STG=g;g=STG;if(!g)return;const {s,W,H}=box('svSt');if(!W)return;
+ const run=(g.per)*g.t/1000,land=1.4,tw=run+2*land+1,k=Math.min((W-120)/tw,(H-60)/(g.H/1000+0.6)),x0=60,yb=H-30,X=v=>x0+v*k,Y=v=>yb-v*k;
+ let o=L_(X(-0.5),Y(0),X(tw),Y(0),'var(--ink)',{w:3})+L_(X(-0.5),Y(g.H/1000),X(tw),Y(g.H/1000),'var(--ink)',{w:3});
+ let x=land,y=0,dir=1,left=g.n,fl=0;const pts=[[X(0),Y(0)],[X(land),Y(0)]];
+ while(left>0){const m=Math.min(g.per,left);for(let i=0;i<m;i++){y+=g.R/1000;pts.push([X(x),Y(y)]);if(i<m-1){x+=dir*g.t/1000;pts.push([X(x),Y(y)])}}left-=m;fl++;
+  if(left>0){o+=PL(pts.splice(0),fl%2?'var(--ink)':'var(--mute)',{w:2.5});x+=dir*land;const lx=x;o+=L_(X(lx-dir*land),Y(y),X(lx),Y(y),'var(--blue)',{w:5});dir=-dir;pts.push([X(lx),Y(y)])}}
+ o+=PL(pts,fl%2?'var(--ink)':'var(--mute)',{w:2.5});
+ const hx=g.f===1?run+land:run+land;
+ o+=dimV(X(tw)-10,Y(g.H/1000),Y(0),f2(g.H/1000)+' m',15,'var(--red)','r');
+ o+=T(X(land+run/2),Y(g.H/1000)-10,`${g.n} risers × ${f0(g.R)} mm, tread ${g.t} mm`,{s:15,b:1});
+ o+=scaleBar(W-24-1*k,H-8,k,1);
+ s.innerHTML=o;
+}
+['kH','kR','kT','kW'].forEach(id=>pair(id,kUI));seg('kF',kUI);
+
+function stLob(){
+ let o=R_(20,60,360,400,'var(--paper)',{s:'var(--line)'})+T(200,90,'Parking floor',{s:19,b:1});
+ for(let i=0;i<3;i++)o+=car(60,150+i*95,130,50);
+ o+=R_(380,60,14,400,'var(--red)')+T(387,52,'EI fire wall',{s:14,b:1,c:'var(--red)'});
+ o+=R_(394,180,170,160,'var(--amberbg)',{s:'var(--amber)',w:2})+T(479,250,'Fire lobby',{s:19,b:1})+T(479,275,'+ pressure',{s:16,c:'var(--amber)',b:1});
+ o+=dimH(394,564,360,'≥ 1.5 m and door swing',13,'var(--red)');
+ o+=R_(564,60,14,400,'var(--red)');
+ o+=R_(578,60,300,190,'var(--bg)',{s:'var(--ink)',w:2})+T(728,95,'Escape stair',{s:18,b:1});
+ for(let i=0;i<8;i++)o+=L_(610+i*28,120,610+i*28,230,'var(--mute)',{w:1.5});
+ o+=R_(578,270,300,190,'var(--bg)',{s:'var(--ink)',w:2})+T(728,305,'Lift',{s:18,b:1})+L_(640,330,816,440,'var(--mute)')+L_(816,330,640,440,'var(--mute)');
+ // doors
+ const door=(x,y,dir)=>`<path d="M${x},${y} l${dir*38},0 A38,38 0 0 ${dir>0?0:1} ${x},${y-38}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+ o+=R_(380,232,14,44,'var(--bg)')+door(394,276,1);
+ o+=R_(564,190,14,44,'var(--bg)')+door(578,234,1);
+ o+=R_(564,300,14,44,'var(--bg)')+door(578,344,1);
+ o+=`<path d="M200,254 L370,254" stroke="var(--ok)" stroke-width="4" marker-end="url(#ag)"/><path d="M420,212 L600,212" stroke="var(--ok)" stroke-width="4" marker-end="url(#ag)"/>`;
+ o+=`<path d="M479,150 L479,178" stroke="var(--amber)" stroke-width="3" marker-end="url(#aa)"/>`+T(479,140,'fresh air fan',{s:14,c:'var(--amber)'});
+ o+=T(450,500,'Self-closing fire doors; smoke stays on the parking side',{s:16,c:'var(--mute)'});
+ $('stLob').innerHTML=o;
+}
+
+function wUI(){
+ const cs=segV('wCase'),b1=num('wB'),d=num('wD'),c=[];
+ const b=cs==='2'?b1-2*d:cs==='1'?b1-0.5*d:b1;
+ $('wBig').textContent=f2(Math.max(b,0))+' m';$('wBig').style.color=b>=1?'var(--ok)':'var(--red)';
+ c.push(li('inf',cs==='2'?'b = b1 − b2 − b3: leaves from both sides block the corridor':cs==='1'?'b = b1 − 0.5 × b4: leaves on one side':'b = b1: doors set back in recesses do not reduce the width','PDF figure "Safety escape width"; QCVN 06:2022 escape width rules '+V));
+ c.push(b>=1?li('ok',`Clear width ${f2(b)} m ≥ 1.0 m`,'QCVN 06:2022, minimum corridor width '+V+'; more where many people use it'):li('bad',`Clear width ${f2(Math.max(b,0))} m is under 1.0 m`,'QCVN 06:2022 '+V));
+ c.push(li('inf','Best practice: recess doors or open them away from the corridor where the route is tight','Design note'));
+ $('wChk').innerHTML=c.join('');drawCw({cs,b1,d,b});
+}
+let CWG=null;
+function drawCw(g){
+ if(g)CWG=g;g=CWG;if(!g)return;const {s,W,H}=box('svCw');if(!W)return;
+ const len=8,k=Math.min((W-80)/len,(H-80)/(g.b1+2.4)),x0=40,yc=H/2,X=v=>x0+v*k,yT=yc-g.b1*k/2,yB=yc+g.b1*k/2;
+ let o=R_(X(0),yT-1.2*k,len*k,1.2*k,'var(--paper)')+R_(X(0),yB,len*k,1.2*k,'var(--paper)');
+ o+=R_(X(0),yT,len*k,g.b1*k,'var(--bluebg)');
+ o+=L_(X(0),yT,X(len),yT,'var(--ink)',{w:4})+L_(X(0),yB,X(len),yB,'var(--ink)',{w:4});
+ const dx=3.2,dk=g.d*k;
+ if(g.cs==='2'){o+=R_(X(dx),yT-3,dk,6,'var(--bg)')+L_(X(dx),yT,X(dx),yT+dk,'var(--red)',{w:4})+`<path d="M${X(dx)+dk},${yT} A${dk},${dk} 0 0 1 ${X(dx)},${yT+dk}" fill="none" stroke="var(--red)" stroke-dasharray="4 3"/>`;
+  o+=R_(X(dx),yB-3,dk,6,'var(--bg)')+L_(X(dx),yB,X(dx),yB-dk,'var(--red)',{w:4})+`<path d="M${X(dx)+dk},${yB} A${dk},${dk} 0 0 0 ${X(dx)},${yB-dk}" fill="none" stroke="var(--red)" stroke-dasharray="4 3"/>`;}
+ else if(g.cs==='1'){o+=R_(X(dx),yT-3,dk,6,'var(--bg)')+L_(X(dx),yT,X(dx)+dk*0.7,yT+dk*0.7,'var(--red)',{w:4})+`<path d="M${X(dx)+dk},${yT} A${dk},${dk} 0 0 1 ${X(dx)+dk*0.7},${yT+dk*0.7}" fill="none" stroke="var(--red)" stroke-dasharray="4 3"/>`}
+ else{o+=R_(X(dx),yT-0.5*k,dk,0.5*k,'var(--bg)',{s:'var(--ink)'})+L_(X(dx),yT-0.5*k,X(dx),yT-0.5*k+dk*0.45,'var(--red)',{w:4})}
+ const by0=g.cs==='2'?yT+dk:g.cs==='1'?yT+dk*0.5:yT;const by1=g.cs==='2'?yB-dk:yB;
+ if(by1>by0)o+=dimV(X(dx+2.6),by0,by1,'b '+f2(Math.max(g.b,0)),15,'var(--ok)','r');
+ o+=dimV(X(len)-12,yT,yB,'b1 '+f2(g.b1),15,'var(--blue)');
+ o+=`<path d="M${X(0.3)},${yc} L${X(2.5)},${yc}" stroke="var(--ok)" stroke-width="4" marker-end="url(#ag)"/>`+T(X(1.4),yc-10,'escape',{s:14,c:'var(--ok)',b:1});
+ o+=scaleBar(W-24-1*k,H-10,k,1);
+ s.innerHTML=o;
+}
+seg('wCase',wUI);pair('wB',wUI);pair('wD',wUI);
+
+/* ================= VENT ================= */
+function stVent(){
+ let o=R_(30,40,1180,470,'var(--paper)',{s:'var(--ink)',w:4});
+ for(let r=0;r<2;r++)for(let i=0;i<14;i++){const x=70+i*72,y=r?380:70;o+=R_(x,y,58,100,'none',{s:'var(--line)'});if((i+r)%3)o+=R_(x+10,y+15,38,70,'var(--blue)',{op:.25,rx:6})}
+ o+=R_(30,215,1180,140,'var(--bg)',{op:.6});
+ // ramp
+ o+=R_(1090,370,120,140,'var(--amberbg)',{s:'var(--amber)'})+T(1150,445,'ramp',{s:16,b:1,c:'var(--amber)'});
+ // supply grilles
+ [[200,510],[480,510],[760,510]].forEach(([x,y])=>{o+=R_(x-25,y-8,50,16,'var(--ok)')+`<path d="M${x},${y+40} L${x},${y+12}" stroke="var(--ok)" stroke-width="3" marker-end="url(#ag)"/>`});
+ o+=`<path d="M1150,560 L1150,515" stroke="var(--ok)" stroke-width="3" marker-end="url(#ag)"/>`+T(470,575,'fresh air: supply grilles and the ramp opening',{s:17,c:'var(--ok)',b:1});
+ // exhaust shafts
+ [[140,40],[700,40]].forEach(([x,y])=>{o+=R_(x-35,y-10,70,30,'var(--red)')+`<path d="M${x},${y-12} L${x},${y-36}" stroke="var(--red)" stroke-width="3" marker-end="url(#ar2)"/>`});
+ o+=T(420,22,'smoke exhaust shafts to roof level',{s:17,c:'var(--red)',b:1});
+ // jet fans
+ [[950,285],[760,285],[570,285],[380,285]].forEach(([x,y])=>{o+=R_(x-30,y-14,60,28,'var(--ink)',{rx:12})+T(x,y+6,'JF',{s:14,b:1,c:'var(--bg)',nh:1})+`<path d="M${x-36},${y} L${x-110},${y}" stroke="var(--blue)" stroke-width="3" marker-end="url(#ab)"/>`});
+ o+=`<path d="M250,285 C180,285 140,200 140,75" fill="none" stroke="var(--blue)" stroke-width="3" marker-end="url(#ab)"/>`;
+ o+=T(660,330,'jet fans push smoke along the aisle towards the shaft',{s:16,c:'var(--blue)',b:1});
+ // fire
+ o+=`<g transform="translate(640 180)"><path d="M0,30 C-25,0 -5,-10 0,-35 C10,-10 30,-5 15,30 Z" fill="var(--red)"/><path d="M2,30 C-10,12 0,5 3,-10 C10,8 16,14 10,30 Z" fill="var(--amber)"/></g>`+T(640,232,'fire',{s:15,b:1,c:'var(--red)'});
+ // escape stair
+ o+=R_(40,370,70,100,'var(--okbg)',{s:'var(--ok)',w:2})+T(75,425,'stair',{s:14,b:1,c:'var(--ok)'});
+ o+=`<path d="M360,420 C250,440 160,430 115,420" fill="none" stroke="var(--ok)" stroke-width="3" stroke-dasharray="8 5" marker-end="url(#ag)"/>`+T(250,460,'escape, upwind of the smoke',{s:15,c:'var(--ok)',b:1});
+ // CO sensor
+ [[300,200],[900,200]].forEach(([x,y])=>{o+=`<circle cx="${x}" cy="${y}" r="10" fill="var(--bg)" stroke="var(--amber)" stroke-width="3"/>`+T(x,y-16,'CO',{s:13,b:1,c:'var(--amber)'})});
+ $('stVent').innerHTML=o;
+}
+function vUI(){
+ const A=num('vA'),h=num('vH'),an=num('vN'),af=num('vF'),v=num('vV'),Vol=A*h,Qn=Vol*an,Qf=Vol*af,Sa=Qf/3600/v,c=[];
+ $('vBig').textContent=f0(Qf)+' m³/h';
+ $('vKv').innerHTML=kv([['Volume',f0(Vol)+' m³'],['Normal extract',f0(Qn)+' m³/h'],['Fire extract',f0(Qf)+' m³/h'],['Exhaust shaft area at '+f1(v)+' m/s',f2(Sa)+' m²'],['Make-up air opening at 2.5 m/s (80% of extract)',f2(Qf*0.8/3600/2.5)+' m²']]);
+ c.push(li('inf',`${an} air changes normally and ${af} in a fire for a mechanically ventilated car park`,'UK Approved Document B, 11.6; Vietnam: QCVN 06:2022 Annex D and TCVN 5687:2024 '+V));
+ if(A>3000)c.push(li('ref',`${f0(A)} m² is more than one fire compartment: give each compartment its own smoke zone and shafts`,'QCVN 13:2018, Table 4'));
+ c.push(li('inf','Split the shaft area over at least two shafts at opposite ends so one zone can extract while the other supplies','Design note'));
+ $('vChk').innerHTML=c.join('');drawVe({Sa,Sm:Qf*0.8/3600/2.5});
+}
+let VEG=null;
+function drawVe(g){
+ if(g)VEG=g;g=VEG;if(!g)return;const {s,W,H}=box('svVe');if(!W)return;
+ const a=Math.sqrt(g.Sa),b=Math.sqrt(g.Sm),k=Math.min((W-100)/(a+b+4),(H-90)/Math.max(a,b,2));
+ const x1=40,x2=x1+a*k+2*k+20,yb=H-40;
+ let o=R_(x1,yb-a*k,a*k,a*k,'var(--redbg)',{s:'var(--red)',w:3})+T(x1+a*k/2,yb-a*k/2+6,'exhaust',{s:16,b:1,c:'var(--red)'})+dimH(x1,x1+a*k,yb+22,f2(a)+' m',14,'var(--red)');
+ o+=R_(x2,yb-b*k,b*k,b*k,'var(--okbg)',{s:'var(--ok)',w:3})+T(x2+b*k/2,yb-b*k/2+6,'make-up',{s:16,b:1,c:'var(--ok)'})+dimH(x2,x2+b*k,yb+22,f2(b)+' m',14,'var(--ok)');
+ const px=x2+b*k+30;if(px+1.8*k<W)o+=`<g opacity=".6"><circle cx="${px+0.25*k}" cy="${yb-1.55*k}" r="${0.13*k}" fill="var(--ink)"/><rect x="${px+0.12*k}" y="${yb-1.4*k}" width="${0.26*k}" height="${0.75*k}" fill="var(--ink)"/><rect x="${px+0.14*k}" y="${yb-0.65*k}" width="${0.22*k}" height="${0.65*k}" fill="var(--ink)"/></g>`+T(px+0.25*k,yb+18,'1.7 m',{s:13,c:'var(--mute)'});
+ o+=T(W/2,24,'Square shafts to scale, total area for the fire rate',{s:15,c:'var(--mute)'});
+ s.innerHTML=o;
+}
+['vA','vH','vN','vF','vV'].forEach(id=>pair(id,vUI));
+
+/* ================= WATER ================= */
+function stWall(){
+ let o=`<defs><pattern id="sH5" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="var(--soil)"/><line x1="0" y1="0" x2="0" y2="10" stroke="var(--bg)" stroke-width="1.5" opacity=".5"/></pattern><pattern id="cc" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="var(--paper)"/><circle cx="4" cy="4" r="1.5" fill="var(--mute)"/><circle cx="10" cy="11" r="1" fill="var(--mute)"/></pattern></defs>`;
+ o+=R_(0,80,330,460,'url(#sH5)')+R_(0,540,1240,80,'url(#sH5)')+L_(0,80,330,80,'var(--ink)',{w:3})+T(20,70,'Ground',{s:16,a:'start',b:1});
+ // drainage board + membrane
+ o+=R_(300,80,14,450,'var(--ok)',{op:.6})+R_(314,80,8,460,'var(--red)');
+ o+=R_(322,80,60,450,'url(#cc)',{s:'var(--ink)',w:2})+T(352,300,'RC wall',{s:15,b:1,r:-90});
+ o+=R_(300,530,900,10,'var(--red)')+R_(300,540,900,10,'var(--mute)');
+ o+=R_(322,470,880,60,'url(#cc)',{s:'var(--ink)',w:2})+T(760,505,'RC raft',{s:16,b:1});
+ o+=R_(382,450,820,20,'var(--paper)',{s:'var(--mute)'})+T(760,464,'screed to falls 1:100',{s:13});
+ // water stop
+ o+=R_(346,466,12,30,'var(--blue)')+L_(358,481,470,420,'var(--blue)',{w:1.5})+T(475,415,'water stop at the kicker joint',{s:15,a:'start',c:'var(--blue)',b:1});
+ // groundwater
+ o+=L_(0,250,300,250,'var(--blue)',{w:2.5,d:'10 6'})+T(10,240,'▽ groundwater',{s:15,a:'start',c:'var(--blue)',b:1});
+ for(let y=280;y<520;y+=50)o+=`<path d="M230,${y} L290,${y}" stroke="var(--blue)" stroke-width="2" marker-end="url(#ab)"/>`;
+ for(let x=420;x<1150;x+=120)o+=`<path d="M${x},${610} L${x},${556}" stroke="var(--blue)" stroke-width="2" marker-end="url(#ab)"/>`;
+ // drainage channel & sump
+ o+=R_(400,430,40,20,'var(--bluebg)',{s:'var(--blue)'})+T(420,422,'channel',{s:13,c:'var(--blue)'});
+ o+=R_(1060,470,110,60,'var(--bluebg)',{s:'var(--blue)',w:2})+T(1115,505,'sump',{s:15,b:1,c:'var(--blue)'})+R_(1100,420,30,50,'var(--ink)',{rx:4})+T(1115,410,'pump',{s:13});
+ // labels
+ const lab=(x,y,tx,ty,t)=>L_(x,y,tx,ty,'var(--mute)',{w:1})+T(tx+(tx>x?6:-6),ty+5,t,{s:16,a:tx>x?'start':'end'});
+ o+=lab(307,150,560,130,'Drainage board and protection');o+=lab(318,190,560,170,'Waterproof membrane (Type A), lapped under the raft');
+ o+=lab(352,230,560,210,'Watertight concrete, crack width ≤ 0.2 mm (Type B)');o+=lab(700,545,700,595,'');o+=T(706,600,'Blinding and membrane under the raft',{s:16,a:'start'});
+ o+=R_(560,250,600,150,'var(--bg)',{s:'var(--line)',rx:8})+T(580,285,'Inside the basement',{s:18,a:'start',b:1})+T(580,315,'Type C option: inner block wall with a cavity,',{s:15,a:'start'})+T(580,338,'floor channels to the sump, duty and standby pumps',{s:15,a:'start'})+T(580,368,'Threshold at ramp fire doors ≥ 15 cm (QCVN 13, 2.2.1.15)',{s:15,a:'start',c:'var(--red)'});
+ $('stWall').innerHTML=o;
+}
+function dUI(){
+ const A=num('dA'),i=num('dI'),t=num('dT'),Q=A*i/3600,Vm=Q*t*60/1000,c=[];
+ $('dBig').textContent=f1(Q)+' L/s';
+ $('dKv').innerHTML=kv([['Peak inflow',f1(Q)+' L/s'],['Sump storage',f2(Vm)+' m³'],['Sump plan at 1.2 m water depth',f2(Vm/1.2)+' m²'],['Each pump (duty + standby)',f1(Q*1.2)+' L/s']]);
+ c.push(li('inf','Trench drain across the full ramp width at the bottom, and a second one at the top to catch street water','Design note'));
+ c.push(li('inf','Pumps on standby power; high-level alarm to the control room','Design note'));
+ c.push(li('ref','Rain intensity and return period from the city drainage standard',`TCVN 7957:2023 ${V}`));
+ $('dChk').innerHTML=c.join('');drawDr({Vm});
+}
+let DRG=null;
+function drawDr(g){
+ if(g)DRG=g;g=DRG;if(!g)return;const {s,W,H}=box('svDr');if(!W)return;
+ const side=Math.sqrt(g.Vm/1.2),k=Math.min((W-80)/(16+side),(H-70)/5),x0=30,yg=40,X=v=>x0+v*k,Y=v=>yg+v*k;
+ let o=L_(X(0),Y(0),X(2),Y(0),'var(--ink)',{w:3})+P_([[X(2),Y(0)],[X(12),Y(1.6)],[X(12),Y(1.9)],[X(2),Y(0.3)]],'var(--road)',{op:.9});
+ o+=L_(X(12),Y(1.6),X(14+side),Y(1.6),'var(--ink)',{w:3});
+ for(let i=0;i<5;i++)o+=`<path d="M${X(2+i*2)},${Y(-0.8)} L${X(2.6+i*2)},${Y(-0.2)}" stroke="var(--blue)" stroke-width="2" marker-end="url(#ab)"/>`;
+ o+=R_(X(11.6),Y(1.6),0.5*k,0.4*k,'var(--bluebg)',{s:'var(--blue)',w:2})+T(X(11.85),Y(2.4),'trench',{s:13,c:'var(--blue)',b:1});
+ o+=L_(X(12),Y(2.1),X(13),Y(2.1),'var(--blue)',{w:3});
+ o+=R_(X(13),Y(1.6),side*k,1.5*k,'var(--bluebg)',{s:'var(--blue)',w:3})+R_(X(13),Y(1.6+0.3),side*k,1.2*k,'var(--blue)',{op:.35});
+ o+=dimH(X(13),X(13+side),Y(3.1)+18,f2(side)+' m square',14,'var(--blue)');
+ o+=dimV(X(13+side)+14,Y(1.9),Y(3.1),'1.2 m',13,'var(--blue)','r');
+ o+=T(X(6),Y(0.6)-6,'open ramp',{s:15,b:1,r:Math.atan(0.16)*180/Math.PI});
+ o+=scaleBar(W-24-2*k,H-10,k,2);
+ s.innerHTML=o;
+}
+['dA','dI','dT'].forEach(id=>pair(id,dUI));
+
+/* ================= FIRE TRUCK ================= */
+function fUI(){
+ const h=num('fH'),Lb=num('fL'),Rw=num('fRw'),d=num('fD'),x=num('fX'),tn=$('fT').checked,sl=$('fS').checked,c=[];
+ c.push(Rw>=3.5?li('ok',`Road clear width ${f1(Rw)} m ≥ 3.5 m`,'QCVN 06:2022, 6.2.1.1'):li('bad',`Road ${f1(Rw)} m is narrower than 3.5 m`,'QCVN 06:2022, 6.2.1.1'));
+ if(h<=15)c.push(li('ok','Fire height up to 15 m: the road must come within 60 m of every point of the building footprint','QCVN 06:2022, 6.2'));
+ else{c.push(li('ref',`Fire height ${f0(h)} m > 15 m: hardstand at least 6 m wide along a whole façade (≥ ${f0(Math.max(15,Lb))} m long for apartments)`,'QCVN 06:2022, 6.2.2.2 and Table 14; other uses Tables 15 and 16'));
+  c.push(d>=2&&d<=10?li('ok',`Hardstand ${f1(d)} m from the façade, within 2 to 10 m`,'QCVN 06:2022, 6.2.2.2'):li('bad',`Hardstand ${f1(d)} m from the façade: keep it 2 to 10 m`,'QCVN 06:2022, 6.2.2.2'));}
+ c.push(x>46?(tn?li('ok',`Dead end ${f0(x)} m with a turnaround`,'QCVN 06:2022, 6.2.5'):li('bad',`Dead end ${f0(x)} m > 46 m needs a turnaround`,'QCVN 06:2022, 6.2.5')):li('ok',`Dead end ${f0(x)} m ≤ 46 m: no turnaround needed`,'QCVN 06:2022, 6.2.5'));
+ c.push(sl?li('ok','Slab under the road and hardstand designed for the fire truck, including outrigger pads','QCVN 06:2022, 6.2; loads from the local fire police '+V):li('bad','The road or hardstand sits on the basement roof: design that slab for fire truck loads','QCVN 06:2022, 6.2'));
+ c.push(li('inf','Slopes: road ≤ 1:8.3, hardstand ≤ 1:15; keep the space between hardstand and façade free of trees, posts and overhead cables','QCVN 06:2022, 6.2.4'));
+ if(h>28)c.push(li('ref','Fire height over 28 m: smoke-free stairs (N1 to N3) for the upper floors; the basement part must stay separate','QCVN 06:2022, 3.4'));
+ $('fChk').innerHTML=c.join('');drawFt({h,Lb,Rw,d,x,tn});
+}
+let FTG=null;
+function drawFt(g){
+ if(g)FTG=g;g=FTG;if(!g)return;const {s,W,H}=box('svFt');if(!W)return;
+ const bd=22,hs=g.h>15?6:0,tw=g.Lb+g.x+20,th=bd+g.d+hs+g.Rw+14,k=Math.min((W-80)/tw,(H-60)/th),x0=40,y0=24,X=v=>x0+v*k,Y=v=>y0+v*k;
+ let o='';
+ const bx=6,by=4;
+ o+=R_(X(bx-4),Y(by-2),(g.Lb+8)*k,(bd+g.d+hs+g.Rw+6)*k,'none',{s:'var(--blue)',w:3,d:'12 6'})+T(X(bx-4)+6,Y(by-2)-6,'basement outline',{s:14,a:'start',c:'var(--blue)',b:1});
+ o+=R_(X(bx),Y(by),g.Lb*k,bd*k,'var(--bldg)',{s:'var(--ink)',w:2})+T(X(bx+g.Lb/2),Y(by+bd/2),'Building, '+f0(g.h)+' m',{s:18,b:1});
+ let ry=by+bd+g.d;
+ if(hs){o+=R_(X(bx),Y(ry),g.Lb*k,hs*k,'var(--redbg)',{s:'var(--red)',w:2})+T(X(bx+g.Lb/2),Y(ry+hs/2)+5,'hardstand ≥ 6 m',{s:15,b:1,c:'var(--red)'});o+=dimV(X(bx)-12,Y(by+bd),Y(ry),f1(g.d),13,'var(--red)');ry+=hs}
+ else o+=dimV(X(bx)-12,Y(by+bd),Y(ry),f1(g.d),13,'var(--mute)');
+ const rl=g.Lb+g.x+12;o+=R_(X(0),Y(ry),rl*k,g.Rw*k,'var(--road)',{op:.85})+T(X(3),Y(ry+g.Rw/2)+5,'fire road '+f1(g.Rw)+' m',{s:14,a:'start',c:'#fff',b:1,nh:1});
+ if(g.x>0)o+=dimH(X(bx+g.Lb+6),X(bx+g.Lb+6+g.x),Y(ry+g.Rw)+18,'dead end '+f0(g.x)+' m',13,'var(--ink)');
+ if(g.tn){const ex=bx+g.Lb+6+g.x-12;o+=R_(X(ex),Y(ry+g.Rw/2-6),12*k,12*k,'var(--road)',{op:.6,s:'var(--ink)',w:1.5,d:'5 4'})+T(X(ex+6),Y(ry+g.Rw/2+6)+18,'turnaround',{s:13,b:1})}
+ // truck
+ const tx=bx+g.Lb*0.55,ty=ry+g.Rw/2;o+=R_(X(tx),Y(ty-1.25),10*k,2.5*k,'var(--red)',{rx:3})+R_(X(tx+7.6),Y(ty-1.25),2.4*k,2.5*k,'var(--ink)',{op:.4});
+ if(g.h<=15)o+=`<circle cx="${X(tx+5)}" cy="${Y(ty)}" r="${60*k}" fill="none" stroke="var(--amber)" stroke-width="2" stroke-dasharray="8 6"/>`+T(X(tx+5),Y(ty)-60*k+16,'60 m reach',{s:14,c:'var(--amber)',b:1});
+ o+=scaleBar(W-24-10*k,H-12,k,10);
+ s.innerHTML=o;
+}
+['fH','fL','fRw','fD','fX'].forEach(id=>pair(id,fUI));$('fT').addEventListener('change',fUI);$('fS').addEventListener('change',fUI);
+function stTruck(){
+ let o=`<defs><pattern id="sH6" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="var(--soil)"/><line x1="0" y1="0" x2="0" y2="10" stroke="var(--bg)" stroke-width="1.5" opacity=".5"/></pattern></defs>`;
+ const gy=160;
+ o+=R_(0,gy,1240,270,'url(#sH6)')+L_(0,gy,1240,gy,'var(--ink)',{w:3});
+ o+=R_(120,gy-6,1000,30,'var(--mute)')+R_(120,gy+24,1000,200,'var(--bldg)',{s:'var(--ink)',w:2});
+ for(let x=220;x<1100;x+=200)o+=R_(x-12,gy+24,24,200,'var(--mute)');
+ o+=car(300,gy+150,140,60)+car(700,gy+150,140,60)+T(620,gy+110,'B1 parking',{s:18,b:1});
+ // truck
+ o+=`<g transform="translate(430 ${gy-96})"><rect x="0" y="20" width="330" height="58" rx="6" fill="var(--red)"/><rect x="250" y="0" width="80" height="78" rx="8" fill="var(--red)"/><rect x="262" y="10" width="56" height="28" fill="var(--bg)" opacity=".8"/><rect x="20" y="6" width="220" height="10" fill="var(--mute)"/><circle cx="60" cy="86" r="16" fill="var(--ink)"/><circle cx="110" cy="86" r="16" fill="var(--ink)"/><circle cx="290" cy="86" r="16" fill="var(--ink)"/><rect x="-30" y="70" width="12" height="20" fill="var(--ink)"/><rect x="-44" y="88" width="40" height="8" fill="var(--amber)"/></g>`;
+ for(const x of [490,540,720])o+=`<path d="M${x},${gy-34} L${x},${gy-6}" stroke="var(--red)" stroke-width="4" marker-end="url(#ar2)"/>`;
+ o+=`<path d="M406,${gy-24} L406,${gy-6}" stroke="var(--amber)" stroke-width="4" marker-end="url(#aa)"/>`+T(400,gy-40,'outrigger pad load',{s:15,a:'end',c:'var(--amber)',b:1});
+ o+=T(860,gy-60,'wheel loads',{s:15,a:'start',c:'var(--red)',b:1});
+ o+=dimV(1150,gy-6,gy+24,'slab',13,'var(--ink)','r');
+ o+=T(620,410,'Roof slab, beams and columns sized for the fire truck plus soil and finishes; waterproof it as a roof',{s:16,c:'var(--mute)'});
+ $('stTruck').innerHTML=o;
+}
+
+/* ================= SOURCE CHECK ================= */
+const CK=[
+ ['Extended basement: floors below ground with 6 m clear all round for fire tender movement.','Indian development rule. Vietnam sets no such strip; the basement may reach close to the boundary inside the red line, and the fire road may run over its roof if the slab carries it (QCVN 06:2022, 6.2).','for'],
+ ['Top slab flush with ground, designed for fire tender load, with mechanical ventilation.','Same intent in Vietnam: slab under a fire road or hardstand carries the truck (QCVN 06:2022, 6.2). Load value from the fire police.','ver'],
+ ['Sunken courtyard up to 3 m deep as a light well.','Indian rule. No depth limit in Vietnam; drainage and flood level govern.','for'],
+ ['A semi-basement is half below ground.','Vietnam: at least half its height above planned ground (QCVN 06:2022, 1.4.59); more than half below makes it a basement (1.4.57).','fix'],
+ ['Basement not used for residential purposes.','Correct. No F1.1, F1.2 or F1.3 rooms in basements or semi-basements (QCVN 06:2022, 3.1.6).','ok'],
+ ['Storage of non-combustible goods, strong rooms, plant, parking.','Correct as a list of usual uses. F5 rooms of hazard class A or B are banned (3.1.6); from 2027 storage rooms in car parks ≤ 50 m² each (QCVN 07-11:2026).','ok'],
+ ['Front margin 4.5 m, side and rear 3 m beyond the building line.','Indian rule. Vietnam: stay inside the red line; no fixed margin. City rules add details (HCMC ramp edge ≥ 0.3 m from boundary).','for'],
+ ['Every part at least 2.4 m high to the underside of the slab.','Indian rule. Vietnam: 2.0 m (QCVN 04:2021, TCVN 13967:2024); garages vehicle + 0.2 m and ≥ 2.0 m today (QCVN 13:2018), 2.2 m to the lowest obstruction from 30 Mar 2027 (QCVN 07-11:2026).','fix'],
+ ['Ceiling 0.9 to 1.2 m above average surrounding ground.','Indian rule. Vietnam classifies by half height (QCVN 06:2022, 1.4.57); HCMC caps house ground floors at 1.2 m above natural ground.','for'],
+ ['Walls and floors watertight with damp proofing.','Good practice; no national basement waterproofing standard. Specify Type A, B or C protection (BS 8102:2022).','ok'],
+ ['Basement access separate from the main and alternative stairs of upper floors.','Correct. QCVN 06:2022, 3.2.2: direct exit outside, separate from the shared stair, or the alternatives in 3.2.2 a.','ok'],
+ ['One-way ramp 3.0 m and two-way 6.0 m for cars; 4.5/9.0 m light trucks; 6.0/12.0 m heavy vehicles.','Indian NBC. Vietnam from 30 Mar 2027: aisles 4 m one-way, 6 m two-way, 7 m curved two-way (QCVN 07-11:2026, 2.5.3.1).','for'],
+ ['Ramp slope at most 1 in 8.','Indian NBC. Vietnam: 18% straight covered, 13% curved, 10% open (QCVN 13:2018, 2.2.1.28; QCVN 07-11:2026, 2.5.5).','fix'],
+ ['Flat of 6 m after 40 m of continuous ramp.','Indian guidance; no Vietnamese rule. Useful on long ramps.','for'],
+ ['Fire engine ramp to a podium 7.5 m wide at 1 in 10.','Indian rule. Vietnam: fire road ≥ 3.5 m wide, slope ≤ 1:8.3 (QCVN 06:2022, 6.2.1.1 and 6.2.4).','fix'],
+ ['Garage fire compartment 3,000 m² per floor.','Correct for underground garages (QCVN 13:2018, Table 4; QCVN 07-11:2026, 2.7.3.1).','ok'],
+ ['Ramps used as exits need a 0.8 m walkway; two dispersed exits per garage compartment floor.','Correct (QCVN 13:2018, 2.2.1.28 c). From 2027 an escape ramp is ≤ 1:6.','ok'],
+ ['Two exits from basements over 300 m² or with more than 15 people.','Correct: QCVN 06:2022, 3.2.6.1 e.','ok'],
+ ['Basement exits through a shared stair with a separate outside exit and a Type 1 fire wall.','Correct: QCVN 06:2022, 3.2.2 a.','ok'],
+ ['Underground garage: 20 m from a dead end, 40 m between exits.','Correct (QCVN 13:2018, Table 3; QCVN 07-11:2026, Table 1).','ok'],
+ ['Rooms with 6 to 15 people may use paragraph d) 3.2.13 of QCVN 06:2021.','QCVN 06:2021 was replaced by QCVN 06:2022 and Amendment 1:2023. Check the new clause number.','ver'],
+ ['Straight covered ramps ≤ 18%, curved ≤ 13%, open ≤ 10%; cross slope ≤ 6%; walkway 0.8 m.','Correct (QCVN 13:2018, 2.2.1.28).','ok'],
+ ['Linear ramp table: one-way 3.0 m (4.0), two-way 4.5 m (6.0); curved radii 7.0 m and 8.25 m.','From a design guide whose origin is not stated. Two-way 4.5 m is too narrow for Vietnam from 2027 (6 m straight, 7 m curved).','for'],
+ ['Fire lobbies with positive pressure at stairs and lifts in garages with 2 or more basements.','Matches QCVN 13:2018 wording; confirm the clause.','ver'],
+ ['Ramp separation: walls EI 90, columns EI 60 underground; EI 45, EI 30 above ground.','Not confirmed in the official text. Check QCVN 13:2018 and QCVN 06:2022 Table 4.','ver'],
+ ['Lobby at least 1.5 m deep; doors close automatically; no lobby before a non-escape ramp in a one-level basement.','Matches QCVN 13:2018 wording; confirm the clause.','ver'],
+ ['Entry, roofing (no box gutters, Colorbond) and floors set down 100 mm.','Off topic: copied from an Australian housing guideline. Not a Vietnamese rule and not about basements.','for'],
+ ['Fire roads: mixed-use buildings take the larger requirement; F1.3 parts by Table 15 and 6.2.2.3.','Correct in substance (QCVN 06:2022, 6.2.2). Apartments above 15 m: hardstand 6 m wide, 2 to 10 m from a whole façade.','ok'],
+ ['Returning roads and turnaround ("bãi quay xe") past 46 m; road within 60 m of the building.','Correct: QCVN 06:2022, 6.2.5 (46 m) and 6.2 (60 m up to 15 m fire height).','ok'],
+ ['Dispersed exits at least half the diagonal apart (figures).','Matches QCVN 06 figures; confirm the 2022 clause number.','ver'],
+ ['Fire control room on the entrance floor.','Same intent in Vietnam; QCVN 06 also allows the first basement with a direct exit outside. Confirm the clause.','ver'],
+ ['Horizontal exits: 1 h fire door, ramps 1 in 10, no steps.','Indian NBC. Vietnam: a door to another fire compartment on the same floor counts as an exit (QCVN 06:2022, 3.2.1); door ratings by Table 4.','for'],
+ ['Emergency stair 1,250 mm wide, tread 250 mm, riser ≤ 190 mm, ≤ 15 risers; handrail 1.0 to 1.2 m; balusters 150 mm.','Indian NBC. Vietnam: riser ≤ 220 mm, tread ≥ 250 mm, 3 to 18 risers per flight, width by occupancy; balusters tighter in apartments.','for'],
+ ['Spiral stair at least 1,500 mm in diameter; steel stair only inside a 2 h enclosure.','Indian NBC. QCVN 06 does not accept spiral stairs as escape stairs except in limited cases; check 3.4.','ver']
+];
+const ST={ok:['Correct','ok'],fix:['Replaced','fix'],for:['Foreign rule','up'],ver:['Verify','ver']};
+function ckUI(f){f=f||'all';$('ckB').innerHTML=CK.filter(r=>f==='all'||r[2]===f).map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td><span class="st ${ST[r[2]][1]}">${ST[r[2]][0]}</span></td></tr>`).join('')}
+seg('ckF',ckUI);
+
+/* ================= CHECKLIST ================= */
+const CL=['Storey classified (basement or semi-basement) from the planned ground level','No residential, hotel, nursery or care rooms below ground','Clear height to the lowest obstruction on every level','Number of basements against QCVN 06 scope (3) and the garage limit','Basement inside the red line; neighbour protection and survey','Fire compartments ≤ 3,000 m² per garage floor','Two dispersed exits per storey over 300 m² or 15 people; travel distances','Basement stairs separate from upper-floor stairs at ground level','Pressurised fire lobbies at stairs and lifts (2+ basements)','Ramps: slope, transitions, width, walkway, number of ramps','Sprinklers, smoke exhaust, make-up air, CO detection','Waterproofing type, water stops, sump and pumps on standby power','Ramp crest and openings above flood level','Basement roof slab designed for fire truck loads where the road crosses it','Firefighting lift where the lowest basement is deeper than 9 m'];
+function clUI(){const s=store.get('bs-cl',{});$('cl').innerHTML=CL.map((t,i)=>`<li><label><input type="checkbox" data-i="${i}" ${s[i]?'checked':''}> ${esc(t)}</label></li>`).join('');}
+$('cl').addEventListener('change',e=>{const s=store.get('bs-cl',{});s[e.target.dataset.i]=e.target.checked;store.set('bs-cl',s)});
+
+/* ================= QUIZ ================= */
+const QZ=[
+ ['A storey is 3.3 m high and its floor is 1.8 m below planned ground. Under QCVN 06:2022 it is…',['A semi-basement','A basement','An ordinary storey','Depends on the ceiling'],1,'More than half (1.65 m) is below ground: basement, clause 1.4.57.'],
+ ['When does a basement storey need two exits?',['Always','Over 300 m² or more than 15 people','Over 1,000 m²','Only for car parks'],1,'QCVN 06:2022, 3.2.6.1 e.'],
+ ['May apartments be placed in a semi-basement?',['Yes, with windows','No','Only duplex lower floors','Yes, in houses'],1,'Clause 3.1.6 bans F1.1, F1.2 and F1.3 rooms in basements and semi-basements.'],
+ ['Steepest straight covered car ramp in Vietnam?',['12.5%','13%','15%','18%'],3,'QCVN 13:2018, 2.2.1.28 a. The PDF\'s 1 in 8 is Indian.'],
+ ['Maximum floor area of one underground garage fire compartment?',['1,500 m²','2,000 m²','3,000 m²','5,000 m²'],2,'QCVN 13:2018, Table 4.'],
+ ['Longest walk to an exit in an underground garage, with exits both ways?',['20 m','25 m','40 m','60 m'],2,'QCVN 13:2018, Table 3. 20 m from a dead end.'],
+ ['From 30 Mar 2027, minimum clear height in a car park?',['2.0 m','2.2 m','2.4 m','2.6 m'],1,'QCVN 07-11:2026, 2.2.3. The PDF\'s 2.4 m is Indian.'],
+ ['The basement exit may pass through the shared stair if…',['The stair is pressurised','It has a separate outside exit and a solid Type 1 fire wall','The building is under 15 m','Never'],1,'QCVN 06:2022, 3.2.2 a.'],
+ ['A dead-end fire road needs a turnaround when longer than…',['30 m','46 m','60 m','150 m'],1,'QCVN 06:2022, 6.2.5.'],
+ ['Apartment building, lowest basement 10.5 m deep. What follows?',['Nothing','A firefighting lift in each fire compartment','A second ramp','A sunken court'],1,'QCVN 04:2021, 2.4.3: deeper than 9 m.'],
+ ['How many basements does QCVN 06:2022 cover before extra measures are needed?',['2','3','5','No limit'],1,'Clauses 1.1.2 and 1.1.3: 4 or more need extra fire safety measures.'],
+ ['Two exits are 30 m apart in a 60 × 40 m floor. Are they dispersed?',['Yes','No: less than half the 72 m diagonal','Only with sprinklers','Only in garages'],1,'L must be at least D/2 = 36 m.']
+];
+let qi=0,qs=0;
+function quiz(){const q=QZ[qi];$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;$('qP').style.width=(100*qi/QZ.length)+'%';$('qQ').textContent=q[0];$('qF').innerHTML='';$('qNext').hidden=true;$('qNext').textContent='Next question';
+ $('qO').innerHTML=q[1].map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}
+$('qO').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=QZ[qi],i=+b.dataset.i;$('qO').querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===q[2])x.classList.add('right')});if(i===q[2])qs++;else b.classList.add('wrong');$('qF').innerHTML=`<div class="fb"><b>${i===q[2]?'Correct.':'Not quite.'}</b> ${esc(q[3])}</div>`;$('qNext').hidden=false});
+$('qNext').addEventListener('click',()=>{qi++;if(qi>=QZ.length){$('qP').style.width='100%';$('qN').textContent='Finished';$('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;$('qO').innerHTML='';$('qF').innerHTML='';$('qNext').hidden=false;$('qNext').textContent='Start again';qi=-1;qs=0;return}quiz()});
+
+/* ================= RESTORE ================= */
+{const a=store.get('bs-se',null);if(a){setPair('sN',a.n);setPair('sF',a.F1);setPair('sF2',a.F2);setPair('sS',a.S);setPair('sM',a.M);setPair('sR',a.R);setPair('sG',a.G);setPair('sW',a.W);segSet('sUse',a.u)}
+ const b=store.get('bs-pl',null);if(b){setPair('pW',b.W);setPair('pD',b.D);setPair('pF',b.F);setPair('pS',b.S);setPair('pO',b.O);setPair('pL',b.n);segSet('pMode',b.m)}
+ const c=store.get('bs-es',null);if(c){setPair('eL',c.L);setPair('eW',c.W);setPair('eP',c.P);segSet('eX',c.ex);$('eSp').checked=c.sp}}
+
+/* ================= TABS ================= */
+const NAMES=['types','section','plot','ramp','escape','stairs','vent','water','firetruck','intl','check','docs','quiz'];
+function redraw(){drawTy();drawSe();drawPl();drawRa();drawCu();drawEs();drawSt();drawCw();drawVe();drawDr();drawFt()}
+function show(id){if(!NAMES.includes(id))id='types';document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);requestAnimationFrame(redraw)}
+window.show=show;
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const ro=new ResizeObserver(()=>requestAnimationFrame(redraw));['svTy','svSe','svPl','svRa','svCu','svEs','svSt','svCw','svVe','svDr','svFt'].forEach(i=>ro.observe($(i)));
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+stTypes();stMap();stCore();stLob();stVent();stWall();stTruck();
+tyUI();seUI();plUI();rUI();cUI();eUI();kUI();wUI();vUI();dUI();fUI();ckUI();clUI();quiz();show(location.hash.slice(1)||'types');
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>

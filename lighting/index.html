@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Architectural lighting design explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical design-office guide; calm, exact, no hype.
+   IDEA: a lighting designer's drawing sheet: plans, sections and elevations that relight as the numbers change.
+   PICTURE: live room plan with luminaire grid and illuminance map; live beam section; live daylight section; live facade, landscape and scene drawings.
+   COLOUR and TYPE: drawing-sheet white, ink, statutory red, construction blue, warm light amber; Arial 23px, same family as the series.
+   LAYOUT: full width; room calculator first; wrapped tabs for beams, daylight, basics, layers, colour, spaces, facade, landscape, controls, human-centric, emergency, source check, documents, quiz. */
+
+
+
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}h3{font-size:25px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 21px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+@media(max-width:600px){#fig{height:360px}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:21px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:88px;font:21px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.tog{display:flex;gap:10px;align-items:center;font-size:21px;min-height:44px;cursor:pointer}.tog input{width:22px;height:22px;accent-color:var(--red)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.btn{font:bold 20px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(51px,5vw,74px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:21px}
+.fact b{display:block;font-size:17px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.hint{margin-top:12px;padding:12px 14px;border-radius:8px;background:var(--bluebg);font-size:21px}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:23px;margin-bottom:6px}.term p{font-size:21px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+td[data-r]{cursor:pointer;font-weight:bold;font-size:25px;white-space:nowrap}
+td[data-r]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+td.v0{color:var(--ok)}td.v3,td.v4{color:var(--amber);background:var(--amberbg)}td.v6{color:var(--red);background:var(--redbg)}
+td.hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fact.w{border-color:var(--red);background:var(--redbg)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:21px}.cmp thead th:first-child{width:22%}
+.bars{display:grid;gap:10px;margin-top:10px}.bar{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px}.bar div{background:var(--paper);border-radius:4px;overflow:hidden}.bar span{display:block;height:34px;line-height:34px;padding:0 10px;color:#fff;font-weight:bold;white-space:nowrap;background:var(--blue)}.bar span.x{background:var(--amber)}
+.tl{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl li{position:relative;padding:22px 16px 0 0}.tl li::before{content:"";position:absolute;top:-13px;left:0;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--ink)}.tl li.now::before{background:var(--red);border-color:var(--red)}
+.tl b{display:block;font-size:21px}.tl span{font-size:20px;color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:14px 34px;margin:14px 0 6px;padding:0;list-style:none;counter-reset:f}
+.flow li{counter-increment:f;position:relative;flex:1 1 200px;border:2px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:20px;background:var(--bg)}
+.flow.house li{border-top-color:var(--red)}.flow.plan li{border-top-color:var(--ok)}
+.flow li b{display:block;font-size:21px;margin-bottom:4px}.flow li b::before{content:counter(f) ". "}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-28px;top:50%;transform:translateY(-50%);font-size:28px;color:var(--mute)}
+@media(max-width:700px){.flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-30px;transform:none}.flow{gap:34px}}
+.check{list-style:none;padding:0;margin:10px 0}.check li{border-bottom:1px solid var(--line)}.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;font-size:21px}.check input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.tag{font-size:15px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+.codes td,.codes th{text-align:left;font-size:20px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:30px;margin:34px 0 10px}
+.lays{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:22px;margin-top:18px}
+.lay{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}.lay h3{margin-bottom:4px}.lay .fig{height:400px;margin:10px 0}
+.lay dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:20px}.lay dt{color:var(--mute)}.lay dd{margin:0;font-weight:bold}
+.lay ul{font-size:20px;margin:10px 0 0}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:23px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}.lk li:last-child{border:0}
+.tpls{display:grid;gap:12px}.tpls details{border:1px solid var(--line);border-radius:10px;padding:0 16px}.tpls summary{cursor:pointer;font-weight:bold;padding:14px 0;min-height:44px}
+.tpls pre{white-space:pre-wrap;font:20px/1.6 Arial,sans-serif;background:var(--paper);padding:14px;border-radius:8px;margin:0 0 10px}.tpls .btn{margin-bottom:14px}
+.mini table{font-size:18px}.mini th,.mini td{padding:6px 8px}.mini td[data-r]{font-size:21px}
+.note{border-left:6px solid var(--blue);background:var(--bluebg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.warn{border-left:6px solid var(--amber);background:var(--amberbg);padding:16px 18px;border-radius:6px;margin-top:20px}
+.flag{display:inline-block;font-size:16px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+ul{padding-left:24px;margin:8px 0}li{margin:4px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
+.zones{display:grid;gap:14px}
+.zone{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.zone h3{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.key{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:21px}
+.k1{background:var(--red)}.k2{background:var(--amber)}.k3{background:var(--blue)}.k4{background:var(--ink);color:var(--bg)}
+.steps{list-style:none;padding:0;margin:20px 0 0;border-left:4px solid var(--line)}
+.steps li{position:relative;padding:0 0 26px 28px}
+.steps li::before{content:"";position:absolute;left:-13px;top:4px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--red)}
+.quiz{max-width:900px}
+.q{font-size:28px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:23px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:20px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+@media(max-width:600px){body{font-size:21px}.big{font-size:51px}th,td{padding:8px}td[data-r]{font-size:21px}}
+@media(prefers-reduced-motion:reduce){.progress div{transition:none}}
+
+[hidden]{display:none!important}
+.ctl label.tog{justify-content:flex-start;font-weight:normal;margin:0}
+@media(min-width:1101px){.fa{position:sticky;top:76px}}
+.bar div span,.pair .tr span{color:light-dark(#fff,#0b0f14)!important}
+.gauge{display:grid;gap:8px;margin:12px 0}.gauge .bar{grid-template-columns:minmax(0,170px) minmax(0,1fr)}
+.bar span.r{background:var(--red)}.bar span.g{background:var(--ok)}.bar span.k{background:var(--mute)}
+.formula{font-size:clamp(23px,2.4vw,32px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+.formula sub{font-size:.65em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 6px}.frac span:first-child{border-bottom:2px solid currentColor;padding:0 6px}.frac span:last-child{padding:0 6px}
+.work{font-size:21px;background:var(--bg);border-left:6px solid var(--blue);padding:12px 16px;margin:10px 0;border-radius:4px}
+.work code{font:21px Arial,sans-serif;font-weight:bold}
+td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
+.heat td[data-t]{cursor:pointer;font-size:22px}.heat td[data-t]:hover{outline:2px solid var(--blue);outline-offset:-2px}
+.heat td[data-t]:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tblpick{margin:0 0 14px}
+.st{font-size:16px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:21px}.src td:last-child{white-space:nowrap}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:16px}
+.cnt ul{list-style:none;padding:0;margin:0}.cnt li{padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative;font-size:21px}
+.cnt li::before{position:absolute;left:4px;top:8px;font-weight:bold;font-size:25px}
+.cnt .yes li::before{content:"✓";color:var(--red)}.cnt .no li::before{content:"✕";color:var(--ok)}
+.pair{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr);gap:12px;align-items:center;font-size:20px;margin:8px 0}
+.pair .tr{display:grid;gap:3px}.pair .tr div{background:var(--paper);border-radius:4px;overflow:hidden}
+.pair .tr span{display:block;height:24px;line-height:24px;padding:0 8px;color:#fff;font-weight:bold;font-size:17px;white-space:nowrap}
+.sel{font:21px Arial,sans-serif;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px;margin-top:18px}
+.why{font-size:18px;color:var(--mute)}
+.fact b:not(.ft){display:inline;font-size:inherit;color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.stk th,.stk td{padding:6px 8px;font-size:18px}.stk td input{width:100%;min-width:80px}.stk .sel{min-width:170px}.stk .btn{padding:6px 12px}
+.gfat td,.gfat th{font-size:20px}
+.btn:disabled{opacity:.45;cursor:default}
+
+
+.sib{font-size:20px;margin:14px 0 0}
+#fcA .ctl,#fcX .ctl,#fcM .ctl{margin-bottom:10px}
+#fcA input,#fcX input,#fcM input{height:36px}
+.gauge .bar>span:first-child{font-size:18px}
+
+
+/* ---- this page ---- */
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:20px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.chk li i{font-style:normal;font-weight:bold;font-size:23px;line-height:1.2}
+.chk li.ok{border-color:var(--ok)}.chk li.ok i{color:var(--ok)}
+.chk li.bad{border-color:var(--red);background:var(--redbg)}.chk li.bad i{color:var(--red)}
+.chk li.ref{border-color:var(--amber)}.chk li.ref i{color:var(--amber)}
+.chk li.inf{border-color:var(--blue)}.chk li.inf i{color:var(--blue)}
+.chk small{display:block;color:var(--mute);font-size:16px}
+.sel2{font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dims{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:20px;color:var(--mute);margin:6px 0 12px}.dims b{color:var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-bottom:8px}.card ul{font-size:21px;margin:0}.card p{font-size:21px}
+.card .fix{border-left:4px solid var(--red);padding:6px 10px;background:var(--redbg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:20px;border-radius:4px;margin-top:10px}
+.cnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:10px 0 16px}
+.cn{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper)}
+.cn b{display:block;font-size:clamp(34px,3.4vw,48px);line-height:1.05;color:var(--blue)}.cn span{font-size:17px;color:var(--mute)}
+.cn.acc b{color:var(--red)}
+.hrow td:first-child{text-align:left;font-weight:bold}.hrow td{font-size:20px}.hrow td:nth-child(2){white-space:nowrap;font-weight:bold}.hrow td:nth-child(3),.hrow td:nth-child(4){text-align:left}
+.hrow tr.on td{background:var(--bluebg)}
+#elev,#pl{touch-action:pan-y}
+.fig.short{height:clamp(340px,50vh,540px)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}
+.unit{white-space:nowrap}
+.ctl>input[type=range]{width:100%;display:block}
+.bar>.bl{font-style:normal;font-size:18px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:normal}.stack td:empty{display:none}}
+
+.cnum{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.cn b{font-size:clamp(28px,2.6vw,37px)}
+#lay button{flex:0 1 auto}
+.chk li span{min-width:0}
+.check .tag{margin-left:4px}
+#sBars .bar,#stBars .bar{grid-template-columns:minmax(0,230px) minmax(0,1fr)}
+#sBars .bar em b{font-size:17px}
+
+/* tabs: all visible, wrapping, no scroll bar */
+nav.tabs{flex-wrap:wrap;overflow-x:visible;gap:0 2px;padding-top:4px;padding-bottom:2px}
+nav.tabs button{padding:10px 12px 8px;font-size:19px}
+
+
+/* ---- lighting page ---- */
+:root{--glow:light-dark(#f5b700,#ffd24a);--night:light-dark(#18233a,#0b1220);--sky:light-dark(#cfe6f7,#1b3550)}
+.big.sm{font-size:clamp(40px,4vw,60px)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:20px;margin:10px 0}.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:bold;text-align:right;white-space:nowrap}
+.svgfoot{font-size:18px;color:var(--mute);margin-top:6px}
+.fig.short{height:clamp(260px,36vh,380px)}
+.fig.night{background:var(--night)}
+.tech{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px;margin-top:16px}
+.tc{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
+.tc svg{display:block;width:100%;height:200px;background:var(--night)}
+.tc.day svg{background:var(--paper)}
+.tc div{padding:12px 16px}.tc h3{font-size:23px;margin-bottom:4px}.tc p{font-size:20px;color:var(--mute);margin:0}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.sw button{font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
+.sw button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cctbar{height:28px;border-radius:6px;background:linear-gradient(90deg,#ff8a1f,#ffb46b 20%,#ffd9b0 38%,#fff1e0 52%,#f4f4ff 72%,#d6e2ff);margin:6px 0 2px;border:1px solid var(--line)}
+.tickrow{display:flex;justify-content:space-between;font-size:16px;color:var(--mute)}
+.sc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px;margin:8px 0 14px}
+.chan{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 60px;gap:10px;align-items:center;font-size:19px;margin:6px 0}
+.chan output{font-weight:bold;text-align:right}
+.mono{font-variant-numeric:tabular-nums}
+.pill{display:inline-block;border-radius:999px;padding:2px 12px;font-size:17px;font-weight:bold}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.bad{background:var(--redbg);color:var(--red)}.pill.mid{background:var(--amberbg);color:var(--amber)}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:18px 0 0}
+.hero a{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-left:6px solid var(--glow);border-radius:8px;padding:10px 14px;background:var(--bg);font-size:19px}
+.hero a b{display:block;font-size:21px}
+.hero a:hover{border-color:var(--ink)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker><marker id="ak" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--glow)"/></marker><radialGradient id="gl"><stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset=".45" stop-color="#f5b700" stop-opacity=".45"/><stop offset="1" stop-color="#f5b700" stop-opacity="0"/></radialGradient><linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a" stop-opacity=".75"/><stop offset="1" stop-color="#ffe27a" stop-opacity=".08"/></linearGradient><linearGradient id="up" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd76a" stop-opacity=".85"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></linearGradient></defs></svg>
+<header>
+ <div class="wrap">
+  <h1>Architectural lighting design explorer</h1>
+  <p>Size the lighting for a room with the lumen method, space downlights by beam angle, check daylight, power density and glare, choose colour temperature and rendering, plan facade and landscape lighting, and set up controls and human-centric schedules. Every figure is the Vietnamese rule in force on 6 Dec 2026, with the rule already issued for 2027 beside it, and international guidance (ISO/CIE, CIE, IES) where Vietnam has none.</p>
+  <div class="chips"><span class="chip">TCVN 7114-1:2008 (ISO 8995-1) indoor workplaces</span><span class="chip">QCVN 09:2017/BXD energy efficiency (in force)</span><span class="chip">QCVN 04-3:2026/BXD (from 1 Feb 2027)</span><span class="chip">QCVN 22:2016/BYT workplace lighting</span><span class="chip">TCVN 13456:2022 emergency lighting</span><span class="chip">QCVN 06:2022/BXD fire safety</span><span class="chip">QCVN 07-7:2016/BXD urban lighting</span><span class="chip">CIE 150:2017 obtrusive light</span><span class="chip">CIE S 026:2018 melanopic</span></div>
+  <div class="hero">
+   <a href="#calc"><b>Room lux calculator</b>Lumen method, layout, power density check</a>
+   <a href="#beam"><b>Downlight spacing</b>Beam angle, spot size, uniformity</a>
+   <a href="#day"><b>Daylight factor</b>Window, sky angle, room depth</a>
+   <a href="#facade"><b>Facade lighting</b>Luminance by zone, floodlight count</a>
+   <a href="#ctrl"><b>Controls and scenes</b>DALI, sensors, energy saved</a>
+   <a href="#hcl"><b>Human-centric</b>Melanopic light through the day</a>
+  </div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Sister pages: <a href="../architecture-design/" target="_blank" rel="noopener noreferrer">Architecture Design Explorer</a>, <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation and Orientation</a>, <a href="../unit-design/" target="_blank" rel="noopener noreferrer">Apartment Unit Design</a>, <a href="../kitchen/" target="_blank" rel="noopener noreferrer">Kitchen</a>, <a href="../bathroom/" target="_blank" rel="noopener noreferrer">Bathroom</a>, <a href="../lowrise/" target="_blank" rel="noopener noreferrer">Low-rise Building</a>, <a href="../components/" target="_blank" rel="noopener noreferrer">Building Components</a>, <a href="../siteplan/" target="_blank" rel="noopener noreferrer">Site Plan</a>, <a href="../parking/" target="_blank" rel="noopener noreferrer">Parking</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="calc" aria-selected="true">Room lux calculator</button>
+ <button role="tab" data-tab="beam" aria-selected="false">Downlight spacing</button>
+ <button role="tab" data-tab="day" aria-selected="false">Daylight</button>
+ <button role="tab" data-tab="basics" aria-selected="false">Light basics and glare</button>
+ <button role="tab" data-tab="layers" aria-selected="false">Layers and schemes</button>
+ <button role="tab" data-tab="color" aria-selected="false">Colour temperature and CRI</button>
+ <button role="tab" data-tab="spaces" aria-selected="false">Interior spaces</button>
+ <button role="tab" data-tab="facade" aria-selected="false">Facade and exterior</button>
+ <button role="tab" data-tab="land" aria-selected="false">Landscape</button>
+ <button role="tab" data-tab="ctrl" aria-selected="false">Controls and scenes</button>
+ <button role="tab" data-tab="hcl" aria-selected="false">Human-centric and trends</button>
+ <button role="tab" data-tab="emerg" aria-selected="false">Emergency lighting</button>
+ <button role="tab" data-tab="check" aria-selected="false">Source check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Documents</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ CALC ============ -->
+<section class="tab on" id="calc" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figP"><svg id="svP" role="img" aria-label="To-scale room plan with luminaire grid and illuminance map"></svg></div>
+   <div class="legend"><span><b style="background:var(--glow)"></b>Luminaire</span><span><b style="background:linear-gradient(90deg,#24324a,#f5b700,#fff6c8)"></b>Direct illuminance, dark to bright</span><span><i style="color:var(--blue)"></i>Spacing</span></div>
+   <div class="fig short" id="figS" style="margin-top:14px"><svg id="svS" role="img" aria-label="Room section with mounting height and work plane"></svg></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="cRoom">Space type <span>TCVN 7114-1 / ISO 8995-1</span></label><select class="sel" id="cRoom"></select></div>
+   <div class="ctl"><label for="cL">Room length <span>m</span></label><div class="row"><input type="range" id="cL" min="2" max="40" step="0.5" value="9"><input type="number" id="cLN" min="2" max="40" step="0.5" value="9" aria-label="Room length"></div></div>
+   <div class="ctl"><label for="cW">Room width <span>m</span></label><div class="row"><input type="range" id="cW" min="2" max="30" step="0.5" value="6"><input type="number" id="cWN" min="2" max="30" step="0.5" value="6" aria-label="Room width"></div></div>
+   <div class="ctl"><label for="cH">Mounting height of luminaires <span>m</span></label><div class="row"><input type="range" id="cH" min="2.4" max="12" step="0.1" value="3.0"><input type="number" id="cHN" min="2.4" max="12" step="0.1" value="3.0" aria-label="Mounting height"></div></div>
+   <div class="ctl"><label for="cP">Work plane height <span>m</span></label><div class="seg" id="cP"><button data-v="0.8" aria-pressed="true">0.80 desk</button><button data-v="0.75" aria-pressed="false">0.75 table</button><button data-v="0.9" aria-pressed="false">0.90 counter</button><button data-v="0" aria-pressed="false">0 floor</button></div></div>
+   <div class="ctl"><label for="cRef">Reflectances <span>ceiling / wall / floor</span></label><select class="sel" id="cRef"><option value="0">70 / 50 / 20 light</option><option value="1">70 / 30 / 20 typical office</option><option value="2">50 / 30 / 20 medium</option><option value="3">30 / 10 / 10 dark or open ceiling</option></select></div>
+   <div class="ctl"><label for="cLum">Luminaire</label><select class="sel" id="cLum"></select></div>
+   <div class="ctl"><label for="cF">Lumens per luminaire <span>lm</span></label><div class="row"><input type="range" id="cF" min="300" max="30000" step="50" value="3600"><input type="number" id="cFN" min="300" max="30000" step="50" value="3600" aria-label="Lumens"></div></div>
+   <div class="ctl"><label for="cWt">Watts per luminaire <span>W</span></label><div class="row"><input type="range" id="cWt" min="3" max="250" step="1" value="30"><input type="number" id="cWtN" min="3" max="250" step="1" value="30" aria-label="Watts"></div></div>
+   <div class="ctl"><label>Maintenance factor</label><div class="seg" id="cMF"><button data-v="0.8" aria-pressed="true">0.80 clean</button><button data-v="0.7" aria-pressed="false">0.70 normal</button><button data-v="0.6" aria-pressed="false">0.60 dirty</button></div></div>
+   <div class="result">
+    <div class="why">Luminaires needed</div>
+    <div class="big" id="cN">0</div>
+    <div class="verdict" id="cV"></div>
+    <div class="facts" id="cFacts"></div>
+   </div>
+  </div>
+  <div class="ta">
+   <h2 class="sub">How the lumen method works</h2>
+   <div class="formula">N = <span class="frac"><span>E × A</span><span>Φ × UF × MF</span></span> &nbsp;&nbsp; RI = <span class="frac"><span>L × W</span><span>H<sub>m</sub> × (L + W)</span></span></div>
+   <div class="work" id="cWork"></div>
+   <p class="lead">E is the maintained illuminance the space needs, A the floor area, Φ the lumens of one luminaire, UF the utilisation factor read from the luminaire's table at the room index RI, and MF the maintenance factor for dirt and lumen depreciation. H<sub>m</sub> is the height of the luminaires above the work plane. The UF values used here are typical of a recessed LED panel <span class="flag">Verify</span>: for a real design use the manufacturer's UF table or a DIALux or Relux model.</p>
+   <h2 class="sub">Target values by space</h2>
+   <p class="lead">Maintained illuminance E<sub>m</sub>, unified glare rating limit UGR<sub>L</sub> and minimum colour rendering R<sub>a</sub> from TCVN 7114-1:2008 (identical to ISO 8995-1:2002). The lighting power density limit is QCVN 09:2017/BXD Table 2.5; QCVN 04-3:2026/BXD Table 7 keeps the same numbers from 1 Feb 2027. Click a row to load it.</p>
+   <div class="scroll"><table class="tbln hrow" id="cTbl"><thead><tr><th>Space</th><th>E<sub>m</sub> lux</th><th>UGR<sub>L</sub></th><th>R<sub>a</sub></th><th>LPD limit W/m²</th></tr></thead><tbody></tbody></table></div>
+   <div class="note"><b>Two rules, two dates.</b> QCVN 09:2017/BXD applies today to new or renovated buildings of 2,500 m² floor area or more (offices, hotels, hospitals, schools, commercial, apartments). QCVN 04-3:2026/BXD replaces it on 1 Feb 2027 (Circular 61/2026/TT-BXD of 30 Jul 2026); projects already approved or submitted for feasibility appraisal before then may stay on QCVN 09:2017. LPD is the total design lighting power divided by the usable floor area of each use; apartments use energy-labelled lamps instead of an LPD figure.</div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ BEAM ============ -->
+<section class="tab" id="beam" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figB"><svg id="svB" role="img" aria-label="Section through a row of downlights with beam cones and floor illuminance curve"></svg></div>
+   <div class="legend"><span><b style="background:var(--glow);opacity:.5"></b>Beam (half-peak intensity)</span><span><i style="color:var(--red);border-top-style:solid"></i>Illuminance on the floor</span><span><i style="color:var(--blue)"></i>Average</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="presets" id="bPre"><button class="btn" data-p="home">Living room</button><button class="btn" data-p="lobby">Hotel lobby</button><button class="btn" data-p="shop">Shop</button><button class="btn" data-p="hall">Atrium 8 m</button></div>
+   <div class="ctl"><label for="bH">Height above the lit plane <span>m</span></label><div class="row"><input type="range" id="bH" min="1.5" max="15" step="0.1" value="2.7"><input type="number" id="bHN" min="1.5" max="15" step="0.1" value="2.7" aria-label="Height"></div></div>
+   <div class="ctl"><label for="bA">Beam angle <span>degrees</span></label><div class="row"><input type="range" id="bA" min="10" max="120" step="1" value="60"><input type="number" id="bAN" min="10" max="120" step="1" value="60" aria-label="Beam angle"></div></div>
+   <div class="ctl"><label for="bS">Spacing <span>m</span></label><div class="row"><input type="range" id="bS" min="0.5" max="8" step="0.1" value="1.5"><input type="number" id="bSN" min="0.5" max="8" step="0.1" value="1.5" aria-label="Spacing"></div></div>
+   <div class="ctl"><label for="bF">Lumens per downlight <span>lm</span></label><div class="row"><input type="range" id="bF" min="100" max="6000" step="50" value="800"><input type="number" id="bFN" min="100" max="6000" step="50" value="800" aria-label="Lumens"></div></div>
+   <div class="result">
+    <div class="why">Spot diameter on the plane</div>
+    <div class="big sm" id="bD">0</div>
+    <div class="facts" id="bFacts"></div>
+   </div>
+  </div>
+  <div class="ta">
+   <h2 class="sub">Point method</h2>
+   <div class="formula">E<sub>P</sub> = <span class="frac"><span>I(θ) × cos³θ</span><span>h²</span></span> &nbsp;&nbsp; D = 2 h tan(β/2)</div>
+   <p class="lead">The inverse square and cosine laws give the illuminance at any point from the luminaire's intensity I in that direction. The beam angle β is where intensity falls to half the peak. The model here fits a smooth cosine-power distribution to the beam angle you choose, so it shows trends, not a photometric file <span class="flag">Verify</span>.</p>
+   <div class="cards">
+    <div class="card"><h3>Rules of thumb for spacing</h3><ul><li>Even general light: spacing ≤ spot diameter, about S ≤ 1.0 to 1.5 × H<sub>m</sub> for wide beams.</li><li>First downlight half a spacing from the wall, or closer if you want the walls bright.</li><li>Accent and narrow beams (10° to 25°): treat each as a separate pool, not as general light.</li></ul></div>
+    <div class="card"><h3>Wall washing</h3><ul><li>Set wall washers about 1/3 of the ceiling height off the wall, at the same spacing as the offset <span class="flag">Verify</span>.</li><li>Grazing (very close, under 0.3 m) shows texture of stone and brick but also every flaw in plaster.</li><li>Lit walls make a room feel larger and brighter at lower floor lux.</li></ul></div>
+    <div class="card"><h3>Beam choice by height</h3><ul><li>2.4 to 3 m: 60° to 90° for general, 24° to 36° for accent.</li><li>4 to 6 m: 40° to 60° general, 15° to 24° accent.</li><li>8 m and over: 20° to 40° general, 10° to 15° accent.</li></ul></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ DAYLIGHT ============ -->
+<section class="tab" id="day" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figD"><svg id="svD" role="img" aria-label="Room section with window, sky angle, obstruction and daylight factor profile"></svg></div>
+   <div class="legend"><span><b style="background:var(--sky)"></b>Visible sky</span><span><i style="color:var(--amber);border-top-style:solid"></i>Daylight factor profile (indicative)</span><span><i style="color:var(--blue)"></i>Daylight zone, 2 × window head height</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="dD">Room depth from window <span>m</span></label><div class="row"><input type="range" id="dD" min="2" max="15" step="0.1" value="6"><input type="number" id="dDN" min="2" max="15" step="0.1" value="6" aria-label="Depth"></div></div>
+   <div class="ctl"><label for="dW">Room width along window wall <span>m</span></label><div class="row"><input type="range" id="dW" min="2" max="20" step="0.1" value="5"><input type="number" id="dWN" min="2" max="20" step="0.1" value="5" aria-label="Width"></div></div>
+   <div class="ctl"><label for="dH">Ceiling height <span>m</span></label><div class="row"><input type="range" id="dH" min="2.4" max="5" step="0.05" value="3.0"><input type="number" id="dHN" min="2.4" max="5" step="0.05" value="3.0" aria-label="Ceiling height"></div></div>
+   <div class="ctl"><label for="dG">Glazed area <span>m²</span></label><div class="row"><input type="range" id="dG" min="0.5" max="30" step="0.1" value="6"><input type="number" id="dGN" min="0.5" max="30" step="0.1" value="6" aria-label="Glazed area"></div></div>
+   <div class="ctl"><label for="dK">Window head height <span>m</span></label><div class="row"><input type="range" id="dK" min="1.8" max="5" step="0.05" value="2.6"><input type="number" id="dKN" min="1.8" max="5" step="0.05" value="2.6" aria-label="Head height"></div></div>
+   <div class="ctl"><label for="dT">Glass light transmittance <span>T</span></label><div class="row"><input type="range" id="dT" min="0.2" max="0.9" step="0.01" value="0.6"><input type="number" id="dTN" min="0.2" max="0.9" step="0.01" value="0.6" aria-label="Transmittance"></div></div>
+   <div class="ctl"><label for="dO">Obstruction angle <span>degrees above horizontal</span></label><div class="row"><input type="range" id="dO" min="0" max="70" step="1" value="20"><input type="number" id="dON" min="0" max="70" step="1" value="20" aria-label="Obstruction angle"></div></div>
+   <div class="ctl"><label for="dR">Mean interior reflectance <span>R</span></label><div class="row"><input type="range" id="dR" min="0.2" max="0.7" step="0.01" value="0.5"><input type="number" id="dRN" min="0.2" max="0.7" step="0.01" value="0.5" aria-label="Reflectance"></div></div>
+   <div class="ctl"><label for="dE">Outdoor overcast illuminance <span>lux</span></label><div class="row"><input type="range" id="dE" min="5000" max="25000" step="500" value="10000"><input type="number" id="dEN" min="5000" max="25000" step="500" value="10000" aria-label="Outdoor illuminance"></div></div>
+   <div class="result">
+    <div class="why">Average daylight factor</div>
+    <div class="big" id="dDF">0</div>
+    <div class="verdict" id="dV"></div>
+    <div class="facts" id="dFacts"></div>
+   </div>
+  </div>
+  <div class="ta">
+   <h2 class="sub">Daylight factor</h2>
+   <div class="formula">DF = <span class="frac"><span>E<sub>i</sub></span><span>E<sub>o</sub></span></span> × 100% &nbsp; E<sub>i</sub> = SC + ERC + IRC &nbsp; DF<sub>avg</sub> = <span class="frac"><span>T × A<sub>w</sub> × θ</span><span>A × (1 − R²)</span></span></div>
+   <p class="lead">E<sub>i</sub> is the daylight on the indoor work plane and E<sub>o</sub> the simultaneous outdoor horizontal illuminance under an overcast sky, so the ratio holds whatever the weather. Light arrives three ways: the sky component SC through the window, the externally reflected component ERC from buildings opposite, and the internally reflected component IRC from room surfaces. The average formula (BRE, Littlefair) uses T the glass transmittance, A<sub>w</sub> the glazed area, θ the visible sky angle in degrees (90° minus the obstruction for a vertical window), A the total area of all room surfaces and R their mean reflectance.</p>
+   <div class="cards">
+    <div class="card"><h3>What the number means</h3><ul><li>Under 2%: room looks gloomy, electric light on most of the day.</li><li>2% to 5%: well daylit, electric light needed only part of the day.</li><li>Over 5%: very bright; in Vietnam's climate expect glare and solar heat gain unless shaded.</li></ul></div>
+    <div class="card"><h3>Room depth limit</h3><ul><li>Daylight reaches about 2 × window head height into the room.</li><li>For a room lit from one side keep L/W + L/H ≤ 2/(1 − R<sub>b</sub>), where R<sub>b</sub> is the reflectance of the back half.</li><li>Deeper rooms need light shelves, clerestories, skylights or a second aspect.</li></ul></div>
+    <div class="card vn"><h3>Vietnam</h3><ul><li>Natural lighting for civil buildings is still TCXD 29:1991; its outdoor illuminance data are old <span class="flag">Verify</span>.</li><li>QCVN 09:2017/BXD 2.3.1 requires electric lighting in daylit offices, classrooms and reading rooms to be controllable, so daylight actually saves energy.</li><li>Balance daylight with the OTTV and shading rules on the <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation and Orientation</a> page.</li></ul></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ BASICS ============ -->
+<section class="tab" id="basics" role="tabpanel">
+ <h2 class="sub" style="margin-top:0">Lighting design workflow</h2>
+ <ol class="flow">
+  <li><b>Brief</b>Tasks, users and their age, hours, mood, brand, budget, maintenance.</li>
+  <li><b>Criteria</b>Lux, uniformity, UGR, R<sub>a</sub>, CCT, vertical light on faces, LPD limit.</li>
+  <li><b>Concept</b>Daylight first, then layers: ambient, task, accent, decorative.</li>
+  <li><b>Calculate</b>Lumen method for count, point method and software (DIALux, Relux) to check.</li>
+  <li><b>Controls</b>Zones, circuits, sensors, scenes, DALI addresses.</li>
+  <li><b>Comply</b>QCVN 09 LPD and controls, TCVN 13456 emergency, fire approval.</li>
+  <li><b>Commission</b>Aim, focus, set scenes and sensor timers, measure lux, hand over.</li>
+ </ol>
+ <h2 class="sub">Four photometric quantities</h2>
+ <div class="two">
+  <div class="fig short" style="height:420px"><svg id="svQ" role="img" aria-label="Diagram of luminous flux, intensity, illuminance and luminance"></svg></div>
+  <div class="terms" style="margin-top:0">
+   <div class="term"><h3>Luminous flux Φ, lumen (lm)</h3><p>All the visible light a source emits per second, in every direction. Divide by watts for efficacy: good LED luminaires give 110 to 160 lm/W.</p></div>
+   <div class="term"><h3>Luminous intensity I, candela (cd)</h3><p>Flux in one direction, per unit solid angle. A narrow beam concentrates the same lumens into high candela.</p></div>
+   <div class="term"><h3>Illuminance E, lux (lx = lm/m²)</h3><p>Light falling on a surface. This is what codes set and what a lux meter measures. It says nothing about how bright the surface looks.</p></div>
+   <div class="term"><h3>Luminance L, cd/m²</h3><p>Light leaving a surface towards the eye: the brightness we actually see. For a matt surface L = ρ × E / π, so a white wall looks far brighter than a dark one under the same lux.</p></div>
+  </div>
+ </div>
+ <h2 class="sub">How light behaves at a surface</h2>
+ <div class="tech" id="mech"></div>
+ <h2 class="sub">Glare</h2>
+ <div class="two">
+  <div>
+   <div class="fig short" style="height:380px"><svg id="svG" role="img" aria-label="Section showing a seated viewer, a luminaire and the shielding angle"></svg></div>
+   <div class="ctl" style="margin-top:14px"><label for="gL">Lamp luminance <span>kcd/m²</span></label><div class="row"><input type="range" id="gL" min="1" max="1000" step="1" value="60"><input type="number" id="gLN" min="1" max="1000" step="1" value="60" aria-label="Lamp luminance"></div></div>
+   <div class="ctl"><label for="gA">Shielding angle of the luminaire <span>degrees</span></label><div class="row"><input type="range" id="gA" min="0" max="45" step="1" value="15"><input type="number" id="gAN" min="0" max="45" step="1" value="15" aria-label="Shielding angle"></div></div>
+   <div class="facts" id="gFacts"></div>
+  </div>
+  <div>
+   <p>Glare is brightness in the field of view that causes discomfort or makes it harder to see. <b>Direct glare</b> comes from bright luminaires and windows; <b>reflected glare</b> from their images in glossy desks, screens and polished floors, and is often the more annoying.</p>
+   <ul>
+    <li><b>Discomfort glare</b> is rated by UGR: 16 for drawing work, 19 for offices and classrooms, 22 for shops and receptions, 25 to 28 for stairs and corridors (TCVN 7114-1).</li>
+    <li><b>Shielding angle</b> hides the lamp from normal views. TCVN 7114-1 Table 2: 10° for lamp luminance 1 to 20 kcd/m², 15° for 20 to 50, 20° for 50 to 500, 30° for 500 and over.</li>
+    <li><b>Screens</b>: keep luminaire luminance above 65° from vertical under 1,500 to 3,000 cd/m² for normal screens <span class="flag">Verify</span>.</li>
+    <li>Place luminaires to the side of desks, not in front or directly above the line of sight, and use matt finishes on work surfaces.</li>
+    <li>Low-glare "dark light" downlights, deep-set optics, honeycomb louvres and microprismatic diffusers bring UGR under 19.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- ============ LAYERS ============ -->
+<section class="tab" id="layers" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig night" id="figY"><svg id="svY" role="img" aria-label="Living room elevation showing the four layers of light"></svg></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>Layers on</label>
+    <label class="tog"><input type="checkbox" id="yA" checked> Ambient: coves and downlights</label>
+    <label class="tog"><input type="checkbox" id="yT" checked> Task: reading lamp, under-shelf</label>
+    <label class="tog"><input type="checkbox" id="yK" checked> Accent: art, plant, niche</label>
+    <label class="tog"><input type="checkbox" id="yC" checked> Decorative: pendant</label>
+   </div>
+   <div class="ctl"><label for="yE">Ambient illuminance <span>lux</span></label><div class="row"><input type="range" id="yE" min="50" max="500" step="10" value="150"><input type="number" id="yEN" min="50" max="500" step="10" value="150" aria-label="Ambient lux"></div></div>
+   <div class="ctl"><label>Accent ratio</label><div class="seg" id="yR"><button data-v="3" aria-pressed="false">3:1 noticeable</button><button data-v="5" aria-pressed="true">5:1 clear</button><button data-v="15" aria-pressed="false">15:1 dramatic</button><button data-v="30" aria-pressed="false">30:1 sparkle</button></div></div>
+   <div class="ctl"><label for="yD">Spotlight to object distance <span>m</span></label><div class="row"><input type="range" id="yD" min="1" max="8" step="0.1" value="2.5"><input type="number" id="yDN" min="1" max="8" step="0.1" value="2.5" aria-label="Distance"></div></div>
+   <div class="result"><div class="why">Accent illuminance on the object</div><div class="big sm" id="yOut">0</div><div class="facts" id="yFacts"></div></div>
+  </div>
+  <div class="ta">
+   <h2 class="sub">The four layers</h2>
+   <div class="cards">
+    <div class="card"><h3>Ambient (general)</h3><p>Even, quiet base light for moving about and orientation. Lit ceilings and walls (coves, wall washers, indirect pendants) feel more spacious than a grid of downlights. Keep it modest so other layers can show.</p></div>
+    <div class="card"><h3>Task</h3><p>Higher light where the work is: desks, kitchen counters, mirrors. Around 3:1 task to surroundings gives focus without fatigue. Light from the side or both sides of a mirror avoids shadows on the face.</p></div>
+    <div class="card"><h3>Accent</h3><p>Precise, brighter light on art, products, plants and texture. 3:1 is noticeable, 5:1 clear, 15:1 dramatic, 30:1 for jewellery sparkle. Accent everything and nothing stands out.</p></div>
+    <div class="card"><h3>Decorative</h3><p>The luminaire itself is the object: chandeliers, pendants, neon-style lines, lanterns. Choose for form and low brightness; it should add sparkle, not do the lighting.</p></div>
+   </div>
+   <h2 class="sub">Lighting distribution (CIE classification)</h2>
+   <div class="tech" id="schemes"></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ COLOR ============ -->
+<section class="tab" id="color" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figK"><svg id="svK" role="img" aria-label="Room lit at the chosen colour temperature"></svg></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="kT">Correlated colour temperature <span>K</span></label><div class="row"><input type="range" id="kT" min="1800" max="6500" step="100" value="3000"><input type="number" id="kTN" min="1800" max="6500" step="100" value="3000" aria-label="CCT"></div>
+    <div class="cctbar"></div><div class="tickrow"><span>1800</span><span>2700</span><span>3000</span><span>4000</span><span>5000</span><span>6500</span></div></div>
+   <div class="ctl"><label for="kR">Colour rendering R<sub>a</sub></label><div class="seg" id="kR"><button data-v="70" aria-pressed="false">70</button><button data-v="80" aria-pressed="false">80</button><button data-v="90" aria-pressed="true">90</button><button data-v="97" aria-pressed="false">97</button></div></div>
+   <div class="result"><div class="why">Appearance</div><div class="big sm" id="kOut">Warm</div><div class="facts" id="kFacts"></div></div>
+  </div>
+  <div class="ta">
+   <h2 class="sub">Colour temperature by space</h2>
+   <div class="scroll"><table class="cmp"><thead><tr><th>Space</th><th>CCT</th><th>R<sub>a</sub></th><th>Why</th></tr></thead><tbody>
+    <tr><td>Living room, bedroom, hotel room</td><td>2700 to 3000 K</td><td>≥ 90</td><td>Relaxed, flattering skin tones; dim-to-warm (3000 to 1800 K) for evenings.</td></tr>
+    <tr><td>Restaurant, bar, lobby</td><td>2200 to 3000 K</td><td>≥ 90, R9 &gt; 50</td><td>Food and faces look good; candle-like warmth at low levels.</td></tr>
+    <tr><td>Kitchen, bathroom</td><td>3000 to 4000 K</td><td>≥ 90</td><td>Clean and clear; true colour for food and make-up.</td></tr>
+    <tr><td>Office, classroom</td><td>3500 to 4000 K</td><td>≥ 80</td><td>Alert and neutral; tunable white 3000 to 5000 K for circadian schedules.</td></tr>
+    <tr><td>Shop: fashion, food</td><td>3000 to 3500 K</td><td>≥ 90</td><td>Fresh food may use special spectra; avoid tinted "meat" lamps that mislead buyers.</td></tr>
+    <tr><td>Hospital examination room</td><td>4000 K</td><td>≥ 90 (TCVN 7114-1)</td><td>Skin tone and colour diagnosis need high rendering.</td></tr>
+    <tr><td>Museum, gallery</td><td>3000 to 4000 K</td><td>≥ 95</td><td>Conservation limits 50 lux for very sensitive works, 200 lux for moderately sensitive (CIE 157:2004).</td></tr>
+    <tr><td>Industry, warehouse, car park</td><td>4000 to 5000 K</td><td>≥ 60 to 80</td><td>Visibility and alertness.</td></tr>
+    <tr><td>Facade and landscape</td><td>2200 to 3000 K</td><td>≥ 80</td><td>Warm light reads well on stone and plants and reduces sky glow; 4000 K or colour only for effect.</td></tr>
+   </tbody></table></div>
+   <div class="cards">
+    <div class="card"><h3>Correct bands</h3><p>The PDF mixes two scales. The standard groups (TCVN 7114-1, EN 12464-1) are: <b>warm</b> under 3300 K, <b>intermediate</b> 3300 to 5300 K, <b>cool</b> over 5300 K.</p></div>
+    <div class="card"><h3>Beyond R<sub>a</sub></h3><ul><li>R9 (saturated red) over 50 for skin, food, wood.</li><li>TM-30 R<sub>f</sub> (fidelity) and R<sub>g</sub> (gamut) describe colour better than R<sub>a</sub>.</li><li>Colour consistency: 3 SDCM or tighter so neighbouring fittings match.</li></ul></div>
+    <div class="card"><h3>Mood and level</h3><p>Warm light suits low lux, cool light suits high lux; a cool 6500 K room at 100 lux looks grey and cold. Choose one CCT per space and per view, except where changing it on purpose.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ SPACES ============ -->
+<section class="tab" id="spaces" role="tabpanel">
+ <p class="lead">Typical design targets and layouts by space. Numbers marked TCVN are from TCVN 7114-1:2008; homes are not covered by Vietnamese lux rules, so the home values are good practice.</p>
+ <div class="sw" id="spSel"></div>
+ <div class="two">
+  <div><div class="fig" id="figR"><svg id="svR" role="img" aria-label="Sample reflected ceiling plan with lighting symbols"></svg></div><div class="legend" id="spLeg"></div></div>
+  <div id="spTxt"></div>
+ </div>
+ <h2 class="sub">Lighting plan symbols</h2>
+ <div class="tech" id="syms"></div>
+</section>
+
+<!-- ============ FACADE ============ -->
+<section class="tab" id="facade" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig night" id="figF"><svg id="svF" role="img" aria-label="Facade elevation lit with the chosen technique"></svg></div>
+   <div class="sw" id="fTech" style="margin-top:12px"></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>Environmental zone <span>CIE 150:2017</span></label><div class="seg" id="fZ"><button data-v="1" aria-pressed="false">E1 dark</button><button data-v="2" aria-pressed="false">E2 low</button><button data-v="3" aria-pressed="true">E3 medium</button><button data-v="4" aria-pressed="false">E4 high</button></div></div>
+   <div class="ctl"><label for="fM">Facade material</label><select class="sel" id="fM"><option value="0.6">White marble, white paint 0.60</option><option value="0.45" selected>Light stone, render 0.45</option><option value="0.4">Concrete 0.40</option><option value="0.25">Red brick, timber 0.25</option><option value="0.1">Dark granite 0.10</option><option value="0.05">Clear glass 0.05</option></select></div>
+   <div class="ctl"><label for="fL">Target luminance <span>cd/m²</span></label><div class="row"><input type="range" id="fL" min="1" max="40" step="0.5" value="8"><input type="number" id="fLN" min="1" max="40" step="0.5" value="8" aria-label="Target luminance"></div></div>
+   <div class="ctl"><label for="fA">Lit facade area <span>m²</span></label><div class="row"><input type="range" id="fA" min="20" max="5000" step="10" value="600"><input type="number" id="fAN" min="20" max="5000" step="10" value="600" aria-label="Area"></div></div>
+   <div class="ctl"><label for="fF">Lumens per floodlight <span>lm</span></label><div class="row"><input type="range" id="fF" min="500" max="20000" step="100" value="3000"><input type="number" id="fFN" min="500" max="20000" step="100" value="3000" aria-label="Lumens"></div></div>
+   <div class="ctl"><label for="fU">Share of light landing on the facade <span>UF</span></label><div class="row"><input type="range" id="fU" min="0.2" max="0.8" step="0.05" value="0.5"><input type="number" id="fUN" min="0.2" max="0.8" step="0.05" value="0.5" aria-label="Utilisation"></div></div>
+   <div class="result"><div class="why">Illuminance needed on the facade</div><div class="big sm" id="fOut">0</div><div class="verdict" id="fV"></div><div class="facts" id="fFacts"></div></div>
+  </div>
+  <div class="ta">
+   <div class="formula">E = <span class="frac"><span>π × L</span><span>ρ</span></span> &nbsp;&nbsp; N = <span class="frac"><span>E × A</span><span>Φ × UF × MF</span></span></div>
+   <h2 class="sub">Obtrusive light limits (CIE 150:2017)</h2>
+   <p class="lead">Vietnam has no national limit for facade luminance or light trespass; QCVN 07-7:2016/BXD covers urban public lighting, and cities set rules for landmark and street lighting. The CIE limits are the accepted reference <span class="flag">Verify</span>.</p>
+   <div class="scroll"><table class="tbln"><thead><tr><th>Zone</th><th>Setting</th><th>Facade luminance max cd/m²</th><th>Light into windows, before / after curfew lux</th><th>Upward light ratio max</th><th>Sign luminance max cd/m²</th></tr></thead><tbody id="fTbl"></tbody></table></div>
+   <h2 class="sub">Facade techniques</h2>
+   <div class="tech" id="fCards"></div>
+   <div class="note"><b>Good practice for Vietnamese cities.</b> Light the architecture, not the sky: aim downwards or shield uplights, switch decorative facade lighting off or dim after a curfew (often 23:00), use 2700 to 3000 K on heritage and stone, keep media facades low in luminance and slow in motion near homes and roads, and check signage and LED screens against local advertising rules. Fittings outdoors need IP65 or better and surge protection for tropical storms.</div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ LANDSCAPE ============ -->
+<section class="tab" id="land" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig night" id="figN"><svg id="svN" role="img" aria-label="Garden section showing landscape lighting techniques"></svg></div>
+   <div class="ctl" style="margin-top:12px"><label>Techniques shown</label><div class="sw" id="nTech"></div></div>
+  </div>
+  <div class="pa panel">
+   <h3 style="margin-bottom:10px">Path light spacing</h3>
+   <div class="ctl"><label>Lighting class <span>CIE 115:2010 P-classes</span></label><div class="seg" id="nC"></div></div>
+   <div class="ctl"><label for="nW">Path width <span>m</span></label><div class="row"><input type="range" id="nW" min="1" max="6" step="0.1" value="2"><input type="number" id="nWN" min="1" max="6" step="0.1" value="2" aria-label="Path width"></div></div>
+   <div class="ctl"><label for="nF">Lumens per bollard <span>lm</span></label><div class="row"><input type="range" id="nF" min="100" max="2000" step="10" value="400"><input type="number" id="nFN" min="100" max="2000" step="10" value="400" aria-label="Lumens"></div></div>
+   <div class="ctl"><label for="nU">Light landing on the path <span>UF</span></label><div class="row"><input type="range" id="nU" min="0.15" max="0.6" step="0.05" value="0.35"><input type="number" id="nUN" min="0.15" max="0.6" step="0.05" value="0.35" aria-label="Utilisation"></div></div>
+   <div class="result"><div class="why">Maximum spacing</div><div class="big sm" id="nOut">0</div><div class="facts" id="nFacts"></div></div>
+  </div>
+  <div class="ta">
+   <h2 class="sub">Landscape lighting techniques</h2>
+   <div class="tech" id="nCards"></div>
+   <h2 class="sub">Fittings for the tropical garden</h2>
+   <div class="scroll"><table class="cmp"><thead><tr><th>Location</th><th>Protection</th><th>Notes</th></tr></thead><tbody>
+    <tr><td>Spikes, bollards, wall lights</td><td>IP65 or better</td><td>Marine-grade aluminium or 316 stainless near the sea; powder coat; anti-glare snoot.</td></tr>
+    <tr><td>In-ground uplights</td><td>IP67, IK08 to IK10 if walked or driven on</td><td>Gravel soakaway below for monsoon rain; lens surface temperature safe for bare feet; tilt optics so the lens stays flat.</td></tr>
+    <tr><td>Pools, fountains, ponds</td><td>IP68 at the stated depth, SELV 12 V or 24 V</td><td>Transformer outside the zone; RCD 30 mA on all garden circuits; follow the pool zone rules of IEC 60364-7-702.</td></tr>
+    <tr><td>Trees and planters</td><td>IP66 or IP67</td><td>Adjustable straps for growth; cable slack; avoid nailing to trunks.</td></tr>
+    <tr><td>Near beaches and habitats</td><td>Amber or 2200 K, full cut-off</td><td>Sea-turtle nesting beaches (for example Côn Đảo) and wetlands need low, shielded, long-wavelength light.</td></tr>
+   </tbody></table></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ CONTROLS ============ -->
+<section class="tab" id="ctrl" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig night" id="figC"><svg id="svC" role="img" aria-label="Meeting room lit by the chosen scene"></svg></div>
+   <div class="sc" id="cScenes"></div>
+  </div>
+  <div class="pa panel">
+   <h3 style="margin-bottom:8px">Scene channels</h3>
+   <div id="cCh"></div>
+   <div class="result"><div class="why">Load in this scene</div><div class="big sm" id="cLoad">0</div><div class="facts" id="cScF"></div></div>
+  </div>
+  <div class="ta">
+   <h2 class="sub">Energy saved by controls</h2>
+   <div class="split">
+    <div class="panel">
+     <div class="ctl"><label for="eA">Floor area <span>m²</span></label><div class="row"><input type="range" id="eA" min="50" max="20000" step="50" value="2000"><input type="number" id="eAN" min="50" max="20000" step="50" value="2000" aria-label="Area"></div></div>
+     <div class="ctl"><label for="eP">Installed LPD <span>W/m²</span></label><div class="row"><input type="range" id="eP" min="2" max="20" step="0.5" value="8"><input type="number" id="ePN" min="2" max="20" step="0.5" value="8" aria-label="LPD"></div></div>
+     <div class="ctl"><label for="eH">Hours on per year</label><div class="row"><input type="range" id="eH" min="1000" max="8760" step="10" value="3000"><input type="number" id="eHN" min="1000" max="8760" step="10" value="3000" aria-label="Hours"></div></div>
+     <div class="ctl"><label for="eT">Electricity price <span>VND/kWh</span></label><div class="row"><input type="range" id="eT" min="1500" max="6000" step="50" value="3000"><input type="number" id="eTN" min="1500" max="6000" step="50" value="3000" aria-label="Price"></div></div>
+     <div class="ctl"><label>Strategies</label>
+      <label class="tog"><input type="checkbox" id="eO" checked> Occupancy sensing (24%)</label>
+      <label class="tog"><input type="checkbox" id="eD" checked> Daylight harvesting (28%)</label>
+      <label class="tog"><input type="checkbox" id="eU"> Task tuning to the real need (36%)</label>
+      <label class="tog"><input type="checkbox" id="eS"> Time scheduling (Verify, about 10%)</label>
+     </div>
+    </div>
+    <div>
+     <div class="big sm" id="eOut">0</div><div class="why">saved per year</div>
+     <div class="gauge" id="eBars"></div>
+     <div class="facts" id="eFacts"></div>
+     <p class="why">Savings per strategy are the averages in Williams et al., "Lighting controls in commercial buildings", LBNL 2012; combined here as 1 − Π(1 − s), which overstates a little, because the meta-study found about 38% for multiple strategies together <span class="flag">Verify</span>. Set the tariff to the current EVN price for your customer group.</p>
+    </div>
+   </div>
+   <h2 class="sub">Control protocols</h2>
+   <div class="scroll"><table class="cmp"><thead><tr><th>Protocol</th><th>How it works</th><th>Best for</th><th>Limits</th></tr></thead><tbody>
+    <tr><td>Phase-cut (leading/trailing edge)</td><td>Dimmer chops the 230 V mains wave</td><td>Homes, retrofits</td><td>Driver and dimmer must match; flicker and minimum load issues with LED.</td></tr>
+    <tr><td>0–10 V / 1–10 V</td><td>Analogue control pair beside the power cable</td><td>Simple offices, high bays</td><td>One signal per circuit; no feedback; voltage drop on long runs.</td></tr>
+    <tr><td>DALI-2 (IEC 62386)</td><td>Two-wire digital bus, any polarity</td><td>Offices, hotels, schools, hospitals</td><td>64 control gear and 64 input devices per bus, 16 groups, 16 scenes per gear; bus supply max 250 mA; cable max 300 m with ≤ 2 V drop.</td></tr>
+    <tr><td>D4i</td><td>DALI-2 inside the luminaire with data (energy, hours, faults)</td><td>Smart buildings, street and outdoor lighting with nodes</td><td>Needs D4i drivers; data needs a gateway or BMS.</td></tr>
+    <tr><td>DMX512 / RDM</td><td>Fast serial bus, 512 channels per universe</td><td>Facades, media walls, theatres, colour-changing landscape</td><td>Needs addressing and terminators; streamed over Art-Net or sACN on Ethernet for large shows.</td></tr>
+    <tr><td>KNX</td><td>Building bus for lighting, blinds, HVAC</td><td>Villas, premium apartments, hotels</td><td>Licensed ETS programming; lighting usually through a KNX–DALI gateway.</td></tr>
+    <tr><td>Wireless: Casambi, Bluetooth Mesh, Zigbee, Thread/Matter</td><td>Radio in each driver or node</td><td>Renovation, homes, small shops, rented offices</td><td>Plan for radio range in concrete; keep a wired option for life-safety.</td></tr>
+    <tr><td>PoE lighting</td><td>Power and data on one Ethernet cable</td><td>Smart offices with IT-led fit-outs</td><td>Switch heat and cable losses; IT and electrical coordination.</td></tr>
+   </tbody></table></div>
+   <h2 class="sub">What QCVN 09:2017/BXD requires</h2>
+   <ul class="check" id="qChk"></ul>
+   <div class="cards">
+    <div class="card"><h3>Sensors</h3><ul><li><b>PIR</b>: detects body heat in motion; cheap; needs line of sight; best in corridors and toilets.</li><li><b>Microwave / HF</b>: sees through thin partitions; sensitive; set range so it does not trigger from the next room.</li><li><b>Dual technology</b>: PIR to switch on, microwave to hold on; best for offices.</li><li><b>Daylight (photocell)</b>: dims the row nearest the window to keep the target lux.</li><li><b>Presence vs absence</b>: absence detection (manual on, auto off) saves more in daylit rooms.</li></ul></div>
+    <div class="card"><h3>Scene planning</h3><ul><li>List the activities first, then set each channel's level per scene.</li><li>Keep at most 4 to 6 scenes on a keypad and label them by activity.</li><li>Fade 2 to 3 s between scenes; 0.5 s for Off.</li><li>Corridors: 10% to 20% standby level instead of off, ramp to 100% on presence.</li></ul></div>
+    <div class="card"><h3>Smart and connected</h3><ul><li>Sensors in each luminaire give occupancy maps for space planning.</li><li>Energy metering per circuit (D4i) proves QCVN 09 savings and supports LOTUS, EDGE or LEED v5 credits.</li><li>Keep emergency lighting on its own monitored system.</li></ul></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ HCL ============ -->
+<section class="tab" id="hcl" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figH"><svg id="svH" role="img" aria-label="24-hour tunable white schedule with colour temperature and illuminance"></svg></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="hT">Time of day</label><div class="row"><input type="range" id="hT" min="0" max="23.75" step="0.25" value="10"><output id="hTo" class="mono" style="width:88px;text-align:right;font-weight:bold"></output></div></div>
+   <div class="ctl"><label for="hV">Vertical illuminance at the eye <span>lux</span></label><div class="row"><input type="range" id="hV" min="0" max="1000" step="5" value="300"><input type="number" id="hVN" min="0" max="1000" step="5" value="300" aria-label="Vertical lux"></div></div>
+   <div class="ctl"><label for="hK">Colour temperature <span>K</span></label><div class="row"><input type="range" id="hK" min="1800" max="6500" step="100" value="4000"><input type="number" id="hKN" min="1800" max="6500" step="100" value="4000" aria-label="CCT"></div></div>
+   <label class="tog"><input type="checkbox" id="hAuto" checked> Follow the schedule</label>
+   <div class="result"><div class="why">Melanopic EDI at the eye</div><div class="big sm" id="hOut">0</div><div class="verdict" id="hV2"></div><div class="facts" id="hFacts"></div></div>
+  </div>
+  <div class="ta">
+   <h2 class="sub">Human-centric lighting</h2>
+   <p class="lead">Light reaches the body clock through melanopsin cells in the eye, which respond most to blue-cyan light around 490 nm. CIE S 026:2018 measures this as melanopic equivalent daylight illuminance (mEDI). The 2022 expert consensus (Brown et al., PLOS Biology) recommends at least 250 lux mEDI at the eye during the day, no more than 10 lux in the 3 hours before sleep, and no more than 1 lux in the bedroom at night. mEDI here is vertical lux × a typical melanopic ratio for white LED at that CCT <span class="flag">Verify</span>: use the spectrum of the chosen product for a design.</p>
+   <h2 class="sub">Modern and distinctive approaches</h2>
+   <div class="tech" id="trend"></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ EMERGENCY ============ -->
+<section class="tab" id="emerg" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig short" id="figE" style="height:clamp(300px,42vh,440px)"><svg id="svE" role="img" aria-label="Escape route section with emergency luminaires and illuminance along the centreline"></svg></div>
+   <div class="legend"><span><i style="color:var(--red);border-top-style:solid"></i>Illuminance on the floor</span><span><i style="color:var(--ok)"></i>1 lux minimum</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="mH">Mounting height <span>m</span></label><div class="row"><input type="range" id="mH" min="2.2" max="6" step="0.1" value="2.8"><input type="number" id="mHN" min="2.2" max="6" step="0.1" value="2.8" aria-label="Height"></div></div>
+   <div class="ctl"><label for="mS">Spacing <span>m</span></label><div class="row"><input type="range" id="mS" min="4" max="30" step="0.5" value="8"><input type="number" id="mSN" min="4" max="30" step="0.5" value="8" aria-label="Spacing"></div></div>
+   <div class="ctl"><label for="mF">Emergency lumens per fitting <span>lm</span></label><div class="row"><input type="range" id="mF" min="50" max="800" step="10" value="200"><input type="number" id="mFN" min="50" max="800" step="10" value="200" aria-label="Lumens"></div></div>
+   <div class="result"><div class="why">Minimum on the centreline</div><div class="big sm" id="mOut">0</div><div class="facts" id="mFacts"></div></div>
+  </div>
+  <div class="ta">
+   <h2 class="sub">TCVN 13456:2022 key numbers</h2>
+   <div class="scroll"><table class="cmp"><thead><tr><th>Item</th><th>Requirement</th></tr></thead><tbody>
+    <tr><td>Escape routes up to 2 m wide</td><td>Average horizontal illuminance on the centreline ≥ 1 lux; the central band (half the width) at least 50% of that.</td></tr>
+    <tr><td>Uniformity</td><td>Max to min on the centreline and in open areas ≤ 40:1.</td></tr>
+    <tr><td>Fire alarm panels, call points, firefighting equipment</td><td>≥ 5 lux at the floor where not on a lit route or area.</td></tr>
+    <tr><td>Rooms needing emergency light</td><td>Where the farthest point is more than 13 m from an exit.</td></tr>
+    <tr><td>Glare limit on the route</td><td>Max intensity 500 cd below 2.5 m mounting, 900 cd 2.5–3 m, 1,600 cd 3–3.5 m, 2,500 cd 3.5–4 m, 3,500 cd 4–4.5 m, 5,000 cd from 4.5 m.</td></tr>
+    <tr><td>Duration</td><td>Backup supply at least 120 min according to secondary summaries <span class="flag">Verify</span>; QCVN 06:2022/BXD and the fire approval set the duration for each building.</td></tr>
+   </tbody></table></div>
+   <div class="warn">The PDF cites "TCVN 5699:2010 Emergency lighting". TCVN 5699 is the household appliance safety series (IEC 60335). Use TCVN 13456:2022 with QCVN 06:2022/BXD.</div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ SOURCE CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <p class="lead">Each claim in the uploaded PDF "Architecture lighting design", checked against the rule in force today. Several standard numbers in the PDF belong to unrelated subjects, and some definitions are loose; corrections below.</p>
+ <div class="scroll"><table class="src stack"><thead><tr><th>PDF says</th><th>Finding</th><th>Status</th></tr></thead><tbody id="srcBody"></tbody></table></div>
+</section>
+
+<!-- ============ DOCS ============ -->
+<section class="tab" id="docs" role="tabpanel">
+ <div class="links">
+  <div class="lk"><h3>Vietnamese regulations and standards</h3><ul>
+   <li><a href="https://sxd.bacgiang.gov.vn/documents/21455/5519781/1550589828324_15_2017_TT_BXD.pdf/69ca146a-2234-4386-8e9e-972554e9ec57" target="_blank" rel="noopener noreferrer">QCVN 09:2017/BXD energy efficient buildings, with Circular 15/2017 (PDF)</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/61-bxd-kem.pdf" target="_blank" rel="noopener noreferrer">QCVN 04-3:2026/BXD energy efficiency (from 1 Feb 2027) (PDF)</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/7/61-bxd.signed.pdf" target="_blank" rel="noopener noreferrer">Circular 61/2026/TT-BXD issuing QCVN 04-3:2026 (PDF)</a></li>
+   <li><a href="https://thuvien.rangdong.com.vn/bitstream/123456789/573/1/TCVN7114-1_2008.pdf" target="_blank" rel="noopener noreferrer">TCVN 7114-1:2008 lighting of indoor work places (PDF)</a></li>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Linh-vuc-khac/QCVN-22-2016-BYT-Muc-cho-phep-chieu-sang-noi-lam-viec-915789.aspx" target="_blank" rel="noopener noreferrer">QCVN 22:2016/BYT permitted workplace lighting levels</a></li>
+   <li><a href="https://www.canhsatpccc.gov.vn/Portals/0/VBPL/Tieuchuan_PCCC/11.%20TCVN%2013456%202022%20Ph%C6%B0%C6%A1ng%20ti%E1%BB%87n%20chi%E1%BA%BFu%20s%C3%A1ng%20s%E1%BB%B1%20c%E1%BB%91.pdf" target="_blank" rel="noopener noreferrer">TCVN 13456:2022 emergency lighting and exit signs (PDF)</a></li>
+   <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/92-vbhn-bxd.signed.pdf" target="_blank" rel="noopener noreferrer">QCVN 06:2022/BXD fire safety, consolidated 92/VBHN-BXD (PDF)</a></li>
+   <li><a href="https://caselaw.vn/van-ban-phap-luat/248359-quy-chuan-ky-thuat-quoc-gia-qcvn-07-7-2016-bxd-ve-cac-cong-trinh-ha-tang-ky-thuat-cong-trinh-chieu-sang" target="_blank" rel="noopener noreferrer">QCVN 07-7:2016/BXD urban lighting works</a></li>
+   <li><a href="https://luatvietnam.vn/xay-dung/tieu-chuan-xay-dung-tcxd-29-1991-chieu-sang-tu-nhien-trong-cong-trinh-dan-dung-189091-d3.html" target="_blank" rel="noopener noreferrer">TCXD 29:1991 natural lighting in civil buildings</a></li>
+   <li><a href="https://thuvienphapluat.vn/TCVN/Dien-dien-tu/TCVN-9206-2012-dat-thiet-bi-dien-trong-nha-o-va-cong-trinh-cong-cong-907331.aspx" target="_blank" rel="noopener noreferrer">TCVN 9206:2012 electrical installation in homes and public buildings</a></li>
+  </ul></div>
+  <div class="lk"><h3>International guidance</h3><ul>
+   <li><a href="https://www.iso.org/standard/76342.html" target="_blank" rel="noopener noreferrer">ISO/CIE 8995-1:2025 lighting of work places, indoor</a></li>
+   <li><a href="https://cie.co.at/publications/light-and-lighting-lighting-work-places-part-1-indoor-0" target="_blank" rel="noopener noreferrer">CIE page for ISO/CIE 8995-1</a></li>
+   <li><a href="https://cie.co.at/publications/guide-limitation-effects-obtrusive-light-outdoor-lighting-installations-2nd-edition" target="_blank" rel="noopener noreferrer">CIE 150:2017 obtrusive light</a></li>
+   <li><a href="https://cie.co.at/publications/cie-system-metrology-optical-radiation-iprgc-influenced-responses-light-0" target="_blank" rel="noopener noreferrer">CIE S 026/E:2018 melanopic metrology</a></li>
+   <li><a href="https://journals.plos.org/plosbiology/article?id=10.1371/journal.pbio.3001571" target="_blank" rel="noopener noreferrer">Brown et al. 2022, indoor light recommendations (PLOS Biology)</a></li>
+   <li><a href="https://www.dali-alliance.org/dali/" target="_blank" rel="noopener noreferrer">DALI Alliance: DALI-2 and D4i</a></li>
+   <li><a href="https://eta-publications.lbl.gov/publications/meta-analysis-energy-savings-lighting-controls-commercial-buildings" target="_blank" rel="noopener noreferrer">LBNL: lighting controls savings meta-analysis</a></li>
+  </ul></div>
+  <div class="lk"><h3>Related pages in this series</h3><ul>
+   <li><a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation and Orientation: sun, shading, OTTV</a></li>
+   <li><a href="../architecture-design/" target="_blank" rel="noopener noreferrer">Architecture Design: 20 design topics</a></li>
+   <li><a href="../unit-design/" target="_blank" rel="noopener noreferrer">Apartment Unit Design: daylight to rooms</a></li>
+   <li><a href="../kitchen/" target="_blank" rel="noopener noreferrer">Kitchen Design: task lighting at counters</a></li>
+   <li><a href="../bathroom/" target="_blank" rel="noopener noreferrer">Bathroom Design: mirror light and zones</a></li>
+   <li><a href="../parking/" target="_blank" rel="noopener noreferrer">Parking Design: car park lighting and controls</a></li>
+   <li><a href="../siteplan/" target="_blank" rel="noopener noreferrer">Site Plan: external works</a></li>
+  </ul></div>
+ </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz"><div class="why" id="qN"></div><div class="progress"><div id="qP"></div></div><div class="q" id="qQ"></div><div id="qO"></div><div id="qF"></div><button class="btn dark" id="qNext" hidden>Next question</button></div>
+</section>
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap">
+ <p><b>Sources.</b> TCVN 7114-1:2008 (ISO 8995-1:2002) and ISO/CIE 8995-1:2025; QCVN 09:2017/BXD (Circular 15/2017/TT-BXD); QCVN 04-3:2026/BXD (Circular 61/2026/TT-BXD, from 1 Feb 2027); QCVN 22:2016/BYT; TCVN 13456:2022; QCVN 06:2022/BXD (92/VBHN-BXD); QCVN 07-7:2016/BXD; TCXD 29:1991; CIE 150:2017; CIE 115:2010; CIE 157:2004; CIE S 026:2018; Brown et al. 2022; IEC 62386 (DALI); Williams et al. LBNL 2012. Links in Documents.</p>
+ <p style="margin:0">Checked on 6 Dec 2026. This page is a learning aid, not a design calculation. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text or are typical values. Drawings are to scale from the values you enter.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const f1=v=>(Math.round(v*10)/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f2=v=>(Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const D2R=Math.PI/180;
+function box(svg){const r=svg.getBoundingClientRect();if(r.width<10)return null;const w=Math.round(r.width),h=Math.round(r.height);svg.setAttribute('viewBox',`0 0 ${w} ${h}`);return [w,h]}
+function link(r,n,cb){const R=$(r),N=$(n);R.addEventListener('input',()=>{N.value=R.value;cb()});N.addEventListener('change',()=>{let v=clamp(+N.value||+R.min,+R.min,+R.max);N.value=v;R.value=v;cb()});}
+function setv(r,v){$(r).value=v;const n=$(r+'N');if(n)n.value=v}
+function seg(id,cb){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb()});return()=>{const b=el.querySelector('[aria-pressed=true]');return b?b.dataset.v:null}}
+function segSet(id,v){$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v==String(v)))}
+const fact=(c,label,val)=>`<div class="fact ${c}"><b class="ft">${label}</b>${val}</div>`;
+const pill=(ok,t)=>`<span class="pill ${ok===true?'ok':ok===false?'bad':'mid'}">${t}</span>`;
+const T=(x,y,s,o='')=>`<text x="${x}" y="${y}" ${o}>${s}</text>`;
+const ARW=``;
+function dim(x1,y1,x2,y2,label,off=0,vert=false){const mx=(x1+x2)/2,my=(y1+y2)/2;return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--blue)" stroke-width="1.6" marker-start="url(#ar)" marker-end="url(#ar)"/>`+(vert?`<text x="${mx+6+off}" y="${my+6}" font-size="16" fill="var(--blue)" class="halo">${label}</text>`:`<text x="${mx}" y="${my-6+off}" font-size="16" fill="var(--blue)" text-anchor="middle" class="halo">${label}</text>`)}
+const heatC=t=>{t=clamp(t,0,1.4)/1.4;const a=[36,50,74],b=[245,183,0],c=[255,246,200];let p,q,u;if(t<.6){p=a;q=b;u=t/.6}else{p=b;q=c;u=(t-.6)/.4}return `rgb(${p.map((v,i)=>Math.round(v+(q[i]-v)*u)).join(',')})`};
+
+/* ================= ROOM CALC ================= */
+const ROOMS=[
+ ['Office: writing, reading, data processing',500,19,80,'Office',11],
+ ['Open-plan office',500,19,80,'Office',11],
+ ['CAD work station',500,19,80,'Office',11],
+ ['Conference and meeting room',500,19,80,'Conference',15],
+ ['Reception desk',300,22,80,'Office',11],
+ ['Classroom',300,19,80,'School',12],
+ ['Classroom for evening and adult classes',500,19,80,'School',12],
+ ['Lecture hall',500,19,80,'School',12],
+ ['Library: reading area',500,19,80,'Library',14],
+ ['Library: bookshelves',200,19,80,'Library',14],
+ ['Retail: sales area',300,22,80,'Commercial',16],
+ ['Retail: till area',500,19,80,'Commercial',16],
+ ['Hotel: reception, cashier',300,22,80,'Hotel',11],
+ ['Hotel: kitchen',500,22,80,'Hotel',11],
+ ['Hospital: ward, general light',100,19,80,'Hospital',13],
+ ['Hospital: examination room',500,19,90,'Hospital',13],
+ ['Corridor',100,28,40,'Office',11],
+ ['Stairs, escalators',150,25,40,'Office',11],
+ ['Toilets, bathrooms',200,25,80,'Office',11],
+ ['Store room',100,25,60,'Warehouse',9],
+ ['Indoor car park: parking areas',75,null,20,'Indoor parking',3],
+ ['Apartment living room (good practice)',200,null,90,'Apartment',8]];
+const LUMS=[['LED panel 600 × 600, 30 W',3600,30],['Low-glare downlight UGR < 19, 18 W',2000,18],['LED downlight 150 mm, 12 W',1200,12],['Linear LED 1.2 m, 36 W',4400,36],['Linear suspended up/down, 45 W',5600,45],['High bay, 140 W',20000,140],['Custom',0,0]];
+const UFR=[0.6,0.8,1,1.25,1.5,2,2.5,3,4,5];
+const UFT=[[.48,.56,.62,.68,.72,.79,.83,.86,.90,.92],[.43,.51,.57,.63,.68,.75,.79,.83,.87,.90],[.41,.49,.55,.61,.66,.73,.77,.81,.85,.88],[.36,.44,.50,.56,.61,.68,.72,.76,.80,.83]];
+function uf(ri,k){const t=UFT[k];if(ri<=UFR[0])return t[0]*ri/UFR[0]*0.6+t[0]*0.4;if(ri>=UFR[9])return t[9];for(let i=0;i<9;i++)if(ri<=UFR[i+1]){const u=(ri-UFR[i])/(UFR[i+1]-UFR[i]);return t[i]+(t[i+1]-t[i])*u}return t[9]}
+$('cRoom').innerHTML=ROOMS.map((r,i)=>`<option value="${i}">${esc(r[0])}</option>`).join('');
+$('cLum').innerHTML=LUMS.map((r,i)=>`<option value="${i}">${esc(r[0])}</option>`).join('');
+$('cTbl').querySelector('tbody').innerHTML=ROOMS.map((r,i)=>`<tr data-i="${i}" tabindex="0" style="cursor:pointer"><td>${esc(r[0])}</td><td>${r[1]}</td><td>${r[2]??'–'}</td><td>${r[3]}</td><td>${r[5]}${r[4]==='Apartment'?' (labelled lamps instead)':''}</td></tr>`).join('');
+const gP=seg('cP',calc),gMF=seg('cMF',calc);
+let C={};
+function calc(){
+ const r=ROOMS[+$('cRoom').value],L=+$('cL').value,W=+$('cW').value,H=+$('cH').value,wp=+gP(),k=+$('cRef').value,F=+$('cF').value,Wt=+$('cWt').value,MF=+gMF();
+ const Hm=Math.max(0.3,H-wp),A=L*W,RI=L*W/(Hm*(L+W)),U=uf(RI,k);
+ const need=Math.max(1,Math.ceil(r[1]*A/(F*U*MF)));
+ let cols=Math.max(1,Math.round(Math.sqrt(need*L/W))),rows=Math.max(1,Math.ceil(need/cols));
+ while((cols-1)*rows>=need&&cols>1)cols--;
+ const n=rows*cols,E=n*F*U*MF/A,lpd=n*Wt/A,Sx=L/cols,Sy=W/rows,shr=Math.max(Sx,Sy)/Hm;
+ C={r,L,W,H,wp,Hm,A,RI,U,need,rows,cols,n,E,lpd,Sx,Sy,shr,F,Wt,MF};
+ $('cTbl').querySelectorAll('tr[data-i]').forEach(t=>t.classList.toggle('on',+t.dataset.i===+$('cRoom').value));
+ $('cN').textContent=f0(n);
+ const eok=E>=r[1],over=E>r[1]*1.3,lok=lpd<=r[5];
+ $('cV').innerHTML=`${pill(eok?(over?null:true):false,eok?(over?'Over-lit: fewer or smaller fittings':'Meets the target'):'Below target')} ${pill(lok,lok?'Within LPD limit':'Over LPD limit')} ${pill(shr<=1.5?true:null,shr<=1.5?'Spacing OK':'Spacing wide')}`;
+ drawP();
+ $('cFacts').innerHTML=fact(eok?'g':'r','Average maintained illuminance',`${f0(E)} lux against ${r[1]} lux (${r[0]})`)+
+  fact(lok?'g':'r','Lighting power density',`${f1(lpd)} W/m² against ${r[5]} W/m² for ${r[4]} (QCVN 09:2017 Table 2.5)`)+
+  fact('b','Layout',`${rows} rows × ${cols} = ${n} fittings; spacing ${f2(Sx)} × ${f2(Sy)} m; ${f2(Sx/2)} m and ${f2(Sy/2)} m from walls`)+
+  fact(shr<=1.5?'g':'a','Spacing to height ratio',`${f2(shr)} (keep ≤ about 1.5 for panels, or the maker's SHR) <span class="flag">Verify</span>`)+
+  fact('b','Room index and UF',`RI ${f2(RI)}, UF ${f2(U)}, MF ${MF}`)+
+  fact('a','Efficacy and glare',`${f0(F/Math.max(Wt,1))} lm/W; choose fittings rated UGR ≤ ${r[2]??'–'} and R<sub>a</sub> ≥ ${r[3]}`)+
+  (C.u0!=null?fact(C.u0>=0.6?'g':'a','Uniformity of direct light (indicative)',`U<sub>0</sub> ≈ ${f2(C.u0)} (TCVN 7114-1 asks 0.7 on the task area, 0.5 around it)`):'');
+ $('cWork').innerHTML=`N = <code>${r[1]} × ${f1(A)}</code> ÷ (<code>${f0(F)} × ${f2(U)} × ${MF}</code>) = <code>${f2(r[1]*A/(F*U*MF))}</code> → ${need} needed, ${n} in a ${rows} × ${cols} grid. RI = ${f1(L)} × ${f1(W)} ÷ (${f2(Hm)} × ${f1(L+W)}) = ${f2(RI)}.`;
+}
+function drawP(){
+ const sv=$('svP'),bx=box(sv);if(!bx){C.u0=null;return}const [w,h]=bx;const c=C;
+ const m=46,s=Math.min((w-2*m)/c.L,(h-2*m-10)/c.W),ox=(w-c.L*s)/2,oy=(h-c.W*s)/2+6;
+ const pts=[];for(let i=0;i<c.rows;i++)for(let j=0;j<c.cols;j++)pts.push([(j+.5)*c.Sx,(i+.5)*c.Sy]);
+ const nx=Math.min(48,Math.max(12,Math.round(c.L*4))),ny=Math.min(36,Math.max(8,Math.round(c.W*4))),cw=c.L/nx,ch=c.W/ny;
+ const g=[];let sum=0,mn=1e9;
+ for(let i=0;i<ny;i++)for(let j=0;j<nx;j++){const x=(j+.5)*cw,y=(i+.5)*ch;let e=0;for(const p of pts){const d2=(x-p[0])**2+(y-p[1])**2,hh=c.Hm*c.Hm,cs=c.Hm/Math.sqrt(d2+hh);e+=cs**4/hh}g.push(e);sum+=e;if(e<mn)mn=e}
+ const avg=sum/g.length,k=c.E/avg;c.u0=mn/avg;
+ let o=ARW;
+ for(let i=0;i<ny;i++)for(let j=0;j<nx;j++)o+=`<rect x="${(ox+j*cw*s).toFixed(1)}" y="${(oy+i*ch*s).toFixed(1)}" width="${(cw*s+.6).toFixed(1)}" height="${(ch*s+.6).toFixed(1)}" fill="${heatC(g[i*nx+j]*k/c.r[1])}"/>`;
+ o+=`<rect x="${ox}" y="${oy}" width="${c.L*s}" height="${c.W*s}" fill="none" stroke="var(--ink)" stroke-width="5"/>`;
+ const lw=Math.max(6,Math.min(c.Sx*s*.5,0.6*s)),lh=c.r[0].includes('Linear')?lw/4:lw;
+ for(const p of pts){const x=ox+p[0]*s,y=oy+p[1]*s;o+=`<rect x="${x-lw/2}" y="${y-lw/2}" width="${lw}" height="${lw}" rx="${lw/6}" fill="#fff8d6" stroke="#8a6500" stroke-width="1.5"/>`}
+ o+=dim(ox,oy-22,ox+c.L*s,oy-22,`L = ${f1(c.L)} m`)+dim(ox-22,oy,ox-22,oy+c.W*s,'',0,true)+`<text x="${ox-30}" y="${oy+c.W*s/2}" font-size="16" fill="var(--blue)" text-anchor="middle" transform="rotate(-90 ${ox-30} ${oy+c.W*s/2})" class="halo">W = ${f1(c.W)} m</text>`;
+ if(c.cols>1){const y=oy+c.W*s+20;o+=dim(ox,y,ox+c.Sx*s/2,y,'',0)+dim(ox+c.Sx*s/2,y,ox+c.Sx*1.5*s,y,`${f2(c.Sx)} m`,0)}
+ o+=`<text x="${ox+c.L*s}" y="${h-6}" font-size="16" fill="var(--mute)" text-anchor="end">Colours: illuminance relative to the ${c.r[1]} lux target</text>`;
+ sv.innerHTML=o;
+}
+function drawS(){
+ const sv=$('svS'),bx=box(sv);if(!bx)return;const [w,h]=bx;const c=C;if(!c.L)return;
+ const m=40,s=Math.min((w-2*m)/c.L,(h-60)/(c.H+0.3)),ox=(w-c.L*s)/2,fy=h-26,cy=fy-c.H*s,wy=fy-c.wp*s;
+ let o=ARW+`<rect x="${ox}" y="${fy}" width="${c.L*s}" height="8" fill="var(--soil)"/><line x1="${ox}" y1="${cy}" x2="${ox+c.L*s}" y2="${cy}" stroke="var(--ink)" stroke-width="3"/><line x1="${ox}" y1="${cy}" x2="${ox}" y2="${fy}" stroke="var(--ink)" stroke-width="4"/><line x1="${ox+c.L*s}" y1="${cy}" x2="${ox+c.L*s}" y2="${fy}" stroke="var(--ink)" stroke-width="4"/>`;
+ const half=Math.atan(c.Sx/2/c.Hm);
+ for(let j=0;j<c.cols;j++){const x=ox+(j+.5)*c.Sx*s,spread=Math.min(c.Hm*Math.tan(50*D2R),c.Sx*1.2)*s;o+=`<polygon points="${x-6},${cy+3} ${x+6},${cy+3} ${x+spread},${wy} ${x-spread},${wy}" fill="url(#cone)"/><rect x="${x-14}" y="${cy}" width="28" height="6" fill="#fff3b0" stroke="#8a6500"/>`}
+ if(c.wp>0)o+=`<line x1="${ox}" y1="${wy}" x2="${ox+c.L*s}" y2="${wy}" stroke="var(--red)" stroke-width="2" stroke-dasharray="8 5"/><text x="${ox+c.L*s-6}" y="${wy-6}" font-size="16" fill="var(--red)" text-anchor="end" class="halo">work plane ${f2(c.wp)} m</text>`;
+ const dx=ox+Math.min(c.Sx,c.L)*s*0.5+24;o+=dim(dx,cy+6,dx,wy,`H<sub>m</sub>`.replace(/<[^>]+>/g,'')+` = ${f2(c.Hm)} m`,0,true);
+ o+=`<text x="${ox}" y="${cy-8}" font-size="16" fill="var(--mute)">Section along the length, mounting height ${f1(c.H)} m</text>`;
+ sv.innerHTML=o;
+}
+['cL','cW','cH','cF','cWt'].forEach(i=>link(i,i+'N',()=>{if(i==='cF'||i==='cWt')$('cLum').value=LUMS.length-1;calc();drawS()}));
+$('cRoom').addEventListener('change',()=>{const r=ROOMS[+$('cRoom').value];if(r[4]==='Indoor parking'){segSet('cP','0');$('cLum').value=3;lumSet()}calc();drawS()});
+$('cRef').addEventListener('change',calc);
+function lumSet(){const l=LUMS[+$('cLum').value];if(l[1]){setv('cF',l[1]);setv('cWt',l[2])}}
+$('cLum').addEventListener('change',()=>{lumSet();calc()});
+$('cTbl').addEventListener('click',e=>{const t=e.target.closest('tr[data-i]');if(!t)return;$('cRoom').value=t.dataset.i;$('cRoom').dispatchEvent(new Event('change'));$('figP').scrollIntoView({behavior:'smooth',block:'center'})});
+$('cTbl').addEventListener('keydown',e=>{if(e.key==='Enter'){const t=e.target.closest('tr[data-i]');if(t)t.click()}});
+$('cP').addEventListener('click',()=>drawS());
+
+/* ================= BEAM ================= */
+const B={};
+function beam(){
+ const h=+$('bH').value,b=+$('bA').value,S=+$('bS').value,F=+$('bF').value;
+ const n=Math.log(.5)/Math.log(Math.cos(b/2*D2R)),I0=F*(n+1)/(2*Math.PI);
+ const E=x=>{let e=0;for(let i=-6;i<=6;i++){const d=x-i*S,th=Math.atan(Math.abs(d)/h),cs=Math.cos(th);e+=I0*Math.pow(cs,n)*cs**3/(h*h)}return e};
+ let mn=1e9,mx=0,sm=0;const N=60;for(let i=0;i<=N;i++){const v=E(i/N*S);mn=Math.min(mn,v);mx=Math.max(mx,v);sm+=v}
+ const av=sm/(N+1),D=2*h*Math.tan(b/2*D2R),u0=mn/av;
+ Object.assign(B,{h,b,S,F,n,I0,E,mn,mx,av,D,u0});
+ $('bD').textContent=f2(D)+' m';
+ $('bFacts').innerHTML=fact('b','Peak intensity',`${f0(I0)} cd`)+fact('b','Under one fitting (with neighbours)',`${f0(E(0))} lux`)+fact('g','Average along the row',`${f0(av)} lux`)+
+  fact(u0>=0.7?'g':u0>=0.4?'a':'r','Uniformity min/avg',`${f2(u0)} ${u0>=0.7?'even: suits general light':u0>=0.4?'gentle pools: fine for ambient':'separate pools: accent effect, not general light'}`)+
+  fact(S<=D?'g':'a','Spacing / spot diameter',`${f2(S/D)} ${S<=D?'beams overlap':'gaps between beams'}`);
+ drawB();
+}
+function drawB(){
+ const sv=$('svB'),bx=box(sv);if(!bx||!B.h)return;const [w,h]=bx;
+ const span=Math.max(4*B.S,B.D*1.6,3),m=30,s=Math.min((w-2*m)/span,(h-100)/B.h),cx=w/2,cy=40,fy=cy+B.h*s;
+ let o=ARW+`<rect x="0" y="0" width="${w}" height="${fy}" fill="var(--night)" opacity=".9"/><line x1="0" y1="${cy}" x2="${w}" y2="${cy}" stroke="#9aa6b4" stroke-width="3"/><rect x="0" y="${fy}" width="${w}" height="${h-fy}" fill="var(--soil)" opacity=".5"/>`;
+ const kmax=Math.ceil(span/2/B.S)+1;
+ for(let i=-kmax;i<=kmax;i++){const x=cx+i*B.S*s;if(x<-50||x>w+50)continue;const r=B.D/2*s;o+=`<polygon points="${x-5},${cy} ${x+5},${cy} ${x+r},${fy} ${x-r},${fy}" fill="url(#cone)"/><circle cx="${x}" cy="${cy}" r="7" fill="#fff3b0" stroke="#8a6500"/>`}
+ const sc=(fy-cy-30)/Math.max(B.mx,1)*0.6;let p='';for(let px=0;px<=w;px+=4){const x=(px-cx)/s;p+=(p?'L':'M')+px+' '+(fy-B.E(x)*sc).toFixed(1)}
+ o+=`<path d="${p}" fill="none" stroke="var(--red)" stroke-width="3"/><line x1="0" x2="${w}" y1="${fy-B.av*sc}" y2="${fy-B.av*sc}" stroke="#4fb3f0" stroke-width="2" stroke-dasharray="8 6"/><text x="${w-8}" y="${fy-B.av*sc-6}" fill="#4fb3f0" font-size="16" text-anchor="end">avg ${f0(B.av)} lux</text>`;
+ o+=`<line x1="${cx+B.S*s}" y1="${cy}" x2="${cx+B.S*s}" y2="${fy}" stroke="#9aa6b4" stroke-dasharray="3 5"/>`;
+ o+=dim(cx,cy-18,cx+B.S*s,cy-18,`S = ${f2(B.S)} m`).replace(/var\(--blue\)/g,'#4fb3f0').replace(/class="halo"/g,'');
+ o+=dim(cx-B.D/2*s,fy+40,cx+B.D/2*s,fy+40,'').replace(/var\(--blue\)/g,'#4fb3f0')+`<text x="${cx}" y="${fy+30}" text-anchor="middle" font-size="16" fill="var(--ink)" class="halo">D = ${f2(B.D)} m at ${B.b}°</text>`;
+ o+=`<text x="10" y="${cy+22}" font-size="16" fill="#e8edf3">h = ${f1(B.h)} m</text>`;
+ sv.innerHTML=o;
+}
+['bH','bA','bS','bF'].forEach(i=>link(i,i+'N',beam));
+const BP={home:[2.7,60,1.5,800],lobby:[4.5,40,2.5,2500],shop:[3.2,36,1.6,2000],hall:[8,24,3,5000]};
+$('bPre').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const v=BP[b.dataset.p];['bH','bA','bS','bF'].forEach((k,i)=>setv(k,v[i]));beam()});
+
+/* ================= DAYLIGHT ================= */
+const DY={};
+function day(){
+ const D=+$('dD').value,W=+$('dW').value,H=+$('dH').value,Ag=+$('dG').value,hk=Math.min(+$('dK').value,H),Tt=+$('dT').value,ob=+$('dO').value,R=+$('dR').value,Eo=+$('dE').value;
+ const A=2*(D*W+D*H+W*H),th=90-ob,DF=Tt*Ag*th/(A*(1-R*R)),Ei=DF/100*Eo;
+ const lim=2/(1-R),lhs=D/W+D/hk,zone=2*hk,wh=clamp(Ag/W,0.3,hk-0.1),wwr=Ag/(W*H);
+ Object.assign(DY,{D,W,H,Ag,hk,Tt,ob,R,Eo,DF,Ei,wh,zone});
+ $('dDF').textContent=f1(DF)+'%';
+ const band=DF<2?[false,'Gloomy: electric light most of the day']:DF<=5?[true,'Well daylit']:[null,'Very bright: control glare and heat'];
+ $('dV').innerHTML=pill(band[0],band[1])+' '+pill(lhs<=lim,lhs<=lim?'Depth OK':'Too deep for one-side light');
+ $('dFacts').innerHTML=fact('b','Average daylight on the work plane',`${f0(Ei)} lux when outdoors is ${f0(Eo)} lux`)+
+  fact(lhs<=lim?'g':'r','Limiting depth check',`L/W + L/H = ${f2(lhs)} against 2/(1 − R) = ${f2(lim)}`)+
+  fact('b','Daylit zone depth',`about ${f1(zone)} m of ${f1(D)} m (${f0(Math.min(100,zone/D*100))}% of the room)`)+
+  fact(wwr>0.4?'a':'b','Window to wall ratio',`${f0(wwr*100)}% of this wall${wwr>0.4?': check OTTV and shading':''}`)+
+  fact('b','Visible sky angle θ',`${th}°`);
+ drawD();
+}
+function drawD(){
+ const sv=$('svD'),bx=box(sv);if(!bx||!DY.D)return;const [w,h]=bx;const d=DY;
+ const out=Math.max(4,d.D*0.6),tot=out+d.D,s=Math.min((w-40)/tot,(h-60)/(Math.max(d.H,d.hk)+1.8)),wx=20+out*s,fy=h-30,cy=fy-d.H*s,hy=fy-d.hk*s,sy=fy-(d.hk-d.wh)*s,wpy=fy-0.8*s,mid=(hy+sy)/2;
+ let o=ARW+`<rect x="0" y="0" width="${wx}" height="${fy}" fill="var(--sky)"/>`;
+ const obH=Math.tan(d.ob*D2R)*(out*s*0.8),obx=wx-out*s*0.8;
+ if(d.ob>0)o+=`<rect x="0" y="${mid-obH}" width="${obx}" height="${fy-mid+obH}" fill="var(--mute)" opacity=".55"/><line x1="${obx}" y1="${mid-obH}" x2="${wx}" y2="${mid}" stroke="var(--ink)" stroke-dasharray="6 5"/><text x="6" y="${mid-obH-8}" font-size="16" fill="var(--ink)" class="halo">obstruction ${d.ob}°</text>`;
+ o+=`<rect x="${wx}" y="${cy}" width="${d.D*s}" height="${d.H*s}" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/><rect x="${wx-6}" y="${cy}" width="12" height="${hy-cy}" fill="var(--ink)"/><rect x="${wx-6}" y="${sy}" width="12" height="${fy-sy}" fill="var(--ink)"/><rect x="${wx-4}" y="${hy}" width="8" height="${sy-hy}" fill="#8fd0ff"/><rect x="0" y="${fy}" width="${w}" height="10" fill="var(--soil)"/>`;
+ if(d.ob>0){const x2=wx+(d.hk-0.8)/Math.tan(d.ob*D2R)*s;const xe=Math.min(x2,wx+d.D*s);const ye=hy+(xe-wx)*Math.tan(d.ob*D2R);o+=`<line x1="${wx}" y1="${hy}" x2="${xe}" y2="${ye}" stroke="var(--amber)" stroke-width="2" stroke-dasharray="4 4"/>`;if(x2<wx+d.D*s)o+=`<text x="${x2}" y="${wpy+20}" font-size="16" fill="var(--amber)" text-anchor="middle" class="halo">no-sky line</text>`}
+ for(let i=0;i<5;i++){const a=(d.ob+(90-d.ob)*(i+.5)/5)*D2R,len=Math.min(d.D*s,180);o+=`<line x1="${wx-len*Math.cos(a)*.6}" y1="${mid-len*Math.sin(a)*.6}" x2="${wx+len*Math.cos(a)*.9}" y2="${mid+len*Math.sin(a)*.9}" stroke="#f0a53a" stroke-width="1.5" opacity=".7" marker-end="url(#ak)"/>`}
+ o+=`<line x1="${wx}" y1="${wpy}" x2="${wx+d.D*s}" y2="${wpy}" stroke="var(--red)" stroke-dasharray="8 5"/>`;
+ const zx=wx+Math.min(d.zone,d.D)*s;o+=`<rect x="${wx}" y="${fy-6}" width="${zx-wx}" height="6" fill="var(--blue)"/><text x="${wx+4}" y="${fy+24}" font-size="16" fill="var(--blue)">daylight zone ${f1(Math.min(d.zone,d.D))} m</text>`;
+ const k=0.55*d.hk;let sm=0;const N=40,v=[];for(let i=0;i<=N;i++){const x=i/N*d.D;const y=Math.exp(-x/k)+0.12;v.push(y);sm+=y}const nm=d.DF/(sm/(N+1));const top=Math.max(...v)*nm,sc=(wpy-cy-20)/Math.max(top,6);
+ let p='';v.forEach((y,i)=>{p+=(i?'L':'M')+(wx+i/N*d.D*s).toFixed(1)+' '+(wpy-y*nm*sc).toFixed(1)});o+=`<path d="${p}" fill="none" stroke="var(--amber)" stroke-width="3"/>`;
+ [2,5].forEach(t=>{if(t*sc<wpy-cy-10){o+=`<line x1="${wx}" x2="${wx+d.D*s}" y1="${wpy-t*sc}" y2="${wpy-t*sc}" stroke="var(--amber)" stroke-width="1" stroke-dasharray="2 6"/><text x="${wx+d.D*s-6}" y="${wpy-t*sc-4}" font-size="15" fill="var(--amber)" text-anchor="end" class="halo">DF ${t}%</text>`}});
+ o+=dim(wx+d.D*s+16,fy,wx+d.D*s+16,cy,'',0,true)+`<text x="${wx+d.D*s+22}" y="${(fy+cy)/2}" font-size="16" fill="var(--blue)" class="halo">${f2(d.H)} m</text>`+dim(wx,cy-14,wx+d.D*s,cy-14,`depth ${f1(d.D)} m`);
+ sv.innerHTML=o;
+}
+['dD','dW','dH','dG','dK','dT','dO','dR','dE'].forEach(i=>link(i,i+'N',day));
+
+/* ================= BASICS ================= */
+function drawQ(){
+ const sv=$('svQ'),bx=box(sv);if(!bx)return;const [w,h]=bx;
+ const lx=w*0.22,ly=60,fy=h-70;let o=ARW+`<rect width="${w}" height="${h}" fill="var(--night)"/>`;
+ for(let i=0;i<16;i++){const a=i/16*2*Math.PI;o+=`<line x1="${lx+Math.cos(a)*16}" y1="${ly+Math.sin(a)*16}" x2="${lx+Math.cos(a)*44}" y2="${ly+Math.sin(a)*44}" stroke="#ffd24a" stroke-width="2"/>`}
+ o+=`<circle cx="${lx}" cy="${ly}" r="13" fill="#fff3b0"/><text x="${lx+52}" y="${ly-18}" fill="#ffd24a" font-size="17">Φ lumen: all the light</text>`;
+ const tx=w*0.55;o+=`<polygon points="${lx},${ly} ${tx-50},${fy} ${tx+30},${fy}" fill="url(#cone)"/><text x="${(lx+tx)/2-10}" y="${(ly+fy)/2}" fill="#ffd24a" font-size="17" text-anchor="end">I candela: in one direction</text>`;
+ o+=`<rect x="${tx-90}" y="${fy}" width="${180}" height="12" fill="#e9dcc3"/><text x="${tx}" y="${fy+36}" fill="#e8edf3" font-size="17" text-anchor="middle">E lux: arriving on the surface</text>`;
+ const ex=w*0.88,ey=h*0.38;o+=`<ellipse cx="${ex}" cy="${ey}" rx="20" ry="12" fill="#fff" stroke="#9aa6b4" stroke-width="2"/><circle cx="${ex-4}" cy="${ey}" r="6" fill="#0469a8"/><line x1="${tx+20}" y1="${fy-2}" x2="${ex-22}" y2="${ey+8}" stroke="#4fb3f0" stroke-width="2.5" marker-end="url(#ar)" stroke-dasharray="7 5"/><text x="${ex}" y="${ey-26}" fill="#4fb3f0" font-size="17" text-anchor="end">L cd/m²: what the eye sees</text>`;
+ sv.innerHTML=o;
+}
+const MECH=[
+ ['Direct transmission','Clear glass: almost no loss, direction unchanged.','tr0'],['Spread transmission','Frosted or textured glass: beam widens, keeps its direction.','tr1'],['Diffuse transmission','Opal acrylic, fabric: light leaves in every direction; softer, some lost.','tr2'],['Refraction','Prisms and lenses bend light to focus, spread or cut glare.','rf'],
+ ['Specular reflection','Mirror, polished metal: angle out equals angle in.','rl0'],['Spread reflection','Brushed or hammered metal: a widened reflected beam.','rl1'],['Diffuse reflection','Matt white paint: light leaves evenly in all directions.','rl2'],['Absorption','Dark matt surfaces turn light into heat.','ab']];
+function mechSvg(k){let o=`<svg viewBox="0 0 330 200" role="img" aria-label="${k}">${ARW}`;const ray=(x1,y1,x2,y2,op=1)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffd24a" stroke-width="3" opacity="${op}" marker-end="url(#ak)"/>`;
+ if(k.startsWith('tr')){o+=`<rect x="155" y="20" width="18" height="160" fill="${k==='tr0'?'#8fd0ff':k==='tr1'?'#c9dbe8':'#f2f2f2'}" opacity=".8"/>`+ray(40,100,150,100);if(k==='tr0')o+=ray(178,100,300,100);else if(k==='tr1')[-14,0,14].forEach(a=>o+=ray(178,100,178+120*Math.cos(a*D2R),100+120*Math.sin(a*D2R),.8));else[-70,-40,-15,15,40,70].forEach(a=>o+=ray(178,100,178+90*Math.cos(a*D2R),100+90*Math.sin(a*D2R),.6))}
+ else if(k==='rf'){o+=`<polygon points="165,30 230,170 100,170" fill="#8fd0ff" opacity=".5" stroke="#4fb3f0"/>`+ray(20,90,128,110)+`<line x1="128" y1="110" x2="200" y2="125" stroke="#ffd24a" stroke-width="3"/>`+ray(200,125,310,170)}
+ else if(k.startsWith('rl')){o+=`<rect x="20" y="160" width="290" height="14" fill="${k==='rl0'?'#cfd8e3':k==='rl1'?'#b8c2cc':'#f4f4f4'}"/>`+ray(50,30,160,155);if(k==='rl0')o+=ray(165,155,280,30);else if(k==='rl1')[-10,0,10].forEach(a=>{const b=(48+a)*D2R;o+=ray(165,155,165+140*Math.cos(b),155-140*Math.sin(b),.8)});else[20,50,90,130,160].forEach(a=>o+=ray(165,155,165+100*Math.cos(a*D2R),155-100*Math.sin(a*D2R),.6))}
+ else{o+=`<rect x="20" y="160" width="290" height="14" fill="#1a1a1a" stroke="#555"/>`+ray(70,30,160,155)+ray(130,30,200,155)+[0,1,2].map(i=>`<path d="M${150+i*30} 150 q6 -12 0 -24 q-6 -12 0 -24" stroke="#ff5a5f" fill="none" stroke-width="2"/>`).join('')}
+ return o+'</svg>'}
+$('mech').innerHTML=MECH.map(m=>`<div class="tc">${mechSvg(m[2])}<div><h3>${m[0]}</h3><p>${m[1]}</p></div></div>`).join('');
+function glare(){
+ const L=+$('gL').value,a=+$('gA').value,req=L<20?10:L<50?15:L<500?20:30;
+ $('gFacts').innerHTML=fact(a>=req?'g':'r','Shielding angle',`${a}° provided, ${req}° needed for ${f0(L)} kcd/m² (TCVN 7114-1 Table 2) ${a>=req?'✓':'✗'}`);
+ const sv=$('svG'),bx=box(sv);if(!bx)return;const [w,h]=bx;const s=Math.min(w/7,(h-40)/3.2),fy=h-24,cy=fy-3*s,ex=w*0.12,ey=fy-1.2*s,lx=w*0.7;
+ let o=ARW+`<rect x="0" y="${fy}" width="${w}" height="8" fill="var(--soil)"/><line x1="0" y1="${cy}" x2="${w}" y2="${cy}" stroke="var(--ink)" stroke-width="3"/>`;
+ o+=`<circle cx="${ex}" cy="${ey-14}" r="12" fill="var(--mute)"/><path d="M${ex-10} ${ey} l0 ${0.6*s} l${0.5*s} 0 l0 ${0.6*s}" stroke="var(--mute)" stroke-width="10" fill="none"/>`;
+ const lw=0.5*s,ld=0.18*s;o+=`<rect x="${lx-lw/2}" y="${cy}" width="${lw}" height="${ld}" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/><rect x="${lx-lw/2+6}" y="${cy+2}" width="${lw-12}" height="6" fill="#ffd24a"/>`;
+ const x0=lx-lw/2,yl=cy+8,xs=x0+lw-6;
+ o+=`<line x1="${xs}" y1="${yl}" x2="${xs-2000*Math.cos(a*D2R)}" y2="${yl+2000*Math.sin(a*D2R)}" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 4"/>`;
+ const vis=Math.atan((cy-ey+14)/(lx-ex))/D2R;
+ o+=`<line x1="${ex+12}" y1="${ey-14}" x2="${lx}" y2="${cy+6}" stroke="${vis>=a?'var(--ok)':'var(--red)'}" stroke-width="2.5"/><line x1="${ex+12}" y1="${ey-14}" x2="${w}" y2="${ey-14}" stroke="var(--mute)" stroke-dasharray="3 5"/>`;
+ o+=`<text x="${ex+26}" y="${ey-22}" font-size="16" fill="var(--ink)" class="halo">sight line ${f0(vis)}° above horizontal</text><text x="${x0-10}" y="${cy+40}" font-size="16" fill="var(--red)" text-anchor="end" class="halo">lamp hidden below ${a}°</text>`;
+ o+=`<text x="10" y="${cy-8}" font-size="16" fill="var(--mute)">Seated eye 1.2 m, ceiling 3 m</text>`;
+ sv.innerHTML=o;
+}
+link('gL','gLN',glare);link('gA','gAN',glare);
+
+/* ================= LAYERS ================= */
+const gR=seg('yR',layers);
+function layers(){
+ const Ea=+$('yE').value,r=+gR(),d=+$('yD').value,Ek=Ea*r,I=Ek*d*d/Math.cos(30*D2R),beam=2*Math.atan(0.5/d)/D2R,Om=2*Math.PI*(1-Math.cos(beam/2*D2R)),lm=I*Om/0.6;
+ $('yOut').textContent=f0(Ek)+' lux';
+ $('yFacts').innerHTML=fact('b','Ratio',`${r}:1 over ${f0(Ea)} lux ambient`)+fact('a','Spotlight intensity needed',`${f0(I)} cd aimed 30° off the normal from ${f1(d)} m`)+fact('b','Beam for a 1 m wide object',`about ${f0(beam)}°`)+fact('b','Lamp lumens (approximate)',`${f0(lm)} lm <span class="flag">Verify</span>`);
+ drawY();
+}
+function drawY(){
+ const sv=$('svY'),bx=box(sv);if(!bx)return;const [w,h]=bx;
+ const A=$('yA').checked,Tk=$('yT').checked,K=$('yK').checked,Cc=$('yC').checked,Ea=+$('yE').value,r=+gR();
+ const amb=A?clamp(Ea/400,0.15,1):0.05,fy=h-40,cy=40;
+ let o=ARW+`<rect width="${w}" height="${h}" fill="#141b29"/><rect x="0" y="${cy}" width="${w}" height="${fy-cy}" fill="#d9c7a8" opacity="${0.12+amb*0.6}"/><rect x="0" y="${fy}" width="${w}" height="${h-fy}" fill="#6b5236" opacity="${0.3+amb*0.5}"/>`;
+ if(A){o+=`<rect x="0" y="${cy}" width="${w}" height="${(fy-cy)*0.35}" fill="url(#up)" opacity="${0.3+amb*0.5}" transform="rotate(180 ${w/2} ${cy+(fy-cy)*0.175})"/><rect x="0" y="${cy-6}" width="${w}" height="8" fill="#ffe9a6"/>`;[0.15,0.85].forEach(f=>{const x=w*f;o+=`<polygon points="${x-6},${cy+2} ${x+6},${cy+2} ${x+70},${fy} ${x-70},${fy}" fill="url(#cone)" opacity=".5"/><circle cx="${x}" cy="${cy+2}" r="6" fill="#fff3b0"/>`})}
+ const px=w*0.5,pw=Math.min(220,w*0.28),ph=pw*0.7,py=cy+(fy-cy)*0.22;
+ const art=K?clamp(0.25+Math.log(r)/Math.log(30)*0.75,0,1):0.15+amb*0.3;
+ if(K)o+=`<polygon points="${px-10},${cy+2} ${px+10},${cy+2} ${px+pw*0.62},${py+ph+10} ${px-pw*0.62},${py-10}" fill="url(#cone)" opacity="${0.25+art*0.5}"/><ellipse cx="${px}" cy="${py+ph/2}" rx="${pw*0.75}" ry="${ph*0.75}" fill="url(#gl)" opacity="${art*0.8}"/>`;
+ o+=`<rect x="${px-pw/2}" y="${py}" width="${pw}" height="${ph}" fill="#2c5d8a" opacity="${0.35+art*0.65}" stroke="#c9a14a" stroke-width="6"/><circle cx="${px-pw*0.15}" cy="${py+ph*0.45}" r="${ph*0.22}" fill="#e3612b" opacity="${0.35+art*0.65}"/><path d="M${px-pw/2} ${py+ph*0.8} Q ${px} ${py+ph*0.5} ${px+pw/2} ${py+ph*0.75} L${px+pw/2} ${py+ph} L${px-pw/2} ${py+ph}z" fill="#3f8a4a" opacity="${0.35+art*0.65}"/>`;
+ const sx=w*0.2,sw=Math.min(260,w*0.3);o+=`<rect x="${sx-sw/2}" y="${fy-60}" width="${sw}" height="60" rx="10" fill="#7a3b2e" opacity="${0.35+amb*0.6}"/><rect x="${sx-sw/2}" y="${fy-90}" width="${sw}" height="34" rx="10" fill="#8b4636" opacity="${0.35+amb*0.6}"/>`;
+ const lx=sx+sw/2+40;o+=`<line x1="${lx}" y1="${fy}" x2="${lx}" y2="${fy-150}" stroke="#bbb" stroke-width="4"/><path d="M${lx-30} ${fy-150} L${lx+30} ${fy-150} L${lx+20} ${fy-185} L${lx-20} ${fy-185}z" fill="${Tk?'#fff3b0':'#666'}"/>`;
+ if(Tk)o+=`<polygon points="${lx-30},${fy-150} ${lx+30},${fy-150} ${lx+30},${fy-60} ${lx-110},${fy-60}" fill="url(#cone)" opacity=".7"/>`;
+ const tx=w*0.82;o+=`<rect x="${tx-6}" y="${fy-30}" width="12" height="30" fill="#5b4a3a"/><circle cx="${tx}" cy="${fy-80}" r="55" fill="#2f6b3a" opacity="${0.35+(K?0.4:amb*0.4)}"/>`;
+ if(K)o+=`<polygon points="${tx+45},${fy} ${tx+55},${fy} ${tx+40},${fy-150} ${tx-30},${fy-140}" fill="url(#up)" opacity=".6"/>`;
+ const qx=w*0.62;o+=`<line x1="${qx}" y1="${cy}" x2="${qx}" y2="${cy+90}" stroke="#999"/><path d="M${qx-34} ${cy+120} Q${qx} ${cy+70} ${qx+34} ${cy+120}z" fill="${Cc?'#ffcf5a':'#555'}"/>`;
+ if(Cc)o+=`<circle cx="${qx}" cy="${cy+118}" r="60" fill="url(#gl)"/>`;
+ o+=`<text x="12" y="${h-12}" font-size="16" fill="#e8edf3">${[A&&'Ambient',Tk&&'Task',K&&'Accent '+r+':1',Cc&&'Decorative'].filter(Boolean).join(' + ')||'All layers off'}</text>`;
+ sv.innerHTML=o;
+}
+['yA','yT','yK','yC'].forEach(i=>$(i).addEventListener('change',drawY));link('yE','yEN',layers);link('yD','yDN',layers);
+const SCH=[['Direct','90–100% down','Downlights, high bays. Efficient; dark ceiling, harder shadows and glare.',95],['Semi-direct','60–90% down','Pendants with an open top, opal sides. Lifts the ceiling a little.',75],['General diffuse','40–60% down','Opal globes and lanterns. Light everywhere, flat look.',50],['Semi-indirect','10–40% down','Up-light pendants with a lit lower panel. Soft, good for screens.',25],['Indirect','0–10% down','Coves, uplighters. Ceiling becomes the source; low glare, uses more power for the same lux.',5]];
+$('schemes').innerHTML=SCH.map(s=>{const dn=s[3],up=100-dn;return `<div class="tc"><svg viewBox="0 0 330 200" role="img" aria-label="${s[0]} distribution">${ARW}<line x1="0" y1="24" x2="330" y2="24" stroke="#9aa6b4" stroke-width="3"/><line x1="165" y1="24" x2="165" y2="86" stroke="#9aa6b4"/><rect x="125" y="86" width="80" height="22" rx="6" fill="#fff3b0"/>${up>2?`<polygon points="130,86 200,86 ${165+60+up*0.6},${86-55*up/100-6} ${165-60-up*0.6},${86-55*up/100-6}" fill="url(#up)"/>`:''}${dn>2?`<polygon points="130,108 200,108 ${165+40+dn},${110+80*dn/100} ${165-40-dn},${110+80*dn/100}" fill="url(#cone)"/>`:''}<text x="10" y="60" fill="#ffd24a" font-size="18">↑ ${up}%</text><text x="10" y="180" fill="#ffd24a" font-size="18">↓ ${dn}%</text></svg><div><h3>${s[0]} <span class="why">${s[1]}</span></h3><p>${s[2]}</p></div></div>`}).join('');
+
+/* ================= COLOUR ================= */
+function k2rgb(K){const t=K/100;let r,g,b;if(t<=66){r=255;g=99.47*Math.log(t)-161.12;b=t<=19?0:138.52*Math.log(t-10)-305.04}else{r=329.7*Math.pow(t-60,-0.1332);g=288.12*Math.pow(t-60,-0.0755);b=255}return[r,g,b].map(v=>Math.round(clamp(v,0,255)))}
+const gK=seg('kR',color);
+function color(){
+ const K=+$('kT').value,Ra=+gK(),cat=K<3300?'Warm':K<=5300?'Intermediate':'Cool';
+ $('kOut').textContent=cat;
+ const use=K<2400?'Candle-like: bars, evenings, dim-to-warm end':K<3300?'Homes, hotels, restaurants, facades':K<4500?'Offices, classrooms, kitchens, shops':K<5300?'Healthcare, industry, workshops':'Daylight simulation, colour checking booths';
+ $('kFacts').innerHTML=fact('b','Use',use)+fact(Ra>=90?'g':Ra>=80?'b':'a','Colour rendering',Ra>=90?`R<sub>a</sub> ${Ra}: skin, food, art, retail, healthcare`:Ra>=80?`R<sub>a</sub> ${Ra}: minimum for offices, schools, homes (TCVN 7114-1)`:`R<sub>a</sub> ${Ra}: only for car parks, warehouses, industry`)+fact('a','Mood',K<3300?'Relaxing and social; best at lower lux':K<5300?'Neutral and alert':'Crisp, clinical; needs high lux to feel natural');
+ drawK();
+}
+function drawK(){
+ const sv=$('svK'),bx=box(sv);if(!bx)return;const [w,h]=bx;const K=+$('kT').value,Ra=+gK(),[r,g,b]=k2rgb(K),sat={70:0.55,80:0.75,90:0.92,97:1}[Ra]??1;
+ const fy=h*0.72;
+ let o=`<defs><filter id="ra"><feColorMatrix type="saturate" values="${sat}"/></filter></defs><g filter="url(#ra)"><rect width="${w}" height="${fy}" fill="#efe9df"/><rect y="${fy}" width="${w}" height="${h-fy}" fill="#b9875a"/>`;
+ const pw=w*0.26;o+=`<rect x="${w*0.1}" y="${h*0.12}" width="${pw}" height="${pw*0.7}" fill="#1f5a8a"/><circle cx="${w*0.1+pw*0.3}" cy="${h*0.12+pw*0.3}" r="${pw*0.14}" fill="#e23b2e"/><rect x="${w*0.1+pw*0.55}" y="${h*0.12+pw*0.2}" width="${pw*0.3}" height="${pw*0.35}" fill="#f2c230"/>`;
+ o+=`<rect x="${w*0.45}" y="${fy-90}" width="${w*0.38}" height="90" rx="14" fill="#2e7d6b"/><circle cx="${w*0.55}" cy="${fy-130}" r="34" fill="#e0ac85"/><circle cx="${w*0.72}" cy="${fy-130}" r="34" fill="#8d5a3b"/>`;
+ o+=`<rect x="${w*0.88}" y="${fy-40}" width="40" height="40" fill="#a0522d"/><circle cx="${w*0.88+20}" cy="${fy-90}" r="50" fill="#3c9a3c"/><circle cx="${w*0.2}" cy="${fy+40}" r="22" fill="#c8191e"/><circle cx="${w*0.27}" cy="${fy+44}" r="18" fill="#f28c28"/><circle cx="${w*0.33}" cy="${fy+40}" r="20" fill="#7cb342"/></g>`;
+ o+=`<rect width="${w}" height="${h}" fill="rgb(${r},${g},${b})" opacity=".6" style="mix-blend-mode:multiply"/>`;
+ o+=`<rect x="10" y="10" width="190" height="34" rx="6" fill="rgba(0,0,0,.55)"/><text x="20" y="34" font-size="18" fill="#fff">${K} K · R<tspan baseline-shift="sub" font-size="12">a</tspan> ${Ra}</text>`;
+ sv.innerHTML=o;
+}
+link('kT','kTN',color);
+
+/* ================= SPACES ================= */
+const SP=[
+ {id:'liv',n:'Apartment living and dining',L:8,W:5,t:[['Ambient','100–200 lux, 2700–3000 K, dimmable'],['Dining table','200–300 lux from a pendant 0.7–0.8 m above the table'],['Reading','300–500 lux from a floor or table lamp'],['Accent on art','3–5 × the ambient']],tips:['Cove or perimeter light on the ceiling makes a low 2.7 m room feel taller.','Few, well-placed low-glare downlights beat a grid of 12.','Put the sofa reading lamp on its own socket circuit with a switched outlet.','Two scenes are enough: Evening (warm, 30%) and Full.'],f:[['cv',0.05,0.05,0.9,0],['cv',0.05,0.05,0,0.9],['dl',0.2,0.25],['dl',0.2,0.75],['dl',0.45,0.25],['dl',0.45,0.75],['pd',0.78,0.5],['ww',0.6,0.08],['ww',0.75,0.08],['sw',0.98,0.85],['sn',0.5,0.5]]},
+ {id:'kit',n:'Kitchen',L:3.6,W:3,t:[['General','200–300 lux, 3000–4000 K'],['Counter','300–500 lux, R<sub>a</sub> ≥ 90'],['Under cabinets','LED strip 10–15 W/m, diffused, 3000–4000 K']],tips:['Light the counter from in front of the cook, not from behind their head.','Under-cabinet strips at the front edge avoid glare off glossy tops.','Use IP44 near the sink; separate the hood light.'],f:[['ln',0.05,0.12,0.9,0],['ln',0.05,0.88,0.9,0],['dl',0.35,0.5],['dl',0.65,0.5],['sw',0.98,0.5]]},
+ {id:'bath',n:'Bathroom',L:2.6,W:2,t:[['General','150–200 lux, 3000–4000 K, IP44+ in zones 1–2'],['Mirror','300–500 lux on the face, from both sides, R<sub>a</sub> ≥ 90'],['Night','A 2700 K low-level light on a sensor, under 10 lux']],tips:['Mirror light at eye level on both sides gives a face without shadows.','Downlight over the shower must be IP65 and on the 30 mA RCD.','See the zone rules on the Bathroom page.'],f:[['dl',0.3,0.5],['dl',0.75,0.3],['ln',0.05,0.88,0.4,0],['sn',0.5,0.6],['sw',0.98,0.2]]},
+ {id:'off',n:'Open-plan office',L:14,W:9,t:[['Desks','500 lux on the task, 300 around (TCVN 7114-1), UGR ≤ 19'],['Walls and ceiling','At least 50 lux on walls and 30 on the ceiling (ISO/CIE 8995-1:2025) <span class="flag">Verify</span>'],['CCT','4000 K or tunable 3000–5000 K'],['LPD','≤ 11 W/m² (QCVN 09:2017)']],tips:['Suspended direct/indirect lines give a bright ceiling and low glare.','Window row on its own daylight-dimmed DALI group (QCVN 09 2.3.1).','Dual-tech sensors per 4–6 desks; standby 20%.','Lit walls make a deep plan feel open.'],f:[['ln',0.15,0.2,0.25,0],['ln',0.6,0.2,0.25,0],['ln',0.15,0.5,0.25,0],['ln',0.6,0.5,0.25,0],['ln',0.15,0.8,0.25,0],['ln',0.6,0.8,0.25,0],['sn',0.28,0.35],['sn',0.72,0.35],['sn',0.28,0.65],['sn',0.72,0.65],['dc',0.95,0.5],['ex',0.02,0.5],['em',0.5,0.05]]},
+ {id:'shop',n:'Shop',L:12,W:7,t:[['General','300 lux (TCVN 7114-1), 3000–3500 K'],['Display','5:1 to 15:1 accent'],['Till','500 lux'],['Window','1,000–2,000 lux by day so it reads against daylight']],tips:['Track gives flexibility as displays change; 24°–36° beams.','Light the back wall to draw customers in.','High R<sub>a</sub> ≥ 90 and R9 &gt; 50 for fashion and food.','Separate circuits for general, display and window (QCVN 09).'],f:[['tr',0.1,0.3,0.8,0],['tr',0.1,0.7,0.8,0],['ww',0.95,0.3],['ww',0.95,0.5],['ww',0.95,0.7],['dl',0.25,0.5],['dl',0.5,0.5],['dl',0.75,0.5],['pd',0.12,0.88],['ex',0.02,0.1]]},
+ {id:'hot',n:'Hotel room',L:8,W:4,t:[['General','100–150 lux, 2700–3000 K'],['Desk and bedside','300 lux reading'],['Bathroom mirror','300–500 lux'],['Night path','Amber floor light under 5 lux']],tips:['Master switch at the door and by the bed; key-card cut-off.','Indirect headboard light for reading without waking a partner.','Scenes: Welcome, Relax, Read, Sleep.'],f:[['dl',0.12,0.3],['dl',0.12,0.7],['cv',0.55,0.05,0,0.9],['pd',0.6,0.15],['pd',0.6,0.85],['dl',0.82,0.5],['ln',0.32,0.95,0.15,0],['sw',0.02,0.85],['sn',0.25,0.5]]},
+ {id:'cls',n:'Classroom',L:9,W:7.2,t:[['Desks','300 lux (500 for evening and adult classes), UGR ≤ 19'],['Board','500 lux on the board, asymmetric wall-washer'],['LPD','≤ 12 W/m² (QCVN 09:2017)'],['CCT','4000 K; flicker-free drivers']],tips:['Rows of fittings parallel to the windows, each row switched or dimmed separately.','Board light from a dedicated asymmetric fitting 0.8–1.2 m out from the wall.','Absence sensors (manual on, auto off) suit classrooms well.'],f:[['pn',0.25,0.25],['pn',0.5,0.25],['pn',0.75,0.25],['pn',0.25,0.55],['pn',0.5,0.55],['pn',0.75,0.55],['pn',0.25,0.82],['pn',0.5,0.82],['pn',0.75,0.82],['ln',0.2,0.04,0.6,0],['sn',0.5,0.4],['dc',0.95,0.4]]}];
+const SYM={dl:'Downlight',pn:'Recessed panel',ln:'Linear luminaire / LED strip',tr:'Track with spotlights',cv:'Cove or concealed line',pd:'Pendant (decorative)',ww:'Wall washer',sn:'Presence sensor',dc:'Daylight sensor',sw:'Switch or scene keypad',ex:'Exit sign',em:'Emergency luminaire'};
+function sym(t,x,y,u=1,L=0,W=0){const c='var(--ink)';switch(t){case'dl':return `<circle cx="${x}" cy="${y}" r="${9*u}" fill="#fff3b0" stroke="${c}" stroke-width="2"/><path d="M${x-6*u} ${y-6*u}L${x+6*u} ${y+6*u}M${x+6*u} ${y-6*u}L${x-6*u} ${y+6*u}" stroke="${c}" stroke-width="1.5"/>`;
+ case'pn':return `<rect x="${x-14*u}" y="${y-14*u}" width="${28*u}" height="${28*u}" fill="#fff3b0" stroke="${c}" stroke-width="2"/><path d="M${x-14*u} ${y-14*u}L${x+14*u} ${y+14*u}" stroke="${c}"/>`;
+ case'ln':return `<rect x="${x}" y="${y-5*u}" width="${Math.max(L,30*u)}" height="${10*u}" fill="#fff3b0" stroke="${c}" stroke-width="2"/>`;
+ case'tr':{let o=`<line x1="${x}" y1="${y}" x2="${x+Math.max(L,60*u)}" y2="${y}" stroke="${c}" stroke-width="4"/>`;const n=Math.max(2,Math.round(Math.max(L,60*u)/(40*u)));for(let i=0;i<n;i++){const xx=x+(i+.5)*Math.max(L,60*u)/n;o+=`<path d="M${xx-6*u} ${y+3} L${xx+6*u} ${y+3} L${xx} ${y+15*u}z" fill="#fff3b0" stroke="${c}"/>`}return o}
+ case'cv':return W?`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+W}" stroke="#d08b00" stroke-width="5" stroke-dasharray="10 5"/>`:`<line x1="${x}" y1="${y}" x2="${x+Math.max(L,40*u)}" y2="${y}" stroke="#d08b00" stroke-width="5" stroke-dasharray="10 5"/>`;
+ case'pd':return `<circle cx="${x}" cy="${y}" r="${12*u}" fill="#ffcf5a" stroke="${c}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${4*u}" fill="${c}"/>`;
+ case'ww':return `<path d="M${x-10*u} ${y} A${10*u} ${10*u} 0 0 0 ${x+10*u} ${y}z" fill="#fff3b0" stroke="${c}" stroke-width="2"/><path d="M${x} ${y+12*u} l0 ${10*u}" stroke="#d08b00" stroke-width="2"/>`;
+ case'sn':return `<circle cx="${x}" cy="${y}" r="${10*u}" fill="var(--bluebg)" stroke="var(--blue)" stroke-width="2"/><text x="${x}" y="${y+5*u}" font-size="${13*u}" text-anchor="middle" fill="var(--blue)" font-weight="bold">P</text>`;
+ case'dc':return `<circle cx="${x}" cy="${y}" r="${10*u}" fill="var(--amberbg)" stroke="var(--amber)" stroke-width="2"/><text x="${x}" y="${y+5*u}" font-size="${13*u}" text-anchor="middle" fill="var(--amber)" font-weight="bold">D</text>`;
+ case'sw':return `<rect x="${x-9*u}" y="${y-9*u}" width="${18*u}" height="${18*u}" fill="var(--bg)" stroke="${c}" stroke-width="2"/><text x="${x}" y="${y+5*u}" font-size="${13*u}" text-anchor="middle" fill="${c}" font-weight="bold">S</text>`;
+ case'ex':return `<rect x="${x-14*u}" y="${y-8*u}" width="${28*u}" height="${16*u}" fill="#1d8a4a" stroke="${c}"/><text x="${x}" y="${y+5*u}" font-size="${11*u}" text-anchor="middle" fill="#fff" font-weight="bold">EXIT</text>`;
+ case'em':return `<circle cx="${x}" cy="${y}" r="${9*u}" fill="var(--bg)" stroke="var(--red)" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${4*u}" fill="var(--red)"/>`}return''}
+let spCur='liv';
+$('spSel').innerHTML=SP.map(s=>`<button data-v="${s.id}" aria-pressed="${s.id===spCur}">${s.n}</button>`).join('');
+$('spSel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;spCur=b.dataset.v;$('spSel').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));spaces()});
+function spaces(){const s=SP.find(x=>x.id===spCur);$('spTxt').innerHTML=`<h3>${s.n}</h3><table class="cmp" style="margin:10px 0"><tbody>${s.t.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</tbody></table><ul>${s.tips.map(t=>`<li>${t}</li>`).join('')}</ul>`;
+ const used=[...new Set(s.f.map(f=>f[0]))];$('spLeg').innerHTML=used.map(t=>`<span>${SYM[t]}</span>`).join('');drawR()}
+function drawR(){const sv=$('svR'),bx=box(sv);if(!bx)return;const [w,h]=bx;const s=SP.find(x=>x.id===spCur);
+ const m=40,k=Math.min((w-2*m)/s.L,(h-2*m)/s.W),ox=(w-s.L*k)/2,oy=(h-s.W*k)/2,RW=s.L*k,RH=s.W*k,u=clamp(k/45,0.8,1.4);
+ let o=ARW+`<rect x="${ox}" y="${oy}" width="${RW}" height="${RH}" fill="var(--bg)" stroke="var(--ink)" stroke-width="6"/>`;
+ for(let i=1;i<s.L/0.6;i++)o+=`<line x1="${ox+i*0.6*k}" y1="${oy}" x2="${ox+i*0.6*k}" y2="${oy+RH}" stroke="var(--line)" stroke-width="1"/>`;
+ for(let i=1;i<s.W/0.6;i++)o+=`<line x1="${ox}" y1="${oy+i*0.6*k}" x2="${ox+RW}" y2="${oy+i*0.6*k}" stroke="var(--line)" stroke-width="1"/>`;
+ for(const f of s.f)o+=sym(f[0],ox+f[1]*RW,oy+f[2]*RH,u,(f[3]||0)*RW,(f[4]||0)*RH);
+ o+=dim(ox,oy-18,ox+RW,oy-18,`${f1(s.L)} m`)+`<text x="${ox+RW}" y="${oy+RH+28}" font-size="16" fill="var(--mute)" text-anchor="end">Reflected ceiling plan, 600 mm grid</text>`;
+ sv.innerHTML=o}
+$('syms').innerHTML=Object.entries(SYM).map(([k,v])=>`<div class="tc day"><svg viewBox="0 0 330 90" style="height:90px" role="img" aria-label="${v}">${sym(k,k==='ln'||k==='tr'||k==='cv'?120:165,45,1.6,90,0)}</svg><div><h3 style="font-size:20px">${v}</h3></div></div>`).join('');
+
+/* ================= FACADE ================= */
+const ZN={1:['E1','Dark: rural, protected areas',0,'2 / 0 (1 if public lighting)','0%',50],2:['E2','Low: villages, suburbs',5,'5 / 1','2.5%',400],3:['E3','Medium: urban residential',10,'10 / 2','5%',800],4:['E4','High: city centres, commercial',25,'25 / 5','15%',1000]};
+$('fTbl').innerHTML=Object.values(ZN).map(z=>`<tr><td>${z[0]}</td><td style="text-align:left">${z[1]}</td><td>${z[2]}</td><td>${z[3]}</td><td>${z[4]}</td><td>${f0(z[5])}</td></tr>`).join('');
+const FT=[['wash','Floodlight wash','Even light over a whole face from the ground or a pole. Simple, but flattens form and spills light upward.'],['graze','Grazing','Uplights within 0.3 m of the wall bring out stone, brick and fins. Shows flaws too.'],['accent','Accent and reveals','Light window reveals, columns, cornices and the crown. Draws the eye to the architecture with less energy.'],['contour','Contour lines','Linear LED along floor edges and parapet. Crisp at night; keep the luminance low.'],['silhouette','Silhouette and backlight','Light the screen or louvres from behind so the form reads dark against glow. Works well for perforated metal and timber screens.'],['media','Media facade','Pixel or line LEDs controlled by DMX/Art-Net for slow images and colour. Needs strict luminance and motion limits near homes and roads.'],['inside','Glow from inside','For glass towers: light the ceilings near the glazing so the building glows like a lantern. Floodlighting glass does not work.']];
+let fOn=new Set(['accent','graze']);
+$('fTech').innerHTML=FT.map(t=>`<button data-v="${t[0]}" aria-pressed="${fOn.has(t[0])}">${t[1]}</button>`).join('');
+$('fTech').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.v;fOn.has(k)?fOn.delete(k):fOn.add(k);b.setAttribute('aria-pressed',fOn.has(k));drawF()});
+const gZ=seg('fZ',facade);
+function facade(){const z=ZN[gZ()],rho=+$('fM').value,L=+$('fL').value,A=+$('fA').value,F=+$('fF').value,U=+$('fU').value,MF=0.8,E=Math.PI*L/rho,N=Math.ceil(E*A/(F*U*MF)),ok=L<=z[2];
+ $('fOut').textContent=f0(E)+' lux';
+ $('fV').innerHTML=pill(ok,ok?`Within ${z[0]} limit of ${z[2]} cd/m²`:`Over the ${z[0]} limit of ${z[2]} cd/m²`)+(rho<0.1?' '+pill(false,'Glass: light the frame or the inside instead'):'');
+ $('fFacts').innerHTML=fact('b','Floodlights needed',`${f0(N)} × ${f0(F)} lm (MF 0.8)`)+fact('b','Total lumens on the facade',`${f0(E*A)} lm`)+fact(ok?'g':'r','Luminance target',`${f1(L)} cd/m² on ${rho>=0.4?'a light':'a dark'} surface (ρ ${rho})`)+fact('a','Spill and sky glow',`Upward light ratio limit ${z[4]}; aim and shield fittings, curfew dimming`);
+ drawF()}
+function drawF(){const sv=$('svF'),bx=box(sv);if(!bx)return;const [w,h]=bx;const z=+gZ(),L=+$('fL').value,rho=+$('fM').value,lv=clamp(L/25,0.08,1);
+ const gy=h-40,bw=Math.min(w*0.62,520),bx0=(w-bw)/2,fl=5,fh=(gy-70)/(fl+0.6),top=gy-fh*fl;
+ let o=ARW+`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1220"/><stop offset="1" stop-color="${['#0b1220','#121b2e','#1b2540','#2a2f4a','#3a3550'][z]}"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#sky)"/>`;
+ for(let i=0;i<(5-z)*12;i++){const x=(i*97)%w,y=(i*53)%(gy*0.5);o+=`<circle cx="${x}" cy="${y}" r="1.2" fill="#fff" opacity=".7"/>`}
+ const base=rho<0.1?'#203040':['#4a4038','#5a5248','#6a6258','#8a8070'][rho>=0.6?3:rho>=0.4?2:rho>=0.25?1:0];
+ o+=`<rect x="${bx0}" y="${top}" width="${bw}" height="${gy-top}" fill="${base}" opacity=".55"/><rect x="0" y="${gy}" width="${w}" height="${h-gy}" fill="#22262c"/>`;
+ if(fOn.has('wash'))o+=`<rect x="${bx0}" y="${top}" width="${bw}" height="${gy-top}" fill="url(#up)" opacity="${lv*0.9}"/>`+[0.2,0.5,0.8].map(f=>`<polygon points="${bx0+bw*f-60},${gy+20} ${bx0+bw*f+60},${gy+20} ${bx0+bw*f+bw*0.3},${top-40} ${bx0+bw*f-bw*0.3},${top-40}" fill="#ffd76a" opacity="${0.05+lv*0.08}"/>`).join('');
+ const cols=6,cw=bw/cols;
+ for(let f=0;f<fl;f++)for(let c=0;c<cols;c++){const x=bx0+c*cw+cw*0.2,y=top+f*fh+fh*0.25;o+=`<rect x="${x}" y="${y}" width="${cw*0.6}" height="${fh*0.5}" fill="${fOn.has('inside')?'#ffe3a0':'#1a2333'}" opacity="${fOn.has('inside')?0.55+lv*0.4:0.9}"/>`;if(fOn.has('accent'))o+=`<rect x="${x-3}" y="${y-3}" width="${cw*0.6+6}" height="${fh*0.5+6}" fill="none" stroke="#ffd76a" stroke-width="3" opacity="${0.4+lv*0.6}"/>`}
+ if(fOn.has('graze'))for(let c=0;c<=cols;c++){const x=bx0+c*cw;o+=`<rect x="${x-6}" y="${top}" width="12" height="${gy-top}" fill="url(#up)" opacity="${0.4+lv*0.6}"/><circle cx="${x}" cy="${gy-2}" r="4" fill="#fff3b0"/>`}
+ if(fOn.has('contour'))for(let f=0;f<=fl;f++)o+=`<line x1="${bx0}" y1="${top+f*fh}" x2="${bx0+bw}" y2="${top+f*fh}" stroke="#fff2c0" stroke-width="${f===0?4:2}" opacity="${0.5+lv*0.5}"/>`;
+ if(fOn.has('silhouette'))o+=`<rect x="${bx0+bw*0.68}" y="${top+fh}" width="${bw*0.3}" height="${fh*3}" fill="#ffe3a0" opacity="${0.4+lv*0.5}"/>`+Array.from({length:12},(_,i)=>`<rect x="${bx0+bw*0.68+i*bw*0.3/12}" y="${top+fh}" width="${bw*0.3/24}" height="${fh*3}" fill="#111"/>`).join('');
+ if(fOn.has('media')){for(let i=0;i<18;i++)for(let j=0;j<4;j++){const x=bx0+bw*0.04+i*bw*0.92/18,y=top-26+j*6,hue=(i*20+j*30)%360;o+=`<rect x="${x}" y="${y}" width="${bw*0.92/18-3}" height="4" fill="hsl(${hue} 80% 60%)" opacity="${0.4+lv*0.5}"/>`}}
+ o+=`<text x="12" y="${h-12}" font-size="16" fill="#e8edf3">Zone E${z} · target ${f1(L)} cd/m²</text>`;
+ sv.innerHTML=o}
+['fL','fA','fF','fU'].forEach(i=>link(i,i+'N',facade));$('fM').addEventListener('change',facade);
+function techSvg(k){let o=`<svg viewBox="0 0 330 200" role="img" aria-label="${k}">${ARW}<rect x="0" y="176" width="330" height="24" fill="#22262c"/>`;const B=`<rect x="90" y="30" width="150" height="146" fill="#5a5248" opacity=".6"/>`;
+ const m={wash:B+`<rect x="90" y="30" width="150" height="146" fill="url(#up)" opacity=".8"/><polygon points="40,176 60,176 240,30 160,30" fill="#ffd76a" opacity=".12"/><circle cx="50" cy="174" r="5" fill="#fff3b0"/>`,
+ graze:B+[100,140,190,230].map(x=>`<rect x="${x-5}" y="30" width="10" height="146" fill="url(#up)"/><circle cx="${x}" cy="174" r="4" fill="#fff3b0"/>`).join(''),
+ accent:B+[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${105+c*45}" y="${45+r*42}" width="28" height="26" fill="#1a2333" stroke="#ffd76a" stroke-width="3"/>`).join('')).join(''),
+ contour:B+[30,78,126,174].map(y=>`<line x1="90" y1="${y}" x2="240" y2="${y}" stroke="#fff2c0" stroke-width="3"/>`).join(''),
+ silhouette:`<rect x="90" y="30" width="150" height="146" fill="#ffe3a0" opacity=".75"/>`+Array.from({length:10},(_,i)=>`<rect x="${92+i*15}" y="30" width="7" height="146" fill="#111"/>`).join(''),
+ media:B+Array.from({length:60},(_,i)=>`<rect x="${95+(i%10)*14}" y="${40+Math.floor(i/10)*22}" width="10" height="10" fill="hsl(${(i*23)%360} 80% 60%)" opacity=".8"/>`).join(''),
+ inside:`<rect x="90" y="30" width="150" height="146" fill="#1d2a3a"/>`+[0,1,2,3].map(r=>`<rect x="92" y="${32+r*36}" width="146" height="10" fill="#ffe3a0" opacity=".9"/><rect x="92" y="${42+r*36}" width="146" height="24" fill="#ffe3a0" opacity=".25"/>`).join('')};
+ return o+(m[k]||'')+'</svg>'}
+$('fCards').innerHTML=FT.map(t=>`<div class="tc">${techSvg(t[0])}<div><h3>${t[1]}</h3><p>${t[2]}</p></div></div>`).join('');
+
+/* ================= LANDSCAPE ================= */
+const PC=[['P1',15,3],['P2',10,2],['P3',7.5,1.5],['P4',5,1],['P5',3,0.6],['P6',2,0.4]];
+$('nC').innerHTML=PC.map((p,i)=>`<button data-v="${i}" aria-pressed="${i===3}">${p[0]} ${p[1]} lx</button>`).join('');
+const gC=seg('nC',land);
+function land(){const p=PC[+gC()],wd=+$('nW').value,F=+$('nF').value,U=+$('nU').value,MF=0.8,S=F*U*MF/(p[1]*wd),Sv=Math.min(S,5);
+ $('nOut').textContent=f1(Sv)+' m';
+ $('nFacts').innerHTML=fact('b','Spacing from lumens',`${f1(S)} m for ${p[1]} lux average on a ${f1(wd)} m path`)+fact(S>5?'a':'g','Gap limit for 0.8–1 m bollards',`keep ≤ about 4–5 m so there are no dark gaps <span class="flag">Verify</span>`)+fact('b','Minimum point',`${p[2]} lux (${p[0]}, CIE 115:2010)`)+fact('a','Comfort','Full cut-off heads, 2700–3000 K, no light above the horizontal');}
+const LT=[['up','Tree uplight','Two in-ground or spike uplights below the canopy show trunk and leaves; narrow beam for tall palms, wide for spreading trees.'],['moon','Moonlighting','Downlights high in a tree cast dappled leaf shadows on the lawn and path, like moonlight.'],['path','Path bollards','Low, shielded bollards or mushroom lights light the ground, not the eyes.'],['step','Step lights','Recessed in risers or side walls, every step or every second step; essential for safety.'],['water','Water features','Underwater IP68 SELV lights under falling water make it sparkle; keep lamps out of view.'],['wall','Wall grazing','Linear uplights at the base of a garden wall or green wall show texture and frame the space.'],['shadow','Shadowing','A spotlight in front of a plant or sculpture throws its shadow large on a wall behind.']];
+let nOn=new Set(['up','path','step','water','moon']);
+$('nTech').innerHTML=LT.map(t=>`<button data-v="${t[0]}" aria-pressed="${nOn.has(t[0])}">${t[1]}</button>`).join('');
+$('nTech').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.v;nOn.has(k)?nOn.delete(k):nOn.add(k);b.setAttribute('aria-pressed',nOn.has(k));drawN()});
+function drawN(){const sv=$('svN'),bx=box(sv);if(!bx)return;const [w,h]=bx;const gy=h*0.78;
+ let o=ARW+`<rect width="${w}" height="${h}" fill="#0b1220"/>`;for(let i=0;i<40;i++)o+=`<circle cx="${(i*131)%w}" cy="${(i*71)%(gy*0.5)}" r="1.1" fill="#fff" opacity=".6"/>`;
+ o+=`<circle cx="${w*0.9}" cy="${h*0.12}" r="18" fill="#f4f1de" opacity=".8"/><rect x="0" y="${gy}" width="${w}" height="${h-gy}" fill="#1f2b1f"/>`;
+ const tx=w*0.22,th=gy*0.55;o+=`<rect x="${tx-10}" y="${gy-th*0.55}" width="20" height="${th*0.55}" fill="#5b4a3a"/><ellipse cx="${tx}" cy="${gy-th*0.75}" rx="${w*0.12}" ry="${th*0.38}" fill="#1f4a2a"/>`;
+ if(nOn.has('up'))o+=`<ellipse cx="${tx}" cy="${gy-th*0.7}" rx="${w*0.11}" ry="${th*0.36}" fill="url(#up)" opacity=".8"/><polygon points="${tx-30},${gy} ${tx-20},${gy} ${tx+40},${gy-th} ${tx-80},${gy-th}" fill="#ffd76a" opacity=".18"/><circle cx="${tx-25}" cy="${gy}" r="4" fill="#fff3b0"/>`;
+ if(nOn.has('moon')){o+=`<polygon points="${tx+30},${gy-th*0.85} ${tx+36},${gy-th*0.85} ${tx+140},${gy} ${tx-10},${gy}" fill="#cfe6ff" opacity=".18"/>`;for(let i=0;i<14;i++)o+=`<ellipse cx="${tx+10+(i*37)%130}" cy="${gy+4+(i%3)*4}" rx="7" ry="2" fill="#0b1220" opacity=".5"/>`}
+ const wx=w*0.78;o+=`<rect x="${wx}" y="${gy-h*0.42}" width="${w-wx}" height="${h*0.42}" fill="#3a3a40"/>`;
+ if(nOn.has('wall'))o+=`<rect x="${wx}" y="${gy-h*0.42}" width="${w-wx}" height="${h*0.42}" fill="url(#up)" opacity=".7"/>`;
+ if(nOn.has('shadow'))o+=`<ellipse cx="${wx+40}" cy="${gy-h*0.22}" rx="40" ry="70" fill="#0b0b0b" opacity=".5"/><polygon points="${wx-80},${gy} ${wx-70},${gy} ${wx+10},${gy-h*0.4} ${wx+90},${gy-h*0.05}" fill="#ffd76a" opacity=".12"/><circle cx="${wx-76}" cy="${gy-2}" r="4" fill="#fff3b0"/>`;
+ o+=`<path d="M${wx-55} ${gy} q-10 -40 5 -70 q20 -20 10 -50" stroke="#2f6b3a" stroke-width="12" fill="none"/>`;
+ const px0=w*0.36,px1=w*0.58;if(nOn.has('path'))for(let i=0;i<3;i++){const x=px0+i*(px1-px0)/2;o+=`<rect x="${x-4}" y="${gy-34}" width="8" height="34" fill="#888"/><rect x="${x-9}" y="${gy-40}" width="18" height="6" fill="#ccc"/><ellipse cx="${x}" cy="${gy+6}" rx="40" ry="8" fill="#ffd76a" opacity=".35"/>`}
+ const sx=w*0.62;for(let i=0;i<4;i++){const x=sx+i*18,y=gy-i*14;o+=`<rect x="${x}" y="${y-14}" width="${w*0.16-i*18}" height="14" fill="#4a4a4a"/>`;if(nOn.has('step'))o+=`<rect x="${x+2}" y="${y-10}" width="8" height="4" fill="#fff3b0"/><polygon points="${x+10},${y-10} ${x+10},${y-6} ${x+40},${y} ${x+14},${y}" fill="#ffd76a" opacity=".4"/>`}
+ const qx=w*0.45,qy=gy+18;o+=`<ellipse cx="${qx}" cy="${qy}" rx="${w*0.12}" ry="14" fill="#123048"/>`;
+ if(nOn.has('water'))o+=`<ellipse cx="${qx}" cy="${qy}" rx="${w*0.1}" ry="10" fill="#4fb3f0" opacity=".45"/><path d="M${qx} ${qy-4} q-6 -40 -2 -60 M${qx} ${qy-4} q10 -30 26 -40 M${qx} ${qy-4} q-14 -26 -28 -32" stroke="#bfe6ff" stroke-width="3" fill="none" opacity=".9"/>`;
+ sv.innerHTML=o}
+link('nW','nWN',land);link('nF','nFN',land);link('nU','nUN',land);
+function landSvg(k){const s=new Set([k]);let o=`<svg viewBox="0 0 330 200" role="img" aria-label="${k}">${ARW}<rect x="0" y="170" width="330" height="30" fill="#1f2b1f"/>`;
+ const m={up:`<rect x="155" y="90" width="16" height="80" fill="#5b4a3a"/><ellipse cx="163" cy="70" rx="80" ry="50" fill="#1f4a2a"/><ellipse cx="163" cy="76" rx="70" ry="44" fill="url(#up)"/><circle cx="140" cy="170" r="5" fill="#fff3b0"/><circle cx="186" cy="170" r="5" fill="#fff3b0"/>`,
+ moon:`<rect x="70" y="60" width="14" height="110" fill="#5b4a3a"/><ellipse cx="80" cy="50" rx="70" ry="38" fill="#1f4a2a"/><polygon points="100,52 106,52 300,172 120,172" fill="#cfe6ff" opacity=".25"/>`+Array.from({length:10},(_,i)=>`<ellipse cx="${140+i*16}" cy="${174+(i%2)*4}" rx="6" ry="2" fill="#0b1220"/>`).join(''),
+ path:[60,165,270].map(x=>`<rect x="${x-4}" y="130" width="8" height="40" fill="#888"/><rect x="${x-10}" y="124" width="20" height="7" fill="#ccc"/><ellipse cx="${x}" cy="176" rx="46" ry="9" fill="#ffd76a" opacity=".4"/>`).join(''),
+ step:[0,1,2,3].map(i=>`<rect x="${60+i*40}" y="${150-i*25}" width="${270-60-i*40}" height="25" fill="#4a4a4a"/><rect x="${64+i*40}" y="${156-i*25}" width="10" height="5" fill="#fff3b0"/><polygon points="${74+i*40},${156-i*25} ${74+i*40},${161-i*25} ${110+i*40},${175-i*25} ${78+i*40},${175-i*25}" fill="#ffd76a" opacity=".4"/>`).join(''),
+ water:`<ellipse cx="165" cy="172" rx="120" ry="16" fill="#123048"/><ellipse cx="165" cy="172" rx="100" ry="11" fill="#4fb3f0" opacity=".5"/><path d="M165 168 q-8 -70 -2 -110 M165 168 q20 -60 50 -80 M165 168 q-24 -50 -54 -66" stroke="#bfe6ff" stroke-width="4" fill="none"/>`,
+ wall:`<rect x="40" y="40" width="250" height="130" fill="#3a3a40"/><rect x="40" y="40" width="250" height="130" fill="url(#up)" opacity=".75"/>`,
+ shadow:`<rect x="190" y="20" width="140" height="150" fill="#3a3a40"/><ellipse cx="250" cy="90" rx="40" ry="66" fill="#000" opacity=".55"/><path d="M150 170 q-10 -30 4 -60 q16 -20 8 -40" stroke="#2f6b3a" stroke-width="10" fill="none"/><polygon points="60,168 70,168 330,20 330,170" fill="#ffd76a" opacity=".12"/><circle cx="64" cy="168" r="5" fill="#fff3b0"/>`};
+ return o+m[k]+'</svg>'}
+$('nCards').innerHTML=LT.map(t=>`<div class="tc">${landSvg(t[0])}<div><h3>${t[1]}</h3><p>${t[2]}</p></div></div>`).join('');
+
+/* ================= CONTROLS ================= */
+const CH=[['Downlights','DALI group 0',120],['Wall washers','DALI group 1',60],['Ceiling cove','DALI group 2',40],['Table pendants','DALI group 3',45]];
+const SC=[['Full',[100,100,100,100]],['Meeting',[80,60,50,100]],['Presentation',[10,0,30,15]],['Video call',[60,80,40,70]],['Cleaning',[100,100,0,0]],['Off',[0,0,0,0]]];
+let lev=[80,60,50,100];
+$('cCh').innerHTML=CH.map((c,i)=>`<div class="chan"><label for="ch${i}">${c[0]}<br><span class="why">${c[1]}, ${c[2]} W</span></label><input type="range" id="ch${i}" min="0" max="100" step="1" value="${lev[i]}"><output id="co${i}">${lev[i]}%</output></div>`).join('');
+$('cScenes').innerHTML=SC.map((s,i)=>`<button class="btn" data-i="${i}">${i}. ${s[0]}</button>`).join('');
+$('cScenes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;lev=[...SC[+b.dataset.i][1]];lev.forEach((v,i)=>{$('ch'+i).value=v});ctrl(SC[+b.dataset.i][0],+b.dataset.i)});
+CH.forEach((c,i)=>$('ch'+i).addEventListener('input',()=>{lev[i]=+$('ch'+i).value;ctrl('Custom')}));
+let scName='Meeting',scIdx=1;
+function ctrl(name,idx){if(name){scName=name;scIdx=idx}CH.forEach((c,i)=>$('co'+i).textContent=lev[i]+'%');const P=CH.reduce((a,c,i)=>a+c[2]*lev[i]/100,0),Pm=CH.reduce((a,c)=>a+c[2],0);
+ $('cLoad').textContent=f0(P)+' W';
+ $('cScF').innerHTML=fact('b','Scene',`${esc(scName)}${scIdx!=null&&scName!=='Custom'?` (DALI scene ${scIdx})`:''}`)+fact('g','Saving against full',`${f0((1-P/Pm)*100)}%`)+fact('a','Room 6 × 4.5 m',`${f1(P/27)} W/m² in this scene, ${f1(Pm/27)} W/m² installed (conference limit 15)`);
+ drawC()}
+function drawC(){const sv=$('svC'),bx=box(sv);if(!bx)return;const [w,h]=bx;const [a,b,c,d]=lev.map(v=>v/100);const amb=(a*0.45+b*0.25+c*0.2+d*0.1);
+ const cy=36,fy=h-36;let o=ARW+`<rect width="${w}" height="${h}" fill="#10151c"/><rect x="0" y="${cy}" width="${w}" height="${fy-cy}" fill="#d8cdbb" opacity="${0.08+amb*0.7}"/><rect x="0" y="${fy}" width="${w}" height="${h-fy}" fill="#5a4a3a" opacity="${0.2+amb*0.6}"/>`;
+ o+=`<rect x="0" y="${cy-6}" width="${w}" height="6" fill="#fff3b0" opacity="${c}"/><rect x="0" y="${cy}" width="${w}" height="${(fy-cy)*0.3}" fill="url(#up)" opacity="${c*0.8}" transform="rotate(180 ${w/2} ${cy+(fy-cy)*0.15})"/>`;
+ [0.08,0.92].forEach(f=>{o+=`<rect x="${w*f-12}" y="${cy}" width="24" height="${fy-cy}" fill="url(#up)" opacity="${b*0.9}" transform="rotate(180 ${w*f} ${(cy+fy)/2})"/>`});
+ const scx=w/2,scw=Math.min(w*0.4,360);o+=`<rect x="${scx-scw/2}" y="${cy+30}" width="${scw}" height="${scw*0.5}" fill="${scName==='Presentation'?'#4fb3f0':'#222'}" stroke="#555" stroke-width="4"/>`;
+ [0.25,0.75].forEach(f=>{const x=w*f;o+=`<polygon points="${x-6},${cy} ${x+6},${cy} ${x+80},${fy} ${x-80},${fy}" fill="url(#cone)" opacity="${a*0.7}"/><circle cx="${x}" cy="${cy+2}" r="6" fill="#fff3b0" opacity="${0.3+a*0.7}"/>`});
+ const ty=fy-70;o+=`<rect x="${w*0.18}" y="${ty}" width="${w*0.64}" height="16" fill="#6b4c32" opacity="${0.4+amb*0.6}"/><rect x="${w*0.2}" y="${ty+16}" width="10" height="54" fill="#444"/><rect x="${w*0.8-10}" y="${ty+16}" width="10" height="54" fill="#444"/>`;
+ [0.32,0.44,0.56,0.68].forEach(f=>{o+=`<circle cx="${w*f}" cy="${ty-26}" r="16" fill="#c99a78" opacity="${0.3+(a*0.3+b*0.4+d*0.3)*0.7}"/><rect x="${w*f-20}" y="${ty-10}" width="40" height="12" rx="6" fill="#33475b" opacity="${0.4+amb*0.5}"/>`});
+ [0.38,0.62].forEach(f=>{const x=w*f;o+=`<line x1="${x}" y1="${cy}" x2="${x}" y2="${ty-90}" stroke="#888"/><path d="M${x-26} ${ty-70} L${x+26} ${ty-70} L${x+14} ${ty-92} L${x-14} ${ty-92}z" fill="${d>0?'#ffcf5a':'#555'}"/>`;if(d>0)o+=`<polygon points="${x-26},${ty-70} ${x+26},${ty-70} ${x+50},${ty} ${x-50},${ty}" fill="url(#cone)" opacity="${d*0.8}"/>`});
+ sv.innerHTML=o}
+function save(){const A=+$('eA').value,P=+$('eP').value,H=+$('eH').value,tar=+$('eT').value,base=A*P*H/1000;
+ const S=[['eO','Occupancy',0.24],['eD','Daylight',0.28],['eU','Task tuning',0.36],['eS','Scheduling',0.10]].filter(s=>$(s[0]).checked);
+ const tot=1-S.reduce((a,s)=>a*(1-s[2]),1),kwh=base*tot;
+ $('eOut').textContent=f0(kwh)+' kWh';
+ $('eBars').innerHTML=S.map(s=>`<div class="bar"><span>${s[1]}</span><div><span style="width:${s[2]*100/0.4*0.9}%" class="g">${f0(s[2]*100)}%</span></div></div>`).join('')+`<div class="bar"><span><b>Combined</b></span><div><span style="width:${Math.min(100,tot*100/0.8*0.9)}%" class="r">${f0(tot*100)}%</span></div></div>`;
+ $('eFacts').innerHTML=fact('b','Baseline use',`${f0(base)} kWh/year`)+fact('g','Money saved',`${f0(kwh*tar/1e6)} million VND/year`)+fact('g','CO₂ avoided',`${f1(kwh*0.6593/1000)} t/year at 0.6593 t/MWh (MAE grid factor 2023) <span class="flag">Verify</span>`);}
+['eA','eP','eH','eT'].forEach(i=>link(i,i+'N',save));['eO','eD','eU','eS'].forEach(i=>$(i).addEventListener('change',save));
+$('qChk').innerHTML=[['Daylit offices, classrooms and library reading rooms: electric light must be adjustable (dimming or switching) to use daylight','2.3.1'],['Lighting can be switched off when not needed; one control serves at most 250 m² where the space is up to 1,000 m², at most 1,000 m² in larger spaces','2.3.2'],['General, display and decorative lighting on separate controls; daylit zone lighting separate from the rest','2.3.2'],['Indoor car parks: controls cut each fitting by at least 30% when the zone is unoccupied','2.3.2'],['Car parks within 6 m of an outside wall with 40% or more openings: daylight dimming or switching','2.3.2'],['Exempt: spaces lit 24 hours, security and safety lighting','2.3.2']].map((r,i)=>`<li><label><input type="checkbox"> <span>${r[0]} <span class="tag req">QCVN 09 ${r[1]}</span></span></label></li>`).join('');
+
+/* ================= HCL ================= */
+const SCHED=[[0,1800,0.02],[6,2200,0.1],[7,3500,0.6],[8.5,5000,1],[12,4500,0.9],[14,4000,0.85],[17,3500,0.6],[19,2700,0.3],[21,2200,0.12],[23,1800,0.03],[24,1800,0.02]];
+function sch(t){for(let i=0;i<SCHED.length-1;i++){const a=SCHED[i],b=SCHED[i+1];if(t>=a[0]&&t<=b[0]){const u=(t-a[0])/(b[0]-a[0]);return[a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u]}}return[1800,0.02]}
+const MR=[[1800,.30],[2200,.38],[2700,.45],[3000,.50],[3500,.57],[4000,.65],[5000,.78],[6500,.92]];
+const mr=K=>{for(let i=0;i<MR.length-1;i++)if(K<=MR[i+1][0]){const u=(K-MR[i][0])/(MR[i+1][0]-MR[i][0]);return MR[i][1]+(MR[i+1][1]-MR[i][1])*u}return .92};
+const hh=t=>`${String(Math.floor(t)).padStart(2,'0')}:${String(Math.round((t%1)*60)).padStart(2,'0')}`;
+function hcl(){const t=+$('hT').value;$('hTo').textContent=hh(t);
+ if($('hAuto').checked){const [K,l]=sch(t);setv('hK',Math.round(K/100)*100);setv('hV',Math.round(l*400/5)*5)}
+ const K=+$('hK').value,V=+$('hV').value,m=V*mr(K),per=t>=7&&t<19?'day':t>=19&&t<22?'evening':'night';
+ $('hOut').textContent=f0(m)+' lux';
+ const ok=per==='day'?m>=250:per==='evening'?m<=10:m<=1;
+ $('hV2').innerHTML=pill(ok,per==='day'?(ok?'Meets the daytime ≥ 250 lux mEDI':'Below the daytime 250 lux mEDI'):per==='evening'?(ok?'Within the evening ≤ 10 lux mEDI':'Too stimulating for the evening (≤ 10 lux)'):(ok?'Dark enough for sleep (≤ 1 lux)':'Too bright for night (≤ 1 lux)'));
+ $('hFacts').innerHTML=fact('b','Settings',`${f0(V)} lux vertical at ${f0(K)} K; melanopic ratio ${f2(mr(K))}`)+fact('a','Design tip',per==='day'?'Daylight from windows is the best source; electric light tops it up with cooler, brighter light at eye level.':per==='evening'?'Dim and warm: 2200–2700 K, low lamps, no bright overhead light.':'Amber night light at floor level, under 3 lux, on a sensor.');
+ drawH()}
+function drawH(){const sv=$('svH'),bx=box(sv);if(!bx)return;const [w,h]=bx;const t=+$('hT').value,m=50,x0=60,x1=w-24,y0=30,y1=h-50,X=v=>x0+(x1-x0)*v/24;
+ let o=ARW+`<defs><linearGradient id="dayg" x1="0" x2="1">${Array.from({length:25},(_,i)=>{const s=Math.max(0,Math.sin((i-6)/12*Math.PI));return`<stop offset="${i/24}" stop-color="${s>0?`rgb(${Math.round(40+180*s)},${Math.round(60+160*s)},${Math.round(110+130*s)})`:'#0b1220'}"/>`}).join('')}</linearGradient></defs><rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="url(#dayg)" opacity=".35"/>`;
+ let pl='',pk='';for(let i=0;i<=96;i++){const tt=i/4,[K,l]=sch(tt);pl+=(i?'L':'M')+X(tt).toFixed(1)+' '+(y1-l*(y1-y0)*0.9).toFixed(1);pk+=(i?'L':'M')+X(tt).toFixed(1)+' '+(y1-(K-1500)/5200*(y1-y0)).toFixed(1)}
+ o+=`<path d="${pl} L${X(24)} ${y1} L${X(0)} ${y1}z" fill="#f5b700" opacity=".35"/><path d="${pl}" fill="none" stroke="#b45f06" stroke-width="3"/><path d="${pk}" fill="none" stroke="var(--blue)" stroke-width="3" stroke-dasharray="8 5"/>`;
+ for(let i=0;i<=24;i+=3)o+=`<line x1="${X(i)}" x2="${X(i)}" y1="${y1}" y2="${y1+6}" stroke="var(--mute)"/><text x="${X(i)}" y="${y1+24}" font-size="15" text-anchor="middle" fill="var(--mute)">${String(i).padStart(2,'0')}</text>`;
+ [2000,3000,4000,5000,6000].forEach(K=>{const y=y1-(K-1500)/5200*(y1-y0);o+=`<text x="${x0-6}" y="${y+5}" font-size="14" text-anchor="end" fill="var(--blue)">${K/1000}k</text>`});
+ const [K,l]=sch(t),[r,g,b]=k2rgb(+$('hK').value);o+=`<line x1="${X(t)}" x2="${X(t)}" y1="${y0}" y2="${y1}" stroke="var(--red)" stroke-width="3"/><circle cx="${X(t)}" cy="${y0+18}" r="16" fill="rgb(${r},${g},${b})" stroke="var(--ink)"/>`;
+ o+=`<text x="${x0+8}" y="${y0+20}" font-size="16" fill="#b45f06" class="halo">Intensity</text><text x="${x0+8}" y="${y0+42}" font-size="16" fill="var(--blue)" class="halo">CCT (dashed)</text>`;
+ sv.innerHTML=o}
+$('hT').addEventListener('input',hcl);$('hAuto').addEventListener('change',hcl);link('hV','hVN',()=>{$('hAuto').checked=false;hcl()});link('hK','hKN',()=>{$('hAuto').checked=false;hcl()});
+const TR=[['Human-centric tunable white','Colour temperature and intensity follow the day: cool and bright mornings, warm and low evenings. Offices, schools, hospitals, aged care.','hcl'],['Architectural integration','Trimless slots, coves and light lines built into the ceiling and joinery. Light without visible fittings.','slot'],['Biophilic and dynamic light','Slow changes of light and dappled patterns that echo sunlight through leaves.','leaf'],['Virtual sky and skylights','LED panels that mimic a blue sky and sun for deep basements and lift lobbies.','sky'],['Low-glare "dark light"','Deep-set optics with UGR under 16: the ceiling stays calm, the light lands on tables and walls.','dark'],['Light as material','Backlit onyx, glass bricks, perforated metal and fabric become glowing surfaces.','mat'],['Smart and connected','Sensors, D4i data and PoE in every fitting give occupancy maps, energy metering and automatic fault reports.','net'],['Circular and low-carbon','Replaceable LED modules and drivers, EPDs, recyclable housings; design to the lowest lux that meets the need.','loop'],['Dark-sky outdoor design','Warm 2200–3000 K, full cut-off, curfew dimming; light only where people walk and look.','star'],['Projection and media','Gobos, projection mapping and slow media content for events, heritage and festivals.','proj']];
+function trendSvg(k){let o=`<svg viewBox="0 0 330 200" role="img" aria-label="${k}">${ARW}`;const m={
+ hcl:`<rect width="330" height="200" fill="url(#dayg2)"/><defs><linearGradient id="dayg2" x1="0" x2="1"><stop offset="0" stop-color="#ffb46b"/><stop offset=".5" stop-color="#e6f0ff"/><stop offset="1" stop-color="#ff8a1f"/></linearGradient></defs><path d="M20 160 Q165 10 310 160" stroke="#0469a8" stroke-width="4" fill="none"/><circle cx="165" cy="85" r="16" fill="#fff3b0" stroke="#b45f06"/>`,
+ slot:`<rect x="20" y="40" width="290" height="10" fill="#9aa6b4"/><rect x="60" y="50" width="210" height="6" fill="#fff3b0"/><polygon points="60,56 270,56 310,180 20,180" fill="url(#cone)" opacity=".5"/>`,
+ leaf:Array.from({length:22},(_,i)=>`<ellipse cx="${(i*67)%330}" cy="${30+(i*41)%150}" rx="${14+(i%3)*6}" ry="8" fill="#ffd76a" opacity="${0.2+(i%4)*0.12}" transform="rotate(${i*30} ${(i*67)%330} ${30+(i*41)%150})"/>`).join(''),
+ sky:`<rect x="70" y="20" width="190" height="90" fill="#7fc4f5" stroke="#9aa6b4" stroke-width="6"/><circle cx="220" cy="45" r="14" fill="#fff8d0"/><polygon points="70,110 260,110 300,190 30,190" fill="#cfe6f7" opacity=".3"/>`,
+ dark:`<rect x="0" y="20" width="330" height="10" fill="#333"/>`+[80,165,250].map(x=>`<rect x="${x-14}" y="30" width="28" height="14" fill="#111"/><polygon points="${x-8},44 ${x+8},44 ${x+40},180 ${x-40},180" fill="url(#cone)" opacity=".6"/>`).join('')+`<rect x="30" y="170" width="270" height="10" fill="#6b4c32"/>`,
+ mat:`<rect x="60" y="20" width="210" height="160" fill="#f4d6a0"/>`+Array.from({length:8},(_,i)=>`<path d="M60 ${30+i*20} q50 ${i%2?14:-14} 105 0 t105 0" stroke="#c9944a" fill="none" stroke-width="3" opacity=".6"/>`).join(''),
+ net:[[60,60],[165,40],[270,60],[110,140],[220,140]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="14" fill="#fff3b0"/>`).join('')+`<path d="M60 60L165 40L270 60L220 140L110 140Z M165 40L110 140 M165 40L220 140" stroke="#4fb3f0" stroke-width="2" fill="none" stroke-dasharray="5 4"/>`,
+ loop:`<circle cx="165" cy="100" r="60" stroke="#6fd39b" stroke-width="10" fill="none" stroke-dasharray="300 80"/><path d="M215 52 l12 22 l-24 2z" fill="#6fd39b"/><rect x="150" y="85" width="30" height="30" rx="4" fill="#fff3b0"/>`,
+ star:Array.from({length:40},(_,i)=>`<circle cx="${(i*83)%330}" cy="${(i*37)%120}" r="${1+(i%3)*0.6}" fill="#fff"/>`).join('')+`<rect x="160" y="120" width="8" height="60" fill="#888"/><rect x="140" y="114" width="48" height="8" fill="#ccc"/><polygon points="146,122 182,122 220,180 108,180" fill="#ffb46b" opacity=".45"/>`,
+ proj:`<rect x="140" y="20" width="170" height="160" fill="#3a3550"/><circle cx="225" cy="100" r="50" fill="none" stroke="#ff5a5f" stroke-width="6"/><circle cx="225" cy="100" r="25" fill="#4fb3f0" opacity=".7"/><polygon points="30,150 50,140 140,20 140,180" fill="#fff" opacity=".1"/><rect x="20" y="140" width="34" height="20" fill="#999"/>`};
+ return o+`<rect width="330" height="200" fill="#10151c"/>`+(m[k]||'')+'</svg>'}
+$('trend').innerHTML=TR.map(t=>`<div class="tc">${trendSvg(t[2])}<div><h3>${t[0]}</h3><p>${t[1]}</p></div></div>`).join('');
+
+/* ================= EMERGENCY ================= */
+const EM={};
+function emerg(){const h=+$('mH').value,S=+$('mS').value,F=+$('mF').value,n=1.2,I0=F*(n+1)/(2*Math.PI);
+ const E=x=>{let e=0;for(let i=-6;i<=6;i++){const d=x-i*S,cs=h/Math.sqrt(d*d+h*h);e+=I0*Math.pow(cs,n)*cs**3/(h*h)}return e};
+ let mn=1e9,mx=0,sm=0;for(let i=0;i<=60;i++){const v=E(i/60*S);mn=Math.min(mn,v);mx=Math.max(mx,v);sm+=v}
+ const lim=h<2.5?500:h<3?900:h<3.5?1600:h<4?2500:h<4.5?3500:5000,ratio=mx/mn;Object.assign(EM,{h,S,F,E,mn,mx,av:sm/61});
+ $('mOut').textContent=f2(mn)+' lux';
+ $('mFacts').innerHTML=fact(mn>=1?'g':'r','Centreline',`min ${f2(mn)}, avg ${f2(sm/61)}, max ${f2(mx)} lux; 1 lux needed`)+fact(ratio<=40?'g':'r','Max / min',`${f1(ratio)}:1 against 40:1`)+fact(I0<=lim?'g':'r','Peak intensity',`${f0(I0)} cd against ${f0(lim)} cd at ${f1(h)} m (TCVN 13456 Table 1)`)+fact('b','Fittings per 100 m of route',`${Math.ceil(100/S)+1}`);
+ drawE()}
+function drawE(){const sv=$('svE'),bx=box(sv);if(!bx||!EM.h)return;const [w,h]=bx;const span=3*EM.S,s=(w-40)/span,sy=(h-70)/EM.h,x0=(w-span*s)/2,cy=30,fy=cy+EM.h*sy;
+ let o=ARW+`<rect width="${w}" height="${h}" fill="var(--paper)"/><line x1="0" y1="${cy}" x2="${w}" y2="${cy}" stroke="var(--ink)" stroke-width="3"/><rect x="0" y="${fy}" width="${w}" height="8" fill="var(--soil)"/>`;
+ for(let i=0;i<=3;i++){const x=x0+i*EM.S*s;o+=`<rect x="${x-14}" y="${cy}" width="28" height="10" fill="#fff" stroke="var(--red)" stroke-width="2"/><polygon points="${x-10},${cy+10} ${x+10},${cy+10} ${x+EM.h*s*1.2},${fy} ${x-EM.h*s*1.2},${fy}" fill="url(#cone)" opacity=".35"/>`;if(i%2===0)o+=`<rect x="${x-22}" y="${cy+14}" width="44" height="18" fill="#1d8a4a"/><text x="${x}" y="${cy+28}" font-size="12" fill="#fff" text-anchor="middle" font-weight="bold">EXIT →</text>`}
+ const ymax=Math.max(EM.mx,2),sc=(fy-cy-50)/ymax;let p='';for(let px=x0;px<=x0+span*s;px+=3){p+=(p?'L':'M')+px.toFixed(1)+' '+(fy-EM.E((px-x0)/s)*sc).toFixed(1)}
+ o+=`<path d="${p}" fill="none" stroke="var(--red)" stroke-width="3"/><line x1="${x0}" x2="${x0+span*s}" y1="${fy-sc}" y2="${fy-sc}" stroke="var(--ok)" stroke-width="2" stroke-dasharray="8 5"/><text x="${x0+span*s}" y="${fy-sc-6}" font-size="16" text-anchor="end" fill="var(--ok)" class="halo">1 lux</text>`;
+ o+=dim(x0,cy-14,x0+EM.S*s,cy-14,`${f1(EM.S)} m`).replace('y="'+(cy-20)+'"','y="'+(cy-18)+'"');
+ sv.innerHTML=o}
+['mH','mS','mF'].forEach(i=>link(i,i+'N',emerg));
+
+/* ================= SOURCE CHECK ================= */
+const SRC=[
+ ['TCVN 7114:2019, indoor lighting','No 2019 edition found. The current text is TCVN 7114-1:2008 (identical to ISO 8995-1:2002). ISO/CIE 8995-1:2025 is the newer international edition.','fix'],
+ ['TCVN 9501:2012, energy efficiency','Lighting energy rules are QCVN 09:2017/BXD (LPD Table 2.5, controls 2.3) in force now, replaced by QCVN 04-3:2026/BXD from 1 Feb 2027. The number TCVN 9501:2012 could not be matched to an energy-efficiency text.','fix'],
+ ['TCVN 10302:2014, outdoor lighting','TCVN 10302:2014 is about fly ash for concrete, not lighting. Use QCVN 07-7:2016/BXD (urban lighting works) and TCVN 7114-3:2008 (outdoor workplace safety lighting).','fix'],
+ ['TCVN 5687:2010, public spaces','TCVN 5687:2010 is the ventilation and air-conditioning design standard. For public buildings use TCVN 7114-1:2008 and QCVN 09:2017/BXD.','fix'],
+ ['TCVN 6196:2013, workplaces','Number not matched to a lighting standard. Workplace lighting levels are QCVN 22:2016/BYT (mandatory) and TCVN 7114-1:2008.','ver'],
+ ['TCVN 5699:2010, emergency lighting','TCVN 5699 is the household appliance safety series (IEC 60335). Emergency lighting is TCVN 13456:2022 with QCVN 06:2022/BXD.','fix'],
+ ['TCVN 7128:2010, schools','Number not matched to a school lighting standard. Classroom levels come from TCVN 7114-1:2008 (300 lux, 500 for evening classes) and LPD from QCVN 09:2017 (12 W/m²).','ver'],
+ ['ISO 8995-1:2002','Replaced internationally by ISO/CIE 8995-1:2025; Vietnam still uses TCVN 7114-1:2008 based on the 2002 edition.','up'],
+ ['ANSI/IES RP-1-12, indoor lighting','Superseded by ANSI/IES RP-1-20 (office lighting). Useful as reference only; not Vietnamese law.','up'],
+ ['LEED certification','LEED v5 launched in 2025. In Vietnam also LOTUS (VGBC) and EDGE. All reward lighting power below code and good controls.','up'],
+ ['Daylight factor DF = Ei/Eo × 100%, overcast sky, Ei = SC + ERC + IRC','Correct. Calculator in the Daylight tab.','ok'],
+ ['Electric lighting uses about 19% of world electricity','A 2006 IEA figure from before LED. The share is now lower <span class="flag">Verify</span>.','ver'],
+ ['Illuminance is "the brightness of an object"','Illuminance (lux) is light arriving on a surface. Brightness of an object is luminance (cd/m²).','fix'],
+ ['Luminous intensity is "the amount of light a source gives off"','That is luminous flux (lm). Intensity (cd) is flux per solid angle in one direction.','fix'],
+ ['Task to general 3:1; accent 5:1, 15:1, 30:1','Good design practice (IES), not a Vietnamese rule. Used in the Layers tab.','ok'],
+ ['Direct 90–95% down; semi-direct 60% down 40% up; semi-indirect 60–90% up','Matches the CIE classes in outline: direct 90–100%, semi-direct 60–90%, general diffuse 40–60%, semi-indirect 10–40%, indirect 0–10% downward.','ok'],
+ ['CCT bands: neutral 3000–4000 K, cool 4000–5000 K, daylight over 5000 K','The PDF gives two overlapping scales. Standard groups: warm under 3300 K, intermediate 3300–5300 K, cool over 5300 K.','fix'],
+ ['Art galleries: daylight 5000–6500 K','Museums mostly use 3000–4000 K with R<sub>a</sub> ≥ 95 and conservation limits (50 lux for very sensitive items, CIE 157:2004).','fix'],
+ ['Healthcare examination rooms: cool white 4000–5000 K','Acceptable; TCVN 7114-1 also requires R<sub>a</sub> ≥ 90 and 500 lux general (1,000 lux at the examination).','ok'],
+ ['Daylight helps regulate circadian rhythms','Correct; now measured as melanopic EDI (CIE S 026:2018), with targets of 250 lux by day and ≤ 10 lux in the evening (Human-centric tab).','up']];
+const STL={ok:['ok','Correct'],fix:['fix','Corrected'],up:['up','Updated'],ver:['ver','Verify']};
+$('srcBody').innerHTML=SRC.map(r=>`<tr><td data-l="PDF says">${r[0]}</td><td data-l="Finding">${r[1]}</td><td data-l="Status"><span class="st ${STL[r[2]][0]}">${STL[r[2]][1]}</span></td></tr>`).join('');
+
+/* ================= QUIZ ================= */
+const QZ=[
+ ['Which rule sets the lighting power density limit for a 5,000 m² office being designed today?',['TCVN 7114-1:2008','QCVN 09:2017/BXD','TCVN 9501:2012','QCVN 22:2016/BYT'],1,'QCVN 09:2017/BXD Table 2.5: 11 W/m² for offices. QCVN 04-3:2026 takes over on 1 Feb 2027 with the same figure.'],
+ ['Maintained illuminance for office writing and reading under TCVN 7114-1?',['300 lux','500 lux','750 lux','200 lux'],1,'500 lux, UGR ≤ 19, R<sub>a</sub> ≥ 80.'],
+ ['A 10 × 8 m room needs 300 lux; each fitting gives 4,000 lm; UF 0.6, MF 0.8. How many fittings?',['8','13','17','10'],1,'300 × 80 / (4,000 × 0.6 × 0.8) = 12.5, so 13.'],
+ ['A matt wall with reflectance 0.5 is lit to 200 lux. Its luminance?',['32 cd/m²','100 cd/m²','64 cd/m²','400 cd/m²'],0,'L = ρE/π = 0.5 × 200 / 3.14 ≈ 32 cd/m².'],
+ ['An accent at 5:1 over 150 lux ambient needs…',['300 lux','750 lux','1,500 lux','30 lux'],1,'5 × 150 = 750 lux on the object.'],
+ ['Which colour temperature band is "warm" in TCVN 7114-1 / EN 12464-1?',['Under 3300 K','Under 4000 K','2000–3000 K only','Under 5000 K'],0,'Warm < 3300 K, intermediate 3300–5300 K, cool > 5300 K.'],
+ ['Average daylight factor of 1.5% means the room is…',['Well daylit','Gloomy: electric light most of the day','Too bright','Perfect for galleries'],1,'Under 2% looks gloomy; 2–5% is well daylit.'],
+ ['Minimum emergency illuminance on the centreline of a 2 m escape route (TCVN 13456:2022)?',['0.5 lux','1 lux','5 lux','10 lux'],1,'1 lux; max to min no more than 40:1; 5 lux at fire equipment.'],
+ ['How many control gear can one DALI bus address?',['16','32','64','128'],2,'64 short addresses, with 16 groups and 16 scenes.'],
+ ['QCVN 09:2017 requires indoor car park lighting to drop by at least…',['10%','30%','50%','Off completely'],1,'At least 30% when the zone is unoccupied.'],
+ ['The expert daytime target for melanopic EDI at the eye is…',['50 lux','250 lux','1,000 lux','10 lux'],1,'Brown et al. 2022: ≥ 250 lux mEDI by day, ≤ 10 lux in the 3 hours before sleep.'],
+ ['The PDF cites TCVN 10302:2014 for outdoor lighting. What is it really?',['Road lighting','Fly ash for concrete','Emergency lighting','Sports lighting'],1,'It is a concrete materials standard; use QCVN 07-7:2016/BXD for urban lighting.'],
+ ['Best way to light an all-glass tower at night?',['Floodlight the glass','Light the ceilings inside near the glazing','Uplight from 50 m away','Use red light'],1,'Glass reflects almost nothing back; a lit interior makes it glow.']];
+let qi=0,qs=0;
+function quiz(){const q=QZ[qi];$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;$('qP').style.width=(100*qi/QZ.length)+'%';$('qQ').textContent=q[0];$('qF').innerHTML='';$('qNext').hidden=true;$('qNext').textContent='Next question';
+ $('qO').innerHTML=q[1].map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}
+$('qO').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const q=QZ[qi],i=+b.dataset.i;$('qO').querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===q[2])x.classList.add('right')});if(i===q[2])qs++;else b.classList.add('wrong');$('qF').innerHTML=`<div class="fb"><b>${i===q[2]?'Right.':'Not quite.'}</b> ${q[3]}</div>`;$('qNext').hidden=false;$('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`});
+$('qNext').addEventListener('click',()=>{qi++;if(qi>=QZ.length){$('qP').style.width='100%';$('qN').textContent='Finished';$('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;$('qO').innerHTML='';$('qF').innerHTML='';$('qNext').hidden=false;$('qNext').textContent='Start again';qi=-1;qs=0;return}quiz()});
+
+/* ================= TABS ================= */
+const NAMES=['calc','beam','day','basics','layers','color','spaces','facade','land','ctrl','hcl','emerg','check','docs','quiz'];
+function redraw(){calc();drawS();drawB();drawD();drawQ();glare();drawY();drawK();drawR();drawF();drawN();drawC();drawH();drawE()}
+function show(id){if(!NAMES.includes(id))id='calc';document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);requestAnimationFrame(redraw)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
+document.querySelectorAll('.hero a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();show(a.getAttribute('href').slice(1));document.querySelector('nav.tabs').scrollIntoView({behavior:'smooth'})}));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const ro=new ResizeObserver(()=>requestAnimationFrame(redraw));['svP','svS','svB','svD','svQ','svG','svY','svK','svR','svF','svN','svC','svH','svE'].forEach(i=>ro.observe($(i)));
+new MutationObserver(()=>requestAnimationFrame(redraw)).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+calc();beam();day();layers();color();spaces();facade();land();ctrl();save();hcl();emerg();quiz();show(location.hash.slice(1)||'calc');
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
+</body>
+</html>
