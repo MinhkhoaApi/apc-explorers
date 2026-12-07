@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elevator Design Guide: Choose, Check, Compare</title>
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--ink:#14202e;--mut:#5a6b7d;--line:#d5deea;--pri:#0f4c81;--pri2:#e4eef8;--acc:#c46a00;--ok:#047857;--bad:#c62828;--grid:rgba(15,76,129,.07);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1621;--card:#152332;--ink:#e8eef5;--mut:#9fb1c4;--line:#2a3c50;--pri:#5aa9ee;--pri2:#173452;--acc:#f0a040;--ok:#34d399;--bad:#ff7a7a;--grid:rgba(90,169,238,.09)}}
+:root[data-theme="dark"]{--bg:#0d1621;--card:#152332;--ink:#e8eef5;--mut:#9fb1c4;--line:#2a3c50;--pri:#5aa9ee;--pri2:#173452;--acc:#f0a040;--ok:#34d399;--bad:#ff7a7a;--grid:rgba(90,169,238,.09)}
+html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 90px)}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;font-family:Arial,Helvetica,sans-serif;font-size:20px;line-height:1.55;background:var(--bg);color:var(--ink);overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:60}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--card);border-bottom:1px solid var(--line);padding:.6rem 1.2rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap;justify-content:space-between}
+header h1{font-size:1.1rem;margin:0}
+nav{display:flex;gap:.3rem;flex-wrap:wrap}
+nav a,.btn,.chip{font:inherit;font-size:.8rem;font-weight:700;text-decoration:none;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:.35rem .9rem;cursor:pointer;transition:background .25s,color .25s,transform .2s,border-color .25s}
+nav a:hover,.btn:hover,.chip:hover{border-color:var(--pri);transform:translateY(-1px)}
+.chip[aria-pressed=true],nav a.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+:root[data-theme="dark"] .chip[aria-pressed=true],:root[data-theme="dark"] nav a.on{color:#06121e}
+.chip.pop{border-color:var(--acc)}
+#bar{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--acc);transition:width .2s}
+main{width:100%;padding:1.2rem}
+.hero{width:100%;border-radius:20px;padding:1.6rem;background:linear-gradient(135deg,var(--pri2),var(--card));border:1px solid var(--line);display:grid;grid-template-columns:1.2fr 1fr;gap:1.2rem;align-items:center}
+.hero h2{font-size:1.9rem;line-height:1.2;margin:0 0 .5rem}
+.hero p{margin:0 0 .8rem;color:var(--mut);font-size:.9rem}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.5rem;font-size:.75rem;color:var(--mut)}
+.gl div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.5rem .7rem}
+.gl b{color:var(--ink);display:block;font-size:.85rem}
+section{width:100%;margin-top:1.4rem;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.4rem}
+h2{font-size:1.5rem;margin:0 0 .3rem}
+.sub{color:var(--mut);font-size:.85rem;margin:0 0 1rem}
+.g{display:grid;gap:1.2rem;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}
+.row{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0 1rem}
+.box{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:.9rem;margin-bottom:.8rem}
+.box label{display:flex;justify-content:space-between;font-weight:700;font-size:.85rem}
+.box b.v{color:var(--pri)}
+.plain{border-left:5px solid var(--acc);background:var(--bg);border-radius:0 14px 14px 0;padding:.8rem 1rem;margin-bottom:.8rem;font-size:.9rem}
+.plain small{display:block;color:var(--acc);font-weight:700;font-size:.72rem}
+input[type=range]{width:100%;accent-color:var(--pri)}
+select,input[type=number]{font:inherit;font-size:.85rem;width:100%;padding:.4rem;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem}
+.st{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:.7rem}
+.st small{display:block;color:var(--mut);font-size:.7rem}
+.st strong{font-size:1.05rem;color:var(--pri)}
+.bar{height:6px;border-radius:6px;background:var(--line);margin-top:.4rem;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--pri);border-radius:6px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.fig{background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;border:1px solid var(--line);border-radius:16px;padding:.8rem;background-color:var(--bg)}
+.fig svg{width:100%;height:auto;max-height:520px;display:block}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;border-radius:8px;padding:.15rem .6rem;margin-top:.4rem}
+.ok{background:rgba(4,120,87,.14);color:var(--ok)}.bd{background:rgba(198,40,40,.14);color:var(--bad)}.wn{background:rgba(196,106,0,.16);color:var(--acc)}
+ul.r{font-size:.85rem;color:var(--mut);padding-left:1.1rem;margin:.4rem 0 0}
+table{width:100%;border-collapse:collapse;font-size:.8rem}
+th,td{padding:.5rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:700}
+.sc{overflow-x:auto}
+.cl{display:flex;gap:.6rem;align-items:flex-start;padding:.55rem .7rem;margin-bottom:.4rem;background:var(--bg);border:1px solid var(--line);border-radius:12px;font-size:.8rem;cursor:pointer;transition:border-color .25s,background .25s}
+.cl:has(input:checked){border-color:var(--ok);background:rgba(4,120,87,.08)}
+.cl input{width:1.1rem;height:1.1rem;margin-top:.15rem;accent-color:var(--ok)}
+.sw{fill:var(--card);stroke:var(--pri);stroke-width:2.5}.lb{fill:var(--pri2);stroke:var(--mut);stroke-dasharray:5 4}
+.t{fill:var(--ink);font:700 12px Arial}.tm{fill:var(--mut);font:11px Arial}.dm{stroke:var(--acc);stroke-width:2;fill:none}.dt{fill:var(--acc);font:700 12px Arial}
+.dr{stroke:var(--ok);stroke-width:5;stroke-linecap:round}.fr{fill:var(--card);stroke:var(--bad);stroke-width:3}
+.car{fill:var(--pri2);stroke:var(--pri);stroke-width:3}.cw{fill:var(--mut);stroke:var(--ink)}
+.mv{animation:up var(--d,6s) ease-in-out infinite}.mv2{animation:dn var(--d,6s) ease-in-out infinite}
+@keyframes up{0%,100%{transform:translateY(0)}50%{transform:translateY(-90px)}}
+@keyframes dn{0%,100%{transform:translateY(0)}50%{transform:translateY(90px)}}
+.pp{fill:var(--acc);animation:wk 4s ease-in-out infinite}
+@keyframes wk{0%,100%{transform:translateX(-30px)}50%{transform:translateX(30px)}}
+.fade{animation:fd .45s ease}
+@keyframes fd{from{opacity:.2;transform:translateY(6px)}to{opacity:1;transform:none}}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(max-width:900px){.g,.hero{grid-template-columns:1fr}.hero h2{font-size:1.5rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>Elevator guide: choose, check, compare</h1>
+<nav id="nav"><a href="#how">How it works</a><a href="#types">Types</a><a href="#compare">Compare</a><a href="#lobby">Lobby</a><a href="#shaft">Shaft</a><a href="#count">Lift count</a><a href="#suppliers">Suppliers</a><a href="#codes">Codes</a><a href="#check">Check</a></nav>
+<button class="btn" id="th" aria-label="Switch light or dark theme">Light / Dark</button>
+<div id="bar"></div>
+</header>
+<main>
+<div class="hero">
+<div><h2>New to elevators? Start here.</h2>
+<p>Pick a lift type, plan the lobby, size the shaft and check your paperwork. Everything updates as you click. Values are for early planning only, so confirm them with the local code and the manufacturer.</p>
+<div class="gl"><div><b>Car</b>The cabin people ride in.</div><div><b>Counterweight</b>A heavy block that balances the car so the motor works less.</div><div><b>Pit</b>The space below the bottom floor.</div><div><b>Headroom</b>The space above the top floor.</div></div></div>
+<svg viewBox="0 0 300 170" aria-hidden="true"><rect x="95" y="10" width="110" height="150" rx="6" style="fill:var(--card);stroke:var(--pri);stroke-width:3"/><g class="mv" style="--d:5s"><rect x="110" y="70" width="55" height="70" rx="4" class="car"/><line x1="120" y1="140" x2="155" y2="140" class="dr"/></g><g class="mv2" style="--d:5s"><rect x="175" y="60" width="18" height="50" class="cw"/></g><line x1="105" y1="10" x2="105" y2="160" stroke="var(--line)" stroke-width="3"/><line x1="197" y1="10" x2="197" y2="160" stroke="var(--line)" stroke-width="3"/></svg>
+</div>
+
+<section id='overview'>
+<h2>Your project at a glance</h2>
+<p class='sub'>Change any input further down and this summary updates by itself.</p>
+<div class='stats' id='ov'></div>
+</section>
+
+<section id='how'>
+<style>#hw [data-p]{cursor:pointer;transition:opacity .3s}#hw.sel [data-p]{opacity:.3}#hw.sel [data-p].hl{opacity:1;filter:drop-shadow(0 0 5px var(--acc))}</style>
+<h2>How a lift works</h2>
+<p class='sub'>Drag the slider to move the car. Tap a part, in the list or on the drawing, to see what it does.</p>
+<div class='g'><div>
+<div class='box'><label>Car position <b class='v' id='htv'></b></label><input type='range' id='HT' min='0' max='100' value='0'></div>
+<div class='row' id='hp'></div><div class='plain' id='hx'></div></div>
+<div class='fig'><svg id='hw' viewBox='0 0 560 450' role='img' aria-label='Lift parts diagram'>
+<rect x='150' y='20' width='280' height='70' rx='4' style='fill:var(--pri2);stroke:var(--ink);stroke-width:2'/><text class='tm' x='158' y='36'>Machine room or top of shaft</text>
+<g data-p='0'><rect x='255' y='44' width='90' height='38' rx='4' style='fill:var(--pri)'/><circle cx='300' cy='62' r='15' style='fill:var(--mut);stroke:var(--ink)'/></g>
+<rect class='fr' x='160' y='90' width='260' height='310'/>
+<g data-p='4'><line x1='196' x2='196' y1='90' y2='400' stroke='var(--mut)' stroke-width='4'/><line x1='314' x2='314' y1='90' y2='400' stroke='var(--mut)' stroke-width='4'/><line x1='346' x2='346' y1='90' y2='400' stroke='var(--mut)' stroke-width='4'/><line x1='384' x2='384' y1='90' y2='400' stroke='var(--mut)' stroke-width='4'/></g>
+<g data-p='1'><line id='rL' stroke='var(--ink)' stroke-width='2.5'/><line id='rR' stroke='var(--ink)' stroke-width='2.5'/></g>
+<g id='cg2' data-p='2'><rect class='car' x='200' y='100' width='110' height='90' rx='4'/><rect x='200' y='112' width='8' height='78' style='fill:var(--ok)'/><text class='t' x='262' y='150' text-anchor='middle'>CAR</text></g>
+<g id='cw2' data-p='3'><rect class='cw' x='350' y='100' width='30' height='70'/><text class='tm' x='365' y='140' text-anchor='middle' style='fill:#fff'>CWT</text></g>
+<g data-p='5'><rect x='152' y='312' width='8' height='88' style='fill:var(--ok)'/><rect x='152' y='100' width='8' height='90' style='fill:var(--ok)'/></g>
+<rect x='160' y='400' width='260' height='40' style='fill:var(--line);stroke:var(--ink);stroke-width:2'/>
+<g data-p='6'><rect x='215' y='420' width='26' height='20' rx='3' style='fill:var(--ok)'/><rect x='275' y='420' width='26' height='20' rx='3' style='fill:var(--ok)'/><rect x='355' y='424' width='20' height='16' style='fill:var(--mut)'/></g>
+<g data-p='7'><path class='dm' d='M450 20V100M444 20H456M444 100H456'/><text class='dt' x='462' y='64'>Overhead</text><path class='dm' d='M450 400V440M444 400H456M444 440H456'/><text class='dt' x='462' y='424'>Pit</text></g>
+</svg></div></div>
+</section>
+
+<section id="types">
+<h2>Lift types and what they are for</h2>
+<p class="sub">Types marked with a star are the most common choices on the market today. Tap one to see it in plain words.</p>
+<div class="row" id="chips"></div>
+<div id="det"></div>
+</section>
+
+<section id="compare">
+<h2>Compare two lift types</h2>
+<p class="sub">Pick any two. The bars show each maximum against the biggest value in the whole group.</p>
+<div class="g" style="grid-template-columns:1fr 1fr;margin-bottom:1rem"><select id="ca" aria-label="Lift A"></select><select id="cb" aria-label="Lift B"></select></div>
+<div class="sc"><table id="cmp"></table></div>
+</section>
+
+<section id="lobby">
+<h2>Lift lobby layout and width</h2>
+<p class="sub">Change the number of cars, the layout and the car depth to see the lobby width and the longest walk.</p>
+<div class="g">
+<div>
+<div class="box"><label>Number of cars</label><div class="row" id="nc" style="margin:.4rem 0 0"></div></div>
+<div class="box"><label>Layout</label><div class="row" style="margin:.4rem 0 0"><button class="chip" id="lf">Two rows facing</button><button class="chip" id="ll">Single row</button></div></div>
+<div class="box"><label>Car depth <b class="v" id="dv"></b></label><input type="range" id="D" min="1200" max="2500" step="50" value="1600"></div>
+<div class="box"><div class="stats"><div class="st"><small>Multiplier</small><strong id="om"></strong></div><div class="st"><small>Lobby width</small><strong id="ow"></strong></div><div class="st"><small>Longest walk</small><strong id="owk"></strong></div></div><div id="ons"></div></div>
+</div>
+<div class="fig"><svg id="bs" role="img" aria-label="Lobby floor plan"></svg></div>
+</div>
+</section>
+
+<section id="shaft">
+<h2>Shaft, machine room, pit and headroom</h2>
+<p class="sub">Compare cable (traction) and hydraulic drives. The car moves at the speed you choose.</p>
+<div class="g">
+<div>
+<div class="box"><label>Drive type</label><div class="row" style="margin:.4rem 0 0"><button class="chip" id="dt">Cable traction</button><button class="chip" id="dh">Hydraulic</button></div></div>
+<div class="box"><label>Speed <b class="v" id="sv"></b></label><input type="range" id="S" min="0.25" max="4" step="0.25" value="1.5"></div>
+<div class="g" style="grid-template-columns:1fr 1fr;gap:.6rem">
+<div class="box"><label>Number of stops</label><select id="ST"><option>3</option><option selected>6</option><option>12</option><option>20</option></select></div>
+<div class="box"><label>Floor height (m)</label><select id="FH"><option>3</option><option selected>3.6</option><option>4.2</option></select></div></div>
+<div class="stats" id="shs"></div>
+<div class="box" style="margin-top:.8rem"><strong style="font-size:.85rem">Quick comparison at your current settings</strong><div class="sc"><table id="tc"></table></div></div>
+</div>
+<div class="fig"><svg id="ss" viewBox="0 0 540 500" role="img" aria-label="Shaft section"></svg></div>
+</div>
+</section>
+
+<section id="count">
+<h2>How many lifts does a tall building need?</h2>
+<p class="sub">An early estimate from passenger traffic (round-trip time method). Tall buildings are split into zones, so each lift group serves only part of the height. The fire-fighting lift check is at the bottom.</p>
+<div class="g">
+<div>
+<div class="box"><label>Building type</label><div class="row" id="bt" style="margin:.4rem 0 0"></div></div>
+<div class="box"><label>Floors above ground <b class="v" id="nfv"></b></label><input type="range" id="NF" min="10" max="120" step="5" value="30"><div class="row" id="nfq" style="margin:.4rem 0 0"></div></div>
+<div class="box"><label>People per floor <b class="v" id="ppv"></b></label><input type="range" id="PP" min="10" max="400" step="5" value="150"></div>
+<div class="g" style="grid-template-columns:1fr 1fr;gap:.6rem">
+<div class="box"><label>Car size</label><select id="CLD"><option value="13">1000 kg, 13 persons</option><option value="16" selected>1275 kg, 16 persons</option><option value="21">1600 kg, 21 persons</option></select></div>
+<div class="box"><label>Floor height</label><select id="FH2"><option>3</option><option>3.3</option><option selected>3.6</option><option>4</option></select></div>
+<div class="box"><label>Speed</label><select id="SP"><option value="0">Auto by zone</option><option>1.6</option><option>2.5</option><option>3.5</option><option>5</option><option>6</option><option>8</option></select></div>
+<div class="box"><label>Floor area (m²)</label><select id="FA"><option>800</option><option selected>1500</option><option>2500</option><option>4000</option></select></div></div>
+<div class="stats" id="cs"></div>
+<div id="cn"></div>
+</div>
+<div class="fig"><svg id="zs" viewBox="0 0 360 470" role="img" aria-label="Building zones and lift counts"></svg></div>
+</div>
+<div class="sc" style="margin-top:1rem"><table id="zt"></table></div>
+<div class='box' style='margin-top:1rem'><label>Show the working for zone <select id='WZ' style='width:auto'></select></label><div class='sc'><table id='wk'></table></div></div>
+<h2 style="font-size:1.25rem;margin-top:1.4rem">Fire-fighting lift</h2>
+<p class="sub">A fire lift lets firefighters reach the fire floor safely with equipment. It must be built to fire-lift rules (EN 81-72 and local code).</p>
+<div class="stats" id="fs"></div>
+<div class="box" style="margin-top:.8rem" id="fn"></div>
+</section>
+
+<section id="suppliers">
+<style>#stt input{font:inherit;font-size:.8rem;width:100%;min-width:130px;padding:.3rem;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}</style>
+<h2>Shaft, pit and overhead: supplier data</h2>
+<p class="sub">Check whether your shaft suits each supplier. Only values I could read from public catalogs are filled in. For the other suppliers, copy the row for your load and speed from their planning sheet, and the table will check it for you.</p>
+<div class="box"><strong style="font-size:.85rem">Your shaft (clear size, mm)</strong>
+<div class="stats" style="margin-top:.5rem"><div><small class="tm">Width</small><input type="number" id="YW" value="2000" step="10"></div><div><small class="tm">Depth</small><input type="number" id="YD" value="2300" step="10"></div><div><small class="tm">Pit depth</small><input type="number" id="YP" value="1200" step="10"></div><div><small class="tm">Overhead</small><input type="number" id="YO" value="3600" step="10"></div></div></div>
+<div class="sc"><table id="stt"></table></div>
+<div class='fig' style='margin-top:.8rem'><svg id='pg' viewBox='0 0 400 290' role='img' aria-label='Shaft plan comparison'></svg></div>
+<h2 style="font-size:1.2rem;margin-top:1.4rem">Catalog values I could verify</h2>
+<div class="sc"><table>
+<tr><th>Model</th><th>Load, speed</th><th>Shaft W × D</th><th>Pit</th><th>Overhead</th></tr>
+<tr><th>TK Elevator EOX1b</th><td>1000 kg, 13 persons, 1.0 m/s, travel up to 40 m</td><td>1900 × 2030 to 2280 mm (car 1400 × 1600, door 1000 × 2000, double entrance)</td><td>1000 mm</td><td>3380 mm</td></tr>
+<tr><th>TK Elevator Synergy 100</th><td>Up to 1000 kg, 1.0 m/s, travel up to 45 m</td><td>See the supplier load table</td><td>From 1000 mm, reduced 425 or 550 mm</td><td>3400 mm, reduced from car height + 490 mm</td></tr>
+<tr><th>TK Elevator Evolution 200 / 300</th><td>1.0 to 3.0 m/s</td><td>See the supplier load table</td><td>1100 mm at 1.0 m/s up to 2350 mm at 3.0 m/s (reduced 900 mm at 1.0 m/s)</td><td>3300 mm at 1.0 m/s up to 4500 mm at 3.0 m/s</td></tr>
+</table></div>
+<div class="g" style="grid-template-columns:1fr 1fr;margin-top:1rem">
+<div class="box"><strong>Mitsubishi Electric NEXIEZ-MRL</strong><ul class="r"><li>450 to 1800 kg, 1.0 to 2.5 m/s. Minimum shaft, pit and overhead are in the table on pages 23 and 24 of the Vietnam catalog.</li><li>The catalog lists them by load, speed, travel and door type. I could not read that table reliably here, so enter your row above.</li><li>Shaft minimums are taken after pit waterproofing and exclude building tolerance.</li><li>Overhead in brackets applies with the optional end-of-travel emergency stop (SETS).</li></ul></div>
+<div class="box"><strong>Schindler 3300 and 1000</strong><ul class="r"><li>Both are machine-room-less lifts. The 3300 offers 1.0 or 1.6 m/s, the 1000 up to 1.0 m/s.</li><li>Schindler also offers reduced pit and reduced overhead options for lighter loads and low travel.</li><li>The planning tables were not readable in the sources I found, so enter your row above.</li></ul></div>
+</div>
+<div class="box"><strong>Not in the lift contract (Mitsubishi catalog)</strong><ul class="r"><li>Pit waterproofing, shaft lighting, ventilation and power supply into the shaft.</li><li>Extra beams if the shaft is much bigger than the spec, plus intermediate beams and dividing walls for two or more lifts.</li><li>Pit access door, inspection and emergency doors, and the structural openings for equipment.</li></ul></div>
+<p class="sub" style="margin:0">TK Elevator quotes a shaft tolerance of ±25 mm, and 0 to +25 mm at the pit and headroom. Always get the final drawing from the supplier you choose. Catalog values change between editions.</p>
+</section>
+
+<section id="codes">
+<h2>Vietnam codes and standards for lifts</h2>
+<p class="sub">Which rules apply to design, installation, fire safety and operation. Checked against public legal sources on 5 December 2026. Always confirm the current text with the authority before you file.</p>
+<div class="row" id="cf"></div>
+<div class="sc"><table id="ct"></table></div>
+<div class="g" style="grid-template-columns:1fr 1fr;margin-top:1rem">
+<div class="box"><strong>Design and installation checklist</strong><ul class="r"><li>Design the lift to TCVN 6396-20 and 6396-50 (EN 81-20 and EN 81-50). They replaced the old TCVN 6395:2008 and TCVN 6396-2:2009.</li><li>Lifts in existing buildings that cannot meet every rule can use TCVN 6396-21 (EN 81-21), as QCVN 02:2019 allows.</li><li>Shaft design and as-built records are checked at the first inspection, so keep them.</li><li>Fire lift: at least one per fire compartment above 28 m (50 m for apartments), or with a basement deeper than 9 m.</li><li>A goods lift cannot be used as the fire lift.</li><li>The fire lobby in front of the lift door must be at least 0.5 m wider than the door and at least 1.2 m deep.</li></ul></div>
+<div class="box"><strong>Operation and maintenance checklist</strong><ul class="r"><li>Keep the lift file: history record, drawings, and installation, operation and maintenance instructions.</li><li>Use only lifts that carry conformity certification to QCVN 02:2019.</li><li>Periodic safety inspection about every 2 years for lifts in apartments, offices, malls, hospitals, hotels, factories and public places (Circular 12/2021).</li><li>Extra inspection is needed after major repair or an accident.</li><li>Test fire recall, backup power and fire lift controls on a regular schedule.</li><li>Keep a rescue procedure and trained staff for passenger release.</li></ul></div>
+</div>
+<p class="sub" style="margin:1rem 0 0">This page is a guide, not legal advice. Clause numbers and local rules change, so ask your fire authority and inspection body.</p>
+</section>
+
+<section id="check">
+<h2>Check the car and your permit file</h2>
+<p class="sub">Enter the load and car size to test the maximum area under EN 81-20, then tick each permit item.</p>
+<div class="g">
+<div>
+<div class="box"><label>Rated load (kg)</label><select id="LD"><option>450</option><option>630</option><option selected>800</option><option>1000</option><option>1275</option><option>1600</option><option>2000</option><option>2500</option></select></div>
+<div class="g" style="grid-template-columns:1fr 1fr;gap:.6rem"><div class="box"><label>Car width (mm)</label><input type="number" id="CW" value="1400" step="50"></div><div class="box"><label>Car depth (mm)</label><input type="number" id="CD" value="1350" step="50"></div></div>
+<div class="box" id="res"></div>
+<div class='fig'><svg id='cg' viewBox='0 0 400 235' role='img' aria-label='Car plan to scale with passengers'></svg><svg id='ac' viewBox='0 0 400 210' role='img' aria-label='Load against maximum car area'></svg></div>
+</div>
+<div>
+<div class="box"><label>Permit progress <b class="v" id="pg"></b></label><div class="bar"><i id="pb" style="width:0"></i></div><div class="row" style="margin:.6rem 0 0"><button class="btn" id="all">Select all</button><button class="btn" id="none">Clear all</button></div></div>
+<div id="cl"></div>
+</div>
+</div>
+</section>
+</main>
+
+<script>
+const T=[
+{k:'MRL traction lift',pop:1,g:'Passenger',l:[630,1600],s:[1,2.5],d:'Centre opening, 800–1100 mm',dr:'Compact motor inside the shaft, no machine room',plain:'Steel ropes pull the car up while a counterweight balances it. The small motor sits inside the shaft, so you do not need a separate room on the roof.',use:'Apartments, offices and hotels from about 5 to 30 floors.',r:['Saves roof space and construction cost.','Needs a rescue and control panel at a landing, usually the top floor.','Check that the manufacturer allows your shaft size.']},
+{k:'Hydraulic lift',pop:1,g:'Passenger',l:[630,2000],s:[.25,1],d:'Side or centre opening',dr:'Oil piston pushes the car up, pump in a small room',plain:'A piston pushes the car up like a car jack, and oil flows back to lower it. Simple and low cost, but slow and limited in height.',use:'Low buildings up to about 6 floors, clinics, car parks, small factories.',r:['No rooftop machine room, the pump sits near the pit.','Good for heavy loads at low speed.','Oil needs a spill tray and regular checks.']},
+{k:'Home / villa lift',pop:1,g:'Residential',l:[200,400],s:[.15,.4],d:'Swing or folding, 600–800 mm',dr:'Small hydraulic, screw or compact traction',plain:'A small private lift for two to four people. It can often be fitted in a stairwell corner or added to an existing house.',use:'Villas, townhouses, elderly or wheelchair access at home.',r:['Needs very little pit depth, sometimes under 200 mm.','Check the local rule for private lifts and inspections.','Plan the power supply and a manual lowering option.']},
+{k:'Office tower lift',g:'Passenger',l:[1000,1600],s:[1.5,4],d:'Centre opening, 900–1100 mm',dr:'Gearless traction',plain:'A fast, high-capacity lift for crowded buildings, usually with smart dispatch that groups passengers by destination.',use:'Office buildings with heavy morning traffic.',r:['Place near the main entrance and core.','Up to 4 cars in a row without destination control.','Lobby width 1.5 to 2.5 times car depth.']},
+{k:'Hotel lift',g:'Passenger',l:[1000,1350],s:[1.5,2.5],d:'Centre opening, 1000 mm',dr:'Gearless, frequency drive',plain:'A quiet, smooth lift with a premium interior, kept apart from the service lifts used for luggage and housekeeping.',use:'Hotels and resorts.',r:['Keep the lobby away from guest room doors.','Add service lifts for staff and luggage.','Link with room cards to limit floors.']},
+{k:'Hospital bed lift',g:'Passenger',l:[1600,2500],s:[.5,1.5],d:'Two speed, 1100–1200 mm',dr:'High precision traction',plain:'A large lift that carries beds and stretchers with staff. It must stop within 5 mm of the floor so wheels roll smoothly.',use:'Hospitals and care homes.',r:['Place near emergency, ICU and surgery.','Add a door hold button for patient transfers.','Connect to backup power.']},
+{k:'School lift',g:'Passenger',l:[800,1150],s:[1,1.6],d:'Centre opening, 900 mm',dr:'Traction or hydraulic',plain:'A tough lift with accessibility features such as voice announcements and braille buttons.',use:'Schools and public buildings.',r:['Wheelchair turning circle of 1500 mm.','Key switch for restricted use.','Full height infrared door curtain.']},
+{k:'Freight lift',g:'Special',l:[500,5000],s:[.25,1],d:'Vertical bi-parting door',dr:'Heavy traction or hydraulic',plain:'A strong, slow lift for pallets and machines. Loading takes longer than travelling, so high speed is not worth the cost.',use:'Warehouses, factories, loading docks.',r:['Place beside loading bays.','Avoid dust, fumes and explosive areas.','Walls must resist forklift impact.']},
+{k:'Dumbwaiter',g:'Special',l:[100,250],s:[.25,.5],d:'Vertical bi-parting door',dr:'Compact drum winch',plain:'A mini lift for food, files and parcels. People must never ride in it.',use:'Kitchens, restaurants, libraries.',r:['Ends at a kitchen counter or serving hatch.','Door interlock stops opening while moving.','Call and send buttons on every floor.']},
+{k:'Fire and panoramic lift',g:'Special',l:[1000,1600],s:[1.5,3],d:'Glass or fire rated steel',dr:'Traction, hidden counterweight',plain:'A fire lift is built so firefighters can use it during a fire. A panoramic lift has glass walls for views.',use:'Tall buildings, atriums, shopping centres.',r:['Fire lift serves every floor and exits outside.','Fire rated shaft walls and a pressurised lobby.','Intercom and backup battery.']}
+];
+const $=i=>document.getElementById(i);
+const kg=n=>n.toLocaleString('en-US');
+const rng=(a,u)=>a[0]===a[1]?a[0]+u:a[0]+'–'+a[1]+u;
+let cur=0;
+$('chips').innerHTML=T.map((t,i)=>`<button class="chip${t.pop?' pop':''}" data-i="${i}">${t.pop?'★ ':''}${t.k}</button>`).join('');
+$('chips').onclick=e=>{const b=e.target.closest('.chip');if(b){cur=+b.dataset.i;showT()}};
+function showT(){
+ document.querySelectorAll('#chips .chip').forEach((b,i)=>b.setAttribute('aria-pressed',i===cur));
+ const t=T[cur];
+ $('det').innerHTML=`<div class="fade"><h2 style="font-size:1.3rem">${t.k}</h2>
+ <div class="plain"><small>In plain words</small>${t.plain}</div>
+ <div class="plain" style="border-left-color:var(--ok)"><small style="color:var(--ok)">Best for</small>${t.use}</div>
+ <div class="g" style="grid-template-columns:1fr 1fr">
+ <div class="stats"><div class="st"><small>Load</small><strong>${rng(t.l,' kg')}</strong><div class="bar"><i style="width:${t.l[1]/5000*100}%"></i></div></div>
+ <div class="st"><small>Speed</small><strong>${rng(t.s,' m/s')}</strong><div class="bar"><i style="width:${t.s[1]/4*100}%"></i></div></div>
+ <div class="st"><small>Doors</small><strong style="font-size:.85rem">${t.d}</strong></div>
+ <div class="st"><small>Drive</small><strong style="font-size:.85rem">${t.dr}</strong></div></div>
+ <div class="box"><strong>Planning tips</strong><ul class="r">${t.r.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></div>`;
+}
+const opt=T.map((t,i)=>`<option value="${i}">${t.k}</option>`).join('');
+$('ca').innerHTML=opt;$('cb').innerHTML=opt;$('cb').value=1;
+function cmp(){
+ const a=T[$('ca').value],b=T[$('cb').value];
+ const bar=(v,m)=>`<div class="bar"><i style="width:${v/m*100}%"></i></div>`;
+ const rows=[['Group',a.g,b.g],['In plain words',a.plain,b.plain],['Load',rng(a.l,' kg')+bar(a.l[1],5000),rng(b.l,' kg')+bar(b.l[1],5000)],['Speed',rng(a.s,' m/s')+bar(a.s[1],4),rng(b.s,' m/s')+bar(b.s[1],4)],['Doors',a.d,b.d],['Drive',a.dr,b.dr],['Best for',a.use,b.use]];
+ $('cmp').innerHTML=`<tr><th></th><th>${a.k}</th><th>${b.k}</th></tr>`+rows.map(r=>`<tr class="fade"><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+}
+$('ca').onchange=cmp;$('cb').onchange=cmp;
+let N=4,face=true;
+$('nc').innerHTML=[2,3,4,6,8].map(n=>`<button class="chip" data-n="${n}">${n}</button>`).join('');
+$('nc').onclick=e=>{const b=e.target.closest('.chip');if(b){N=+b.dataset.n;bank()}};
+$('lf').onclick=()=>{face=true;bank()};$('ll').onclick=()=>{face=false;bank()};
+$('D').oninput=bank;
+function bank(){
+ const D=+$('D').value;$('dv').textContent=kg(D)+' mm';
+ document.querySelectorAll('#nc .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===N));
+ $('lf').setAttribute('aria-pressed',face);$('ll').setAttribute('aria-pressed',!face);
+ const m=face?(N>=6?[2,2.5]:[1.5,2]):[1,1.5];
+ const rows=face?[Math.ceil(N/2),Math.floor(N/2)]:[N],cols=Math.max(...rows);
+ $('om').textContent=m[0].toFixed(1)+'× – '+m[1].toFixed(1)+'×';
+ $('ow').textContent=kg(Math.round(D*m[0]))+' – '+kg(Math.round(D*m[1]))+' mm';
+ const walk=cols*2.5/2;$('owk').textContent=walk.toFixed(1)+' m';
+ let msg=[];
+ if(!face&&N>4)msg.push(['bd','More than 4 cars in a row: destination control is required.']);
+ else if(!face&&N===4)msg.push(['wn','4 cars in a row is the practical maximum.']);
+ else msg.push(['ok','Good layout: waiting passengers can see every indicator.']);
+ msg.push([walk>7.5?'wn':'ok',walk>7.5?'Walk is over 7.5 m, consider splitting into groups.':'Walk is within 7.5 m.']);
+ $('ons').innerHTML=msg.map(x=>`<span class="tag ${x[0]}">${x[1]}</span> `).join('');
+ const cw=64,gp=10,ch=52,lh=Math.round(ch*(m[0]+m[1])/2),W=cols*(cw+gp)+gp+90;
+ const H=(face?ch*2:ch)+lh+50;let s='';
+ const car=(x,y,i,top)=>`<rect class="sw" x="${x}" y="${y}" width="${cw}" height="${ch}" rx="4"/><line class="dr" x1="${x+14}" x2="${x+cw-14}" y1="${top?y+ch:y}" y2="${top?y+ch:y}"/><text class="t" x="${x+cw/2}" y="${y+ch/2+4}" text-anchor="middle">C${i}</text>`;
+ let id=1;
+ rows.forEach((n,r)=>{const off=(W-90-n*(cw+gp)+gp)/2;for(let c=0;c<n;c++){const y=r===0?20:20+ch+lh;s+=car(off+c*(cw+gp)+4,y,id++,r===0)}});
+ s+=`<rect class="lb" x="4" y="${20+ch}" width="${W-90}" height="${lh}" rx="6"/><text class="t" x="${(W-90)/2+4}" y="${20+ch+lh/2+4}" text-anchor="middle">Waiting lobby</text>`;
+ for(let i=0;i<4;i++)s+=`<circle class="pp" cx="${(W-90)/2+4+(i-1.5)*40}" cy="${20+ch+lh-14}" r="5" style="animation-delay:${-i*.9}s"/>`;
+ s+=`<path class="dm" d="M${W-70} ${20+ch} V${20+ch+lh} M${W-76} ${20+ch} H${W-64} M${W-76} ${20+ch+lh} H${W-64}"/><text class="dt" x="${W-60}" y="${20+ch+lh/2-2}">${m[0]}–${m[1]}×D</text><text class="tm" x="${W-60}" y="${20+ch+lh/2+13}">${kg(Math.round(D*m[0]))} mm</text>`;
+ $('bs').setAttribute('viewBox',`0 0 ${W} ${H}`);$('bs').innerHTML=s;
+}
+let hyd=false;
+$('dt').onclick=()=>{hyd=false;$('S').max=4;shaft()};
+$('dh').onclick=()=>{hyd=true;$('S').max=1;if(+$('S').value>1)$('S').value=.75;shaft()};
+['S','ST','FH','LD'].forEach(i=>$(i).oninput=()=>{shaft();check()});
+const AT=[[100,.37],[225,.7],[300,.9],[450,1.3],[630,1.66],[800,2],[1000,2.4],[1275,2.95],[1600,3.56],[2000,4.2],[2500,5]];
+function maxArea(l){for(let i=1;i<AT.length;i++)if(l<=AT[i][0]){const a=AT[i-1],b=AT[i];return a[1]+(b[1]-a[1])*(l-a[0])/(b[0]-a[0])}return AT[AT.length-1][1]}
+function calc(h,v){return h?{pit:Math.round(1200+300*v),head:3400}:{pit:Math.round(1400+200*v*v),head:Math.round(3800+300*v*v)}}
+function shaft(){
+ const v=+$('S').value,st=+$('ST').value,fh=+$('FH').value,tr=(st-1)*fh;
+ $('dt').setAttribute('aria-pressed',!hyd);$('dh').setAttribute('aria-pressed',hyd);
+ $('sv').textContent=v.toFixed(2)+' m/s';
+ const c=calc(hyd,v),A=maxArea(+$('LD').value),sa=(A+.9)*1.15,vent=Math.max(.1,sa*.01);
+ $('shs').innerHTML=[['Minimum pit depth',kg(c.pit)+' mm'],['Headroom',kg(c.head)+' mm'],['Travel height',tr.toFixed(1)+' m'],['Smoke vent area',vent.toFixed(2)+' m²']].map(x=>`<div class="st"><small>${x[0]}</small><strong>${x[1]}</strong></div>`).join('');
+ const a=calc(false,Math.min(v,4)),b=calc(true,Math.min(v,1));
+ $('tc').innerHTML=`<tr><th></th><th>Cable traction</th><th>Hydraulic</th></tr><tr><th>Pit</th><td>${kg(a.pit)} mm</td><td>${kg(b.pit)} mm</td></tr><tr><th>Headroom</th><td>${kg(a.head)} mm</td><td>${kg(b.head)} mm</td></tr><tr><th>Machine room</th><td>Above shaft or none (MRL)</td><td>Beside the pit</td></tr><tr><th>Top speed</th><td>4 m/s and above</td><td>Under 1 m/s</td></tr>`;
+ const d=Math.min(Math.max(tr/v/2,3),12)+'s';
+ const rail=[...Array(Math.min(st,8))].map((_,i)=>`<line x1="150" x2="390" y1="${130+i*45}" y2="${130+i*45}" stroke="var(--line)"/>`).join('');
+ const shell=top=>`<rect class="fr" x="150" y="${top}" width="240" height="${440-top}"/><text class="dt" style="fill:var(--bad)" x="160" y="${top+18}">1-hour fire wall</text>`;
+ $('ss').innerHTML=hyd?
+ `<rect x="130" y="40" width="280" height="30" style="fill:var(--line);stroke:var(--ink);stroke-width:2"/><rect x="350" y="44" width="42" height="22" fill="none" stroke="var(--bad)" stroke-width="2"/><text class="t" x="371" y="60" text-anchor="middle" style="fill:var(--bad)">Vent</text>${shell(70)}${rail}
+ <g class="mv" style="--d:${d}"><rect class="car" x="180" y="220" width="180" height="120" rx="4"/><text class="t" x="270" y="285" text-anchor="middle">Hydraulic car</text></g>
+ <rect x="258" y="340" width="24" height="100" style="fill:var(--mut);stroke:var(--ink)"/><rect x="420" y="340" width="100" height="100" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><rect x="432" y="370" width="42" height="40" style="fill:var(--pri)"/><text class="tm" x="470" y="360" text-anchor="middle">Oil tank</text><path d="M432 395H282" stroke="var(--acc)" stroke-width="4" fill="none"/>
+ <rect x="130" y="440" width="280" height="50" style="fill:var(--line);stroke:var(--ink);stroke-width:2"/><text class="dt" x="140" y="470">Pit ${kg(c.pit)} mm</text>`:
+ `<rect x="80" y="20" width="380" height="90" style="fill:var(--pri2);stroke:var(--ink);stroke-width:2"/><text class="dt" x="92" y="42" style="fill:var(--bad)">Fire rated machine room</text><rect x="215" y="58" width="60" height="40" rx="3" style="fill:var(--pri)"/><circle cx="245" cy="72" r="13" style="fill:var(--mut)"/>${shell(110)}${rail}
+ <line x1="200" x2="200" y1="110" y2="440" stroke="var(--mut)" stroke-width="3"/><line x1="340" x2="340" y1="110" y2="440" stroke="var(--mut)" stroke-width="3"/>
+ <g class="mv" style="--d:${d}"><rect class="car" x="205" y="230" width="130" height="110" rx="4"/><rect x="205" y="245" width="9" height="95" style="fill:var(--ok)"/><text class="t" x="275" y="292" text-anchor="middle">Car</text></g>
+ <g class="mv2" style="--d:${d}"><rect class="cw" x="350" y="210" width="30" height="80"/><text class="tm" x="365" y="255" text-anchor="middle" style="fill:#fff">CWT</text></g>
+ <rect x="150" y="440" width="240" height="50" style="fill:var(--line);stroke:var(--ink);stroke-width:2"/><rect x="235" y="450" width="25" height="30" rx="2" style="fill:var(--ok)"/><rect x="280" y="450" width="25" height="30" rx="2" style="fill:var(--ok)"/>
+ <text class="dt" x="140" y="470" text-anchor="end">Pit ${kg(c.pit)}</text><text class="dt" x="140" y="200" text-anchor="end">Headroom ${kg(c.head)}</text>`;
+}
+['CW','CD'].forEach(i=>$(i).oninput=check);
+function check(){
+ const l=+$('LD').value,w=+$('CW').value,d=+$('CD').value,a=w*d/1e6,mx=maxArea(l),p=Math.floor(l/75);
+ const ok=a<=mx+.001,tight=a<mx*.6;
+ $('res').innerHTML=`<div class="stats"><div class="st"><small>Car area</small><strong>${a.toFixed(2)} m²</strong></div><div class="st"><small>Maximum for ${kg(l)} kg</small><strong>${mx.toFixed(2)} m²</strong></div><div class="st"><small>Passengers</small><strong>${p}</strong></div></div>
+ <span class="tag ${ok?(tight?'wn':'ok'):'bd'}">${ok?(tight?'Pass, but the car is small for this load. You could lower the rated load.':'Pass: the area is within the allowed limit.'):'Fail: the area is too large. Raise the rated load or shrink the car.'}</span>
+ <p class="sub" style="margin:.6rem 0 0">Suggested shaft about ${kg(w+500)} × ${kg(d+300)} mm. Values are interpolated from the EN 81-20 table, for early checks only.</p>`;
+}
+const CL=['Shaft walls have at least 1 hour fire resistance (REI 60–120), in concrete or masonry.','Shaft plumb is within 25 mm over the full height.','Pit is waterproof, has a sump and the foundation load is confirmed.','Machine room has 2.10 m clear height, a weather tight door and a lifting beam.','Top smoke vent is at least 0.10 m² or 1% of the shaft area.','Two power sources: mains plus an automatic generator for fire lifts.','Machine room ventilation keeps 5 to 40 °C.','Vibration pads sit under the machine bedplate.','Guide rail brackets are no more than 2.5 m apart.','Fire recall sends the car to the ground floor and ignores landing calls.'];
+$('cl').innerHTML=CL.map((t,i)=>`<label class="cl"><input type="checkbox" data-i="${i}"><span>${t}</span></label>`).join('');
+const cbs=()=>[...document.querySelectorAll('#cl input')];
+function prog(){const n=cbs().filter(c=>c.checked).length;$('pg').textContent=n+'/'+CL.length;$('pb').style.width=n/CL.length*100+'%';$('pb').style.background=n===CL.length?'var(--ok)':'var(--pri)'}
+$('cl').onchange=prog;
+$('all').onclick=()=>{cbs().forEach(c=>c.checked=true);prog()};
+$('none').onclick=()=>{cbs().forEach(c=>c.checked=false);prog()};
+$('th').onclick=()=>{const r=document.documentElement,dk=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dk?'light':'dark'};
+const hs=[...document.querySelectorAll('nav a')];
+addEventListener('scroll',()=>{const h=document.documentElement,p=scrollY/(h.scrollHeight-innerHeight||1);$('bar').style.width=p*100+'%';let a=0;['how','types','compare','lobby','shaft','count','suppliers','codes','check'].forEach((id,i)=>{if($(id).getBoundingClientRect().top<innerHeight*.35)a=i});hs.forEach((x,i)=>x.classList.toggle('on',i===a))},{passive:true});
+const BT={Office:{hc:.13,iv:30,pp:150,fh:'3.6',zf:15},Residential:{hc:.07,iv:60,pp:40,fh:'3.3',zf:20},Hotel:{hc:.10,iv:40,pp:30,fh:'3.6',zf:15}};
+const SPD=[1,1.6,2.5,3.5,5,6,8,10];let bt='Office';
+$('bt').innerHTML=Object.keys(BT).map(k=>`<button class="chip" data-k="${k}">${k}</button>`).join('');
+$('bt').onclick=e=>{const b=e.target.closest('.chip');if(b){bt=b.dataset.k;$('PP').value=BT[bt].pp;$('FH2').value=BT[bt].fh;calcLifts()}};
+$('nfq').innerHTML=[30,50,70,100,120].map(n=>`<button class="chip" data-n="${n}">${n} floors</button>`).join('');
+$('nfq').onclick=e=>{const b=e.target.closest('.chip');if(b){$('NF').value=b.dataset.n;calcLifts()}};
+['NF','PP','CLD','FH2','SP','FA'].forEach(i=>$(i).oninput=calcLifts);
+function rtt(nz,start,P,v,fh){let sm=0;for(let i=1;i<nz;i++)sm+=Math.pow(i/nz,P);const H=nz-sm,S=nz*(1-Math.pow((nz-1)/nz,P)),tv=fh/v;return 2*(start+H)*tv+(S+1)*(9+.8*v)+2*P*1.2}
+function calcLifts(){
+ const c=BT[bt],NF=+$('NF').value,PP=+$('PP').value,fh=+$('FH2').value,P=Math.floor(+$('CLD').value*.8),sp=+$('SP').value,FA=+$('FA').value;
+ document.querySelectorAll('#bt .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===bt));
+ $('nfv').textContent=NF+' floors ('+Math.round(NF*fh)+' m)';$('ppv').textContent=PP+' people';
+ const Z=NF<=20?1:Math.ceil(NF/c.zf),nz=Math.ceil(NF/Z);let a=1,zs=[],tot=0,wi=0,bad=0;
+ for(let i=0;i<Z;i++){const n=Math.min(nz,NF-a+1),b=a+n-1,top=b*fh,v=sp||(top<40?1.6:top<80?2.5:top<150?3.5:top<250?5:6);
+  const R=rtt(n,a-1,P,v,fh),pop=n*PP,need=pop*c.hc,hcc=300*P/R;let L=Math.max(2,Math.ceil(need/hcc));while(R/L>c.iv)L++;
+  zs.push({a,b,n,v,R,pop,L,iv:R/L});tot+=L;wi+=R/L*L;if(L>8)bad++;a=b+1}
+ const avg=wi/tot;
+ $('cs').innerHTML=[['Passenger lifts',tot],['Zones',Z],['Total people',kg(NF*PP)],['Average interval',avg.toFixed(0)+' s (target '+c.iv+' s)']].map(x=>`<div class="st"><small>${x[0]}</small><strong>${x[1]}</strong></div>`).join('');
+ $('cn').innerHTML=`<span class="tag ok">Target: ${Math.round(c.hc*100)}% of people carried in 5 minutes, interval under ${c.iv} s.</span> `+(bad?'<span class="tag wn">Some zones need over 8 cars. Add a sky lobby or more zones.</span> ':'')+'<span class="tag wn">Add separate service lifts and the fire lift on top of this count.</span>';
+ $('zt').innerHTML='<tr><th>Zone</th><th>Floors</th><th>People</th><th>Speed</th><th>Round trip</th><th>Interval</th><th>Lifts</th></tr>'+zs.map((z,i)=>`<tr class="fade"><th>${i+1}</th><td>${z.a}–${z.b}</td><td>${kg(z.pop)}</td><td>${z.v} m/s</td><td>${z.R.toFixed(0)} s</td><td>${z.iv.toFixed(0)} s</td><td><b>${z.L}</b></td></tr>`).join('');
+ let y=440,s='';zs.forEach((z,i)=>{const h=z.n/NF*400;y-=h;s+=`<rect x="20" y="${y}" width="320" height="${h}" style="fill:var(--${i%2?'card':'pri2'});stroke:var(--pri);stroke-width:1.5"/><text class="t" x="30" y="${y+h/2-2}">Zone ${i+1}: floors ${z.a}–${z.b}</text><text class="tm" x="30" y="${y+h/2+13}">${z.v} m/s, ${z.L} lifts</text>`;for(let k=0;k<Math.min(z.L,8);k++)s+=`<rect x="${322-(k+1)*17}" y="${y+h/2-7}" width="13" height="14" rx="2" class="car" style="stroke-width:1.5"/>`});
+ $('zs').innerHTML=s+'<line x1="10" x2="350" y1="440" y2="440" stroke="var(--ink)" stroke-width="3"/><text class="tm" x="20" y="458">Ground</text>';
+ const H=NF*fh;let nf=Math.max(1,Math.ceil(FA/1500));if(H>120)nf=Math.max(nf,2);if(H>250)nf=Math.max(nf,3);
+ const vr=H/50,vs=SPD.find(x=>x>=vr),fth=bt==='Residential'?50:28,need=H>fth,tt=vs?10+H/vs:0;
+ $('fs').innerHTML=[['Fire lift needed',need?'Yes, over '+fth+' m':'Usually not'],['Fire lifts (min.)',nf],['Speed for 60 s rule',vs?vs+' m/s':'Over 10 m/s'],['Time to top floor',vs?tt.toFixed(0)+' s':'Not reachable'],['Car (EN 81-72)','630 kg, 1100 × 1400 mm']].map(x=>`<div class="st"><small>${x[0]}</small><strong style="font-size:.95rem">${x[1]}</strong></div>`).join('');
+ $('fn').innerHTML=`<span class="tag ${need?'bd':'ok'}">${need?'Height '+Math.round(H)+' m: a fire lift is expected. Confirm with the fire authority.':'Height '+Math.round(H)+' m: normally not mandatory, but check local rules.'}</span> <span class="tag ${vs?'ok':'bd'}">${vs?'Reaching the top in about 60 s needs '+vs+' m/s or faster.':'60 s to the top is not realistic. Split the fire lifts by zone with refuge floors.'}</span>
+ <ul class="r"><li>QCVN 06 requires at least one fire lift per fire compartment above the height limit. Beyond that, the count here is a planning guide: about one fire lift per 1,500 m² of floor, at least 2 above 120 m and 3 above 250 m.</li><li>Shaft and lobby need 2 hours fire resistance, with a pressurised lobby on every floor.</li><li>Backup power for at least 2 hours, water-protected car and controls, and a fire intercom.</li><li>One passenger lift per zone is often designed to double as the fire lift. A goods lift cannot.</li><li>TCVN 6396-72 is based on the 2003 edition of EN 81-72. Ask your authority whether a newer edition is accepted.</li></ul>`;
+}
+const CD=[
+['QCVN 02:2019/BLĐTBXH','Safety','Lift safety regulation (Circular 42/2019/TT-BLĐTBXH, 30 Dec 2019)','Covers electric, hydraulic and MRL lifts. Replaced QCVN 02:2011, QCVN 18:2013 and QCVN 26:2016.','Mandatory'],
+['TCVN 6396-20:2017 (EN 81-20:2014)','Design','Passenger and goods passenger lifts: construction and installation','Shaft, pit, headroom, car, doors, safety gear. Replaced TCVN 6395:2008.','Standard'],
+['TCVN 6396-50:2017 (EN 81-50:2014)','Design','Design, calculation and testing of lift components','Companion to part 20 for rope, guide rail, safety gear and door tests.','Standard'],
+['TCVN 6396-21:2020 (EN 81-21)','Design','New lifts in existing buildings','Used when a retrofit cannot meet every part 20 requirement.','Standard'],
+['QCVN 32:2018/BLĐTBXH','Safety','Home lifts','Separate safety regulation for private home lifts.','Mandatory'],
+['Circular 12/2021/TT-BLĐTBXH (QTKĐ 02-2021)','Safety','Lift safety inspection procedure, effective 15 Nov 2021','Periodic inspection every 2 years for lifts in apartments, offices, malls, hospitals, hotels and factories.','Mandatory'],
+['QCVN 06:2022/BXD + Amendment 1:2023','Fire','Fire safety of buildings (Circular 06/2022 and 09/2023/TT-BXD)','Fire lift above 28 m (50 m for apartments) per fire compartment. Consolidated text 92/2026/VBHN-BXD issued 28 Sep 2026.','Mandatory'],
+['TCVN 6396-72:2010 (EN 81-72:2003)','Fire','Fire fighters lifts','Car, power, water protection and control rules for fire lifts.','Standard'],
+['TCVN 6396-73:2010 (EN 81-73:2005)','Fire','Behaviour of lifts in fire','Recall and shutdown behaviour of normal lifts during a fire alarm.','Standard'],
+['TCVN 6396-71:2013 (EN 81-71)','Design','Vandal resistant lifts','For schools, public transit and other rough-use sites.','Standard'],
+['QCVN 04:2021/BXD (amended 2026)','Building','Apartment buildings','Amended by Amendment 01:2026. Check its lift and fire provisions for apartments.','Mandatory']
+];
+let cfl='All';
+function renderCodes(){
+ const cats=['All','Design','Safety','Fire','Building'];
+ $('cf').innerHTML=cats.map(c=>`<button class="chip" data-c="${c}" aria-pressed="${c===cfl}">${c}</button>`).join('');
+ $('ct').innerHTML='<tr><th>Code</th><th>What it covers</th><th>Key point</th><th>Type</th></tr>'+CD.filter(r=>cfl==='All'||r[1]===cfl).map(r=>`<tr class="fade"><th>${r[0]}</th><td>${r[2]}</td><td>${r[3]}</td><td><span class="tag ${r[4]==='Mandatory'?'bd':'ok'}">${r[4]}</span></td></tr>`).join('');
+}
+$('cf').onclick=e=>{const b=e.target.closest('.chip');if(b){cfl=b.dataset.c;renderCodes()}};
+const SUP=[{n:'TK Elevator',m:'EOX1b, 1000 kg, 1.0 m/s',w:1900,d:2280,p:1000,o:3380},{n:'Mitsubishi Electric',m:'NEXIEZ-MRL: enter your row',w:'',d:'',p:'',o:''},{n:'Schindler',m:'3300 or 1000: enter your row',w:'',d:'',p:'',o:''}];
+const FLD=[['w','Min. shaft width (mm)','YW','Width'],['d','Min. shaft depth (mm)','YD','Depth'],['p','Min. pit depth (mm)','YP','Pit'],['o','Min. overhead (mm)','YO','Overhead']];
+function initSup(){
+ $('stt').innerHTML='<tr><th></th>'+SUP.map((s,i)=>`<th><input type="text" id="sn${i}" value="${s.n}" aria-label="Supplier ${i+1}"></th>`).join('')+'</tr><tr><th>Model</th>'+SUP.map((s,i)=>`<td><input type="text" id="sm${i}" value="${s.m}" aria-label="Model ${i+1}"></td>`).join('')+'</tr>'+FLD.map(f=>`<tr><th>${f[1]}</th>`+SUP.map((s,i)=>`<td><input type="number" id="s${f[0]}${i}" value="${s[f[0]]}" step="10"></td>`).join('')+'</tr>').join('')+'<tr><th>Fit in your shaft</th>'+SUP.map((s,i)=>`<td id="sr${i}"></td>`).join('')+'</tr>';
+ $('stt').oninput=chkSup;['YW','YD','YP','YO'].forEach(i=>$(i).oninput=chkSup);chkSup();
+}
+function chkSup(){
+ SUP.forEach((s,i)=>{let h='',miss=0,bad=0;
+  FLD.forEach(f=>{const r=$('s'+f[0]+i).value,y=$(f[2]).value;if(r===''||y===''){miss++;return}const m=+y-+r;if(m<0)bad++;h+=`<span class="tag ${m<0?'bd':'ok'}">${f[3]} ${m<0?'short by '+(-m):'+'+m} mm</span> `});
+  $('sr'+i).innerHTML=(miss===4?'<span class="tag wn">Enter catalog values</span>':h+(miss?'<span class="tag wn">Some values missing</span>':(bad?'<span class="tag bd">Does not fit</span>':'<span class="tag ok">Fits</span>')))});
+}
+const HP=[['Machine','The motor and its grooved wheel (sheave). It turns, and the ropes move the car. Modern gearless machines are quiet and save energy.'],['Ropes','Steel ropes join the car to the counterweight over the sheave.'],['Car','The cabin that carries people. It rides on guide rails and has its own door and safety gear.'],['Counterweight','A heavy block that balances the car. The motor only lifts the difference, so it needs less power.'],['Guide rails','Steel rails that keep the car and counterweight running straight.'],['Landing door','The door on each floor. It cannot open unless the car is there, a key safety rule.'],['Buffers','Spring or oil stops in the pit. They cushion the car if it ever runs past the bottom floor.'],['Pit and overhead','Pit is the space below the bottom floor. Overhead is the space above the top floor. Both give safe room for people working on or under the car.']];
+let hk=2;
+$('hp').innerHTML=HP.map((p,i)=>`<button class='chip' data-k='${i}'>${p[0]}</button>`).join('');
+function hsel(k){hk=k;document.querySelectorAll('#hp .chip').forEach((b,i)=>b.setAttribute('aria-pressed',i===k));$('hw').classList.add('sel');document.querySelectorAll('#hw [data-p]').forEach(e=>e.classList.toggle('hl',+e.dataset.p===k));$('hx').innerHTML=`<small>${HP[k][0]}</small>${HP[k][1]}`}
+$('hp').onclick=e=>{const b=e.target.closest('.chip');if(b)hsel(+b.dataset.k)};
+$('hw').onclick=e=>{const g=e.target.closest('[data-p]');if(g)hsel(+g.dataset.p)};
+function hmove(){const t=$('HT').value/100;$('cg2').setAttribute('transform',`translate(0 ${t*210})`);$('cw2').setAttribute('transform',`translate(0 ${(1-t)*210})`);const a=$('rL'),b=$('rR');a.setAttribute('x1',292);a.setAttribute('y1',74);a.setAttribute('x2',255);a.setAttribute('y2',100+t*210);b.setAttribute('x1',308);b.setAttribute('y1',74);b.setAttribute('x2',365);b.setAttribute('y2',100+(1-t)*210);$('htv').textContent=t===0?'Top floor':t===1?'Ground floor':Math.round(t*100)+'% of the way down'}
+function zonesOf(){const c=BT[bt],NF=+$('NF').value,fh=+$('FH2').value,sp=+$('SP').value,PP=+$('PP').value,P=Math.floor(+$('CLD').value*.8),Z=NF<=20?1:Math.ceil(NF/c.zf),nz=Math.ceil(NF/Z);let a=1,zs=[];for(let i=0;i<Z;i++){const n=Math.min(nz,NF-a+1),b=a+n-1,top=b*fh;zs.push({a,b,n,v:sp||(top<40?1.6:top<80?2.5:top<150?3.5:top<250?5:6)});a=b+1}return{c,fh,PP,P,zs}}
+function working(){const{c,fh,PP,P,zs}=zonesOf(),W=$('WZ');if(W.options.length!==zs.length)W.innerHTML=zs.map((z,i)=>`<option value='${i}'>${i+1} (floors ${z.a}–${z.b})</option>`).join('');const z=zs[Math.min(+W.value||0,zs.length-1)],n=z.n,v=z.v;let sm=0;for(let i=1;i<n;i++)sm+=Math.pow(i/n,P);const H=n-sm,S=n*(1-Math.pow((n-1)/n,P)),tv=fh/v,ts=9+.8*v,R=2*(z.a-1+H)*tv+(S+1)*ts+2*P*1.2,pop=n*PP,need=pop*c.hc,hcc=300*P/R;let L=Math.max(2,Math.ceil(need/hcc));while(R/L>c.iv)L++;const r=[['People in the zone',`${n} floors × ${PP} people`,kg(pop)],['People per trip',`80% of car capacity`,P],['Average highest floor reached',`n − sum of (i/n)^P`,H.toFixed(1)],['Expected stops per trip',`n × (1 − ((n−1)/n)^P)`,S.toFixed(1)],['Travel time per floor',`${fh} m ÷ ${v} m/s`,tv.toFixed(2)+' s'],['Time per stop',`9 + 0.8 × ${v}`,ts.toFixed(1)+' s'],['Round trip time',`2 × (${z.a-1} + ${H.toFixed(1)}) × ${tv.toFixed(2)} + (${S.toFixed(1)} + 1) × ${ts.toFixed(1)} + 2 × ${P} × 1.2`,R.toFixed(0)+' s'],['People one car carries in 5 min',`300 × ${P} ÷ ${R.toFixed(0)}`,hcc.toFixed(1)],['People to carry in 5 min',`${kg(pop)} × ${Math.round(c.hc*100)}%`,need.toFixed(0)],['Lifts needed',`need ÷ per car, then add until interval is under ${c.iv} s`,L+' (interval '+(R/L).toFixed(0)+' s)']];$('wk').innerHTML='<tr><th>Step</th><th>Formula</th><th>Result</th></tr>'+r.map(x=>`<tr><th>${x[0]}</th><td>${x[1]}</td><td><b>${x[2]}</b></td></tr>`).join('')}
+function carDiag(){const l=+$('LD').value,w=+$('CW').value||1,d=+$('CD').value||1,p=Math.floor(l/75),a=w*d/1e6,mx=maxArea(l),sc=Math.min(340/w,170/d),W=w*sc,D=d*sc,x0=(400-W)/2,y0=14,cols=Math.max(1,Math.round(Math.sqrt(p*w/d))),rows=Math.ceil(p/cols),cx=w/cols*sc,cy=d/rows*sc,rd=Math.min(cx,cy)*.34,okc=a<=mx;let s=`<rect class='sw' x='${x0}' y='${y0}' width='${W}' height='${D}' rx='6' style='stroke:${okc?'var(--pri)':'var(--bad)'}'/>`;for(let i=0;i<p;i++){s+=`<circle cx='${x0+(i%cols+.5)*cx}' cy='${y0+(Math.floor(i/cols)+.5)*cy}' r='${rd}' style='fill:var(--acc)'/>`}s+=`<line class='dr' x1='${x0+W*.3}' x2='${x0+W*.7}' y1='${y0+D}' y2='${y0+D}'/><text class='t' x='200' y='${y0+D+22}' text-anchor='middle'>Car ${w} × ${d} mm, ${p} people</text><text class='tm' x='200' y='${y0+D+38}' text-anchor='middle'>${(a/p).toFixed(2)} m² per person (${a/p>=.18?'comfortable':'crowded'})</text>`;$('cg').innerHTML=s;const X=v=>40+v/2500*340,Y=v=>170-v/5.2*150;let pts=AT.map(q=>X(q[0])+','+Y(q[1])).join(' ');let g=`<polygon points='${pts} ${X(2500)},170 ${X(100)},170' style='fill:var(--ok);opacity:.14'/><polyline points='${pts}' fill='none' stroke='var(--ok)' stroke-width='3'/><line x1='40' x2='380' y1='170' y2='170' stroke='var(--mut)'/><line x1='40' x2='40' y1='20' y2='170' stroke='var(--mut)'/>`;[500,1000,1500,2000,2500].forEach(v=>{g+=`<text class='tm' x='${X(v)}' y='186' text-anchor='middle'>${v}</text>`});g+=`<text class='tm' x='210' y='203' text-anchor='middle'>Rated load (kg)</text><text class='tm' x='4' y='14'>Area m²</text><text class='tm' x='200' y='40'>Green zone: area allowed (EN 81-20)</text><circle cx='${X(l)}' cy='${Math.max(20,Math.min(170,Y(a)))}' r='7' style='fill:${okc?'var(--ok)':'var(--bad)'};stroke:var(--ink);stroke-width:2'/><text class='t' x='${Math.min(X(l)+10,330)}' y='${Math.max(34,Math.min(170,Y(a)))-10}'>Your car</text>`;$('ac').innerHTML=g}
+function planDiag(){const yw=+$('YW').value,yd=+$('YD').value,it=[];if(yw&&yd)it.push([yw,yd,'Your shaft',-1]);SUP.forEach((s,i)=>{const w=+$('sw'+i).value,d=+$('sd'+i).value;if(w&&d)it.push([w,d,$('sn'+i).value,i])});if(!it.length){$('pg').innerHTML='';return}const mw=Math.max(...it.map(q=>q[0])),md=Math.max(...it.map(q=>q[1])),sc=Math.min(340/mw,190/md),COL=['var(--acc)','var(--ok)','var(--ink)'];let s='';it.forEach((q,k)=>{const W=q[0]*sc,D=q[1]*sc;s+=q[3]<0?`<rect x='${200-W/2}' y='${110-D/2}' width='${W}' height='${D}' style='fill:var(--pri2);stroke:var(--pri);stroke-width:3'/>`:`<rect x='${200-W/2}' y='${110-D/2}' width='${W}' height='${D}' fill='none' stroke='${COL[q[3]]}' stroke-width='2.5' stroke-dasharray='7 4'/>`;s+=`<text class='tm' x='20' y='${222+k*15}' style='fill:${q[3]<0?'var(--pri)':COL[q[3]]}'>${q[2]}: ${q[0]} × ${q[1]} mm</text>`});$('pg').innerHTML=s+`<text class='tm' x='200' y='14' text-anchor='middle'>Plan view: width × depth, drawn to scale</text>`}
+function summary(){const g=(id,i)=>{const e=$(id).querySelectorAll('strong')[i];return e?e.textContent:'-'},t=$('res').querySelector('.tag'),cl=t?(t.classList.contains('bd')?'bd':t.classList.contains('wn')?'wn':'ok'):'wn',ct=cl==='bd'?'Car too large':cl==='wn'?'Pass, small car':'Car passes',it=[['Building',bt+', '+$('NF').value+' floors',''],['Passenger lifts',g('cs',0)+' lifts in '+g('cs',1)+' zones',''],['Average waiting',g('cs',3),''],['Fire lifts',g('fs',0)+', min. '+g('fs',1),''],['Pit / headroom',g('shs',0)+' / '+g('shs',1),''],['Car check',ct,cl],['Permit file',$('pg').textContent+' done','']];$('ov').innerHTML=it.map(x=>`<div class='st'><small>${x[0]}</small><strong style='font-size:.9rem'>${x[1]}</strong>${x[2]?`<br><span class='tag ${x[2]}'>${x[2]==='ok'?'OK':x[2]==='bd'?'Fix':'Check'}</span>`:''}</div>`).join('')}
+let rq;function sch(){cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{summary();working();carDiag();planDiag()})}
+document.addEventListener('input',sch);document.addEventListener('click',sch);$('HT').addEventListener('input',hmove);
+showT();cmp();bank();shaft();check();prog();calcLifts();renderCodes();initSup();hsel(2);hmove();sch();
+</script>
+</body>
+</html>
