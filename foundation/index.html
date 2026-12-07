@@ -1,917 +1,590 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Thiết kế Nền Móng Công Trình (Foundation Design & Geotechnics)</title>
-<meta name="theme-color" content="#c8191e">
+<title>Foundation design: footings, rafts, piles and bearing capacity</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
 <style>
-:root{
-  color-scheme:light;
-  --bg:#ffffff;
-  --paper:#f6f8fa;
-  --ink:#14181f;
-  --mute:#56606d;
-  --line:#d5dbe2;
-  --red:#c8191e;
-  --blue:#0469a8;
-  --bluebg:#e2f0fa;
-  --green:#1d6b3f;
-  --greenbg:#e1f3e8;
-  --warnbg:#fdf0dc;
-  --warn:#b45f06;
-}
+/* One page, 11 short tabs, general to detailed. Same base styles as flat-slab/. */
+:root{color-scheme:light;--bg:#ffffff;--paper:#f6f8fa;--ink:#14181f;--mute:#56606d;--line:#d5dbe2;--red:#c8191e;--blue:#0469a8;--bluebg:#e2f0fa}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px}
-body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:18px/1.6 Arial,Helvetica,sans-serif;overflow-x:clip}
-h1,h2,h3{line-height:1.2;text-wrap:balance;margin:0}
-h1{font-size:clamp(26px,3vw,40px);font-weight:800}
-h2{font-size:24px;font-weight:700;color:var(--ink)}
-h3{font-size:19px;font-weight:700;color:var(--blue);margin-top:14px;margin-bottom:8px}
-p{margin:0 0 14px}
-a{color:var(--blue);text-decoration:none}
-a:hover{text-decoration:underline}
-.wrap{width:100%;max-width:1400px;margin:0 auto;padding:0 clamp(16px,3vw,36px)}
-header{border-bottom:6px solid var(--red);padding:24px 0 20px;background:var(--paper)}
-header p{color:var(--mute);margin:10px 0 14px;max-width:85ch}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:14px;font-weight:600}
-.flag{display:inline-block;font-size:13px;font-weight:bold;background:var(--warnbg);color:var(--warn);border-radius:4px;padding:1px 6px;margin-left:4px}
-.flag.ok{background:var(--greenbg);color:var(--green)}
-
-nav.tabs{
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
-  gap:8px;
-  padding:14px clamp(12px,3vw,36px);
-  border-bottom:2px solid var(--line);
-  counter-reset:tb;
-  background:var(--paper);
-}
-nav.tabs button{
-  counter-increment:tb;
-  display:flex;
-  align-items:center;
-  gap:8px;
-  text-align:left;
-  font:700 13px/1.3 Arial,sans-serif;
-  text-transform:uppercase;
-  letter-spacing:.02em;
-  color:var(--ink);
-  background:var(--bg);
-  border:2px solid var(--line);
-  border-left:5px solid var(--blue);
-  border-radius:8px;
-  padding:10px 12px;
-  min-height:50px;
-  cursor:pointer;
-  box-shadow:0 1px 2px rgba(0,0,0,.05);
-  transition:all .15s ease;
-}
-nav.tabs button::before{
-  content:counter(tb,decimal-leading-zero);
-  flex:none;
-  font-size:13px;
-  font-weight:800;
-  color:var(--mute);
-}
-nav.tabs button:hover{background:var(--bluebg);transform:translateY(-1px)}
-nav.tabs button[aria-selected=true]{
-  background:var(--red);
-  border-color:var(--red);
-  color:#fff;
-  box-shadow:0 2px 6px rgba(0,0,0,.15);
-}
-nav.tabs button[aria-selected=true]::before{color:#fff}
-
-section.tab{display:none;padding:28px 0 48px}
-section.tab.on{display:block}
-.lead{max-width:90ch;color:var(--mute);font-size:1.05em;margin-bottom:20px}
-
-.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin:12px 0 16px}
-.k{border:1px solid var(--line);border-top:5px solid var(--red);border-radius:8px;padding:12px 14px;background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.03)}
-.k b{display:block;font-size:22px;line-height:1.2;color:var(--ink)}
-.k span{display:block;font-size:14px;font-weight:600;margin-top:2px}
-.k i{display:block;font-size:12px;color:var(--mute);font-style:normal}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:16px}
-
-.fig{margin:0;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fbfcfd}
-.fig svg{width:100%;height:auto;display:block}
-.sl{font:600 13px Arial,sans-serif;fill:#14181f}
-figcaption,p.cap{font-size:.8em;font-style:italic;color:var(--mute);margin-top:8px}
-
-.tbl-wrap{overflow-x:auto;margin:14px 0}
-table.c-table{width:100%;border-collapse:collapse;font-size:15px;background:var(--bg);text-align:left}
-table.c-table th,table.c-table td{border:1px solid var(--line);padding:10px 12px}
-table.c-table th{background:var(--paper);font-weight:700;color:var(--ink)}
-table.c-table tr:hover td{background:var(--bluebg)}
-
-.box{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px;background:var(--paper)}
-.box label{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:15px}
-.box input[type=range]{width:100%;accent-color:var(--blue);margin-top:6px}
-.box select,.box input[type=number]{font:inherit;font-size:15px;width:100%;padding:7px;margin-top:6px;border:1px solid var(--line);border-radius:6px}
-.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-button.chip-btn{cursor:pointer;font:700 13px Arial,sans-serif;color:var(--ink);border:1px solid var(--line);background:var(--bg);padding:6px 12px;border-radius:6px;transition:all .1s}
-button.chip-btn[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
-.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
-.st{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg)}
-.st small{display:block;font-size:13px;color:var(--mute)}
-.st strong{font-size:19px;color:var(--blue);display:block;margin-top:2px}
-ul.checks{list-style:none;padding:0;margin:12px 0 0;font-size:15px}
-ul.checks li{padding:8px 12px;border-radius:6px;margin-bottom:6px;line-height:1.4}
-ul.checks li.ok{background:var(--greenbg);color:var(--green)}
-ul.checks li.bad{background:#fde5e5;color:var(--red)}
-ul.checks li.wn{background:var(--warnbg);color:var(--warn)}
-
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{display:flex;flex-wrap:wrap}nav.tabs button{cursor:pointer}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+section.tab h2{margin-bottom:6px}
+.lead{max-width:80ch;color:var(--mute)}
+iframe.doc{display:block;width:100%;height:80vh;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#f8f9fa}
+p.src{font-size:.7em;font-style:italic;color:var(--mute);margin-top:10px}
+.flag{display:inline-block;font-size:14px;font-weight:bold;background:#fdf0dc;color:#b45f06;border-radius:4px;padding:0 6px;margin-left:4px}
+footer{border-top:1px solid var(--line);background:var(--paper);padding:20px 0;font-size:17px;color:var(--mute)}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+@media(max-width:600px){body{font-size:19px}h2{font-size:26px}}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:6px 0 8px}
+.k{border:2px solid var(--line);border-top:6px solid var(--red);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.k b{display:block;font-size:30px;line-height:1.1}.k span{display:block;font-size:17px}.k i{display:block;font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:14px}
+.fig{margin:0;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fbfcfd}.fig svg{width:100%;height:auto;display:block}
+.sl{font:600 14px Arial,sans-serif;fill:#14181f}
+figcaption,p.cap{font-size:.7em;font-style:italic;color:var(--mute);margin-top:6px}
 .pflow{list-style:none;counter-reset:f;margin:0;padding:0;display:grid;gap:10px}
-.pflow li{counter-increment:f;display:grid;grid-template-columns:40px 1fr auto;column-gap:12px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px;background:var(--bg)}
-.pflow li::before{content:counter(f,decimal-leading-zero);grid-row:span 2;width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;font:800 15px Arial;display:flex;align-items:center;justify-content:center}
-.pflow li b{color:var(--ink);font-size:16px;grid-column:2}
-.pflow li span{grid-column:2;color:var(--mute)}
-.pflow li a{grid-column:3;grid-row:1/span 2;font-weight:700;cursor:pointer}
-
-footer{border-top:1px solid var(--line);background:var(--paper);padding:24px 0;font-size:15px;color:var(--mute)}
-.toTop{position:fixed;right:20px;bottom:20px;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 13px Arial,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
-.toTop.on{opacity:1;pointer-events:auto}
-
-@media(max-width:850px){
-  .two{grid-template-columns:1fr}
-  nav.tabs{grid-template-columns:1fr 1fr}
-}
+.pflow li{counter-increment:f;display:grid;grid-template-columns:44px 1fr auto;column-gap:12px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:17px;color:var(--mute);background:var(--bg)}
+.pflow li::before{content:counter(f,decimal-leading-zero);grid-row:span 2;width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;font:800 16px Arial;display:flex;align-items:center;justify-content:center}
+.pflow li b{color:var(--ink);font-size:19px;grid-column:2}.pflow li span{grid-column:2}.pflow li a{grid-column:3;grid-row:1/span 2;white-space:nowrap}.pflow li a{cursor:pointer;font-weight:700;margin-left:6px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px;background:var(--paper)}
+.box label{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:17px}
+.box input[type=range]{width:100%;accent-color:var(--blue)}.box select{font:inherit;font-size:17px;width:100%;padding:6px;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+button.chip{cursor:pointer;font:700 15px Arial,sans-serif;color:var(--ink)}button.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}button.chip.sm{font-size:13px;padding:2px 10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.st{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}.st small{display:block;font-size:14px;color:var(--mute)}.st strong{font-size:24px;color:var(--blue)}
+ul.checks{list-style:none;padding:0;margin:12px 0 0;font-size:17px}ul.checks li{padding:7px 10px;border-radius:8px;margin-bottom:6px}
+ul.checks li.ok{background:#e1f3e8;color:#1d6b3f}ul.checks li.bad{background:#fde5e5;color:#c8191e}ul.checks li.wn{background:#fdf0dc;color:#b45f06}
+@media(max-width:800px){.two{grid-template-columns:1fr}.k b{font-size:24px}}
+section.tab{padding-left:clamp(12px,3vw,48px);padding-right:clamp(12px,3vw,48px)}section.tab .wrap{padding:0}
+.fig.wide svg{max-width:760px;margin:0 auto}
+@media(max-width:600px){.k{padding:8px 10px}.k b{font-size:20px}.k span{font-size:14px}.pflow li{padding:8px 10px;font-size:15px}.pflow li b{font-size:16px}.pflow li::before{width:34px;height:34px;font-size:13px}.pflow li{grid-template-columns:34px 1fr auto}.box label{font-size:15px}.st strong{font-size:19px}}
+.scroll{overflow-x:auto;margin:12px 0}
+table.ct{width:100%;border-collapse:collapse;font-size:17px;background:var(--bg);text-align:left}
+table.ct th,table.ct td{border:1px solid var(--line);padding:8px 10px;vertical-align:top}
+table.ct th{background:var(--paper)}
+table.ct tbody th{background:var(--bg);white-space:nowrap}
+.kw{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.kw li{border-left:5px solid var(--blue);background:var(--bg);border-radius:0 8px 8px 0;padding:6px 10px;font-size:17px}
+.kw li b{display:block;color:var(--ink)}.kw li span{color:var(--mute)}
+.kw li.r{border-left-color:var(--red)}
+.flag.ok{background:#e1f3e8;color:#1d6b3f}
+p.why{margin-top:8px}
+@media(max-width:600px){table.ct{font-size:14px}.kw li{font-size:15px}}
 </style>
+<style id="apc-tabs">
+/* Site-wide menu: all tabs visible at once, uppercase, bold, numbered, easy to tap */
+nav.tabs{position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;overflow:visible;padding:14px clamp(12px,3vw,48px);border-bottom:2px solid var(--line);counter-reset:tb;background:var(--paper,var(--bg))}
+nav.tabs button{counter-increment:tb;display:flex;align-items:center;gap:8px;text-align:left;font:800 15px/1.25 Arial,Helvetica,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-left:6px solid var(--blue,#2f6f8f);border-radius:10px;padding:12px 12px;min-height:54px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06);transition:background .15s,transform .1s}
+nav.tabs button::before{content:counter(tb,decimal-leading-zero);flex:none;font-size:13px;font-weight:800;color:var(--mute);min-width:22px}
+nav.tabs button:hover{background:var(--bluebg,#e2f0fa);transform:translateY(-1px)}
+nav.tabs button[aria-selected=true]{background:var(--red,#c0392b);border-color:var(--red,#c0392b);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+nav.tabs button[aria-selected=true]::before{color:#fff}
+nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
+@media(max-width:600px){nav.tabs{grid-template-columns:1fr 1fr;gap:6px;padding:10px 10px}nav.tabs button{font-size:13px;padding:10px 8px;min-height:52px;border-left-width:5px}nav.tabs button::before{font-size:11px;min-width:18px}}
+</style>
+<style>
+/* foundation extras */
+h3{font-size:22px;margin:14px 0 6px;color:var(--blue)}
+.eq{background:#fff;border:2px solid var(--line);border-left:6px solid var(--blue);border-radius:8px;padding:10px 14px;margin:8px 0;font:700 21px/1.5 "Times New Roman",Georgia,serif;color:var(--ink);overflow-x:auto;white-space:nowrap}
+.eq i{font-style:italic}.eq small{display:block;font:italic 14px Arial,sans-serif;color:var(--mute);white-space:normal}
+.m i{font-family:"Times New Roman",Georgia,serif;font-style:italic}
+.k b.m i{display:inline;font-size:inherit;color:inherit}
+.kw li a{font-weight:700;white-space:nowrap;margin-left:4px}
+@media(max-width:600px){.eq{font-size:17px}h3{font-size:19px}}
+</style>
+<script>window.__apcH0=location.hash</script>
+<link rel="stylesheet" href="../apc.css">
 </head>
 <body>
-
 <header>
  <div class="wrap">
-  <h1>Hướng Dẫn Kỹ Thuật & Thiết Kế Nền Móng (Foundation Design)</h1>
-  <p>Hệ thống hóa toàn diện cơ học đất và kỹ thuật nền móng: Phân loại móng nông, móng sâu, giếng chìm, móng đặc biệt kết hợp bảng tính kiểm tra sức chịu tải Terzaghi, Meyerhof và lún theo TCVN 9362:2012 & TCVN 10304:2014.</p>
-  <div class="chips">
-    <span class="chip">TCVN 9362:2012 (Thiết kế nền móng)</span>
-    <span class="chip">TCVN 10304:2014 (Móng cọc)</span>
-    <span class="chip">Terzaghi & Meyerhof Bearing Capacity</span>
-    <span class="chip">IS 1904:1986 / Eurocode 7 (EN 1997)</span>
-    <span class="chip">Khảo Sát Địa Chất & Đẩy Nổi Thủy Tĩnh</span>
-  </div>
+  <h1>Foundation design: footings, rafts, piles and bearing capacity</h1>
+  <p>How a building reaches the ground (nền móng): foundation types, soil investigation, depth and groundwater, and a Terzaghi bearing capacity calculator.</p>
+  <div class="chips"><span class="chip">TCVN 9362:2012 (soil bases)</span><span class="chip">TCVN 10304:2025 (piles)</span><span class="chip">TCVN 9351:2012 (SPT)</span><span class="chip">Terzaghi &amp; Meyerhof</span><span class="chip">IS 1904 · Eurocode 7</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Sister pages: <a href="../civil-engineering/" target="_blank" rel="noopener noreferrer">Civil engineering</a>, <a href="../flat-slab/" target="_blank" rel="noopener noreferrer">Flat slab design</a>, <a href="../basement/" target="_blank" rel="noopener noreferrer">Basement design</a>, <a href="../components/" target="_blank" rel="noopener noreferrer">Building components</a>, <a href="../highrise/" target="_blank" rel="noopener noreferrer">High-rise residential</a>.</p>
  </div>
 </header>
 
-<nav class="tabs" role="tablist" aria-label="Nội dung chuyên đề nền móng">
- <button role="tab" data-tab="tab-overview" aria-selected="true">Tổng Quan & Phân Loại</button>
- <button role="tab" data-tab="tab-shallow" aria-selected="false">Móng Nông (Shallow)</button>
- <button role="tab" data-tab="tab-strap-comb" aria-selected="false">Móng Băng & Giằng (Strap)</button>
- <button role="tab" data-tab="tab-raft" aria-selected="false">Móng Bè (Raft/Mat)</button>
- <button role="tab" data-tab="tab-deep" aria-selected="false">Móng Sâu (Piles & Piers)</button>
- <button role="tab" data-tab="tab-wells" aria-selected="false">Giếng Chìm & Caisson</button>
- <button role="tab" data-tab="tab-geotech" aria-selected="false">Khảo Sát Địa Chất & SPT</button>
- <button role="tab" data-tab="tab-calc" aria-selected="false">Bảng Tính Sức Chịu Tải</button>
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="overview" aria-selected="true">Overview and key numbers</button>
+ <button role="tab" data-tab="process" aria-selected="false">Design procedure</button>
+ <button role="tab" data-tab="soil" aria-selected="false">Soil investigation and SPT</button>
+ <button role="tab" data-tab="shallow" aria-selected="false">Isolated and strip footings</button>
+ <button role="tab" data-tab="strap" aria-selected="false">Combined and strap footings</button>
+ <button role="tab" data-tab="raft" aria-selected="false">Raft foundations</button>
+ <button role="tab" data-tab="piles" aria-selected="false">Piles and piers</button>
+ <button role="tab" data-tab="wells" aria-selected="false">Wells and caissons</button>
+ <button role="tab" data-tab="depth" aria-selected="false">Depth and groundwater</button>
+ <button role="tab" data-tab="calc" aria-selected="false">Bearing capacity calculator</button>
+ <button role="tab" data-tab="codes" aria-selected="false">Codes and sources</button>
 </nav>
 
-<!-- TAB 1: TỔNG QUAN & PHÂN LOẠI -->
-<section class="tab on" id="tab-overview" role="tabpanel">
+<!-- 01 OVERVIEW -->
+<section class="tab on" id="overview" role="tabpanel">
  <div class="wrap">
-  <h2>Cấu Trúc Hệ Nền Móng & Cây Phân Loại (Taxonomy Tree)</h2>
-  <p class="lead">Móng (Substructure) là bộ phận kết cấu bên dưới cao độ giằng chân tường (plinth level), có nhiệm vụ tiếp nhận toàn bộ tải trọng công trình bên trên (Superstructure) và phân tán an toàn xuống nền đất đá bên dưới.</p>
-
+  <h2>Foundations at a glance</h2>
+  <p class="lead">The substructure below plinth level: it takes every load from the building above and spreads it safely into the ground.</p>
   <div class="kgrid">
-   <div class="k"><b>~30%</b><span>Chi phí xây dựng</span><i>Tỷ trọng ngân sách móng</i></div>
-   <div class="k"><b>$D_f \le B$</b><span>Móng nông (Shallow)</span><i>Chiều sâu chôn móng so với rộng</i></div>
-   <div class="k"><b>$D_f > 3B$</b><span>Móng sâu (Deep)</span><i>Cọc đài thấp/cao, giếng chìm</i></div>
-   <div class="k"><b>$FOS \ge 2.0$</b><span>Chống lật (Overturning)</span><i>Hệ số an toàn tải trọng</i></div>
-   <div class="k"><b>$FOS \ge 1.5$</b><span>Chống trượt (Sliding)</span><i>Hệ số ổn định trượt</i></div>
-   <div class="k"><b>$S_{max} \le 8\text{ cm}$</b><span>Độ lún tuyệt đối</span><i>Giới hạn TCVN 9362:2012</i></div>
+   <div class="k"><b>≈ 30 %</b><span>Of building cost</span><i>Foundation share <span class="flag">Verify</span></i></div>
+   <div class="k"><b class="m"><i>D<sub>f</sub></i> ≤ <i>B</i></b><span>Shallow</span><i>Depth ≤ width</i></div>
+   <div class="k"><b class="m"><i>D<sub>f</sub></i> &gt; 3<i>B</i></b><span>Deep</span><i>Piles, wells, caissons <span class="flag">Verify</span></i></div>
+   <div class="k"><b>FS ≥ 2.0</b><span>Overturning</span><i>Safety factor <span class="flag">Verify</span></i></div>
+   <div class="k"><b>FS ≥ 1.5</b><span>Sliding</span><i>Safety factor <span class="flag">Verify</span></i></div>
+   <div class="k"><b class="m"><i>S</i> ≤ 8 cm</b><span>Max. settlement</span><i>RC frame · TCVN 9362 <span class="flag">Verify</span></i></div>
   </div>
-
   <div class="two">
-    <div class="fig">
-      <h3>Sơ Đồ Phân Cấp Các Loại Hình Nền Móng (Foundation Tree)</h3>
-      <svg viewBox="0 0 650 380" role="img" aria-label="Sơ đồ cây phân loại nền móng">
-        <rect width="650" height="380" fill="#f8fafc" rx="8"/>
-        
-        <!-- Gốc -->
-        <rect x="240" y="20" width="170" height="40" rx="6" fill="#0469a8"/>
-        <text x="325" y="45" text-anchor="middle" fill="#fff" font-weight="bold" font-size="14">TYPE FOUNDATION</text>
+   <figure class="fig">
+    <svg viewBox="0 0 650 380" role="img" aria-label="Foundation type tree">
+     <rect width="650" height="380" fill="#f8fafc" rx="8"/>
+     <rect x="240" y="20" width="170" height="40" rx="6" fill="#0469a8"/>
+     <text x="325" y="45" text-anchor="middle" fill="#fff" font-weight="bold" font-size="14">FOUNDATION TYPES</text>
+     <g stroke="#56606d" stroke-width="2"><line x1="325" y1="60" x2="325" y2="85"/><line x1="120" y1="85" x2="530" y2="85"/><line x1="120" y1="85" x2="120" y2="105"/><line x1="325" y1="85" x2="325" y2="105"/><line x1="530" y1="85" x2="530" y2="105"/></g>
+     <rect x="40" y="105" width="160" height="36" rx="6" fill="#fff" stroke="#0469a8" stroke-width="2"/><text x="120" y="128" text-anchor="middle" font-size="13" font-weight="bold">SHALLOW</text>
+     <rect x="245" y="105" width="160" height="36" rx="6" fill="#fff" stroke="#0469a8" stroke-width="2"/><text x="325" y="128" text-anchor="middle" font-size="13" font-weight="bold">DEEP</text>
+     <rect x="450" y="105" width="160" height="36" rx="6" fill="#fff" stroke="#b45f06" stroke-width="2"/><text x="530" y="128" text-anchor="middle" font-size="13" font-weight="bold">SPECIAL</text>
+     <g stroke="#56606d" stroke-width="1.5"><line x1="120" y1="141" x2="120" y2="160"/><line x1="65" y1="160" x2="175" y2="160"/><line x1="65" y1="160" x2="65" y2="180"/><line x1="175" y1="160" x2="175" y2="180"/></g>
+     <rect x="20" y="180" width="90" height="30" rx="4" fill="#e2f0fa" stroke="#d5dbe2"/><text x="65" y="200" text-anchor="middle" font-size="12" font-weight="bold">Footing</text>
+     <rect x="130" y="180" width="90" height="30" rx="4" fill="#e2f0fa" stroke="#d5dbe2"/><text x="175" y="200" text-anchor="middle" font-size="12" font-weight="bold">Raft / mat</text>
+     <line x1="65" y1="210" x2="65" y2="350" stroke="#56606d"/>
+     <g font-size="12"><text x="75" y="235">↳ Isolated (móng đơn)</text><text x="75" y="260">↳ Strip (móng băng)</text><text x="75" y="285">↳ Strap (móng giằng)</text><text x="75" y="310">↳ Combined</text><text x="75" y="335">↳ Stepped / sloped</text></g>
+     <g stroke="#56606d" stroke-width="1.5"><line x1="325" y1="141" x2="325" y2="180"/><line x1="325" y1="210" x2="325" y2="230"/><line x1="325" y1="260" x2="325" y2="280"/></g>
+     <rect x="270" y="180" width="110" height="30" rx="4" fill="#e2f0fa" stroke="#d5dbe2"/><text x="325" y="200" text-anchor="middle" font-size="12" font-weight="bold">Piles (cọc)</text>
+     <rect x="270" y="230" width="110" height="30" rx="4" fill="#e2f0fa" stroke="#d5dbe2"/><text x="325" y="250" text-anchor="middle" font-size="12" font-weight="bold">Wells</text>
+     <rect x="270" y="280" width="110" height="30" rx="4" fill="#e2f0fa" stroke="#d5dbe2"/><text x="325" y="300" text-anchor="middle" font-size="12" font-weight="bold">Caissons</text>
+     <g stroke="#56606d" stroke-width="1.5"><line x1="530" y1="141" x2="530" y2="180"/><line x1="530" y1="210" x2="530" y2="230"/></g>
+     <rect x="470" y="180" width="120" height="30" rx="4" fill="#fdf0dc" stroke="#b45f06"/><text x="530" y="200" text-anchor="middle" font-size="12" font-weight="bold">Floating raft</text>
+     <rect x="470" y="230" width="120" height="30" rx="4" fill="#fdf0dc" stroke="#b45f06"/><text x="530" y="250" text-anchor="middle" font-size="12" font-weight="bold">Base isolation</text>
+    </svg>
+    <figcaption>Foundation type tree. Tap a tab above for each branch.</figcaption>
+   </figure>
+   <div>
+    <h3>4 jobs of a foundation</h3>
+    <ul class="kw">
+     <li><b>Spread the load</b><span>Base pressure <span class="m"><i>σ</i> ≤ <i>R</i></span> (allowable soil pressure)</span></li>
+     <li><b>Support the frame</b><span>Columns · walls · ground beams</span></li>
+     <li class="r"><b>Stay stable</b><span>Resist overturning and sliding: wind, earthquake, earth and water pressure</span></li>
+     <li><b>Level working base</b><span>Clean, firm base for casting and basement / ground-floor walls</span></li>
+    </ul>
+    <h3>4 factors that decide the type</h3>
+    <ul class="kw">
+     <li><b>Ground and water</b><span>Soil layers · compressibility · groundwater, seasonal change <a href="#soil" data-go="soil">Soil →</a></span></li>
+     <li><b>Structure</b><span>Axial load · moment · column shear (TCVN 2737:2023) <a href="#calc" data-go="calc">Calculate →</a></span></li>
+     <li><b>Surroundings</b><span>Settlement of neighbours · vibration from driving piles <a href="#piles" data-go="piles">Piles →</a></span></li>
+     <li><b>Cost</b><span>Footings vs pressed piles vs bored piles vs raft <a href="#raft" data-go="raft">Raft →</a></span></li>
+    </ul>
+   </div>
+  </div>
+  <p class="why">Key numbers are rules of thumb from the owner's brief. <b>The geotechnical report and the structural calculation govern.</b></p>
+ </div>
+</section>
 
-        <!-- Nhánh chính -->
-        <line x1="325" y1="60" x2="325" y2="85" stroke="#56606d" stroke-width="2"/>
-        <line x1="120" y1="85" x2="530" y2="85" stroke="#56606d" stroke-width="2"/>
-
-        <line x1="120" y1="85" x2="120" y2="105" stroke="#56606d" stroke-width="2"/>
-        <line x1="325" y1="85" x2="325" y2="105" stroke="#56606d" stroke-width="2"/>
-        <line x1="530" y1="85" x2="530" y2="105" stroke="#56606d" stroke-width="2"/>
-
-        <!-- 3 Nhánh lớn -->
-        <rect x="40" y="105" width="160" height="36" rx="6" fill="#fff" stroke="#0469a8" stroke-width="2"/>
-        <text x="120" y="128" text-anchor="middle" font-size="12" font-weight="bold">SHALLOW FOUNDATION</text>
-
-        <rect x="245" y="105" width="160" height="36" rx="6" fill="#fff" stroke="#0469a8" stroke-width="2"/>
-        <text x="325" y="128" text-anchor="middle" font-size="12" font-weight="bold">DEEP FOUNDATION</text>
-
-        <rect x="450" y="105" width="160" height="36" rx="6" fill="#fff" stroke="#56606d" stroke-width="2"/>
-        <text x="530" y="128" text-anchor="middle" font-size="12" font-weight="bold">SPECIAL FOUNDATION</text>
-
-        <!-- Nhánh Móng Nông -->
-        <line x1="120" y1="141" x2="120" y2="160" stroke="#56606d" stroke-width="1.5"/>
-        <line x1="65" y1="160" x2="175" y2="160" stroke="#56606d" stroke-width="1.5"/>
-        <line x1="65" y1="160" x2="65" y2="180" stroke="#56606d" stroke-width="1.5"/>
-        <line x1="175" y1="160" x2="175" y2="180" stroke="#56606d" stroke-width="1.5"/>
-
-        <rect x="20" y="180" width="90" height="30" rx="4" fill="#e2f0fa" stroke="#d5dbe2"/>
-        <text x="65" y="200" text-anchor="middle" font-size="11" font-weight="bold">Footing</text>
-
-        <rect x="130" y="180" width="90" height="30" rx="4" fill="#e2f0fa" stroke="#d5dbe2"/>
-        <text x="175" y="200" text-anchor="middle" font-size="11" font-weight="bold">Raft / Mat</text>
-
-        <!-- Chi tiết Footing -->
-        <line x1="65" y1="210" x2="65" y2="350" stroke="#56606d" stroke-width="1"/>
-        <text x="75" y="235" font-size="11">↳ Isolated (Đơn)</text>
-        <text x="75" y="260" font-size="11">↳ Strip (Băng/Tường)</text>
-        <text x="75" y="285" font-size="11">↳ Strap (Móng giằng)</text>
-        <text x="75" y="310" font-size="11">↳ Combined (Kết hợp)</text>
-        <text x="75" y="335" font-size="11">↳ Spread (Bậc/Vát)</text>
-
-        <!-- Nhánh Móng Sâu -->
-        <line x1="325" y1="141" x2="325" y2="180" stroke="#56606d" stroke-width="1.5"/>
-        <rect x="270" y="180" width="110" height="30" rx="4" fill="#e2f0fa" stroke="#d5dbe2"/>
-        <text x="325" y="200" text-anchor="middle" font-size="11" font-weight="bold">Piles (Móng cọc)</text>
-
-        <line x1="325" y1="210" x2="325" y2="230" stroke="#56606d" stroke-width="1.5"/>
-        <rect x="270" y="230" width="110" height="30" rx="4" fill="#e2f0fa" stroke="#d5dbe2"/>
-        <text x="325" y="250" text-anchor="middle" font-size="11" font-weight="bold">Wells (Giếng chìm)</text>
-
-        <line x1="325" y1="260" x2="325" y2="280" stroke="#56606d" stroke-width="1.5"/>
-        <rect x="270" y="280" width="110" height="30" rx="4" fill="#e2f0fa" stroke="#d5dbe2"/>
-        <text x="325" y="300" text-anchor="middle" font-size="11" font-weight="bold">Caissons (Khí ép)</text>
-
-        <!-- Nhánh Móng Đặc Biệt -->
-        <line x1="530" y1="141" x2="530" y2="180" stroke="#56606d" stroke-width="1.5"/>
-        <rect x="470" y="180" width="120" height="30" rx="4" fill="#fdf0dc" stroke="#b45f06"/>
-        <text x="530" y="200" text-anchor="middle" font-size="11" font-weight="bold">Móng Nổi (Floating)</text>
-
-        <line x1="530" y1="210" x2="530" y2="230" stroke="#56606d" stroke-width="1.5"/>
-        <rect x="470" y="230" width="120" height="30" rx="4" fill="#fdf0dc" stroke="#b45f06"/>
-        <text x="530" y="250" text-anchor="middle" font-size="11" font-weight="bold">Cách Chấn (Seismic)</text>
-      </svg>
-      <figcaption>Sơ đồ cấu trúc cây phân loại móng theo tiêu chuẩn địa kỹ thuật.</figcaption>
-    </div>
-
-    <div>
-      <h3>4 Mục Đích Trọng Yếu Của Kết Cấu Móng</h3>
-      <ul style="padding-left:20px;margin:8px 0;font-size:15px">
-        <li><strong>Phân bố tải trọng tập trung:</strong> Truyền tải toàn bộ tải trọng công trình bên trên ra diện tích đất nền lớn hơn để ứng suất đáy móng $\sigma \le R$ (sức chịu tải cho phép của đất nền).</li>
-        <li><strong>Tạo điểm tựa vững chắc:</strong> Đỡ toàn bộ hệ khung cột, vách chịu lực và dầm giằng của công trình.</li>
-        <li><strong>Đảm bảo ổn định tổng thể:</strong> Kháng lại các lực ngang gây lật và trượt do áp lực gió bão, động đất, áp lực đất và áp lực nước ngầm.</li>
-        <li><strong>Chuẩn bị bề mặt phẳng:</strong> Cung cấp mặt bằng thi công sạch sẽ, ổn định cho công tác đổ bê tông và xây tường tầng hầm/tầng 1[cite: 13].</li>
-      </ul>
-
-      <h3>4 Yếu Tố Quyết Định Thiết Kế Móng</h3>
-      <ol class="pflow">
-       <li><b>Địa chất & Thủy văn</b><span>Phân tầng địa chất, tính nén lún, mực nước ngầm và biến thiên theo mùa</span><a data-go="tab-geotech">→ Địa chất</a></li>
-       <li><b>Quy mô kết cấu</b><span>Độ lớn tải trọng đứng, mômen lệch tâm, lực cắt chân cột (TCVN 2737)</span><a data-go="tab-calc">→ Tính toán</a></li>
-       <li><b>Môi trường & Hiện trạng</b><span>Ảnh hưởng lún công trình lân cận, chấn động khi đóng cọc</span><a data-go="tab-deep">→ Móng sâu</a></li>
-       <li><b>Hiệu quả kinh tế</b><span>So sánh ngân sách giữa móng nông, móng cọc ép, cọc nhồi và móng bè</span><a data-go="tab-raft">→ Móng bè</a></li>
-      </ol>
-    </div>
+<!-- 02 PROCESS -->
+<section class="tab" id="process" role="tabpanel">
+ <div class="wrap">
+  <h2>7 steps: design a foundation</h2>
+  <p class="lead">From site investigation to load tests: the order a foundation is chosen, sized and checked.</p>
+  <ol class="pflow">
+   <li><b>Site investigation</b><span>Boreholes · SPT · lab tests · groundwater (TCVN 9363:2012)</span><a data-go="soil">Soil →</a></li>
+   <li><b>Loads at column base</b><span>N · M · Q from the frame model (TCVN 2737:2023 · seismic TCVN 9386)</span></li>
+   <li><b>Choose the type</b><span>Footing · strap · raft · piles · well (tool below)</span><a data-go="shallow">Types →</a></li>
+   <li><b>Depth and groundwater</b><span><span class="m"><i>D<sub>f</sub></i></span> ≥ 0.5 m · below seasonal and organic layers · uplift</span><a data-go="depth">Depth →</a></li>
+   <li><b>Bearing capacity</b><span>Shallow: TCVN 9362 / Terzaghi · piles: TCVN 10304:2025</span><a data-go="calc">Calculate →</a></li>
+   <li><b>Settlement</b><span>Total and differential settlement within limits</span></li>
+   <li><b>Structural design and tests</b><span>Punching · shear · rebar (TCVN 5574:2018) · pile load tests (TCVN 9393:2012)</span><a data-go="piles">Piles →</a></li>
+  </ol>
+  <p class="why">Steps 3 to 6 loop: if bearing or settlement fails, go back to step 3 (wider footing, raft or piles).</p>
+  <h3>Quick type chooser</h3>
+  <div class="two">
+   <div class="box">
+    <label>Soil near the surface</label>
+    <div class="row" id="selSoil"><button class="chip" data-v="good">Good (sand, stiff clay)</button><button class="chip" data-v="mid">Medium</button><button class="chip" data-v="soft">Soft (mud, peat)</button></div>
+    <label style="margin-top:10px" for="selFl">Storeys above ground <b id="selFlv">5</b></label>
+    <input type="range" id="selFl" min="1" max="40" step="1" value="5">
+    <label style="margin-top:10px">Basement / high groundwater</label>
+    <div class="row" id="selBs"><button class="chip" data-v="no">No</button><button class="chip" data-v="yes">Yes</button></div>
+   </div>
+   <div><ul class="checks" id="selOut"></ul><p class="why">A first guess only. <b>The geotechnical report decides.</b></p></div>
   </div>
  </div>
 </section>
 
-<!-- TAB 2: MÓNG NÔNG -->
-<section class="tab" id="tab-shallow" role="tabpanel">
+<!-- 03 SOIL -->
+<section class="tab" id="soil" role="tabpanel">
  <div class="wrap">
-  <h2>Móng Nông (Shallow / Spread Footing)</h2>
-  <p class="lead">Được áp dụng khi tầng đất bề mặt tương đối tốt, chịu được tải trọng mà không gây lún vượt giới hạn. Tỷ số chiều sâu chôn móng so với bề rộng đáy móng $D_f / B \le 1.0 \div 1.5$.</p>
-
+  <h2>Soil investigation and allowable pressure</h2>
+  <p class="lead">The geotechnical report is the legal and technical basis for the foundation type and level.</p>
   <div class="two">
-    <div class="fig">
-      <h3>Các Hình Thái Móng Đơn (Isolated Footing)</h3>
-      <svg viewBox="0 0 540 320" role="img" aria-label="Hình thái móng đơn">
-        <rect width="540" height="320" fill="#f8fafc" rx="8"/>
-        
-        <!-- Móng đơn phẳng (Pad Footing) -->
-        <g transform="translate(10, 20)">
-          <rect x="20" y="20" width="20" height="90" fill="#56606d"/>
-          <rect x="5" y="110" width="50" height="20" fill="#0469a8"/>
-          <text x="30" y="150" text-anchor="middle" font-size="11" font-weight="bold">Móng Bản Phẳng (Pad)</text>
-        </g>
+   <figure class="fig">
+    <svg viewBox="0 0 540 340" role="img" aria-label="Borehole log with SPT N values">
+     <rect width="540" height="340" fill="#f8fafc" rx="8"/>
+     <text x="20" y="24" font-size="13" font-weight="bold">BOREHOLE LOG</text><text x="330" y="24" font-size="13" font-weight="bold">SPT N (blows / 30 cm)</text>
+     <rect x="60" y="40" width="160" height="60" fill="#fdf0dc"/><text x="140" y="75" text-anchor="middle" font-size="12">Fill · organic topsoil</text>
+     <rect x="60" y="100" width="160" height="90" fill="#efe3d0"/><text x="140" y="150" text-anchor="middle" font-size="12">Soft clay · mud</text>
+     <rect x="60" y="190" width="160" height="70" fill="#e2f0fa"/><text x="140" y="230" text-anchor="middle" font-size="12">Medium dense sand</text>
+     <rect x="60" y="260" width="160" height="60" fill="#c9d1da"/><text x="140" y="295" text-anchor="middle" font-size="12">Dense sand · gravel</text>
+     <line x1="60" y1="120" x2="220" y2="120" stroke="#0469a8" stroke-width="2" stroke-dasharray="6 4"/><text x="226" y="124" font-size="11" fill="#0469a8">▽ GWL</text>
+     <g font-size="11" fill="#56606d" text-anchor="end"><text x="52" y="44">0 m</text><text x="52" y="104">−3</text><text x="52" y="194">−12</text><text x="52" y="264">−20</text><text x="52" y="324">−30</text></g>
+     <line x1="330" y1="40" x2="330" y2="320" stroke="#14181f"/><line x1="330" y1="320" x2="520" y2="320" stroke="#14181f"/>
+     <g font-size="10" fill="#56606d" text-anchor="middle"><text x="330" y="334">0</text><text x="390" y="334">10</text><text x="450" y="334">30</text><text x="510" y="334">50</text></g>
+     <polyline points="345,60 340,90 336,130 338,170 380,210 410,245 470,280 510,310" fill="none" stroke="#c8191e" stroke-width="2.5"/>
+     <g fill="#c8191e"><circle cx="345" cy="60" r="4"/><circle cx="340" cy="90" r="4"/><circle cx="336" cy="130" r="4"/><circle cx="338" cy="170" r="4"/><circle cx="380" cy="210" r="4"/><circle cx="410" cy="245" r="4"/><circle cx="470" cy="280" r="4"/><circle cx="510" cy="310" r="4"/></g>
+     <text x="420" y="300" font-size="11" fill="#1d6b3f" font-weight="bold">N ≥ 50: pile toe</text>
+    </svg>
+    <figcaption>Typical borehole log (illustrative): SPT N rises with depth; piles end in the dense layer.</figcaption>
+   </figure>
+   <ul class="kw">
+    <li><b>Boreholes</b><span>Number and depth per TCVN 9363:2012 (high-rise) <span class="flag">Verify</span></span></li>
+    <li><b>SPT</b><span>Blows per 30 cm · TCVN 9351:2012</span></li>
+    <li><b>Lab tests</b><span><span class="m"><i>c</i>, <i>φ</i>, <i>γ</i></span> · water content · consistency · compression</span></li>
+    <li class="r"><b>Groundwater level</b><span>Highest seasonal level · uplift and dewatering</span></li>
+   </ul>
+  </div>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Ground</th><th>Character</th><th>Allowable <i>R</i> (brief)</th><th>Presumptive (IS 1904 / NBC) <span class="flag">Verify</span></th><th>Suggested foundation</th></tr></thead>
+   <tbody>
+    <tr><th>Hard rock</th><td>Granite, limestone · little weathering</td><td>1,300 – 5,000 kPa <span class="flag">Verify</span></td><td>≈ 3,240 kPa</td><td>Footings · piles socketed in rock</td></tr>
+    <tr><th>Gravel, dense sand</th><td>Well graded · drains fast · low settlement</td><td>1,300 – 3,000 kPa <span class="flag">Verify</span></td><td>≈ 440 kPa</td><td>Footings, strips · end-bearing piles</td></tr>
+    <tr><th>Fine sand, stiff clay</th><td>Consistency <i>I<sub>L</sub></i> &lt; 0.25 · SPT N &gt; 15</td><td>500 – 1,500 kPa <span class="flag">Verify</span></td><td>≈ 245 – 440 kPa</td><td>Two-way strips · raft · pressed piles</td></tr>
+    <tr><th>Mud, soft clay, peat (CH, OH)</th><td>High voids · organic · slow consolidation</td><td>&lt; 300 kPa</td><td>≈ 50 – 100 kPa</td><td>Piles to firm layer · sand cushion · wick drains</td></tr>
+   </tbody>
+  </table></div>
+  <p class="why">The brief's ranges are much higher than presumptive code values for sand and clay. <b>Use the values in the project's geotechnical report.</b></p>
+ </div>
+</section>
 
-        <!-- Móng bậc (Stepped Footing) -->
-        <g transform="translate(110, 20)">
-          <rect x="50" y="20" width="20" height="70" fill="#56606d"/>
-          <rect x="40" y="90" width="40" height="15" fill="#0469a8" opacity=".7"/>
-          <rect x="30" y="105" width="60" height="15" fill="#0469a8" opacity=".85"/>
-          <rect x="20" y="120" width="80" height="15" fill="#0469a8"/>
-          <text x="60" y="150" text-anchor="middle" font-size="11" font-weight="bold">Móng Bậc (Stepped)</text>
-        </g>
-
-        <!-- Móng vát (Sloped Footing) -->
-        <g transform="translate(230, 20)">
-          <rect x="50" y="20" width="20" height="60" fill="#56606d"/>
-          <polygon points="50,80 70,80 90,115 30,115" fill="#0469a8" opacity=".8"/>
-          <rect x="30" y="115" width="60" height="20" fill="#0469a8"/>
-          <text x="60" y="150" text-anchor="middle" font-size="11" font-weight="bold">Móng Vát (Sloped)</text>
-        </g>
-
-        <!-- Móng tường (Wall Footing) -->
-        <g transform="translate(360, 20)">
-          <rect x="40" y="20" width="30" height="90" fill="#b45f06" opacity=".8"/>
-          <rect x="15" y="110" width="80" height="20" fill="#0469a8"/>
-          <text x="55" y="150" text-anchor="middle" font-size="11" font-weight="bold">Móng Băng Tường (Wall)</text>
-        </g>
-
-        <!-- Phân bố ứng suất đáy móng -->
-        <g transform="translate(40, 180)">
-          <rect x="40" y="20" width="380" height="15" fill="#14181f"/>
-          <!-- Tải đứng N và M -->
-          <line x1="230" y1="0" x2="230" y2="20" stroke="#c8191e" stroke-width="3" marker-end="url(#ah)"/>
-          <text x="240" y="12" font-size="12" fill="#c8191e" font-weight="bold">N, M</text>
-          
-          <!-- Hình thang ứng suất -->
-          <polygon points="40,35 420,35 420,85 40,55" fill="#0469a8" opacity=".2"/>
-          <line x1="40" y1="35" x2="40" y2="55" stroke="#0469a8" stroke-width="2"/>
-          <line x1="420" y1="35" x2="420" y2="85" stroke="#0469a8" stroke-width="2"/>
-          <line x1="40" y1="55" x2="420" y2="85" stroke="#0469a8" stroke-width="2"/>
-          <text x="50" y="75" font-size="11" fill="#0469a8">σ_min ≥ 0</text>
-          <text x="360" y="105" font-size="11" fill="#0469a8">σ_max ≤ 1.2R</text>
-          <text x="210" y="50" font-size="11" fill="#0469a8" font-weight="bold">σ_tb ≤ R</text>
-        </g>
-      </svg>
-      <figcaption>Hình thái các loại móng đơn và biểu đồ ứng suất đáy móng chịu tải lệch tâm.</figcaption>
-    </div>
-
-    <div>
-      <div class="box">
-        <h3>Quy Chuẩn Kỹ Thuật Thiết Kế Móng Đơn</h3>
-        <ul style="padding-left:20px;margin:8px 0;font-size:15px">
-          <li><strong>Hình dáng mặt bằng:</strong> Cột chịu nén đúng tâm ưu tiên móng vuông ($B = L$). Cột có mômen lệch tâm lớn theo một phương nên chọn móng chữ nhật ($L > B$) với phương cạnh dài cùng chiều với mặt phẳng tác dụng của mômen[cite: 20].</li>
-          <li><strong>Móng xây gạch/đá hộc (Masonry footing):</strong> Đáy móng phải giật bậc với góc truyền lực $\alpha \ge 45^\circ$ ($h_{bậc} \ge 1.5 \div 2.0 \cdot b_{bậc}$) để tránh nứt gãy chân móng.</li>
-          <li><strong>Móng bê tông cốt thép (RCC footing):</strong> Tiết diện vát hoặc phẳng. Chiều cao móng $H$ được quyết định bởi điều kiện chống chọc thủng thân cột và điều kiện chịu cắt dầm[cite: 17].</li>
-          <li><strong>Bê tông lót:</strong> Bắt buộc đổ lớp bê tông lót móng dày $100\text{ mm}$ mác 100 (hoặc B7.5) rộng nhô ra mỗi bên $100\text{ mm}$ để chống mất nước xi măng và tạo mặt phẳng làm việc[cite: 13, 15].</li>
-        </ul>
-      </div>
-    </div>
+<!-- 04 SHALLOW -->
+<section class="tab" id="shallow" role="tabpanel">
+ <div class="wrap">
+  <h2>Isolated and strip footings</h2>
+  <p class="lead">For good ground near the surface that carries the load without excessive settlement: <span class="m"><i>D<sub>f</sub></i>/<i>B</i> ≤ 1.0 – 1.5</span>.</p>
+  <div class="two">
+   <figure class="fig">
+    <svg viewBox="0 0 540 320" role="img" aria-label="Footing shapes and base pressure under eccentric load">
+     <rect width="540" height="320" fill="#f8fafc" rx="8"/>
+     <defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c8191e"/></marker></defs>
+     <g transform="translate(10,20)"><rect x="20" y="20" width="20" height="90" fill="#56606d"/><rect x="5" y="110" width="50" height="20" fill="#0469a8"/><text x="30" y="150" text-anchor="middle" font-size="12" font-weight="bold">Pad</text></g>
+     <g transform="translate(110,20)"><rect x="50" y="20" width="20" height="70" fill="#56606d"/><rect x="40" y="90" width="40" height="15" fill="#0469a8" opacity=".7"/><rect x="30" y="105" width="60" height="15" fill="#0469a8" opacity=".85"/><rect x="20" y="120" width="80" height="15" fill="#0469a8"/><text x="60" y="150" text-anchor="middle" font-size="12" font-weight="bold">Stepped</text></g>
+     <g transform="translate(230,20)"><rect x="50" y="20" width="20" height="60" fill="#56606d"/><polygon points="50,80 70,80 90,115 30,115" fill="#0469a8" opacity=".8"/><rect x="30" y="115" width="60" height="20" fill="#0469a8"/><text x="60" y="150" text-anchor="middle" font-size="12" font-weight="bold">Sloped</text></g>
+     <g transform="translate(360,20)"><rect x="40" y="20" width="30" height="90" fill="#b45f06" opacity=".8"/><rect x="15" y="110" width="80" height="20" fill="#0469a8"/><text x="55" y="150" text-anchor="middle" font-size="12" font-weight="bold">Wall strip</text></g>
+     <g transform="translate(40,180)">
+      <rect x="40" y="20" width="380" height="15" fill="#14181f"/>
+      <line x1="230" y1="-10" x2="230" y2="16" stroke="#c8191e" stroke-width="3" marker-end="url(#ah)"/>
+      <text x="240" y="4" font-size="12" fill="#c8191e" font-weight="bold">N, M</text>
+      <polygon points="40,35 420,35 420,85 40,55" fill="#0469a8" opacity=".2"/>
+      <g stroke="#0469a8" stroke-width="2"><line x1="40" y1="35" x2="40" y2="55"/><line x1="420" y1="35" x2="420" y2="85"/><line x1="40" y1="55" x2="420" y2="85"/></g>
+      <text x="50" y="75" font-size="12" fill="#0469a8">σ<tspan font-size="9" dy="3">min</tspan><tspan dy="-3"> ≥ 0</tspan></text>
+      <text x="330" y="105" font-size="12" fill="#0469a8">σ<tspan font-size="9" dy="3">max</tspan><tspan dy="-3"> ≤ 1.2 R</tspan></text>
+      <text x="200" y="52" font-size="12" fill="#0469a8" font-weight="bold">σ<tspan font-size="9" dy="3">avg</tspan><tspan dy="-3"> ≤ R</tspan></text>
+     </g>
+    </svg>
+    <figcaption>Four footing shapes, and the trapezoidal base pressure under an eccentric load.</figcaption>
+   </figure>
+   <div>
+    <div class="eq"><i>σ</i><sub>max, min</sub> = <i>N</i>/<i>A</i> · (1 ± 6<i>e</i>/<i>L</i>)<small>e = M/N · keep e ≤ L/6 so the whole base stays in compression</small></div>
+    <div class="eq"><i>σ</i><sub>avg</sub> ≤ <i>R</i> &nbsp;·&nbsp; <i>σ</i><sub>max</sub> ≤ 1.2<i>R</i> &nbsp;·&nbsp; <i>σ</i><sub>min</sub> ≥ 0<small>Base pressure checks (TCVN 9362:2012) <span class="flag">Verify</span></small></div>
+    <ul class="kw">
+     <li><b>Plan shape</b><span>Axial load → square (<i>B</i> = <i>L</i>) · large moment one way → rectangle, long side along the moment</span></li>
+     <li><b>Masonry footing</b><span>Steps at load-spread angle ≥ 45° · step height ≈ 1.5 – 2 × step width <span class="flag">Verify</span></span></li>
+     <li class="r"><b>RC footing depth H</b><span>Set by punching at the column and one-way (beam) shear</span></li>
+     <li><b>Blinding</b><span>100 mm lean concrete (B7.5 / grade 100) · 100 mm wider each side</span></li>
+    </ul>
+   </div>
   </div>
  </div>
 </section>
 
-<!-- TAB 3: MÓNG BĂNG & GIẰNG (STRAP/COMBINED) -->
-<section class="tab" id="tab-strap-comb" role="tabpanel">
+<!-- 05 STRAP -->
+<section class="tab" id="strap" role="tabpanel">
  <div class="wrap">
-  <h2>Móng Kết Hợp (Combined Footing) & Móng Giằng (Strap Footing)</h2>
-  <p class="lead">Giải pháp kinh điển xử lý hai cột sát nhau bị chồng lấn móng hoặc cột biên nằm sát ranh giới khu đất (cột chịu tải lệch tâm lớn).</p>
-
+  <h2>Combined and strap footings</h2>
+  <p class="lead">For two columns whose footings overlap, or an edge column on the site boundary with a large eccentric load.</p>
   <div class="two">
-    <div class="fig">
-      <h3>Mặt Bằng & Cấu Tạo Móng Kết Hợp & Móng Giằng</h3>
-      <svg viewBox="0 0 540 330" role="img" aria-label="Sơ đồ móng giằng và móng kết hợp">
-        <rect width="540" height="330" fill="#f8fafc" rx="8"/>
-        
-        <!-- Hình 1: Móng kết hợp chữ nhật vs thang -->
-        <g transform="translate(10, 10)">
-          <text x="120" y="20" font-size="12" font-weight="bold" fill="#0469a8">a. Móng kết hợp chữ nhật (Rectangular)</text>
-          <rect x="20" y="30" width="200" height="60" fill="#e2f0fa" stroke="#14181f" stroke-width="1.5"/>
-          <rect x="35" y="45" width="25" height="30" fill="#56606d"/>
-          <rect x="175" y="45" width="25" height="30" fill="#56606d"/>
-          <text x="47" y="65" text-anchor="middle" fill="#fff" font-size="10">C1</text>
-          <text x="187" y="65" text-anchor="middle" fill="#fff" font-size="10">C2</text>
-        </g>
-
-        <g transform="translate(280, 10)">
-          <text x="120" y="20" font-size="12" font-weight="bold" fill="#0469a8">b. Móng hình thang (Trapezoidal)</text>
-          <polygon points="20,40 220,25 220,95 20,80" fill="#e2f0fa" stroke="#14181f" stroke-width="1.5"/>
-          <rect x="35" y="45" width="25" height="30" fill="#56606d"/>
-          <rect x="175" y="45" width="25" height="30" fill="#56606d"/>
-          <text x="47" y="65" text-anchor="middle" fill="#fff" font-size="10">C1 (Lớn)</text>
-          <text x="187" y="65" text-anchor="middle" fill="#fff" font-size="10">C2 (Nhỏ)</text>
-        </g>
-
-        <!-- Hình 2: Móng giằng (Strap Footing) -->
-        <g transform="translate(30, 140)">
-          <text x="240" y="20" font-size="13" font-weight="bold" fill="#c8191e">c. Sơ đồ móng giằng (Strap / Cantilever Footing)</text>
-          <!-- Cột biên sát ranh giới -->
-          <rect x="30" y="35" width="60" height="80" fill="#dfe7ef" stroke="#14181f" stroke-width="1.5"/>
-          <rect x="30" y="60" width="20" height="30" fill="#c8191e"/>
-          <text x="40" y="80" text-anchor="middle" fill="#fff" font-size="9">Cột biên</text>
-
-          <!-- Dầm giằng (Strap Beam) -->
-          <rect x="90" y="65" width="240" height="20" fill="#0469a8" stroke="#14181f" stroke-width="1.5"/>
-          <text x="210" y="80" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">Dầm Giằng (Strap Beam)</text>
-
-          <!-- Móng trong -->
-          <rect x="330" y="30" width="100" height="90" fill="#dfe7ef" stroke="#14181f" stroke-width="1.5"/>
-          <rect x="370" y="60" width="20" height="30" fill="#56606d"/>
-          <text x="380" y="80" text-anchor="middle" fill="#fff" font-size="9">Cột trong</text>
-
-          <!-- Không tiếp xúc đất -->
-          <text x="210" y="110" text-anchor="middle" font-size="11" fill="#b45f06">Đáy dầm giằng KHÔNG chạm đất (Tránh áp lực ngược)</text>
-        </g>
-      </svg>
-      <figcaption>Chi tiết móng kết hợp 2 cột và móng giằng mác bê tông xử lý cột biên sát ranh lộ giới.</figcaption>
-    </div>
-
-    <div>
-      <div class="box">
-        <h3>3 Nguyên Tắc Cốt Lõi Khi Thiết Kế Móng Giằng (Strap Footing)</h3>
-        <ol style="padding-left:20px;margin:8px 0;font-size:15px">
-          <li><strong>Độ cứng dầm giằng cực lớn:</strong> Tỷ số mômen quán tính $I_{strap} / I_{footing} > 2.0$ để đảm bảo dầm hoàn toàn cứng, truyền trọn vẹn mômen lật từ cột biên sang móng cột trong.</li>
-          <li><strong>Đồng nhất áp lực đất:</strong> Cân đối diện tích hai đáy móng để ứng suất đáy móng xấp xỉ bằng nhau, triệt tiêu nguy cơ lún lệch giữa hai cột[cite: 18].</li>
-          <li><strong>Dầm giằng cách ly đất nền:</strong> Tuyệt đối không để đáy dầm giằng tiếp xúc với đất (bố trí lớp xốp chèn bên dưới hoặc đào hở nhẹ) nhằm loại bỏ phản lực đất đẩy ngược không kiểm soát[cite: 18].</li>
-        </ol>
-      </div>
-      <p class="cap"><strong>Mẹo chọn loại:</strong> Dùng móng kết hợp chữ nhật khi tải 2 cột xấp xỉ bằng nhau; dùng hình thang khi tải 2 cột chênh lệch lớn; dùng móng giằng khi khoảng cách 2 cột tương đối xa[cite: 18].</p>
-    </div>
+   <figure class="fig">
+    <svg viewBox="0 0 540 330" role="img" aria-label="Combined and strap footing plans">
+     <rect width="540" height="330" fill="#f8fafc" rx="8"/>
+     <g transform="translate(10,10)"><text x="20" y="20" font-size="12" font-weight="bold" fill="#0469a8">a. Rectangular combined</text><rect x="20" y="30" width="200" height="60" fill="#e2f0fa" stroke="#14181f" stroke-width="1.5"/><rect x="35" y="45" width="25" height="30" fill="#56606d"/><rect x="175" y="45" width="25" height="30" fill="#56606d"/><text x="47" y="65" text-anchor="middle" fill="#fff" font-size="10">C1</text><text x="187" y="65" text-anchor="middle" fill="#fff" font-size="10">C2</text><text x="120" y="108" text-anchor="middle" font-size="11" fill="#56606d">P1 ≈ P2</text></g>
+     <g transform="translate(280,10)"><text x="20" y="20" font-size="12" font-weight="bold" fill="#0469a8">b. Trapezoidal combined</text><polygon points="20,25 220,40 220,80 20,95" fill="#e2f0fa" stroke="#14181f" stroke-width="1.5"/><rect x="35" y="45" width="25" height="30" fill="#56606d"/><rect x="175" y="45" width="25" height="30" fill="#56606d"/><text x="47" y="65" text-anchor="middle" fill="#fff" font-size="10">big</text><text x="187" y="65" text-anchor="middle" fill="#fff" font-size="10">small</text><text x="120" y="112" text-anchor="middle" font-size="11" fill="#56606d">P1 ≫ P2</text></g>
+     <g transform="translate(30,140)">
+      <text x="0" y="20" font-size="13" font-weight="bold" fill="#c8191e">c. Strap (cantilever) footing</text>
+      <line x1="30" y1="25" x2="30" y2="130" stroke="#c8191e" stroke-width="2" stroke-dasharray="6 4"/><text x="34" y="140" font-size="10" fill="#c8191e">site boundary</text>
+      <rect x="30" y="35" width="60" height="80" fill="#dfe7ef" stroke="#14181f" stroke-width="1.5"/><rect x="30" y="60" width="20" height="30" fill="#c8191e"/>
+      <rect x="90" y="65" width="240" height="20" fill="#0469a8" stroke="#14181f" stroke-width="1.5"/><text x="210" y="80" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">STRAP BEAM</text>
+      <rect x="330" y="30" width="100" height="90" fill="#dfe7ef" stroke="#14181f" stroke-width="1.5"/><rect x="370" y="60" width="20" height="30" fill="#56606d"/>
+      <text x="40" y="30" font-size="10">edge col.</text><text x="380" y="25" text-anchor="middle" font-size="10">inner col.</text>
+      <text x="210" y="110" text-anchor="middle" font-size="11" fill="#b45f06">Beam does NOT bear on soil</text>
+     </g>
+    </svg>
+    <figcaption>Plans: rectangular and trapezoidal combined footings; strap footing at the boundary.</figcaption>
+   </figure>
+   <div>
+    <div class="eq"><i>x̄</i> = <i>P</i><sub>2</sub> · <i>L</i> / (<i>P</i><sub>1</sub> + <i>P</i><sub>2</sub>)<small>Resultant from column 1: put the footing's centroid here for uniform pressure</small></div>
+    <div class="eq"><i>R</i><sub>1</sub> = <i>P</i><sub>1</sub> · <i>L</i> / (<i>L</i> − <i>e</i>)<small>Strap: edge footing reaction, e = offset of column from footing centre</small></div>
+    <ul class="kw">
+     <li><b>Very stiff strap</b><span><span class="m"><i>I</i><sub>strap</sub> / <i>I</i><sub>footing</sub> &gt; 2</span> · carries the edge moment to the inner footing <span class="flag">Verify</span></span></li>
+     <li><b>Equal pressures</b><span>Size both footings for about the same base pressure · no differential settlement</span></li>
+     <li class="r"><b>Strap off the soil</b><span>Foam or a gap under the beam · no uncontrolled upward reaction</span></li>
+     <li><b>Which one?</b><span>Equal loads → rectangle · very different loads → trapezoid · columns far apart → strap</span></li>
+    </ul>
+   </div>
   </div>
  </div>
 </section>
 
-<!-- TAB 4: MÓNG BÈ (RAFT/MAT) -->
-<section class="tab" id="tab-raft" role="tabpanel">
+<!-- 06 RAFT -->
+<section class="tab" id="raft" role="tabpanel">
  <div class="wrap">
-  <h2>Móng Bè Toàn Khối (Raft / Mat Foundation)</h2>
-  <p class="lead">Bản bê tông cốt thép dày liên tục trải rộng toàn bộ diện tích xây dựng, liên kết toàn bộ cột và vách để dàn đều tải trọng xuống nền đất yếu.</p>
-
+  <h2>Raft (mat) foundations</h2>
+  <p class="lead">One thick RC slab under the whole building: ties all columns and walls together and spreads the load over weak ground.</p>
   <div class="two">
-    <div class="fig">
-      <h3>3 Dạng Kết Cấu Móng Bè Thông Dụng</h3>
-      <svg viewBox="0 0 540 330" role="img" aria-label="Các biến thể của móng bè">
-        <rect width="540" height="330" fill="#f8fafc" rx="8"/>
-        
-        <!-- Dạng 1: Bè phẳng (Flat Plate Raft) -->
-        <g transform="translate(10, 10)">
-          <text x="20" y="20" font-size="12" font-weight="bold" fill="#0469a8">1. Móng bè bản phẳng đồng nhất (Flat Plate Mat)</text>
-          <rect x="20" y="30" width="480" height="25" fill="#e2f0fa" stroke="#14181f" stroke-width="1.5"/>
-          <rect x="70" y="5" width="18" height="25" fill="#56606d"/>
-          <rect x="200" y="5" width="18" height="25" fill="#56606d"/>
-          <rect x="330" y="5" width="18" height="25" fill="#56606d"/>
-          <rect x="440" y="5" width="18" height="25" fill="#56606d"/>
-        </g>
-
-        <!-- Dạng 2: Bè phẳng làm dày đầu cột (Thickened under columns) -->
-        <g transform="translate(10, 85)">
-          <text x="20" y="20" font-size="12" font-weight="bold" fill="#0469a8">2. Móng bè làm dày cục bộ chân cột (Drop Panel Mat)</text>
-          <rect x="20" y="30" width="480" height="20" fill="#e2f0fa" stroke="#14181f" stroke-width="1.5"/>
-          <rect x="60" y="50" width="38" height="15" fill="#0469a8"/>
-          <rect x="190" y="50" width="38" height="15" fill="#0469a8"/>
-          <rect x="320" y="50" width="38" height="15" fill="#0469a8"/>
-          <rect x="430" y="50" width="38" height="15" fill="#0469a8"/>
-          <rect x="70" y="5" width="18" height="25" fill="#56606d"/>
-          <rect x="200" y="5" width="18" height="25" fill="#56606d"/>
-          <rect x="330" y="5" width="18" height="25" fill="#56606d"/>
-          <rect x="440" y="5" width="18" height="25" fill="#56606d"/>
-        </g>
-
-        <!-- Dạng 3: Bè sườn dầm (Beam and Slab Raft) -->
-        <g transform="translate(10, 180)">
-          <text x="20" y="20" font-size="12" font-weight="bold" fill="#0469a8">3. Móng bè sườn dầm (Upstand / Downstand Ribbed Raft)</text>
-          <!-- Bản đáy -->
-          <rect x="20" y="70" width="480" height="20" fill="#e2f0fa" stroke="#14181f" stroke-width="1.5"/>
-          <!-- Dầm sườn sườn nổi lên -->
-          <rect x="60" y="30" width="38" height="40" fill="#0469a8"/>
-          <rect x="190" y="30" width="38" height="40" fill="#0469a8"/>
-          <rect x="320" y="30" width="38" height="40" fill="#0469a8"/>
-          <rect x="430" y="30" width="38" height="40" fill="#0469a8"/>
-          <!-- Cột -->
-          <rect x="70" y="5" width="18" height="25" fill="#56606d"/>
-          <rect x="200" y="5" width="18" height="25" fill="#56606d"/>
-          <rect x="330" y="5" width="18" height="25" fill="#56606d"/>
-          <rect x="440" y="5" width="18" height="25" fill="#56606d"/>
-        </g>
-      </svg>
-      <figcaption>Ba biến thể móng bè: Bè phẳng, Bè vát mũ và Bè sườn dầm hộp cứng.</figcaption>
-    </div>
-
-    <div>
-      <div class="box">
-        <h3>5 Trường Hợp Bắt Buộc Sử Dụng Móng Bè</h3>
-        <ul style="padding-left:20px;margin:8px 0;font-size:15px">
-          <li><strong>Tổng diện tích móng đơn quá lớn:</strong> Khi tổng diện tích đáy móng đơn chiếm trên $50\%$ diện tích xây dựng tầng trệt[cite: 19].</li>
-          <li><strong>Tải trọng chân cột rất nặng:</strong> Công trình nhiều tầng trên nền đất có cường độ chịu tải trung bình hoặc thấp[cite: 19].</li>
-          <li><strong>Địa tầng đất yếu, nén lún cao:</strong> Đất bùn sét, than bùn hoặc đất cát xốp có nguy cơ xảy ra lún lệch nguy hiểm[cite: 19].</li>
-          <li><strong>Đáy công trình nằm dưới mực nước ngầm:</strong> Móng bè kiêm luôn đáy tầng hầm, chịu áp lực nước đẩy nổi (uplift hydrostatic pressure) và chống thấm toàn diện[cite: 19].</li>
-          <li><strong>Giải pháp thay thế móng cọc:</strong> Khi tầng chịu lực tốt quá sâu hoặc việc thi công cọc đắt đỏ hơn phương án làm bè hộp giải tỏa ứng suất (Floating foundation)[cite: 19].</li>
-        </ul>
-      </div>
-    </div>
+   <figure class="fig">
+    <svg viewBox="0 0 540 290" role="img" aria-label="Three raft types">
+     <rect width="540" height="290" fill="#f8fafc" rx="8"/>
+     <g transform="translate(10,10)"><text x="20" y="18" font-size="12" font-weight="bold" fill="#0469a8">1. Flat plate raft</text><rect x="20" y="50" width="480" height="25" fill="#e2f0fa" stroke="#14181f" stroke-width="1.5"/><g fill="#56606d"><rect x="70" y="25" width="18" height="25"/><rect x="200" y="25" width="18" height="25"/><rect x="330" y="25" width="18" height="25"/><rect x="440" y="25" width="18" height="25"/></g></g>
+     <g transform="translate(10,100)"><text x="20" y="18" font-size="12" font-weight="bold" fill="#0469a8">2. Thickened under columns</text><rect x="20" y="50" width="480" height="20" fill="#e2f0fa" stroke="#14181f" stroke-width="1.5"/><g fill="#0469a8"><rect x="60" y="70" width="38" height="15"/><rect x="190" y="70" width="38" height="15"/><rect x="320" y="70" width="38" height="15"/><rect x="430" y="70" width="38" height="15"/></g><g fill="#56606d"><rect x="70" y="25" width="18" height="25"/><rect x="200" y="25" width="18" height="25"/><rect x="330" y="25" width="18" height="25"/><rect x="440" y="25" width="18" height="25"/></g></g>
+     <g transform="translate(10,190)"><text x="20" y="18" font-size="12" font-weight="bold" fill="#0469a8">3. Beam-and-slab (ribbed) raft</text><rect x="20" y="70" width="480" height="20" fill="#e2f0fa" stroke="#14181f" stroke-width="1.5"/><g fill="#0469a8"><rect x="60" y="40" width="38" height="30"/><rect x="190" y="40" width="38" height="30"/><rect x="320" y="40" width="38" height="30"/><rect x="430" y="40" width="38" height="30"/></g><g fill="#56606d"><rect x="70" y="22" width="18" height="18"/><rect x="200" y="22" width="18" height="18"/><rect x="330" y="22" width="18" height="18"/><rect x="440" y="22" width="18" height="18"/></g></g>
+    </svg>
+    <figcaption>Sections: flat plate, thickened at columns, and ribbed (upstand or downstand beams).</figcaption>
+   </figure>
+   <div>
+    <h3>5 cases for a raft</h3>
+    <ul class="kw">
+     <li><b>Footings too big</b><span>Footing area &gt; 50 % of the ground-floor footprint</span></li>
+     <li><b>Heavy column loads</b><span>Multi-storey on medium or low-capacity soil</span></li>
+     <li class="r"><b>Soft, compressible ground</b><span>Mud, peat, loose sand · risk of differential settlement</span></li>
+     <li class="r"><b>Below groundwater</b><span>Raft = basement floor · resists uplift · waterproofing <a href="#depth" data-go="depth">Uplift →</a></span></li>
+     <li><b>Instead of piles</b><span>Firm layer too deep · box raft as a floating (compensated) foundation</span></li>
+    </ul>
+    <div class="eq"><i>q</i><sub>net</sub> = <i>q</i> − <i>γ</i> · <i>D<sub>f</sub></i><small>Floating raft: the excavated soil weight offsets the building load</small></div>
+   </div>
   </div>
  </div>
 </section>
 
-<!-- TAB 5: MÓNG SÂU (PILES & PIERS) -->
-<section class="tab" id="tab-deep" role="tabpanel">
+<!-- 07 PILES -->
+<section class="tab" id="piles" role="tabpanel">
  <div class="wrap">
-  <h2>Móng Sâu: Cọc Bê Tông Cốt Thép & Trụ Pier</h2>
-  <p class="lead">Chuyển tải trọng công trình qua các lớp bùn đất yếu bề mặt để cắm sâu vào tầng cuội sỏi hoặc đá gốc chịu lực cao (Hard Stratum)[cite: 25, 26, 27].</p>
-
+  <h2>Piles and piers</h2>
+  <p class="lead">Carry the load through soft top layers into dense sand, gravel or bedrock.</p>
   <div class="two">
-    <div class="fig">
-      <h3>Cơ Chế Truyền Lực Của Móng Cọc: Ma Sát vs. Chống Mũi</h3>
-      <svg viewBox="0 0 540 350" role="img" aria-label="Mô phỏng cọc ma sát và cọc chống">
-        <rect width="540" height="350" fill="#f8fafc" rx="8"/>
-        
-        <!-- Các tầng đất -->
-        <rect x="30" y="50" width="480" height="90" fill="#fdf0dc" opacity=".4"/>
-        <text x="45" y="75" font-size="11" fill="#b45f06" font-weight="bold">1. Đất bùn sét yếu (Soft Clay)</text>
+   <figure class="fig">
+    <svg viewBox="0 0 540 350" role="img" aria-label="Friction pile and end-bearing pile in soil layers">
+     <rect width="540" height="350" fill="#f8fafc" rx="8"/>
+     <defs><marker id="ah2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c8191e"/></marker><marker id="ah3" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d6b3f"/></marker></defs>
+     <rect x="30" y="50" width="480" height="90" fill="#fdf0dc" opacity=".6"/><text x="400" y="75" font-size="12" fill="#b45f06" font-weight="bold">Soft clay</text>
+     <rect x="30" y="140" width="480" height="110" fill="#dfe7ef" opacity=".6"/><text x="400" y="165" font-size="12" fill="#0469a8" font-weight="bold">Medium sand</text>
+     <rect x="30" y="250" width="480" height="90" fill="#56606d" opacity=".25"/><text x="400" y="275" font-size="12" font-weight="bold">Bedrock / gravel</text>
+     <g transform="translate(130,20)"><rect x="0" y="10" width="60" height="20" fill="#0469a8"/><rect x="22" y="30" width="16" height="180" fill="#56606d"/>
+      <g stroke="#c8191e" stroke-width="2" marker-end="url(#ah2)"><line x1="14" y1="90" x2="14" y2="70"/><line x1="46" y1="90" x2="46" y2="70"/><line x1="14" y1="160" x2="14" y2="140"/><line x1="46" y1="160" x2="46" y2="140"/></g>
+      <text x="30" y="228" text-anchor="middle" font-size="12" font-weight="bold" fill="#c8191e">Friction pile · Q<tspan font-size="9" dy="3">s</tspan></text></g>
+     <g transform="translate(260,20)"><rect x="0" y="10" width="60" height="20" fill="#0469a8"/><rect x="22" y="30" width="16" height="250" fill="#14181f"/>
+      <line x1="30" y1="300" x2="30" y2="284" stroke="#1d6b3f" stroke-width="3" marker-end="url(#ah3)"/>
+      <text x="30" y="318" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d6b3f">End-bearing · Q<tspan font-size="9" dy="3">b</tspan></text></g>
+    </svg>
+    <figcaption>Friction pile (shaft friction) vs end-bearing pile (toe on rock or gravel).</figcaption>
+   </figure>
+   <div>
+    <div class="eq"><i>Q</i><sub>u</sub> = <i>Q</i><sub>s</sub> + <i>Q</i><sub>b</sub> = <i>u</i> · Σ <i>f<sub>i</sub></i> · <i>l<sub>i</sub></i> + <i>q</i><sub>b</sub> · <i>A</i><sub>b</sub><small>Shaft friction + toe resistance; design value per TCVN 10304:2025 <span class="flag">Verify</span></small></div>
+    <ul class="kw">
+     <li><b>Pile spacing</b><span>≥ 3<i>d</i> centre to centre (friction piles) <span class="flag">Verify</span></span></li>
+     <li class="r"><b>Load test</b><span>Static load test before and during piling · TCVN 9393:2012</span></li>
+     <li><b>Negative skin friction</b><span>Settling fill or soft clay drags the pile down</span></li>
+    </ul>
+   </div>
+  </div>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Pile</th><th>Material / method</th><th>Strengths</th><th>Watch out</th></tr></thead>
+   <tbody>
+    <tr><th>PHC spun pile</th><td>Prestressed concrete ≥ 80 MPa · pressed or driven (TCVN 7888:2014)</td><td>High axial capacity · factory quality · low cost</td><td>Hard to pass dense sand lenses or cobbles · weak in bending and shear</td></tr>
+    <tr><th>Bored pile</th><td>Cast in place · <i>D</i> = 800 – 2,500 mm</td><td>Into bedrock · thousands of tonnes per pile · no vibration</td><td>Complex · necking, base sludge · costly</td></tr>
+    <tr><th>Barrette</th><td>Rectangular panel, diaphragm wall rig (TCVN 14213-1:2024)</td><td>Very high capacity · fits basement walls</td><td>Bentonite control · costly</td></tr>
+    <tr><th>Micropile</th><td>Threaded steel tube, pressure grouted (self-drilling)</td><td>Tight sites · underpinning old footings</td><td>Low capacity per pile · relies on grout bond</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+</section>
 
-        <rect x="30" y="140" width="480" height="110" fill="#dfe7ef" opacity=".4"/>
-        <text x="45" y="165" font-size="11" fill="#0469a8" font-weight="bold">2. Cát hạt trung chặt vừa (Medium Sand)</text>
-
-        <rect x="30" y="250" width="480" height="90" fill="#56606d" opacity=".2"/>
-        <text x="45" y="275" font-size="11" fill="#14181f" font-weight="bold">3. Tầng đá cứng / Cuội sỏi cuội kết (Bedrock)</text>
-
-        <!-- Cọc 1: Cọc ma sát (Friction Pile) -->
-        <g transform="translate(130, 20)">
-          <!-- Đài cọc -->
-          <rect x="0" y="10" width="60" height="20" fill="#0469a8"/>
-          <!-- Thân cọc -->
-          <rect x="22" y="30" width="16" height="180" fill="#56606d"/>
-          <!-- Mũi tên ma sát bên -->
-          <line x1="16" y1="90" x2="16" y2="70" stroke="#c8191e" stroke-width="2" marker-end="url(#ah)"/>
-          <line x1="44" y1="90" x2="44" y2="70" stroke="#c8191e" stroke-width="2" marker-end="url(#ah)"/>
-          <line x1="16" y1="160" x2="16" y2="140" stroke="#c8191e" stroke-width="2" marker-end="url(#ah)"/>
-          <line x1="44" y1="160" x2="44" y2="140" stroke="#c8191e" stroke-width="2" marker-end="url(#ah)"/>
-          <text x="30" y="225" text-anchor="middle" font-size="11" font-weight="bold" fill="#c8191e">Cọc Ma Sát (Qs)</text>
-        </g>
-
-        <!-- Cọc 2: Cọc chống mũi (End-Bearing Pile) -->
-        <g transform="translate(340, 20)">
-          <!-- Đài cọc -->
-          <rect x="0" y="10" width="60" height="20" fill="#0469a8"/>
-          <!-- Thân cọc cắm vào đá -->
-          <rect x="22" y="30" width="16" height="250" fill="#14181f"/>
-          <!-- Mũi tên chống ở chân -->
-          <line x1="30" y1="295" x2="30" y2="280" stroke="#1d6b3f" stroke-width="3" marker-end="url(#ah)"/>
-          <text x="30" y="315" text-anchor="middle" font-size="11" font-weight="bold" fill="#1d6b3f">Cọc Chống Mũi (Qb)</text>
-        </g>
-      </svg>
-      <figcaption>Sự khác biệt giữa cơ chế cọc ma sát thân (Skin friction) và cọc chống tựa mũi vào tầng đá gốc (End-bearing)[cite: 25, 26].</figcaption>
-    </div>
-
-    <div>
-      <div class="tbl-wrap">
-        <table class="c-table">
-          <thead>
-            <tr><th>Chủng Loại Cọc</th><th>Vật Liệu / Công Nghệ</th><th>Ưu Điểm Vượt Trội</th><th>Nhược Điểm Cần Lưu Ý</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Cọc ly tâm DUL (PHC)</strong></td>
-              <td>Bê tông ứng suất trước mác $\ge 80\text{ MPa}$, ép cừ hoặc đóng</td>
-              <td>Chịu nén dọc trục cực lớn, kiểm soát chất lượng nhà máy, giá thành rẻ.</td>
-              <td>Khó xuyên qua thấu kính cát chặt hoặc đá cuội; chịu cắt uốn ngang kém.</td>
-            </tr>
-            <tr>
-              <td><strong>Cọc khoan nhồi (Bored Pile)</strong></td>
-              <td>Bê tông đổ tại chỗ đường kính $D = 800 \div 2500\text{ mm}$</td>
-              <td>Khoan sâu vào đá gốc, chịu tải hàng nghìn tấn/cọc, không gây chấn động nứt nhà bên.</td>
-              <td>Quy trình phức tạp, dễ bị nghẹt bê tông, mùn lắng đáy cọc, chi phí cao.</td>
-            </tr>
-            <tr>
-              <td><strong>Cọc vi mô (Micropile / Titan)</strong></td>
-              <td>Ống thép ren có lỗ bơm vữa áp lực cao (Self-drilling)</td>
-              <td>Thi công linh hoạt trong không gian hẹp, sửa chữa gia cố lún móng cũ.</td>
-              <td>Sức chịu tải đơn cọc giới hạn, phụ thuộc hoàn toàn vào vữa dính bám[cite: 30].</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+<!-- 08 WELLS -->
+<section class="tab" id="wells" role="tabpanel">
+ <div class="wrap">
+  <h2>Wells and caissons</h2>
+  <p class="lead">Hollow RC boxes or cylinders sunk by digging out the soil inside: bridge piers and riverside works.</p>
+  <div class="two">
+   <figure class="fig">
+    <svg viewBox="0 0 540 320" role="img" aria-label="Correcting a tilted well with jacks">
+     <rect width="540" height="320" fill="#f8fafc" rx="8"/>
+     <line x1="30" y1="200" x2="510" y2="200" stroke="#1d6b3f" stroke-width="2"/><text x="40" y="190" font-size="12" fill="#1d6b3f">River bed / excavation level</text>
+     <g transform="translate(320,70)"><rect width="120" height="180" fill="#dfe7ef" stroke="#14181f" stroke-width="2"/><g stroke="#56606d" stroke-dasharray="4 3"><line x1="25" y1="0" x2="25" y2="180"/><line x1="95" y1="0" x2="95" y2="180"/></g><text x="60" y="90" text-anchor="middle" font-size="12" font-weight="bold">Vertical</text><polygon points="0,180 10,192 110,192 120,180" fill="#14181f"/></g>
+     <g transform="translate(120,70) rotate(-12 60 180)"><rect width="120" height="180" fill="#fde5e5" stroke="#c8191e" stroke-width="2"/><g stroke="#c8191e" stroke-dasharray="4 3"><line x1="25" y1="0" x2="25" y2="180"/><line x1="95" y1="0" x2="95" y2="180"/></g><text x="60" y="90" text-anchor="middle" font-size="12" font-weight="bold" fill="#c8191e">Tilted!</text></g>
+     <g transform="translate(200,140)"><rect width="125" height="24" fill="#0469a8" rx="4"/><text x="62" y="16" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">Hydraulic jack</text><g stroke="#0469a8" stroke-width="4"><line x1="-15" y1="12" x2="0" y2="12"/><line x1="125" y1="12" x2="140" y2="12"/></g></g>
+     <text x="380" y="285" text-anchor="middle" font-size="11">cutting edge</text>
+    </svg>
+    <figcaption>Correcting a tilted well: jack against a neighbouring well, dig on the high side.</figcaption>
+   </figure>
+   <ul class="kw">
+    <li><b>4 plan shapes</b><span>Circular · rectangular · double-D · twin circular</span></li>
+    <li><b>Cutting edge</b><span>Sharp steel edge at the base · cuts the soil, guides the sinking</span></li>
+    <li class="r"><b>Why it tilts</b><span>Uneven digging under the edge · boulders · spoil dumped on one side</span></li>
+    <li><b>Fix</b><span>Dig deeper on the high side · eccentric kentledge · jack against the next well</span></li>
+   </ul>
   </div>
  </div>
 </section>
 
-<!-- TAB 6: GIẾNG CHÌM & CAISSON -->
-<section class="tab" id="tab-wells" role="tabpanel">
+<!-- 09 DEPTH -->
+<section class="tab" id="depth" role="tabpanel">
  <div class="wrap">
-  <h2>Móng Giếng Chìm (Well Foundation) & Thùng Chìm Caisson</h2>
-  <p class="lead">Kết cấu dạng hộp/xi lanh rỗng rỗng đúc bằng bê tông cốt thép, được đào đất bên trong để hạ chìm dần dưới tác dụng của trọng lượng bản thân cho mố trụ cầu và công trình ven sông[cite: 25, 27].</p>
-
+  <h2>Foundation depth and groundwater</h2>
+  <p class="lead">Set the base below weak and changing layers, and design for the highest groundwater level.</p>
   <div class="two">
-    <div class="fig">
-      <h3>Sự Cố Nghiêng Lệch Giếng Chìm & Kỹ Thuật Kích Cân Chỉnh</h3>
-      <svg viewBox="0 0 540 320" role="img" aria-label="Khắc phục giếng chìm bị nghiêng">
-        <rect width="540" height="320" fill="#f8fafc" rx="8"/>
-        
-        <!-- Mặt đất tự nhiên -->
-        <line x1="30" y1="200" x2="510" y2="200" stroke="#1d6b3f" stroke-width="2"/>
-        <text x="40" y="190" font-size="11" fill="#1d6b3f">Mặt đất đáy sông / nền đào</text>
-
-        <!-- Giếng đứng chuẩn (Vertical Well) -->
-        <g transform="translate(320, 70)">
-          <rect x="0" y="0" width="120" height="180" fill="#dfe7ef" stroke="#14181f" stroke-width="2"/>
-          <line x1="25" y1="0" x2="25" y2="180" stroke="#56606d" stroke-dasharray="4 3"/>
-          <line x1="95" y1="0" x2="95" y2="180" stroke="#56606d" stroke-dasharray="4 3"/>
-          <text x="60" y="90" text-anchor="middle" font-size="12" font-weight="bold">Giếng Đứng Chuẩn</text>
-        </g>
-
-        <!-- Giếng nghiêng (Tilted Well) -->
-        <g transform="translate(120, 70) rotate(-12 60 180)">
-          <rect x="0" y="0" width="120" height="180" fill="#fde5e5" stroke="#c8191e" stroke-width="2"/>
-          <line x1="25" y1="0" x2="25" y2="180" stroke="#c8191e" stroke-dasharray="4 3"/>
-          <line x1="95" y1="0" x2="95" y2="180" stroke="#c8191e" stroke-dasharray="4 3"/>
-          <text x="60" y="90" text-anchor="middle" font-size="12" font-weight="bold" fill="#c8191e">Giếng Bị Nghiêng!</text>
-        </g>
-
-        <!-- Kích thủy lực kéo/đẩy (Hydraulic Jack) -->
-        <g transform="translate(200, 140)">
-          <rect x="0" y="0" width="125" height="24" fill="#0469a8" rx="4"/>
-          <text x="62" y="16" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">Kích Thủy Lực (Jack)</text>
-          <line x1="-15" y1="12" x2="0" y2="12" stroke="#0469a8" stroke-width="4"/>
-          <line x1="125" y1="12" x2="140" y2="12" stroke="#0469a8" stroke-width="4"/>
-        </g>
-      </svg>
-      <figcaption>Sơ đồ cân chỉnh giếng chìm bị nghiêng bằng hệ kích thủy lực đối trọng[cite: 28].</figcaption>
-    </div>
-
-    <div>
-      <div class="box">
-        <h3>Các Hình Thái Giếng Chìm & Biện Pháp Chống Nghiêng</h3>
-        <ul style="padding-left:20px;margin:8px 0;font-size:15px">
-          <li><strong>4 dạng mặt bằng giếng chìm:</strong> Tròn (Circular), Chữ nhật (Rectangular), Chữ D kép (Double-D) và Tròn đôi (Twin circular)[cite: 27].</li>
-          <li><strong>Lưỡi cắt (Cutting edge):</strong> Dưới đáy giếng bố trí vành thép góc sắc nhọn giúp xuyên cắt đất và dẫn hướng giếng đi xuống ổn định.</li>
-          <li><strong>Nguyên nhân giếng bị nghiêng/lệch:</strong> Xâm thực đất không đồng đều dưới lưỡi cắt, gặp chướng ngại vật đá mồ côi hoặc đổ đất đào một bên gây lệch tải.</li>
-          <li><strong>Xử lý chống nghiêng:</strong> Đào moi sâu phía giếng cao hơn; chất tải đối trọng lệch tâm; kéo kích thủy lực liên kết sang giếng neo liền kề[cite: 28].</li>
-        </ul>
-      </div>
-    </div>
+   <figure class="fig">
+    <svg viewBox="0 0 540 320" role="img" aria-label="Minimum foundation depth and groundwater effects">
+     <rect width="540" height="320" fill="#f8fafc" rx="8"/>
+     <line x1="20" y1="60" x2="520" y2="60" stroke="#1d6b3f" stroke-width="2"/><text x="24" y="52" font-size="12" fill="#1d6b3f">Ground level</text>
+     <rect x="20" y="60" width="500" height="30" fill="#fdf0dc"/><text x="300" y="80" font-size="11" fill="#b45f06">Topsoil · organic · fill</text>
+     <rect x="20" y="90" width="500" height="50" fill="#efe3d0" opacity=".7"/><text x="300" y="120" font-size="11" fill="#b45f06">Seasonal wetting / drying zone 0.5 – 3.5 m</text>
+     <rect x="20" y="140" width="500" height="170" fill="#e2f0fa" opacity=".6"/>
+     <rect x="110" y="60" width="24" height="100" fill="#56606d"/><rect x="72" y="160" width="100" height="24" fill="#0469a8"/>
+     <line x1="60" y1="60" x2="60" y2="160" stroke="#c8191e" stroke-width="2"/><text x="56" y="115" text-anchor="end" font-size="12" fill="#c8191e" font-weight="bold">D<tspan font-size="9" dy="3">f</tspan></text>
+     <line x1="240" y1="200" x2="520" y2="200" stroke="#0469a8" stroke-width="2" stroke-dasharray="6 4"/><text x="430" y="194" font-size="12" fill="#0469a8" font-weight="bold">▽ GWL</text>
+     <rect x="260" y="150" width="160" height="90" fill="#fff" stroke="#14181f" stroke-width="2"/><text x="340" y="185" text-anchor="middle" font-size="12" font-weight="bold">Basement</text>
+     <g stroke="#0469a8" stroke-width="3"><line x1="290" y1="275" x2="290" y2="248"/><line x1="340" y1="275" x2="340" y2="248"/><line x1="390" y1="275" x2="390" y2="248"/></g>
+     <text x="340" y="296" text-anchor="middle" font-size="12" fill="#0469a8" font-weight="bold">Uplift U = γ<tspan font-size="9" dy="3">w</tspan><tspan dy="-3"> · h<tspan font-size="9" dy="3">w</tspan><tspan dy="-3"> · A</tspan></tspan></text>
+    </svg>
+    <figcaption>Base below topsoil and the seasonal zone; a basement below groundwater must resist uplift.</figcaption>
+   </figure>
+   <div>
+    <h3>Minimum depth (IS 1904:1986)</h3>
+    <ul class="kw">
+     <li><b><span class="m"><i>D<sub>f</sub></i></span> ≥ 0.5 m</b><span>Absolute minimum <span class="flag">Verify</span></span></li>
+     <li><b>Below the seasonal zone</b><span>Swelling and shrinking soil · 0.5 – 3.5 m</span></li>
+     <li><b>Below topsoil</b><span>Roots, rubbish, undecomposed organic matter</span></li>
+     <li><b>Below scour depth</b><span>Next to rivers, lakes, flood flows</span></li>
+    </ul>
+    <h3>High groundwater</h3>
+    <div class="eq"><i>σ</i>′ = <i>σ</i> − <i>u</i><small>Effective stress falls as pore water pressure u rises</small></div>
+    <ul class="kw">
+     <li class="r"><b>Bearing drops</b><span>Water at the base: <span class="m"><i>γ</i>′ ≈ <i>γ</i> − 9.81</span> · the <span class="m"><i>γ B N<sub>γ</sub></i></span> term roughly halves</span></li>
+     <li class="r"><b>Uplift</b><span>Buoyancy can lift an empty basement and crack it · check FS against uplift</span></li>
+     <li><b>Drainage</b><span>Perimeter drains collect groundwater by gravity</span></li>
+    </ul>
+   </div>
   </div>
  </div>
 </section>
 
-<!-- TAB 7: ĐỊA CHẤT & SPT -->
-<section class="tab" id="tab-geotech" role="tabpanel">
+<!-- 10 CALC -->
+<section class="tab" id="calc" role="tabpanel">
  <div class="wrap">
-  <h2>Khảo Sát Địa Chất & Đánh Giá Cường Độ Chịu Tải Của Đất</h2>
-  <p class="lead">Báo cáo khảo sát địa kỹ thuật là cơ sở pháp lý và kỹ thuật quan trọng nhất để lựa chọn loại móng và cao độ đặt móng an toàn.</p>
-
-  <div class="tbl-wrap">
-    <table class="c-table">
-      <thead>
-        <tr><th>Loại Đất Đá Nền</th><th>Đặc Điểm Địa Kỹ Thuật</th><th>Sức Chịu Tải Cho Phép $R$</th><th>Khuyến Nghị Loại Móng</th></tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>Đá gốc (Hard Bedrock)</strong></td>
-          <td>Đá hoa, đá vôi, granit nguyên khối ít phong hóa</td>
-          <td><strong>$130 \div 500\text{ tấn/m}^2$</strong> ($1300 \div 5000\text{ kPa}$)</td>
-          <td>Móng nông móng đơn/băng hoặc cọc ngàm mũi đá[cite: 29].</td>
-        </tr>
-        <tr>
-          <td><strong>Cuội, sỏi, cát chặt (Gravel & Sand)</strong></td>
-          <td>Cấp phối hạt tốt, thoát nước nhanh, nén lún nhỏ</td>
-          <td><strong>$130 \div 300\text{ tấn/m}^2$</strong> ($1300 \div 3000\text{ kPa}$)</td>
-          <td>Móng đơn, móng băng chân cột, cọc ép ma sát mũi[cite: 29].</td>
-        </tr>
-        <tr>
-          <td><strong>Cát mịn, sét cứng (Stiff Clay)</strong></td>
-          <td>Độ sệt $B < 0.25$, chỉ số SPT $N > 15$</td>
-          <td><strong>$50 \div 150\text{ tấn/m}^2$</strong> ($500 \div 1500\text{ kPa}$)</td>
-          <td>Móng băng hai phương, móng bè hoặc cọc ép tải[cite: 29].</td>
-        </tr>
-        <tr>
-          <td><strong>Bùn, sét dẻo chảy, than bùn (CH, OH)</strong></td>
-          <td>Độ rỗng lớn, hàm lượng hữu cơ cao, cố kết chậm</td>
-          <td><strong>$&lt; 30 \div 50\text{ tấn/m}^2$</strong> ($&lt; 300\text{ kPa}$)</td>
-          <td>Bắt buộc móng cọc sâu vào đá hoặc đệm cát, bấc thấm[cite: 29].</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
+  <h2>Bearing capacity calculator</h2>
+  <p class="lead">Enter footing size and soil properties to estimate ultimate and allowable bearing capacity with Terzaghi's equation.</p>
+  <div class="eq"><i>q</i><sub>ult</sub> = <i>s<sub>c</sub></i> · <i>c</i> · <i>N<sub>c</sub></i> + <i>γ</i> · <i>D<sub>f</sub></i> · <i>N<sub>q</sub></i> + <i>s<sub>γ</sub></i> · <i>γ</i> · <i>B</i> · <i>N<sub>γ</sub></i><small>Strip: s<sub>c</sub> = 1.0, s<sub>γ</sub> = 0.5 · square: 1.3, 0.4 · circle: 1.3, 0.3 · q<sub>all</sub> = (q<sub>ult</sub> − γD<sub>f</sub>)/FS + γD<sub>f</sub>, FS = 3</small></div>
   <div class="two">
-    <div class="box">
-      <h3>Yêu Cầu Chiều Sâu Đặt Móng Tối Thiểu (IS 1904:1986)</h3>
-      <p>Theo tiêu chuẩn, chiều sâu chôn móng tối thiểu $D_f \ge 0.5\text{ m}$[cite: 24]. Đáy móng phải đặt nằm dưới:</p>
-      <ul style="padding-left:20px;margin:8px 0;font-size:14px">
-        <li>Vùng đất có sự biến động thể tích mạnh do thay đổi độ ẩm theo mùa ($0.5 \div 3.5\text{ m}$)[cite: 24].</li>
-        <li>Lớp đất mặt chứa mùn rác thực vật và chất hữu cơ chưa phân hủy[cite: 24].</li>
-        <li>Tầng xói mòn đối với công trình nằm kề sông hồ, dòng chảy lũ[cite: 24].</li>
-      </ul>
-    </div>
-
-    <div class="box">
-      <h3>Nguy Cơ Từ Mực Nước Ngầm Dâng Cao</h3>
-      <p>Khi mực nước ngầm dâng cao đến đáy móng:</p>
-      <ul style="padding-left:20px;margin:8px 0;font-size:14px">
-        <li><strong>Giảm 50% sức chịu tải:</strong> Ứng suất hữu hiệu $\sigma'$ giảm do áp lực nước lỗ rỗng $u$ dâng cao ($\sigma' = \sigma - u$)[cite: 24].</li>
-        <li><strong>Nguy cơ đẩy nổi công trình:</strong> Lực đẩy Archimedes có thể nhấc bổng đáy hầm rỗng làm nứt gãy kết cấu[cite: 24].</li>
-        <li><strong>Đọng nước ngập chân móng:</strong> Cần bố trí hệ thống mương thoát nước ngầm quanh nhà để thu nước trọng lực[cite: 24].</li>
-      </ul>
-    </div>
+   <div class="box">
+    <label for="fType">Footing shape</label>
+    <select id="fType"><option value="square" selected>Square</option><option value="strip">Strip (per metre)</option><option value="circle">Circular</option></select>
+    <label for="fB" style="margin-top:10px"><span>Width <i>B</i></span> <b id="fBv">2.0 m</b></label><input type="range" id="fB" min="1" max="6" step="0.2" value="2">
+    <label for="fDf" style="margin-top:10px"><span>Depth <i>D<sub>f</sub></i></span> <b id="fDfv">1.50 m</b></label><input type="range" id="fDf" min="0.5" max="4" step="0.25" value="1.5">
+    <label for="soilC" style="margin-top:10px"><span>Cohesion <i>c</i></span> <b id="soilCv">20 kPa</b></label><input type="range" id="soilC" min="0" max="80" step="5" value="20">
+    <label for="soilPhi" style="margin-top:10px"><span>Friction angle <i>φ</i></span> <b id="soilPhiv">25°</b></label><input type="range" id="soilPhi" min="0" max="40" step="1" value="25">
+    <label for="soilGamma" style="margin-top:10px"><span>Unit weight <i>γ</i></span> <b id="soilGammav">18.5 kN/m³</b></label><input type="range" id="soilGamma" min="15" max="21" step="0.5" value="18.5">
+    <label style="margin-top:10px">Groundwater</label>
+    <div class="row" id="gwl"><button class="chip" data-v="deep">Deep (≥ B below base)</button><button class="chip" data-v="base">At base</button><button class="chip" data-v="ground">At ground</button></div>
+   </div>
+   <div>
+    <div class="stats" id="calcStats"></div>
+    <ul class="checks" id="calcChecks"></ul>
+    <figure class="fig" style="margin-top:12px"><svg id="calcSvgGeo" viewBox="0 0 540 260" role="img" aria-label="Terzaghi failure wedges under the footing"></svg><figcaption>Terzaghi failure mechanism: active wedge under the base, passive zones each side.</figcaption></figure>
+   </div>
   </div>
+  <p class="why">Pre-design estimate only. Bearing factors from Terzaghi (N<sub>γ</sub> approximate). <b>Design to TCVN 9362:2012 with the geotechnical report.</b></p>
  </div>
 </section>
 
-<!-- TAB 8: BẢNG TÍNH SỨC CHỊU TẢI -->
-<section class="tab" id="tab-calc" role="tabpanel">
+<!-- 11 CODES -->
+<section class="tab" id="codes" role="tabpanel">
  <div class="wrap">
-  <h2>Công Cụ Tính Toán Sức Chịu Tải Đất Nền (Terzaghi Formula)</h2>
-  <p class="lead">Nhập chỉ tiêu cơ lý đất nền và kích thước đáy móng để ước tính tự động sức chịu tải giới hạn ($q_{ult}$) và sức chịu tải cho phép ($q_{all}$) theo công thức Terzaghi.</p>
-
-  <div class="two">
-    <div>
-      <div class="box">
-        <label for="fType">Dạng hình học móng đơn</label>
-        <select id="fType">
-          <option value="square" selected>Móng Vuông (Square Footing)</option>
-          <option value="strip">Móng Băng (Strip Footing)</option>
-          <option value="circle">Móng Tròn (Circular Footing)</option>
-        </select>
-
-        <label for="fB" style="margin-top:12px">Bề rộng đáy móng $B$ (m): <b id="fBv">2.0 m</b></label>
-        <input type="range" id="fB" min="1.0" max="6.0" step="0.2" value="2.0">
-
-        <label for="fDf" style="margin-top:12px">Chiều sâu chôn móng $D_f$ (m): <b id="fDfv">1.5 m</b></label>
-        <input type="range" id="fDf" min="0.5" max="4.0" step="0.25" value="1.5">
-
-        <label for="soilC" style="margin-top:12px">Lực dính của đất $c$ (kPa / kN/m²): <b id="soilCv">20 kPa</b></label>
-        <input type="range" id="soilC" min="0" max="80" step="5" value="20">
-
-        <label for="soilPhi" style="margin-top:12px">Góc ma sát trong của đất $\varphi$ (°): <b id="soilPhiv">25°</b></label>
-        <input type="range" id="soilPhi" min="0" max="40" step="1" value="25">
-
-        <label for="soilGamma" style="margin-top:12px">Dung trọng tự nhiên của đất $\gamma$ (kN/m³): <b id="soilGammav">18.5 kN/m³</b></label>
-        <input type="range" id="soilGamma" min="15.0" max="21.0" step="0.5" value="18.5">
-      </div>
-    </div>
-
-    <div>
-      <div class="stats" id="calcStats"></div>
-      <ul class="checks" id="calcChecks"></ul>
-
-      <div class="fig" style="margin-top:16px">
-        <svg id="calcSvgGeo" viewBox="0 0 540 260" role="img" aria-label="Mô phỏng lăng xơ trượt cung trượt đất nền"></svg>
-        <figcaption>Sơ đồ nêm trượt Terzaghi dưới đáy móng chịu tải.</figcaption>
-      </div>
-    </div>
-  </div>
+  <h2>Codes and sources</h2>
+  <p class="lead">The codes behind each tab, with what is checked and what still needs checking.</p>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Code</th><th>Used for</th><th>Tabs</th></tr></thead>
+   <tbody>
+    <tr><th>TCVN 9362:2012</th><td>Design of soil bases for buildings · allowable pressure <i>R</i> · settlement limits</td><td>01, 04, 10</td></tr>
+    <tr><th>TCVN 10304:2025</th><td>Pile foundation design · replaces TCVN 10304:2014 <span class="flag">Verify</span></td><td>02, 07</td></tr>
+    <tr><th>TCVN 9363:2012</th><td>Geotechnical investigation for high-rise buildings</td><td>03</td></tr>
+    <tr><th>TCVN 9351:2012</th><td>Standard penetration test (SPT)</td><td>03</td></tr>
+    <tr><th>TCVN 9393:2012</th><td>Static axial pile load test</td><td>07</td></tr>
+    <tr><th>TCVN 7888:2014</th><td>Prestressed spun concrete (PHC) piles <span class="flag">Verify</span></td><td>07</td></tr>
+    <tr><th>TCVN 14213-1:2024</th><td>Barrette walls: design and construction</td><td>07</td></tr>
+    <tr><th>TCVN 2737:2023 · TCVN 5574:2018</th><td>Loads and actions · RC design of footings and rafts</td><td>02, 04</td></tr>
+    <tr><th>TCVN 9386:2012 · TCVN 9386-5:2025</th><td>Seismic design · Part 5: foundations and retaining structures <span class="flag">Verify</span></td><td>02</td></tr>
+    <tr><th>IS 1904:1986 · Eurocode 7 (EN 1997)</th><td>Minimum depth · presumptive bearing values · international cross-check</td><td>03, 09</td></tr>
+   </tbody>
+  </table></div>
+  <p class="why">Source: owner's brief "Foundation Design &amp; Types of Foundation", plus the codes above and Terzaghi / Meyerhof soil mechanics. Items marked <span class="flag">Verify</span> are not yet checked against the official text.</p>
  </div>
 </section>
 
-<button class="toTop" id="toTop" aria-label="Về đầu trang"><b>↑</b>Top</button>
-
-<footer>
- <div class="wrap">
-  <p><strong>Nguồn cơ sở dữ liệu:</strong> Tổng hợp từ tài liệu Foundation Design & Types of Foundation, TCVN 9362:2012, TCVN 10304:2014, IS 1904:1986 và lý thuyết Cơ học đất & Nền móng Terzaghi/Meyerhof.</p>
- </div>
-</footer>
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap"><p style="margin:0"><b>Sources.</b> Foundation Design &amp; Types of Foundation (owner's brief), TCVN 9362:2012, TCVN 10304:2025, TCVN 9363:2012, TCVN 9351:2012, TCVN 9393:2012, IS 1904:1986, Eurocode 7. Items marked <span class="flag">Verify</span> are not yet checked against the official text.</p></div></footer>
 
 <script>
 {
-  const $ = id => document.getElementById(id);
-  const f0 = v => Math.round(v).toLocaleString('vi-VN');
-  const stat = (label, val) => `<div class="st"><small>${label}</small><strong>${val}</strong></div>`;
-  const setChecks = (ulId, list) => {
-    $(ulId).innerHTML = list.map(([type, txt]) => 
-      `<li class="${type}">${type === 'ok' ? '✓' : type === 'bad' ? '✗' : '!'} ${txt}</li>`
-    ).join('');
-  };
+const $=id=>document.getElementById(id);
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const stat=(l,v)=>`<div class="st"><small>${l}</small><strong>${v}</strong></div>`;
+const chk=(ul,list)=>{$(ul).innerHTML=list.map(([t,x])=>`<li class="${t}">${t==='ok'?'✓':t==='bad'?'✗':'!'} ${x}</li>`).join('')};
+const press=(c,v)=>$(c).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(v)));
 
-  /* ----- CHUYỂN ĐỔI TAB ----- */
-  const tabBtns = document.querySelectorAll('nav.tabs button');
-  const tabSections = document.querySelectorAll('section.tab');
-  function switchTab(id) {
-    tabBtns.forEach(b => b.setAttribute('aria-selected', b.dataset.tab === id));
-    tabSections.forEach(s => s.classList.toggle('on', s.id === id));
-    window.location.hash = '#' + id;
-  }
-  tabBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
-  document.querySelectorAll('[data-go]').forEach(el => {
-    el.addEventListener('click', e => {
-      e.preventDefault();
-      switchTab(el.dataset.go);
-      window.scrollTo({top: 0, behavior: 'smooth'});
-    });
-  });
+/* tabs: old links (#tab-raft …) still open the right tab */
+const NAMES=[...document.querySelectorAll('nav.tabs button')].map(b=>b.dataset.tab);
+const OLD={'tab-overview':'overview','tab-shallow':'shallow','tab-strap-comb':'strap','tab-raft':'raft','tab-deep':'piles','tab-wells':'wells','tab-geotech':'soil','tab-calc':'calc'};
+function show(id){id=OLD[id]||id;if(!NAMES.includes(id))id=NAMES[0];document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector('nav.tabs button[data-tab="'+a.dataset.go+'"]');if(t){t.click();const s=$(a.dataset.go);const h=s.querySelector('.apchead')||s;scrollTo({top:h.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})}}));
+const tt=$('toTop');addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.onclick=()=>scrollTo({top:0,behavior:'smooth'});
 
-  /* ----- NÚT BACK TO TOP ----- */
-  const toTop = $('toTop');
-  window.addEventListener('scroll', () => {
-    toTop.classList.toggle('on', window.scrollY > 400);
-  }, {passive:true});
-  toTop.addEventListener('click', () => window.scrollTo({top: 0, behavior: 'smooth'}));
+/* quick type chooser */
+let soil='mid',bs='no';
+function choose(){const n=+$('selFl').value;$('selFlv').textContent=n;const L=[];
+ if(soil==='soft'){L.push(['bad','Soft ground: <b>piles</b> to a firm layer (PHC up to ~15 storeys, bored piles above) <span class="flag">Verify</span>']);if(n<=3)L.push(['wn','Very light building: raft on a sand cushion or short piles may do'])}
+ else if(soil==='mid'){if(n<=4)L.push(['ok','<b>Isolated or strip footings</b>; strap at the site boundary']);else if(n<=10)L.push(['wn','<b>Raft</b> or <b>pressed / PHC piles</b>: compare cost and settlement']);else L.push(['bad','<b>Bored piles or barrettes</b> with a pile-raft']);}
+ else{if(n<=8)L.push(['ok','<b>Isolated or strip footings</b>; combined footings where they overlap']);else if(n<=20)L.push(['wn','<b>Raft</b> or <b>piles</b>: check settlement']);else L.push(['wn','<b>Bored piles</b> to dense sand / rock, or a piled raft'])}
+ if(bs==='yes')L.push(['wn','Basement / high water: raft slab as basement floor · check <b>uplift</b> · diaphragm wall for deep basements']);
+ chk('selOut',L)}
+$('selSoil').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;soil=b.dataset.v;press('selSoil',soil);choose()});
+$('selBs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bs=b.dataset.v;press('selBs',bs);choose()});
+$('selFl').addEventListener('input',choose);press('selSoil',soil);press('selBs',bs);choose();
 
-  /* ----- HỆ SỐ SỨC CHỊU TẢI TERZAGHI (XẤP XỈ) ----- */
-  function getTerzaghiFactors(phiDeg) {
-    const phiRad = (phiDeg * Math.PI) / 180;
-    if (phiDeg === 0) return { Nc: 5.7, Nq: 1.0, Ng: 0.0 };
-    const a = Math.exp((0.75 * Math.PI - phiRad / 2) * Math.tan(phiRad));
-    const Nq = Math.pow(a, 2) / (2 * Math.pow(Math.cos((Math.PI / 4) + (phiRad / 2)), 2));
-    const Nc = (Nq - 1) / Math.tan(phiRad);
-    const Ng = (2 * (Nq + 1) * Math.tan(phiRad)) / (1 + 0.4 * Math.sin(4 * phiRad));
-    return { Nc, Nq, Ng };
-  }
+/* Terzaghi bearing capacity */
+let gw='deep';
+function factors(p){if(p===0)return{Nc:5.7,Nq:1,Ng:0};const r=p*Math.PI/180,a=Math.exp((0.75*Math.PI-r/2)*Math.tan(r)),Nq=a*a/(2*Math.pow(Math.cos(Math.PI/4+r/2),2));return{Nc:(Nq-1)/Math.tan(r),Nq,Ng:2*(Nq+1)*Math.tan(r)/(1+0.4*Math.sin(4*r))}}
+function calc(){const ty=$('fType').value,B=+$('fB').value,Df=+$('fDf').value,c=+$('soilC').value,phi=+$('soilPhi').value,g=+$('soilGamma').value;
+ $('fBv').textContent=B.toFixed(1)+' m';$('fDfv').textContent=Df.toFixed(2)+' m';$('soilCv').textContent=c+' kPa';$('soilPhiv').textContent=phi+'°';$('soilGammav').textContent=g.toFixed(1)+' kN/m³';
+ const {Nc,Nq,Ng}=factors(phi),gs=g-9.81;
+ const q0=gw==='ground'?gs*Df:g*Df, gB=gw==='deep'?g:gs;
+ const [sc,sg]=ty==='square'?[1.3,0.4]:ty==='circle'?[1.3,0.3]:[1,0.5];
+ const qu=sc*c*Nc+q0*Nq+sg*gB*B*Ng,FS=3,qa=(qu-q0)/FS+q0;
+ const A=ty==='square'?B*B:ty==='circle'?Math.PI*B*B/4:B,P=qa*A;
+ $('calcStats').innerHTML=stat('Ultimate q<sub>ult</sub>',f0(qu)+' kPa')+stat('Allowable q<sub>all</sub>',f0(qa)+' kPa')+stat('N<sub>c</sub> / N<sub>q</sub> / N<sub>γ</sub>',`${Nc.toFixed(1)} / ${Nq.toFixed(1)} / ${Ng.toFixed(1)}`)+stat(ty==='strip'?'Load per metre':'Column load P<sub>all</sub>',f0(P)+(ty==='strip'?' kN/m':' kN'))+stat('Overburden q<sub>0</sub>',f0(q0)+' kPa')+stat('Safety factor',FS.toFixed(1));
+ chk('calcChecks',[[qa>=120?'ok':qa>=70?'wn':'bad',qa>=120?`Fair ground: q<sub>all</sub> = ${f0(qa)} kPa suits shallow footings`:`Weak ground: q<sub>all</sub> = ${f0(qa)} kPa · consider a raft or piles`],
+  [Df>=0.5?'ok':'bad',`Depth D<sub>f</sub> = ${Df.toFixed(2)} m (minimum 0.5 m)`],
+  ...(gw!=='deep'?[['wn',`Groundwater ${gw==='base'?'at the base':'at ground level'}: submerged γ′ = ${gs.toFixed(1)} kN/m³ used`]]:[])]);
+ draw(B,Df)}
+function draw(B,Df){const W=540,cx=W/2,gy=50,b=Math.max(50,Math.min(180,B*30)),d=Math.max(20,Math.min(80,Df*30)),fy=gy+d,wh=b/2;
+ let s=`<rect width="${W}" height="260" fill="#fbfcfd"/><line x1="20" y1="${gy}" x2="${W-20}" y2="${gy}" stroke="#1d6b3f" stroke-width="2"/><text x="30" y="${gy-8}" font-size="12" fill="#1d6b3f">Ground level</text>`;
+ if(gw!=='deep'){const wy=gw==='ground'?gy:fy+24;s+=`<line x1="20" y1="${wy}" x2="${W-20}" y2="${wy}" stroke="#0469a8" stroke-width="2" stroke-dasharray="6 4"/><text x="${W-80}" y="${wy-5}" font-size="12" fill="#0469a8" font-weight="bold">▽ GWL</text>`}
+ s+=`<path d="M${cx-b/2} ${fy+24} Q${cx-b-30} ${fy+24+wh} ${cx-b-40} ${gy}" fill="#0469a8" opacity=".15"/><path d="M${cx+b/2} ${fy+24} Q${cx+b+30} ${fy+24+wh} ${cx+b+40} ${gy}" fill="#0469a8" opacity=".15"/>`;
+ s+=`<rect x="${cx-b/2}" y="${fy}" width="${b}" height="24" fill="#0469a8" stroke="#14181f" stroke-width="1.5"/><rect x="${cx-15}" y="${gy}" width="30" height="${d}" fill="#56606d"/>`;
+ s+=`<polygon points="${cx-b/2},${fy+24} ${cx+b/2},${fy+24} ${cx},${fy+24+wh}" fill="#c8191e" opacity=".35"/><text x="${cx}" y="${fy+24+wh/2+4}" text-anchor="middle" font-size="11" fill="#c8191e" font-weight="bold">Active wedge</text>`;
+ s+=`<text x="${cx-b-10}" y="${fy+30}" text-anchor="end" font-size="11" fill="#0469a8">passive</text><text x="${cx+b+10}" y="${fy+30}" font-size="11" fill="#0469a8">passive</text>`;
+ s+=`<line x1="${cx-b/2}" y1="${fy-6}" x2="${cx+b/2}" y2="${fy-6}" stroke="#14181f" stroke-width="1.5"/><text x="${cx}" y="${fy-10}" text-anchor="middle" font-size="12" font-weight="bold">B = ${B} m</text>`;
+ $('calcSvgGeo').innerHTML=s}
+$('gwl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gw=b.dataset.v;press('gwl',gw);calc()});
+$('fType').addEventListener('change',calc);['fB','fDf','soilC','soilPhi','soilGamma'].forEach(i=>$(i).addEventListener('input',calc));press('gwl',gw);calc();
 
-  function runBearingCalc() {
-    const fType = $('fType').value;
-    const B = +$('fB').value;
-    const Df = +$('fDf').value;
-    const c = +$('soilC').value;
-    const phi = +$('soilPhi').value;
-    const gamma = +$('soilGamma').value;
-
-    $('fBv').textContent = B.toFixed(1) + ' m';
-    $('fDfv').textContent = Df.toFixed(2) + ' m';
-    $('soilCv').textContent = c + ' kPa';
-    $('soilPhiv').textContent = phi + '°';
-    $('soilGammav').textContent = gamma.toFixed(1) + ' kN/m³';
-
-    const { Nc, Nq, Ng } = getTerzaghiFactors(phi);
-    const q0 = gamma * Df; // Ứng suất phụ tải tại cao độ đặt móng
-
-    let sc = 1.0, sg = 0.5;
-    if (fType === 'square') {
-      sc = 1.3;
-      sg = 0.4;
-    } else if (fType === 'circle') {
-      sc = 1.3;
-      sg = 0.3;
-    } else {
-      // strip
-      sc = 1.0;
-      sg = 0.5;
-    }
-
-    // Sức chịu tải cực hạn (Ultimate bearing capacity)
-    const q_ult = sc * c * Nc + q0 * Nq + sg * gamma * B * Ng;
-    // Sức chịu tải cho phép (Hệ số an toàn FS = 3.0)
-    const FS = 3.0;
-    const q_net_ult = q_ult - q0;
-    const q_all = (q_net_ult / FS) + q0;
-    // Tải trọng cho phép móng vuông (P = q_all * A)
-    const area = fType === 'square' ? B * B : fType === 'circle' ? (Math.PI * B * B) / 4 : B * 1.0;
-    const P_all = q_all * area;
-
-    $('calcStats').innerHTML = 
-      stat('Sức chịu tải cực hạn ($q_{ult}$)', f0(q_ult) + ' kPa') +
-      stat('Sức chịu tải cho phép ($q_{all}$)', f0(q_all) + ' kPa') +
-      stat('Hệ số tải $N_c, N_q, N_\\gamma$', `${Nc.toFixed(1)} / ${Nq.toFixed(1)} / ${Ng.toFixed(1)}`) +
-      stat('Tải trọng cột thiết kế ($P_{all}$)', f0(P_all) + ' kN') +
-      stat('Ứng suất phụ tải ($q_0$)', f0(q0) + ' kPa') +
-      stat('Hệ số an toàn ($FOS$)', '3.0');
-
-    const chks = [];
-    chks.push([
-      q_all >= 120 ? 'ok' : q_all >= 70 ? 'wn' : 'bad',
-      q_all >= 120 
-        ? `Đất nền tương đối tốt: Sức chịu tải cho phép $q_{all} = ${f0(q_all)}\\text{ kPa}$ thích hợp làm móng nông.`
-        : `Đất yếu ($q_{all} = ${f0(q_all)}\\text{ kPa}$): Cân nhắc làm móng bè toàn khối hoặc gia cố cọc cừ tràm/cọc ép!`
-    ]);
-
-    chks.push([
-      Df >= 0.5 ? 'ok' : 'bad',
-      `Chiều sâu đặt móng $D_f = ${Df.toFixed(2)}\\text{ m}$ (Quy chuẩn tối thiểu $D_f \\ge 0.5\\text{ m}$).`
-    ]);
-
-    setChecks('calcChecks', chks);
-    drawTerzaghiSvg(B, Df);
-  }
-
-  function drawTerzaghiSvg(B, Df) {
-    const svg = $('calcSvgGeo');
-    const svgW = 540, svgH = 260;
-    let s = `<rect width="${svgW}" height="${svgH}" fill="#fbfcfd"/>`;
-
-    const cx = svgW / 2;
-    const groundY = 50;
-    const scale = 30; // 1m = 30px
-    const drawB = Math.max(50, Math.min(180, B * scale));
-    const drawDf = Math.max(20, Math.min(80, Df * scale));
-    const footingY = groundY + drawDf;
-
-    // Mặt đất
-    s += `<line x1="20" y1="${groundY}" x2="${svgW - 20}" y2="${groundY}" stroke="#1d6b3f" stroke-width="2"/>`;
-    s += `<text x="30" y="${groundY - 8}" font-size="11" fill="#1d6b3f">Mặt đất tự nhiên (G.L)</text>`;
-
-    // Bản móng
-    s += `<rect x="${cx - drawB/2}" y="${footingY}" width="${drawB}" height="24" fill="#0469a8" stroke="#14181f" stroke-width="1.5"/>`;
-    // Cổ cột
-    s += `<rect x="${cx - 15}" y="${groundY}" width="30" height="${drawDf}" fill="#56606d"/>`;
-
-    // Cung nêm trượt hoạt tính Terzaghi bên dưới đáy móng
-    const wedgeH = (drawB / 2) * Math.tan((45 * Math.PI) / 180);
-    s += `<polygon points="${cx - drawB/2},${footingY + 24} ${cx + drawB/2},${footingY + 24} ${cx},${footingY + 24 + wedgeH}" fill="#c8191e" opacity=".35"/>`;
-    s += `<text x="${cx}" y="${footingY + 24 + wedgeH / 2}" text-anchor="middle" font-size="10" fill="#c8191e" font-weight="bold">Nêm Chủ Động I</text>`;
-
-    // Hai cung trượt thụ động tỏa ra 2 bên
-    s += `<path d="M ${cx - drawB/2} ${footingY + 24} Q ${cx - drawB - 30} ${footingY + 24 + wedgeH} ${cx - drawB - 40} ${groundY}" fill="#0469a8" opacity=".15"/>`;
-    s += `<path d="M ${cx + drawB/2} ${footingY + 24} Q ${cx + drawB + 30} ${footingY + 24 + wedgeH} ${cx + drawB + 40} ${groundY}" fill="#0469a8" opacity=".15"/>`;
-
-    // Kích thước B
-    s += `<line x1="${cx - drawB/2}" y1="${footingY - 6}" x2="${cx + drawB/2}" y2="${footingY - 6}" stroke="#14181f" stroke-width="1.5"/>`;
-    s += `<text x="${cx}" y="${footingY - 10}" text-anchor="middle" font-size="11" font-weight="bold">B = ${B} m</text>`;
-
-    svg.innerHTML = s;
-  }
-
-  $('fType').addEventListener('change', runBearingCalc);
-  ['fB', 'fDf', 'soilC', 'soilPhi', 'soilGamma'].forEach(id => $(id).addEventListener('input', runBearingCalc));
-  runBearingCalc();
-
-  if (location.hash) {
-    const h = location.hash.slice(1);
-    if ($(h)) switchTab(h);
-  }
+show(location.hash.slice(1)||NAMES[0]);
 }
 </script>
+<script>function SWR(){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}})}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).catch(()=>{});SWR()</script>
+<script>/* open the first (most general) tab when no section is named in the link */
+(function(){var b=document.querySelector('nav.tabs button');if(b&&!window.__apcH0&&b.getAttribute('aria-selected')!=='true')b.click();if(!window.__apcH0&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}})()</script>
+<script src="../apc-nav.js"></script>
 </body>
 </html>
