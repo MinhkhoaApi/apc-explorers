@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neufert Stair, Ramp & Ergonomics Spec Explorer</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Arial', 'Helvetica', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f8fafc',
+              100: '#f1f5f9',
+              200: '#e2e8f0',
+              300: '#cbd5e1',
+              400: '#94a3b8',
+              500: '#64748b',
+              600: '#3b82f6',
+              700: '#1d4ed8',
+              800: '#1e293b',
+              900: '#0f172a',
+              amber: '#f59e0b',
+              emerald: '#10b981',
+              crimson: '#ef4444'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Strict Typography Requirement: Arial, Base size 20px, 100% width */
+    html, body {
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 20px;
+      line-height: 1.5;
+      background-color: #f8f9fa;
+      color: #1e293b;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+    }
+
+    /* Custom Range Input */
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      background: transparent;
+    }
+    input[type=range]:focus {
+      outline: none;
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 12px;
+      cursor: pointer;
+      background: #e2e8f0;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      height: 28px;
+      width: 28px;
+      border-radius: 50%;
+      background: #2563eb;
+      cursor: pointer;
+      -webkit-appearance: none;
+      margin-top: -8px;
+      box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.4), 0 2px 4px -2px rgba(37, 99, 235, 0.4);
+      border: 3px solid #ffffff;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: #1d4ed8;
+    }
+
+    /* Architectural blueprint background */
+    .bg-drafting-grid {
+      background-image: 
+        linear-gradient(to right, rgba(203, 213, 225, 0.4) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 213, 225, 0.4) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+  </style>
+</head>
+<body class="w-full min-h-screen bg-[#f8f9fa] flex flex-col justify-between">
+
+  <!-- Application Header -->
+  <header class="w-full bg-white border-b border-slate-200 shadow-sm sticky top-0 z-30">
+    <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-block w-3.5 h-8 bg-blue-600 rounded-sm"></span>
+          <h1 class="text-2xl font-bold tracking-tight text-slate-900 uppercase">
+            Ergonomics Incline & Stair Explorer
+          </h1>
+        </div>
+        <p class="text-sm sm:text-base text-slate-500 mt-0.5">
+          Standardized architectural dimensional data &amp; bio-mechanics based on Ernst Neufert
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <span class="text-xs sm:text-sm font-semibold px-3 py-1.5 bg-blue-50 text-blue-700 border border-blue-200 rounded-md">
+          Blondel Comfort Formula: 2h + b = 60–64 cm
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-8">
+
+    <!-- Energy Consumption Hero Card -->
+    <section class="w-full bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center shrink-0">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Mechanical Energy Expenditure</h2>
+          <p class="text-base text-slate-600" id="energyHighlightText">
+            Ascending typical domestic stairs expends approximately <strong class="text-blue-600">seven times</strong> more metabolic energy than walking on a horizontal plane.
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2.5 shrink-0">
+        <span class="text-xs uppercase font-bold text-slate-400">Effort Factor:</span>
+        <span id="energyMultiplierBadge" class="text-xl font-bold px-3 py-1 bg-amber-50 text-amber-800 rounded-lg border border-amber-200">
+          7.0× Flat Walking
+        </span>
+      </div>
+    </section>
+
+    <!-- Main Workspace: Visual Radial Fan + Live Controls -->
+    <section class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- Left Column: Radial Chart & Geometry Preview (7 Cols) -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col gap-5">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="font-bold text-xl text-slate-900">Radial Incline Diagram &amp; Dynamic Profile</h3>
+            <span class="text-sm text-slate-500">Live angle projection &amp; cross-section view</span>
+          </div>
+          <span id="zoneIndicatorTag" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-100 text-blue-800">
+            Standard House Stairs
+          </span>
+        </div>
+
+        <!-- SVG Radial Diagram -->
+        <div class="w-full h-80 sm:h-96 rounded-xl border border-slate-200 bg-drafting-grid relative overflow-hidden flex items-center justify-center bg-slate-50/60">
+          <svg id="diagramSvg" class="w-full h-full" viewBox="0 0 600 380" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <linearGradient id="arcGradient" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#10b981" stop-opacity="0.25"/>
+                <stop offset="40%" stop-color="#3b82f6" stop-opacity="0.3"/>
+                <stop offset="70%" stop-color="#f59e0b" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#ef4444" stop-opacity="0.4"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Base Origin: (100, 320) -->
+            <!-- Baseline -->
+            <line x1="30" y1="320" x2="570" y2="320" stroke="#475569" stroke-width="2" stroke-linecap="round" />
+            <!-- Vertical 90 deg axis -->
+            <line x1="100" y1="320" x2="100" y2="60" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4" />
+            
+            <!-- Reference Radius Arcs -->
+            <path d="M 330 320 A 230 230 0 0 0 100 90" fill="none" stroke="#cbd5e1" stroke-width="1.5" />
+            <path d="M 240 320 A 140 140 0 0 0 100 180" fill="none" stroke="#e2e8f0" stroke-width="1" />
+
+            <!-- Neufert Standard Incline Guidelines -->
+            <!-- 6°: Flat ramp -->
+            <line x1="100" y1="320" x2="328" y2="296" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 3"/>
+            <!-- 10°: Non-slip ramp -->
+            <line x1="100" y1="320" x2="326" y2="280" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 3"/>
+            <!-- 24°: Exterior steps limit -->
+            <line x1="100" y1="320" x2="310" y2="226" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 3"/>
+            <!-- 30°: Ideal domestic stairs -->
+            <line x1="100" y1="320" x2="299" y2="205" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="3 3"/>
+            <!-- 45°: Cellar/loft stairs limit -->
+            <line x1="100" y1="320" x2="262" y2="157" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="3 3"/>
+            <!-- 75°: Step ladder threshold -->
+            <line x1="100" y1="320" x2="159" y2="97" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="3 3"/>
+
+            <!-- Sector text tags -->
+            <text x="335" y="318" font-size="11" fill="#64748b" font-weight="bold">0° Flat</text>
+            <text x="315" y="222" font-size="11" fill="#64748b">24° Outside</text>
+            <text x="305" y="195" font-size="11" fill="#2563eb" font-weight="bold">30° House</text>
+            <text x="250" y="145" font-size="11" fill="#d97706">45° Loft</text>
+            <text x="145" y="85" font-size="11" fill="#dc2626">75° Ladders</text>
+            <text x="75" y="70" font-size="12" fill="#0f172a" font-weight="bold">90°</text>
+
+            <!-- Dynamic Angle Sector Polygon -->
+            <path id="activeSectorPath" d="" fill="url(#arcGradient)" />
+
+            <!-- Active Incline Vector Pointer -->
+            <line id="activeInclineVector" x1="100" y1="320" x2="300" y2="204" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round" />
+            <circle id="activeVectorHead" cx="300" cy="204" r="6" fill="#2563eb" stroke="#ffffff" stroke-width="2" />
+
+            <!-- Dynamic Step Profile Preview Box -->
+            <g id="dynamicStepProfileGroup" transform="translate(360, 20)">
+              <rect x="0" y="0" width="200" height="155" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1" />
+              <text x="12" y="24" font-size="12" font-weight="bold" fill="#334155">Real-time Profile Preview</text>
+              <g id="stepProfileDrawings"></g>
+              <text id="stepProfileDimText" x="12" y="142" font-size="11" font-weight="bold" fill="#2563eb">h/b: 17 / 29 cm</text>
+            </g>
+
+            <!-- Angle Text on Canvas -->
+            <text id="activeAngleSvgLabel" x="150" y="295" font-size="16" font-weight="bold" fill="#0f172a">30.4°</text>
+          </svg>
+        </div>
+
+        <!-- Neufert Fast Presets Grid -->
+        <div class="flex flex-col gap-2">
+          <span class="text-xs uppercase font-bold text-slate-500 tracking-wider">Ernst Neufert Benchmark Presets:</span>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
+            <button onclick="setAngle(4.8)" class="preset-btn px-2.5 py-2 text-xs sm:text-sm font-semibold rounded-lg border border-slate-300 bg-white hover:bg-slate-100 transition active:scale-95 text-slate-700">
+              Access Ramp<br><span class="text-xs text-blue-600 font-bold">1:12 (4.8°)</span>
+            </button>
+            <button onclick="setAngle(9.5)" class="preset-btn px-2.5 py-2 text-xs sm:text-sm font-semibold rounded-lg border border-slate-300 bg-white hover:bg-slate-100 transition active:scale-95 text-slate-700">
+              Vehicular Ramp<br><span class="text-xs text-blue-600 font-bold">1:6 (9.5°)</span>
+            </button>
+            <button onclick="setAngle(24.4)" class="preset-btn px-2.5 py-2 text-xs sm:text-sm font-semibold rounded-lg border border-slate-300 bg-white hover:bg-slate-100 transition active:scale-95 text-slate-700">
+              Grand Entrance<br><span class="text-xs text-blue-600 font-bold">15/33 (24.4°)</span>
+            </button>
+            <button onclick="setAngle(30.4)" class="preset-btn px-2.5 py-2 text-xs sm:text-sm font-semibold rounded-lg border border-blue-400 bg-blue-50/70 hover:bg-blue-100 transition active:scale-95 text-blue-900">
+              Standard Stairs<br><span class="text-xs text-blue-600 font-bold">17/29 (30.4°)</span>
+            </button>
+            <button onclick="setAngle(41.0)" class="preset-btn px-2.5 py-2 text-xs sm:text-sm font-semibold rounded-lg border border-slate-300 bg-white hover:bg-slate-100 transition active:scale-95 text-slate-700">
+              Steep / Loft<br><span class="text-xs text-amber-600 font-bold">21/21 (41°)</span>
+            </button>
+            <button onclick="setAngle(90.0)" class="preset-btn px-2.5 py-2 text-xs sm:text-sm font-semibold rounded-lg border border-slate-300 bg-white hover:bg-slate-100 transition active:scale-95 text-slate-700">
+              Vertical Ladder<br><span class="text-xs text-red-600 font-bold">90.0°</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Interactive Controls & Metrics (5 Cols) -->
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col gap-6">
+        
+        <!-- Interactive Slider Control -->
+        <div class="flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <label for="slopeSlider" class="font-bold text-lg text-slate-900">
+              Incline Slope Angle (α):
+            </label>
+            <div class="flex items-baseline gap-1">
+              <span id="angleValueDisplay" class="text-3xl font-extrabold text-blue-600">30.4</span>
+              <span class="text-xl font-bold text-blue-600">°</span>
+            </div>
+          </div>
+
+          <input id="slopeSlider" type="range" min="0" max="90" step="0.5" value="30.4" class="w-full my-2">
+
+          <div class="flex justify-between text-xs font-semibold text-slate-400">
+            <span>0° (Flat)</span>
+            <span>24° (Exterior)</span>
+            <span>30° (Comfort)</span>
+            <span>45° (Loft)</span>
+            <span>90° (Vertical)</span>
+          </div>
+        </div>
+
+        <!-- Calculated Live Metrics -->
+        <div class="grid grid-cols-2 gap-3.5">
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <span class="text-xs font-semibold uppercase text-slate-500 block">Gradient &amp; Ratio</span>
+            <span id="slopeRatioDisplay" class="text-xl font-bold text-slate-800 mt-1 block">1 : 1.70</span>
+            <span id="slopePercentDisplay" class="text-xs text-slate-500 font-medium">58.7% Grade</span>
+          </div>
+
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <span class="text-xs font-semibold uppercase text-slate-500 block">Riser / Tread (h / b)</span>
+            <span id="stepRatioDisplay" class="text-xl font-bold text-blue-600 mt-1 block">17 / 29 cm</span>
+            <span id="blondelCheckDisplay" class="text-xs text-emerald-600 font-bold">2h + b = 63 cm (Comfort Zone)</span>
+          </div>
+        </div>
+
+        <!-- Classification & Usability Card -->
+        <div class="border border-slate-200 rounded-xl p-4 flex flex-col gap-2.5 bg-slate-50/70">
+          <div class="flex items-center justify-between">
+            <span class="text-xs uppercase font-bold text-slate-500">Classification &amp; Scope:</span>
+            <span id="scopeRegulationBadge" class="text-xs px-2.5 py-0.5 rounded font-semibold bg-emerald-100 text-emerald-800">
+              Building Code Compliant
+            </span>
+          </div>
+          <h4 id="categoryTitle" class="text-xl font-bold text-slate-900 leading-snug">
+            Standard Domestic Stairs (Easy to Climb)
+          </h4>
+          <p id="categoryDescription" class="text-base text-slate-600 leading-relaxed">
+            The ergonomic sweet spot for general residential and commercial circulation. Provides safe footing, synchronized natural cadence, and minimal fatigue.
+          </p>
+        </div>
+
+        <!-- Code & Construction Guidance -->
+        <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4 flex gap-3 items-start">
+          <svg class="w-6 h-6 text-blue-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <div class="text-sm sm:text-base text-slate-700">
+            <span class="font-bold text-slate-900 block mb-0.5">Architectural Specification Note:</span>
+            <span id="designGuidanceText">
+              Maintain uniform riser height across the entire flight (variation &le; 5mm). Provide uninterrupted handrails at 900–1000mm above the pitch line with min. 40mm wall clearance.
+            </span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Technical Deep-Dive: Step Profiles & Handrails Section -->
+    <section class="w-full bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 flex flex-col gap-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-200 pb-4 gap-3">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Standardized Neufert Construction Details</h2>
+          <p class="text-base text-slate-500 mt-1">Nosing edge profiles, scuff mitigation, and handrail ergonomics</p>
+        </div>
+
+        <!-- Detail Switcher Tabs -->
+        <div class="flex p-1 bg-slate-100 rounded-xl self-start sm:self-auto">
+          <button id="tabStepsBtn" onclick="switchDetailTab('steps')" class="px-4 py-2 rounded-lg font-bold text-sm sm:text-base transition bg-white shadow-xs text-blue-600">
+            1. Step Profiles &amp; Nosing
+          </button>
+          <button id="tabHandrailBtn" onclick="switchDetailTab('handrail')" class="px-4 py-2 rounded-lg font-bold text-sm sm:text-base transition text-slate-600 hover:text-slate-900">
+            2. Handrail Grip Profiles
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab 1: Step Profiles & Riser Protection -->
+      <div id="tabStepsContent" class="flex flex-col gap-6">
+        <div class="bg-amber-50/70 border border-amber-200 p-4 rounded-xl flex items-start gap-3">
+          <span class="text-2xl">👞</span>
+          <p class="text-base text-slate-700">
+            <strong>Riser Protection &amp; Effective Going (Neufert Insight):</strong> To prevent marking vertical risers with dark shoe polish or heel scuffs, stair treads should utilize <em>recessed riser profiles (min. 30mm undercut)</em> or beveled designs. This expands the effective going depth without requiring additional floor plan footprint.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          
+          <!-- Profile 1: Recessed Riser 30mm -->
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50 flex flex-col gap-3 hover:border-blue-400 transition">
+            <h4 class="font-bold text-lg text-slate-900">1. Recessed Riser (30mm Undercut)</h4>
+            <div class="w-full h-44 bg-white rounded-lg border border-slate-200 flex items-center justify-center p-2">
+              <svg viewBox="0 0 200 140" class="w-full h-full">
+                <path d="M 20 120 L 80 120 L 80 70 L 110 70 L 110 20 L 170 20" fill="none" stroke="#0f172a" stroke-width="2.5" />
+                <line x1="80" y1="95" x2="110" y2="95" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="2 2" />
+                <path d="M 80 91 L 80 99 M 110 91 L 110 99" stroke="#2563eb" stroke-width="1.5" />
+                <text x="86" y="90" font-size="11" fill="#2563eb" font-weight="bold">30mm</text>
+                <path d="M 60 120 C 65 110 70 85 75 80 L 72 70 C 60 70 50 100 45 120 Z" fill="#64748b" opacity="0.3" />
+                <text x="95" y="45" font-size="10" fill="#10b981" font-weight="bold">&#10003; Heel Clearance</text>
+              </svg>
+            </div>
+            <p class="text-sm text-slate-600">
+              The 30mm recessed profile provides generous clearance for ascending heels, eliminating dirt streaks on vertical surfaces.
+            </p>
+          </div>
+
+          <!-- Profile 2: Splayed Riser -->
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50 flex flex-col gap-3 hover:border-blue-400 transition">
+            <h4 class="font-bold text-lg text-slate-900">2. Splayed / Beveled Riser (10°–15°)</h4>
+            <div class="w-full h-44 bg-white rounded-lg border border-slate-200 flex items-center justify-center p-2">
+              <svg viewBox="0 0 200 140" class="w-full h-full">
+                <path d="M 20 120 L 75 120 L 95 70 L 150 70 L 170 20 L 190 20" fill="none" stroke="#0f172a" stroke-width="2.5" />
+                <line x1="75" y1="120" x2="75" y2="70" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 2" />
+                <path d="M 75 100 A 20 20 0 0 0 83 85" fill="none" stroke="#f59e0b" stroke-width="1.5" />
+                <text x="86" y="105" font-size="11" fill="#f59e0b" font-weight="bold">10-15°</text>
+                <text x="90" y="35" font-size="10" fill="#2563eb" font-weight="bold">Smooth Descent</text>
+              </svg>
+            </div>
+            <p class="text-sm text-slate-600">
+              Angled risers commonly cast in precast concrete or stone prevent toe catching and facilitate continuous sweeping cleaning.
+            </p>
+          </div>
+
+          <!-- Profile 3: Overhanging Nosing with Anti-Slip -->
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50 flex flex-col gap-3 hover:border-blue-400 transition">
+            <h4 class="font-bold text-lg text-slate-900">3. Bullnose with Abrasive Inlay</h4>
+            <div class="w-full h-44 bg-white rounded-lg border border-slate-200 flex items-center justify-center p-2">
+              <svg viewBox="0 0 200 140" class="w-full h-full">
+                <path d="M 20 120 L 70 120 L 70 75 C 70 70 85 70 85 70 L 85 65 C 80 65 80 60 85 60 L 140 60" fill="none" stroke="#0f172a" stroke-width="2.5" />
+                <line x1="95" y1="58" x2="95" y2="62" stroke="#ef4444" stroke-width="2" />
+                <line x1="102" y1="58" x2="102" y2="62" stroke="#ef4444" stroke-width="2" />
+                <line x1="109" y1="58" x2="109" y2="62" stroke="#ef4444" stroke-width="2" />
+                <text x="95" y="45" font-size="10" fill="#ef4444" font-weight="bold">Anti-slip Grooves</text>
+                <text x="95" y="105" font-size="10" fill="#64748b">Radius R5–R10</text>
+              </svg>
+            </div>
+            <p class="text-sm text-slate-600">
+              A 20–25mm rounded bullnose overhang with high-friction carborundum or brass ribs for visual contrast and slip prevention.
+            </p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Tab 2: Handrail Grip Profiles -->
+      <div id="tabHandrailContent" class="hidden flex-col gap-6">
+        <div class="bg-blue-50/70 border border-blue-200 p-4 rounded-xl flex items-start gap-3">
+          <span class="text-2xl">✋</span>
+          <p class="text-base text-slate-700">
+            <strong>Graspability &amp; Biomechanical Safety:</strong> Handrails must allow the human thumb and opposing fingers to form a complete power grip with no pinch points. Optimal diameter is <strong>&Oslash; 40–50 mm</strong>. Maintain a continuous clearance of <strong>&ge; 40 mm</strong> to adjoining walls and height of <strong>900–1000 mm</strong>.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          
+          <!-- Handrail 1: Timber Profile -->
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50 flex flex-col gap-2">
+            <span class="text-xs font-bold text-blue-600 uppercase">Profile A: Solid Timber</span>
+            <h4 class="font-bold text-base text-slate-900">Anatomical Egg / Oval Grip</h4>
+            <div class="w-full h-36 bg-white rounded-lg border border-slate-200 flex items-center justify-center">
+              <svg viewBox="0 0 120 120" class="w-24 h-24">
+                <path d="M 60 25 C 75 25 85 35 85 55 C 85 70 78 75 75 85 L 45 85 C 42 75 35 70 35 55 C 35 35 45 25 60 25 Z" fill="#f59e0b" fill-opacity="0.2" stroke="#b45309" stroke-width="2.5" />
+                <circle cx="35" cy="55" r="3" fill="#b45309" />
+                <circle cx="85" cy="55" r="3" fill="#b45309" />
+                <text x="45" y="105" font-size="10" fill="#64748b">W: 60mm</text>
+              </svg>
+            </div>
+            <p class="text-xs text-slate-600">Dual lateral longitudinal hollows guide finger pads into a secure, thermal-neutral tactile grip.</p>
+          </div>
+
+          <!-- Handrail 2: Metal Tube -->
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50 flex flex-col gap-2">
+            <span class="text-xs font-bold text-blue-600 uppercase">Profile B: Stainless Steel</span>
+            <h4 class="font-bold text-base text-slate-900">Tubular Section &Oslash;42–48mm</h4>
+            <div class="w-full h-36 bg-white rounded-lg border border-slate-200 flex items-center justify-center">
+              <svg viewBox="0 0 120 120" class="w-24 h-24">
+                <circle cx="60" cy="55" r="28" fill="#64748b" fill-opacity="0.15" stroke="#475569" stroke-width="2.5" />
+                <circle cx="60" cy="55" r="24" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3 2" />
+                <line x1="32" y1="55" x2="88" y2="55" stroke="#2563eb" stroke-width="1.5" />
+                <text x="42" y="50" font-size="9" fill="#2563eb" font-weight="bold">&Oslash; 42–48</text>
+                <text x="35" y="105" font-size="10" fill="#64748b">Universal Spec</text>
+              </svg>
+            </div>
+            <p class="text-xs text-slate-600">Highest rated universal standard for accessible design (ADA &amp; ISO 21542), allowing 360° hold.</p>
+          </div>
+
+          <!-- Handrail 3: Polyurethane Capped -->
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50 flex flex-col gap-2">
+            <span class="text-xs font-bold text-blue-600 uppercase">Profile C: Molded Synthetic</span>
+            <h4 class="font-bold text-base text-slate-900">Textured PVC / Polyurethane</h4>
+            <div class="w-full h-36 bg-white rounded-lg border border-slate-200 flex items-center justify-center">
+              <svg viewBox="0 0 120 120" class="w-24 h-24">
+                <rect x="30" y="40" width="60" height="25" rx="6" fill="#0f172a" fill-opacity="0.1" stroke="#0f172a" stroke-width="2" />
+                <line x1="38" y1="36" x2="38" y2="40" stroke="#0f172a" stroke-width="2" />
+                <line x1="50" y1="36" x2="50" y2="40" stroke="#0f172a" stroke-width="2" />
+                <line x1="62" y1="36" x2="62" y2="40" stroke="#0f172a" stroke-width="2" />
+                <line x1="74" y1="36" x2="74" y2="40" stroke="#0f172a" stroke-width="2" />
+                <text x="35" y="95" font-size="10" fill="#64748b">High-Traction</text>
+              </svg>
+            </div>
+            <p class="text-xs text-slate-600">Fitted over 40x8mm flat steel bars, delivering antimicrobial, impact-resistant, high-friction grip.</p>
+          </div>
+
+          <!-- Handrail 4: Glass Balustrade Channel -->
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/50 flex flex-col gap-2">
+            <span class="text-xs font-bold text-blue-600 uppercase">Profile D: Structural Glass</span>
+            <h4 class="font-bold text-base text-slate-900">Slotted Continuous U-Cap</h4>
+            <div class="w-full h-36 bg-white rounded-lg border border-slate-200 flex items-center justify-center">
+              <svg viewBox="0 0 120 120" class="w-24 h-24">
+                <rect x="54" y="55" width="12" height="55" fill="#38bdf8" fill-opacity="0.3" stroke="#0284c7" stroke-width="1.5" />
+                <path d="M 45 60 L 45 35 C 45 28 75 28 75 35 L 75 60 Z" fill="#94a3b8" stroke="#334155" stroke-width="2" />
+                <text x="30" y="105" font-size="9" fill="#0284c7" font-weight="bold">Glass 12–19mm</text>
+              </svg>
+            </div>
+            <p class="text-xs text-slate-600">Secures laminated tempered panels with EPDM gaskets, distributing lateral occupant impact loads.</p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Neufert Comprehensive Specification Lookup Table -->
+    <section class="w-full bg-white rounded-2xl border border-slate-200 shadow-sm p-6 overflow-hidden">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-xl font-bold text-slate-900">Neufert Incline Reference Matrix</h3>
+          <span class="text-sm text-slate-500">Authoritative architectural parameters from flat grades to ladder access</span>
+        </div>
+        <span class="text-xs font-bold px-3 py-1 bg-slate-100 rounded-md text-slate-600">Quick Engineering Specs</span>
+      </div>
+
+      <div class="w-full overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[700px]">
+          <thead>
+            <tr class="bg-slate-100/80 border-b border-slate-200 text-xs sm:text-sm font-bold text-slate-700 uppercase">
+              <th class="py-3 px-4">Angle Range (α)</th>
+              <th class="py-3 px-4">Ratio / Pair (h / b)</th>
+              <th class="py-3 px-4">Typology &amp; Regulatory Scope</th>
+              <th class="py-3 px-4">Relative Effort</th>
+              <th class="py-3 px-4 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-sm sm:text-base text-slate-700">
+            <tr class="hover:bg-slate-50 transition cursor-pointer" onclick="setAngle(4.8)">
+              <td class="py-3 px-4 font-bold text-slate-900">0° – 6°</td>
+              <td class="py-3 px-4">1:12 to 1:10 (8.3% – 10%)</td>
+              <td class="py-3 px-4">Flat accessibility ramps, wheelchair passages (ADA / IBC compliant)</td>
+              <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-xs font-bold bg-green-100 text-green-800">1.0× (Baseline)</span></td>
+              <td class="py-3 px-4 text-right"><button class="text-blue-600 font-bold hover:underline text-xs sm:text-sm">Apply</button></td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition cursor-pointer" onclick="setAngle(9.5)">
+              <td class="py-3 px-4 font-bold text-slate-900">6° – 10°</td>
+              <td class="py-3 px-4">1:10 to 1:6 (10% – 16.7%)</td>
+              <td class="py-3 px-4">Ramps with non-slip grooved surfaces, vehicular parking access</td>
+              <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-xs font-bold bg-green-100 text-green-800">1.8×</span></td>
+              <td class="py-3 px-4 text-right"><button class="text-blue-600 font-bold hover:underline text-xs sm:text-sm">Apply</button></td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition cursor-pointer" onclick="setAngle(20.0)">
+              <td class="py-3 px-4 font-bold text-slate-900">10° – 24°</td>
+              <td class="py-3 px-4">1:6 to 1:2.5 / 12.5:37.5 cm</td>
+              <td class="py-3 px-4">Steep service ramps, monumental outdoor plaza &amp; civic steps</td>
+              <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-100 text-emerald-800">3.2×</span></td>
+              <td class="py-3 px-4 text-right"><button class="text-blue-600 font-bold hover:underline text-xs sm:text-sm">Apply</button></td>
+            </tr>
+            <tr class="hover:bg-blue-50/50 bg-blue-50/20 transition cursor-pointer" onclick="setAngle(30.4)">
+              <td class="py-3 px-4 font-bold text-blue-700">25° – 35°</td>
+              <td class="py-3 px-4 font-bold text-blue-700">16/31, 17/29, 18/27 cm</td>
+              <td class="py-3 px-4 font-semibold text-blue-900">Golden Comfort Zone: Standard domestic &amp; commercial flight stairs</td>
+              <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-xs font-bold bg-blue-100 text-blue-800">7.0× (Standard)</span></td>
+              <td class="py-3 px-4 text-right"><button class="text-blue-600 font-bold hover:underline text-xs sm:text-sm">Apply</button></td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition cursor-pointer" onclick="setAngle(41.0)">
+              <td class="py-3 px-4 font-bold text-slate-900">36° – 45°</td>
+              <td class="py-3 px-4">20/23, 21/21 cm</td>
+              <td class="py-3 px-4">Steep domestic stairs, cellar access, compact loft mezzanine ladders</td>
+              <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-xs font-bold bg-amber-100 text-amber-800">11.5× (Heavy)</span></td>
+              <td class="py-3 px-4 text-right"><button class="text-blue-600 font-bold hover:underline text-xs sm:text-sm">Apply</button></td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition cursor-pointer" onclick="setAngle(75.0)">
+              <td class="py-3 px-4 font-bold text-slate-900">45° – 75°</td>
+              <td class="py-3 px-4">24/15 cm to ladder rungs</td>
+              <td class="py-3 px-4">Industrial companionway stairs, machinery maintenance step ladders</td>
+              <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-xs font-bold bg-red-100 text-red-800">15.0× (Severe)</span></td>
+              <td class="py-3 px-4 text-right"><button class="text-blue-600 font-bold hover:underline text-xs sm:text-sm">Apply</button></td>
+            </tr>
+            <tr class="hover:bg-slate-50 transition cursor-pointer" onclick="setAngle(90.0)">
+              <td class="py-3 px-4 font-bold text-slate-900">75° – 90°</td>
+              <td class="py-3 px-4">Vertical rungs @ 30cm</td>
+              <td class="py-3 px-4">Permanent vertical caged ladders, roof access hatches, fire escapes</td>
+              <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-xs font-bold bg-red-100 text-red-800">18.0× (Maximum)</span></td>
+              <td class="py-3 px-4 text-right"><button class="text-blue-600 font-bold hover:underline text-xs sm:text-sm">Apply</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Clean Professional Footer -->
+  <footer class="w-full bg-white border-t border-slate-200 mt-12 py-6 text-slate-500 text-sm text-center">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <span>Architectural Incline &amp; Stair Ergonomics Explorer &bull; Based on Ernst Neufert Architects' Data</span>
+      <span class="text-xs text-slate-400">Design Code Ref: IBC Chapter 10 &bull; ISO 21542 &bull; Neufert 4th Ed.</span>
+    </div>
+  </footer>
+
+  <!-- Application Logic -->
+  <script>
+    // State
+    let currentAngle = 30.4;
+
+    // DOM References
+    const slopeSlider = document.getElementById('slopeSlider');
+    const angleValueDisplay = document.getElementById('angleValueDisplay');
+    const slopeRatioDisplay = document.getElementById('slopeRatioDisplay');
+    const slopePercentDisplay = document.getElementById('slopePercentDisplay');
+    const stepRatioDisplay = document.getElementById('stepRatioDisplay');
+    const blondelCheckDisplay = document.getElementById('blondelCheckDisplay');
+    const zoneIndicatorTag = document.getElementById('zoneIndicatorTag');
+    const categoryTitle = document.getElementById('categoryTitle');
+    const categoryDescription = document.getElementById('categoryDescription');
+    const designGuidanceText = document.getElementById('designGuidanceText');
+    const scopeRegulationBadge = document.getElementById('scopeRegulationBadge');
+    const energyMultiplierBadge = document.getElementById('energyMultiplierBadge');
+    const energyHighlightText = document.getElementById('energyHighlightText');
+
+    // SVG References
+    const activeInclineVector = document.getElementById('activeInclineVector');
+    const activeVectorHead = document.getElementById('activeVectorHead');
+    const activeSectorPath = document.getElementById('activeSectorPath');
+    const activeAngleSvgLabel = document.getElementById('activeAngleSvgLabel');
+    const stepProfileDrawings = document.getElementById('stepProfileDrawings');
+    const stepProfileDimText = document.getElementById('stepProfileDimText');
+
+    // Tab References
+    const tabStepsBtn = document.getElementById('tabStepsBtn');
+    const tabHandrailBtn = document.getElementById('tabHandrailBtn');
+    const tabStepsContent = document.getElementById('tabStepsContent');
+    const tabHandrailContent = document.getElementById('tabHandrailContent');
+
+    // Standardized Architectural Data Matrix
+    const neufertData = [
+      {
+        maxAngle: 6,
+        title: "Gentle Accessibility Ramps (Flat Ramps)",
+        h: 5,
+        b: 50,
+        zone: "Flat Ramp Zone",
+        effort: 1.0,
+        scope: "Universal Accessibility",
+        desc: "Max slope 1:12 (8.3%) for barrier-free wheelchair travel. Essential for barrier-free access, prams, and wheeled luggage.",
+        guide: "Maximum continuous rise of 760mm between level landings. Minimum clear passage width of 1000–1200mm."
+      },
+      {
+        maxAngle: 10,
+        title: "Medium Ramps with Non-Slip Surface",
+        h: 8,
+        b: 45,
+        zone: "Non-Slip Ramp",
+        effort: 1.8,
+        scope: "Vehicular & Pedestrian",
+        desc: "Gradients between 1:10 (10%) and 1:6 (16.7%). Surfaces demand ribbed concrete broom finish, epoxy broadcast, or serrated treads.",
+        guide: "Prohibited for unattended wheelchair use without intermittent level resting platforms every 6m."
+      },
+      {
+        maxAngle: 24,
+        title: "Steep Ramps & Monumental Exterior Steps",
+        h: 12.5,
+        b: 37.5,
+        zone: "Exterior Civic Steps",
+        effort: 3.2,
+        scope: "Landscape & Civic",
+        desc: "Gradients 1:6 down to 1:2.5. Broad civic stairways with generous treads, offering an unhurried, stately ascent cadence.",
+        guide: "Recommended pairings: 12.5/37.5cm or 14/34cm. Apply a 1% outward wash cross-fall for surface rainwater drainage."
+      },
+      {
+        maxAngle: 35,
+        title: "Standard Domestic Stairs (Golden Ratio)",
+        h: 17,
+        b: 29,
+        zone: "Golden Ergonomic Zone",
+        effort: 7.0,
+        scope: "Standard Building Code",
+        desc: "The architectural standard (25°–35°). Corresponds to natural adult gait pacing satisfying Blondel's rule (2h + b ≈ 63cm).",
+        guide: "Standard house stairs: 17/29cm or 18/27cm. Public gathering buildings: 15/33cm or 16/31cm. Handrail mandatory on both sides if width > 1000mm."
+      },
+      {
+        maxAngle: 45,
+        title: "Steep Domestic, Cellar & Loft Stairs",
+        h: 21,
+        b: 21,
+        zone: "Steep / Loft Stairs",
+        effort: 11.5,
+        scope: "Restricted Access Only",
+        desc: "Incline 36°–45°. Outside standard public comfort codes; induces leg fatigue on ascent and requires careful heel placement on descent.",
+        guide: "Permitted strictly for private mezzanine lofts, boiler cellars, or space-constrained residential retrofits."
+      },
+      {
+        maxAngle: 75,
+        title: "Industrial Step Ladders & Ship's Ladders",
+        h: 25,
+        b: 12,
+        zone: "Industrial Step Ladder",
+        effort: 15.0,
+        scope: "Technical Machinery Access",
+        desc: "Incline 45°–75°. Requires three points of contact. Users frequently descend facing the stair with two-hand grip.",
+        guide: "Minimum tread depth 120mm with heavy serrated grating. Continuous handrails required on both flanks."
+      },
+      {
+        maxAngle: 90,
+        title: "Vertical Fixed Access Ladders (Cat Ladders)",
+        h: 30,
+        b: 0,
+        zone: "Vertical 90° Access",
+        effort: 18.0,
+        scope: "OSHA / Safety Code",
+        desc: "Incline 75°–90°. Structural steel rungs anchored directly into structural masonry or steel frames for maintenance and fire egress.",
+        guide: "Safety cages or fall arrest cable systems mandatory for unbroken vertical heights exceeding 3.0 meters."
+      }
+    ];
+
+    // Helper: Step dimension lookup
+    function getEstimatedStepPair(angle) {
+      if (angle <= 6) return { h: 5, b: 60 };
+      if (angle <= 12) return { h: 10, b: 45 };
+      if (angle <= 20) return { h: 12.5, b: 37.5 };
+      if (angle <= 23) return { h: 14, b: 34 };
+      if (angle <= 26) return { h: 15, b: 33 };
+      if (angle <= 29) return { h: 16, b: 31 };
+      if (angle <= 32) return { h: 17, b: 29 };
+      if (angle <= 36) return { h: 18, b: 27 };
+      if (angle <= 40) return { h: 19, b: 25 };
+      if (angle <= 43) return { h: 20, b: 23 };
+      if (angle <= 48) return { h: 21, b: 21 };
+      if (angle <= 75) return { h: 24, b: 15 };
+      return { h: 30, b: 0 };
+    }
+
+    // Main Update Function
+    function updateApp(angle) {
+      currentAngle = parseFloat(angle);
+      slopeSlider.value = currentAngle;
+      angleValueDisplay.textContent = currentAngle.toFixed(currentAngle % 1 === 0 ? 0 : 1);
+
+      // Trigonometric calculations
+      const rad = (currentAngle * Math.PI) / 180;
+      const tanVal = Math.tan(rad);
+      const percent = (tanVal * 100).toFixed(1);
+      const ratioInv = tanVal > 0 ? (1 / tanVal).toFixed(2) : "0.00";
+
+      slopeRatioDisplay.textContent = currentAngle >= 89.5 ? "Vertical 1:0" : `1 : ${ratioInv}`;
+      slopePercentDisplay.textContent = currentAngle >= 89.5 ? "90° Pure Vertical" : `${percent}% Slope`;
+
+      // Ergonomic Blondel Pair
+      const pair = getEstimatedStepPair(currentAngle);
+      stepRatioDisplay.textContent = currentAngle >= 75 ? "Tubular Rungs" : `${pair.h} / ${pair.b} cm`;
+      
+      const blondel = (2 * pair.h + pair.b);
+      if (currentAngle >= 24 && currentAngle <= 36) {
+        blondelCheckDisplay.textContent = `2h + b = ${blondel} cm (Optimal Comfort Zone)`;
+        blondelCheckDisplay.className = "text-xs text-emerald-600 font-bold";
+      } else if (currentAngle < 24) {
+        blondelCheckDisplay.textContent = `Shallow Stride Cadence (${blondel} cm)`;
+        blondelCheckDisplay.className = "text-xs text-blue-600 font-bold";
+      } else {
+        blondelCheckDisplay.textContent = `2h + b = ${blondel} cm (Steep - High Exertion)`;
+        blondelCheckDisplay.className = "text-xs text-amber-600 font-bold";
+      }
+
+      // Classification Match
+      const matched = neufertData.find(d => currentAngle <= d.maxAngle) || neufertData[neufertData.length - 1];
+
+      categoryTitle.textContent = matched.title;
+      categoryDescription.textContent = matched.desc;
+      designGuidanceText.textContent = matched.guide;
+      zoneIndicatorTag.textContent = matched.zone;
+      scopeRegulationBadge.textContent = matched.scope;
+
+      // Energy Badge
+      energyMultiplierBadge.textContent = `${matched.effort.toFixed(1)}× Flat Walking`;
+      if (matched.effort <= 2) {
+        energyMultiplierBadge.className = "text-xl font-bold px-3 py-1 bg-green-50 text-green-800 rounded-lg border border-green-200";
+        zoneIndicatorTag.className = "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-green-100 text-green-800";
+      } else if (matched.effort <= 7.5) {
+        energyMultiplierBadge.className = "text-xl font-bold px-3 py-1 bg-blue-50 text-blue-800 rounded-lg border border-blue-200";
+        zoneIndicatorTag.className = "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-100 text-blue-800";
+      } else if (matched.effort <= 12) {
+        energyMultiplierBadge.className = "text-xl font-bold px-3 py-1 bg-amber-50 text-amber-800 rounded-lg border border-amber-200";
+        zoneIndicatorTag.className = "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-800";
+      } else {
+        energyMultiplierBadge.className = "text-xl font-bold px-3 py-1 bg-red-50 text-red-800 rounded-lg border border-red-200";
+        zoneIndicatorTag.className = "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-red-100 text-red-800";
+      }
+
+      // SVG Radial Sector & Vector Update
+      const originX = 100;
+      const originY = 320;
+      const radius = 230;
+
+      const endX = originX + radius * Math.cos(rad);
+      const endY = originY - radius * Math.sin(rad);
+
+      activeInclineVector.setAttribute('x2', endX);
+      activeInclineVector.setAttribute('y2', endY);
+      activeVectorHead.setAttribute('cx', endX);
+      activeVectorHead.setAttribute('cy', endY);
+
+      // Arc Sector Fill
+      const pathData = `M ${originX} ${originY} L ${endX} ${endY} A ${radius} ${radius} 0 0 1 ${originX + radius} ${originY} Z`;
+      activeSectorPath.setAttribute('d', pathData);
+
+      // Label Position
+      const midRad = rad / 2;
+      const labelDist = 175;
+      const lx = originX + labelDist * Math.cos(midRad);
+      const ly = originY - labelDist * Math.sin(midRad);
+      activeAngleSvgLabel.setAttribute('x', lx);
+      activeAngleSvgLabel.setAttribute('y', ly);
+      activeAngleSvgLabel.textContent = `${currentAngle.toFixed(1)}°`;
+
+      // Render Dynamic Preview in Box
+      renderMiniStepProfile(pair.h, pair.b, currentAngle);
+    }
+
+    // Mini profile preview rendering
+    function renderMiniStepProfile(h, b, angle) {
+      stepProfileDimText.textContent = angle >= 75 ? `Ladder: &Oslash;30mm Rungs` : `h/b: ${h} / ${b} cm (α: ${angle.toFixed(1)}°)`;
+      
+      let html = '';
+      if (angle >= 75) {
+        html = `
+          <line x1="60" y1="35" x2="60" y2="120" stroke="#0f172a" stroke-width="4" />
+          <line x1="130" y1="35" x2="130" y2="120" stroke="#0f172a" stroke-width="4" />
+          <line x1="60" y1="50" x2="130" y2="50" stroke="#2563eb" stroke-width="3" />
+          <line x1="60" y1="80" x2="130" y2="80" stroke="#2563eb" stroke-width="3" />
+          <line x1="60" y1="110" x2="130" y2="110" stroke="#2563eb" stroke-width="3" />
+          <circle cx="95" cy="80" r="3" fill="#ef4444" />
+        `;
+      } else if (angle <= 10) {
+        const rampY = 110 - Math.tan((angle * Math.PI) / 180) * 140;
+        html = `
+          <polygon points="20,110 160,110 160,${rampY} 20,110" fill="#2563eb" fill-opacity="0.1" />
+          <line x1="20" y1="110" x2="160" y2="${rampY}" stroke="#2563eb" stroke-width="3" />
+          <line x1="20" y1="110" x2="160" y2="110" stroke="#94a3b8" stroke-width="2" />
+          <line x1="50" y1="110" x2="55" y2="100" stroke="#0f172a" stroke-width="1.5" />
+          <line x1="80" y1="110" x2="85" y2="95" stroke="#0f172a" stroke-width="1.5" />
+          <line x1="110" y1="110" x2="115" y2="90" stroke="#0f172a" stroke-width="1.5" />
+        `;
+      } else {
+        const scale = 2.2;
+        const sh = Math.min(Math.max(h * scale, 18), 48);
+        const sb = Math.min(Math.max(b * scale, 22), 65);
+
+        const x0 = 25;
+        const y0 = 115;
+        const x1 = x0 + sb;
+        const y1 = y0;
+        const x2 = x1;
+        const y2 = y1 - sh;
+        const x3 = x2 + sb;
+        const y3 = y2;
+        const x4 = x3;
+        const y4 = y3 - sh;
+
+        html = `
+          <path d="M ${x0} ${y0} L ${x1} ${y1} L ${x2} ${y2} L ${x3} ${y3} L ${x4} ${y4}" fill="none" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" />
+          <circle cx="${x2}" cy="${y2}" r="3" fill="#2563eb" />
+          <circle cx="${x4}" cy="${y4}" r="3" fill="#2563eb" />
+          <line x1="${x1 - 4}" y1="${y1}" x2="${x1 - 4}" y2="${y2}" stroke="#2563eb" stroke-width="1" stroke-dasharray="2 2" />
+          <text x="${x1 - 18}" y="${(y1 + y2) / 2 + 4}" font-size="9" fill="#2563eb" font-weight="bold">${h}</text>
+          <line x1="${x2}" y1="${y2 + 8}" x2="${x3}" y2="${y2 + 8}" stroke="#10b981" stroke-width="1" stroke-dasharray="2 2" />
+          <text x="${(x2 + x3) / 2 - 6}" y="${y2 + 18}" font-size="9" fill="#10b981" font-weight="bold">${b}</text>
+        `;
+      }
+      stepProfileDrawings.innerHTML = html;
+    }
+
+    // Set Angle Helper
+    function setAngle(deg) {
+      updateApp(deg);
+    }
+
+    // Tab switcher
+    function switchDetailTab(tab) {
+      if (tab === 'steps') {
+        tabStepsContent.classList.remove('hidden');
+        tabHandrailContent.classList.add('hidden');
+        tabStepsBtn.className = "px-4 py-2 rounded-lg font-bold text-sm sm:text-base transition bg-white shadow-xs text-blue-600";
+        tabHandrailBtn.className = "px-4 py-2 rounded-lg font-bold text-sm sm:text-base transition text-slate-600 hover:text-slate-900";
+      } else {
+        tabStepsContent.classList.add('hidden');
+        tabHandrailContent.classList.remove('hidden');
+        tabHandrailBtn.className = "px-4 py-2 rounded-lg font-bold text-sm sm:text-base transition bg-white shadow-xs text-blue-600";
+        tabStepsBtn.className = "px-4 py-2 rounded-lg font-bold text-sm sm:text-base transition text-slate-600 hover:text-slate-900";
+      }
+    }
+
+    // Event Listeners
+    slopeSlider.addEventListener('input', (e) => {
+      updateApp(e.target.value);
+    });
+
+    // Boot
+    window.onload = function() {
+      updateApp(30.4);
+    };
+  </script>
+</body>
+</html>
