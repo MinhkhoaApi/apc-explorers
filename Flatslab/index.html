@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thiết kế Sàn Nấm & Sàn Phẳng Không Dầm (Flat Slab Floor Design)</title>
+<meta name="theme-color" content="#c8191e">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff;
+  --paper:#f6f8fa;
+  --ink:#14181f;
+  --mute:#56606d;
+  --line:#d5dbe2;
+  --red:#c8191e;
+  --blue:#0469a8;
+  --bluebg:#e2f0fa;
+  --green:#1d6b3f;
+  --greenbg:#e1f3e8;
+  --warnbg:#fdf0dc;
+  --warn:#b45f06;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:18px/1.6 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(26px,3vw,40px);font-weight:800}
+h2{font-size:24px;font-weight:700;color:var(--ink)}
+h3{font-size:19px;font-weight:700;color:var(--blue);margin-top:14px;margin-bottom:8px}
+p{margin:0 0 14px}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:1400px;margin:0 auto;padding:0 clamp(16px,3vw,36px)}
+header{border-bottom:6px solid var(--red);padding:24px 0 20px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:85ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:14px;font-weight:600}
+.flag{display:inline-block;font-size:13px;font-weight:bold;background:var(--warnbg);color:var(--warn);border-radius:4px;padding:1px 6px;margin-left:4px}
+.flag.ok{background:var(--greenbg);color:var(--green)}
+
+nav.tabs{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+  gap:8px;
+  padding:14px clamp(12px,3vw,36px);
+  border-bottom:2px solid var(--line);
+  counter-reset:tb;
+  background:var(--paper);
+}
+nav.tabs button{
+  counter-increment:tb;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  text-align:left;
+  font:700 13px/1.3 Arial,sans-serif;
+  text-transform:uppercase;
+  letter-spacing:.02em;
+  color:var(--ink);
+  background:var(--bg);
+  border:2px solid var(--line);
+  border-left:5px solid var(--blue);
+  border-radius:8px;
+  padding:10px 12px;
+  min-height:50px;
+  cursor:pointer;
+  box-shadow:0 1px 2px rgba(0,0,0,.05);
+  transition:all .15s ease;
+}
+nav.tabs button::before{
+  content:counter(tb,decimal-leading-zero);
+  flex:none;
+  font-size:13px;
+  font-weight:800;
+  color:var(--mute);
+}
+nav.tabs button:hover{background:var(--bluebg);transform:translateY(-1px)}
+nav.tabs button[aria-selected=true]{
+  background:var(--red);
+  border-color:var(--red);
+  color:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.15);
+}
+nav.tabs button[aria-selected=true]::before{color:#fff}
+
+section.tab{display:none;padding:28px 0 48px}
+section.tab.on{display:block}
+.lead{max-width:90ch;color:var(--mute);font-size:1.05em;margin-bottom:20px}
+
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin:12px 0 16px}
+.k{border:1px solid var(--line);border-top:5px solid var(--red);border-radius:8px;padding:12px 14px;background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.k b{display:block;font-size:22px;line-height:1.2;color:var(--ink)}
+.k span{display:block;font-size:14px;font-weight:600;margin-top:2px}
+.k i{display:block;font-size:12px;color:var(--mute);font-style:normal}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:16px}
+
+.fig{margin:0;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fbfcfd}
+.fig svg{width:100%;height:auto;display:block}
+.sl{font:600 13px Arial,sans-serif;fill:#14181f}
+figcaption,p.cap{font-size:.8em;font-style:italic;color:var(--mute);margin-top:8px}
+
+.tbl-wrap{overflow-x:auto;margin:14px 0}
+table.c-table{width:100%;border-collapse:collapse;font-size:15px;background:var(--bg);text-align:left}
+table.c-table th,table.c-table td{border:1px solid var(--line);padding:10px 12px}
+table.c-table th{background:var(--paper);font-weight:700;color:var(--ink)}
+table.c-table tr:hover td{background:var(--bluebg)}
+
+.box{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px;background:var(--paper)}
+.box label{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:15px}
+.box input[type=range]{width:100%;accent-color:var(--blue);margin-top:6px}
+.box select,.box input[type=number]{font:inherit;font-size:15px;width:100%;padding:7px;margin-top:6px;border:1px solid var(--line);border-radius:6px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+button.chip-btn{cursor:pointer;font:700 13px Arial,sans-serif;color:var(--ink);border:1px solid var(--line);background:var(--bg);padding:6px 12px;border-radius:6px;transition:all .1s}
+button.chip-btn[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.st{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg)}
+.st small{display:block;font-size:13px;color:var(--mute)}
+.st strong{font-size:19px;color:var(--blue);display:block;margin-top:2px}
+ul.checks{list-style:none;padding:0;margin:12px 0 0;font-size:15px}
+ul.checks li{padding:8px 12px;border-radius:6px;margin-bottom:6px;line-height:1.4}
+ul.checks li.ok{background:var(--greenbg);color:var(--green)}
+ul.checks li.bad{background:#fde5e5;color:var(--red)}
+ul.checks li.wn{background:var(--warnbg);color:var(--warn)}
+
+.pflow{list-style:none;counter-reset:f;margin:0;padding:0;display:grid;gap:10px}
+.pflow li{counter-increment:f;display:grid;grid-template-columns:40px 1fr auto;column-gap:12px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px;background:var(--bg)}
+.pflow li::before{content:counter(f,decimal-leading-zero);grid-row:span 2;width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;font:800 15px Arial;display:flex;align-items:center;justify-content:center}
+.pflow li b{color:var(--ink);font-size:16px;grid-column:2}
+.pflow li span{grid-column:2;color:var(--mute)}
+.pflow li a{grid-column:3;grid-row:1/span 2;font-weight:700;cursor:pointer}
+
+footer{border-top:1px solid var(--line);background:var(--paper);padding:24px 0;font-size:15px;color:var(--mute)}
+.toTop{position:fixed;right:20px;bottom:20px;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 13px Arial,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}
+
+@media(max-width:850px){
+  .two{grid-template-columns:1fr}
+  nav.tabs{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="wrap">
+  <h1>Hướng Dẫn Kỹ Thuật & Thiết Kế Kết Cấu Sàn Nấm (Flat Slabs)</h1>
+  <p>Giải pháp sàn bê tông cốt thép toàn khối không dầm: Phân loại, phân tích ưu nhược điểm, cơ chế phá hoại chọc thủng (punching shear), độ võng dải giữa và công cụ tính toán tương tác chuẩn TCVN 5574:2018 & ACI 318.</p>
+  <div class="chips">
+    <span class="chip">TCVN 5574:2018 (Bê tông cốt thép)</span>
+    <span class="chip">ACI 318-19 (Flat Plate & Flat Slab)</span>
+    <span class="chip">Eurocode 2 (EN 1992-1-1)</span>
+    <span class="chip">Kiểm tra Chọc thủng (Punching Shear)</span>
+    <span class="chip">Phương pháp Khung Tương đương (EFM)</span>
+  </div>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Nội dung chuyên đề sàn nấm">
+ <button role="tab" data-tab="tab-overview" aria-selected="true">Tổng quan & Khái niệm</button>
+ <button role="tab" data-tab="tab-types" aria-selected="false">Phân loại Sàn Nấm</button>
+ <button role="tab" data-tab="tab-pros-cons" aria-selected="false">Ưu & Nhược Điểm</button>
+ <button role="tab" data-tab="tab-punching" aria-selected="false">Cơ Chế Chọc Thủng</button>
+ <button role="tab" data-tab="tab-strips" aria-selected="false">Dải Cột & Dải Giữa (Strips)</button>
+ <button role="tab" data-tab="tab-calculator" aria-selected="false">Bảng Tính Sơ Bộ Tiết Diện</button>
+ <button role="tab" data-tab="tab-detailing" aria-selected="false">Cấu Tạo Thép & Chống Cắt</button>
+ <button role="tab" data-tab="tab-audit" aria-selected="false">Kiểm Soát Rủi Ro & Lỗ Mở</button>
+</nav>
+
+<!-- TAB 1: TỔNG QUAN -->
+<section class="tab on" id="tab-overview" role="tabpanel">
+ <div class="wrap">
+  <h2>Tổng Quan Về Kết Cấu Sàn Phẳng Không Dầm</h2>
+  <p class="lead">Sàn nấm (Flat Slab / Flat Plate) là hệ kết cấu sàn bê tông cốt thép làm việc hai phương truyền tải trực tiếp lực đứng vào cột đỡ mà không thông qua hệ dầm và dầm phụ thông thường.</p>
+
+  <div class="kgrid">
+   <div class="k"><b>$L/30 \div L/36$</b><span>Chiều dày bản sàn ($h_s$)</span><i>Sơ bộ theo khẩu độ nhịp</i></div>
+   <div class="k"><b>≥ 150 mm</b><span>Chiều dày tối thiểu</span><i>Theo quy định ACI 318</i></div>
+   <div class="k"><b>$u_0 = d/2$</b><span>Chu vi chọc thủng</span><i>Mặt cắt nguy hiểm quanh cột</i></div>
+   <div class="k"><b>≥ B25 / B30</b><span>Cấp độ bền bê tông</span><i>Kháng uốn và chống cắt nón</i></div>
+   <div class="k"><b>Tiết kiệm ~10%</b><span>Chiều cao công trình</span><i>Tối ưu hóa khối xây, ME</i></div>
+   <div class="k"><b>$f_{max} \le L/250$</b><span>Võng dải giữa (Middle)</span><i>Kiểm soát trạng thái GH II</i></div>
+  </div>
+
+  <div class="two">
+    <div class="fig">
+      <h3>Mô Phỏng 3D Hệ Khung Nhà Sử Dụng Sàn Phẳng</h3>
+      <svg viewBox="0 0 540 340" role="img" aria-label="Mô phỏng 3D kết cấu nhà sàn phẳng">
+        <rect width="540" height="340" fill="#f8fafc" rx="8"/>
+        <!-- Móng đài -->
+        <polygon points="50,290 120,320 220,320 150,290" fill="#d5dbe2" stroke="#14181f" stroke-width="1.5"/>
+        <polygon points="200,290 270,320 370,320 300,290" fill="#d5dbe2" stroke="#14181f" stroke-width="1.5"/>
+        <polygon points="350,290 420,320 520,320 450,290" fill="#d5dbe2" stroke="#14181f" stroke-width="1.5"/>
+
+        <!-- Tầng trệt (Sàn đáy) -->
+        <polygon points="40,280 140,305 480,305 380,280" fill="#e2f0fa" stroke="#0469a8" stroke-width="2"/>
+
+        <!-- Cột tầng 1 -->
+        <rect x="70" y="190" width="14" height="90" fill="#56606d"/>
+        <rect x="220" y="190" width="14" height="90" fill="#56606d"/>
+        <rect x="370" y="190" width="14" height="90" fill="#56606d"/>
+        <rect x="170" y="210" width="14" height="90" fill="#14181f"/>
+        <rect x="320" y="210" width="14" height="90" fill="#14181f"/>
+        <rect x="470" y="210" width="14" height="90" fill="#14181f"/>
+
+        <!-- Cầu thang bộ giữa nhịp -->
+        <line x1="280" y1="280" x2="330" y2="200" stroke="#c8191e" stroke-width="4"/>
+        <line x1="330" y1="200" x2="350" y2="200" stroke="#c8191e" stroke-width="4"/>
+        <line x1="350" y1="200" x2="400" y2="120" stroke="#c8191e" stroke-width="4"/>
+
+        <!-- Sàn tầng 2 -->
+        <polygon points="40,190 140,215 480,215 380,190" fill="#e2f0fa" stroke="#0469a8" stroke-width="2.5"/>
+
+        <!-- Cột tầng 2 -->
+        <rect x="70" y="100" width="14" height="90" fill="#56606d"/>
+        <rect x="220" y="100" width="14" height="90" fill="#56606d"/>
+        <rect x="370" y="100" width="14" height="90" fill="#56606d"/>
+        <rect x="170" y="120" width="14" height="90" fill="#14181f"/>
+        <rect x="320" y="120" width="14" height="90" fill="#14181f"/>
+        <rect x="470" y="120" width="14" height="90" fill="#14181f"/>
+
+        <!-- Sàn mái (Tầng 3) -->
+        <polygon points="40,100 140,125 480,125 380,100" fill="#dfe7ef" stroke="#0469a8" stroke-width="2.5"/>
+        <text x="260" y="90" text-anchor="middle" font-size="13" font-weight="bold" fill="#0469a8">MẶT SÀN PHẲNG (KHÔNG DẦM CHIẾU)</text>
+      </svg>
+      <figcaption>Sơ đồ tổng thể không gian nhà nhiều tầng sử dụng sàn phẳng không dầm kết hợp thang bộ.</figcaption>
+    </div>
+
+    <div>
+      <h3>Quy Trình 6 Bước Thiết Kế Sàn Nấm</h3>
+      <ol class="pflow">
+       <li><b>Xác định tải trọng & Nhịp</b><span>Tĩnh tải hoàn thiện $g_k$, hoạt tải sử dụng $p_k$, nhịp hai phương $L_x, L_y$</span></li>
+       <li><b>Lựa chọn phương án sàn</b><span>Chọn sàn phẳng (Flat Plate), mũ cột (Column Head) hay bản phóng (Drop Panel)</span><a data-go="tab-types">→ Phân loại</a></li>
+       <li><b>Sơ bộ chiều dày sàn $h_s$</b><span>Khống chế độ võng theo tỷ lệ $L/h$ và điều kiện nứt theo TCVN 5574:2018</span><a data-go="tab-calculator">→ Tính ngay</a></li>
+       <li><b>Kiểm tra chọc thủng (Punching)</b><span>Kiểm tra ứng suất cắt nón quanh chu vi nguy hiểm $u_0 = d/2$ cách mép cột</span><a data-go="tab-punching">→ Cơ chế</a></li>
+       <li><b>Phân tích nội lực dải sàn</b><span>Chia dải cột (Column Strip) và dải giữa (Middle Strip) theo DDM hoặc EFM</span><a data-go="tab-strips">→ Dải sàn</a></li>
+       <li><b>Bố trí cốt thép & Chống nứt</b><span>Thép chịu uốn trên/dưới, thép đai chọc thủng hoặc con cóc chống cắt</span><a data-go="tab-detailing">→ Bố trí thép</a></li>
+      </ol>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- TAB 2: PHÂN LOẠI -->
+<section class="tab" id="tab-types" role="tabpanel">
+ <div class="wrap">
+  <h2>4 Dạng Hình Học Của Sàn Nấm & Sàn Phẳng</h2>
+  <p class="lead">Tùy thuộc vào nhịp cột, độ lớn tải trọng và yêu cầu không gian cơ điện MEP, kết cấu sàn phẳng được chia thành 4 dạng hình thái chính.</p>
+
+  <div class="two">
+    <div class="fig">
+      <h3>Sơ Đồ Phân Loại Tiết Diện Đầu Cột Sàn Nấm</h3>
+      <svg viewBox="0 0 540 360" role="img" aria-label="4 dạng sàn phẳng và đầu cột">
+        <rect width="540" height="360" fill="#f8fafc" rx="8"/>
+        
+        <!-- 1. Flat Plate -->
+        <g transform="translate(10, 10)">
+          <rect x="10" y="20" width="230" height="18" fill="#e2f0fa" stroke="#0469a8" stroke-width="2"/>
+          <rect x="115" y="38" width="20" height="90" fill="#56606d"/>
+          <text x="125" y="145" text-anchor="middle" font-size="13" font-weight="bold">1. Sàn phẳng (Flat Plate)</text>
+          <text x="125" y="160" text-anchor="middle" font-size="11" fill="#56606d">Không mũ, không bản phóng (Nhịp ≤ 6m)</text>
+        </g>
+
+        <!-- 2. Flat Slab with Drop Panels -->
+        <g transform="translate(280, 10)">
+          <rect x="10" y="20" width="230" height="18" fill="#e2f0fa" stroke="#0469a8" stroke-width="2"/>
+          <rect x="85" y="38" width="80" height="16" fill="#0469a8" opacity=".8"/>
+          <rect x="115" y="54" width="20" height="74" fill="#56606d"/>
+          <text x="125" y="145" text-anchor="middle" font-size="13" font-weight="bold">2. Sàn có bản phóng (Drop Panel)</text>
+          <text x="125" y="160" text-anchor="middle" font-size="11" fill="#56606d">Tăng chiều dày quanh cột, chống chọc thủng</text>
+        </g>
+
+        <!-- 3. Flat Slab with Column Head -->
+        <g transform="translate(10, 185)">
+          <rect x="10" y="20" width="230" height="18" fill="#e2f0fa" stroke="#0469a8" stroke-width="2"/>
+          <polygon points="115,80 85,38 165,38 135,80" fill="#b45f06" opacity=".8"/>
+          <rect x="115" y="80" width="20" height="50" fill="#56606d"/>
+          <text x="125" y="145" text-anchor="middle" font-size="13" font-weight="bold">3. Sàn có mũ cột (Column Head)</text>
+          <text x="125" y="160" text-anchor="middle" font-size="11" fill="#56606d">Mũ xòe 45° mở rộng diện tích đỡ</text>
+        </g>
+
+        <!-- 4. With Drop Panel & Column Head -->
+        <g transform="translate(280, 185)">
+          <rect x="10" y="20" width="230" height="18" fill="#e2f0fa" stroke="#0469a8" stroke-width="2"/>
+          <rect x="80" y="38" width="90" height="14" fill="#0469a8" opacity=".8"/>
+          <polygon points="115,80 95,52 155,52 135,80" fill="#b45f06" opacity=".8"/>
+          <rect x="115" y="80" width="20" height="50" fill="#56606d"/>
+          <text x="125" y="145" text-anchor="middle" font-size="13" font-weight="bold">4. Kết hợp Bản phóng & Mũ cột</text>
+          <text x="125" y="160" text-anchor="middle" font-size="11" fill="#56606d">Tải trọng nặng, nhà kho / xưởng công nghiệp</text>
+        </g>
+      </svg>
+      <figcaption>Hình thái chi tiết 4 loại cấu tạo liên kết cột - sàn theo ACI 318 & tiêu chuẩn kết cấu.</figcaption>
+    </div>
+
+    <div>
+      <div class="tbl-wrap">
+        <table class="c-table">
+          <thead>
+            <tr><th>Loại hình sàn</th><th>Khẩu độ nhịp ($L$)</th><th>Tải trọng sử dụng</th><th>Đặc điểm ứng dụng</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Flat Plate (Sàn phẳng đơn)</strong></td>
+              <td>$L \le 6.5\text{ m}$</td>
+              <td>Nhẹ - Trung bình ($q \le 3\text{ kN/m}^2$)</td>
+              <td>Cốp pha đơn giản nhất, mặt trần phẳng đẹp, chung cư cao cấp, văn phòng.</td>
+            </tr>
+            <tr>
+              <td><strong>Drop Panel (Bản phóng)</strong></td>
+              <td>$L = 6.0 \div 9.0\text{ m}$</td>
+              <td>Trung bình - Nặng ($q \ge 5\text{ kN/m}^2$)</td>
+              <td>Tăng cứng mômen âm đầu cột, chống chọc thủng vượt trội, bãi đỗ xe ngầm.</td>
+            </tr>
+            <tr>
+              <td><strong>Column Head (Mũ cột)</strong></td>
+              <td>$L = 6.0 \div 10.0\text{ m}$</td>
+              <td>Tải trọng rất nặng</td>
+              <td>Giảm nhịp thông thủy tính toán, tăng chu vi cắt; cốp pha đầu cột gia công phức tạp.</td>
+            </tr>
+            <tr>
+              <td><strong>Drop Panel + Column Head</strong></td>
+              <td>$L \ge 9.0\text{ m}$</td>
+              <td>Cực nặng ($q > 10\text{ kN/m}^2$)</td>
+              <td>Áp dụng cho sàn kho chứa hàng nặng, silo công nghiệp chịu tải động lớn.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- TAB 3: ƯU & NHƯỢC ĐIỂM -->
+<section class="tab" id="tab-pros-cons" role="tabpanel">
+ <div class="wrap">
+  <h2>Phân Tích Ưu & Nhược Điểm Kết Cấu Sàn Nấm</h2>
+  <p class="lead">Đánh giá toàn diện trên góc độ chi phí xây dựng, kiến trúc, bố trí hệ thống cơ điện (MEP) và hạn chế vận hành kết cấu.</p>
+
+  <div class="two">
+    <div class="box" style="border-left:5px solid var(--green)">
+      <h3 style="color:var(--green)">ƯU ĐIỂM (ADVANTAGES)</h3>
+      <ul style="padding-left:20px;margin:8px 0;font-size:15px">
+        <li><strong>Linh hoạt bố trí vách ngăn (Room Layout Flexibility):</strong> Vì trần hoàn toàn phẳng, tường ngăn nhẹ có thể bố trí hoặc dỡ bỏ tái cấu trúc ở bất kỳ vị trí nào mà không phụ thuộc lưới dầm.</li>
+        <li><strong>Bỏ trần giả thạch cao (Omission of False Ceiling):</strong> Bề mặt phẳng nhẵn cho phép sơn bả trực tiếp đáy sàn, tiết kiệm chi phí hoàn thiện nội thất.</li>
+        <li><strong>Giảm chiều cao công trình (Reduced Building Height):</strong> Không có chiều cao dầm ($350 \div 600\text{ mm}$), giảm được $200 \div 300\text{ mm}$ mỗi tầng. Với tòa nhà 30 tầng, tiết kiệm được chiều cao tương đương 2-3 tầng nhà, giảm tải trọng gió và động đất.</li>
+        <li><strong>Tiết kiệm ~10% khối lượng kết cấu đứng:</strong> Giảm chiều cao cột, vách thang máy và giảm tải trọng móng.</li>
+        <li><strong>Cốp pha bàn bay cực nhanh (Flying Table Formwork):</strong> Thi công ván khuôn dạng tấm lớn không có mép dầm, chu kỳ thi công rút ngắn xuống còn 4-5 ngày/sàn.</li>
+        <li><strong>Lắp đặt MEP & Sprinkler cực kỳ dễ dàng:</strong> Đường ống cấp thoát nước, thông gió HVAC và đầu phun sprinkler PCCC chạy thẳng tắp sát đáy sàn, không cần uốn cong vòng qua đáy dầm.</li>
+      </ul>
+    </div>
+
+    <div class="box" style="border-left:5px solid var(--red)">
+      <h3 style="color:var(--red)">NHƯỢC ĐIỂM (DISADVANTAGES)</h3>
+      <ul style="padding-left:20px;margin:8px 0;font-size:15px">
+        <li><strong>Khẩu độ nhịp hạn chế (Medium Span Length):</strong> Với sàn phẳng bê tông thường (không ứng suất trước), nhịp kinh tế chỉ dừng lại ở $6 \div 7.5\text{ m}$. Nếu nhịp lớn hơn, độ võng và khối lượng bê tông tăng rất nhanh.</li>
+        <li><strong>Nguy cơ chọc thủng đột ngột (Punching Shear Hazard):</strong> Phá hoại dòn nón cắt quanh cột xảy ra tức thì mà không có dấu hiệu cảnh báo trước.</li>
+        <li><strong>Không phù hợp đỡ tường xây gạch đặc giòn:</strong> Độ võng sàn dải giữa có thể gây nứt tách các khối tường gạch đất sét nung xây trực tiếp bên trên. Khuyến khích dùng vách thạch cao/bê tông nhẹ ALC.</li>
+        <li><strong>Chiều dày bản sàn lớn hơn:</strong> Bản sàn phải dày $180 \div 250\text{ mm}$ (so với $100 \div 130\text{ mm}$ của sàn dầm truyền thống), dẫn đến tăng thể tích bê tông sàn.</li>
+        <li><strong>Bản phóng (Drop Panel) xung đột ống gió lớn:</strong> Nếu sử dụng bản phóng thả xuống $100 \div 150\text{ mm}$, sẽ làm cản trở ống gió HVAC đi sát trục cột.</li>
+      </ul>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- TAB 4: CƠ CHẾ CHỌC THỦNG -->
+<section class="tab" id="tab-punching" role="tabpanel">
+ <div class="wrap">
+  <h2>Cơ Chế Phá Hoại Chọc Thủng (Punching Shear)</h2>
+  <p class="lead">Hiện tượng ứng suất kéo chính vượt quá cường độ chịu kéo của bê tông hình thành mặt nón trượt xiên quanh đầu cột.</p>
+
+  <div class="two">
+    <div class="fig">
+      <h3>Sơ Đồ Mặt Cắt Nón Chọc Thủng & Chu Vi Tính Toán ($u_0$)</h3>
+      <svg viewBox="0 0 540 330" role="img" aria-label="Mô phỏng cơ chế phá hoại chọc thủng sàn">
+        <rect width="540" height="330" fill="#f8fafc" rx="8"/>
+        
+        <!-- Bàn sàn phẳng -->
+        <rect x="40" y="80" width="460" height="40" fill="#e2f0fa" stroke="#14181f" stroke-width="2"/>
+        <text x="60" y="70" font-size="12" fill="#56606d" font-weight="bold">Chiều dày bản sàn hs</text>
+        <line x1="40" y1="80" x2="40" y2="120" stroke="#b45f06" stroke-width="2"/>
+        <text x="25" y="105" font-size="12" fill="#b45f06">h</text>
+
+        <!-- Thân cột đỡ -->
+        <rect x="230" y="120" width="80" height="150" fill="#56606d"/>
+        <text x="270" y="200" text-anchor="middle" fill="#fff" font-weight="bold" font-size="14">CỘT ĐỠ</text>
+        <line x1="230" y1="280" x2="310" y2="280" stroke="#14181f" stroke-width="2"/>
+        <text x="270" y="300" text-anchor="middle" font-size="12" font-weight="bold">Kích thước c</text>
+
+        <!-- Nón phá hoại chọc thủng góc ~35-45 độ -->
+        <polygon points="170,80 230,120 310,120 370,80" fill="#c8191e" opacity=".35"/>
+        <line x1="170" y1="80" x2="230" y2="120" stroke="#c8191e" stroke-width="3" stroke-dasharray="6 3"/>
+        <line x1="370" y1="80" x2="310" y2="120" stroke="#c8191e" stroke-width="3" stroke-dasharray="6 3"/>
+        <text x="135" y="115" font-size="12" fill="#c8191e" font-weight="bold">Vết nứt xiên 45°</text>
+
+        <!-- Vị trí tiết diện tới hạn cách d/2 -->
+        <line x1="200" y1="50" x2="200" y2="140" stroke="#0469a8" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <line x1="340" y1="50" x2="340" y2="140" stroke="#0469a8" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <text x="270" y="45" text-anchor="middle" font-size="12" fill="#0469a8" font-weight="bold">Chu vi nguy hiểm cách mép cột d/2 (ACI 318)</text>
+      </svg>
+      <figcaption>Mặt cắt nón trượt xiên khi xảy ra chọc thủng quanh cột đỡ.</figcaption>
+    </div>
+
+    <div>
+      <div class="box">
+        <h3>Điều Kiện Kiểm Tra Theo TCVN 5574:2018</h3>
+        <p>Khả năng chống chọc thủng của bê tông trên tiết diện tính toán nguy hiểm phải thỏa mãn:</p>
+        <div style="background:#fff;padding:10px;border-radius:6px;border:1px solid var(--line);font-weight:bold;color:var(--blue)">
+          $$F \le F_{b,ult} = R_{bt} \cdot A_b + 0.8 \cdot R_{sw} \cdot A_{sw}$$
+        </div>
+        <ul style="padding-left:20px;margin:10px 0;font-size:14px">
+          <li>$F$: Lực nén tập trung chọc thủng tính toán (tổng phản lực đầu cột trừ tải trọng phân bố trong diện nón cắt).</li>
+          <li>$R_{bt}$: Cường độ chịu kéo tính toán của bê tông.</li>
+          <li>$A_b = u_m \cdot h_0$: Diện tích tiết diện bê tông chọc thủng ($u_m$ là chu vi trung bình của hình tháp nón, $h_0$ là chiều cao làm việc của bản).</li>
+          <li>$A_{sw}$: Diện tích cốt thép đai/thanh xiên chống chọc thủng cắt qua mặt trượt nón.</li>
+        </ul>
+      </div>
+      <p class="cap">Nếu $F > R_{bt} \cdot A_b$, giải pháp thiết kế là: tăng bề dày sàn, thêm bản phóng (drop panel), tăng tiết diện cột hoặc bố trí hệ đai thép chọc thủng (Shear Stud Rails).</p>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- TAB 5: PHÂN CHIA DẢI CỘT & DẢI GIỮA -->
+<section class="tab" id="tab-strips" role="tabpanel">
+ <div class="wrap">
+  <h2>Phân Chia Dải Cột (Column Strip) & Dải Giữa (Middle Strip)</h2>
+  <p class="lead">Nguyên lý phân chia ô sàn theo Phương Pháp Thiết Kế Trực Tiếp (DDM) và Phương Pháp Khung Tương Đương (EFM).</p>
+
+  <div class="two">
+    <div class="fig">
+      <h3>Sơ Đồ Phân Dải Bản Sàn Hai Phương</h3>
+      <svg viewBox="0 0 540 340" role="img" aria-label="Phân chia dải cột và dải giữa sàn phẳng">
+        <rect width="540" height="340" fill="#f8fafc" rx="8"/>
+        
+        <!-- Cột 4 góc -->
+        <rect x="50" y="30" width="30" height="30" fill="#14181f"/>
+        <rect x="460" y="30" width="30" height="30" fill="#14181f"/>
+        <rect x="50" y="270" width="30" height="30" fill="#14181f"/>
+        <rect x="460" y="270" width="30" height="30" fill="#14181f"/>
+
+        <!-- Dải cột trên (Column Strip) -->
+        <rect x="50" y="30" width="440" height="60" fill="#0469a8" opacity=".2"/>
+        <text x="270" y="65" text-anchor="middle" font-size="12" font-weight="bold" fill="#0469a8">DẢI CỘT (COLUMN STRIP) = L/2</text>
+
+        <!-- Dải giữa (Middle Strip) -->
+        <rect x="50" y="90" width="440" height="150" fill="#1d6b3f" opacity=".15"/>
+        <text x="270" y="170" text-anchor="middle" font-size="14" font-weight="bold" fill="#1d6b3f">DẢI GIỮA (MIDDLE STRIP) = L/2</text>
+
+        <!-- Dải cột dưới (Column Strip) -->
+        <rect x="50" y="240" width="440" height="60" fill="#0469a8" opacity=".2"/>
+        <text x="270" y="275" text-anchor="middle" font-size="12" font-weight="bold" fill="#0469a8">DẢI CỘT (COLUMN STRIP) = L/2</text>
+
+        <!-- Đường trục tim cột -->
+        <line x1="65" y1="20" x2="65" y2="310" stroke="#c8191e" stroke-dasharray="6 4" stroke-width="1.5"/>
+        <line x1="475" y1="20" x2="475" y2="310" stroke="#c8191e" stroke-dasharray="6 4" stroke-width="1.5"/>
+        <text x="270" y="25" text-anchor="middle" font-size="12" fill="#c8191e">Khẩu độ nhịp nhịp L</text>
+      </svg>
+      <figcaption>Dải cột có bề rộng bằng $L/4$ mỗi bên trục tim; dải giữa chiếm phần còn lại ở trung tâm ô bản.</figcaption>
+    </div>
+
+    <div>
+      <div class="tbl-wrap">
+        <table class="c-table">
+          <thead>
+            <tr><th>Vị trí phân bố mômen</th><th>Tỷ lệ mômen dải cột (Column Strip)</th><th>Tỷ lệ mômen dải giữa (Middle Strip)</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Mômen âm tại gối tựa (Đầu cột)</strong></td>
+              <td><strong>$75\% \div 80\%$</strong> (Tập trung thép gối chống nứt và cắt)</td>
+              <td>$20\% \div 25\%$ (Thép âm phân bố cấu tạo)</td>
+            </tr>
+            <tr>
+              <td><strong>Mômen dương tại nhịp (Giữa ô sàn)</strong></td>
+              <td>$55\% \div 60\%$</td>
+              <td><strong>$40\% \div 45\%$</strong> (Kiểm soát nghiêm ngặt độ võng dài hạn)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cap"><strong>Nhận xét quan trọng:</strong> Vì độ cứng dải cột rất lớn nên phần lớn mômen âm tập trung về đầu cột. Đây là lý do cốt thép lớp trên của sàn nấm phải bố trí dày đặc xung quanh cột.</p>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- TAB 6: BẢNG TÍNH THỜI GIAN THỰC -->
+<section class="tab" id="tab-calculator" role="tabpanel">
+ <div class="wrap">
+  <h2>Công Cụ Tính Toán & Sơ Bộ Sàn Phẳng Tương Tác</h2>
+  <p class="lead">Nhập kích thước nhịp và tải trọng để ước lượng tự động: Chiều dày bản sàn, kích thước bản phóng, lực chọc thủng sơ bộ và kiểm tra độ võng.</p>
+
+  <div class="two">
+    <div>
+      <div class="box">
+        <label for="spanL">Khẩu độ nhịp cột dài nhất $L$ (m): <b id="spanLv">6.6 m</b></label>
+        <input type="range" id="spanL" min="4.0" max="10.0" step="0.2" value="6.6">
+      </div>
+
+      <div class="box">
+        <label for="liveQ">Hoạt tải sử dụng $p_k$ (kN/m²): <b id="liveQv">3.0 kN/m²</b></label>
+        <input type="range" id="liveQ" min="1.5" max="10.0" step="0.5" value="3.0">
+      </div>
+
+      <div class="box">
+        <label for="colSize">Kích thước tiết diện cột vuông $c$ (mm): <b id="colSizeV">500 mm</b></label>
+        <input type="range" id="colSize" min="300" max="900" step="50" value="500">
+      </div>
+
+      <div class="box">
+        <label>Phương án cấu tạo sàn</label>
+        <div class="row" id="slabOpt">
+          <button class="chip-btn" data-opt="plate">Flat Plate (Sàn phẳng)</button>
+          <button class="chip-btn" data-opt="drop">Drop Panel (Có bản phóng)</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="stats" id="calcOutputs"></div>
+      <ul class="checks" id="calcChecks"></ul>
+
+      <div class="fig" style="margin-top:16px">
+        <svg id="calcSvgDetail" viewBox="0 0 540 240" role="img" aria-label="Hình vẽ chi tiết tiết diện tính toán"></svg>
+        <figcaption>Chi tiết mặt cắt tỷ lệ thực theo thông số tính toán.</figcaption>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- TAB 7: CẤU TẠO THÉP & CHỐNG CẮT -->
+<section class="tab" id="tab-detailing" role="tabpanel">
+ <div class="wrap">
+  <h2>Cấu Tạo Cốt Thép & Giải Pháp Kháng Chọc Thủng</h2>
+  <p class="lead">Các giải pháp gia cường cơ học khi bê tông không đủ khả năng chịu lực cắt chọc thủng.</p>
+
+  <div class="two">
+    <div class="fig">
+      <h3>Các Giải Pháp Đặt Thép Chống Chọc Thủng (Shear Reinforcement)</h3>
+      <svg viewBox="0 0 540 320" role="img" aria-label="Các hệ cốt thép chống chọc thủng">
+        <rect width="540" height="320" fill="#f8fafc" rx="8"/>
+        
+        <!-- Hình a: Đai thép con cóc / đai kín -->
+        <g transform="translate(10, 10)">
+          <rect x="10" y="20" width="240" height="50" fill="#e2f0fa" stroke="#14181f" stroke-width="2"/>
+          <rect x="110" y="70" width="40" height="60" fill="#56606d"/>
+          <!-- Đai cùm -->
+          <line x1="70" y1="26" x2="70" y2="64" stroke="#c8191e" stroke-width="3"/>
+          <line x1="90" y1="26" x2="90" y2="64" stroke="#c8191e" stroke-width="3"/>
+          <line x1="170" y1="26" x2="170" y2="64" stroke="#c8191e" stroke-width="3"/>
+          <line x1="190" y1="26" x2="190" y2="64" stroke="#c8191e" stroke-width="3"/>
+          <text x="130" y="145" text-anchor="middle" font-size="12" font-weight="bold">a. Cốt đai kín / Con cóc</text>
+        </g>
+
+        <!-- Hình b: Thanh chốt dập đầu (Shear Stud Rails) -->
+        <g transform="translate(280, 10)">
+          <rect x="10" y="20" width="240" height="50" fill="#e2f0fa" stroke="#14181f" stroke-width="2"/>
+          <rect x="110" y="70" width="40" height="60" fill="#56606d"/>
+          <!-- Ray thanh chốt -->
+          <line x1="60" y1="65" x2="100" y2="65" stroke="#0469a8" stroke-width="4"/>
+          <line x1="70" y1="65" x2="70" y2="28" stroke="#0469a8" stroke-width="3"/>
+          <circle cx="70" cy="27" r="4" fill="#0469a8"/>
+          <line x1="90" y1="65" x2="90" y2="28" stroke="#0469a8" stroke-width="3"/>
+          <circle cx="90" cy="27" r="4" fill="#0469a8"/>
+          <text x="130" y="145" text-anchor="middle" font-size="12" font-weight="bold">b. Ray neo nấm (Shear Studs)</text>
+        </g>
+
+        <text x="270" y="195" text-anchor="middle" font-size="13" font-weight="bold" fill="#0469a8">Cốt Thép Chống Sụp Đổ Liên Tục (Integrity Steel)</text>
+        <line x1="50" y1="250" x2="490" y2="250" stroke="#1d6b3f" stroke-width="4"/>
+        <text x="270" y="275" text-anchor="middle" font-size="12" fill="#1d6b3f">Tối thiểu 2 thanh thép lớp dưới chạy xuyên qua lõi cột theo mỗi phương</text>
+      </svg>
+      <figcaption>Chi tiết ray đinh chọc thủng (Shear Studs) và quy định cốt thép chống sụp đổ dây chuyền.</figcaption>
+    </div>
+
+    <div>
+      <div class="box">
+        <h3>Quy Định Cốt Thép An Toàn (Structural Integrity)</h3>
+        <ul style="padding-left:20px;margin:8px 0;font-size:15px">
+          <li><strong>Thép chống sụp đổ (ACI 318 §8.7.4.2):</strong> Bắt buộc bố trí ít nhất 2 thanh thép lớp dưới chạy thẳng liên tục xuyên qua lồng cốt thép của cột theo cả hai phương. Khi xảy ra chọc thủng cục bộ, hệ cốt thép này đóng vai trò màng treo giữ sàn không bị sập hoàn toàn xuống tầng dưới.</li>
+          <li><strong>Hàm lượng thép tối thiểu:</strong> $\mu_{min} \ge 0.15\%$ diện tích tiết diện bê tông đối với thép cường độ cao CB400/CB500.</li>
+          <li><strong>Lưới thép hàn đúc sẵn (Welded Wire Mesh):</strong> Có thể dùng lưới thép hàn cường độ cao cho lưới dưới nhằm rút ngắn 50% thời gian buộc thép công trường.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- TAB 8: AUDIT & LỖ MỞ -->
+<section class="tab" id="tab-audit" role="tabpanel">
+ <div class="wrap">
+  <h2>Kiểm Soát Rủi Ro & Quy Định Lỗ Mở Hộp Kỹ Thuật (MEP)</h2>
+  <p class="lead">Bảng kiểm soát thiết kế thi công và vùng an toàn khi mở lỗ kỹ thuật trên mặt bằng sàn nấm.</p>
+
+  <div class="tbl-wrap">
+    <table class="c-table">
+      <thead>
+        <tr><th>Hạng mục rà soát</th><th>Quy chuẩn & Nguyên tắc khống chế</th><th>Nguy cơ nếu vi phạm</th><th>Biện pháp xử lý</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Lỗ mở MEP gần cột</strong></td>
+          <td>Cấm đục lỗ mở kỹ thuật trong phạm vi vùng nón chọc thủng ($10 \cdot h_s$ tính từ tâm cột) hoặc giảm chu vi tính toán $u_0$.</td>
+          <td>Gây gãy chọc thủng tức thời do cắt đứt chu vi bê tông chịu nén.</td>
+          <td>Dời lỗ ra vùng dải giữa (Middle Strip) hoặc làm dầm bo viền thép quanh lỗ.</td>
+        </tr>
+        <tr>
+          <td><strong>Xây tường gạch nặng</strong></td>
+          <td>Tránh xây tường gạch đất sét đặc dày 200 mm trực tiếp lên dải giữa sàn nấm không dầm.</td>
+          <td>Gây võng quá mức ($f > L/250$), nứt ngang thân tường gạch.</td>
+          <td>Thay bằng vách panel bê tông nhẹ khí chưng áp (ALC) hoặc tấm thạch cao GypProc.</td>
+        </tr>
+        <tr>
+          <td><strong>Bảo dưỡng tháo cốp pha</strong></td>
+          <td>Cấm tháo dỡ hệ cây chống (reshoring) sớm khi sàn chưa đạt 100% cường độ quy định.</td>
+          <td>Nứt biến dạng từ biến (creep) vĩnh viễn không thể phục hồi.</td>
+          <td>Giữ cây chống tối thiểu 3 tầng liên tiếp bên dưới trong suốt quá trình đổ bê tông.</td>
+        </tr>
+        <tr>
+          <td><strong>Lắp đặt Sprinkler PCCC</strong></td>
+          <td>Đầu phun sprinkler phải đặt cách đáy sàn phẳng từ $25 \div 100\text{ mm}$ theo QCVN 06:2022.</td>
+          <td>Dòng khí nóng lan tỏa không kích hoạt được bầu thủy tinh kịp thời.</td>
+          <td>Tận dụng tối đa mặt phẳng đáy sàn để gom khói và nhiệt độ kích nổ sprinkler.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+ </div>
+</section>
+
+<button class="toTop" id="toTop" aria-label="Về đầu trang"><b>↑</b>Top</button>
+
+<footer>
+ <div class="wrap">
+  <p><strong>Nguồn tham khảo:</strong> Tuyển tập tài liệu Flat Slabs Floor General, ACI 318-19, Eurocode 2, TCVN 5574:2018 và kinh nghiệm thiết kế thực tế tại các công trình dân dụng cao tầng.</p>
+ </div>
+</footer>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const f0 = v => Math.round(v).toLocaleString('vi-VN');
+  const stat = (label, val) => `<div class="st"><small>${label}</small><strong>${val}</strong></div>`;
+  const setChecks = (ulId, list) => {
+    $(ulId).innerHTML = list.map(([type, txt]) => 
+      `<li class="${type}">${type === 'ok' ? '✓' : type === 'bad' ? '✗' : '!'} ${txt}</li>`
+    ).join('');
+  };
+  const setPress = (containerId, attr, val) => {
+    $(containerId).querySelectorAll('button').forEach(b => 
+      b.setAttribute('aria-pressed', b.dataset[attr] === String(val))
+    );
+  };
+
+  /* ----- CHUYỂN TAB ----- */
+  const tabBtns = document.querySelectorAll('nav.tabs button');
+  const tabSections = document.querySelectorAll('section.tab');
+  function switchTab(id) {
+    tabBtns.forEach(b => b.setAttribute('aria-selected', b.dataset.tab === id));
+    tabSections.forEach(s => s.classList.toggle('on', s.id === id));
+    window.location.hash = '#' + id;
+  }
+  tabBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  document.querySelectorAll('[data-go]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      switchTab(el.dataset.go);
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    });
+  });
+
+  /* ----- TO TOP BUTTON ----- */
+  const toTop = $('toTop');
+  window.addEventListener('scroll', () => {
+    toTop.classList.toggle('on', window.scrollY > 400);
+  }, {passive:true});
+  toTop.addEventListener('click', () => window.scrollTo({top: 0, behavior: 'smooth'}));
+
+  /* ----- MÁY TÍNH TƯƠNG TÁC SÀN NẤM ----- */
+  let slabOption = 'plate';
+
+  function runSlabCalc() {
+    const L = +$('spanL').value;
+    const qk = +$('liveQ').value;
+    const c = +$('colSize').value;
+
+    $('spanLv').textContent = L.toFixed(1) + ' m';
+    $('liveQv').textContent = qk.toFixed(1) + ' kN/m²';
+    $('colSizeV').textContent = c + ' mm';
+
+    // 1. Tính toán chiều dày sàn sơ bộ hs
+    // ACI 318: Flat Plate hs >= Ln / 30; Drop Panel hs >= Ln / 33
+    const spanRatio = slabOption === 'plate' ? 32 : 36;
+    let hs = Math.round((L * 1000 / spanRatio) / 10) * 10;
+    if (hs < 160) hs = 160;
+
+    // Chiều dày và kích thước bản phóng nếu có
+    const dropThick = slabOption === 'drop' ? Math.round(hs * 0.4 / 10) * 10 : 0;
+    const dropWidth = slabOption === 'drop' ? Math.round((L * 1000 / 3) / 50) * 50 : 0;
+
+    // 2. Tải trọng sơ bộ
+    // Tĩnh tải bản thân: hs * 25 kN/m3 + hoàn thiện 1.5 kN/m2
+    const gk = (hs / 1000) * 25 + 1.5;
+    const totalLoad = 1.2 * gk + 1.4 * qk; // Tải tính toán trạng thái cực hạn ULS (kN/m2)
+    const tributaryArea = L * L;
+    const totalColForce = totalLoad * tributaryArea; // kN
+
+    // 3. Khả năng chống chọc thủng sơ bộ của bê tông B30 (Rbt = 1.15 MPa, d = hs - 30mm)
+    const d = hs - 35;
+    // Chu vi tính toán bo quanh cách mép cột d/2: um = 4 * (c + d)
+    const um = 4 * (c + d);
+    // Khả năng chịu chọc thủng của bê tông: Vc = 0.75 * Rbt * um * d (kN)
+    const Vc = (0.75 * 1.15 * um * d) / 1000;
+    const punchingRatio = (totalColForce / Vc);
+
+    $('calcOutputs').innerHTML = 
+      stat('Chiều dày sàn $h_s$', hs + ' mm') +
+      stat('Kích thước Drop Panel', slabOption === 'drop' ? `${dropWidth} mm (dày +${dropThick}mm)` : 'Không bố trí') +
+      stat('Tải trọng ULS ($q_u$)', totalLoad.toFixed(2) + ' kN/m²') +
+      stat('Lực dọc tác dụng lên cột', f0(totalColForce) + ' kN') +
+      stat('Khả năng cắt bê tông $V_c$', f0(Vc) + ' kN') +
+      stat('Tỷ số chọc thủng', punchingRatio.toFixed(2));
+
+    const chks = [];
+    chks.push([
+      punchingRatio <= 1.0 ? 'ok' : 'bad',
+      punchingRatio <= 1.0 
+        ? `Bê tông đủ khả năng chống chọc thủng an toàn ($V_u / V_c = ${punchingRatio.toFixed(2)} \\le 1.0$)`
+        : `Nguy cơ chọc thủng cao ($V_u / V_c = ${punchingRatio.toFixed(2)} > 1.0$): Cần tăng kích thước cột, thêm Drop Panel hoặc bố trí Shear Studs!`
+    ]);
+
+    chks.push([
+      L <= 7.5 || slabOption === 'drop' ? 'ok' : 'wn',
+      L <= 7.5 
+        ? `Khẩu độ nhịp $L = ${L.toFixed(1)}\\text{ m}$ nằm trong vùng làm việc kinh tế của sàn phẳng.`
+        : `Nhịp $L = ${L.toFixed(1)}\\text{ m}$ khá lớn cho sàn Flat Plate đơn: Dễ bị võng dài hạn, khuyến nghị chuyển sang Sàn Dự Ứng Lực (Post-tensioned) hoặc Drop Panel.`
+    ]);
+
+    setChecks('calcChecks', chks);
+    drawDetailSection(hs, dropThick, dropWidth, c);
+  }
+
+  function drawDetailSection(hs, dropH, dropW, colW) {
+    const svg = $('calcSvgDetail');
+    const svgW = 540, svgH = 240;
+    let s = `<rect width="${svgW}" height="${svgH}" fill="#fbfcfd"/>`;
+
+    const cx = svgW / 2;
+    const slabY = 50;
+    const colDrawW = Math.max(30, colW * 0.12);
+    const slabDrawH = Math.max(16, hs * 0.12);
+    const dropDrawH = dropH * 0.12;
+    const dropDrawW = Math.max(60, dropW * 0.08);
+
+    // Bàn sàn
+    s += `<rect x="30" y="${slabY}" width="480" height="${slabDrawH}" fill="#e2f0fa" stroke="#14181f" stroke-width="2"/>`;
+
+    // Drop panel nếu có
+    if (dropH > 0) {
+      s += `<rect x="${cx - dropDrawW/2}" y="${slabY + slabDrawH}" width="${dropDrawW}" height="${dropDrawH}" fill="#0469a8" stroke="#14181f" stroke-width="1.5" opacity=".7"/>`;
+      s += `<text x="${cx}" y="${slabY + slabDrawH + dropDrawH - 4}" text-anchor="middle" font-size="10" fill="#fff" font-weight="bold">Bản phóng Drop Panel</text>`;
+    }
+
+    // Cột
+    const colTopY = slabY + slabDrawH + dropDrawH;
+    s += `<rect x="${cx - colDrawW/2}" y="${colTopY}" width="${colDrawW}" height="100" fill="#56606d"/>`;
+    s += `<text x="${cx}" y="${colTopY + 50}" text-anchor="middle" font-size="11" fill="#fff" font-weight="bold">Cột ${colW}x${colW}</text>`;
+
+    // Kích thước chú thích
+    s += `<line x1="20" y1="${slabY}" x2="20" y2="${slabY + slabDrawH}" stroke="#c8191e" stroke-width="2"/>`;
+    s += `<text x="14" y="${slabY + slabDrawH/2 + 4}" text-anchor="end" font-size="11" fill="#c8191e" font-weight="bold">${hs} mm</text>`;
+
+    svg.innerHTML = s;
+  }
+
+  $('slabOpt').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    slabOption = b.dataset.opt;
+    setPress('slabOpt', 'opt', slabOption);
+    runSlabCalc();
+  });
+
+  ['spanL', 'liveQ', 'colSize'].forEach(id => $(id).addEventListener('input', runSlabCalc));
+  setPress('slabOpt', 'opt', slabOption);
+  runSlabCalc();
+
+  if (location.hash) {
+    const h = location.hash.slice(1);
+    if ($(h)) switchTab(h);
+  }
+}
+</script>
+</body>
+</html>
