@@ -6,7 +6,7 @@
 <title>Staircase design and fire exit stairs</title>
 <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
 <style>
-/* One page, five parts. Each part is an unchanged explorer (uploaded by the owner), shown in a same-origin frame that grows to its content. */
+/* One page, 15 short tabs. Native tabs: overview, stair calculator, exit width. Other tabs show one or two parts of the owner's explorers in same-origin frames that grow to their content. */
 :root{color-scheme:light;--bg:#ffffff;--paper:#f6f8fa;--ink:#14181f;--mute:#56606d;--line:#d5dbe2;--red:#c8191e;--blue:#0469a8;--bluebg:#e2f0fa}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px}
@@ -30,6 +30,30 @@ footer{border-top:1px solid var(--line);background:var(--paper);padding:20px 0;f
 .toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
 .toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
 @media(max-width:600px){body{font-size:19px}h2{font-size:26px}}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:6px 0 8px}
+.k{border:2px solid var(--line);border-top:6px solid var(--red);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.k b{display:block;font-size:30px;line-height:1.1}.k span{display:block;font-size:17px}.k i{display:block;font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:14px}
+.fig{margin:0;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fbfcfd}.fig svg{width:100%;height:auto;display:block}
+.sl{font:600 14px Arial,sans-serif;fill:#14181f}
+figcaption,p.cap{font-size:.7em;font-style:italic;color:var(--mute);margin-top:6px}
+.pflow{list-style:none;counter-reset:f;margin:0;padding:0;display:grid;gap:10px}
+.pflow li{counter-increment:f;display:grid;grid-template-columns:44px 1fr auto;column-gap:12px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:17px;color:var(--mute);background:var(--bg)}
+.pflow li::before{content:counter(f,decimal-leading-zero);grid-row:span 2;width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;font:800 16px Arial;display:flex;align-items:center;justify-content:center}
+.pflow li b{color:var(--ink);font-size:19px;grid-column:2}.pflow li span{grid-column:2}.pflow li a{grid-column:3;grid-row:1/span 2;white-space:nowrap}.pflow li a{cursor:pointer;font-weight:700;margin-left:6px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px;background:var(--paper)}
+.box label{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:17px}
+.box input[type=range]{width:100%;accent-color:var(--blue)}.box select{font:inherit;font-size:17px;width:100%;padding:6px;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+button.chip{cursor:pointer;font:700 15px Arial,sans-serif;color:var(--ink)}button.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}button.chip.sm{font-size:13px;padding:2px 10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.st{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}.st small{display:block;font-size:14px;color:var(--mute)}.st strong{font-size:24px;color:var(--blue)}
+ul.checks{list-style:none;padding:0;margin:12px 0 0;font-size:17px}ul.checks li{padding:7px 10px;border-radius:8px;margin-bottom:6px}
+ul.checks li.ok{background:#e1f3e8;color:#1d6b3f}ul.checks li.bad{background:#fde5e5;color:#c8191e}ul.checks li.wn{background:#fdf0dc;color:#b45f06}
+@media(max-width:800px){.two{grid-template-columns:1fr}.k b{font-size:24px}}
+section.tab{padding-left:clamp(12px,3vw,48px);padding-right:clamp(12px,3vw,48px)}section.tab .wrap{padding:0}
+.fig.wide svg{max-width:760px;margin:0 auto}
+@media(max-width:600px){.k{padding:8px 10px}.k b{font-size:20px}.k span{font-size:14px}.pflow li{padding:8px 10px;font-size:15px}.pflow li b{font-size:16px}.pflow li::before{width:34px;height:34px;font-size:13px}.pflow li{grid-template-columns:34px 1fr auto}.box label{font-size:15px}.st strong{font-size:19px}}
 </style>
 <style id="apc-tabs">
 /* Site-wide menu: all tabs visible at once, uppercase, bold, numbered, easy to tap */
@@ -57,36 +81,170 @@ nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
 </header>
 
 <nav class="tabs" role="tablist" aria-label="Sections">
- <button role="tab" data-tab="basics" aria-selected="true">Stair fundamentals</button>
- <button role="tab" data-tab="types" aria-selected="false">Stair typologies</button>
- <button role="tab" data-tab="ergo" aria-selected="false">Ergonomics and Neufert</button>
- <button role="tab" data-tab="hub" aria-selected="false">Design and fire code hub</button>
- <button role="tab" data-tab="exits" aria-selected="false">Emergency exit stairs</button>
+ <button role="tab" data-tab="overview" aria-selected="true">Overview and procedure</button>
+ <button role="tab" data-tab="basics" aria-selected="false">Stairs and anatomy</button>
+ <button role="tab" data-tab="types" aria-selected="false">Typology tree</button>
+ <button role="tab" data-tab="visual" aria-selected="false">Plan and 3D views</button>
+ <button role="tab" data-tab="fit" aria-selected="false">Fit and compare types</button>
+ <button role="tab" data-tab="calc" aria-selected="false">Stair calculator</button>
+ <button role="tab" data-tab="ergo" aria-selected="false">Ergonomics and incline</button>
+ <button role="tab" data-tab="neufert" aria-selected="false">Neufert details and body sizes</button>
+ <button role="tab" data-tab="materials" aria-selected="false">Materials and design factors</button>
+ <button role="tab" data-tab="loads" aria-selected="false">Structural loads and audit</button>
+ <button role="tab" data-tab="enclosure" aria-selected="false">Fire enclosure and smokeproof plans</button>
+ <button role="tab" data-tab="width" aria-selected="false">Exit stair width calculator</button>
+ <button role="tab" data-tab="count" aria-selected="false">Stair quantity and fire code check</button>
+ <button role="tab" data-tab="dims" aria-selected="false">Fire stair dimensions</button>
+ <button role="tab" data-tab="rules" aria-selected="false">Prohibitions and inspection</button>
 </nav>
-<section class="tab on" id="basics" role="tabpanel">
- <div class="wrap"><p class="lead">Stairs vs shaft · fire enclosure · materials · 5 design factors · loads and audit.</p></div>
- <iframe class="doc" data-src="fundamentals.html" title="Stair fundamentals" loading="eager"></iframe>
- <p class="wrap src"><a href="fundamentals.html" target="_blank" rel="noopener">Open this part full screen ↗</a></p>
+<section class="tab on" id="overview" role="tabpanel">
+ <div class="wrap"><p class="lead">Key rules · anatomy · 8-step design procedure.</p></div>
+<div class="wrap">
+<div class="kgrid">
+ <div class="k"><b>2R + G</b><span>600–640 mm</span><i>Blondel step rule</i></div>
+ <div class="k"><b>R ≤ 220</b><span>G ≥ 250 mm</span><i>exit stair, QCVN 06</i></div>
+ <div class="k"><b>3–18</b><span>risers per flight</span><i>QCVN 06</i></div>
+ <div class="k"><b>≤ 1 : 1</b><span>exit stair slope</span><i>QCVN 06</i></div>
+ <div class="k"><b>≥ 2.0 m</b><span>clear headroom</span><i>along the line of walk</i></div>
+ <div class="k"><b>Landing ≥ W</b><span>landing ≥ flight width</span><i>no narrowing on the way out</i></div>
+</div>
+<p class="cap">Exit-stair limits as read from QCVN 06:2022/BXD (stairs on escape routes) <span class="flag">Verify</span> clause numbers against the consolidated text before filing.</p>
+<div class="two">
+<figure class="fig"><svg viewBox="0 0 560 360" role="img" aria-label="Stair anatomy section">
+ <defs><marker id="ah" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b45f06"/></marker></defs>
+ <rect x="0" y="0" width="560" height="360" fill="#fbfcfd"/>
+ <path d="M40 320 H110 V290 H160 V260 H210 V230 H260 V200 H310 V170 H360 V140 H410 V110 H500 V320 Z" fill="#dfe7ef" stroke="#14181f" stroke-width="2.5"/>
+ <path d="M60 330 L470 125" stroke="#56606d" stroke-width="10" stroke-linecap="round" opacity=".25"/>
+ <line x1="110" y1="290" x2="410" y2="110" stroke="#0469a8" stroke-dasharray="6 5" stroke-width="2"/>
+ <text x="300" y="150" class="sl" fill="#0469a8" transform="rotate(-31 300 150)">pitch line</text>
+ <line x1="110" y1="240" x2="410" y2="60" stroke="#c8191e" stroke-dasharray="3 4" stroke-width="2"/>
+ <line x1="250" y1="206" x2="250" y2="146" stroke="#c8191e" stroke-width="2" marker-start="url(#ah)" marker-end="url(#ah)"/>
+ <text x="256" y="182" class="sl" fill="#c8191e">headroom ≥ 2.0 m</text>
+ <path d="M110 250 L410 70" stroke="#14181f" stroke-width="3"/>
+ <line x1="110" y1="250" x2="110" y2="290" stroke="#14181f" stroke-width="2"/><line x1="410" y1="70" x2="410" y2="110" stroke="#14181f" stroke-width="2"/>
+ <text x="150" y="214" class="sl">handrail 900 mm</text>
+ <line x1="160" y1="300" x2="210" y2="300" stroke="#b45f06" stroke-width="2" marker-start="url(#ah)" marker-end="url(#ah)"/><text x="170" y="318" class="sl" fill="#b45f06">G</text>
+ <line x1="225" y1="230" x2="225" y2="260" stroke="#b45f06" stroke-width="2" marker-start="url(#ah)" marker-end="url(#ah)"/><text x="230" y="250" class="sl" fill="#b45f06">R</text>
+ <text x="420" y="104" class="sl">landing</text><text x="44" y="314" class="sl">floor</text>
+ <text x="330" y="300" class="sl" fill="#56606d">stringer / waist slab</text>
+ <circle cx="360" cy="140" r="4" fill="#c8191e"/><text x="366" y="134" class="sl" fill="#c8191e">nosing</text>
+</svg><figcaption>Anatomy: riser R, tread G, nosing, pitch line, handrail height, clear headroom.</figcaption></figure>
+<div>
+<ol class="pflow">
+ <li><b>Brief</b><span>use · occupants · floor heights</span></li>
+ <li><b>Type</b><span>straight · L · U · spiral</span><a data-go="types">→ 03</a></li>
+ <li><b>Step size</b><span>R, G by 2R + G</span><a data-go="calc">→ 06</a></li>
+ <li><b>Flights</b><span>≤ 18 risers · landings</span><a data-go="calc">→ 06</a></li>
+ <li><b>Width</b><span>occupant load</span><a data-go="width">→ 12</a></li>
+ <li><b>Fire</b><span>enclosure · smokeproof</span><a data-go="enclosure">→ 11</a></li>
+ <li><b>Count</b><span>number of exit stairs</span><a data-go="count">→ 13</a></li>
+ <li><b>Check</b><span>dimensions · prohibitions</span><a data-go="rules">→ 15</a></li>
+</ol>
+</div></div></div>
+</section>
+<section class="tab" id="basics" role="tabpanel">
+ <div class="wrap"><p class="lead">Stair vs staircase · parts and terms.</p></div>
+ <iframe class="doc" data-src="fundamentals.html" data-keep='["#section-distinction"]' title="fundamentals.html"></iframe>
+ <iframe class="doc" data-src="reference-hub.html" data-keep='["#anatomy"]' title="reference-hub.html"></iframe>
+ <p class="wrap src">Open the full part: <a href="fundamentals.html" target="_blank" rel="noopener">fundamentals ↗</a>, <a href="reference-hub.html" target="_blank" rel="noopener">reference-hub ↗</a></p>
 </section>
 <section class="tab" id="types" role="tabpanel">
- <div class="wrap"><p class="lead">Straight · L · U · spiral · curved · scissor: plan shapes, space and fit.</p></div>
- <iframe class="doc" data-src="typologies.html" title="Stair typologies" loading="eager"></iframe>
- <p class="wrap src"><a href="typologies.html" target="_blank" rel="noopener">Open this part full screen ↗</a></p>
+ <div class="wrap"><p class="lead">Classification tree · flight and step types.</p></div>
+ <iframe class="doc" data-src="typologies.html" data-keep='["#section-taxonomy"]' title="typologies.html"></iframe>
+ <iframe class="doc" data-src="reference-hub.html" data-keep='["#typology"]' title="reference-hub.html"></iframe>
+ <p class="wrap src">Open the full part: <a href="typologies.html" target="_blank" rel="noopener">typologies ↗</a>, <a href="reference-hub.html" target="_blank" rel="noopener">reference-hub ↗</a></p>
+</section>
+<section class="tab" id="visual" role="tabpanel">
+ <div class="wrap"><p class="lead">Pick a stair type: 2D plan and 3D view in sync.</p></div>
+ <iframe class="doc" data-src="typologies.html" data-keep='["#section-visualizer"]' title="typologies.html"></iframe>
+ <p class="wrap src">Open the full part: <a href="typologies.html" target="_blank" rel="noopener">typologies ↗</a></p>
+</section>
+<section class="tab" id="fit" role="tabpanel">
+ <div class="wrap"><p class="lead">Space fit check · comparison matrix · quiz.</p></div>
+ <iframe class="doc" data-src="typologies.html" data-keep='["#section-calculator", "#section-matrix", "#section-quiz"]' title="typologies.html"></iframe>
+ <p class="wrap src">Open the full part: <a href="typologies.html" target="_blank" rel="noopener">typologies ↗</a></p>
+</section>
+<section class="tab" id="calc" role="tabpanel">
+ <div class="wrap"><p class="lead">Floor height → risers · treads · flights · landings · plan and section.</p></div>
+<div class="wrap"><div class="two">
+<div>
+ <div class="box"><label>Use</label><div class="row" id="scUse"><button class="chip" data-u="home">Home</button><button class="chip" data-u="pub">Public / office</button><button class="chip" data-u="exit">Exit stair minimum</button></div></div>
+ <div class="box"><label>Stair type</label><div class="row" id="scType"><button class="chip" data-t="I">Straight</button><button class="chip" data-t="L">L, quarter landing</button><button class="chip" data-t="U">U, half landing</button></div></div>
+ <div class="box"><label for="scH">Floor to floor H <b id="scHv"></b></label><input type="range" id="scH" min="2400" max="6000" step="50" value="3300"></div>
+ <div class="box"><label for="scR">Target riser R <b id="scRv"></b></label><input type="range" id="scR" min="140" max="220" step="5" value="170"></div>
+ <div class="box"><label for="scG">Tread G <b id="scGv"></b> <button class="chip sm" id="scBl">G = 630 − 2R</button></label><input type="range" id="scG" min="220" max="350" step="5" value="290"></div>
+ <div class="box"><label for="scW">Flight width W <b id="scWv"></b></label><input type="range" id="scW" min="800" max="2000" step="50" value="1200"></div>
+</div>
+<div>
+ <div class="stats" id="scOut"></div>
+ <ul class="checks" id="scChk"></ul>
+</div></div>
+<div class="two">
+<figure class="fig"><svg id="scSec" viewBox="0 0 600 360" role="img" aria-label="Stair section"></svg><figcaption>Section (flights unfolded), to scale.</figcaption></figure>
+<figure class="fig"><svg id="scPlan" viewBox="0 0 600 360" role="img" aria-label="Stair plan"></svg><figcaption>Plan, to scale. Arrow = up.</figcaption></figure>
+</div>
+<p class="cap">Limits used: 2R + G 600–640 mm (Blondel, Neufert); pitch ≤ 38° comfort; exit stairs R ≤ 220, G ≥ 250, 3–18 risers per flight, landing ≥ flight width (QCVN 06:2022/BXD) <span class="flag">Verify</span>. Riser targets for Home 175 and Public 165 are comfort values, not code.</p>
+</div>
 </section>
 <section class="tab" id="ergo" role="tabpanel">
- <div class="wrap"><p class="lead">Blondel 2h + b = 60–64 cm · pitch · ramps · headroom · body dimensions.</p></div>
- <iframe class="doc" data-src="ergonomics.html" title="Ergonomics and Neufert" loading="eager"></iframe>
- <p class="wrap src"><a href="ergonomics.html" target="_blank" rel="noopener">Open this part full screen ↗</a></p>
+ <div class="wrap"><p class="lead">Energy · incline diagram · ergonomic check.</p></div>
+ <iframe class="doc" data-src="ergonomics.html" data-keep='["main>section:nth-of-type(1)", "main>section:nth-of-type(2)"]' title="ergonomics.html"></iframe>
+ <iframe class="doc" data-src="reference-hub.html" data-keep='["#calc-stair"]' title="reference-hub.html"></iframe>
+ <p class="wrap src">Open the full part: <a href="ergonomics.html" target="_blank" rel="noopener">ergonomics ↗</a>, <a href="reference-hub.html" target="_blank" rel="noopener">reference-hub ↗</a></p>
 </section>
-<section class="tab" id="hub" role="tabpanel">
- <div class="wrap"><p class="lead">Anatomy · step typology · stair calculator · anthropometrics · fire exit audit · prohibitions.</p></div>
- <iframe class="doc" data-src="reference-hub.html" title="Design and fire code hub" loading="eager"></iframe>
- <p class="wrap src"><a href="reference-hub.html" target="_blank" rel="noopener">Open this part full screen ↗</a></p>
+<section class="tab" id="neufert" role="tabpanel">
+ <div class="wrap"><p class="lead">Construction details · incline matrix · anthropometrics.</p></div>
+ <iframe class="doc" data-src="ergonomics.html" data-keep='["main>section:nth-of-type(3)", "main>section:nth-of-type(4)"]' title="ergonomics.html"></iframe>
+ <iframe class="doc" data-src="reference-hub.html" data-keep='["#anthropometry"]' title="reference-hub.html"></iframe>
+ <p class="wrap src">Open the full part: <a href="ergonomics.html" target="_blank" rel="noopener">ergonomics ↗</a>, <a href="reference-hub.html" target="_blank" rel="noopener">reference-hub ↗</a></p>
 </section>
-<section class="tab" id="exits" role="tabpanel">
- <div class="wrap"><p class="lead">QCVN 06 / IBC: exit stair types, widths, travel distance, smoke protection, checks.</p></div>
- <iframe class="doc" data-src="emergency-exits.html" title="Emergency exit stairs" loading="eager"></iframe>
- <p class="wrap src"><a href="emergency-exits.html" target="_blank" rel="noopener">Open this part full screen ↗</a></p>
+<section class="tab" id="materials" role="tabpanel">
+ <div class="wrap"><p class="lead">Materials matrix · 5 critical factors.</p></div>
+ <iframe class="doc" data-src="fundamentals.html" data-keep='["#section-materials", "#section-factors"]' title="fundamentals.html"></iframe>
+ <p class="wrap src">Open the full part: <a href="fundamentals.html" target="_blank" rel="noopener">fundamentals ↗</a></p>
+</section>
+<section class="tab" id="loads" role="tabpanel">
+ <div class="wrap"><p class="lead">Design loads · safety inspection audit.</p></div>
+ <iframe class="doc" data-src="fundamentals.html" data-keep='["#section-loads"]' title="fundamentals.html"></iframe>
+ <p class="wrap src">Open the full part: <a href="fundamentals.html" target="_blank" rel="noopener">fundamentals ↗</a></p>
+</section>
+<section class="tab" id="enclosure" role="tabpanel">
+ <div class="wrap"><p class="lead">Chimney effect · rated enclosures · smokeproof plan types.</p></div>
+ <iframe class="doc" data-src="fundamentals.html" data-keep='["#section-fire"]' title="fundamentals.html"></iframe>
+ <iframe class="doc" data-src="emergency-exits.html" data-keep='["#section-viewer"]' title="emergency-exits.html"></iframe>
+ <p class="wrap src">Open the full part: <a href="fundamentals.html" target="_blank" rel="noopener">fundamentals ↗</a>, <a href="emergency-exits.html" target="_blank" rel="noopener">emergency-exits ↗</a></p>
+</section>
+<section class="tab" id="width" role="tabpanel">
+ <div class="wrap"><p class="lead">Occupants → required width per stair.</p></div>
+<div class="wrap"><div class="two">
+<div>
+ <div class="box"><label for="ewN">Occupants on the busiest floor <b id="ewNv"></b></label><input type="range" id="ewN" min="10" max="1500" step="10" value="300"></div>
+ <div class="box"><label>Exit stairs serving the floor</label><div class="row" id="ewK"><button class="chip" data-k="1">1</button><button class="chip" data-k="2">2</button><button class="chip" data-k="3">3</button><button class="chip" data-k="4">4</button></div></div>
+ <div class="box"><label>Width rule</label><div class="row" id="ewM"><button class="chip" data-m="ibc">IBC 7.6 mm / person</button><button class="chip" data-m="ibcs">IBC 5.1 mm, sprinklers + voice alarm</button><button class="chip" data-m="vn">1 m per 100 people</button></div></div>
+ <div class="box"><label for="ewMin">Minimum flight width</label><select id="ewMin"><option value="900">900 mm (IBC, under 50 people)</option><option value="1050">1050 mm</option><option value="1118" selected>1118 mm (IBC 44 in)</option><option value="1200">1200 mm</option><option value="1350">1350 mm</option></select></div>
+</div>
+<div><div class="stats" id="ewOut"></div><ul class="checks" id="ewChk"></ul></div>
+</div>
+<figure class="fig wide"><svg id="ewSvg" viewBox="0 0 720 300" role="img" aria-label="Exit stairs and their widths"></svg><figcaption>Each stair drawn at its width; dots = people sent to it.</figcaption></figure>
+<p class="cap">IBC 2024 §1005.3.1: 0.3 in (7.6 mm) per occupant for stairs, 0.2 in (5.1 mm) with sprinklers and an emergency voice alarm; §1011.2: 44 in minimum, 36 in under 50 occupants. "1 m per 100 people" is the legacy Vietnamese rule of thumb; QCVN 06:2022/BXD sets the minimum flight width by building use <span class="flag">Verify</span> the value for your use before filing.</p>
+</div>
+</section>
+<section class="tab" id="count" role="tabpanel">
+ <div class="wrap"><p class="lead">How many exit stairs · fire code audit.</p></div>
+ <iframe class="doc" data-src="emergency-exits.html" data-keep='["#section-calculator"]' title="emergency-exits.html"></iframe>
+ <iframe class="doc" data-src="reference-hub.html" data-keep='["#calc-fire"]' title="reference-hub.html"></iframe>
+ <p class="wrap src">Open the full part: <a href="emergency-exits.html" target="_blank" rel="noopener">emergency-exits ↗</a>, <a href="reference-hub.html" target="_blank" rel="noopener">reference-hub ↗</a></p>
+</section>
+<section class="tab" id="dims" role="tabpanel">
+ <div class="wrap"><p class="lead">Width · slope · headroom · clearances.</p></div>
+ <iframe class="doc" data-src="emergency-exits.html" data-keep='["#section-standards"]' title="emergency-exits.html"></iframe>
+ <p class="wrap src">Open the full part: <a href="emergency-exits.html" target="_blank" rel="noopener">emergency-exits ↗</a></p>
+</section>
+<section class="tab" id="rules" role="tabpanel">
+ <div class="wrap"><p class="lead">What may not be in a stairwell · inspection audit.</p></div>
+ <iframe class="doc" data-src="emergency-exits.html" data-keep='["#section-audit"]' title="emergency-exits.html"></iframe>
+ <iframe class="doc" data-src="reference-hub.html" data-keep='["#restrictions"]' title="reference-hub.html"></iframe>
+ <p class="wrap src">Open the full part: <a href="emergency-exits.html" target="_blank" rel="noopener">emergency-exits ↗</a>, <a href="reference-hub.html" target="_blank" rel="noopener">reference-hub ↗</a></p>
 </section>
 <button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
 <footer><div class="wrap">
@@ -94,26 +252,120 @@ nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
 </div></footer>
 <script>
 {
-const NAMES=['basics','types','ergo','hub','exits'];
+const NAMES=["overview", "basics", "types", "visual", "fit", "calc", "ergo", "neufert", "materials", "loads", "enclosure", "width", "count", "dims", "rules"];
+const $=id=>document.getElementById(id);
 const fr=[...document.querySelectorAll('iframe.doc')];
-/* fit a part's frame to its content, make its own header non-sticky, and send its in-page links to the right spot */
+/* show only the chosen parts of an explorer: hide its header, footer and every sibling block that holds none of them */
 function prep(f){
  let d;try{d=f.contentDocument}catch(e){return}
  if(!d||!d.body)return;
- const s=d.createElement('style');s.textContent='html,body{min-height:0!important;height:auto!important;overflow:hidden!important}header{position:static!important}';d.head.appendChild(s);
+ const s=d.createElement('style');s.textContent='html,body{min-height:0!important;height:auto!important;overflow:hidden!important}body{justify-content:flex-start!important}';d.head.appendChild(s);
+ const keep=JSON.parse(f.dataset.keep||'[]').map(q=>d.querySelector(q)).filter(Boolean);
+ if(keep.length){const live=new Set();keep.forEach(k=>{let e=k;while(e&&e!==d.body){live.add(e);e=e.parentElement}});
+  live.forEach(e=>{const p=e.parentElement;if(!p)return;[...p.children].forEach(c=>{if(!live.has(c)&&!/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(c.tagName))c.style.display='none'})});
+  const m=d.querySelector('main');if(m)m.style.paddingTop='12px'}
  const fit=()=>{const h=Math.max(d.documentElement.scrollHeight,d.body.scrollHeight);if(h&&Math.abs(f.offsetHeight-h)>2)f.style.height=h+'px'};
- fit();new ResizeObserver(fit).observe(d.body);setTimeout(fit,600);setTimeout(fit,2000);
+ f.style.height='10px';fit();new ResizeObserver(fit).observe(d.body);setTimeout(fit,600);setTimeout(fit,2000);
  d.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;const t=d.getElementById(a.getAttribute('href').slice(1));if(!t)return;e.preventDefault();
-  window.scrollTo({top:scrollY+f.getBoundingClientRect().top+t.getBoundingClientRect().top-70,behavior:'smooth'})});
+  if(t.offsetParent===null)return;window.scrollTo({top:scrollY+f.getBoundingClientRect().top+t.getBoundingClientRect().top-70,behavior:'smooth'})});
 }
-function load(s){const f=s&&s.querySelector('iframe.doc');if(f&&!f.src){f.addEventListener('load',()=>prep(f));f.src=f.dataset.src}}
-function show(id){if(!NAMES.includes(id))id=NAMES[0];document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));load(document.getElementById(id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}
+function load(s){s&&s.querySelectorAll('iframe.doc').forEach(f=>{if(!f.src){f.addEventListener('load',()=>prep(f));f.src=f.dataset.src}})}
+function show(id){if(!NAMES.includes(id))id=NAMES[0];document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));load($(id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}
 document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
-/* a part shown by the "what next" keep mode also needs its frame */
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',()=>{const b=document.querySelector(`nav.tabs button[data-tab="${a.dataset.go}"]`);b&&b.click();const h=$(a.dataset.go).querySelector('.apchead')||$(a.dataset.go);window.scrollTo({top:scrollY+h.getBoundingClientRect().top-62})}));
 new MutationObserver(()=>document.querySelectorAll('section.tab').forEach(s=>{if(getComputedStyle(s).display!=='none')load(s)})).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
-const tt=document.getElementById('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const chk=(ul,items)=>{$(ul).innerHTML=items.map(([c,t])=>`<li class="${c}">${c==='ok'?'✓':c==='bad'?'✗':'!'} ${t}</li>`).join('')};
+const press=(id,attr,val)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===String(val)));
+const stat=(l,v)=>`<div class="st"><small>${l}</small><strong>${v}</strong></div>`;
+
+/* ---- stair calculator ---- */
+const USE={home:{r:175,max:190,g:280,label:'Home'},pub:{r:165,max:175,g:300,label:'Public / office'},exit:{r:200,max:220,g:250,label:'Exit stair minimum'}};
+let use='home',typ='U';
+function sc(){
+ const H=+$('scH').value,Rt=+$('scR').value,G=+$('scG').value,W=+$('scW').value,U=USE[use];
+ $('scHv').textContent=f0(H)+' mm';$('scRv').textContent=Rt+' mm';$('scGv').textContent=G+' mm';$('scWv').textContent=f0(W)+' mm';
+ let n=Math.max(2,Math.round(H/Rt));if(H/n>U.max)n=Math.ceil(H/U.max);
+ const R=H/n;
+ let nf=typ==='I'?Math.ceil(n/18):Math.max(2,2*Math.ceil(n/36));
+ const fl=[];let left=n;for(let i=0;i<nf;i++){const k=Math.ceil(left/(nf-i));fl.push(k);left-=k}
+ const goings=fl.map(k=>(k-1)*G),L=W;
+ const s2=2*R+G,pitch=Math.atan(R/G)*180/Math.PI;
+ let PL,PW;
+ if(typ==='I'){PL=goings.reduce((a,b)=>a+b,0)+(nf-1)*L;PW=W}
+ else if(typ==='U'){PL=Math.max(...goings)+L;PW=2*W+150}
+ else{PL=goings[0]+W;PW=goings.slice(1).reduce((a,b)=>a+b,0)+W*(nf-1)}
+ $('scOut').innerHTML=stat('Risers',n+' × '+R.toFixed(1)+' mm')+stat('Treads',(n-nf)+' × '+G+' mm')+stat('2R + G',f0(s2)+' mm')+stat('Pitch',pitch.toFixed(1)+'°')+stat('Flights',fl.join(' + ')+' risers')+stat('Plan size',(PL/1000).toFixed(2)+' × '+(PW/1000).toFixed(2)+' m');
+ const c=[];
+ c.push([s2>=600&&s2<=640?'ok':'wn',`2R + G = ${f0(s2)} mm (aim 600–640)`]);
+ c.push([pitch<=38?'ok':pitch<=45?'wn':'bad',`Pitch ${pitch.toFixed(1)}° (comfort ≤ 38°, exit stair ≤ 45°)`]);
+ c.push([R<=220?'ok':'bad',`Riser ${R.toFixed(1)} mm (exit stair ≤ 220)`]);
+ c.push([G>=250?'ok':'bad',`Tread ${G} mm (exit stair ≥ 250)`]);
+ c.push([Math.max(...fl)<=18&&Math.min(...fl)>=3?'ok':'bad',`Risers per flight ${Math.min(...fl)}–${Math.max(...fl)} (3–18)`]);
+ c.push(['ok',`Landing depth = flight width ${f0(W)} mm`]);
+ chk('scChk',c);
+ drawSec(fl,R,G,W);drawPlan(fl,G,W,PL,PW);
+}
+function drawSec(fl,R,G,W){
+ const tot=fl.reduce((a,k)=>a+(k-1)*G,0)+(fl.length-1)*W+600,H=fl.reduce((a,k)=>a+k*R,0)+2200;
+ const sc=Math.min(560/tot,320/H),x0=20,y0=345,X=v=>v*sc;let x=x0,y=y0,p=`M${x0-10} ${y0}`;
+ fl.forEach((k,i)=>{for(let j=0;j<k;j++){y-=X(R);p+=` L${x} ${y}`;if(j<k-1){x+=X(G);p+=` L${x} ${y}`}}
+  x+=X(i<fl.length-1?W:600);p+=` L${x} ${y}`});
+ const top=y,HT=fl.reduce((a,k)=>a+k*R,0);let s=`<rect width="600" height="360" fill="#fbfcfd"/><path d="${p} L${x} ${y0} Z" fill="#dfe7ef" stroke="#14181f" stroke-width="2"/>`;
+ const x1=x0+X(G*(fl[0]-1)),y1=y0-X(fl[0]*R);
+ s+=`<line x1="${x0}" y1="${y0-X(R)-X(2000)}" x2="${x1}" y2="${y1-X(2000)}" stroke="#c8191e" stroke-dasharray="4 4" stroke-width="2"/><text x="${x1+6}" y="${y1-X(2000)+4}" class="sl" fill="#c8191e">headroom 2.0 m</text>`;
+ s+=`<line x1="${x0}" y1="${y0-X(R)}" x2="${x1}" y2="${y1}" stroke="#0469a8" stroke-dasharray="6 5" stroke-width="1.5"/>`;
+ s+=`<text x="${Math.max(x0,x-170)}" y="${top-8}" class="sl">FFL +${f0(HT)}</text><text x="${x0}" y="${y0+13}" class="sl">FFL ±0</text>`;
+ s+=`<text x="${x0+X(G)*2}" y="${y0-4}" class="sl" fill="#b45f06">R ${R.toFixed(0)} · G ${G}</text>`;
+ $('scSec').innerHTML=s;
+}
+function drawPlan(fl,G,W,PL,PW){
+ const sc=Math.min(540/PL,290/PW),ox=30,oy=40,X=v=>v*sc;let s=`<rect width="600" height="360" fill="#fbfcfd"/><defs><marker id="ua" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0469a8"/></marker></defs>`;
+ const run=(x,y,len,n,dir)=>{const hz=dir==='r'||dir==='l';let r=hz?`<rect x="${X(x)+ox}" y="${X(y)+oy}" width="${X(len)}" height="${X(W)}" fill="#fff" stroke="#14181f" stroke-width="2"/>`:`<rect x="${X(x)+ox}" y="${X(y)+oy}" width="${X(W)}" height="${X(len)}" fill="#fff" stroke="#14181f" stroke-width="2"/>`;
+  for(let t=G;t<len-1;t+=G)r+=hz?`<line x1="${X(x+t)+ox}" y1="${X(y)+oy}" x2="${X(x+t)+ox}" y2="${X(y+W)+oy}" stroke="#56606d"/>`:`<line x1="${X(x)+ox}" y1="${X(y+t)+oy}" x2="${X(x+W)+ox}" y2="${X(y+t)+oy}" stroke="#56606d"/>`;
+  const a=hz?(dir==='r'?[x+G/2,y+W/2,x+len-G/2,y+W/2]:[x+len-G/2,y+W/2,x+G/2,y+W/2]):[x+W/2,y+G/2,x+W/2,y+len-G/2];
+  return r+`<line x1="${X(a[0])+ox}" y1="${X(a[1])+oy}" x2="${X(a[2])+ox}" y2="${X(a[3])+oy}" stroke="#0469a8" stroke-width="2.5" marker-end="url(#ua)"/>`};
+ const land=(x,y,w,h)=>`<rect x="${X(x)+ox}" y="${X(y)+oy}" width="${X(w)}" height="${X(h)}" fill="#e2f0fa" stroke="#14181f" stroke-width="2"/><text x="${X(x+w/2)+ox}" y="${X(y+h/2)+oy+5}" text-anchor="middle" class="sl">landing</text>`;
+ const g=fl.map(k=>(k-1)*G);
+ if(typ==='I'){let x=0;fl.forEach((k,i)=>{s+=run(x,0,g[i],k,'r');x+=g[i];if(i<fl.length-1){s+=land(x,0,W,W);x+=W}})}
+ else if(typ==='U'){const gm=Math.max(...g);s+=run(gm-g[0],W+150,g[0],fl[0],'r');s+=land(gm,0,W,2*W+150);s+=run(gm-g[1],0,g[1],fl[1],'l');s+=`<rect x="${X(gm-Math.min(g[0],g[1]))+ox}" y="${X(W)+oy}" width="${X(Math.min(g[0],g[1]))}" height="${X(150)}" fill="#d5dbe2"/>`}
+ else{s+=run(0,0,g[0],fl[0],'r');s+=land(g[0],0,W,W);let y=W;for(let i=1;i<fl.length;i++){s+=run(g[0],y,g[i],fl[i],'d');y+=g[i];if(i<fl.length-1){s+=land(g[0],y,W,W);y+=W}}}
+ s+=`<text x="${ox}" y="${oy-14}" class="sl">${(PL/1000).toFixed(2)} m × ${(PW/1000).toFixed(2)} m</text>`;
+ $('scPlan').innerHTML=s;
+}
+$('scUse').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;use=b.dataset.u;press('scUse','u',use);$('scR').value=USE[use].r;$('scG').value=USE[use].g;sc()});
+$('scType').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;typ=b.dataset.t;press('scType','t',typ);sc()});
+$('scBl').addEventListener('click',e=>{e.preventDefault();const H=+$('scH').value,Rt=+$('scR').value,U=USE[use];let n=Math.max(2,Math.round(H/Rt));if(H/n>U.max)n=Math.ceil(H/U.max);$('scG').value=Math.round((630-2*H/n)/5)*5;sc()});
+['scH','scR','scG','scW'].forEach(i=>$(i).addEventListener('input',sc));
+press('scUse','u',use);press('scType','t',typ);sc();
+
+/* ---- exit width ---- */
+let ek=2,em='ibc';const RATE={ibc:7.6,ibcs:5.1,vn:10};
+function ew(){
+ const N=+$('ewN').value,mn=+$('ewMin').value,rate=RATE[em];$('ewNv').textContent=N+' people';
+ const tot=N*rate,per=Math.max(mn,Math.ceil(tot/ek/10)*10),ppl=Math.ceil(N/ek);
+ $('ewOut').innerHTML=stat('Total width needed',f0(tot)+' mm')+stat('Each stair',f0(per)+' mm')+stat('People per stair',ppl)+stat('Width provided',f0(per*ek)+' mm');
+ const c=[];
+ c.push([ek>=2||N<50?'ok':'bad',ek>=2?`${ek} stairs: two separate ways out`:'One stair only: allowed only for small, low buildings; check QCVN 06']);
+ if(ek>1)c.push([per*(ek-1)>=tot*0.5?'ok':'bad',`One stair lost: ${f0(per*(ek-1))} mm left (≥ 50 % of ${f0(tot)} mm, IBC §1005.5)`]);
+ c.push([per>tot/ek?'ok':'wn',per>tot/ek?`Minimum width ${f0(mn)} mm governs`:'Occupant load governs']);
+ chk('ewChk',c);
+ const sc2=Math.min(150/per,1)*1,gap=720/ek;let s='<rect width="720" height="300" fill="#fbfcfd"/>';
+ for(let i=0;i<ek;i++){const w=Math.max(40,per*0.09),x=gap*i+gap/2-w/2;s+=`<rect x="${x}" y="40" width="${w}" height="200" fill="#fff" stroke="#14181f" stroke-width="2"/>`;
+  for(let t=60;t<240;t+=14)s+=`<line x1="${x}" y1="${t}" x2="${x+w}" y2="${t}" stroke="#d5dbe2"/>`;
+  s+=`<text x="${x+w/2}" y="30" text-anchor="middle" class="sl">Stair ${i+1}</text><text x="${x+w/2}" y="262" text-anchor="middle" class="sl" fill="#0469a8">${f0(per)} mm</text>`;
+  const dots=Math.min(60,Math.ceil(ppl/10));for(let j=0;j<dots;j++)s+=`<circle cx="${x+w+14+(j%5)*9}" cy="${60+Math.floor(j/5)*13}" r="3.5" fill="#c8191e"/>`;}
+ s+=`<text x="10" y="290" class="sl" fill="#56606d">● = 10 people</text>`;$('ewSvg').innerHTML=s;
+}
+$('ewK').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ek=+b.dataset.k;press('ewK','k',ek);ew()});
+$('ewM').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;em=b.dataset.m;press('ewM','m',em);ew()});
+['ewN','ewMin'].forEach(i=>$(i).addEventListener('input',ew));
+press('ewK','k',ek);press('ewM','m',em);ew();
+
 show(location.hash.slice(1)||NAMES[0]);
 }
+
 </script>
 <script>function SWR(){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}})}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).catch(()=>{});SWR()</script>
