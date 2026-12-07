@@ -10,7 +10,7 @@ var F={
  mapUrl:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('27 Street No. 2, Binh Dong Ward, Ho Chi Minh City, Vietnam'),
  phone:'(+84) 903 151 659',tel:'tel:+84903151659',zalo:'https://zalo.me/84903151659',
  website:'apcproject.com',websiteUrl:SITE,
- links:[['Home Page',SITE],['Featured Portfolio',''],['Insights & News',''],['LinkedIn','']],
+ links:[['Home Page','https://www.apcproject.com/home-page'],['Featured Portfolio','https://blog.apcproject.com/p/trang-chu.html'],['Insights & News','https://drive.google.com/file/d/1suUIr6ZET0PMu4hZetOuHT5_mc0qmxtn/view?usp=drive_link'],['LinkedIn','https://www.linkedin.com/in/sontran-apc']],
  copy:'© 2026 APC Design Consultant. All Rights Reserved.'
 };
 function a(text,href,ext){if(!href){var s=document.createElement('span');s.textContent=text;return s}
