@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quy Chuẩn Cấu Kiện Kết Cấu Công Trình (Structure Components)</title>
+<meta name="theme-color" content="#c8191e">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff;
+  --paper:#f6f8fa;
+  --ink:#14181f;
+  --mute:#56606d;
+  --line:#d5dbe2;
+  --red:#c8191e;
+  --blue:#0469a8;
+  --bluebg:#e2f0fa;
+  --green:#1d6b3f;
+  --greenbg:#e1f3e8;
+  --warnbg:#fdf0dc;
+  --warn:#b45f06;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:18px/1.6 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(26px,3vw,38px);font-weight:800}
+h2{font-size:24px;font-weight:700;color:var(--ink)}
+h3{font-size:19px;font-weight:700;color:var(--blue);margin-top:14px;margin-bottom:8px}
+p{margin:0 0 14px}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:1400px;margin:0 auto;padding:0 clamp(16px,3vw,36px)}
+header{border-bottom:6px solid var(--red);padding:24px 0 20px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:85ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:14px;font-weight:600}
+.flag{display:inline-block;font-size:13px;font-weight:bold;background:var(--warnbg);color:var(--warn);border-radius:4px;padding:1px 6px;margin-left:4px}
+.flag.ok{background:var(--greenbg);color:var(--green)}
+
+nav.tabs{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+  gap:8px;
+  padding:14px clamp(12px,3vw,36px);
+  border-bottom:2px solid var(--line);
+  counter-reset:tb;
+  background:var(--paper);
+}
+nav.tabs button{
+  counter-increment:tb;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  text-align:left;
+  font:700 13px/1.3 Arial,sans-serif;
+  text-transform:uppercase;
+  letter-spacing:.02em;
+  color:var(--ink);
+  background:var(--bg);
+  border:2px solid var(--line);
+  border-left:5px solid var(--blue);
+  border-radius:8px;
+  padding:10px 12px;
+  min-height:50px;
+  cursor:pointer;
+  box-shadow:0 1px 2px rgba(0,0,0,.05);
+  transition:all .15s ease;
+}
+nav.tabs button::before{
+  content:counter(tb,decimal-leading-zero);
+  flex:none;
+  font-size:13px;
+  font-weight:800;
+  color:var(--mute);
+}
+nav.tabs button:hover{background:var(--bluebg);transform:translateY(-1px)}
+nav.tabs button[aria-selected=true]{
+  background:var(--red);
+  border-color:var(--red);
+  color:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.15);
+}
+nav.tabs button[aria-selected=true]::before{color:#fff}
+
+section.tab{display:none;padding:28px 0 48px}
+section.tab.on{display:block}
+.lead{max-width:90ch;color:var(--mute);font-size:1.05em;margin-bottom:20px}
+
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin:12px 0 16px}
+.k{border:1px solid var(--line);border-top:5px solid var(--red);border-radius:8px;padding:12px 14px;background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.k b{display:block;font-size:22px;line-height:1.2;color:var(--ink)}
+.k span{display:block;font-size:14px;font-weight:600;margin-top:2px}
+.k i{display:block;font-size:12px;color:var(--mute);font-style:normal}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:16px}
+
+.fig{margin:0;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fbfcfd}
+.fig svg{width:100%;height:auto;display:block}
+.sl{font:600 13px Arial,sans-serif;fill:#14181f}
+figcaption,p.cap{font-size:.8em;font-style:italic;color:var(--mute);margin-top:8px}
+
+.tbl-wrap{overflow-x:auto;margin:14px 0}
+table.c-table{width:100%;border-collapse:collapse;font-size:15px;background:var(--bg);text-align:left}
+table.c-table th,table.c-table td{border:1px solid var(--line);padding:10px 12px}
+table.c-table th{background:var(--paper);font-weight:700;color:var(--ink)}
+table.c-table tr:hover td{background:var(--bluebg)}
+
+.box{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px;background:var(--paper)}
+.box label{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:15px}
+.box input[type=range]{width:100%;accent-color:var(--blue);margin-top:6px}
+.box select,.box input[type=number]{font:inherit;font-size:15px;width:100%;padding:7px;margin-top:6px;border:1px solid var(--line);border-radius:6px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+button.chip-btn{cursor:pointer;font:700 13px Arial,sans-serif;color:var(--ink);border:1px solid var(--line);background:var(--bg);padding:6px 12px;border-radius:6px;transition:all .1s}
+button.chip-btn[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.st{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg)}
+.st small{display:block;font-size:13px;color:var(--mute)}
+.st strong{font-size:19px;color:var(--blue);display:block;margin-top:2px}
+ul.checks{list-style:none;padding:0;margin:12px 0 0;font-size:15px}
+ul.checks li{padding:8px 12px;border-radius:6px;margin-bottom:6px;line-height:1.4}
+ul.checks li.ok{background:var(--greenbg);color:var(--green)}
+ul.checks li.bad{background:#fde5e5;color:var(--red)}
+ul.checks li.wn{background:var(--warnbg);color:var(--warn)}
+
+.pflow{list-style:none;counter-reset:f;margin:0;padding:0;display:grid;gap:10px}
+.pflow li{counter-increment:f;display:grid;grid-template-columns:40px 1fr auto;column-gap:12px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px;background:var(--bg)}
+.pflow li::before{content:counter(f,decimal-leading-zero);grid-row:span 2;width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;font:800 15px Arial;display:flex;align-items:center;justify-content:center}
+.pflow li b{color:var(--ink);font-size:16px;grid-column:2}
+.pflow li span{grid-column:2;color:var(--mute)}
+.pflow li a{grid-column:3;grid-row:1/span 2;font-weight:700;cursor:pointer}
+
+footer{border-top:1px solid var(--line);background:var(--paper);padding:24px 0;font-size:15px;color:var(--mute)}
+.toTop{position:fixed;right:20px;bottom:20px;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 13px Arial,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}
+
+@media(max-width:850px){
+  .two{grid-template-columns:1fr}
+  nav.tabs{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="wrap">
+  <h1>Hướng Dẫn Kỹ Thuật & Cấu Kiện Kết Cấu Công Trình (Structure Components)</h1>
+  <p>Tổng quan hệ thống kết cấu xây dựng dân dụng & công nghiệp: Sơ đồ phân nhánh cấu kiện, quy chuẩn khảo sát địa chất, móng cọc, tường vây hầm, khung thân bê tông mác B30, sàn dầm, bể ngầm, hồ bơi và mái canopy thép theo TCVN 5574:2018, TCVN 2737:2023, TCVN 9362:2012 và QCVN 02:2022/BXD.</p>
+  <div class="chips">
+    <span class="chip">TCVN 5574:2018 (Kết cấu BTCT)</span>
+    <span class="chip">TCVN 2737:2023 (Tải trọng & Tác động)</span>
+    <span class="chip">TCVN 9362:2012 / TCVN 10304:2014 (Nền Móng)</span>
+    <span class="chip">TCVN 5575:2012 (Kết cấu thép)</span>
+    <span class="chip">QCVN 06:2022/BXD / QCVN 02:2022</span>
+    <span class="chip">Chống thấm W8 - W10</span>
+  </div>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Phân hệ chức năng cấu kiện kết cấu">
+ <button role="tab" data-tab="tab-overview" aria-selected="true">Tổng Quan & Sơ Đồ Cây</button>
+ <button role="tab" data-tab="tab-geotech-specs" aria-selected="false">Địa Chất & Tiêu Chuẩn</button>
+ <button role="tab" data-tab="tab-deep-found" aria-selected="false">Móng Cọc (Piling)</button>
+ <button role="tab" data-tab="tab-diaphragm" aria-selected="false">Tường Vây & Tầng Hầm</button>
+ <button role="tab" data-tab="tab-superstructure" aria-selected="false">Khung Thân B30 & Cột Dầm</button>
+ <button role="tab" data-tab="tab-hydraulic-roof" aria-selected="false">Bể Nước, Hồ Bơi & Canopy</button>
+ <button role="tab" data-tab="tab-calculator" aria-selected="false">Máy Tính Sơ Bộ Cấu Kiện</button>
+ <button role="tab" data-tab="tab-audit" aria-selected="false">Hồ Sơ Thiết Kế & Phối Hợp MEP</button>
+</nav>
+
+<!-- TAB 1: TỔNG QUAN & SƠ ĐỒ CÂY -->
+<section class="tab on" id="tab-overview" role="tabpanel">
+ <div class="wrap">
+  <h2>Sơ Đồ Phân Nhánh Hệ Thống Cấu Kiện Kết Cấu (Structure Tree)</h2>
+  <p class="lead">Hệ kết cấu công trình chịu lực được chia thành 4 phân hệ chính: Phần thân (Supper Part), Phần ngầm & Tầng hầm (Basement), Phần móng (Piling/Foundation) và Các hệ phụ trợ khác (Other).</p>
+
+  <div class="kgrid">
+   <div class="k"><b>≥ B30</b><span>Cấp bền bê tông thân</span><i>Tối thiểu dầm, cột, sàn</i></div>
+   <div class="k"><b>≥ W8 / W10</b><span>Cấp chống thấm hầm</span><i>Đáy hầm, tường vây, bể nước</i></div>
+   <div class="k"><b>CB400 / CB500</b><span>Cốt thép chịu lực</span><i>TCVN 1651:2018</i></div>
+   <div class="k"><b>2 – 3</b><span>Phương án so sánh</span><i>Bắt buộc lập phương án tối ưu[cite: 38]</i></div>
+   <div class="k"><b>L/500</b><span>Chuyển vị đỉnh tháp</span><i>Kiểm soát gió tiêu chuẩn[cite: 4]</i></div>
+   <div class="k"><b>Gạch không nung</b><span>Vật liệu bao che</span><i>Ưu tiên cách nhiệt, chống nứt[cite: 38]</i></div>
+  </div>
+
+  <div class="two">
+    <div class="fig">
+      <h3>Sơ Đồ Cấu Trúc Tổng Thể Cấu Kiện Công Trình (Structure Components)</h3>
+      <svg viewBox="0 0 650 420" role="img" aria-label="Sơ đồ cây cấu trúc cấu kiện">
+        <rect width="650" height="420" fill="#f8fafc" rx="8"/>
+        
+        <!-- Khối Trung Tâm: STRUCTURE -->
+        <rect x="250" y="180" width="150" height="50" rx="8" fill="#58355e" stroke="#14181f" stroke-width="2"/>
+        <text x="325" y="211" text-anchor="middle" fill="#fff" font-weight="bold" font-size="16">STRUCTURE</text>
+
+        <!-- Nhánh Trên: SUPPER PART -->
+        <line x1="325" y1="180" x2="325" y2="120" stroke="#56606d" stroke-width="2.5"/>
+        <rect x="255" y="80" width="140" height="40" rx="6" fill="#fff" stroke="#0469a8" stroke-width="2"/>
+        <text x="325" y="105" text-anchor="middle" font-size="13" font-weight="bold" fill="#0469a8">SUPPER PART</text>
+        
+        <!-- Các nhánh con của Supper Part -->
+        <line x1="325" y1="80" x2="325" y2="55" stroke="#56606d" stroke-width="1.5"/>
+        <line x1="40" y1="55" x2="610" y2="55" stroke="#56606d" stroke-width="1.5"/>
+        
+        <!-- Nhóm nút trên -->
+        <rect x="10" y="15" width="65" height="30" rx="4" fill="#e2f0fa" stroke="#d5dbe2"/>
+        <text x="42" y="34" text-anchor="middle" font-size="9" font-weight="bold">FRAME</text>
+        
+        <rect x="85" y="15" width="60" height="30" rx="4" fill="#e2f0fa" stroke="#d5dbe2"/>
+        <text x="115" y="34" text-anchor="middle" font-size="9" font-weight="bold">BEAM</text>
+
+        <rect x="155" y="15" width="60" height="30" rx="4" fill="#e2f0fa" stroke="#d5dbe2"/>
+        <text x="185" y="34" text-anchor="middle" font-size="9" font-weight="bold">SLAB</text>
+
+        <rect x="225" y="15" width="65" height="30" rx="4" fill="#e2f0fa" stroke="#d5dbe2"/>
+        <text x="257" y="34" text-anchor="middle" font-size="9" font-weight="bold">FIRED STR.</text>
+
+        <rect x="300" y="15" width="65" height="30" rx="4" fill="#e2f0fa" stroke="#d5dbe2"/>
+        <text x="332" y="34" text-anchor="middle" font-size="9" font-weight="bold">ROOF</text>
+
+        <rect x="375" y="15" width="65" height="30" rx="4" fill="#e2f0fa" stroke="#d5dbe2"/>
+        <text x="407" y="34" text-anchor="middle" font-size="9" font-weight="bold">INT. WALL</text>
+
+        <rect x="450" y="15" width="55" height="30" rx="4" fill="#e2f0fa" stroke="#d5dbe2"/>
+        <text x="477" y="34" text-anchor="middle" font-size="9" font-weight="bold">TANKS</text>
+
+        <rect x="515" y="15" width="55" height="30" rx="4" fill="#e2f0fa" stroke="#d5dbe2"/>
+        <text x="542" y="34" text-anchor="middle" font-size="9" font-weight="bold">POOL</text>
+
+        <rect x="580" y="15" width="60" height="30" rx="4" fill="#e2f0fa" stroke="#d5dbe2"/>
+        <text x="610" y="34" text-anchor="middle" font-size="9" font-weight="bold">CANOPY</text>
+
+        <!-- Nhánh Trái: PILING / FOUNDATION -->
+        <line x1="250" y1="205" x2="160" y2="205" stroke="#56606d" stroke-width="2.5"/>
+        <rect x="30" y="185" width="130" height="40" rx="6" fill="#fff" stroke="#1d6b3f" stroke-width="2"/>
+        <text x="95" y="210" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d6b3f">PILING/FOUNDATION</text>
+        <line x1="95" y1="225" x2="95" y2="280" stroke="#56606d" stroke-width="1.5"/>
+        <text x="105" y="245" font-size="11">↳ Geological[cite: 37]</text>
+        <text x="105" y="265" font-size="11">↳ Piling[cite: 37]</text>
+        <text x="105" y="285" font-size="11">↳ Retaining Wall[cite: 37]</text>
+
+        <!-- Nhánh Dưới: BASEMENT -->
+        <line x1="325" y1="230" x2="325" y2="290" stroke="#56606d" stroke-width="2.5"/>
+        <rect x="255" y="290" width="140" height="40" rx="6" fill="#fff" stroke="#c8191e" stroke-width="2"/>
+        <text x="325" y="315" text-anchor="middle" font-size="13" font-weight="bold" fill="#c8191e">BASEMENT</text>
+        <line x1="325" y1="330" x2="325" y2="365" stroke="#56606d" stroke-width="1.5"/>
+        <line x1="240" y1="365" x2="410" y2="365" stroke="#56606d" stroke-width="1.5"/>
+        <rect x="180" y="375" width="110" height="30" rx="4" fill="#fde5e5" stroke="#c8191e"/>
+        <text x="235" y="394" text-anchor="middle" font-size="10" font-weight="bold">Diaphragm Wall[cite: 37]</text>
+        <rect x="360" y="375" width="110" height="30" rx="4" fill="#fde5e5" stroke="#c8191e"/>
+        <text x="415" y="394" text-anchor="middle" font-size="10" font-weight="bold">Basement Items[cite: 37]</text>
+
+        <!-- Nhánh Phải: OTHER -->
+        <line x1="400" y1="205" x2="490" y2="205" stroke="#56606d" stroke-width="2.5"/>
+        <rect x="490" y="185" width="120" height="40" rx="6" fill="#fff" stroke="#b45f06" stroke-width="2"/>
+        <text x="550" y="210" text-anchor="middle" font-size="13" font-weight="bold" fill="#b45f06">OTHER</text>
+        <line x1="550" y1="225" x2="550" y2="280" stroke="#56606d" stroke-width="1.5"/>
+        <text x="560" y="245" font-size="11">↳ Solution[cite: 37]</text>
+        <text x="560" y="265" font-size="11">↳ Material[cite: 37]</text>
+        <text x="560" y="285" font-size="11">↳ Steel Struct.[cite: 37]</text>
+      </svg>
+      <figcaption>Sơ đồ tổng thể hệ thống cấu kiện công trình xây dựng (Structure Components)[cite: 37].</figcaption>
+    </div>
+
+    <div>
+      <h3>Danh Mục 12 Hạng Mục Cấu Kiện Trọng Yếu</h3>
+      <ol class="pflow">
+       <li><b>Cọc Khoan Nhồi Thí Nghiệm & Đại Trà</b><span>Kiểm tra sức chịu tải nén tĩnh, siêu âm chất lượng thân cọc[cite: 3, 38]</span><a data-go="tab-deep-found">→ Mục I & II</a></li>
+       <li><b>Cọc Ép Bê Tông Ứng Suất Trước (PHC)</b><span>Áp dụng cọc ống DUL ép ôm/ép đỉnh theo TCVN 7888[cite: 3, 38]</span><a data-go="tab-deep-found">→ Mục III</a></li>
+       <li><b>Tường Vây Tầng Hầm (Diaphragm Wall)</b><span>Tường Barrette chống thấm cấp W8, liên kết dầm sàn hầm[cite: 3, 4, 38]</span><a data-go="tab-diaphragm">→ Mục IV</a></li>
+       <li><b>Hệ Cột Chống Kingpost & Shoring</b><span>Chống đỡ sàn Semi-Topdown và hố đào sâu an toàn[cite: 38]</span><a data-go="tab-diaphragm">→ Mục V</a></li>
+       <li><b>Đài Cọc & Dầm Giằng Móng (Pilecap - Tie Beam)</b><span>Chống lún lệch, tiếp nhận mômen chân cột chân vách[cite: 3, 38]</span><a data-go="tab-deep-found">→ Mục VI</a></li>
+       <li><b>Sàn Đáy Hầm & Bể Nước Ngầm</b><span>Bê tông B30 chống thấm W8-W10, chống áp lực đẩy nổi[cite: 3, 4, 39]</span><a data-go="tab-hydraulic-roof">→ Mục VII</a></li>
+       <li><b>Dầm Sàn Khung Thân BTCT B30</b><span>Sàn sườn truyền thống ($L &lt; 8\text{ m}$) hoặc dầm bẹt, sàn DUL[cite: 4, 39]</span><a data-go="tab-superstructure">→ Mục VIII & IX</a></li>
+       <li><b>Cột, Vách Lõi & Kết Cấu Chịu Lửa</b><span>Lưới cột thông suốt, giảm tiết diện hợp lý, bọc bảo vệ REI[cite: 4, 39]</span><a data-go="tab-superstructure">→ Mục X</a></li>
+       <li><b>Bể Bơi & Mái Đón Canopy Thép</b><span>Chống thấm liên kết khung nhà, dầm thép mái nhẹ an toàn[cite: 6, 9, 39]</span><a data-go="tab-hydraulic-roof">→ Mục XII</a></li>
+      </ol>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- TAB 2: ĐỊA CHẤT & TIÊU CHUẨN KỸ THUẬT -->
+<section class="tab" id="tab-geotech-specs" role="tabpanel">
+ <div class="wrap">
+  <h2>Khảo Sát Địa Chất & Yêu Cầu Kỹ Thuật (Civil Engineering Overall)</h2>
+  <p class="lead">Căn cứ pháp lý, quy chuẩn tải trọng và điều kiện bền vững công trình trong suốt niên hạn sử dụng[cite: 38].</p>
+
+  <div class="two">
+    <div class="box">
+      <h3>Yêu Cầu Địa Chất & Tải Trọng Tự Nhiên</h3>
+      <ul style="padding-left:20px;margin:8px 0;font-size:15px">
+        <li><strong>Đề cương khảo sát địa chất:</strong> Phải cung cấp đầy đủ thông số cơ lý các lớp đất, chỉ số SPT, thí nghiệm cắt cánh hiện trường, mực nước ngầm ổn định và nồng độ ion ăn mòn bê tông[cite: 38].</li>
+        <li><strong>Quy chuẩn tải trọng:</strong> Phải tuân thủ theo <strong>TCVN 2737:2023</strong> (Tải trọng và tác động) và <strong>QCVN 02:2022/BXD</strong> (Số liệu điều kiện tự nhiên dùng trong xây dựng), kiểm tra tác động gió bão, động đất theo <strong>TCVN 9386:2012</strong>[cite: 38].</li>
+        <li><strong>Phương án so sánh:</strong> Bắt buộc phải lập ít nhất <strong>2 đến 3 phương án kết cấu và nền móng</strong> (ví dụ: Cọc khoan nhồi ngàm đá vs. Cọc ống DUL ép tải; Sàn dầm BTCT truyền thống vs. Sàn bê tông dự ứng lực) để chủ đầu tư phê duyệt phương án tối ưu về kỹ thuật và kinh tế[cite: 38].</li>
+      </ul>
+    </div>
+
+    <div class="box">
+      <h3>Yêu Cầu Vật Liệu & Kết Cấu Không Chịu Lực</h3>
+      <ul style="padding-left:20px;margin:8px 0;font-size:15px">
+        <li><strong>Vật liệu kết cấu chịu lực:</strong> Bê tông đổ tại chỗ cấp cường độ chịu nén tối thiểu <strong>B30</strong> ($f_{ck,cube} \ge 30\text{ MPa}$, tương đương mác M350/M400) theo TCVN 5574:2018[cite: 38]. Cốt thép chịu lực nhóm CB400-V hoặc CB500-V theo TCVN 1651:2018[cite: 38].</li>
+        <li><strong>Tường bao che & Chống nứt:</strong> Ưu tiên sử dụng vật liệu xây không nung (gạch block xi măng cốt liệu, tấm bê tông khí chưng áp ALC)[cite: 38]. Bố trí râu thép liên kết tường với cột/vách và giằng bê tông cốt thép chống nứt ngang khi chiều cao tường vượt quá $3\text{ m}$[cite: 7].</li>
+        <li><strong>Chống thấm & Cách nhiệt:</strong> Lớp bao che ngoại thất phải đảm bảo cách nhiệt, chống thấm nước mưa áp lực gió và có độ bền đồng bộ với tuổi thọ công trình[cite: 38].</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="c-table">
+      <thead>
+        <tr><th>Hạng mục công trình</th><th>Tiêu chuẩn kỹ thuật áp dụng</th><th>Chỉ tiêu chất lượng cốt lõi</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Nền móng & Thí nghiệm cọc</strong></td>
+          <td>TCVN 9362:2012, TCVN 10304:2014, TCVN 9393:2012[cite: 38]</td>
+          <td>Độ lún tuyệt đối $S_{max} \le 8\text{ cm}$; độ lún lệch $\Delta S/L \le 0.002$; nén tĩnh $\ge 1\%$ số cọc[cite: 3, 38].</td>
+        </tr>
+        <tr>
+          <td><strong>Bê tông & Cốt thép toàn khối</strong></td>
+          <td>TCVN 5574:2018, TCVN 1651:2018[cite: 38]</td>
+          <td>Cấp bền nén $\ge B30$; khống chế bề rộng khe nứt $a_{crc} \le 0.3\text{ mm}$ (dài hạn), $0.2\text{ mm}$ (ngắn hạn)[cite: 4, 38].</td>
+        </tr>
+        <tr>
+          <td><strong>Chống động đất công trình</strong></td>
+          <td>TCVN 9386:2012[cite: 38]</td>
+          <td>Hệ số ứng xử $q$, chuyển vị trôi tầng tương đối $\Delta_i/h_i \le 0.005$[cite: 4, 38].</td>
+        </tr>
+        <tr>
+          <td><strong>Kết cấu thép & Canopy</strong></td>
+          <td>TCVN 5575:2012[cite: 38]</td>
+          <td>Thép hình Q345B/SS400; sơn chống rỉ 2 lớp + sơn phủ polyurethane chống ăn mòn[cite: 38].</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+ </div>
+</section>
+
+<!-- TAB 3: MÓNG CỌC (PILING) -->
+<section class="tab" id="tab-deep-found" role="tabpanel">
+ <div class="wrap">
+  <h2>Móng Cọc: Cọc Khoan Nhồi, Cọc Ép DUL & Đài Móng (Pilecap)</h2>
+  <p class="lead">Kiểm soát khả năng chịu tải đơn cọc, độ sâu ngàm đá, thí nghiệm nén tĩnh và cấu tạo dầm giằng chống lún lệch[cite: 3, 38].</p>
+
+  <div class="two">
+    <div class="fig">
+      <h3>Chi Tiết Cấu Tạo Cọc Khoan Nhồi Thí Nghiệm & Đài Cọc (Pile Cap)</h3>
+      <svg viewBox="0 0 540 360" role="img" aria-label="Chi tiết cọc nhồi và đài móng">
+        <rect width="540" height="360" fill="#f8fafc" rx="8"/>
+        
+        <!-- Cổ cột -->
+        <rect x="235" y="10" width="70" height="60" fill="#56606d"/>
+        <text x="270" y="45" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">CỘT BTCT</text>
+
+        <!-- Đài móng (Pile Cap) dày 1200mm -->
+        <rect x="120" y="70" width="300" height="80" fill="#0469a8" stroke="#14181f" stroke-width="2"/>
+        <text x="270" y="115" text-anchor="middle" fill="#fff" font-weight="bold" font-size="13">ĐÀI CỌC B30 (Chiều dày ≥ 1000mm)</text>
+
+        <!-- Dầm giằng móng (Tie Beam) sang hai bên -->
+        <rect x="20" y="90" width="100" height="45" fill="#dfe7ef" stroke="#14181f" stroke-width="1.5"/>
+        <text x="70" y="118" text-anchor="middle" font-size="11" font-weight="bold">Dầm Giằng</text>
+        <rect x="420" y="90" width="100" height="45" fill="#dfe7ef" stroke="#14181f" stroke-width="1.5"/>
+        <text x="470" y="118" text-anchor="middle" font-size="11" font-weight="bold">Dầm Giằng</text>
+
+        <!-- Thân 2 cọc nhồi / cọc DUL -->
+        <g transform="translate(160, 150)">
+          <rect x="0" y="0" width="45" height="180" fill="#d5dbe2" stroke="#14181f" stroke-width="1.5"/>
+          <!-- Ống siêu âm cọc -->
+          <line x1="8" y1="0" x2="8" y2="180" stroke="#c8191e" stroke-width="1.5"/>
+          <line x1="37" y1="0" x2="37" y2="180" stroke="#c8191e" stroke-width="1.5"/>
+          <text x="22" y="90" text-anchor="middle" font-size="9" transform="rotate(-90 22 90)" fill="#14181f">Cọc D1000 / PHC</text>
+        </g>
+
+        <g transform="translate(335, 150)">
+          <rect x="0" y="0" width="45" height="180" fill="#d5dbe2" stroke="#14181f" stroke-width="1.5"/>
+          <line x1="8" y1="0" x2="8" y2="180" stroke="#c8191e" stroke-width="1.5"/>
+          <line x1="37" y1="0" x2="37" y2="180" stroke="#c8191e" stroke-width="1.5"/>
+          <text x="22" y="90" text-anchor="middle" font-size="9" transform="rotate(-90 22 90)" fill="#14181f">Cọc D1000 / PHC</text>
+        </g>
+
+        <!-- Ngàm cọc vào đài 100mm, thép cọc ngàm 40D -->
+        <text x="270" y="190" text-anchor="middle" font-size="11" fill="#c8191e" font-weight="bold">Ngàm đầu cọc vào đài ≥ 100 mm; Thép chờ neo ≥ 40D</text>
+        <line x1="160" y1="340" x2="380" y2="340" stroke="#1d6b3f" stroke-width="3"/>
+        <text x="270" y="355" text-anchor="middle" font-size="11" fill="#1d6b3f" font-weight="bold">Mũi cọc ngàm vào tầng sét cứng / đá gốc ≥ 1D[cite: 3]</text>
+      </svg>
+      <figcaption>Chi tiết liên kết đài cọc, ống siêu âm thân cọc và dầm giằng chống lún lệch[cite: 3].</figcaption>
+    </div>
+
+    <div>
+      <div class="box">
+        <h3>Quy Định Kiểm Tra Móng Cọc Theo TCVN 10304:2014</h3>
+        <ul style="padding-left:20px;margin:8px 0;font-size:15px">
+          <li><strong>Cọc khoan nhồi (Bored Piles):</strong> Kiểm tra cao độ đỉnh cọc, cao độ mũi cọc, độ dày lớp cặn lắng mùn khoan đáy cọc ($\le 5\text{ cm}$) trước khi đổ bê tông bằng ống đổ tremie[cite: 3]. Bố trí ống siêu âm bằng thép mạ kẽm $\Phi60$ (cọc $D \le 1000\text{ mm}$ đặt 3 ống; $D > 1000\text{ mm}$ đặt 4 ống đối xứng)[cite: 3].</li>
+          <li><strong>Cọc ép DUL (Pushing Piles):</strong> Ưu tiên cọc tròn ly tâm ứng suất trước (PHC) theo TCVN 7888:2014[cite: 3, 38]. Lực ép tối thiểu $P_{min} \ge 2.0 \cdot P_{tk}$; kiểm tra độ thẳng đứng cọc, mối hàn liên kết đốt cọc[cite: 3].</li>
+          <li><strong>Đài cọc & Dầm giằng (Pilecap - Tie Beam):</strong> Chiều cao đài cọc phải đảm bảo điều kiện chống chọc thủng thân cột và chọc thủng từng cọc biên[cite: 3]. Dầm giằng móng được tính toán tiếp nhận $10\%$ lực dọc chân cột kết hợp mômen lệch tâm ngẫu nhiên[cite: 3, 38].</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- TAB 4: TƯỜNG VÂY & TẦNG HẦM -->
+<section class="tab" id="tab-diaphragm" role="tabpanel">
+ <div class="wrap">
+  <h2>Tường Vây (Diaphragm Wall) & Hệ Chống Tầng Hầm (Shoring)</h2>
+  <p class="lead">Kiểm soát áp lực đất chủ động, mực nước ngầm, ổn định chống bục đáy hố đào và liên kết sàn nắp tầng trệt[cite: 3, 4].</p>
+
+  <div class="two">
+    <div class="fig">
+      <h3>Sơ Đồ Thi Công Tầng Hầm Bằng Hệ Kingpost & Tường Vây Barrette</h3>
+      <svg viewBox="0 0 540 360" role="img" aria-label="Sơ đồ hố đào sâu và Kingpost">
+        <rect width="540" height="360" fill="#f8fafc" rx="8"/>
+        
+        <!-- Tường vây Barrette trái -->
+        <rect x="40" y="40" width="30" height="290" fill="#56606d"/>
+        <text x="55" y="180" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold" transform="rotate(-90 55 180)">TƯỜNG VÂY W8 (D=600-800mm)</text>
+        
+        <!-- Tường vây Barrette phải -->
+        <rect x="470" y="40" width="30" height="290" fill="#56606d"/>
+        <text x="485" y="180" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold" transform="rotate(-90 485 180)">TƯỜNG VÂY W8</text>
+
+        <!-- Trục Cột Kingpost Thép hình giữa hầm -->
+        <rect x="260" y="40" width="20" height="200" fill="#14181f"/>
+        <text x="270" y="140" text-anchor="middle" fill="#fff" font-size="10" transform="rotate(-90 270 140)">KINGPOST H400</text>
+        <!-- Cọc khoan nhồi đỡ Kingpost bên dưới -->
+        <rect x="250" y="240" width="40" height="100" fill="#0469a8" opacity=".7"/>
+        <text x="270" y="295" text-anchor="middle" fill="#fff" font-size="9">Cọc đỡ Kingpost</text>
+
+        <!-- Sàn tầng trệt (Ground floor) -->
+        <rect x="70" y="40" width="400" height="18" fill="#0469a8"/>
+        <text x="160" y="54" font-size="11" fill="#fff" font-weight="bold">Sàn Ground (Strut nẹp tầng trệt)</text>
+
+        <!-- Sàn hầm B1 (Shoring level) -->
+        <rect x="70" y="140" width="400" height="16" fill="#0469a8"/>
+        <text x="160" y="153" font-size="11" fill="#fff" font-weight="bold">Sàn Hầm B1</text>
+
+        <!-- Sàn đáy hầm Raft Slab B2 -->
+        <rect x="70" y="235" width="400" height="25" fill="#0469a8"/>
+        <text x="160" y="252" font-size="11" fill="#fff" font-weight="bold">Sàn Đáy Hầm B2 (Dày ≥ 600mm, W8)</text>
+
+        <!-- Mũi tên áp lực đất bên ngoài -->
+        <polygon points="10,40 38,40 38,240 10,40" fill="#c8191e" opacity=".3"/>
+        <text x="12" y="150" font-size="10" fill="#c8191e" font-weight="bold">Áp lực đất + Nước</text>
+      </svg>
+      <figcaption>Hệ kết cấu tầng hầm Semi-Topdown: Tường vây Barrette, cột Kingpost và hệ dầm sàn hầm[cite: 3, 38].</figcaption>
+    </div>
+
+    <div>
+      <div class="box">
+        <h3>Kiểm Soát Kỹ Thuật Tầng Hầm (Basement Checklist)</h3>
+        <ul style="padding-left:20px;margin:8px 0;font-size:15px">
+          <li><strong>Chống thấm mạch ngừng (Waterstops):</strong> Mọi vị trí mạch ngừng thi công giữa sàn đáy hầm với tường vây, cổ ống xuyên tường bắt buộc bố trí băng cản nước PVC gân hoặc thanh trương nở Bentonite[cite: 3, 4]. Cấp chống thấm bê tông tối thiểu đạt <strong>W8</strong>[cite: 3, 4].</li>
+          <li><strong>Chuyển vị ngang tường vây:</strong> Kiểm tra biến dạng ngang lớn nhất của tường vây $f_h \le 30\text{ mm}$ trong suốt các giai đoạn đào đất để không gây nứt lún các công trình hạ tầng và đường phố liền kề[cite: 3].</li>
+          <li><strong>Chống bục đáy & Thấm ngược:</strong> Chiều sâu cắm của tường vây dưới đáy hầm phải tính toán thỏa mãn điều kiện ổn định thấm chống hiện tượng cát sôi và bục đáy hố móng[cite: 3].</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- TAB 5: KHUNG THÂN B30 & CỘT DẦM SÀN -->
+<section class="tab" id="tab-superstructure" role="tabpanel">
+ <div class="wrap">
+  <h2>Khung Thân Bê Tông Cốt Thép Cấp B30 (Supper Part)</h2>
+  <p class="lead">Yêu cầu lưới cột thông suốt, kiểm soát độ chênh lệch cấp độ bền giữa cột và sàn, giới hạn chuyển vị và dầm chuyển[cite: 4, 38].</p>
+
+  <div class="two">
+    <div class="box">
+      <h3>Nguyên Tắc Thiết Kế Khung Thân Cao Tầng</h3>
+      <ul style="padding-left:20px;margin:8px 0;font-size:15px">
+        <li><strong>Lưới cột thông suốt:</strong> Duy trì liên tục từ móng lên mái, hạn chế tối đa việc sử dụng dầm chuyển (transfer girders) hoặc cấy cột gián tiếp lên dầm sàn[cite: 4, 5].</li>
+        <li><strong>Thu hẹp tiết diện hợp lý:</strong> Tiết diện cột và vách lõi giảm dần theo chiều cao công trình để phù hợp với quy luật nội lực, tránh tạo ra điểm thay đổi độ cứng đột ngột (Soft Story)[cite: 4, 5].</li>
+        <li><strong>Kiểm soát chênh lệch mác bê tông:</strong> Nếu bê tông cột/vách dùng cấp cao (B40 - B50) trong khi dầm sàn dùng B30, độ chênh lệch không được vượt quá $1.4$ lần để tránh nứt vỡ cục bộ vùng giao nhau cột - dầm[cite: 4, 5].</li>
+        <li><strong>Giải pháp nhịp dầm:</strong> Dầm nhịp thông thường $L &lt; 8.0\text{ m}$ sử dụng dầm sàn truyền thống; nhịp lớn $L \ge 8.0\text{ m}$ ưu tiên so sánh phương án sàn phẳng bê tông dự ứng lực (DUL) căng sau[cite: 4, 6].</li>
+      </ul>
+    </div>
+
+    <div class="fig">
+      <h3>Kiểm Soát Vùng Nút Giao Cột - Sàn & Đường Ống Đi Âm</h3>
+      <svg viewBox="0 0 500 300" role="img" aria-label="Chi tiết dầm sàn và đường ống MEP đi âm">
+        <rect width="500" height="300" fill="#f8fafc" rx="8"/>
+        
+        <!-- Dầm chính BTCT -->
+        <rect x="40" y="60" width="420" height="90" fill="#e2f0fa" stroke="#14181f" stroke-width="2"/>
+        <text x="50" y="85" font-size="12" fill="#0469a8" font-weight="bold">Dầm BTCT B30</text>
+        
+        <!-- Bản sàn dày 140mm -->
+        <rect x="40" y="40" width="420" height="20" fill="#dfe7ef" stroke="#14181f" stroke-width="1.5"/>
+        <text x="400" y="32" font-size="11" fill="#56606d">Sàn dày 140mm[cite: 4]</text>
+
+        <!-- Trục trung hòa của sàn -->
+        <line x1="40" y1="50" x2="460" y2="50" stroke="#c8191e" stroke-dasharray="6 3" stroke-width="1.5"/>
+        <text x="360" y="58" font-size="9" fill="#c8191e" font-weight="bold">Trục trung hòa sàn</text>
+
+        <!-- Ống điện MEP đi đúng vị trí trục trung hòa -->
+        <circle cx="160" cy="50" r="5" fill="#1d6b3f"/>
+        <circle cx="190" cy="50" r="5" fill="#1d6b3f"/>
+        <text x="210" y="54" font-size="11" fill="#1d6b3f" font-weight="bold">Ống MEP đặt tại trục trung hòa[cite: 6]</text>
+
+        <!-- Lỗ mở xuyên dầm cho phép -->
+        <rect x="280" y="80" width="60" height="50" rx="4" fill="#fff" stroke="#c8191e" stroke-width="2"/>
+        <text x="310" y="110" text-anchor="middle" font-size="10" fill="#c8191e" font-weight="bold">Lỗ xuyên dầm</text>
+        <text x="310" y="125" text-anchor="middle" font-size="9" fill="#c8191e">d ≤ H/3[cite: 2]</text>
+
+        <!-- Thép đai gia cường quanh lỗ -->
+        <rect x="274" y="74" width="72" height="62" fill="none" stroke="#1d6b3f" stroke-dasharray="3 2" stroke-width="1.5"/>
+        <text x="310" y="150" text-anchor="middle" font-size="10" fill="#1d6b3f">Đai thép gia cường lỗ[cite: 2]</text>
+
+        <!-- Cốt thép gia cường xây tường không có dầm -->
+        <g transform="translate(60, 200)">
+          <rect x="0" y="0" width="380" height="70" fill="#fff" stroke="#d5dbe2" rx="4"/>
+          <text x="190" y="24" text-anchor="middle" font-size="12" font-weight="bold" fill="#0469a8">Xây Tường Trực Tiếp Lên Sàn (Không có dầm đỡ)</text>
+          <text x="190" y="48" text-anchor="middle" font-size="11" fill="#b45f06">Bắt buộc bố trí thép gia cường $2\Phi14 \div 2\Phi16$ dưới đáy tường[cite: 6].</text>
+        </g>
+      </svg>
+      <figcaption>Quy cách đặt ống MEP âm sàn và gia cường lỗ xuyên dầm BTCT.</figcaption>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- TAB 6: BỂ NƯỚC, HỒ BƠI & MÁI CANOPY -->
+<section class="tab" id="tab-hydraulic-roof" role="tabpanel">
+ <div class="wrap">
+  <h2>Kết Cấu Bể Nước Ngầm, Hồ Bơi & Mái Đón Canopy</h2>
+  <p class="lead">Thiết kế cấu kiện chống thấm áp lực nước cao và kết cấu thép bao che nhẹ an toàn[cite: 7, 8, 9].</p>
+
+  <div class="two">
+    <div class="fig">
+      <h3>Sơ Đồ Biểu Đồ Áp Lực Nước & Đất Thành Hồ Bơi / Bể Ngầm</h3>
+      <svg viewBox="0 0 540 330" role="img" aria-label="Biểu đồ áp lực nước thành bể">
+        <rect width="540" height="330" fill="#f8fafc" rx="8"/>
+        
+        <!-- Thành bể trái -->
+        <rect x="50" y="40" width="24" height="220" fill="#56606d"/>
+        <!-- Sàn đáy bể -->
+        <rect x="50" y="260" width="440" height="25" fill="#56606d"/>
+        <!-- Thành bể phải -->
+        <rect x="466" y="40" width="24" height="220" fill="#56606d"/>
+
+        <!-- Khối nước trong bể -->
+        <rect x="74" y="70" width="392" height="190" fill="#0469a8" opacity=".25"/>
+        <text x="270" y="160" text-anchor="middle" fill="#0469a8" font-weight="bold" font-size="15">NƯỚC TRONG BỂ (γw = 10 kN/m³)</text>
+
+        <!-- Biểu đồ tam giác áp lực nước thành trái: P = gamma_w * Z -->
+        <polygon points="74,70 74,260 144,260" fill="#0469a8" opacity=".4"/>
+        <line x1="74" y1="70" x2="144" y2="260" stroke="#0469a8" stroke-width="2"/>
+        <text x="110" y="250" font-size="11" fill="#0469a8" font-weight="bold">Pw = γw·Z[cite: 9]</text>
+
+        <!-- Biểu đồ áp lực đất bên ngoài đẩy vào thành phải -->
+        <polygon points="516,40 490,40 490,260" fill="#c8191e" opacity=".3"/>
+        <line x1="516" y1="40" x2="490" y2="260" stroke="#c8191e" stroke-width="2"/>
+        <text x="495" y="100" font-size="10" fill="#c8191e" font-weight="bold">Áp lực đất[cite: 9]</text>
+
+        <!-- Đẩy nổi đáy bể khi tháo cạn nước -->
+        <line x1="74" y1="305" x2="466" y2="305" stroke="#c8191e" stroke-width="2"/>
+        <path d="M 120 305 L 120 288 M 200 305 L 200 288 M 280 305 L 280 288 M 360 305 L 360 288" stroke="#c8191e" stroke-width="2"/>
+        <text x="270" y="322" text-anchor="middle" font-size="11" fill="#c8191e" font-weight="bold">Áp lực đẩy nổi khi bể rỗng (Uplift Force)[cite: 9]</text>
+      </svg>
+      <figcaption>Sơ đồ tính toán thành bể ngầm và hồ bơi: Áp lực thủy tĩnh kết hợp áp lực đẩy nổi[cite: 8, 9].</figcaption>
+    </div>
+
+    <div>
+      <div class="box">
+        <h3>Quy Chuẩn Bể Ngầm, Hồ Bơi & Mái Đón</h3>
+        <ul style="padding-left:20px;margin:8px 0;font-size:15px">
+          <li><strong>Bể nước ngầm (Underground Tank):</strong> Bê tông B30 chống thấm cấp W8-W10[cite: 4, 7]. Nếu nằm trong nhà thì liên kết chung móng công trình; nếu nằm ngoài nhà phải đặt trên hệ cọc độc lập để tránh lún lệch gây đứt gãy cổ ống nối[cite: 7].</li>
+          <li><strong>Hồ bơi (Swimming Pool):</strong> Bố trí băng cản nước Waterstop tại mọi mạch ngừng thành và đáy bể[cite: 8]. Đặt mặt bích chống thấm (Puddle Flange) tại tất cả các lỗ ống công nghệ xuyên bê tông[cite: 8].</li>
+          <li><strong>Mái đón Canopy:</strong> Ưu tiên kết cấu thép hình nhẹ (TCVN 5575:2012)[cite: 2, 9]. Tấm lợp mái (kính an toàn dán 2 lớp hoặc tấm alu/polycarbonate) phải có khả năng chịu được vật rơi từ các tầng tháp phía trên để bảo vệ an toàn tuyệt đối cho người đi bộ bên dưới[cite: 9].</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- TAB 7: MÁY TÍNH SƠ BỘ CẤU KIỆN TƯƠNG TÁC -->
+<section class="tab" id="tab-calculator" role="tabpanel">
+ <div class="wrap">
+  <h2>Máy Tính Sơ Bộ Kích Thước Cấu Kiện Khung Thân & Móng</h2>
+  <p class="lead">Nhập quy mô tầng và khẩu độ nhịp để ước tính sơ bộ: Tiết diện cột chân tháp, chiều cao dầm chính, bề dày sàn và chiều dày tường vây hầm[cite: 4, 6].</p>
+
+  <div class="two">
+    <div>
+      <div class="box">
+        <label for="numStories">Số tầng cao công trình: <b id="numStoriesV">20 tầng</b></label>
+        <input type="range" id="numStories" min="3" max="40" step="1" value="20">
+
+        <label for="baySpan" style="margin-top:10px">Khẩu độ nhịp dầm lớn nhất $L$ (m): <b id="baySpanV">7.2 m</b></label>
+        <input type="range" id="baySpan" min="4.0" max="12.0" step="0.2" value="7.2">
+
+        <label for="tribArea" style="margin-top:10px">Diện truyền tải cột điển hình (m²): <b id="tribAreaV">36 m²</b></label>
+        <input type="range" id="tribArea" min="16" max="64" step="2" value="36">
+
+        <label style="margin-top:10px">Loại hình sàn khung thân</label>
+        <div class="row" id="slabTypeBtn">
+          <button class="chip-btn" data-s="rc">Sàn Dầm BTCT Truyền Thống</button>
+          <button class="chip-btn" data-s="pt">Sàn Phẳng Dự Ứng Lực (DUL)</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="stats" id="calcOutputs"></div>
+      <ul class="checks" id="calcChecks"></ul>
+
+      <div class="fig" style="margin-top:16px">
+        <svg id="calcSvgFrame" viewBox="0 0 540 240" role="img" aria-label="Hình vẽ cấu kiện tỷ lệ thực"></svg>
+        <figcaption>Kích thước tiết diện cấu kiện sơ bộ theo công thức tiêu chuẩn.</figcaption>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- TAB 8: HỒ SƠ THIẾT KẾ & PHỐI HỢP MEP -->
+<section class="tab" id="tab-audit" role="tabpanel">
+ <div class="wrap">
+  <h2>Kiểm Soát Sự Phù Hợp Hồ Sơ Thiết Kế & Phối Hợp MEP</h2>
+  <p class="lead">Quy định rà soát tính thống nhất giữa bản vẽ kết cấu, thuyết minh tính toán, kiến trúc và cơ điện (MEP)[cite: 2].</p>
+
+  <div class="tbl-wrap">
+    <table class="c-table">
+      <thead>
+        <tr><th>Hạng mục phối hợp</th><th>Nội dung kiểm tra đối soát chi tiết</th><th>Yêu cầu kỹ thuật bắt buộc</th><th>Tình trạng</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Thuyết minh vs. Bản vẽ</strong></td>
+          <td>Kiểm tra sự trùng khớp về cấp bền bê tông, chủng loại thép, tải trọng tính toán giữa thuyết minh và bản vẽ chi tiết[cite: 2].</td>
+          <td>Bắt buộc khớp 100% tên mác bê tông và đường kính thép[cite: 2].</td>
+          <td><span class="flag ok">Kiểm tra</span></td>
+        </tr>
+        <tr>
+          <td><strong>Hố pít thang máy & Nắp bể</strong></td>
+          <td>Chiều sâu hố pít thang máy (Lift pit), dầm treo pa-lăng phòng máy, cao độ đỉnh bể nước mái và đáy bể ngầm[cite: 2].</td>
+          <td>Độ sâu pit thang máy $\ge 1400\text{ mm}$, xử lý chống thấm W10[cite: 2].</td>
+          <td><span class="flag">Khớp ME-AR</span></td>
+        </tr>
+        <tr>
+          <td><strong>Lỗ mở MEP xuyên dầm</strong></td>
+          <td>Vị trí và kích thước lỗ mở đường ống MEP xuyên qua dầm chính; bố trí gia cường đai thép tăng cường quanh lỗ[cite: 2].</td>
+          <td>Nằm ở $1/3$ nhịp dầm, đường kính $d \le H_{dầm}/3$[cite: 2].</td>
+          <td><span class="flag ok">Khớp ST-ME</span></td>
+        </tr>
+        <tr>
+          <td><strong>Liên kết sàn trệt & Tường biên</strong></td>
+          <td>Dầm biên tầng trệt kết hợp bản bê tông chống sụt lún nền đất đắp bên ngoài theo thời gian[cite: 3].</td>
+          <td>Đặt bản quá độ (Slab on grade) liên kết ngàm vào dầm biên[cite: 3].</td>
+          <td><span class="flag ok">Chống lún nứt</span></td>
+        </tr>
+        <tr>
+          <td><strong>Ống siêu âm cọc & Tường vây</strong></td>
+          <td>Bố trí ống siêu âm kiểm tra độ đồng nhất bê tông thân cọc nhồi và tấm tường vây hầm Barrette[cite: 3, 4].</td>
+          <td>Ống thép hàn kín đáy, đổ đầy nước sạch thử nghiệm siêu âm[cite: 3].</td>
+          <td><span class="flag">Thí nghiệm</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+ </div>
+</section>
+
+<button class="toTop" id="toTop" aria-label="Về đầu trang"><b>↑</b>Top</button>
+
+<footer>
+ <div class="wrap">
+  <p><strong>Nguồn cơ sở dữ liệu:</strong> Tổng hợp từ tài liệu Structure Building Components, TCVN 5574:2018, TCVN 2737:2023, TCVN 9362:2012, TCVN 10304:2014, TCVN 5575:2012 và QCVN 06:2022/BXD[cite: 38].</p>
+ </div>
+</footer>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const f0 = v => Math.round(v).toLocaleString('vi-VN');
+  const stat = (label, val) => `<div class="st"><small>${label}</small><strong>${val}</strong></div>`;
+  const setChecks = (ulId, list) => {
+    $(ulId).innerHTML = list.map(([type, txt]) => 
+      `<li class="${type}">${type === 'ok' ? '✓' : type === 'bad' ? '✗' : '!'} ${txt}</li>`
+    ).join('');
+  };
+  const setPress = (containerId, attr, val) => {
+    $(containerId).querySelectorAll('button').forEach(b => 
+      b.setAttribute('aria-pressed', b.dataset[attr] === String(val))
+    );
+  };
+
+  /* ----- CHUYỂN TABS ----- */
+  const tabBtns = document.querySelectorAll('nav.tabs button');
+  const tabSections = document.querySelectorAll('section.tab');
+  function switchTab(id) {
+    tabBtns.forEach(b => b.setAttribute('aria-selected', b.dataset.tab === id));
+    tabSections.forEach(s => s.classList.toggle('on', s.id === id));
+    window.location.hash = '#' + id;
+  }
+  tabBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  document.querySelectorAll('[data-go]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      switchTab(el.dataset.go);
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    });
+  });
+
+  /* ----- NÚT TO TOP ----- */
+  const toTop = $('toTop');
+  window.addEventListener('scroll', () => {
+    toTop.classList.toggle('on', window.scrollY > 400);
+  }, {passive:true});
+  toTop.addEventListener('click', () => window.scrollTo({top: 0, behavior: 'smooth'}));
+
+  /* ----- MÁY TÍNH SƠ BỘ CẤU KIỆN ----- */
+  let currentSlabType = 'rc';
+
+  function runStructureCalc() {
+    const stories = +$('numStories').value;
+    const span = +$('baySpan').value;
+    const trib = +$('tribArea').value;
+
+    $('numStoriesV').textContent = stories + ' tầng';
+    $('baySpanV').textContent = span.toFixed(1) + ' m';
+    $('tribAreaV').textContent = trib + ' m²';
+
+    // 1. Tải trọng sơ bộ chân cột: ~13 kN/m2 mỗi tầng
+    const N_col = stories * trib * 13; // kN
+    // 2. Kích thước cột chân tầng 1 với B30 (Rb = 17 MPa, hệ số k nén đúng tâm = 0.8)
+    const Ac_req = (N_col * 1000) / (0.8 * 17); // mm2
+    let colSize = Math.ceil(Math.sqrt(Ac_req) / 50) * 50;
+    if (colSize < 400) colSize = 400;
+
+    // 3. Chiều cao dầm chính h_beam: L/12 đến L/16 đối với dầm thường
+    let hBeam = Math.round((span * 1000 / 12) / 50) * 50;
+    let bBeam = Math.max(250, Math.round((hBeam / 2.5) / 50) * 50);
+
+    // 4. Chiều dày sàn hs
+    let hSlab;
+    if (currentSlabType === 'rc') {
+      hSlab = Math.max(120, Math.round((span * 1000 / 35) / 10) * 10);
+    } else {
+      // Sàn dự ứng lực
+      hSlab = Math.max(180, Math.round((span * 1000 / 42) / 10) * 10);
+    }
+
+    // 5. Chiều dày tường vây hầm sơ bộ: 600mm nếu <= 2 hầm; 800mm nếu >= 3 hầm
+    const dWall = stories > 25 ? 800 : 600;
+
+    $('calcOutputs').innerHTML = 
+      stat('Lực nén cột tầng 1', f0(N_col) + ' kN') +
+      stat('Cột chân tháp (B30)', `${colSize} × ${colSize} mm`) +
+      stat('Dầm chính ($b \\times h$)', `${bBeam} × ${hBeam} mm`) +
+      stat('Bề dày bản sàn ($h_s$)', hSlab + ' mm') +
+      stat('Tường vây hầm Barrette', `${dWall} mm (W8)`) +
+      stat('Cấp bê tông khung', '≥ B30 (TCVN)');
+
+    const chks = [];
+    chks.push([
+      colSize <= 1200 ? 'ok' : 'wn',
+      colSize <= 1200 
+        ? `Kích thước cột ${colSize}x${colSize} mm phù hợp bố trí kiến trúc căn hộ[cite: 4, 38].`
+        : `Cột khá lớn (${colSize} mm): Nên dùng vách bê tông cốt thép (Shear Wall) hoặc tăng bê tông lên B40/B45[cite: 4, 38].`
+    ]);
+
+    chks.push([
+      span <= 8.0 || currentSlabType === 'pt' ? 'ok' : 'wn',
+      span <= 8.0 
+        ? `Khẩu độ $L = ${span.toFixed(1)}\\text{ m}$ thích hợp hoàn hảo cho sàn dầm BTCT truyền thống[cite: 4, 6].`
+        : `Khẩu độ nhịp lớn ($L = ${span.toFixed(1)}\\text{ m} > 8.0\\text{ m}$): Khuyến khích sử dụng phương án Sàn Dự Ứng Lực (PT)[cite: 4, 6].`
+    ]);
+
+    setChecks('calcChecks', chks);
+    drawFrameSvg(colSize, hBeam, bBeam, hSlab);
+  }
+
+  function drawFrameSvg(col, hb, bb, hs) {
+    const svg = $('calcSvgFrame');
+    const svgW = 540, svgH = 240;
+    let s = `<rect width="${svgW}" height="${svgH}" fill="#fbfcfd"/>`;
+
+    const cx = svgW / 2;
+    const colDrawW = Math.max(30, Math.min(80, col * 0.08));
+    const beamDrawH = Math.max(20, Math.min(60, hb * 0.08));
+    const slabDrawH = Math.max(8, hs * 0.08);
+
+    // Cột tầng trên
+    s += `<rect x="${cx - colDrawW/2}" y="15" width="${colDrawW}" height="70" fill="#56606d"/>`;
+    // Sàn và Dầm
+    s += `<rect x="30" y="85" width="480" height="${slabDrawH}" fill="#dfe7ef" stroke="#14181f" stroke-width="1.5"/>`;
+    s += `<rect x="30" y="${85 + slabDrawH}" width="480" height="${beamDrawH}" fill="#0469a8" stroke="#14181f" stroke-width="2"/>`;
+    // Cột tầng dưới
+    s += `<rect x="${cx - colDrawW/2}" y="${85 + slabDrawH + beamDrawH}" width="${colDrawW}" height="80" fill="#56606d"/>`;
+
+    // Chú thích
+    s += `<text x="${cx}" y="${85 + slabDrawH + beamDrawH / 2 + 4}" text-anchor="middle" font-size="11" fill="#fff" font-weight="bold">Dầm ${bb}x${hb} mm</text>`;
+    s += `<text x="${cx + colDrawW/2 + 10}" y="${85 + slabDrawH + beamDrawH + 45}" font-size="11" font-weight="bold" fill="#0469a8">Cột ${col}x${col} mm</text>`;
+    s += `<text x="40" y="78" font-size="11" font-weight="bold" fill="#b45f06">Sàn dày ${hs} mm</text>`;
+
+    svg.innerHTML = s;
+  }
+
+  $('slabTypeBtn').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    currentSlabType = b.dataset.s;
+    setPress('slabTypeBtn', 's', currentSlabType);
+    runStructureCalc();
+  });
+
+  ['numStories', 'baySpan', 'tribArea'].forEach(id => $(id).addEventListener('input', runStructureCalc));
+  setPress('slabTypeBtn', 's', currentSlabType);
+  runStructureCalc();
+
+  if (location.hash) {
+    const h = location.hash.slice(1);
+    if ($(h)) switchTab(h);
+  }
+}
+</script>
+</body>
+</html>
