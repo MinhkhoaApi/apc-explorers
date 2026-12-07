@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thiết kế Móng Đơn Bê Tông Cốt Thép (Isolated Footing Design)</title>
+<meta name="theme-color" content="#c8191e">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff;
+  --paper:#f6f8fa;
+  --ink:#14181f;
+  --mute:#56606d;
+  --line:#d5dbe2;
+  --red:#c8191e;
+  --blue:#0469a8;
+  --bluebg:#e2f0fa;
+  --green:#1d6b3f;
+  --greenbg:#e1f3e8;
+  --warnbg:#fdf0dc;
+  --warn:#b45f06;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:18px/1.6 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(26px,3vw,40px);font-weight:800}
+h2{font-size:24px;font-weight:700;color:var(--ink)}
+h3{font-size:19px;font-weight:700;color:var(--blue);margin-top:14px;margin-bottom:8px}
+p{margin:0 0 14px}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:1400px;margin:0 auto;padding:0 clamp(16px,3vw,36px)}
+header{border-bottom:6px solid var(--red);padding:24px 0 20px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:85ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:14px;font-weight:600}
+.flag{display:inline-block;font-size:13px;font-weight:bold;background:var(--warnbg);color:var(--warn);border-radius:4px;padding:1px 6px;margin-left:4px}
+.flag.ok{background:var(--greenbg);color:var(--green)}
+
+nav.tabs{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+  gap:8px;
+  padding:14px clamp(12px,3vw,36px);
+  border-bottom:2px solid var(--line);
+  counter-reset:tb;
+  background:var(--paper);
+}
+nav.tabs button{
+  counter-increment:tb;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  text-align:left;
+  font:700 13px/1.3 Arial,sans-serif;
+  text-transform:uppercase;
+  letter-spacing:.02em;
+  color:var(--ink);
+  background:var(--bg);
+  border:2px solid var(--line);
+  border-left:5px solid var(--blue);
+  border-radius:8px;
+  padding:10px 12px;
+  min-height:50px;
+  cursor:pointer;
+  box-shadow:0 1px 2px rgba(0,0,0,.05);
+  transition:all .15s ease;
+}
+nav.tabs button::before{
+  content:counter(tb,decimal-leading-zero);
+  flex:none;
+  font-size:13px;
+  font-weight:800;
+  color:var(--mute);
+}
+nav.tabs button:hover{background:var(--bluebg);transform:translateY(-1px)}
+nav.tabs button[aria-selected=true]{
+  background:var(--red);
+  border-color:var(--red);
+  color:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.15);
+}
+nav.tabs button[aria-selected=true]::before{color:#fff}
+
+section.tab{display:none;padding:28px 0 48px}
+section.tab.on{display:block}
+.lead{max-width:90ch;color:var(--mute);font-size:1.05em;margin-bottom:20px}
+
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin:12px 0 16px}
+.k{border:1px solid var(--line);border-top:5px solid var(--red);border-radius:8px;padding:12px 14px;background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.k b{display:block;font-size:22px;line-height:1.2;color:var(--ink)}
+.k span{display:block;font-size:14px;font-weight:600;margin-top:2px}
+.k i{display:block;font-size:12px;color:var(--mute);font-style:normal}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:16px}
+
+.fig{margin:0;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fbfcfd}
+.fig svg{width:100%;height:auto;display:block}
+.sl{font:600 13px Arial,sans-serif;fill:#14181f}
+figcaption,p.cap{font-size:.8em;font-style:italic;color:var(--mute);margin-top:8px}
+
+.tbl-wrap{overflow-x:auto;margin:14px 0}
+table.c-table{width:100%;border-collapse:collapse;font-size:15px;background:var(--bg);text-align:left}
+table.c-table th,table.c-table td{border:1px solid var(--line);padding:10px 12px}
+table.c-table th{background:var(--paper);font-weight:700;color:var(--ink)}
+table.c-table tr:hover td{background:var(--bluebg)}
+
+.box{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px;background:var(--paper)}
+.box label{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:15px}
+.box input[type=range]{width:100%;accent-color:var(--blue);margin-top:6px}
+.box select,.box input[type=number]{font:inherit;font-size:15px;width:100%;padding:7px;margin-top:6px;border:1px solid var(--line);border-radius:6px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+button.chip-btn{cursor:pointer;font:700 13px Arial,sans-serif;color:var(--ink);border:1px solid var(--line);background:var(--bg);padding:6px 12px;border-radius:6px;transition:all .1s}
+button.chip-btn[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.st{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg)}
+.st small{display:block;font-size:13px;color:var(--mute)}
+.st strong{font-size:19px;color:var(--blue);display:block;margin-top:2px}
+ul.checks{list-style:none;padding:0;margin:12px 0 0;font-size:15px}
+ul.checks li{padding:8px 12px;border-radius:6px;margin-bottom:6px;line-height:1.4}
+ul.checks li.ok{background:var(--greenbg);color:var(--green)}
+ul.checks li.bad{background:#fde5e5;color:var(--red)}
+ul.checks li.wn{background:var(--warnbg);color:var(--warn)}
+
+.pflow{list-style:none;counter-reset:f;margin:0;padding:0;display:grid;gap:10px}
+.pflow li{counter-increment:f;display:grid;grid-template-columns:40px 1fr auto;column-gap:12px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px;background:var(--bg)}
+.pflow li::before{content:counter(f,decimal-leading-zero);grid-row:span 2;width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;font:800 15px Arial;display:flex;align-items:center;justify-content:center}
+.pflow li b{color:var(--ink);font-size:16px;grid-column:2}
+.pflow li span{grid-column:2;color:var(--mute)}
+.pflow li a{grid-column:3;grid-row:1/span 2;font-weight:700;cursor:pointer}
+
+footer{border-top:1px solid var(--line);background:var(--paper);padding:24px 0;font-size:15px;color:var(--mute)}
+.toTop{position:fixed;right:20px;bottom:20px;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 13px Arial,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}
+
+@media(max-width:850px){
+  .two{grid-template-columns:1fr}
+  nav.tabs{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="wrap">
+  <h1>Hướng Dẫn Thiết Kế Móng Đơn Bê Tông Cốt Thép (Isolated Footings)</h1>
+  <p>Chuyên đề thiết kế móng đơn chịu nén đúng tâm và lệch tâm: Phân loại móng phẳng, giật bậc, vát dốc; cơ chế uốn công-xôn, cắt 1 phương, đâm thủng 2 phương và máy tính kiểm tra toàn diện theo TCVN 5574:2018, TCVN 9362:2012, ACI 318 và IS 456.</p>
+  <div class="chips">
+    <span class="chip">TCVN 5574:2018 (Kết cấu BTCT)</span>
+    <span class="chip">TCVN 9362:2012 (Thiết kế nền nhà & công trình)</span>
+    <span class="chip">IS 456:2000 (Clause 31 & 34)</span>
+    <span class="chip">ACI 318-19 (Spread Footings)</span>
+    <span class="chip">One-Way & Punching Shear</span>
+  </div>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Phân hệ chức năng thiết kế móng đơn">
+ <button role="tab" data-tab="tab-overview" aria-selected="true">Tổng Quan & Phân Loại</button>
+ <button role="tab" data-tab="tab-pressure" aria-selected="false">Phân Bố Ứng Suất Đáy Móng</button>
+ <button role="tab" data-tab="tab-bending" aria-selected="false">Mômen & Tiết Diện Nguy Hiểm</button>
+ <button role="tab" data-tab="tab-shear" aria-selected="false">Cắt 1 Phương & Đâm Thủng</button>
+ <button role="tab" data-tab="tab-detailing" aria-selected="false">Quy Cách Cốt Thép & IS Code</button>
+ <button role="tab" data-tab="tab-calc" aria-selected="false">Máy Tính Thiết Kế Tương Tác</button>
+ <button role="tab" data-tab="tab-audit" aria-selected="false">Kiểm Soát Rủi Ro & Lún Lệch</button>
+</nav>
+
+<!-- TAB 1: TỔNG QUAN & PHÂN LOẠI -->
+<section class="tab on" id="tab-overview" role="tabpanel">
+ <div class="wrap">
+  <h2>Khái Niệm & Cây Phân Loại Móng Nông (Shallow Footings)</h2>
+  <p class="lead">Móng đơn (Isolated Footing) là loại kết cấu móng nông phổ biến nhất, dùng để truyền tải trọng từ một cột đơn lẻ hoặc trụ độc lập xuống nền đất cứng ổn định.</p>
+
+  <div class="kgrid">
+   <div class="k"><b>≥ 150 mm</b><span>Bề dày mép móng ($h_e$)</span><i>Tối thiểu trên nền đất (IS 456)</i></div>
+   <div class="k"><b>≥ 300 mm</b><span>Bề dày trên cọc</span><i>Tối thiểu đài cọc (IS 456)</i></div>
+   <div class="k"><b>≥ 50 mm</b><span>Lớp bê tông bảo vệ</span><i>Mặt tiếp xúc trực tiếp đất</i></div>
+   <div class="k"><b>Mặt cột</b><span>Mặt cắt uốn tới hạn</span><i>Tính toán diện tích thép uốn</i></div>
+   <div class="k"><b>$d$ từ mép cột</b><span>Cắt 1 phương (One-way)</span><i>Kiểm tra ứng suất cắt dầm</i></div>
+   <div class="k"><b>$d/2$ từ mép cột</b><span>Đâm thủng (Punching)</span><i>Kiểm tra ứng suất cắt 2 phương</i></div>
+  </div>
+
+  <div class="two">
+    <div class="fig">
+      <h3>Sơ Đồ Phân Nhánh Móng Nông & Móng Đơn</h3>
+      <svg viewBox="0 0 650 380" role="img" aria-label="Sơ đồ cây móng nông">
+        <rect width="650" height="380" fill="#f8fafc" rx="8"/>
+        
+        <!-- Gốc Shallow Footing -->
+        <rect x="230" y="20" width="190" height="42" rx="6" fill="#0469a8"/>
+        <text x="325" y="46" text-anchor="middle" fill="#fff" font-weight="bold" font-size="14">SHALLOW FOOTING</text>
+
+        <!-- Nhánh tỏa -->
+        <line x1="325" y1="62" x2="325" y2="85" stroke="#56606d" stroke-width="2"/>
+        <line x1="75" y1="85" x2="575" y2="85" stroke="#56606d" stroke-width="2"/>
+
+        <line x1="75" y1="85" x2="75" y2="105" stroke="#56606d" stroke-width="1.5"/>
+        <line x1="175" y1="85" x2="175" y2="105" stroke="#56606d" stroke-width="1.5"/>
+        <line x1="275" y1="85" x2="275" y2="105" stroke="#56606d" stroke-width="1.5"/>
+        <line x1="375" y1="85" x2="375" y2="105" stroke="#56606d" stroke-width="1.5"/>
+        <line x1="475" y1="85" x2="475" y2="105" stroke="#56606d" stroke-width="1.5"/>
+        <line x1="575" y1="85" x2="575" y2="105" stroke="#56606d" stroke-width="1.5"/>
+
+        <!-- Các loại móng nông -->
+        <rect x="30" y="105" width="90" height="32" rx="4" fill="#fff" stroke="#d5dbe2"/>
+        <text x="75" y="126" text-anchor="middle" font-size="11">Spread</text>
+
+        <rect x="130" y="105" width="90" height="32" rx="4" fill="#fff" stroke="#d5dbe2"/>
+        <text x="175" y="126" text-anchor="middle" font-size="11">Draft / Mat</text>
+
+        <rect x="230" y="105" width="90" height="32" rx="4" fill="#fff" stroke="#d5dbe2"/>
+        <text x="275" y="126" text-anchor="middle" font-size="11">Combined</text>
+
+        <rect x="330" y="105" width="90" height="32" rx="4" fill="#fff" stroke="#d5dbe2"/>
+        <text x="375" y="126" text-anchor="middle" font-size="11">Cantilever</text>
+
+        <rect x="430" y="105" width="90" height="32" rx="4" fill="#fff" stroke="#d5dbe2"/>
+        <text x="475" y="126" text-anchor="middle" font-size="11">Strap</text>
+
+        <rect x="530" y="105" width="90" height="32" rx="4" fill="#fff" stroke="#d5dbe2"/>
+        <text x="575" y="126" text-anchor="middle" font-size="11">Wall Footing</text>
+
+        <!-- Nhánh chính MÓNG ĐƠN (Nổi bật) -->
+        <line x1="325" y1="85" x2="325" y2="155" stroke="#c8191e" stroke-width="2.5"/>
+        <rect x="220" y="155" width="210" height="42" rx="6" fill="#c8191e"/>
+        <text x="325" y="181" text-anchor="middle" fill="#fff" font-weight="bold" font-size="14">ISOLATED FOOTING</text>
+
+        <!-- 3 Dạng móng đơn con -->
+        <line x1="325" y1="197" x2="325" y2="225" stroke="#56606d" stroke-width="2"/>
+        <line x1="120" y1="225" x2="530" y2="225" stroke="#56606d" stroke-width="2"/>
+
+        <line x1="120" y1="225" x2="120" y2="250" stroke="#56606d" stroke-width="1.5"/>
+        <line x1="325" y1="225" x2="325" y2="250" stroke="#56606d" stroke-width="1.5"/>
+        <line x1="530" y1="225" x2="530" y2="250" stroke="#56606d" stroke-width="1.5"/>
+
+        <rect x="50" y="250" width="140" height="65" rx="6" fill="#e2f0fa" stroke="#0469a8" stroke-width="1.5"/>
+        <text x="120" y="275" text-anchor="middle" font-size="13" font-weight="bold">FLAT FOOTING</text>
+        <text x="120" y="295" text-anchor="middle" font-size="11" fill="#56606d">Bản phẳng đồng nhất</text>
+
+        <rect x="255" y="250" width="140" height="65" rx="6" fill="#e2f0fa" stroke="#0469a8" stroke-width="1.5"/>
+        <text x="325" y="275" text-anchor="middle" font-size="13" font-weight="bold">STEPPED FOOTING</text>
+        <text x="325" y="295" text-anchor="middle" font-size="11" fill="#56606d">Móng giật cấp / bậc</text>
+
+        <rect x="460" y="250" width="140" height="65" rx="6" fill="#e2f0fa" stroke="#0469a8" stroke-width="1.5"/>
+        <text x="530" y="275" text-anchor="middle" font-size="13" font-weight="bold">SLOPED FOOTING</text>
+        <text x="530" y="295" text-anchor="middle" font-size="11" fill="#56606d">Móng vát chóp kim tự tháp</text>
+      </svg>
+      <figcaption>Cây phân loại hệ thống móng nông và vị trí 3 biến thể hình thái móng đơn.</figcaption>
+    </div>
+
+    <div>
+      <h3>Đặc Điểm Hình Học Của 3 Dạng Móng Đơn</h3>
+      <div class="tbl-wrap">
+        <table class="c-table">
+          <thead>
+            <tr><th>Dạng móng đơn</th><th>Cấu tạo mặt cắt</th><th>Ưu điểm thi công</th><th>Nhược điểm & Lưu ý</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Móng phẳng (Flat Footing)</strong></td>
+              <td>Bản đáy có chiều dày không đổi $H$ trên toàn bộ mặt bằng.</td>
+              <td>Ván khuôn đơn giản nhất, lắp đặt cốt thép dễ dàng, năng suất thi công cao.</td>
+              <td>Tốn nhiều bê tông hơn ở vùng mép biên có mômen uốn nhỏ.</td>
+            </tr>
+            <tr>
+              <td><strong>Móng giật cấp (Stepped Footing)</strong></td>
+              <td>Giảm dần chiều dày theo từng tầng bậc từ chân cột ra mép móng.</td>
+              <td>Tiết kiệm thể tích bê tông so với móng phẳng, phù hợp móng xây gạch/đá hộc.</td>
+              <td>Gia công ván khuôn gián đoạn nhiều đợt, tốn nhân công ghép cốp pha bậc.</td>
+            </tr>
+            <tr>
+              <td><strong>Móng vát (Sloped Footing)</strong></td>
+              <td>Mặt trên dốc xiên nghiêng góc $25^\circ \div 35^\circ$ về mép biên.</td>
+              <td>Phân bổ vật liệu tối ưu theo biểu đồ bao mômen uốn; bề dày mép $h_e \ge 150\text{ mm}$.</td>
+              <td>Đổ bê tông dốc khó đầm chặt, dễ chảy tràn bê tông nếu độ sụt cao.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="cap">Dưới tác dụng của phản lực đất đẩy ngược từ dưới lên, bản đáy móng có xu hướng uốn cong vênh dạng cái đĩa (*saucer-like cantilever shape*), do đó cốt thép chịu lực chính bắt buộc phải bố trí ở lớp dưới cùng sát đáy bản móng.</p>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- TAB 2: PHÂN BỐ ỨNG SUẤT ĐÁY MÓNG -->
+<section class="tab" id="tab-pressure" role="tabpanel">
+ <div class="wrap">
+  <h2>Phân Bố Ứng Suất Phản Lực Đất Dưới Đáy Móng (Base Pressure)</h2>
+  <p class="lead">Ứng suất thực tế phụ thuộc trực tiếp vào độ cứng tương đối giữa bản móng và nền đất, bản chất cơ lý của đất nền (cát rời vs. sét dính), nhưng quy chuẩn thiết kế cho phép giả định phân bố tuyến tính phẳng[cite: 33].</p>
+
+  <div class="two">
+    <div class="fig">
+      <h3>Phân Bố Ứng Suất Thực Tế: Đất Rời vs. Đất Dính (Cohesive vs. Cohesionless)</h3>
+      <svg viewBox="0 0 540 330" role="img" aria-label="Biểu đồ phân bố ứng suất đáy móng trên nền cát và nền sét">
+        <rect width="540" height="330" fill="#f8fafc" rx="8"/>
+        
+        <!-- Đất cát (Sandy Soil) -->
+        <g transform="translate(10, 20)">
+          <text x="120" y="15" text-anchor="middle" font-size="12" font-weight="bold" fill="#0469a8">a. Trên Đất Rời / Cát (Sandy Soil)</text>
+          <rect x="20" y="25" width="200" height="20" fill="#e2f0fa" stroke="#14181f" stroke-width="1.5"/>
+          <rect x="105" y="5" width="30" height="20" fill="#56606d"/>
+          <!-- Đường cong ứng suất: parabol đỉnh ở giữa, mép bằng 0 -->
+          <path d="M 20 45 Q 120 105 220 45" fill="#0469a8" opacity=".25"/>
+          <path d="M 20 45 Q 120 105 220 45" fill="none" stroke="#0469a8" stroke-width="2"/>
+          <text x="120" y="75" text-anchor="middle" font-size="11" font-weight="bold" fill="#0469a8">Cực đại ở giữa trục</text>
+          <text x="120" y="125" text-anchor="middle" font-size="10" fill="#56606d">Đất cát mép biên bị trồi ngang, giam giữ kém</text>
+        </g>
+
+        <!-- Đất sét (Clayey Soil) -->
+        <g transform="translate(280, 20)">
+          <text x="120" y="15" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d6b3f">b. Trên Đất Dính / Sét (Clay Soil)</text>
+          <rect x="20" y="25" width="200" height="20" fill="#e2f0fa" stroke="#14181f" stroke-width="1.5"/>
+          <rect x="105" y="5" width="30" height="20" fill="#56606d"/>
+          <!-- Đường cong ứng suất: parabol yên ngựa, cực đại 2 mép -->
+          <path d="M 20 95 Q 120 45 220 95 L 220 45 L 20 45 Z" fill="#1d6b3f" opacity=".2"/>
+          <path d="M 20 95 Q 120 45 220 95" fill="none" stroke="#1d6b3f" stroke-width="2"/>
+          <text x="120" y="70" text-anchor="middle" font-size="11" font-weight="bold" fill="#1d6b3f">Cực tiểu ở tâm trục</text>
+          <text x="120" y="125" text-anchor="middle" font-size="10" fill="#56606d">Lực dính c giữ ứng suất kéo cắt mép rất cao</text>
+        </g>
+
+        <!-- Giả định thiết kế phẳng tuyến tính -->
+        <g transform="translate(70, 165)">
+          <text x="200" y="15" text-anchor="middle" font-size="13" font-weight="bold" fill="#c8191e">c. Giả Định Tuyến Tính Trong Thiết Kế Tiêu Chuẩn</text>
+          <rect x="50" y="25" width="300" height="22" fill="#dfe7ef" stroke="#14181f" stroke-width="2"/>
+          <rect x="185" y="0" width="30" height="25" fill="#56606d"/>
+          <!-- Mũi tên tải trọng -->
+          <line x1="200" y1="-20" x2="200" y2="0" stroke="#c8191e" stroke-width="3"/>
+          
+          <!-- Phân bố phẳng đều (Đúng tâm) -->
+          <rect x="50" y="47" width="300" height="40" fill="#c8191e" opacity=".2"/>
+          <line x1="50" y1="87" x2="350" y2="87" stroke="#c8191e" stroke-width="2"/>
+          <text x="200" y="70" text-anchor="middle" font-size="12" font-weight="bold" fill="#c8191e">q = P / (B · L) = const (Đúng tâm)</text>
+          <text x="200" y="110" text-anchor="middle" font-size="11" fill="#56606d">Khi có lệch tâm: q_max,min = (P/A) ± (M/W)</text>
+        </g>
+      </svg>
+      <figcaption>Quy luật phân bố ứng suất đất thực tế và giả thiết phân bố tuyến tính theo TCVN 9362:2012 & IS 456.</figcaption>
+    </div>
+
+    <div>
+      <div class="box">
+        <h3>Điều Kiện Ứng Suất Đáy Móng Theo TCVN 9362:2012</h3>
+        <p>Để đảm bảo biến dạng tuyến tính và ổn định trượt lật, áp lực tiếp xúc tiêu chuẩn dưới đáy móng phải thỏa mãn:</p>
+        <div style="background:#fff;padding:10px;border-radius:6px;border:1px solid var(--line);font-size:15px;color:var(--blue)">
+          $$\sigma_{tb} = \frac{N_{tc} + G_m}{A} \le R$$
+          $$\sigma_{max} = \frac{N_{tc} + G_m}{A} + \frac{M_{tc}}{W} \le 1.2 \cdot R$$
+          $$\sigma_{min} \ge 0 \quad (\text{Không xuất hiện vùng hở tách rời đáy móng})$$
+        </div>
+        <ul style="padding-left:20px;margin:10px 0;font-size:14px">
+          <li>$N_{tc}, M_{tc}$: Tải trọng dọc trục và mômen tiêu chuẩn tại chân cột.</li>
+          <li>$G_m$: Trọng lượng bản thân của đài móng và lớp đất phủ trên các bậc móng ($G_m \approx \gamma_{tb} \cdot A \cdot D_f$ với $\gamma_{tb} \approx 20 \div 22\text{ kN/m}^3$).</li>
+          <li>$R$: Cường độ tính toán của đất nền (Sức chịu tải cho phép của đất).</li>
+          <li>$A = B \cdot L$: Diện tích đáy móng; $W = (B \cdot L^2)/6$: Mômen kháng uốn đáy móng.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- TAB 3: MÔMEN & TIẾT DIỆN NGUY HIỂM -->
+<section class="tab" id="tab-bending" role="tabpanel">
+ <div class="wrap">
+  <h2>Mômen Uốn & Vị Trí Tiết Diện Nguy Hiểm (IS 456 Cl. 34.2)</h2>
+  <p class="lead">Mômen uốn lớn nhất xuất hiện tại các tiết diện chân công-xôn, quyết định diện tích cốt thép chịu uốn của bản móng theo cả hai phương.</p>
+
+  <div class="two">
+    <div class="fig">
+      <h3>Quy Định Tiết Diện Mặt Cắt Uốn Nguy Hiểm (Critical Bending Sections)</h3>
+      <svg viewBox="0 0 540 330" role="img" aria-label="Mặt cắt uốn nguy hiểm chân cột">
+        <rect width="540" height="330" fill="#f8fafc" rx="8"/>
+        
+        <!-- Cột bê tông cốt thép -->
+        <rect x="50" y="40" width="440" height="40" fill="#e2f0fa" stroke="#14181f" stroke-width="2"/>
+        <rect x="220" y="0" width="100" height="40" fill="#56606d"/>
+        <text x="270" y="24" text-anchor="middle" fill="#fff" font-weight="bold" font-size="12">CỘT BTCT (c x c)</text>
+
+        <!-- Mặt cắt uốn 1: Tại mép cột BTCT -->
+        <line x1="220" y1="-10" x2="220" y2="120" stroke="#c8191e" stroke-width="2.5" stroke-dasharray="6 3"/>
+        <line x1="320" y1="-10" x2="320" y2="120" stroke="#c8191e" stroke-width="2.5" stroke-dasharray="6 3"/>
+        <text x="210" y="115" text-anchor="end" font-size="11" font-weight="bold" fill="#c8191e">Mặt mép cột (Face of column)</text>
+
+        <!-- Chiều dài vươn công-xôn -->
+        <line x1="50" y1="95" x2="220" y2="95" stroke="#0469a8" stroke-width="2"/>
+        <text x="135" y="90" text-anchor="middle" font-size="12" font-weight="bold" fill="#0469a8">Nhịp công-xôn a = (L - c)/2</text>
+
+        <!-- Biểu đồ mômen uốn công-xôn -->
+        <path d="M 50 140 Q 220 140 220 220 L 320 220 Q 320 140 490 140 Z" fill="#0469a8" opacity=".2"/>
+        <line x1="50" y1="140" x2="490" y2="140" stroke="#14181f" stroke-width="1.5"/>
+        <text x="270" y="210" text-anchor="middle" font-size="14" font-weight="bold" fill="#0469a8">M_max = (q_net · a²) / 2</text>
+
+        <!-- Trường hợp chân cột gạch / đá -->
+        <g transform="translate(60, 240)">
+          <rect x="0" y="0" width="420" height="60" fill="#fff" stroke="#d5dbe2" rx="4"/>
+          <text x="210" y="22" text-anchor="middle" font-size="12" font-weight="bold" fill="#b45f06">Tiết Diện Uốn Dưới Tường Gạch / Cột Xây (Masonry Wall/Column)</text>
+          <text x="210" y="45" text-anchor="middle" font-size="11" fill="#56606d">Vị trí tiết diện nguy hiểm: Nằm ở trung điểm giữa tim trục và mép khối xây (IS 456 Cl. 34.2.3.2)</text>
+        </g>
+      </svg>
+      <figcaption>Sơ đồ nhịp vươn công-xôn và mặt cắt tính mômen lớn nhất tại mép cột BTCT.</figcaption>
+    </div>
+
+    <div>
+      <div class="box">
+        <h3>Công Thức Tính Mômen & Diện Tích Cốt Thép</h3>
+        <p>Với móng chữ nhật chịu áp lực thuần tĩnh $q_{net}$ (loại bỏ trọng lượng móng):</p>
+        <div style="background:#fff;padding:10px;border-radius:6px;border:1px solid var(--line);font-size:14px;color:var(--blue)">
+          $$M_I = \frac{1}{2} \cdot q_{net} \cdot B \cdot \left(\frac{L - c_L}{2}\right)^2$$
+          $$M_{II} = \frac{1}{2} \cdot q_{net} \cdot L \cdot \left(\frac{B - c_B}{2}\right)^2$$
+        </div>
+        <p style="margin-top:10px">Diện tích cốt thép yêu cầu theo từng phương ($A_s$):</p>
+        <div style="background:#fff;padding:10px;border-radius:6px;border:1px solid var(--line);font-size:14px;color:var(--ink)">
+          $$A_s = \frac{M_u}{0.9 \cdot d \cdot R_s} \quad \text{hoặc} \quad A_s = \frac{M_u}{0.87 \cdot f_y \cdot d}$$
+        </div>
+        <ul style="padding-left:20px;margin:8px 0;font-size:13px">
+          <li>$c_L, c_B$: Kích thước tiết diện cột theo hai phương cạnh móng.</li>
+          <li>$d$: Chiều cao làm việc hiệu dụng của bản móng ($d = H - a_0$).</li>
+          <li>$R_s, f_y$: Cường độ tính toán chịu kéo của cốt thép.</li>
+          <li>Hàm lượng thép tối thiểu: $\mu_{min} \ge 0.12\%$ (thép gai CB400) hoặc $0.15\%$ (thép trơn tròn).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- TAB 4: CẮT 1 PHƯƠNG & ĐÂM THỦNG -->
+<section class="tab" id="tab-shear" role="tabpanel">
+ <div class="wrap">
+  <h2>Kiểm Tra Khả Năng Chịu Cắt: Cắt 1 Phương vs. Cắt 2 Phương (Đâm Thủng)</h2>
+  <p class="lead">Độ dày bản móng $H$ hầu như luôn được quyết định bởi điều kiện chịu cắt không cần bố trí cốt đai, bao gồm cắt dầm (One-way shear) và cắt đâm thủng nón (Two-way / Punching shear).</p>
+
+  <div class="two">
+    <div class="fig">
+      <h3>So Sánh Hai Trạng Thái Cắt Nguy Hiểm (IS 456 Cl. 31.6 & 34.2.4)</h3>
+      <svg viewBox="0 0 540 330" role="img" aria-label="Mặt cắt 1 phương và 2 phương">
+        <rect width="540" height="330" fill="#f8fafc" rx="8"/>
+        
+        <!-- Cắt 1 phương (One-way shear) -->
+        <g transform="translate(10, 10)">
+          <text x="120" y="18" text-anchor="middle" font-size="12" font-weight="bold" fill="#0469a8">a. Cắt 1 Phương / Cắt Dầm (One-Way Shear)</text>
+          <rect x="20" y="30" width="200" height="20" fill="#e2f0fa" stroke="#14181f" stroke-width="1.5"/>
+          <rect x="105" y="10" width="30" height="20" fill="#56606d"/>
+          
+          <!-- Mặt cắt cách d -->
+          <line x1="165" y1="15" x2="165" y2="80" stroke="#0469a8" stroke-width="2" stroke-dasharray="4 3"/>
+          <line x1="135" y1="20" x2="165" y2="20" stroke="#0469a8" stroke-width="1.5"/>
+          <text x="150" y="15" text-anchor="middle" font-size="10" fill="#0469a8" font-weight="bold">d</text>
+          
+          <!-- Vùng cắt -->
+          <rect x="165" y="30" width="55" height="20" fill="#0469a8" opacity=".35"/>
+          <text x="192" y="65" text-anchor="middle" font-size="10" font-weight="bold" fill="#0469a8">Diện tích tính cắt V1</text>
+          <text x="120" y="115" text-anchor="middle" font-size="10" fill="#56606d">Mặt cắt chạy suốt toàn bộ bề rộng móng B</text>
+        </g>
+
+        <!-- Cắt 2 phương (Two-way punching shear) -->
+        <g transform="translate(280, 10)">
+          <text x="120" y="18" text-anchor="middle" font-size="12" font-weight="bold" fill="#c8191e">b. Đâm Thủng 2 Phương (Punching Shear)</text>
+          <rect x="20" y="30" width="200" height="20" fill="#e2f0fa" stroke="#14181f" stroke-width="1.5"/>
+          <rect x="105" y="10" width="30" height="20" fill="#56606d"/>
+          
+          <!-- Nón phá hoại cách d/2 -->
+          <polygon points="90,30 105,50 135,50 150,30" fill="#c8191e" opacity=".35"/>
+          <line x1="90" y1="15" x2="90" y2="80" stroke="#c8191e" stroke-width="2" stroke-dasharray="4 3"/>
+          <line x1="150" y1="15" x2="150" y2="80" stroke="#c8191e" stroke-width="2" stroke-dasharray="4 3"/>
+          <text x="120" y="65" text-anchor="middle" font-size="10" font-weight="bold" fill="#c8191e">Chu vi dâm thủng b0</text>
+          <text x="120" y="115" text-anchor="middle" font-size="10" fill="#56606d">Cách đều 4 mép cột khoảng cách d/2</text>
+        </g>
+
+        <!-- Mặt bằng chu vi đâm thủng -->
+        <g transform="translate(130, 155)">
+          <rect x="0" y="10" width="280" height="150" fill="#fff" stroke="#14181f" stroke-width="1.5"/>
+          <!-- Cột trung tâm -->
+          <rect x="115" y="60" width="50" height="50" fill="#56606d"/>
+          <text x="140" y="90" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">CỘT</text>
+          
+          <!-- Chu vi nguy hiểm b0 = 4*(c + d) -->
+          <rect x="90" y="35" width="100" height="100" fill="none" stroke="#c8191e" stroke-width="2" stroke-dasharray="5 3"/>
+          <text x="140" y="30" text-anchor="middle" font-size="11" font-weight="bold" fill="#c8191e">Chu vi nguy hiểm b₀ cách mép cột d/2</text>
+          <line x1="165" y1="85" x2="190" y2="85" stroke="#c8191e" stroke-width="1.5"/>
+          <text x="178" y="80" font-size="9" fill="#c8191e">d/2</text>
+        </g>
+      </svg>
+      <figcaption>Minh họa vị trí mặt cắt kiểm tra cắt 1 phương (cách $d$) và chu vi đâm thủng (cách $d/2$).</figcaption>
+    </div>
+
+    <div>
+      <div class="tbl-wrap">
+        <table class="c-table">
+          <thead>
+            <tr><th>Tiêu chí so sánh</th><th>Cắt 1 phương (One-way Shear)</th><th>Đâm thủng 2 phương (Punching)</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Vị trí mặt cắt</strong></td>
+              <td>Cách mép cột khoảng cách bằng $d$ (trên đất) hoặc $d/2$ (trên móng cọc).</td>
+              <td>Mặt trụ kín bao quanh cột cách các mép cột khoảng cách $d/2$.</td>
+            </tr>
+            <tr>
+              <td><strong>Cơ chế phá hoại</strong></td>
+              <td>Phá hoại dạng dầm uốn cắt nứt chéo chạy suốt bề rộng $B$.</td>
+              <td>Phá hoại nón trượt xiên góc $45^\circ$, cột đâm xuyên thủng bản đáy.</td>
+            </tr>
+            <tr>
+              <td><strong>Lực cắt tính toán</strong></td>
+              <td>$V_{u1} = q_{net} \cdot B \cdot (a - d)$</td>
+              <td>$V_{up} = P_u - q_{net} \cdot (c_L + d)(c_B + d)$</td>
+            </tr>
+            <tr>
+              <td><strong>Ứng suất giới hạn</strong></td>
+              <td>$\tau_v = \frac{V_{u1}}{B \cdot d} \le \tau_c$ (Bê tông chịu cắt)</td>
+              <td>$\tau_p = \frac{V_{up}}{b_0 \cdot d} \le k_s \cdot \tau_c = 0.25 \sqrt{f_{ck}}$ (ACI/IS)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- TAB 5: QUY CÁCH CỐT THÉP & IS CODE -->
+<section class="tab" id="tab-detailing" role="tabpanel">
+ <div class="wrap">
+  <h2>Cấu Tạo Cốt Thép & Tiêu Chuẩn IS 456 / TCVN 5574</h2>
+  <p class="lead">Chi tiết bố trí thép bản đáy, quy định chiều dày mép biên, chiều dài neo và phân bổ thép cho móng chữ nhật.</p>
+
+  <div class="two">
+    <div class="fig">
+      <h3>Chi Tiết Cấu Tạo Thép Móng & Lớp Bảo Vệ Bê Tông</h3>
+      <svg viewBox="0 0 540 330" role="img" aria-label="Chi tiết đặt cốt thép móng đơn">
+        <rect width="540" height="330" fill="#f8fafc" rx="8"/>
+        
+        <!-- Bê tông lót đáy dày 100mm -->
+        <rect x="30" y="270" width="480" height="20" fill="#d5dbe2" stroke="#56606d"/>
+        <text x="270" y="285" text-anchor="middle" font-size="11" fill="#14181f">Bê tông lót móng C10/M100 dày ≥ 100 mm (Lean Concrete)</text>
+
+        <!-- Thân đài móng vát -->
+        <polygon points="50,270 50,220 180,140 360,140 490,220 490,270" fill="#e2f0fa" stroke="#14181f" stroke-width="2"/>
+        <!-- Cổ cột -->
+        <rect x="220" y="30" width="100" height="110" fill="#dfe7ef" stroke="#14181f" stroke-width="2"/>
+
+        <!-- Chiều dày mép he >= 150mm -->
+        <line x1="40" y1="220" x2="40" y2="270" stroke="#c8191e" stroke-width="2"/>
+        <text x="32" y="250" text-anchor="end" font-size="11" font-weight="bold" fill="#c8191e">he ≥ 150</text>
+
+        <!-- Lớp thép đáy móng -->
+        <line x1="70" y1="245" x2="470" y2="245" stroke="#0469a8" stroke-width="3"/>
+        <!-- Móc neo l = 150mm -->
+        <line x1="70" y1="245" x2="70" y2="215" stroke="#0469a8" stroke-width="3"/>
+        <line x1="470" y1="245" x2="470" y2="215" stroke="#0469a8" stroke-width="3"/>
+        <!-- Các chấm thép phương vuông góc -->
+        <circle cx="100" cy="237" r="3.5" fill="#c8191e"/>
+        <circle cx="140" cy="237" r="3.5" fill="#c8191e"/>
+        <circle cx="180" cy="237" r="3.5" fill="#c8191e"/>
+        <circle cx="220" cy="237" r="3.5" fill="#c8191e"/>
+        <circle cx="260" cy="237" r="3.5" fill="#c8191e"/>
+        <circle cx="300" cy="237" r="3.5" fill="#c8191e"/>
+        <circle cx="340" cy="237" r="3.5" fill="#c8191e"/>
+        <circle cx="380" cy="237" r="3.5" fill="#c8191e"/>
+        <circle cx="420" cy="237" r="3.5" fill="#c8191e"/>
+
+        <!-- Thép chờ cột (Dowel bars) bẻ giò vịt ngàm vào đáy móng -->
+        <path d="M 245 40 L 245 250 L 170 250" fill="none" stroke="#1d6b3f" stroke-width="2.5"/>
+        <path d="M 295 40 L 295 250 L 370 250" fill="none" stroke="#1d6b3f" stroke-width="2.5"/>
+        <text x="270" y="90" text-anchor="middle" font-size="11" font-weight="bold" fill="#1d6b3f">Thép chờ cột neo Ld</text>
+
+        <!-- Lớp bảo vệ 50mm -->
+        <line x1="478" y1="245" x2="478" y2="270" stroke="#b45f06" stroke-width="1.5"/>
+        <text x="485" y="260" font-size="11" fill="#b45f06" font-weight="bold">Cover ≥ 50 mm</text>
+      </svg>
+      <figcaption>Chi tiết chiều dày mép $h_e$, lớp bê tông bảo vệ $\ge 50\text{ mm}$ và chân neo thép chờ[cite: 36].</figcaption>
+    </div>
+
+    <div>
+      <div class="box">
+        <h3>Quy Định Phân Bổ Thép Trong Móng Chữ Nhật (IS 456 Cl. 34.3)</h3>
+        <p>Với móng chữ nhật ($L > B$), cốt thép theo phương cạnh dài ($L$) được rải đều trên toàn bộ bề rộng $B$. Tuy nhiên, cốt thép theo phương cạnh ngắn ($B$) được phân bổ tập trung vào <strong>dải trung tâm (Central Band)</strong>[cite: 36]:</p>
+        <div style="background:#fff;padding:10px;border-radius:6px;border:1px solid var(--line);font-size:15px;color:var(--blue)">
+          $$\frac{\text{Thép trong dải trung tâm bề rộng } B}{\text{Tổng lượng cốt thép phương ngắn } A_{sB}} = \frac{2}{\beta + 1}$$
+        </div>
+        <p style="margin-top:8px;font-size:14px">Trong đó: $\beta = L / B$ (Tỷ số cạnh dài trên cạnh ngắn của móng chữ nhật). Phần thép còn lại $[1 - 2/(\beta + 1)]$ được chia đều cho hai dải biên bên ngoài dải trung tâm[cite: 36].</p>
+      </div>
+
+      <div class="box">
+        <h3>4 Yêu Cầu Cấu Tạo Bắt Buộc (Checklist)</h3>
+        <ul style="padding-left:20px;margin:6px 0;font-size:14px">
+          <li><strong>Lớp bảo vệ bê tông móng (Cover):</strong> Tối thiểu $50\text{ mm}$ khi có bê tông lót và $75\text{ mm}$ khi đổ trực tiếp trên nền đất/đá[cite: 36].</li>
+          <li><strong>Chiều dày mép biên móng ($h_e$):</strong> Không nhỏ hơn $150\text{ mm}$ trên nền đất tự nhiên và $\ge 300\text{ mm}$ trên đầu cọc[cite: 36].</li>
+          <li><strong>Độ dốc mặt vát:</strong> Góc nghiêng mặt vát móng $\alpha \le 30^\circ$ để thi công đổ bê tông không cần dùng cốp pha mặt trên.</li>
+          <li><strong>Chiều dài neo thép ($L_d$):</strong> Đoạn thép móng từ mép cột ra đến đầu mút phải lớn hơn hoặc bằng chiều dài neo chịu kéo $L_d$ ($L_d \approx 30 \div 40\Phi$).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- TAB 6: MÁY TÍNH THIẾT KẾ TƯƠNG TÁC -->
+<section class="tab" id="tab-calc" role="tabpanel">
+ <div class="wrap">
+  <h2>Công Cụ Tính Toán Thiết Kế Móng Đơn Tương Tác</h2>
+  <p class="lead">Nhập tải trọng chân cột và khả năng chịu tải của đất để tự động thiết kế: Diện tích đáy móng $B \times L$, chiều cao $H$, kiểm tra đâm thủng 2 phương và tính toán diện tích cốt thép $A_s$.</p>
+
+  <div class="two">
+    <div>
+      <div class="box">
+        <label for="loadP">Tải trọng nén đứng cột $P$ (kN): <b id="loadPv">800 kN</b></label>
+        <input type="range" id="loadP" min="200" max="2500" step="50" value="800">
+
+        <label for="soilR" style="margin-top:10px">Sức chịu tải cho phép của đất $R$ (kPa / kN/m²): <b id="soilRv">180 kPa</b></label>
+        <input type="range" id="soilR" min="80" max="400" step="10" value="180">
+
+        <label for="colDim" style="margin-top:10px">Kích thước cột vuông $c$ (mm): <b id="colDimV">350 mm</b></label>
+        <input type="range" id="colDim" min="200" max="600" step="50" value="350">
+
+        <label for="footH" style="margin-top:10px">Chiều cao toàn bộ móng $H$ (mm): <b id="footHv">500 mm</b></label>
+        <input type="range" id="footH" min="300" max="900" step="50" value="500">
+
+        <label style="margin-top:10px">Hình dạng móng đáy</label>
+        <div class="row" id="shapeOpt">
+          <button class="chip-btn" data-s="square">Móng Vuông (L = B)</button>
+          <button class="chip-btn" data-s="rect">Móng Chữ Nhật (L = 1.3B)</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="stats" id="calcOutputs"></div>
+      <ul class="checks" id="calcChecks"></ul>
+
+      <div class="fig" style="margin-top:16px">
+        <svg id="calcSvgPlan" viewBox="0 0 540 240" role="img" aria-label="Bản vẽ mặt bằng móng tỷ lệ thực"></svg>
+        <figcaption>Mặt bằng đáy móng và bố trí thanh thép chịu lực theo thông số tính toán.</figcaption>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- TAB 7: KIỂM SOÁT RỦI RO & LÚN LỆCH -->
+<section class="tab" id="tab-audit" role="tabpanel">
+ <div class="wrap">
+  <h2>Kiểm Soát Rủi Ro Kỹ Thuật & Giảm Thiểu Lún Lệch (Differential Settlement)</h2>
+  <p class="lead">Bảng kiểm soát các nguyên nhân gây nứt lún công trình khi sử dụng hệ móng đơn và giải pháp xử lý địa kỹ thuật.</p>
+
+  <div class="tbl-wrap">
+    <table class="c-table">
+      <thead>
+        <tr><th>Hiện tượng rủi ro</th><th>Nguyên nhân gốc rễ</th><th>Hệ quả kết cấu</th><th>Biện pháp khắc phục tiêu chuẩn</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Lún lệch giữa các cột (Differential Settlement)</strong></td>
+          <td>Tải trọng các cột chênh lệch lớn nhưng kích thước đáy móng không tỷ lệ thuận, hoặc địa tầng đất không đồng nhất[cite: 27, 35].</td>
+          <td>Gây biến vị góc làm nứt tường xây gạch, nứt vặn dầm sàn bê tông.</td>
+          <td>Cân đối diện tích đáy móng sao cho ứng suất đáy móng $\sigma_{tb}$ dưới mọi cột bằng nhau; bố trí hệ giằng móng cứng liên kết[cite: 18].</td>
+        </tr>
+        <tr>
+          <td><strong>Phá hoại đâm thủng nón (Punching Failure)</strong></td>
+          <td>Chiều cao móng $H$ quá mỏng ($d$ nhỏ), móng không đủ khả năng chống cắt bê tông[cite: 36].</td>
+          <td>Cột đâm xuyên lọt qua bản móng tức thời mà không có cảnh báo biến dạng dẻo[cite: 36].</td>
+          <td>Tăng chiều cao móng $H$, mở rộng kích thước cổ cột (pedestal) hoặc làm móng giật cấp[cite: 24].</td>
+        </tr>
+        <tr>
+          <td><strong>Mực nước ngầm dâng ngập đáy móng</strong></td>
+          <td>Thiếu khảo sát thủy văn theo mùa; nước ngầm dâng cao làm bão hòa đất cát/sét[cite: 24, 35].</td>
+          <td>Giảm $50\%$ cường độ đất nền, xói mòn rửa trôi hạt mịn dưới đáy móng[cite: 24, 35].</td>
+          <td>Hạ mực nước ngầm khi thi công, đặt đáy móng sâu hơn hoặc tính toán hạ sức chịu tải $R$ giảm một nửa[cite: 24].</td>
+        </tr>
+        <tr>
+          <td><strong>Bê tông móng bị ăn mòn cốt thép</strong></td>
+          <td>Đổ móng trực tiếp không có bê tông lót, lớp bảo vệ $a_0 < 30\text{ mm}$[cite: 36].</td>
+          <td>Nước và ion sunfat/axit trong đất xâm thực làm rỉ nổ thép chịu lực.</td>
+          <td>Bắt buộc đổ bê tông lót dày $100\text{ mm}$, kê con kê bê tông bảo vệ đạt $\ge 50\text{ mm}$[cite: 36].</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+ </div>
+</section>
+
+<button class="toTop" id="toTop" aria-label="Về đầu trang"><b>↑</b>Top</button>
+
+<footer>
+ <div class="wrap">
+  <p><strong>Nguồn cơ sở dữ liệu:</strong> Tổng hợp từ tài liệu Isolation Footing Design, IS 456:2000 (Indian Standard Plain and Reinforced Concrete - Code of Practice), TCVN 5574:2018, TCVN 9362:2012 và ACI 318-19.</p>
+ </div>
+</footer>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const f0 = v => Math.round(v).toLocaleString('vi-VN');
+  const stat = (label, val) => `<div class="st"><small>${label}</small><strong>${val}</strong></div>`;
+  const setChecks = (ulId, list) => {
+    $(ulId).innerHTML = list.map(([type, txt]) => 
+      `<li class="${type}">${type === 'ok' ? '✓' : type === 'bad' ? '✗' : '!'} ${txt}</li>`
+    ).join('');
+  };
+  const setPress = (containerId, attr, val) => {
+    $(containerId).querySelectorAll('button').forEach(b => 
+      b.setAttribute('aria-pressed', b.dataset[attr] === String(val))
+    );
+  };
+
+  /* ----- CHUYỂN TABS ----- */
+  const tabBtns = document.querySelectorAll('nav.tabs button');
+  const tabSections = document.querySelectorAll('section.tab');
+  function switchTab(id) {
+    tabBtns.forEach(b => b.setAttribute('aria-selected', b.dataset.tab === id));
+    tabSections.forEach(s => s.classList.toggle('on', s.id === id));
+    window.location.hash = '#' + id;
+  }
+  tabBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  document.querySelectorAll('[data-go]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      switchTab(el.dataset.go);
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    });
+  });
+
+  /* ----- BACK TO TOP BUTTON ----- */
+  const toTop = $('toTop');
+  window.addEventListener('scroll', () => {
+    toTop.classList.toggle('on', window.scrollY > 400);
+  }, {passive:true});
+  toTop.addEventListener('click', () => window.scrollTo({top: 0, behavior: 'smooth'}));
+
+  /* ----- MÁY TÍNH THIẾT KẾ MÓNG ĐƠN TƯƠNG TÁC ----- */
+  let footShape = 'square';
+
+  function runFootingCalc() {
+    const P = +$('loadP').value;
+    const R = +$('soilR').value;
+    const c = +$('colDim').value; // mm
+    const H = +$('footH').value;   // mm
+
+    $('loadPv').textContent = P + ' kN';
+    $('soilRv').textContent = R + ' kPa';
+    $('colDimV').textContent = c + ' mm';
+    $('footHv').textContent = H + ' mm';
+
+    // 1. Tính toán diện tích móng yêu cầu (cộng thêm 10% tải trọng bản thân móng & đất)
+    const P_total = P * 1.10;
+    const A_req = P_total / R; // m2
+
+    let B, L;
+    if (footShape === 'square') {
+      B = Math.ceil(Math.sqrt(A_req) * 10) / 10;
+      L = B;
+    } else {
+      // Hình chữ nhật L = 1.3B -> A = 1.3 B^2
+      B = Math.ceil(Math.sqrt(A_req / 1.3) * 10) / 10;
+      L = Math.ceil((1.3 * B) * 10) / 10;
+    }
+
+    const A_act = B * L;
+    const q_net = P / A_act; // Áp lực tịnh tiếp xúc (kN/m2)
+    const d = H - 60; // Chiều cao làm việc giả định lớp bảo vệ + fi/2 = 60mm
+
+    // 2. Kiểm tra đâm thủng 2 phương (Punching Shear)
+    // Chu vi đâm thủng b0 cách mép cột d/2: b0 = 2 * ((c + d) + (c + d)) = 4 * (c + d)
+    const colM = c / 1000;
+    const dM = d / 1000;
+    const b0 = 2 * ((colM + dM) + (colM + dM)); // mét
+    const punchArea = (colM + dM) * (colM + dM);
+    const V_punch = P - q_net * punchArea; // Lực đâm thủng tính toán (kN)
+    
+    // Ứng suất đâm thủng tác dụng (MPa = N/mm2)
+    const tau_punch = (V_punch * 1000) / (b0 * 1000 * d);
+    // Sức chống cắt đâm thủng cho phép của bê tông B25: tau_c = 0.25 * sqrt(fck) = 0.25 * sqrt(25) = 1.25 MPa (ACI) / Rbt = 1.05 MPa (TCVN)
+    const tau_allow = 1.05; // MPa
+
+    // 3. Tính mômen uốn tại mép cột theo phương L
+    const a = (L - colM) / 2; // Nhịp vươn công-xôn (m)
+    const M_u = 0.5 * q_net * B * Math.pow(a, 2); // kNm
+    // Diện tích cốt thép yêu cầu As (cm2): As = Mu / (0.9 * d * Rs) (với Rs = 350 MPa)
+    const As = (M_u * 1000000) / (0.9 * d * 350) / 100; // cm2
+
+    // Hiển thị kết quả ra thẻ thống kê
+    $('calcOutputs').innerHTML = 
+      stat('Kích thước đáy ($B \\times L$)', `${B.toFixed(2)} × ${L.toFixed(2)} m`) +
+      stat('Áp lực đất tịnh ($q_{net}$)', q_net.toFixed(1) + ' kPa') +
+      stat('Chiều cao làm việc ($d$)', d + ' mm') +
+      stat('Mômen mép cột ($M_u$)', f0(M_u) + ' kNm') +
+      stat('Ứng suất đâm thủng ($\\tau_p$)', tau_punch.toFixed(2) + ' MPa') +
+      stat('Thép yêu cầu ($A_s$)', As.toFixed(1) + ' cm²');
+
+    const chks = [];
+    chks.push([
+      q_net <= R ? 'ok' : 'bad',
+      `Áp lực đáy móng $q_{net} = ${q_net.toFixed(1)}\\text{ kPa} \\le R = ${R}\\text{ kPa}$ (Đạt sức chịu tải nền đất)`
+    ]);
+
+    chks.push([
+      tau_punch <= tau_allow ? 'ok' : 'bad',
+      tau_punch <= tau_allow 
+        ? `Khả năng chống đâm thủng thỏa mãn ($\\tau_p = ${tau_punch.toFixed(2)}\\text{ MPa} \\le ${tau_allow}\\text{ MPa}$)`
+        : `Nguy cơ đâm thủng nón! ($\\tau_p = ${tau_punch.toFixed(2)}\\text{ MPa} > ${tau_allow}\\text{ MPa}$): Cần tăng chiều cao $H$ hoặc mở rộng cổ cột!`
+    ]);
+
+    chks.push([
+      H >= 350 ? 'ok' : 'wn',
+      H >= 350 
+        ? `Chiều cao móng $H = ${H}\\text{ mm}$ đảm bảo độ cứng uốn công-xôn hợp lý.`
+        : `Chiều cao móng khá mỏng ($H = ${H}\\text{ mm}$): Cần lưu ý kiểm tra thêm điều kiện cắt 1 phương!`
+    ]);
+
+    setChecks('calcChecks', chks);
+    drawPlanSvg(B, L, colM);
+  }
+
+  function drawPlanSvg(B, L, col) {
+    const svg = $('calcSvgPlan');
+    const svgW = 540, svgH = 240;
+    let s = `<rect width="${svgW}" height="${svgH}" fill="#fbfcfd"/>`;
+
+    const cx = svgW / 2;
+    const cy = svgH / 2;
+    const scale = Math.min(180 / L, 160 / B);
+
+    const drawL = L * scale;
+    const drawB = B * scale;
+    const drawCol = col * scale;
+
+    // Đáy móng
+    s += `<rect x="${cx - drawL/2}" y="${cy - drawB/2}" width="${drawL}" height="${drawB}" fill="#e2f0fa" stroke="#14181f" stroke-width="2" rx="4"/>`;
+
+    // Lưới thép minh họa
+    const nBarsL = 7;
+    for (let i = 1; i < nBarsL; i++) {
+      const yLine = cy - drawB/2 + i * (drawB / nBarsL);
+      s += `<line x1="${cx - drawL/2 + 8}" y1="${yLine}" x2="${cx + drawL/2 - 8}" y2="${yLine}" stroke="#0469a8" stroke-width="1.5"/>`;
+    }
+    const nBarsB = 7;
+    for (let i = 1; i < nBarsB; i++) {
+      const xLine = cx - drawL/2 + i * (drawL / nBarsB);
+      s += `<line x1="${xLine}" y1="${cy - drawB/2 + 8}" x2="${xLine}" y2="${cy + drawB/2 - 8}" stroke="#c8191e" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+    }
+
+    // Tiết diện cột
+    s += `<rect x="${cx - drawCol/2}" y="${cy - drawCol/2}" width="${drawCol}" height="${drawCol}" fill="#56606d" stroke="#14181f" stroke-width="1.5"/>`;
+    s += `<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="10" fill="#fff" font-weight="bold">CỘT</text>`;
+
+    // Kích thước chú thích
+    s += `<text x="${cx}" y="${cy - drawB/2 - 8}" text-anchor="middle" font-size="12" font-weight="bold" fill="#0469a8">L = ${L.toFixed(2)} m</text>`;
+    s += `<text x="${cx - drawL/2 - 8}" y="${cy + 4}" text-anchor="end" font-size="12" font-weight="bold" fill="#0469a8">B = ${B.toFixed(2)} m</text>`;
+
+    svg.innerHTML = s;
+  }
+
+  $('shapeOpt').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    footShape = b.dataset.s;
+    setPress('shapeOpt', 's', footShape);
+    runFootingCalc();
+  });
+
+  ['loadP', 'soilR', 'colDim', 'footH'].forEach(id => $(id).addEventListener('input', runFootingCalc));
+  setPress('shapeOpt', 's', footShape);
+  runFootingCalc();
+
+  if (location.hash) {
+    const h = location.hash.slice(1);
+    if ($(h)) switchTab(h);
+  }
+}
+</script>
+</body>
+</html>
