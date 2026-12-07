@@ -16,12 +16,24 @@ var st=document.createElement('style');st.textContent=
 '.apcnext .row2{display:flex;flex-wrap:wrap;gap:10px}.apcnext .row2 a,.apcnext .row2 button{flex:1 1 160px;text-align:center;padding:12px 14px;border-radius:10px;border:2px solid var(--line,#d5dde3);background:var(--bg,#fff);color:var(--ink,#14181f);font:800 14px Arial,sans-serif;text-transform:uppercase;letter-spacing:.03em;cursor:pointer;text-decoration:none}'+
 '.apcnext .row2 a:hover,.apcnext .row2 button:hover{background:var(--bluebg,#e2f0fa)}'+
 '.apcnext .prog{font-size:13px;color:var(--mute,#56606d)}.apcnext .bar{height:6px;border-radius:3px;background:var(--line,#d5dde3);overflow:hidden}.apcnext .bar i{display:block;height:100%;background:var(--red,#c0392b)}'+
-'@media(max-width:600px){.apcnext{padding:12px}.apcnext .nx b{font-size:17px}.apcnext .nx span{font-size:14px}}';
+'.apchead{display:flex;align-items:baseline;gap:10px;margin:0 0 14px;padding:10px 0 8px;border-bottom:3px solid var(--red,#c0392b);scroll-margin-top:64px}.apchead i{font:800 14px Arial,sans-serif;font-style:normal;color:var(--red,#c0392b);letter-spacing:.05em}.apchead b{font:800 22px/1.2 Arial,sans-serif;text-transform:uppercase;letter-spacing:.02em}'+'.apcbar{position:fixed;left:0;right:0;top:0;z-index:50;display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--bg,#fff);border-bottom:2px solid var(--red,#c0392b);box-shadow:0 2px 8px rgba(0,0,0,.12);transform:translateY(-110%);transition:transform .2s}.apcbar.show{transform:none}'+'.apcbar button{flex:none;min-width:44px;min-height:40px;border:2px solid var(--line,#d5dde3);border-radius:8px;background:var(--bg,#fff);color:var(--ink,#14181f);font:800 15px Arial,sans-serif;cursor:pointer}.apcbar .cur{flex:1;min-width:0;font:800 14px Arial,sans-serif;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.apcbar .cur i{font-style:normal;color:var(--red,#c0392b);margin-right:6px}'+'section.tab.apckeep{display:block!important}'+'@media(max-width:600px){.apchead b{font-size:18px}.apcnext{padding:12px}.apcnext .nx b{font-size:17px}.apcnext .nx span{font-size:14px}}';
 document.head.appendChild(st);
 function teaser(sec){if(!sec)return'';var p=sec.querySelector('p.lead')||sec.querySelector('p');var t=p?p.textContent.replace(/\s+/g,' ').trim():'';return t.length>130?t.slice(0,127).replace(/\s+\S*$/,'')+'…':t}
 function lab(b){return b.textContent.replace(/\s+/g,' ').trim()}
-function go(b){b.click();var s=document.getElementById(b.dataset.tab);var y=(s||nav).getBoundingClientRect().top+window.pageYOffset-12;window.scrollTo({top:y,behavior:'smooth'})}
+var bar;
+function canScroll(){return document.documentElement.scrollHeight>window.innerHeight+4}
+function toSec(id,smooth){var s=document.getElementById(id);if(!s)return;var h=s.querySelector('.apchead')||s;var off=(bar&&bar.offsetHeight||0)+8;var y=h.getBoundingClientRect().top+window.pageYOffset-off;window.scrollTo({top:Math.max(0,y),behavior:smooth?'smooth':'auto'})}
+function go(b,from){
+ /* Embedded in a frame sized to the whole page (no inner scroll): keep the finished section and open the next one right below it, so reading continues where the eye already is. */
+ var keep=from&&!canScroll()&&window.self!==window.top;
+ b.click();
+ if(keep){from.classList.add('apckeep');var ns=document.getElementById(b.dataset.tab);if(ns&&from.nextElementSibling!==ns)from.parentNode.insertBefore(ns,from.nextSibling);return}
+ [].forEach.call(document.querySelectorAll('section.tab.apckeep'),function(x){x.classList.remove('apckeep')});
+ /* wait for the page's own tab code (hash change, rendering) then bring the title of the new section into view, and check again once drawings have rendered */
+ requestAnimationFrame(function(){setTimeout(function(){toSec(b.dataset.tab,true)},40)});
+ setTimeout(function(){var s=document.getElementById(b.dataset.tab);if(!s)return;var t=(s.querySelector('.apchead')||s).getBoundingClientRect().top;var off=(bar&&bar.offsetHeight||0)+8;if(Math.abs(t-off)>40)toSec(b.dataset.tab,false)},700)}
 btns.forEach(function(b,i){var sec=document.getElementById(b.dataset.tab);if(!sec||sec.querySelector('.apcnext'))return;
+ if(!sec.querySelector('.apchead')){var hd=document.createElement('div');hd.className='apchead';hd.innerHTML='<i>'+String(i+1).padStart(2,'0')+' / '+String(btns.length).padStart(2,'0')+'</i><b></b>';hd.querySelector('b').textContent=lab(b);sec.insertBefore(hd,sec.firstChild)}
  [].forEach.call(sec.querySelectorAll('p.btt'),function(x){x.remove()});
  var box=document.createElement('div');box.className='apcnext';box.setAttribute('role','navigation');box.setAttribute('aria-label','What next');
  var n=btns.length,pc=Math.round((i+1)/n*100);
@@ -29,7 +41,7 @@ btns.forEach(function(b,i){var sec=document.getElementById(b.dataset.tab);if(!se
  var nx;
  if(i<n-1){var nb=btns[i+1];nx=document.createElement('button');nx.type='button';nx.className='nx';
   nx.innerHTML='<small>Next · '+String(i+2).padStart(2,'0')+'</small><b></b><span></span>';nx.querySelector('b').textContent=lab(nb)+' →';nx.querySelector('span').textContent=teaser(document.getElementById(nb.dataset.tab));
-  nx.addEventListener('click',function(){go(nb)})}
+  nx.addEventListener('click',function(){go(nb,sec)})}
  else if(nextPage){nx=document.createElement('a');nx.className='nx';nx.href='../'+nextPage[0]+'/';
   nx.innerHTML='<small>You finished this page · next topic</small><b></b><span>Open the next explorer in the series.</span>';nx.querySelector('b').textContent=nextPage[1]+' →'}
  if(nx)box.appendChild(nx);
@@ -38,4 +50,15 @@ btns.forEach(function(b,i){var sec=document.getElementById(b.dataset.tab);if(!se
  r.querySelector('.t').addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
  var f=r.querySelector('.f');if(f){f.textContent='⟲ Back to section 01';f.addEventListener('click',function(){go(btns[0])})}
  box.appendChild(r);sec.appendChild(box)});
+/* compact bar that appears once the menu has scrolled away: current section, previous / next, menu */
+bar=document.createElement('div');bar.className='apcbar';bar.setAttribute('role','navigation');bar.setAttribute('aria-label','Section bar');
+bar.innerHTML='<button type="button" class="m" aria-label="Menu">☰</button><div class="cur"></div><button type="button" class="p" aria-label="Previous section">◀</button><button type="button" class="n" aria-label="Next section">▶</button>';
+document.body.appendChild(bar);
+function curI(){for(var i=0;i<btns.length;i++)if(btns[i].getAttribute('aria-selected')==='true')return i;return 0}
+function upd(){var i=curI();bar.querySelector('.cur').innerHTML='<i>'+String(i+1).padStart(2,'0')+'/'+String(btns.length).padStart(2,'0')+'</i>';bar.querySelector('.cur').appendChild(document.createTextNode(lab(btns[i])));bar.querySelector('.p').disabled=i===0;bar.querySelector('.n').disabled=i===btns.length-1;
+ bar.classList.toggle('show',nav.getBoundingClientRect().bottom<70)}
+bar.querySelector('.m').addEventListener('click',function(){var y=nav.getBoundingClientRect().top+window.pageYOffset;window.scrollTo({top:y,behavior:'smooth'})});
+bar.querySelector('.p').addEventListener('click',function(){var i=curI();if(i>0)go(btns[i-1])});
+bar.querySelector('.n').addEventListener('click',function(){var i=curI();if(i<btns.length-1)go(btns[i+1])});
+window.addEventListener('scroll',upd,{passive:true});btns.forEach(function(b){b.addEventListener('click',function(){setTimeout(upd,0)})});upd();
 })();
