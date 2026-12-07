@@ -100,6 +100,8 @@ svg text{font-family:Arial,Helvetica,sans-serif}
 .formula{font-size:clamp(22px,2.4vw,30px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
 @media(max-width:600px){body{font-size:21px}.big{font-size:44px}th,td{padding:8px}}
 /* shared series styles */
+.tag{font-size:15px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.tag.req{background:var(--redbg);color:var(--red)}.tag.typ{background:var(--bluebg);color:var(--blue)}
+#figMt{min-height:0}
 .btn{font:bold 20px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
 .btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:21px}.cmp thead th:first-child{width:22%}
@@ -136,7 +138,10 @@ h2.sub{font-size:30px;margin:34px 0 10px}
  <button role="tab" data-tab="signage" aria-selected="false">Signage &amp; blade signs</button>
  <button role="tab" data-tab="materials" aria-selected="false">Materials, ceiling &amp; floor</button>
  <button role="tab" data-tab="fnb" aria-selected="false">F&amp;B &amp; kitchen engineering</button>
+ <button role="tab" data-tab="fbg" aria-selected="false">F&amp;B design guide</button>
+ <button role="tab" data-tab="types" aria-selected="false">Retail types</button>
  <button role="tab" data-tab="mep" aria-selected="false">MEP, lighting &amp; LEED</button>
+ <button role="tab" data-tab="maint" aria-selected="false">Maintenance</button>
  <button role="tab" data-tab="trends" aria-selected="false">Omnichannel retail trends</button>
  <button role="tab" data-tab="check" aria-selected="false">Compliance check</button>
  <button role="tab" data-tab="docs" aria-selected="false">Submission &amp; documents</button>
@@ -325,6 +330,184 @@ h2.sub{font-size:30px;margin:34px 0 10px}
  </div>
 </section>
 
+<!-- ============ F&B DESIGN GUIDE ============ -->
+<section class="tab" id="fbg" role="tabpanel">
+ <p class="lead">How to plan a restaurant, café, bar or food court stall: how much room the guests, the kitchen and the back of house need; the one-way food route that Vietnamese food safety law asks for; exhaust, grease, gas and fire. Pick a concept and a seat count: the plan redraws to scale and the panel sizes the grease interceptor and the hood. Figures marked <span class="tag typ">Practice</span> are industry rules of thumb, not legal minimums.</p>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figFb"><svg id="svFb" role="img" aria-label="F&amp;B zoning plan with food and waste routes"></svg></div>
+   <div class="legend">
+    <span><b style="background:var(--okbg);border:1px solid var(--ok)"></b>Dining</span>
+    <span><b style="background:var(--amberbg);border:1px solid var(--amber)"></b>Kitchen</span>
+    <span><b style="background:var(--bluebg);border:1px solid var(--blue)"></b>Back of house</span>
+    <span><i style="color:var(--ok);border-top-style:solid"></i>Clean food route</span>
+    <span><i style="color:var(--red)"></i>Waste and dirty dishes</span>
+   </div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="fbType">Concept</label>
+    <select class="sel2" id="fbType">
+     <option value="fine">Fine dining restaurant</option>
+     <option value="casual" selected>Casual dining restaurant</option>
+     <option value="cafe">Café or bakery café</option>
+     <option value="qsr">Quick service (fast food)</option>
+     <option value="court">Food court stall</option>
+     <option value="bar">Bar or lounge</option>
+    </select>
+   </div>
+   <div class="ctl"><label for="fbSeats">Seats <span id="fbSeatsT">80</span></label>
+    <div class="row"><input type="range" id="fbSeats" min="10" max="300" step="5" value="80"><input type="number" id="fbSeatsN" min="10" max="300" step="5" value="80"></div>
+   </div>
+   <div class="ctl"><label for="fbTurn">Table turns in the peak hour <span id="fbTurnT">1.5</span></label>
+    <div class="row"><input type="range" id="fbTurn" min="0.5" max="4" step="0.5" value="1.5"><input type="number" id="fbTurnN" min="0.5" max="4" step="0.5" value="1.5"></div>
+   </div>
+   <div class="ctl"><label>Hours open a day</label>
+    <div class="seg" id="fbHrs">
+     <button data-v="8" aria-pressed="false">Up to 8 h</button>
+     <button data-v="16" aria-pressed="true">Up to 16 h</button>
+     <button data-v="24" aria-pressed="false">24 h</button>
+    </div>
+   </div>
+   <div class="ctl"><label>Dishwashing</label>
+    <div class="seg" id="fbDw">
+     <button data-v="dw" aria-pressed="true">Dishwasher</button>
+     <button data-v="hand" aria-pressed="false">By hand</button>
+     <button data-v="disp" aria-pressed="false">Disposables</button>
+    </div>
+   </div>
+   <div class="result">
+    <div class="why">Total tenancy area</div>
+    <div class="big sm" id="fbBig"></div>
+    <div class="verdict" id="fbVer"></div>
+    <div class="facts" id="fbFacts"></div>
+   </div>
+  </div>
+  <div class="ta"><ul class="chk" id="fbChk"></ul></div>
+ </div>
+
+ <h2 class="sub">Area rules of thumb by concept</h2>
+ <div class="scroll"><table class="cmp stack">
+  <thead><tr><th>Concept</th><th>Dining area per seat</th><th>Kitchen and back of house, share of total</th><th>Typical tenancy</th><th>Watch</th></tr></thead>
+  <tbody>
+   <tr><td><b>Fine dining</b></td><td>1.7 to 1.9 m²</td><td>35 to 40 %</td><td>250 to 600 m²</td><td>Private rooms, wine storage, a separate pastry section; quieter acoustics (reverberation under 0.8 s).</td></tr>
+   <tr><td><b>Casual dining</b></td><td>1.3 to 1.5 m²</td><td>30 to 35 %</td><td>150 to 400 m²</td><td>Mix of 2- and 4-tops that can be joined; a visible bar or show kitchen sells.</td></tr>
+   <tr><td><b>Café</b></td><td>1.2 to 1.4 m²</td><td>15 to 25 %</td><td>60 to 200 m²</td><td>Queue of 6 to 10 people inside the lease line; sockets at counters; heavy espresso-machine power and water.</td></tr>
+   <tr><td><b>Quick service</b></td><td>1.0 to 1.2 m²</td><td>30 to 40 %</td><td>100 to 300 m²</td><td>Counter length for peak tills, pick-up shelf for delivery riders, a short cold-chain route.</td></tr>
+   <tr><td><b>Food court stall</b></td><td>Shared seating 1.0 to 1.2 m² per seat, run by the landlord</td><td>Most of the stall</td><td>20 to 45 m² stall</td><td>Landlord provides grease line, exhaust riser and common dishwash; stall front 4 to 6 m.</td></tr>
+   <tr><td><b>Bar or lounge</b></td><td>1.0 to 1.4 m² (more if standing)</td><td>10 to 20 %</td><td>80 to 300 m²</td><td>Bar back length, bottle and ice storage, sound insulation to neighbours and housing above.</td></tr>
+  </tbody>
+ </table></div>
+ <p class="why">All figures in this table are <span class="tag typ">Practice</span> ranges from restaurant planning guides; size the real scheme from the menu and the equipment list.</p>
+
+ <h2 class="sub">Design guideline</h2>
+ <div class="cards">
+  <div class="card"><h3>One-way food route</h3>
+   <ul><li>Goods in → check and store (dry, chilled, frozen) → preparation → cooking → pass → guest. Waste and dirty dishes leave by a route that does not cross clean food.</li>
+   <li>Separate raw meat, fish and vegetable preparation; separate cold (ready-to-eat) preparation.</li>
+   <li>Hand-wash basins at the kitchen entry and in each preparation area; staff toilets never open straight into the kitchen.</li></ul>
+   <div class="vn"><b>Vietnam:</b> the Law on Food Safety (consolidated 61/VBHN-VPQH, 2025), Article 28, requires the kitchen to be arranged so that raw and cooked food cannot cross-contaminate. Circular 47/2014/TT-BYT, often quoted for the "one-way kitchen", is listed as expired <span class="flag">Verify</span> which text now carries the details.</div>
+  </div>
+  <div class="card"><h3>Kitchen hood and exhaust</h3>
+   <ul><li>Canopy hood overhangs cooking equipment by about 150 mm at the front and ends; filters are baffle type, removable for washing.</li>
+   <li>Grease duct: welded steel, continuous, sloped back to the hood or to a drain, with cleaning openings; enclosed in fire-rated construction where it leaves the kitchen.</li>
+   <li>Discharge above the roof, away from fresh-air intakes, windows and housing; odour control (electrostatic precipitator, UV or carbon) when discharge is near people.</li>
+   <li>Make-up air of about 80 to 90 % of the exhaust so the kitchen stays slightly negative to the dining room.</li></ul>
+   <div class="vn"><span class="tag typ">Practice</span> Vietnam has no dedicated kitchen-exhaust code; designers follow NFPA 96 and the landlord's rules. Shared risers in malls are provided by the landlord.</div>
+  </div>
+  <div class="card"><h3>Kitchen fire safety</h3>
+   <ul><li>Kitchen walls to neighbouring tenancies and to the dining room fire-rated as the landlord and QCVN 06:2022/BXD require (mall rule on this page: EI 60 to EI 120).</li>
+   <li>Wet-chemical suppression over hoods, ducts and fryers, linked to automatic gas and power shut-off.</li>
+   <li>Class F (cooking oil) extinguisher and a fire blanket by the cooking line.</li>
+   <li>Escape: restaurants are public assembly-type use; count exits from the seat number and keep aisles clear (1,100 to 1,200 mm main aisles on this page).</li></ul>
+   <div class="vn"><b>Vietnam:</b> QCVN 06:2022/BXD (with Amendment 1:2023; consolidated 92/VBHN-BXD, 2026) for compartments, escape and finishes. <span class="tag typ">Practice</span> wet-chemical systems to UL 300.</div>
+  </div>
+  <div class="card"><h3>Gas (LPG)</h3>
+   <ul><li>Cylinders and manifolds outside, in a ventilated cage or a gas room, never in basements; pipework in steel or copper, fixed, labelled and tested.</li>
+   <li>Gas leak detectors near the floor (LPG is heavier than air) with an automatic shut-off valve; manual shut-off at the kitchen exit.</li>
+   <li>Many malls ban LPG in basements and on upper floors: plan for electric or induction cooking there.</li></ul>
+   <div class="vn"><b>Vietnam:</b> TCVN 7441:2004 for LPG supply systems at the point of use <span class="flag">Verify</span> latest edition; the landlord's gas rules apply on top.</div>
+  </div>
+  <div class="card"><h3>Grease interceptor and drainage</h3>
+   <ul><li>Every sink, floor drain and dishwasher in the kitchen passes a grease interceptor before the building drain; toilets never do.</li>
+   <li>Put it where a pump-out truck or a person can reach it without carrying grease through the dining room.</li>
+   <li>Floor falls 1:100 to channel drains with removable baskets; wet floors set 50 mm below dining with a kerb (mall rule on this page).</li></ul>
+   <div class="vn"><b>Vietnam:</b> wastewater to the sewer must meet QCVN 14:2025/BTNMT (domestic and urban wastewater) <span class="flag">Verify</span> the limits that apply to your connection. <span class="tag typ">Practice</span> sizing formula in the planner above is the Uniform Plumbing Code method.</div>
+  </div>
+  <div class="card"><h3>Guest side</h3>
+   <ul><li>Aisles: 1,100 to 1,200 mm main, 900 mm between tables; 600 mm per person along a banquette.</li>
+   <li>At least one accessible route to the seating, the counter and an accessible toilet (QCVN 10:2024/BXD); a lowered counter section about 750 to 850 mm high.</li>
+   <li>Toilets: per the landlord's shared facilities in malls; stand-alone restaurants size them from the seat count and the local rules.</li>
+   <li>Acoustics: absorbent ceiling over at least half the dining area; bars and karaoke need sound insulation to neighbours.</li></ul>
+   <div class="grn"><b>Alfresco:</b> keep loose furniture, 2,000 mm maximum depth at L1, planters set back 150 mm from glass (mall rule on this page).</div>
+  </div>
+  <div class="card"><h3>Food courts</h3>
+   <ul><li>Landlord provides: common seating, central dishwash and tray return, grease line, exhaust riser, gas or power, waste room.</li>
+   <li>Stall: front counter 4 to 6 m, menu board zone, POS, pick-up; cooking line behind with its own hood.</li>
+   <li>Seats: about 1 seat per 2.5 to 4 m² of food court gross area <span class="tag typ">Practice</span>.</li></ul>
+  </div>
+  <div class="card"><h3>Cafés and bakeries</h3>
+   <ul><li>Espresso machine: dedicated 32 A circuit and filtered water with a drain at the counter.</li>
+   <li>Bakery ovens: heavy load (structural check) and their own exhaust; proving and cold rooms behind.</li>
+   <li>Window seats and sockets drive dwell time; plan more two-tops than four-tops.</li></ul>
+  </div>
+ </div>
+</section>
+
+<!-- ============ RETAIL TYPES ============ -->
+<section class="tab" id="types" role="tabpanel">
+ <p class="lead">The common retail formats in Vietnam, from the corner convenience store to the regional mall. Pick a format: the schematic plan shows how it is usually laid out and the panel gives the planning figures. The classifier underneath grades a supermarket or shopping centre under the Ministry of Trade's 2004 regulation, which is still the reference for these names.</p>
+ <div class="seg" id="tyPick" style="margin-bottom:16px"></div>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figTy"><svg id="svTy" role="img" aria-label="Schematic plan of the chosen retail format"></svg></div></div>
+  <div class="pa panel">
+   <div class="why">Typical size</div>
+   <div class="big sm" id="tyBig"></div>
+   <div class="verdict" id="tyVer"></div>
+   <div class="facts" id="tyFacts"></div>
+  </div>
+  <div class="ta"><ul class="chk" id="tyChk"></ul></div>
+ </div>
+
+ <h2 class="sub">Supermarket and shopping centre classifier</h2>
+ <div class="calc">
+  <div class="fa">
+   <div class="scroll"><table class="cmp stack">
+    <thead><tr><th>Format</th><th>Grade I</th><th>Grade II</th><th>Grade III</th></tr></thead>
+    <tbody>
+     <tr><td><b>General supermarket</b></td><td>≥ 5,000 m² and ≥ 20,000 items</td><td>≥ 2,000 m² and ≥ 10,000 items</td><td>≥ 500 m² and ≥ 4,000 items</td></tr>
+     <tr><td><b>Specialised supermarket</b></td><td>≥ 1,000 m² and ≥ 2,000 items</td><td>≥ 500 m² and ≥ 1,000 items</td><td>≥ 250 m² and ≥ 500 items</td></tr>
+     <tr><td><b>Shopping centre</b></td><td>≥ 50,000 m²</td><td>≥ 30,000 m²</td><td>≥ 10,000 m²</td></tr>
+    </tbody>
+   </table></div>
+   <p class="why">Business area counts the sales floors including aisles. Each grade also needs parking, customer toilets, storage, lockers and services listed in the regulation. Source: Decision 1371/2004/QĐ-BTM, Articles 3 and 4. A Ministry of Industry and Trade draft circular (2022) proposed new limits and added mini-supermarkets (≥ 80 m², ≥ 500 items) and convenience stores (30 to under 200 m²) <span class="flag">Verify</span> whether a replacement is in force.</p>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>Format</label>
+    <div class="seg" id="clKind">
+     <button data-v="gen" aria-pressed="true">General supermarket</button>
+     <button data-v="spec" aria-pressed="false">Specialised supermarket</button>
+     <button data-v="mall" aria-pressed="false">Shopping centre</button>
+    </div>
+   </div>
+   <div class="ctl"><label for="clArea">Business area <span id="clAreaT"></span></label>
+    <div class="row"><input type="range" id="clArea" min="100" max="80000" step="50" value="2500"><input type="number" id="clAreaN" min="100" max="80000" step="50" value="2500"></div>
+   </div>
+   <div class="ctl" id="clItemsBox"><label for="clItems">Number of items <span id="clItemsT"></span></label>
+    <div class="row"><input type="range" id="clItems" min="0" max="40000" step="100" value="12000"><input type="number" id="clItemsN" min="0" max="40000" step="100" value="12000"></div>
+   </div>
+   <div class="result"><div class="big sm" id="clBig"></div><div class="verdict" id="clVer"></div></div>
+  </div>
+ </div>
+
+ <h2 class="sub">Traditional markets (chợ)</h2>
+ <div class="cards">
+  <div class="card"><h3>Class 1</h3><p>More than 400 business points, permanent (kiên cố) building. Must provide at least parking and public toilets.</p></div>
+  <div class="card"><h3>Class 2</h3><p>200 to 400 business points, permanent or semi-permanent. Parking and public toilets.</p></div>
+  <div class="card"><h3>Class 3</h3><p>Fewer than 200 business points. Public toilets at least.</p><div class="vn">Decree 60/2024/NĐ-CP on market development and management. Wholesale markets need at least 10,000 m² of land excluding roads and parking, with wastewater treatment, waste yard and truck parking. A replacement decree is in draft <span class="flag">Verify</span>.</div></div>
+ </div>
+</section>
+
+
 <!-- ============ TAB 5: MEP, LIGHTING & LEED ============ -->
 <section class="tab" id="mep" role="tabpanel">
  <p class="lead">Mechanical, electrical, plumbing, firefighting, and green energy compliance standards.</p>
@@ -349,6 +532,57 @@ h2.sub{font-size:30px;margin:34px 0 10px}
     <li><b>Partition Fire Ratings:</b> Kitchen perimeter walls and boundaries abutting adjacent tenancies must be fire-rated (EI 60 or EI 120).</li>
    </ul>
   </div>
+ </div>
+</section>
+
+<!-- ============ MAINTENANCE ============ -->
+<section class="tab" id="maint" role="tabpanel">
+ <p class="lead">A shop or restaurant stays safe and good-looking only if someone looks after it on a calendar. Pick the tenancy and the parts you want in the plan: the chart sets out a year of checks month by month, and the list gives what to do and who is responsible. Frequencies are good practice unless a rule is cited.</p>
+ <div class="calc">
+  <div class="fa"><div class="fig" id="figMt"><svg id="svMt" role="img" aria-label="Twelve-month maintenance calendar"></svg></div>
+   <div class="legend"><span><b style="background:var(--red)"></b>Required by a rule</span><span><b style="background:var(--blue)"></b>Good practice</span></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>Tenancy</label>
+    <div class="seg" id="mtKind">
+     <button data-v="shop" aria-pressed="true">Shop</button>
+     <button data-v="fnb" aria-pressed="false">F&amp;B</button>
+     <button data-v="super" aria-pressed="false">Supermarket</button>
+    </div>
+   </div>
+   <div class="ctl"><label>Kitchen cooking volume (F&amp;B)</label>
+    <div class="seg" id="mtVol">
+     <button data-v="low" aria-pressed="false">Low</button>
+     <button data-v="mod" aria-pressed="true">Moderate</button>
+     <button data-v="high" aria-pressed="false">High (wok, grill, 24 h)</button>
+    </div>
+   </div>
+   <div class="result"><div class="why">Tasks in the year</div><div class="big sm" id="mtBig"></div><div class="verdict" id="mtVer"></div></div>
+  </div>
+  <div class="ta"><div class="scroll"><table class="cmp stack" id="mtTab"></table></div></div>
+ </div>
+
+ <h2 class="sub">Who does what</h2>
+ <div class="cards">
+  <div class="card"><h3>Building owner and manager</h3>
+   <ul><li>Keeps the approved maintenance procedure for the building and a maintenance log (Decree 06/2021/NĐ-CP, consolidated 2026).</li>
+   <li>Base-building fire systems, risers, structure, roof, façade, lifts and escalators, common MEP.</li>
+   <li>Inspects tenant fit-outs and can stop work that breaks the fit-out manual.</li></ul></div>
+  <div class="card"><h3>Tenant</h3>
+   <ul><li>Everything inside the lease line: shopfront, signage, finishes, lighting, tenant MEP, kitchen equipment, hood and duct to the landlord's riser, grease interceptor if it is the tenant's.</li>
+   <li>Keeps service records and certificates and shows them to the building manager on request.</li>
+   <li>Reinstates the space to the agreed condition at lease end.</li></ul></div>
+  <div class="card"><h3>Fire equipment</h3>
+   <ul><li>Extinguishers, hose reels, alarms, sprinklers and emergency lights are checked and serviced on the schedule in TCVN 3890:2023.</li>
+   <li>Fire-safety duties of the facility are set by the Law on Fire Prevention, Fighting and Rescue 2024 and its decrees <span class="flag">Verify</span> the decree numbers in force.</li></ul>
+   <div class="vn">Keep the test tags on each device and a copy of each service report.</div></div>
+  <div class="card"><h3>Kitchen exhaust</h3>
+   <p>Clean hoods, ducts and fans from the filters to the fan: monthly for solid-fuel cooking, quarterly for high volume (wok, char-grill, 24 h), half-yearly for moderate, yearly for low volume.</p>
+   <div class="vn"><span class="tag typ">Practice</span> NFPA 96 frequencies; most mall fit-out manuals adopt them. Keep before-and-after photos and the cleaner's certificate.</div></div>
+  <div class="card"><h3>Grease interceptor</h3>
+   <p>Remove the grease when it reaches about a quarter of the depth: weekly to monthly by hand for small under-sink units, every 1 to 3 months by pump-out for large ones. Never dose with hot water or enzymes to "clear" it; that only pushes grease into the sewer.</p></div>
+  <div class="card"><h3>Shopfront and finishes</h3>
+   <p>Glass cleaned daily inside and weekly outside; shutters and auto-doors serviced every 3 to 6 months; floor finishes re-sealed or polished on the supplier's schedule; signage lamps and fixings checked every 6 months, sooner after storms.</p></div>
  </div>
 </section>
 
@@ -413,6 +647,26 @@ h2.sub{font-size:30px;margin:34px 0 10px}
      <td>Standard health, sanitation, and civil drainage engineering practice to prevent cross-contamination.</td>
      <td><span class="st ok">Standard practice</span></td>
     </tr>
+    <tr>
+     <td>F&amp;B kitchens: raw and cooked food must not cross (one-way kitchen).</td>
+     <td>Law on Food Safety (consolidated 61/VBHN-VPQH, 2025), Art. 28. Circular 47/2014/TT-BYT is listed as expired; check the current implementing text.</td>
+     <td><span class="st up">Statutory</span> <span class="flag">Verify</span></td>
+    </tr>
+    <tr>
+     <td>Supermarket and shopping centre grades (I, II, III) by business area and items.</td>
+     <td>Decision 1371/2004/QĐ-BTM, Arts. 3 and 4; a 2022 draft circular proposed replacing it.</td>
+     <td><span class="st ver">Verify in force</span></td>
+    </tr>
+    <tr>
+     <td>Kitchen hood and duct cleaning frequencies; grease interceptor sizing.</td>
+     <td>No Vietnamese code; NFPA 96 and Uniform Plumbing Code used as practice, as most mall fit-out manuals do.</td>
+     <td><span class="st ok">Practice</span></td>
+    </tr>
+    <tr>
+     <td>Building and fire equipment maintenance.</td>
+     <td>Decree 06/2021/NĐ-CP (maintenance procedure and log); TCVN 3890:2023 (fire equipment checks).</td>
+     <td><span class="st up">Statutory</span></td>
+    </tr>
    </tbody>
   </table>
  </div>
@@ -469,6 +723,26 @@ h2.sub{font-size:30px;margin:34px 0 10px}
    </tbody>
   </table>
  </div>
+
+ <h2 class="sub">Regulations for F&amp;B, retail formats and maintenance</h2>
+ <div class="scroll"><table class="codes stack"><thead><tr><th>Document</th><th>What it controls</th><th>Status</th></tr></thead><tbody>
+  <tr><td>Law on Food Safety</td><td>Conditions for food service businesses, Art. 28: kitchen layout without cross-contamination, water, waste.</td><td>In force; consolidated 61/VBHN-VPQH (2025).</td></tr>
+  <tr><td>QCVN 06:2022/BXD</td><td>Fire safety: compartments, escape, kitchen separation, finishes.</td><td>In force with Amendment 1:2023; 92/VBHN-BXD (2026).</td></tr>
+  <tr><td>QCVN 10:2024/BXD</td><td>Accessible routes, counters and toilets.</td><td>In force 1 Feb 2025.</td></tr>
+  <tr><td>TCVN 7441:2004</td><td>LPG supply systems at the point of use: cylinders, piping, safety devices.</td><td>Reference <span class="flag">Verify</span> latest edition.</td></tr>
+  <tr><td>QCVN 14:2025/BTNMT</td><td>Domestic and urban wastewater discharge limits.</td><td>Issued 2025 <span class="flag">Verify</span> effective date for your project.</td></tr>
+  <tr><td>Decision 1371/2004/QĐ-BTM</td><td>Supermarket and shopping centre grades.</td><td>Reference <span class="flag">Verify</span> whether replaced.</td></tr>
+  <tr><td>Decree 60/2024/NĐ-CP</td><td>Traditional markets: classes, minimum facilities, wholesale markets.</td><td>In force; replacement in draft.</td></tr>
+  <tr><td>Decree 06/2021/NĐ-CP</td><td>Construction quality and maintenance: maintenance procedure, log, responsibilities.</td><td>In force, consolidated (2026).</td></tr>
+  <tr><td>TCVN 3890:2023</td><td>Fire-fighting equipment for buildings: provision, inspection and maintenance.</td><td>In force.</td></tr>
+  <tr><td>NFPA 96; Uniform Plumbing Code</td><td>Kitchen exhaust (hoods, ducts, cleaning) and grease interceptor sizing.</td><td>International practice.</td></tr>
+ </tbody></table></div>
+ <div class="links"><div class="lk"><h3>Sister pages</h3><ul>
+  <li><a href="../kitchen/" target="_blank" rel="noopener noreferrer">Kitchen Design</a></li>
+  <li><a href="../fire/" target="_blank" rel="noopener noreferrer">Fire Protection Design</a></li>
+  <li><a href="../parking/" target="_blank" rel="noopener noreferrer">Parking Design: loading and delivery</a></li>
+  <li><a href="../acoustics/" target="_blank" rel="noopener noreferrer">Architectural Acoustics: restaurants and bars</a></li>
+ </ul></div></div>
 </section>
 
 <!-- ============ TAB 9: QUIZ ============ -->
@@ -604,7 +878,12 @@ const QZ=[
  ['What is the mandatory LEED lighting power density limit for retail tenancies?',['Below 7.54 W/m²','16.0 W/m²','25.0 W/m²','12.5 W/m²'],0,'To comply with LEED Class A environmental guidelines, all retail tenancy lighting must operate below 7.54 W/m².'],
  ['What is the minimum clear head height required beneath a projecting blade sign in Basement 1?',['2200 mm from finished floor level','1800 mm','2400 mm','2000 mm'],0,'Blade signs must maintain a clear headroom of at least 2200 mm from finished floor level.'],
  ['In commercial F&B kitchens, what height concrete kerb is required to prevent water leakage?',['50 mm high kerb and level drop','10 mm only','150 mm high','No kerb needed if tiled'],0,'A minimum 50 mm concrete kerb and 50 mm recessed wet floor drop is mandatory to prevent wastewater leakage into dining areas.'],
- ['How far back must customer service / ordering counters be recessed from the lease line?',['600 mm behind the lease line','Flush with corridor','1500 mm','200 mm'],0,'Service counters must be recessed at least 600 mm from the lease line so waiting customer queues do not block corridors.']
+ ['How far back must customer service / ordering counters be recessed from the lease line?',['600 mm behind the lease line','Flush with corridor','1500 mm','200 mm'],0,'Service counters must be recessed at least 600 mm from the lease line so waiting customer queues do not block corridors.'],
+ ['Which law article requires a restaurant kitchen to keep raw and cooked food from crossing?',['Law on Food Safety, Article 28','QCVN 06:2022/BXD','Decree 60/2024/NĐ-CP','TCVN 3890:2023'],0,'Article 28 of the Law on Food Safety sets the conditions for food service businesses, including no cross-contamination in the kitchen.'],
+ ['Under Decision 1371/2004/QĐ-BTM, a general supermarket of grade II needs at least…',['2,000 m² and 10,000 items','500 m² and 1,000 items','5,000 m² and 20,000 items','10,000 m²'],0,'Grade I is 5,000 m² and 20,000 items; grade III is 500 m² and 4,000 items.'],
+ ['How often should a high-volume kitchen (wok, char-grill, 24 h) have its hood and duct cleaned?',['Quarterly','Every two years','Only when it smells','Yearly'],0,'NFPA 96 practice: monthly for solid fuel, quarterly for high volume, half-yearly for moderate, yearly for low.'],
+ ['Which standard sets the inspection and service of fire extinguishers and hose reels?',['TCVN 3890:2023','TCVN 7441:2004','QCVN 10:2024/BXD','QCVN 14:2025/BTNMT'],0,'TCVN 3890:2023 covers fire-fighting equipment for buildings, including inspection and maintenance.'],
+ ['A traditional market with 250 business points is…',['Class 2','Class 1','Class 3','Not a market'],0,'Decree 60/2024/NĐ-CP: class 2 is 200 to 400 business points.']
 ];
 
 let qi=0,qs=0;
@@ -644,7 +923,7 @@ $('qNext').addEventListener('click',()=>{
 });
 
 /* ================= TAB MANAGEMENT ================= */
-const TABS=['front','signage','materials','fnb','mep','trends','check','docs','quiz'];
+const TABS=['front','signage','materials','fnb','fbg','types','mep','maint','trends','check','docs','quiz'];
 function showTab(id){
  if(!TABS.includes(id))id='front';
  document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));
@@ -665,6 +944,236 @@ window.addEventListener('resize',()=>{calcFront();});
 quiz();
 calcFront();
 showTab(location.hash.slice(1)||'front');
+}
+</script>
+<script>
+/* ================= F&B GUIDE, RETAIL TYPES, MAINTENANCE ================= */
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=v=>Math.round(v).toLocaleString('en-US');
+const fact=(c,label,val)=>`<div class="fact ${c}"><b class="ft">${label}</b>${val}</div>`;
+const li=(c,t,sm)=>`<li class="${c}"><i>${c==='ok'?'✓':c==='bad'?'✕':c==='ref'?'!':'i'}</i><span>${t}${sm?`<small>${sm}</small>`:''}</span></li>`;
+const segV=id=>$(id).querySelector('[aria-pressed=true]').dataset.v;
+function segOn(id,cb){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb()})}
+function pair(r,n,cb){$(r).addEventListener('input',()=>{$(n).value=$(r).value;cb()});$(n).addEventListener('change',()=>{const v=clamp(+$(n).value||0,+$(n).min,+$(n).max);$(n).value=v;$(r).value=v;cb()})}
+function vbox(svg){const w=svg.clientWidth,h=svg.clientHeight;if(!w||!h)return[0,0];if(w>=620){svg.removeAttribute('viewBox');return[w,h]}const k=620/w;svg.setAttribute('viewBox',`0 0 620 ${h*k}`);return[620,h*k]}
+const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o}>${t}</text>`;
+
+/* ---------- F&B planner ---------- */
+// m² per seat, kitchen+BOH share of total, meals per seat factor, hood length per 100 seats (m)
+const FB={
+ fine:{n:'Fine dining',seat:1.8,boh:0.38,hood:3.0,kit:'large brigade kitchen with pastry and cold sections'},
+ casual:{n:'Casual dining',seat:1.4,boh:0.33,hood:3.0,kit:'cooking line with grill, fryer and wok'},
+ cafe:{n:'Café',seat:1.3,boh:0.20,hood:1.0,kit:'counter prep, ovens for baking, little frying'},
+ qsr:{n:'Quick service',seat:1.1,boh:0.35,hood:3.5,kit:'fryers and griddles, fast assembly line'},
+ court:{n:'Food court stall',seat:1.1,boh:0.85,hood:2.5,kit:'compact cooking line behind the counter'},
+ bar:{n:'Bar or lounge',seat:1.2,boh:0.15,hood:0.8,kit:'bar back, glass wash, small snack kitchen'}
+};
+const FLOW={dw:[6,'dishwasher'],hand:[5,'hand washing'],disp:[2,'single-service ware']}; // US gal per meal (UPC)
+const STOR={8:1.0,16:1.5,24:2.0};
+function fbCalc(){
+ const k=$('fbType').value,c=FB[k],seats=+$('fbSeatsN').value,turn=+$('fbTurnN').value,hrs=+segV('fbHrs'),dw=segV('fbDw');
+ $('fbSeatsT').textContent=seats;$('fbTurnT').textContent=turn.toFixed(1);
+ const dining=seats*c.seat;
+ const total=k==='court'?Math.max(20,seats*0.35):dining/(1-c.boh);
+ const back=total-(k==='court'?0:dining);
+ const kitchen=back*0.62,bohA=back-kitchen;
+ const meals=Math.round(seats*turn);
+ const galPerMeal=FLOW[dw][0];
+ const gal=meals*galPerMeal*2.5*STOR[hrs];
+ const litres=gal*3.785;
+ const hoodL=Math.max(1.2,c.hood*seats/100*(k==='court'?0.5:1));
+ const exh=hoodL*0.35; // m³/s per m of wall canopy (practice 0.25-0.45)
+ $('fbBig').textContent=fmt(total)+' m²';
+ $('fbVer').innerHTML=k==='court'?`<b>${c.n}:</b> stall only; the ${seats} seats are in the landlord's shared seating.`:`<b>${c.n}:</b> ${fmt(dining)} m² dining for ${seats} seats at ${c.seat} m² a seat, plus ${fmt(back)} m² kitchen and back of house (${Math.round(c.boh*100)} %).`;
+ $('fbFacts').innerHTML=
+  fact('a','Kitchen',`${fmt(kitchen)} m²: ${c.kit}.`)+
+  fact('b','Back of house',`${fmt(bohA)} m²: goods in, dry, chilled and frozen stores, staff room, waste.`)+
+  fact('r','Grease interceptor',`in-ground unit about ${fmt(Math.round(litres/50)*50)} litres by the Uniform Plumbing Code (${meals} meals in the peak hour × ${galPerMeal} gal (${FLOW[dw][1]}) × 2.5 h × ${STOR[hrs]} storage factor). This method is conservative; in malls the landlord often provides a shared interceptor and tenants fit smaller under-sink units sized by flow.`)+
+  fact('g','Hood and exhaust',`about ${hoodL.toFixed(1)} m of canopy, ${exh.toFixed(2)} m³/s exhaust, ${ (exh*0.85).toFixed(2)} m³/s make-up air.`);
+ const L=[];
+ L.push(li('inf','Food route one way: goods in → store → prepare → cook → pass → guest','Law on Food Safety, Art. 28: no crossing between raw and cooked food.'));
+ if(k!=='bar'&&k!=='cafe')L.push(li('ref','Kitchen walls fire-rated and hood fitted with wet-chemical suppression','QCVN 06:2022/BXD and the landlord; suppression to UL 300 (practice).'));
+ L.push(li(litres>2000?'ref':'ok',`Grease interceptor ${litres>2000?'is large: put it outside or in a plant room with pump-out access':'can sit under or near the dishwash area'}`,'Uniform Plumbing Code sizing method (practice in Vietnam); check the landlord\'s line.'));
+ if(seats>50)L.push(li('ref','More than 50 seats: check the number of exits and their width','QCVN 06:2022/BXD, escape routes from assembly-type spaces.'));
+ L.push(li('inf','Accessible route and toilet','QCVN 10:2024/BXD; a lowered counter section about 750 to 850 mm.'));
+ if(k==='qsr'||k==='cafe')L.push(li('inf','Queue of 6 to 10 people inside the lease line','So it does not block the mall corridor.'));
+ $('fbChk').innerHTML=L.join('');
+ fbDraw(k,dining,kitchen,bohA,total);
+}
+function fbDraw(k,dining,kitchen,bohA,total){
+ const svg=$('svFb');const [W,H]=vbox(svg);if(!W)return;
+ const m=40,w=W-2*m,h=H-2*m-30;
+ // plan proportions: depth = h, width = w; front (guest) at bottom
+ const court=k==='court';
+ const dShare=court?0:dining/total;
+ const dH=Math.max(court?0:h*0.3,h*dShare);
+ const backH=h-dH;
+ const kW=w*(kitchen/(kitchen+bohA));
+ let s='';
+ s+=`<rect x="${m}" y="${m}" width="${w}" height="${h}" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>`;
+ // BOH + kitchen band at top
+ s+=`<rect x="${m}" y="${m}" width="${w-kW}" height="${backH}" fill="var(--bluebg)" stroke="var(--blue)" stroke-width="2"/>`;
+ s+=`<rect x="${m+w-kW}" y="${m}" width="${kW}" height="${backH}" fill="var(--amberbg)" stroke="var(--amber)" stroke-width="2"/>`;
+ s+=T(m+(w-kW)/2,m+22,'BACK OF HOUSE','font-size="15" font-weight="bold" fill="var(--blue)" text-anchor="middle"');
+ s+=T(m+(w-kW)/2,m+42,fmt(bohA)+' m²','font-size="14" fill="var(--blue)" text-anchor="middle"');
+ s+=T(m+w-kW/2,m+22,'KITCHEN','font-size="15" font-weight="bold" fill="var(--amber)" text-anchor="middle"');
+ s+=T(m+w-kW/2,m+42,fmt(kitchen)+' m²','font-size="14" fill="var(--amber)" text-anchor="middle"');
+ // sub-zones in BOH
+ const bx=m,by=m+52,bw=w-kW,bh=backH-60;
+ if(bh>40){const z=['Goods in','Stores','Staff','Waste'];z.forEach((t,i)=>{const zw=bw/4;s+=`<rect x="${bx+i*zw+6}" y="${by}" width="${zw-12}" height="${bh}" rx="4" fill="none" stroke="var(--blue)" stroke-dasharray="4 3"/>`;s+=T(bx+i*zw+zw/2,by+bh/2+5,t,'font-size="13" fill="var(--blue)" text-anchor="middle"')})}
+ const kx=m+w-kW,kh=backH-60;
+ if(kh>40){const z=['Prep','Cook','Pass','Wash'];z.forEach((t,i)=>{const zw=kW/4;s+=`<rect x="${kx+i*zw+6}" y="${by}" width="${zw-12}" height="${kh}" rx="4" fill="none" stroke="var(--amber)" stroke-dasharray="4 3"/>`;s+=T(kx+i*zw+zw/2,by+kh/2+5,t,'font-size="13" fill="var(--amber)" text-anchor="middle"')})}
+ // dining
+ const dy=m+backH;
+ s+=`<rect x="${m}" y="${dy}" width="${w}" height="${dH}" fill="${court?'none':'var(--okbg)'}" stroke="var(--ok)" stroke-width="2"/>`;
+ if(!court){
+  s+=T(m+w/2,dy+24,'DINING · '+fmt(dining)+' m²','font-size="16" font-weight="bold" fill="var(--ok)" text-anchor="middle"');
+  const r=11,gap=46;for(let x=m+40;x<m+w-30;x+=gap)for(let y=dy+50;y<dy+dH-24;y+=gap){s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="var(--ok)" stroke-width="2"/>`}
+ } else s+=T(m+w/2,dy+dH/2,'COUNTER → shared food court seating','font-size="15" font-weight="bold" fill="var(--ok)" text-anchor="middle"');
+ // clean route: goods in -> stores -> prep -> cook -> pass -> dining
+ const yR=m+backH-14;
+ const p0=bx+bw*0.125,p1=bx+bw*0.375,p2=kx+kW*0.125,p3=kx+kW*0.375,p4=kx+kW*0.625;
+ s+=`<defs><marker id="fbA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ok)"/></marker><marker id="fbR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--red)"/></marker></defs>`;
+ s+=`<polyline points="${p0},${yR} ${p1},${yR} ${p2},${yR} ${p3},${yR} ${p4},${yR} ${p4},${dy+16}" fill="none" stroke="var(--ok)" stroke-width="4" marker-end="url(#fbA)"/>`;
+ // dirty route: dining -> wash -> waste
+ const pw=kx+kW*0.875,pwaste=bx+bw*0.875,yD=m+backH+ (court?20:dH-12);
+ s+=`<polyline points="${m+w-24},${dy+(court?20:dH*0.5)} ${pw},${dy+(court?20:dH*0.5)} ${pw},${m+60}" fill="none" stroke="var(--red)" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#fbR)"/>`;
+ s+=`<polyline points="${pw-10},${m+46} ${pwaste},${m+46}" fill="none" stroke="var(--red)" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#fbR)"/>`;
+ // lease line / guest entry
+ s+=`<line x1="${m}" y1="${m+h+14}" x2="${m+w}" y2="${m+h+14}" stroke="var(--red)" stroke-width="2" stroke-dasharray="6 4"/>`;
+ s+=T(m+w/2,m+h+34,'LEASE LINE · guest entrance','font-size="14" font-weight="bold" fill="var(--red)" text-anchor="middle"');
+ svg.innerHTML=s;
+}
+['fbType'].forEach(id=>$(id).addEventListener('change',fbCalc));
+pair('fbSeats','fbSeatsN',fbCalc);pair('fbTurn','fbTurnN',fbCalc);
+segOn('fbHrs',fbCalc);segOn('fbDw',fbCalc);
+
+/* ---------- Retail types ---------- */
+// zones: [x,y,w,h,label,colour] in a 100x60 grid; colours: s=sales, b=back, c=circulation, e=entry
+const TY={
+ conv:{n:'Convenience store',size:'30 to under 200 m²',v:'Open long hours on a street corner or in an apartment podium; a few thousand items, ready-to-eat food and seating.',
+  f:[['b','Back of house','10 to 15 %: small store, cold room behind the chillers, staff toilet.'],['a','Layout','Chillers on the back wall pull people through; till by the door; 1.0 to 1.2 m aisles.'],['g','Seating','Counter or small tables by the window for ready meals; mind food-safety rules if you heat food.']],
+  c:[['inf','Draft MOIT definition: 30 to under 200 m² business area, about 3,000 items.','Draft circular, 2022; check if issued.'],['ref','Strong refrigeration load and heat rejection','Plan condenser space and noise to neighbours above.'],['inf','24 h operation','Lighting, security shutter, and housing above: control noise and light spill.']],
+  z:[[0,0,100,12,'Chillers and drinks','b'],[0,12,12,48,'Shelves','s'],[16,18,10,34,'Gondola','s'],[32,18,10,34,'Gondola','s'],[48,18,10,34,'Gondola','s'],[64,18,16,20,'Ready meals','s'],[64,42,36,18,'Till · entry','e'],[84,12,16,26,'Seats','c']]},
+ mini:{n:'Mini-supermarket',size:'80 to 500 m²',v:'Neighbourhood grocery: fresh food, dry goods and household items for daily shopping.',
+  f:[['b','Back of house','20 to 25 %: receiving, chilled and frozen stores, small office.'],['a','Layout','Fresh produce at the entrance, staples at the back; aisles 1.5 to 1.8 m for baskets and small trolleys.'],['g','Draft definition','≥ 80 m² and ≥ 500 items (draft MOIT circular 2022).']],
+  c:[['ref','Fresh food needs floor drains and washable finishes','Food-safety law applies to fresh and cooked food areas.'],['inf','Trolley bay and bag drop at the entrance','Keep the escape route clear.'],['inf','Loading at the back','Small truck or van bay with a ramp or level door.']],
+  z:[[0,0,70,10,'Chilled and frozen wall','b'],[70,0,30,30,'Back of house','b'],[0,10,10,40,'Produce','s'],[14,16,8,30,'Gondola','s'],[28,16,8,30,'Gondola','s'],[42,16,8,30,'Gondola','s'],[56,16,10,30,'Gondola','s'],[70,30,30,14,'Household','s'],[0,50,40,10,'Entry · produce','e'],[44,48,56,12,'Tills','e']]},
+ super:{n:'Supermarket',size:'500 to 5,000 m² sales',v:'Full grocery and household range, many checkouts, fresh counters (butchery, seafood, bakery, deli) and a large back of house.',
+  f:[['b','Back of house','25 to 35 % of gross: receiving dock, cold rooms, preparation rooms for meat, fish and bakery, waste.'],['a','Aisles','Main aisles 2.4 to 3.0 m; between gondolas 1.8 to 2.2 m; checkout lanes about 1 per 100 to 150 m² of sales area.'],['g','Grades','Grade III from 500 m² general (250 m² specialised); see the classifier below.']],
+  c:[['ref','Fresh-food preparation rooms','Separate rooms for meat, seafood, bakery and ready meals; one-way route from dock to counter.'],['ref','Loading dock and refuse','Truck turning, dock levellers, refuse compactor away from customers.'],['inf','Large refrigeration plant','Condensers on the roof or a plant yard; heat recovery is worth checking.'],['inf','Fire','Large undivided sales floors: compartment size and sprinklers to QCVN 06:2022/BXD.']],
+  z:[[0,0,100,10,'Fresh counters: butcher · seafood · bakery · deli','b'],[0,10,12,40,'Produce','s'],[16,16,8,30,'G','s'],[28,16,8,30,'G','s'],[40,16,8,30,'G','s'],[52,16,8,30,'G','s'],[64,16,8,30,'G','s'],[76,10,24,36,'Frozen and dairy','s'],[0,50,30,10,'Entry · trolleys','e'],[34,48,66,12,'Checkouts','e']]},
+ anchor:{n:'Mall anchor or department store',size:'3,000 to 20,000 m² over 1 to 4 floors',v:'Draws shoppers into the mall: department store, hypermarket, cinema or big fashion flagship at the ends of the mall street.',
+  f:[['b','Back of house','15 to 25 %: own dock, stock rooms on each floor, staff areas.'],['a','Layout','Racetrack aisle 2.4 to 3.0 m round the floor; concessions inside; escalators central.'],['g','Mall street','Anchors at the ends of the mall street so shoppers pass the smaller shops between them.']],
+  c:[['ref','Fire compartments and escape','Large open floors linked by escalators: compartments, smoke control and escape widths to QCVN 06:2022/BXD.'],['inf','Shopping centre grade','The mall itself: grade III from 10,000 m², II from 30,000 m², I from 50,000 m² (Decision 1371/2004).'],['inf','Own entrances','Street entrance plus the mall entrance; security line between them after hours.']],
+  z:[[0,0,100,8,'Stock · back of house','b'],[0,8,8,52,'Wall','s'],[92,8,8,52,'Wall','s'],[12,14,76,6,'Racetrack aisle','c'],[12,44,76,6,'Racetrack aisle','c'],[12,20,10,24,'Aisle','c'],[78,20,10,24,'Aisle','c'],[26,22,22,20,'Concessions','s'],[52,22,22,20,'Escalators','e'],[30,52,40,8,'Mall entrance','e']]},
+ show:{n:'Showroom (cars, furniture, kitchens)',size:'300 to 3,000 m²',v:'Large display, few customers, long visits: space to see products in room settings, consult and sign contracts.',
+  f:[['b','Back of house','Workshop or service bay (cars), stock and dispatch (furniture).'],['a','Layout','Display on a grid that matches the products; consultation desks and a lounge; delivery or handover bay.'],['g','Height','Double height at the front for cars or tall displays; strong floors for vehicles (check the load).']],
+  c:[['ref','Car showrooms: vehicle doors and ramps, fuel and battery rules','Vehicles inside a building: check QCVN 06:2022/BXD for the group and fire separation from the workshop.'],['inf','Glazing and glare','Big glass fronts face the street: shade them and control glare on glossy products.'],['inf','Lighting','Accent lighting on products, high colour rendering (CRI ≥ 90).']],
+  z:[[0,0,100,12,'Workshop · stock · dispatch','b'],[0,12,64,36,'Display floor','s'],[64,12,36,20,'Consultation','c'],[64,32,36,16,'Lounge · handover','c'],[0,48,100,12,'Glass front · entrance','e']]},
+ shop:{n:'Street shophouse (nhà phố thương mại)',size:'4 to 8 m frontage, 60 to 300 m² ground floor',v:'Shop on the ground floor of a tube house or townhouse, often with living or office space above.',
+  f:[['b','Back of house','Store and toilet at the back; a separate stair for the upper floors if they are let separately.'],['a','Frontage','Full-width opening with a shutter; display in the first 2 to 3 m; mezzanine is common.'],['g','Rules','Setbacks, projections and signs follow the local urban design rules and QCVN 01:2021/BXD.']],
+  c:[['ref','Fire separation between the shop and the home above','Tube-house shops with living above: separate escape and fire separation (QCVN 06:2022/BXD).'],['inf','Pavement','Keep the pavement free for walking; signs within the facade zone set by the city.'],['inf','Lightwell','Brings light and air to the back of a deep plot.']],
+  z:[[0,0,100,12,'Store · WC · stair','b'],[0,12,100,10,'Lightwell','c'],[0,22,100,26,'Shop floor · mezzanine above','s'],[0,48,100,12,'Shutter · display','e']]},
+ market:{n:'Traditional market (chợ)',size:'Class 3 under 200 stalls to class 1 over 400',v:'Many small stalls under one roof, grouped by goods: dry goods, fresh food, cooked food, services.',
+  f:[['b','Services','Waste yard, wastewater treatment, toilets, management office, parking.'],['a','Layout','Fresh and wet sections near loading and drainage; cooked food separate; main aisles wide enough for fire access.'],['g','Rules','Decree 60/2024/NĐ-CP: classes by number of business points; class 1 and 2 need parking and public toilets.']],
+  c:[['ref','Wet market drainage and wastewater','Floor falls, washable finishes, treatment before discharge.'],['ref','Fire','Dense stalls and stored goods: compartments, hydrants and access to QCVN 06:2022/BXD.'],['inf','Natural ventilation','High roof with vents; shade the stalls.']],
+  z:[[0,0,30,24,'Wet market','b'],[30,0,40,24,'Dry goods','s'],[70,0,30,24,'Cooked food','s'],[0,24,100,8,'Main aisle','c'],[0,32,45,18,'Clothes · household','s'],[55,32,45,18,'Services','s'],[45,32,10,28,'Aisle','c'],[0,50,45,10,'Parking · toilets','e'],[55,50,45,10,'Waste · office','b']]}
+};
+let TYk='super';
+const COL={s:['var(--okbg)','var(--ok)'],b:['var(--bluebg)','var(--blue)'],c:['var(--paper)','var(--mute)'],e:['var(--amberbg)','var(--amber)']};
+function tyCalc(){
+ const t=TY[TYk];
+ $('tyBig').textContent=t.size;
+ $('tyVer').innerHTML=`<b>${t.n}.</b> ${t.v}`;
+ $('tyFacts').innerHTML=t.f.map(x=>fact(x[0],x[1],x[2])).join('');
+ $('tyChk').innerHTML=t.c.map(x=>li(x[0],x[1],x[2])).join('');
+ const svg=$('svTy');const [W,H]=vbox(svg);if(!W)return;
+ const m=30,sx=(W-2*m)/100,sy=(H-2*m)/60;let s='';
+ s+=`<rect x="${m}" y="${m}" width="${100*sx}" height="${60*sy}" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>`;
+ t.z.forEach(z=>{const [x,y,w,h,l,c]=z,col=COL[c];s+=`<rect x="${m+x*sx+2}" y="${m+y*sy+2}" width="${w*sx-4}" height="${h*sy-4}" rx="4" fill="${col[0]}" stroke="${col[1]}" stroke-width="2"/>`;
+  const fs=Math.max(11,Math.min(15,w*sx/l.length*1.7));
+  if(h*sy>h*0+18)s+=T(m+(x+w/2)*sx,m+(y+h/2)*sy+5,l,`font-size="${fs}" font-weight="bold" fill="${col[1]}" text-anchor="middle"${h*sy>w*sx*1.6&&l.length*fs*0.55>w*sx?` transform="rotate(-90 ${m+(x+w/2)*sx} ${m+(y+h/2)*sy})"`:''}`)});
+ s+=T(m,H-8,'Schematic, not to scale. Green: sales · blue: back of house · amber: entry and tills · grey: circulation','font-size="13" fill="var(--mute)"');
+ svg.innerHTML=s;
+}
+$('tyPick').innerHTML=Object.entries(TY).map(([k,v])=>`<button data-v="${k}" aria-pressed="${k===TYk}">${v.n.replace(/ \(.*\)/,'')}</button>`).join('');
+segOn('tyPick',()=>{TYk=segV('tyPick');tyCalc()});
+
+/* ---------- Classifier ---------- */
+const CL={gen:[[5000,20000,'I'],[2000,10000,'II'],[500,4000,'III']],spec:[[1000,2000,'I'],[500,1000,'II'],[250,500,'III']],mall:[[50000,0,'I'],[30000,0,'II'],[10000,0,'III']]};
+function clCalc(){
+ const k=segV('clKind'),a=+$('clAreaN').value,it=+$('clItemsN').value;
+ $('clAreaT').textContent=fmt(a)+' m²';$('clItemsT').textContent=fmt(it);
+ $('clItemsBox').style.display=k==='mall'?'none':'';
+ const g=CL[k].find(r=>a>=r[0]&&(k==='mall'||it>=r[1]));
+ const name=k==='gen'?'general supermarket':k==='spec'?'specialised supermarket':'shopping centre';
+ $('clBig').textContent=g?'Grade '+g[2]:'Below grade III';
+ $('clBig').className='big sm'+(g?' zero':'');
+ const next=g?CL[k][CL[k].indexOf(g)-1]:CL[k][2];
+ $('clVer').innerHTML=(g?`Meets the ${name} grade ${g[2]} thresholds of Decision 1371/2004 (area and items), subject to the facilities each grade requires.`:`Under the grade III threshold for a ${name}; it may still trade as a shop, mini-supermarket or convenience store.`)+(next?` Next grade needs ${fmt(next[0])} m²${k!=='mall'?` and ${fmt(next[1])} items`:''}.`:'');
+}
+segOn('clKind',clCalc);pair('clArea','clAreaN',clCalc);pair('clItems','clItemsN',clCalc);
+
+/* ---------- Maintenance ---------- */
+// [task, area, months (1-12) or interval, rule?, who, kinds]
+const EVERY=n=>Array.from({length:12},(_,i)=>i+1).filter(m=>(m-1)%n===0);
+function MT(){
+ const kind=segV('mtKind'),vol=segV('mtVol');
+ const hood={low:12,mod:6,high:3}[vol];
+ const rows=[
+  ['Extinguishers: visual check, pressure, seal and tag','Fire',EVERY(1),true,'Tenant','shop fnb super','TCVN 3890:2023'],
+  ['Extinguishers and hose reels: full service','Fire',EVERY(6),true,'Tenant / landlord','shop fnb super','TCVN 3890:2023'],
+  ['Emergency and exit lights: function test (full-duration test yearly)','Fire',EVERY(1),false,'Tenant','shop fnb super','Practice; landlord system'],
+  ['Sprinkler heads and detectors inside the lease line: clear of obstructions, no paint','Fire',EVERY(3),false,'Tenant','shop fnb super','Practice'],
+  ['Kitchen hood, duct and fan cleaning, filters to fan','Kitchen',EVERY(hood),false,'Tenant','fnb','NFPA 96 (practice)'],
+  ['Hood baffle filters washed','Kitchen',EVERY(1),false,'Tenant','fnb','Practice: weekly to monthly'],
+  ['Wet-chemical suppression system service','Kitchen',EVERY(6),false,'Tenant','fnb','UL 300 / supplier (practice)'],
+  ['Gas leak detectors, shut-off valves and hoses','Kitchen',EVERY(6),false,'Tenant','fnb','TCVN 7441:2004 / supplier'],
+  ['Grease interceptor pump-out','Kitchen',EVERY(vol==='high'?1:vol==='mod'?2:3),false,'Tenant','fnb super','Practice: at 25 % grease depth'],
+  ['Pest control','Hygiene',EVERY(1),false,'Tenant','fnb super','Food-safety practice'],
+  ['Cold rooms and chillers: coils, door seals, temperature logs','Refrigeration',EVERY(3),false,'Tenant','fnb super','Supplier'],
+  ['Air conditioning filters (tenant FCUs)','MEP',EVERY(kind==='shop'?3:1),false,'Tenant','shop fnb super','Practice'],
+  ['Electrical board check, RCD test, thermal scan yearly','MEP',EVERY(6),false,'Tenant','shop fnb super','Practice'],
+  ['Lighting: failed lamps, aiming, controls','MEP',EVERY(1),false,'Tenant','shop fnb super','Practice'],
+  ['Shopfront glass outside clean (inside daily)','Shopfront',EVERY(1),false,'Tenant','shop fnb super','Practice: weekly'],
+  ['Roller shutter and automatic doors service','Shopfront',EVERY(6),false,'Tenant','shop fnb super','Supplier'],
+  ['Signage: lamps, fixings and blade-sign brackets','Shopfront',EVERY(6),false,'Tenant','shop fnb super','Practice; after storms'],
+  ['Floor finishes: deep clean, re-seal or polish','Finishes',EVERY(kind==='shop'?6:3),false,'Tenant','shop fnb super','Supplier'],
+  ['Wet areas: grout, sealant and kerb inspection, drain baskets','Finishes',EVERY(3),false,'Tenant','fnb super','Practice'],
+  ['Trolleys, checkouts and scales: repair and calibration','Equipment',EVERY(6),false,'Tenant','super','Supplier; scales verified as metrology rules require'],
+  ['Building maintenance log updated, records to the building manager','Records',EVERY(12),true,'Owner / tenant','shop fnb super','Decree 06/2021/NĐ-CP']
+ ].filter(r=>r[5].split(' ').includes(kind));
+ return rows;
+}
+function mtCalc(){
+ const kind=segV('mtKind');
+ $('mtVol').closest('.ctl').style.opacity=kind==='fnb'?1:0.45;
+ const rows=MT();
+ const n=rows.reduce((a,r)=>a+r[2].length,0);
+ $('mtBig').textContent=n+' visits';
+ $('mtVer').innerHTML=`${rows.length} recurring tasks for a ${kind==='fnb'?'restaurant or café':kind==='super'?'supermarket':'shop'}. ${rows.filter(r=>r[3]).length} are set by a rule; the rest are good practice and the fit-out manual.`;
+ $('mtTab').innerHTML='<thead><tr><th>Task</th><th>Area</th><th>How often</th><th>Who</th><th>Basis</th></tr></thead><tbody>'+rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2].length===12?'Monthly':r[2].length===1?'Yearly':'Every '+(12/r[2].length)+' months'}</td><td>${r[4]}</td><td>${r[3]?'<span class="tag req">Rule</span> ':''}${r[6]}</td></tr>`).join('')+'</tbody>';
+ const svg=$('svMt');$('figMt').style.height=(34+rows.length*26+16)*Math.max(1,620/Math.max(1,$('figMt').clientWidth))+'px';const [W,H]=vbox(svg);if(!W)return;
+ const lw=Math.min(300,W*0.42),top=34,rh=Math.min(26,(H-top-10)/rows.length),cw=(W-lw-20)/12;let s='';
+ 'JFMAMJJASOND'.split('').forEach((c,i)=>{s+=T(lw+cw*i+cw/2,22,c,'font-size="14" font-weight="bold" fill="var(--mute)" text-anchor="middle"')});
+ rows.forEach((r,j)=>{const y=top+j*rh;if(j%2===0)s+=`<rect x="0" y="${y}" width="${W}" height="${rh}" fill="var(--paper)"/>`;
+  const lab=r[0].length>Math.floor(lw/7.2)?r[0].slice(0,Math.floor(lw/7.2)-1)+'…':r[0];
+  s+=T(6,y+rh/2+5,lab,`font-size="13" fill="var(--ink)"`);
+  r[2].forEach(m=>{s+=`<circle cx="${lw+cw*(m-1)+cw/2}" cy="${y+rh/2}" r="${Math.min(8,rh/2-3)}" fill="${r[3]?'var(--red)':'var(--blue)'}"/>`})});
+ svg.innerHTML=s;
+}
+segOn('mtKind',mtCalc);segOn('mtVol',mtCalc);
+
+/* ---------- drawing on tab show and resize ---------- */
+const DRAW={fbg:fbCalc,types:()=>{tyCalc();clCalc()},maint:mtCalc};
+const redraw=()=>{const on=document.querySelector('section.tab.on');if(on&&DRAW[on.id])DRAW[on.id]()};
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>requestAnimationFrame(redraw)));
+window.addEventListener('hashchange',()=>requestAnimationFrame(redraw));
+let rt;window.addEventListener('resize',()=>{cancelAnimationFrame(rt);rt=requestAnimationFrame(redraw)});
+fbCalc();tyCalc();clCalc();mtCalc();requestAnimationFrame(redraw);
 }
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
