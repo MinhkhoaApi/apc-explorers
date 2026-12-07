@@ -84,3 +84,6 @@ bar.querySelector('.apc-p').addEventListener('click',function(){var i=curI();if(
 bar.querySelector('.apc-n').addEventListener('click',function(){var i=curI();if(i<btns.length-1)go(btns[i+1])});
 window.addEventListener('scroll',upd,{passive:true});btns.forEach(function(b){b.addEventListener('click',function(){setTimeout(upd,0)})});upd();
 })();
+/* company footer at the end of the page: text and links live in apc-footer.js, next to this file */
+(function(){if(document.getElementById('apcfoot'))return;var me=document.currentScript||[].slice.call(document.scripts).filter(function(s){return /apc-nav\.js/.test(s.src)})[0];
+var s=document.createElement('script');s.src=(me&&me.src?me.src.replace(/apc-nav\.js([?#].*)?$/,''):'../')+'apc-footer.js';document.body.appendChild(s)})();
