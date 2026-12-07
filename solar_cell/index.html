@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solar Photovoltaic Cells & Assembly Engineering Explorer</title>
+<style>
+/* VOICE: Clear, practical renewable energy & solar engineering design-office guide; calm, exact, technical.
+   THEME: Technical drawing sheet, solar amber, photovoltaic blue, silicon teal, statutory red, safety green.
+   LAYOUT: Full width, interactive Solar Cell Array Sizer & Power Calculator first, responsive tabbed sections. */
+
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #0e131a);
+  --paper: light-dark(#f6f8fa, #151b24);
+  --ink: light-dark(#14181f, #e6ecf2);
+  --mute: light-dark(#56606d, #94a1b0);
+  --line: light-dark(#d5dbe2, #263240);
+  --red: light-dark(#c8191e, #ff575c);
+  --blue: light-dark(#0366d6, #3b9cff);
+  --cyan: light-dark(#00838f, #26c6da);
+  --amber: light-dark(#b45f06, #f0a330);
+  --amberbg: light-dark(#fdf0dc, #352610);
+  --redbg: light-dark(#fde5e5, #351416);
+  --bluebg: light-dark(#e2f0fa, #0f2438);
+  --green: light-dark(#1a7f37, #46c16e);
+  --greenbg: light-dark(#dafbe1, #102d1a);
+}
+
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 80px; }
+body {
+  margin: 0;
+  width: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font: 20px/1.5 Arial, Helvetica, sans-serif;
+  overflow-x: clip;
+}
+
+h1, h2, h3 { line-height: 1.2; margin: 0; font-weight: bold; }
+h1 { font-size: clamp(30px, 3.2vw, 46px); }
+h2 { font-size: 28px; }
+h3 { font-size: 22px; }
+p { margin: 0 0 14px; }
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.wrap { width: 100%; padding: 0 clamp(16px, 3vw, 48px); }
+
+header {
+  border-bottom: 6px solid var(--amber);
+  padding: 26px 0 20px;
+  background: var(--paper);
+}
+header p { color: var(--mute); margin: 8px 0 14px; max-width: 82ch; font-size: 19px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.chip {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+  margin: 18px 0 0;
+}
+.hero a {
+  display: block;
+  text-decoration: none;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--amber);
+  border-radius: 8px;
+  padding: 10px 14px;
+  background: var(--bg);
+  font-size: 17px;
+}
+.hero a b { display: block; font-size: 19px; color: var(--amber); }
+.hero a:hover { border-color: var(--ink); }
+
+/* TABS */
+nav.tabs {
+  position: static;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+  padding: 14px clamp(12px, 3vw, 48px);
+  border-bottom: 2px solid var(--line);
+  background: var(--paper);
+  counter-reset: tb;
+}
+nav.tabs button {
+  counter-increment: tb;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  font: 800 14px/1.25 Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  color: var(--ink);
+  background: var(--bg);
+  border: 2px solid var(--line);
+  border-left: 6px solid var(--amber);
+  border-radius: 8px;
+  padding: 10px;
+  min-height: 50px;
+  cursor: pointer;
+  transition: background .15s, transform .1s;
+}
+nav.tabs button::before {
+  content: counter(tb, decimal-leading-zero);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--mute);
+  min-width: 20px;
+}
+nav.tabs button:hover { background: var(--amberbg); transform: translateY(-1px); }
+nav.tabs button[aria-selected=true] {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: #fff;
+}
+nav.tabs button[aria-selected=true]::before { color: #fff; }
+
+section.tab { display: none; padding: 26px 0 48px; }
+section.tab.on { display: block; }
+
+/* CALCULATOR & PANELS */
+.calc {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) 420px;
+  gap: 24px;
+  align-items: start;
+}
+@media(max-width: 1050px) { .calc { grid-template-columns: minmax(0, 1fr); } }
+
+.fig {
+  position: relative;
+  height: clamp(340px, 48vh, 520px);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  overflow: hidden;
+}
+.fig > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.panel {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px;
+  background: var(--bg);
+}
+.ctl { margin-bottom: 15px; }
+.ctl label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: bold;
+  font-size: 18px;
+  margin-bottom: 5px;
+}
+.ctl label span { font-weight: normal; color: var(--mute); font-size: 16px; }
+.row { display: flex; gap: 10px; align-items: center; }
+input[type=range] { flex: 1; accent-color: var(--amber); height: 38px; }
+input[type=number], select.sel {
+  font: 18px Arial, sans-serif;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+}
+input[type=number] { width: 90px; text-align: right; }
+select.sel { width: 100%; min-height: 42px; }
+
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button {
+  flex: 1 1 auto;
+  font: bold 15px Arial, sans-serif;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+.seg button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+.result { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 10px; }
+.big { font-size: clamp(38px, 4vw, 54px); font-weight: bold; line-height: 1; color: var(--amber); }
+
+.facts { display: grid; gap: 9px; margin-top: 12px; }
+.fact {
+  border-left: 5px solid var(--line);
+  padding: 8px 12px;
+  background: var(--paper);
+  border-radius: 4px;
+  font-size: 18px;
+}
+.fact b { display: block; font-size: 14px; color: var(--mute); }
+.fact.r { border-color: var(--red); }
+.fact.b { border-color: var(--blue); }
+.fact.c { border-color: var(--cyan); }
+.fact.g { border-color: var(--green); }
+.fact.a { border-color: var(--amber); }
+
+.sub { font-size: 26px; margin: 32px 0 10px; }
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  background: var(--bg);
+}
+.card h3 { margin-bottom: 6px; }
+.card ul { padding-left: 20px; margin: 6px 0 0; font-size: 18px; }
+
+.tech {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.tc {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.tc svg { display: block; width: 100%; height: 180px; background: var(--paper); }
+.tc div { padding: 12px 14px; }
+.tc h3 { font-size: 20px; margin-bottom: 4px; }
+.tc p { font-size: 17px; color: var(--mute); margin: 0; }
+
+table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; font-size: 17px; }
+thead th { background: var(--ink); color: var(--bg); }
+tbody tr:nth-child(even) { background: var(--paper); }
+
+.pill {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 14px;
+  font-weight: bold;
+}
+.pill.ok { background: var(--greenbg); color: var(--green); }
+.pill.mid { background: var(--amberbg); color: var(--amber); }
+.pill.bad { background: var(--redbg); color: var(--red); }
+
+.note {
+  border-left: 6px solid var(--blue);
+  background: var(--bluebg);
+  padding: 14px;
+  border-radius: 6px;
+  margin: 16px 0;
+  font-size: 18px;
+}
+.warn {
+  border-left: 6px solid var(--amber);
+  background: var(--amberbg);
+  padding: 14px;
+  border-radius: 6px;
+  margin: 16px 0;
+  font-size: 18px;
+}
+
+.flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  counter-reset: f;
+}
+.flow li {
+  counter-increment: f;
+  flex: 1 1 200px;
+  border: 2px solid var(--line);
+  border-top: 5px solid var(--amber);
+  border-radius: 8px;
+  padding: 12px;
+  background: var(--bg);
+  font-size: 17px;
+}
+.flow li b { display: block; font-size: 18px; margin-bottom: 4px; }
+.flow li b::before { content: counter(f) ". "; }
+
+/* STEP BY STEP GUIDE */
+.steps-container {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+.step-item {
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--cyan);
+  border-radius: 8px;
+  padding: 16px 20px;
+  background: var(--bg);
+}
+.step-item h3 {
+  color: var(--cyan);
+  font-size: 21px;
+  margin-bottom: 6px;
+}
+.step-item p {
+  margin: 0;
+  font-size: 18px;
+}
+
+/* QUIZ */
+.quiz { max-width: 820px; }
+.q { font-size: 24px; font-weight: bold; margin-bottom: 12px; }
+.opt {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: 18px Arial, sans-serif;
+  padding: 12px 14px;
+  margin: 8px 0;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+}
+.opt:hover:not(:disabled) { border-color: var(--amber); }
+.opt.right { border-color: var(--green); background: var(--greenbg); }
+.opt.wrong { border-color: var(--red); background: var(--redbg); }
+.fb { margin-top: 10px; padding: 12px; border-radius: 6px; background: var(--paper); font-size: 17px; }
+
+footer {
+  border-top: 1px solid var(--line);
+  padding: 24px 0 40px;
+  color: var(--mute);
+  font-size: 17px;
+  margin-top: 36px;
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="wrap">
+  <h1>Solar Photovoltaic Cells & Assembly Engineering Explorer</h1>
+  <p>Cẩm nang thiết kế kỹ thuật và tính toán quang điện mặt trời dựa trên tài liệu SOLAR CELL: phân tích 6 công nghệ pin mặt trời (Mono-Si, Poly-Si, Thin-Film, Bifacial, Perovskite, BIPV), quy trình hàn tế bào quang điện (Soldering Instructions) và tính toán công suất chuỗi pin.</p>
+  <div class="chips">
+   <span class="chip">Pin đơn tinh thể Monocrystalline (Hiệu suất 20–24%)</span>
+   <span class="chip">Pin đa tinh thể Polycrystalline (16–18%)</span>
+   <span class="chip">Màng mỏng CIGS / Thin-Film linh hoạt</span>
+   <span class="chip">Bifacial hai mặt (+10~30% Albedo)</span>
+   <span class="chip">Perovskite thế hệ mới</span>
+   <span class="chip">BIPV - Tích hợp kiến trúc tòa nhà</span>
+   <span class="chip">Quy trình hàn 7 bước & Kiểm tra điện áp VOM</span>
+  </div>
+  <div class="hero">
+   <a href="#sizer"><b>Bộ tính mảng pin PV</b>Tính toán công suất Wp, điện áp chuỗi Voc & diện tích</a>
+   <a href="#types"><b>6 Công nghệ Cell</b>So sánh Mono, Poly, Thin-Film, Bifacial, Perovskite, BIPV</a>
+   <a href="#soldering"><b>Quy trình hàn tế bào</b>Hướng dẫn 7 bước hàn cell, cực âm dương & đóng gói</a>
+   <a href="#flexible"><b>Tấm pin dẻo CIGS</b>Ứng dụng tấm cuộn linh hoạt 80W / 160W / 360W</a>
+   <a href="#bipv"><b>Tích hợp tòa nhà BIPV</b>Ứng dụng mái, mặt đứng và lam chắn nắng</a>
+   <a href="#quiz"><b>Bài kiểm tra kiến thức</b>Đánh giá kỹ thuật hàn và phân loại pin mặt trời</a>
+  </div>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="sizer" aria-selected="true">Bộ tính mảng Cell & Wp</button>
+ <button role="tab" data-tab="types">Phân loại 6 Công nghệ Cell</button>
+ <button role="tab" data-tab="soldering">Quy trình hàn Cell (7 Bước)</button>
+ <button role="tab" data-tab="flexible">Pin màng mỏng dẻo (CIGS)</button>
+ <button role="tab" data-tab="bipv">BIPV Kiến trúc tích hợp</button>
+ <button role="tab" data-tab="quiz">Kiểm tra kiến thức</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ TAB 1: SIZER ============ -->
+<section class="tab on" id="sizer" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figS"><svg id="svS" role="img" aria-label="Sơ đồ mảng solar cell và đấu nối nối tiếp"></svg></div>
+   <div style="font-size:15px;color:var(--mute);margin-top:8px">Mô phỏng đồ họa: Mảng tế bào quang điện mắc nối tiếp (mặt sau cực dương nối mặt trước cực âm), kết nối thanh busbar và đồng hồ đo vạn năng VOM.</div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl">
+    <label for="cTech">Công nghệ Solar Cell <span>Hiệu suất</span></label>
+    <select class="sel" id="cTech">
+     <option value="mono" selected>Đơn tinh thể Monocrystalline (21.5% - Cao nhất)</option>
+     <option value="poly">Đa tinh thể Polycrystalline (17.5% - Giá rẻ)</option>
+     <option value="thinfilm">Màng mỏng Thin-Film CIGS (12.0% - Dẻo/Linh hoạt)</option>
+     <option value="bifacial">Pin 2 mặt Bifacial (+20% Albedo phản xạ)</option>
+     <option value="perovskite">Perovskite thế hệ mới (25.0% lý thuyết)</option>
+     <option value="bipv">BIPV Tích hợp kính tòa nhà (14.0%)</option>
+    </select>
+   </div>
+   <div class="ctl">
+    <label for="cCells">Số lượng Cell mắc nối tiếp <span>cells</span></label>
+    <div class="row"><input type="range" id="cCells" min="4" max="72" step="2" value="36"><input type="number" id="cCellsN" min="4" max="72" step="2" value="36"></div>
+   </div>
+   <div class="ctl">
+    <label for="cCellArea">Kích thước 1 Cell <span>cm² (chuẩn 156x156mm)</span></label>
+    <div class="row"><input type="range" id="cCellArea" min="50" max="400" step="10" value="243"><input type="number" id="cCellAreaN" min="50" max="400" step="10" value="243"></div>
+   </div>
+   <div class="ctl">
+    <label for="cIrr">Bức xạ mặt trời (Irradiance) <span>W/m² (STC: 1000)</span></label>
+    <div class="row"><input type="range" id="cIrr" min="400" max="1200" step="50" value="1000"><input type="number" id="cIrrN" min="400" max="1200" step="50" value="1000"></div>
+   </div>
+   <div class="result">
+    <div style="font-size:15px;color:var(--mute)">Công suất đỉnh danh định (Pmax)</div>
+    <div class="big" id="cPowerOut">188.0 Wp</div>
+    <div class="facts" id="cFacts"></div>
+   </div>
+  </div>
+ </div>
+
+ <h2 class="sub">Đặc tính điện cơ bản của tế bào quang điện (Silicon Cell)</h2>
+ <div class="cards">
+  <div class="card">
+   <h3>Điện áp hở mạch (Voc &asymp; 0.5 – 0.6V)</h3>
+   <p>Một tế bào quang điện tinh thể silicon tiêu chuẩn tạo ra điện áp hở mạch khoảng <b>0.5V đến 0.6V</b>. Muốn nạp ắc-quy 12V cần mắc nối tiếp tối thiểu <b>36 cells</b> (cho ra Voc &asymp; 21.6V và Vmp &asymp; 18V).</p>
+  </div>
+  <div class="card">
+   <h3>Nguyên lý nối tiếp (Mặt trước sang Mặt sau)</h3>
+   <p>Trong quá trình hàn, dây hàn (tabbing wire) được hàn từ <b>mặt sau (cực dương)</b> của cell này nối sang <b>mặt trước (cực âm)</b> của cell kế tiếp để cộng dồn điện áp chuỗi.</p>
+  </div>
+  <div class="card">
+   <h3>Điều kiện thử nghiệm chuẩn (STC)</h3>
+   <p>Công suất đỉnh cực đại ($W_p$) được đo đạc tại điều kiện chuẩn: bức xạ mặt trời $1000\,W/m^2$, nhiệt độ tế bào quang điện $25^\circ C$, và khối lượng khí quyển phổ quang $AM = 1.5$.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 2: 6 CÔNG NGHỆ CELL ============ -->
+<section class="tab" id="types" role="tabpanel">
+ <h2 class="sub" style="margin-top:0">So sánh 6 công nghệ pin quang điện mặt trời</h2>
+ <p>Dựa trên cấu trúc vật liệu bán dẫn và phương thức chế tạo, các dòng pin quang điện được phân loại rõ rệt về ưu nhược điểm và phạm vi ứng dụng:</p>
+
+ <div class="cards">
+  <div class="card">
+   <h3>1. Pin đơn tinh thể (Monocrystalline Silicon)</h3>
+   <ul>
+    <li><b>Ưu điểm:</b> Hiệu suất chuyển đổi quang năng cao nhất trong các dòng thương mại (20–23%), độ suy giảm thấp, tuổi thọ vận hành rất dài (trên 25 năm), chiếm diện tích lắp đặt nhỏ nhất.</li>
+    <li><b>Nhược điểm:</b> Giá thành chế tạo cao nhất do quy trình luyện phôi đơn tinh thể Czochralski đòi hỏi độ tinh khiết cực lớn.</li>
+   </ul>
+  </div>
+  <div class="card">
+   <h3>2. Pin đa tinh thể (Polycrystalline Silicon)</h3>
+   <ul>
+    <li><b>Ưu điểm:</b> Quy trình đúc phôi đơn giản, giá thành rẻ hơn đáng kể so với pin đơn tinh thể, ít hao phí silicon nguyên liệu.</li>
+    <li><b>Nhược điểm:</b> Hiệu suất thấp hơn một chút (15–18%), hệ số suy giảm nhiệt độ lớn hơn, cần diện tích mái rộng hơn để cùng công suất.</li>
+   </ul>
+  </div>
+  <div class="card">
+   <h3>3. Pin màng mỏng (Thin-Film / CIGS / CdTe)</h3>
+   <ul>
+    <li><b>Ưu điểm:</b> Cấu trúc mỏng nhẹ, có thể uốn cong linh hoạt, dán lên nhiều dạng bề mặt cong hoặc mái tôn kim loại không chịu lực.</li>
+    <li><b>Nhược điểm:</b> Hiệu suất thấp hơn (10–13%), yêu cầu không gian diện tích lắp đặt lớn hơn rất nhiều để đạt cùng sản lượng điện.</li>
+   </ul>
+  </div>
+  <div class="card">
+   <h3>4. Pin hai mặt thế hệ mới (Bifacial Solar Cells)</h3>
+   <ul>
+    <li><b>Ưu điểm:</b> Khả năng hấp thụ ánh sáng từ cả mặt trước và mặt sau (nhờ ánh sáng tán xạ mặt đất Albedo), gia tăng hiệu suất từ 10% đến 30% trong điều kiện phản xạ tốt (cát, sơn trắng, tuyết).</li>
+    <li><b>Nhược điểm:</b> Giá thành cao hơn, yêu cầu kết cấu giàn khung nâng cao và thiết kế lắp đặt chuyên biệt không bị khuất bóng mặt sau.</li>
+   </ul>
+  </div>
+  <div class="card">
+   <h3>5. Pin mặt trời Perovskite</h3>
+   <ul>
+    <li><b>Ưu điểm:</b> Tiềm năng hiệu suất phòng thí nghiệm cực cao (vượt 25–29%), chi phí nguyên liệu và nhiệt độ chế tạo rất thấp, khả năng kết hợp dạng Tandem với Silicon.</li>
+    <li><b>Nhược điểm:</b> Còn mới trong giai đoạn nghiên cứu, độ bền và tính ổn định chống ẩm/nhiệt chưa được kiểm chứng dài hạn ngoài thực địa.</li>
+   </ul>
+  </div>
+  <div class="card">
+   <h3>6. Pin tích hợp công trình (BIPV - Building Integrated PV)</h3>
+   <ul>
+    <li><b>Ưu điểm:</b> Thay thế trực tiếp vật liệu bao che tòa nhà (kính mặt dựng, ngói năng lượng, lam chắn nắng, mái sảnh), tính thẩm mỹ kiến trúc tuyệt đối.</li>
+    <li><b>Nhược điểm:</b> Chi phí đầu tư cao, góc nghiêng mặt đứng thẳng đứng có thể làm hiệu suất phát điện không đạt mức tối ưu so với giàn pin nghiêng.</li>
+   </ul>
+  </div>
+ </div>
+
+ <h2 class="sub">Bảng tổng hợp thông số kỹ thuật 6 dòng Pin</h2>
+ <table>
+  <thead>
+   <tr><th>Loại công nghệ Cell</th><th>Hiệu suất thương mại</th><th>Ưu điểm cốt lõi</th><th>Nhược điểm chính</th><th>Ứng dụng điển hình</th></tr>
+  </thead>
+  <tbody>
+   <tr><td><b>Monocrystalline (Mono-Si)</b></td><td>20.0 – 23.5%</td><td>Hiệu suất cao, bền, tiết kiệm diện tích</td><td>Giá thành cao</td><td>Mái nhà dân dụng cao cấp, nhà máy hạn chế diện tích</td></tr>
+   <tr><td><b>Polycrystalline (Poly-Si)</b></td><td>15.5 – 18.0%</td><td>Chi phí rẻ, công nghệ sản xuất đại trà</td><td>Cần diện tích lớn hơn</td><td>Trang trại điện mặt trời mặt đất (Solar farm)</td></tr>
+   <tr><td><b>Thin-Film (CIGS/a-Si)</b></td><td>10.0 – 13.5%</td><td>Nhẹ, dẻo, dán được bề mặt cong</td><td>Hiệu suất thấp nhất</td><td>Mái tôn nhẹ, du thuyền, thiết bị di động, lều bạt</td></tr>
+   <tr><td><b>Bifacial (2 mặt kính)</b></td><td>+10% ~ 30% Albedo</td><td>Thu năng lượng 2 mặt, tăng sản lượng</td><td>Giá cao, đòi hỏi nền phản xạ</td><td>Dự án thương mại, mái phản xạ trắng, sa mạc</td></tr>
+   <tr><td><b>Perovskite</b></td><td>> 25% (R&D)</td><td>Tiềm năng hiệu suất kỷ lục, vật liệu rẻ</td><td>Kém bền ẩm, đang thử nghiệm</td><td>Tương lai kết hợp Tandem Silicon tế bào kép</td></tr>
+   <tr><td><b>BIPV (Tích hợp tòa nhà)</b></td><td>12.0 – 16.0%</td><td>Hài hòa kiến trúc, thay thế kính/ngói</td><td>Chi phí cao, góc nghiêng cố định</td><td>Mặt dựng kính facade, mái kính giếng trời, canopy</td></tr>
+  </tbody>
+ </table>
+</section>
+
+<!-- ============ TAB 3: QUY TRÌNH HÀN ============ -->
+<section class="tab" id="soldering" role="tabpanel">
+ <h2 class="sub" style="margin-top:0">Hướng dẫn kỹ thuật hàn tế bào quang điện (7 Bước chuẩn)</h2>
+ <p>Để kết nối các tế bào quang điện riêng lẻ thành một tấm pin hoàn chỉnh (Solar Module), quy trình thực hành yêu cầu tuân thủ nghiêm ngặt kỹ thuật hàn busbar và tabbing wire:</p>
+
+ <div class="cards">
+  <div class="card">
+   <h3>Vật liệu & Thiết bị cần chuẩn bị</h3>
+   <ul>
+    <li><b>Các tế bào quang điện (Solar cells):</b> Kích thước đồng nhất, không nứt mẻ.</li>
+    <li><b>Dây hàn dẹp (Tabbing wire & Busbar wire):</b> Đồng mạ thiếc (Tin-lead hoặc Lead-free solder).</li>
+    <li><b>Bút hàn thông minh / Mỏ hàn nhiệt (Soldering iron):</b> Nhiệt độ ổn định 300°C–350°C.</li>
+    <li><b>Bút trợ hàn (Flux pen):</b> Giúp làm sạch bề mặt và tăng độ bám thiếc hàn.</li>
+    <li><b>Bảng nền (Backing board):</b> Tấm kính cường lực quang học hoặc tấm nhựa composite.</li>
+    <li><b>Chất kết dính & bảo vệ:</b> Keo silicon trung tính / màng EVA / tấm lót TPT.</li>
+    <li><b>Đồng hồ đo vạn năng (VOM / Multimeter) & Thiết bị bảo hộ:</b> Kính bảo hộ, găng tay chống nhiệt.</li>
+   </ul>
+  </div>
+ </div>
+
+ <h2 class="sub">7 Bước thực hiện chi tiết</h2>
+ <div class="steps-container">
+  <div class="step-item">
+   <h3>Bước 1: Chuẩn bị & Vệ sinh Solar Cells</h3>
+   <p>Làm sạch nhẹ nhàng bề mặt tiếp xúc của các pin mặt trời bằng cồn Isopropyl hoặc khăn vi sợi mềm, đảm bảo hoàn toàn không dính bụi bẩn, dầu mỡ hay tạp chất ngăn cản tiếp xúc điện.</p>
+  </div>
+  <div class="step-item">
+   <h3>Bước 2: Sắp xếp sơ đồ bố trí (Arrangement)</h3>
+   <p>Đặt các pin mặt trời trên bàn thao tác phẳng theo sơ đồ thiết kế xác định (thường là ma trận dạng hàng và cột, ví dụ 2x18 hoặc 4x9 để tạo thành 36 cells nối tiếp).</p>
+  </div>
+  <div class="step-item">
+   <h3>Bước 3: Hàn kết nối tế bào (Soldering & Polarities)</h3>
+   <p>Dùng bút flux quét lên thanh busbar. Sử dụng máy hàn nhiệt vuốt nhẹ dây hàn tabbing dọc theo busbar. <b>Nguyên tắc cực tính:</b> Hàn dây dẫn từ <b>mặt sau (cực dương +)</b> của cell thứ nhất sang <b>mặt trước (cực âm -)</b> của cell kế tiếp. Đảm bảo mối hàn sáng bóng, bám chắc và không làm nứt tấm silicon mỏng.</p>
+  </div>
+  <div class="step-item">
+   <h3>Bước 4: Kiểm tra thông mạch & Điện áp (Circuit Testing)</h3>
+   <p>Sau khi hoàn tất hàn chuỗi, sử dụng đồng hồ vạn năng VOM đo điện áp hở mạch (Voc) và dòng điện ngắn mạch (Isc) dưới nguồn sáng thử nghiệm để chắc chắn các cell được kết nối đúng cực, không bị đoản mạch hay đứt gãy.</p>
+  </div>
+  <div class="step-item">
+   <h3>Bước 5: Gắn cố định vào bảng mạch (Backing Board Mounting)</h3>
+   <p>Khi mạch hàn đã thông suốt, gắn cố định các cell lên tấm bảng nền (kính hoặc tấm đỡ nhựa) bằng keo silicon trung tính hoặc màng keo chuyên dụng để giữ chặt vị trí cơ học, tránh va đập xô lệch.</p>
+  </div>
+  <div class="step-item">
+   <h3>Bước 6: Bảo vệ bề mặt & Đóng gói (Surface Encapsulation)</h3>
+   <p>Để tăng cường độ bền cơ lý và khả năng chống ẩm ngoài trời, phủ lớp kính cường lực chống lóa mặt trước và màng dán mặt sau (Tedlar/TPT), sau đó gia nhiệt ép chân không (lamination).</p>
+  </div>
+  <div class="step-item">
+   <h3>Bước 7: Kiểm tra nghiệm thu hoàn thiện (Final Commissioning)</h3>
+   <p>Lắp đặt hộp đấu dây (Junction box) tích hợp Diode chặn chống dòng ngược, gắn khung nhôm định hình và đo kiểm tra lại toàn bộ tấm pin để đảm bảo không có kết nối lỏng lẻo.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 4: MÀNG MỎNG CIGS ============ -->
+<section class="tab" id="flexible" role="tabpanel">
+ <h2 class="sub" style="margin-top:0">Tấm pin màng mỏng linh hoạt dẻo (CIGS Flexible Rollable Panel)</h2>
+ <p>Công nghệ tế bào quang điện hợp chất <b>CIGS (Copper Indium Gallium Selenide)</b> tạo nên cuộc cách mạng trong lĩnh vực điện mặt trời di động và kết cấu mái đặc biệt:</p>
+
+ <div class="cards">
+  <div class="card">
+   <h3>Đặc tính vật lý vượt trội</h3>
+   <ul>
+    <li><b>Uốn cong và cuộn tròn:</b> Cấu trúc màng mỏng lắng đọng trên chất nền polymer hoặc lá thép không gỉ cho phép cuộn lại vận chuyển dễ dàng.</li>
+    <li><b>Siêu nhẹ:</b> Trọng lượng chỉ bằng một phần nhỏ so với tấm pin tinh thể bọc khung nhôm kính cường lực truyền thống.</li>
+    <li><b>Dán trực tiếp:</b> Mặt sau phủ keo dán công nghiệp, liên kết trực tiếp lên bề mặt mái tôn lượn sóng, mái bạt căng hoặc mui xe ô tô / du thuyền.</li>
+   </ul>
+  </div>
+  <div class="card">
+   <h3>Các công suất chuẩn thương mại</h3>
+   <ul>
+    <li><b>Dòng 80W:</b> Kích thước nhỏ gọn, thích hợp cho lều trại, thuyền buồm, chiếu sáng độc lập và sạc pin viễn thông.</li>
+    <li><b>Dòng 160W:</b> Kích thước tiêu chuẩn cho xe nhà lưu động (RV), xe buýt điện, và trạm khí tượng xa xôi.</li>
+    <li><b>Dòng 360W:</b> Dải tấm dài hiệu suất cao ứng dụng cho mái tôn nhà xưởng công nghiệp không có khả năng gia cố kết cấu chịu tải nặng.</li>
+   </ul>
+  </div>
+ </div>
+
+ <h2 class="sub">So sánh Tấm pin tinh thể truyền thống vs Pin màng mỏng CIGS</h2>
+ <table>
+  <thead>
+   <tr><th>Đặc điểm kỹ thuật</th><th>Tấm pin cứng tinh thể (Silicon c-Si)</th><th>Tấm pin màng mỏng dẻo (CIGS Flexible)</th></tr>
+  </thead>
+  <tbody>
+   <tr><td><b>Kết cấu cơ học</b></td><td>Tấm phẳng cứng nhắc, nứt vỡ khi uốn</td><td><b>Dẻo, uốn cong bán kính tới 30cm, cuộn tròn được</b></td></tr>
+   <tr><td><b>Khối lượng diện tích</b></td><td>Nặng (~18–22 kg/m² bao gồm khung & kính)</td><td><b>Siêu nhẹ (~2–3 kg/m²), không cần khung nhôm</b></td></tr>
+   <tr><td><b>Phương thức lắp đặt</b></td><td>Bắt bu-lông giàn khung thép/nhôm nâng nghiêng</td><td><b>Bóc dán trực tiếp (Peel & Stick) bằng keo mặt sau</b></td></tr>
+   <tr><td><b>Tải trọng kết cấu mái</b></td><td>Đòi hỏi mái nhà chịu lực tốt</td><td><b>Không yêu cầu gia cố kết cấu xà gồ mái nhà</b></td></tr>
+  </tbody>
+ </table>
+</section>
+
+<!-- ============ TAB 5: BIPV ============ -->
+<section class="tab" id="bipv" role="tabpanel">
+ <h2 class="sub" style="margin-top:0">BIPV - Giải pháp quang điện tích hợp công trình</h2>
+ <p><b>Building-Integrated Photovoltaics (BIPV)</b> là xu hướng kiến trúc xanh hiện đại, biến toàn bộ lớp vỏ bao che công trình thành máy phát điện sạch thay vì chỉ lắp đặt tấm pin phụ trợ trên mái:</p>
+
+ <div class="tech">
+  <div class="tc">
+   <svg viewBox="0 0 320 180">
+    <rect x="50" y="20" width="220" height="140" fill="#e2f0fa" stroke="#0366d6" stroke-width="3" rx="4"/>
+    <line x1="120" y1="20" x2="120" y2="160" stroke="#0366d6" stroke-width="2"/>
+    <line x1="190" y1="20" x2="190" y2="160" stroke="#0366d6" stroke-width="2"/>
+    <line x1="50" y1="70" x2="270" y2="70" stroke="#0366d6" stroke-width="2"/>
+    <line x1="50" y1="120" x2="270" y2="120" stroke="#0366d6" stroke-width="2"/>
+    <text x="160" y="95" fill="#00838f" font-size="13" font-weight="bold" text-anchor="middle">Kính Solar Facade</text>
+   </svg>
+   <div>
+    <h3>Mặt dựng kính Facade BIPV</h3>
+    <p>Thay thế kính cường lực mặt ngoài tòa nhà cao tầng bằng kính hộp tích hợp cell bán trong suốt, vừa cản bức xạ nhiệt vừa sinh điện năng.</p>
+   </div>
+  </div>
+  <div class="tc">
+   <svg viewBox="0 0 320 180">
+    <polygon points="160,20 40,90 280,90" fill="#f0a330" opacity="0.8"/>
+    <rect x="60" y="90" width="200" height="70" fill="#f6f8fa" stroke="#263240" stroke-width="2"/>
+    <line x1="80" y1="90" x2="160" y2="20" stroke="#fff" stroke-width="2"/>
+    <line x1="120" y1="90" x2="160" y2="20" stroke="#fff" stroke-width="2"/>
+    <line x1="200" y1="90" x2="160" y2="20" stroke="#fff" stroke-width="2"/>
+    <line x1="240" y1="90" x2="160" y2="20" stroke="#fff" stroke-width="2"/>
+    <text x="160" y="130" fill="#14181f" font-size="12" font-weight="bold" text-anchor="middle">Ngói Năng Lượng (Solar Shingles)</text>
+   </svg>
+   <div>
+    <h3>Mái ngói Solar Shingles</h3>
+    <p>Các tấm ngói lợp bằng vật liệu quang điện mô-đun hóa, lắp đặt đan xen khép kín, giữ trọn vẹn nét đẹp cổ điển hoặc biệt thự cao cấp.</p>
+   </div>
+  </div>
+  <div class="tc">
+   <svg viewBox="0 0 320 180">
+    <rect x="40" y="30" width="240" height="120" rx="6" fill="#f6f8fa" stroke="#1a7f37" stroke-width="3"/>
+    <line x1="60" y1="60" x2="260" y2="60" stroke="#1a7f37" stroke-width="6"/>
+    <line x1="60" y1="90" x2="260" y2="90" stroke="#1a7f37" stroke-width="6"/>
+    <line x1="60" y1="120" x2="260" y2="120" stroke="#1a7f37" stroke-width="6"/>
+    <text x="160" y="50" font-size="12" fill="#1a7f37" font-weight="bold" text-anchor="middle">Lam chắn nắng Solar Louvers</text>
+   </svg>
+   <div>
+    <h3>Lam che nắng & Mái Canopy</h3>
+    <p>Hệ thống lam chắn nắng mặt đứng di động hoặc cố định, đón góc nghiêng mặt trời tối ưu để giảm tải nhiệt điều hòa cho công trình.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 6: QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz">
+  <div style="font-size:15px;color:var(--mute)" id="qCount">Câu hỏi 1 / 5</div>
+  <div class="q" id="qText"></div>
+  <div id="qOpts"></div>
+  <div id="qFeedback"></div>
+  <button class="opt" style="background:var(--ink);color:var(--bg);font-weight:bold;margin-top:14px;display:none" id="qNext">Câu hỏi kế tiếp</button>
+ </div>
+</section>
+
+</main>
+
+<footer>
+ <div class="wrap">
+  <p><b>Cẩm nang Kỹ thuật Tế bào Quang điện & Đóng gói Solar Cell.</b> Thiết kế và lập trình tuân thủ tiêu chuẩn giao diện Design Office Suite.</p>
+ </div>
+</footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+
+/* ================= 1. SOLAR ARRAY & POWER SIZER ================= */
+const TECH_DATA = {
+  mono: { name: "Monocrystalline", eff: 0.215, voc: 0.62, vmp: 0.52 },
+  poly: { name: "Polycrystalline", eff: 0.175, voc: 0.59, vmp: 0.49 },
+  thinfilm: { name: "Thin-Film (CIGS)", eff: 0.120, voc: 0.55, vmp: 0.44 },
+  bifacial: { name: "Bifacial (+20% Albedo)", eff: 0.258, voc: 0.63, vmp: 0.53 },
+  perovskite: { name: "Perovskite", eff: 0.250, voc: 0.70, vmp: 0.58 },
+  bipv: { name: "BIPV Building Glass", eff: 0.140, voc: 0.58, vmp: 0.48 }
+};
+
+function updateSizer() {
+  const techKey = $('cTech').value;
+  const cells = +$('cCells').value;
+  const cellAreaCm2 = +$('cCellArea').value;
+  const irr = +$('cIrr').value;
+
+  const data = TECH_DATA[techKey];
+  const totalAreaM2 = (cells * cellAreaCm2) / 10000;
+  const pMax = totalAreaM2 * irr * data.eff;
+  const vocTotal = cells * data.voc;
+  const vmpTotal = cells * data.vmp;
+  const imp = pMax / vmpTotal;
+
+  $('cPowerOut').textContent = pMax.toFixed(1) + " Wp";
+
+  $('cFacts').innerHTML = `
+    <div class="fact a">
+      <b>Điện áp hở mạch chuỗi (Voc):</b> ${vocTotal.toFixed(1)} V (${data.voc}V &times; ${cells} cells nối tiếp).
+    </div>
+    <div class="fact g">
+      <b>Điện áp làm việc cực đại (Vmp):</b> ${vmpTotal.toFixed(1)} V | <b>Dòng điện cực đại (Imp):</b> ${imp.toFixed(2)} A.
+    </div>
+    <div class="fact b">
+      <b>Diện tích mảng cell:</b> ${totalAreaM2.toFixed(2)} m² (Hiệu suất quang điện: ${(data.eff * 100).toFixed(1)}%).
+    </div>
+    <div class="fact r">
+      <b>Ứng dụng nạp điện:</b> ${cells >= 36 ? 'Đủ ngưỡng sạc hệ bình ắc-quy 12V/24V qua bộ sạc Solar Controller.' : 'Điện áp thấp, cần thêm số cell mắc nối tiếp để đạt điện áp danh định.'}
+    </div>
+  `;
+
+  drawSolarSvg(cells, vocTotal, pMax);
+}
+
+function drawSolarSvg(cells, voc, pmax) {
+  const sv = $('svS');
+  const w = sv.clientWidth || 400;
+  const h = sv.clientHeight || 340;
+  sv.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+  const midX = w / 2;
+  const cols = 6;
+  const rows = Math.ceil(cells / cols);
+  const cellW = Math.min((w - 140) / cols, 28);
+  const cellH = cellW;
+
+  const startX = (w - (cols * (cellW + 4))) / 2;
+  const startY = 60;
+
+  let cellRects = '';
+  let count = 0;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (count < cells) {
+        const x = startX + c * (cellW + 4);
+        const y = startY + r * (cellH + 4);
+        cellRects += `
+          <rect x="${x}" y="${y}" width="${cellW}" height="${cellH}" rx="2" fill="#0366d6" stroke="#fff" stroke-width="1"/>
+          <line x1="${x + cellW/2}" y1="${y}" x2="${x + cellW/2}" y2="${y + cellH}" stroke="#ffd24a" stroke-width="1.5"/>
+        `;
+        count++;
+      }
+    }
+  }
+
+  sv.innerHTML = `
+    <rect width="${w}" height="${h}" fill="var(--paper)"/>
+    
+    <!-- Sun radiation symbol -->
+    <circle cx="50" cy="40" r="16" fill="#f0a330"/>
+    <path d="M50 15 L50 20 M50 60 L50 65 M25 40 L30 40 M70 40 L75 40" stroke="#f0a330" stroke-width="2"/>
+    <text x="75" y="45" font-size="11" fill="var(--amber)" font-weight="bold">1000 W/m² (STC)</text>
+
+    <!-- Solar Module Panel Border -->
+    <rect x="${startX - 10}" y="${startY - 10}" width="${cols * (cellW + 4) + 16}" height="${rows * (cellH + 4) + 16}" rx="6" fill="none" stroke="var(--ink)" stroke-width="3"/>
+    
+    ${cellRects}
+
+    <!-- Series Ribbon Connection Lines -->
+    <path d="M ${startX} ${startY + (rows * (cellH + 4))/2} L ${startX - 20} ${startY + (rows * (cellH + 4))/2} L ${startX - 20} 280" fill="none" stroke="var(--red)" stroke-width="3"/>
+    <path d="M ${startX + cols * (cellW + 4)} ${startY + (rows * (cellH + 4))/2} L ${startX + cols * (cellW + 4) + 20} ${startY + (rows * (cellH + 4))/2} L ${startX + cols * (cellW + 4) + 20} 280" fill="none" stroke="var(--blue)" stroke-width="3"/>
+
+    <!-- Digital Multimeter (VOM) representation -->
+    <rect x="${midX - 50}" y="250" width="100" height="55" rx="6" fill="#f0a330" stroke="#263240" stroke-width="2"/>
+    <rect x="${midX - 35}" y="258" width="70" height="22" fill="#e2f0fa" stroke="#56606d"/>
+    <text x="${midX}" y="274" font-size="14" fill="#00838f" font-weight="bold" text-anchor="middle">${voc.toFixed(1)} V</text>
+    
+    <!-- Probes -->
+    <line x1="${midX - 20}" y1="290" x2="${startX - 20}" y2="280" stroke="var(--red)" stroke-width="2"/>
+    <line x1="${midX + 20}" y1="290" x2="${startX + cols * (cellW + 4) + 20}" y2="280" stroke="var(--blue)" stroke-width="2"/>
+
+    <!-- Top Status Header -->
+    <text x="${midX}" y="22" font-size="13" fill="var(--ink)" font-weight="bold" text-anchor="middle">Tổng chuỗi: ${cells} Cells | Voc: ${voc.toFixed(1)}V | Pmax: ${pmax.toFixed(1)}Wp</text>
+  `;
+}
+
+$('cTech').addEventListener('change', updateSizer);
+$('cCells').addEventListener('input', e => { $('cCellsN').value = e.target.value; updateSizer(); });
+$('cCellsN').addEventListener('change', e => { $('cCells').value = e.target.value; updateSizer(); });
+$('cCellArea').addEventListener('input', e => { $('cCellAreaN').value = e.target.value; updateSizer(); });
+$('cCellAreaN').addEventListener('change', e => { $('cCellArea').value = e.target.value; updateSizer(); });
+$('cIrr').addEventListener('input', e => { $('cIrrN').value = e.target.value; updateSizer(); });
+$('cIrrN').addEventListener('change', e => { $('cIrr').value = e.target.value; updateSizer(); });
+
+/* ================= 2. TAB SWITCHER ================= */
+document.querySelectorAll('nav.tabs button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tab = btn.dataset.tab;
+    document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b === btn));
+    document.querySelectorAll('section.tab').forEach(sec => sec.classList.toggle('on', sec.id === tab));
+    if (tab === 'sizer') updateSizer();
+  });
+});
+
+/* ================= 3. QUIZ ENGINE ================= */
+const QA = [
+  {
+    q: "Khi hàn nối tiếp các cell mặt trời với nhau, dây hàn được kết nối theo quy tắc cực tính nào?",
+    opts: [
+      "Hàn từ mặt trước cell này sang mặt trước cell kia",
+      "Hàn từ mặt sau (cực dương) của pin này sang mặt trước (cực âm) của pin kia",
+      "Hàn từ mặt sau cell này sang mặt sau cell kia",
+      "Chỉ hàn nối các cực âm lại với nhau"
+    ],
+    a: 1,
+    exp: "Theo quy trình chuẩn, dây hàn được nối từ mặt sau (cực dương) của tế bào này đến mặt trước (cực âm) của tế bào tiếp theo để mắc nối tiếp tăng áp."
+  },
+  {
+    q: "Ưu điểm nổi bật nhất của dòng pin mặt trời đơn tinh thể (Monocrystalline Silicon) là gì?",
+    opts: [
+      "Giá thành sản xuất rẻ nhất thị trường",
+      "Có thể cuộn tròn linh hoạt như tờ giấy",
+      "Hiệu suất chuyển đổi quang năng cao nhất, chiếm diện tích nhỏ và tuổi thọ rất dài",
+      "Không cần ánh sáng mặt trời vẫn sinh điện"
+    ],
+    a: 2,
+    exp: "Monocrystalline Silicon sở hữu cấu trúc mạng tinh thể thuần khiết, mang lại hiệu suất cao nhất (20-23%), tuổi thọ bền bỉ và chiếm ít diện tích mái nhất."
+  },
+  {
+    q: "Đặc điểm cơ bản của pin mặt trời hai mặt thế hệ mới (Bifacial Solar Cells) là gì?",
+    opts: [
+      "Chỉ hoạt động được dưới nước",
+      "Có khả năng hấp thụ năng lượng mặt trời từ cả hai mặt, gia tăng hiệu suất nhờ phản xạ mặt đất",
+      "Không cần dùng dây hàn kim loại",
+      "Tự động phát sáng vào ban đêm"
+    ],
+    a: 1,
+    exp: "Pin Bifacial có thể thu quang năng từ cả mặt trên và mặt dưới thông qua ánh sáng phản xạ từ mặt đất (Albedo), giúp tăng sản lượng điện thêm 10-30%."
+  },
+  {
+    q: "Trong các bước lắp ráp tấm pin, bước nào được dùng để phát hiện mối hàn lỏng hoặc sai cực tính?",
+    opts: [
+      "Bước 1: Lau chùi bề mặt",
+      "Bước 4: Sử dụng đồng hồ vạn năng VOM để kiểm tra thông mạch và điện áp đầu ra",
+      "Bước 5: Dán keo silicon lên bảng mạch",
+      "Bước 6: Ép màng bảo vệ kính"
+    ],
+    a: 1,
+    exp: "Bước 4 yêu cầu dùng đồng hồ vạn năng (multimeter) đo điện áp hở mạch và dòng điện ngay sau khi hàn để kịp thời xử lý lỗi cực tính hoặc đoản mạch."
+  },
+  {
+    q: "Thuật ngữ BIPV (Building-Integrated Photovoltaics) mang ý nghĩa kỹ thuật gì trong kiến trúc?",
+    opts: [
+      "Pin mặt trời đặt ngầm dưới lòng đất",
+      "Hệ thống pin quang điện tích hợp trực tiếp vào vật liệu bao che công trình (mặt kính, ngói, lam chắn nắng)",
+      "Pin mặt trời nổi trên mặt hồ nước",
+      "Thiết bị đo bức xạ mặt trời di động"
+    ],
+    a: 1,
+    exp: "BIPV là giải pháp tích hợp pin quang điện thay thế vật liệu xây dựng truyền thống (kính facade, ngói mái, canopy), bảo đảm tính thẩm mỹ kiến trúc công trình."
+  }
+];
+
+let curQ = 0;
+function renderQ() {
+  const q = QA[curQ];
+  $('qCount').textContent = `Câu hỏi ${curQ + 1} / ${QA.length}`;
+  $('qText').textContent = q.q;
+  $('qFeedback').innerHTML = '';
+  $('qNext').style.display = 'none';
+  $('qOpts').innerHTML = q.opts.map((opt, i) => `<button class="opt" data-i="${i}">${opt}</button>`).join('');
+}
+
+$('qOpts').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || b.disabled) return;
+  const chosen = +b.dataset.i;
+  const q = QA[curQ];
+
+  $('qOpts').querySelectorAll('button').forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.a) btn.classList.add('right');
+  });
+
+  if (chosen !== q.a) b.classList.add('wrong');
+  $('qFeedback').innerHTML = `<div class="fb"><b>${chosen === q.a ? 'Chính xác!' : 'Chưa chính xác.'}</b> ${q.exp}</div>`;
+  $('qNext').style.display = 'block';
+});
+
+$('qNext').addEventListener('click', () => {
+  curQ++;
+  if (curQ < QA.length) {
+    renderQ();
+  } else {
+    $('qCount').textContent = "Hoàn thành!";
+    $('qText').textContent = "Bạn đã hoàn thành bài kiểm tra Kỹ thuật Tế bào Quang điện & Đóng gói Solar Cell.";
+    $('qOpts').innerHTML = "";
+    $('qFeedback').innerHTML = "<div class='fb'>Tất cả các tiêu chuẩn kỹ thuật, công nghệ vật liệu và quy trình hàn đã được ôn tập đầy đủ.</div>";
+    $('qNext').style.display = 'none';
+  }
+});
+
+// Khởi chạy ban đầu
+updateSizer();
+renderQ();
+}
+</script>
+</body>
+</html>
