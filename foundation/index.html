@@ -6,7 +6,7 @@
 <title>Foundation design: footings, rafts, piles and bearing capacity</title>
 <link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
 <style>
-/* One page, 11 short tabs, general to detailed. Same base styles as flat-slab/. */
+/* One page, 14 short tabs, general to detailed. Same base styles as flat-slab/. */
 :root{color-scheme:light;--bg:#ffffff;--paper:#f6f8fa;--ink:#14181f;--mute:#56606d;--line:#d5dbe2;--red:#c8191e;--blue:#0469a8;--bluebg:#e2f0fa}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px}
@@ -86,7 +86,7 @@ h3{font-size:22px;margin:14px 0 6px;color:var(--blue)}
 .m i{font-family:"Times New Roman",Georgia,serif;font-style:italic}
 .k b.m i{display:inline;font-size:inherit;color:inherit}
 .kw li a{font-weight:700;white-space:nowrap;margin-left:4px}
-@media(max-width:600px){.eq{font-size:17px}h3{font-size:19px}}
+@media(max-width:600px){.eq{font-size:17px}h3{font-size:19px}.fig.wide{overflow-x:auto}.fig.wide svg{min-width:640px}}
 </style>
 <script>window.__apcH0=location.hash</script>
 <link rel="stylesheet" href="../apc.css">
@@ -95,8 +95,8 @@ h3{font-size:22px;margin:14px 0 6px;color:var(--blue)}
 <header>
  <div class="wrap">
   <h1>Foundation design: footings, rafts, piles and bearing capacity</h1>
-  <p>How a building reaches the ground (nền móng): foundation types, soil investigation, depth and groundwater, and a Terzaghi bearing capacity calculator.</p>
-  <div class="chips"><span class="chip">TCVN 9362:2012 (soil bases)</span><span class="chip">TCVN 10304:2025 (piles)</span><span class="chip">TCVN 9351:2012 (SPT)</span><span class="chip">Terzaghi &amp; Meyerhof</span><span class="chip">IS 1904 · Eurocode 7</span></div>
+  <p>How a building reaches the ground (nền móng): building grades, foundation types, soil investigation, groundwater and settlement, with calculators for bearing capacity, pile groups, settlement and uplift.</p>
+  <div class="chips"><span class="chip">TCVN 9362:2012 (soil bases)</span><span class="chip">TCVN 10304:2025 (piles)</span><span class="chip">TCVN 9351:2012 (SPT)</span><span class="chip">Terzaghi &amp; Meyerhof</span><span class="chip">Circular 34/2026/TT-BXD (grades)</span><span class="chip">IS 1904 · Eurocode 7</span></div>
   <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Detail page: <a href="../isolated-footing/" target="_blank" rel="noopener noreferrer">Isolated footing design</a>. Sister pages: <a href="../civil-engineering/" target="_blank" rel="noopener noreferrer">Civil engineering</a>, <a href="../flat-slab/" target="_blank" rel="noopener noreferrer">Flat slab design</a>, <a href="../basement/" target="_blank" rel="noopener noreferrer">Basement design</a>, <a href="../components/" target="_blank" rel="noopener noreferrer">Building components</a>, <a href="../highrise/" target="_blank" rel="noopener noreferrer">High-rise residential</a>.</p>
  </div>
 </header>
@@ -104,13 +104,16 @@ h3{font-size:22px;margin:14px 0 6px;color:var(--blue)}
 <nav class="tabs" role="tablist" aria-label="Sections">
  <button role="tab" data-tab="overview" aria-selected="true">Overview and key numbers</button>
  <button role="tab" data-tab="process" aria-selected="false">Design procedure</button>
+ <button role="tab" data-tab="grade" aria-selected="false">Building grade and foundation</button>
  <button role="tab" data-tab="soil" aria-selected="false">Soil investigation and SPT</button>
  <button role="tab" data-tab="shallow" aria-selected="false">Isolated and strip footings</button>
  <button role="tab" data-tab="strap" aria-selected="false">Combined and strap footings</button>
- <button role="tab" data-tab="raft" aria-selected="false">Raft foundations</button>
+ <button role="tab" data-tab="raft" aria-selected="false">Raft and piled raft</button>
  <button role="tab" data-tab="piles" aria-selected="false">Piles and piers</button>
+ <button role="tab" data-tab="pilegroup" aria-selected="false">Pile group calculator</button>
  <button role="tab" data-tab="wells" aria-selected="false">Wells and caissons</button>
- <button role="tab" data-tab="depth" aria-selected="false">Depth and groundwater</button>
+ <button role="tab" data-tab="depth" aria-selected="false">Depth, groundwater and uplift</button>
+ <button role="tab" data-tab="settle" aria-selected="false">Settlement and limits</button>
  <button role="tab" data-tab="calc" aria-selected="false">Bearing capacity calculator</button>
  <button role="tab" data-tab="codes" aria-selected="false">Codes and sources</button>
 </nav>
@@ -182,10 +185,10 @@ h3{font-size:22px;margin:14px 0 6px;color:var(--blue)}
   <ol class="pflow">
    <li><b>Site investigation</b><span>Boreholes · SPT · lab tests · groundwater (TCVN 9363:2012)</span><a data-go="soil">Soil →</a></li>
    <li><b>Loads at column base</b><span>N · M · Q from the frame model (TCVN 2737:2023 · seismic TCVN 9386)</span></li>
-   <li><b>Choose the type</b><span>Footing · strap · raft · piles · well (tool below)</span><a data-go="shallow">Types →</a></li>
+   <li><b>Choose the type</b><span>By building grade and soil · footing · strap · raft · piles (tool below)</span><a data-go="grade">Grade →</a></li>
    <li><b>Depth and groundwater</b><span><span class="m"><i>D<sub>f</sub></i></span> ≥ 0.5 m · below seasonal and organic layers · uplift</span><a data-go="depth">Depth →</a></li>
-   <li><b>Bearing capacity</b><span>Shallow: TCVN 9362 / Terzaghi · piles: TCVN 10304:2025</span><a data-go="calc">Calculate →</a></li>
-   <li><b>Settlement</b><span>Total and differential settlement within limits</span></li>
+   <li><b>Bearing capacity</b><span>Shallow: TCVN 9362 / Terzaghi · piles: TCVN 10304:2025</span><a data-go="pilegroup">Piles →</a></li>
+   <li><b>Settlement</b><span>Total and differential settlement within limits</span><a data-go="settle">Settlement →</a></li>
    <li><b>Structural design and tests</b><span>Punching · shear · rebar (TCVN 5574:2018) · pile load tests (TCVN 9393:2012)</span><a data-go="piles">Piles →</a></li>
   </ol>
   <p class="why">Steps 3 to 6 loop: if bearing or settlement fails, go back to step 3 (wider footing, raft or piles).</p>
@@ -201,6 +204,62 @@ h3{font-size:22px;margin:14px 0 6px;color:var(--blue)}
    </div>
    <div><ul class="checks" id="selOut"></ul><p class="why">A first guess only. <b>The geotechnical report decides.</b></p></div>
   </div>
+ </div>
+</section>
+
+<!-- 03 GRADE -->
+<section class="tab" id="grade" role="tabpanel">
+ <div class="wrap">
+  <h2>Building grade and foundation choice</h2>
+  <p class="lead">The building's grade (cấp công trình) sets how deep the investigation goes, the safety factors and the checks on site.</p>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Building (by structure)</th><th>Special</th><th>Grade I</th><th>Grade II</th><th>Grade III</th><th>Grade IV</th></tr></thead>
+   <tbody>
+    <tr><th>Height</th><td>&gt; 200 m*</td><td>&gt; 75 m</td><td>&gt; 28 – 75 m</td><td>&gt; 6 – 28 m</td><td>≤ 6 m</td></tr>
+    <tr><th>Storeys above ground</th><td>&gt; 50</td><td>25 – 50</td><td>8 – 24</td><td>2 – 7</td><td>1</td></tr>
+    <tr><th>Total floor area</th><td>–</td><td>&gt; 30,000 m²</td><td>10,000 – 30,000 m²</td><td>1,000 – 10,000 m²</td><td>&lt; 1,000 m²</td></tr>
+    <tr><th>Largest span</th><td>&gt; 200 m</td><td>100 – 200 m</td><td>50 – &lt; 100 m</td><td>15 – &lt; 50 m</td><td>&lt; 15 m</td></tr>
+    <tr><th>Basement depth / levels</th><td>–</td><td>≥ 18 m · ≥ 5 levels</td><td>6 – 18 m · 2 – 4</td><td>&lt; 6 m · 1</td><td>–</td></tr>
+   </tbody>
+  </table></div>
+  <p class="why">Circular 34/2026/TT-BXD, Appendix II (in force 1 Jul 2026, replaces Circular 06/2021/TT-BXD). <b>Grade = the highest grade any criterion reaches.</b> *150 m for some fire-hazard groups per QCVN 06:2022/BXD. Basement rows <span class="flag">Verify</span> against the official PDF.</p>
+  <div class="two">
+   <div class="box">
+    <label for="gH"><span>Height</span> <b id="gHv">40 m</b></label><input type="range" id="gH" min="3" max="250" step="1" value="40">
+    <label for="gN" style="margin-top:10px"><span>Storeys</span> <b id="gNv">12</b></label><input type="range" id="gN" min="1" max="70" step="1" value="12">
+    <label for="gA" style="margin-top:10px"><span>Total floor area</span> <b id="gAv">18,000 m²</b></label><input type="range" id="gA" min="200" max="80000" step="200" value="18000">
+    <label for="gB" style="margin-top:10px"><span>Basement levels</span> <b id="gBv">2</b></label><input type="range" id="gB" min="0" max="6" step="1" value="2">
+   </div>
+   <div><div class="stats" id="gOut"></div><ul class="checks" id="gChk"></ul></div>
+  </div>
+  <figure class="fig wide" style="margin-top:12px">
+   <svg viewBox="0 0 760 300" role="img" aria-label="Building grades as tower heights with typical foundations">
+    <rect width="760" height="300" fill="#f8fafc" rx="8"/>
+    <line x1="20" y1="230" x2="740" y2="230" stroke="#1d6b3f" stroke-width="2"/>
+    <g font-size="12" text-anchor="middle" font-weight="bold">
+     <rect x="60" y="214" width="60" height="16" fill="#dfe7ef" stroke="#14181f"/><text x="90" y="205">IV</text>
+     <rect x="200" y="170" width="60" height="60" fill="#dfe7ef" stroke="#14181f"/><text x="230" y="162">III</text>
+     <rect x="340" y="110" width="60" height="120" fill="#dfe7ef" stroke="#14181f"/><text x="370" y="102">II</text>
+     <rect x="480" y="60" width="60" height="170" fill="#dfe7ef" stroke="#14181f"/><text x="510" y="52">I</text>
+     <rect x="620" y="22" width="60" height="208" fill="#c9d1da" stroke="#14181f"/><text x="650" y="16">Special</text>
+    </g>
+    <g fill="#0469a8"><rect x="55" y="230" width="70" height="8"/><rect x="195" y="230" width="70" height="10"/><rect x="335" y="230" width="70" height="12"/><rect x="475" y="230" width="70" height="14"/><rect x="615" y="230" width="70" height="16"/></g>
+    <g fill="#56606d"><rect x="215" y="240" width="6" height="22"/><rect x="240" y="240" width="6" height="22"/><rect x="350" y="242" width="7" height="34"/><rect x="383" y="242" width="7" height="34"/><rect x="487" y="244" width="9" height="44"/><rect x="525" y="244" width="9" height="44"/><rect x="625" y="246" width="11" height="48"/><rect x="664" y="246" width="11" height="48"/></g>
+    <g font-size="11" fill="#56606d" text-anchor="middle"><text x="90" y="256">footings</text><text x="230" y="276">footings / short piles</text><text x="370" y="292">raft or PHC piles</text><text x="510" y="296">bored piles</text><text x="650" y="296">barrettes · piled raft</text></g>
+   </svg>
+   <figcaption>Grade grows with height; foundations go deeper and stiffer. Typical choices only: the soil decides.</figcaption>
+  </figure>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>What the grade changes</th><th>Grade III – IV</th><th>Grade II</th><th>Grade I – Special</th></tr></thead>
+   <tbody>
+    <tr><th>Geotechnical category (EC7)</th><td>GC1 – GC2</td><td>GC2</td><td>GC3</td></tr>
+    <tr><th>Investigation</th><td>Few boreholes · SPT</td><td>Boreholes to below pile toe · lab tests</td><td>Dense grid · CPTu, pressuremeter · TCVN 9363:2012 <span class="flag">Verify</span></td></tr>
+    <tr><th>Reliability factor γ<sub>n</sub> (piles)</th><td>1.10</td><td>1.15</td><td>1.20 <span class="flag">Verify</span></td></tr>
+    <tr><th>Pile load tests</th><td>Dynamic / static if piled</td><td>Static before design + during works</td><td>Static + O-cell / PDA · integrity tests</td></tr>
+    <tr><th>Settlement monitoring</th><td>If neighbours at risk</td><td>During works</td><td>During works and in use · TCVN 9360:2024</td></tr>
+   </tbody>
+  </table></div>
+  <p class="why">γ<sub>n</sub> values from TCVN 10304:2014 §7.1.11, check in TCVN 10304:2025 <span class="flag">Verify</span>. Investigation scope follows the approved survey brief.</p>
  </div>
 </section>
 
@@ -235,6 +294,26 @@ h3{font-size:22px;margin:14px 0 6px;color:var(--blue)}
     <li class="r"><b>Groundwater level</b><span>Highest seasonal level · uplift and dewatering</span></li>
    </ul>
   </div>
+
+  <figure class="fig wide" style="margin-top:12px">
+   <svg viewBox="0 0 760 250" role="img" aria-label="SPT test: 63.5 kg hammer, 76 cm drop, blows for 3 x 15 cm">
+    <rect width="760" height="250" fill="#f8fafc" rx="8"/>
+    <rect x="60" y="20" width="12" height="150" fill="#56606d"/><rect x="40" y="20" width="52" height="10" fill="#14181f"/>
+    <rect x="52" y="45" width="28" height="30" fill="#c8191e"/><text x="100" y="64" font-size="12" font-weight="bold" fill="#c8191e">Hammer 63.5 kg</text>
+    <line x1="120" y1="75" x2="120" y2="125" stroke="#c8191e" stroke-width="2"/><text x="126" y="104" font-size="12" fill="#c8191e">drop 76 cm</text>
+    <rect x="52" y="125" width="28" height="8" fill="#14181f"/>
+    <line x1="20" y1="170" x2="330" y2="170" stroke="#1d6b3f" stroke-width="2"/><rect x="20" y="170" width="310" height="70" fill="#efe3d0" opacity=".6"/>
+    <rect x="62" y="133" width="8" height="70" fill="#56606d"/><rect x="58" y="203" width="16" height="30" fill="#0469a8"/>
+    <text x="84" y="225" font-size="11">split-spoon sampler</text>
+    <g transform="translate(400,40)">
+     <rect x="0" y="0" width="60" height="45" fill="#fde5e5" stroke="#14181f"/><rect x="0" y="45" width="60" height="45" fill="#e2f0fa" stroke="#14181f"/><rect x="0" y="90" width="60" height="45" fill="#e2f0fa" stroke="#14181f"/>
+     <g font-size="12"><text x="70" y="27">15 cm seating · not counted</text><text x="70" y="72">15 cm · n<tspan font-size="9" dy="3">2</tspan></text><text x="70" y="117">15 cm · n<tspan font-size="9" dy="3">3</tspan></text></g>
+     <text x="0" y="170" font-size="14" font-weight="bold" fill="#0469a8">N = n<tspan font-size="10" dy="3">2</tspan><tspan dy="-3"> + n</tspan><tspan font-size="10" dy="3">3</tspan><tspan dy="-3">  (blows / 30 cm)</tspan></text>
+     <text x="0" y="192" font-size="12" fill="#56606d">N &lt; 4 very soft · 4–10 loose / soft · 10–30 medium · 30–50 dense · &gt; 50 very dense</text>
+    </g>
+   </svg>
+   <figcaption>How the SPT N value is measured (TCVN 9351:2012). Consistency bands are typical <span class="flag">Verify</span>.</figcaption>
+  </figure>
   <div class="scroll"><table class="ct">
    <thead><tr><th>Ground</th><th>Character</th><th>Allowable <i>R</i> (brief)</th><th>Presumptive (IS 1904 / NBC) <span class="flag">Verify</span></th><th>Suggested foundation</th></tr></thead>
    <tbody>
@@ -285,6 +364,36 @@ h3{font-size:22px;margin:14px 0 6px;color:var(--blue)}
      <li><b>Blinding</b><span>100 mm lean concrete (B7.5 / grade 100) · 100 mm wider each side</span></li>
     </ul>
    </div>
+  </div>
+
+  <div class="two">
+   <figure class="fig">
+    <svg viewBox="0 0 540 300" role="img" aria-label="Pressure bulbs under a narrow and a wide footing">
+     <rect width="540" height="300" fill="#f8fafc" rx="8"/>
+     <line x1="20" y1="50" x2="520" y2="50" stroke="#1d6b3f" stroke-width="2"/>
+     <rect x="100" y="42" width="60" height="12" fill="#0469a8"/><rect x="290" y="42" width="180" height="12" fill="#0469a8"/>
+     <g fill="none" stroke="#0469a8" stroke-width="1.5"><ellipse cx="130" cy="80" rx="40" ry="30"/><ellipse cx="130" cy="100" rx="55" ry="55" opacity=".7"/><ellipse cx="130" cy="125" rx="70" ry="85" opacity=".5"/>
+      <ellipse cx="380" cy="110" rx="120" ry="70"/><ellipse cx="380" cy="150" rx="150" ry="120" opacity=".7"/></g>
+     <g font-size="11" fill="#0469a8"><text x="175" y="85">0.5 p</text><text x="190" y="140">0.2 p</text><text x="470" y="125">0.5 p</text><text x="490" y="200">0.2 p</text></g>
+     <line x1="40" y1="54" x2="40" y2="215" stroke="#c8191e" stroke-width="2"/><text x="44" y="230" font-size="11" fill="#c8191e">≈ 2B</text>
+     <text x="130" y="285" text-anchor="middle" font-size="12" font-weight="bold">Narrow footing</text><text x="380" y="285" text-anchor="middle" font-size="12" font-weight="bold">Wide footing / raft: deeper bulb</text>
+    </svg>
+    <figcaption>Pressure bulbs: a wide base stresses soil much deeper, so soft layers far down still settle.</figcaption>
+   </figure>
+   <figure class="fig">
+    <svg viewBox="0 0 540 300" role="img" aria-label="RC pad footing section with rebar and cover">
+     <rect width="540" height="300" fill="#f8fafc" rx="8"/>
+     <rect x="80" y="200" width="380" height="20" fill="#e8e8e8" stroke="#56606d"/><text x="470" y="215" font-size="11">blinding 100</text>
+     <polygon points="100,200 440,200 440,160 300,130 240,130 100,160" fill="#e2f0fa" stroke="#14181f" stroke-width="2"/>
+     <rect x="240" y="30" width="60" height="100" fill="#c9d1da" stroke="#14181f" stroke-width="2"/>
+     <g stroke="#c8191e" stroke-width="3"><line x1="112" y1="188" x2="428" y2="188"/><line x1="112" y1="188" x2="112" y2="165"/><line x1="428" y1="188" x2="428" y2="165"/><line x1="255" y1="40" x2="255" y2="186"/><line x1="285" y1="40" x2="285" y2="186"/><line x1="255" y1="186" x2="225" y2="186"/><line x1="285" y1="186" x2="315" y2="186"/></g>
+     <g fill="#c8191e"><circle cx="150" cy="181" r="3"/><circle cx="190" cy="181" r="3"/><circle cx="350" cy="181" r="3"/><circle cx="390" cy="181" r="3"/></g>
+     <g font-size="11"><text x="20" y="185">bottom mesh</text><text x="310" y="70">starter bars</text><text x="445" y="182">cover 50–75</text><text x="100" y="150">H</text></g>
+     <line x1="95" y1="160" x2="95" y2="200" stroke="#14181f"/>
+     <path d="M240 130 L180 200 M300 130 L360 200" stroke="#b45f06" stroke-width="1.5" stroke-dasharray="5 4"/><text x="365" y="150" font-size="11" fill="#b45f06">punching cone</text>
+    </svg>
+    <figcaption>Sloped pad footing: bottom mesh both ways, starter bars with L-ends, punching cone from the column face. Cover <span class="flag">Verify</span> (TCVN 5574:2018).</figcaption>
+   </figure>
   </div>
  </div>
 </section>
@@ -353,6 +462,20 @@ h3{font-size:22px;margin:14px 0 6px;color:var(--blue)}
     <div class="eq"><i>q</i><sub>net</sub> = <i>q</i> − <i>γ</i> · <i>D<sub>f</sub></i><small>Floating raft: the excavated soil weight offsets the building load</small></div>
    </div>
   </div>
+
+  <figure class="fig wide" style="margin-top:12px">
+   <svg viewBox="0 0 760 230" role="img" aria-label="Piled raft: raft and piles share the load">
+    <rect width="760" height="230" fill="#f8fafc" rx="8"/>
+    <line x1="20" y1="60" x2="740" y2="60" stroke="#1d6b3f" stroke-width="2"/>
+    <rect x="120" y="60" width="520" height="28" fill="#0469a8" opacity=".85"/>
+    <g fill="#56606d"><rect x="160" y="88" width="12" height="110"/><rect x="260" y="88" width="12" height="110"/><rect x="380" y="88" width="12" height="110"/><rect x="490" y="88" width="12" height="110"/><rect x="590" y="88" width="12" height="110"/></g>
+    <g stroke="#c8191e" stroke-width="2"><line x1="200" y1="20" x2="200" y2="56"/><line x1="320" y1="20" x2="320" y2="56"/><line x1="440" y1="20" x2="440" y2="56"/><line x1="560" y1="20" x2="560" y2="56"/></g>
+    <g fill="#0469a8" opacity=".25"><path d="M120 88 Q380 150 640 88 Z"/></g>
+    <text x="680" y="80" font-size="12" font-weight="bold">Raft: 20–40 %</text><text x="610" y="190" font-size="12" font-weight="bold">Piles: 60–80 %</text>
+    <text x="380" y="222" text-anchor="middle" font-size="11" fill="#56606d">Piles mainly reduce settlement; the raft still bears on the soil <tspan fill="#b45f06">(shares Verify)</tspan></text>
+   </svg>
+   <figcaption>Piled raft (móng bè cọc): fewer, longer piles under the core; common for towers on medium ground.</figcaption>
+  </figure>
  </div>
 </section>
 
@@ -396,6 +519,88 @@ h3{font-size:22px;margin:14px 0 6px;color:var(--blue)}
     <tr><th>Micropile</th><td>Threaded steel tube, pressure grouted (self-drilling)</td><td>Tight sites · underpinning old footings</td><td>Low capacity per pile · relies on grout bond</td></tr>
    </tbody>
   </table></div>
+
+  <h3>Bored pile: 6 construction steps</h3>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 250" role="img" aria-label="Bored pile construction sequence">
+    <rect width="760" height="250" fill="#f8fafc" rx="8"/>
+    <line x1="10" y1="60" x2="750" y2="60" stroke="#1d6b3f" stroke-width="2"/>
+    <g font-size="12" font-weight="bold" text-anchor="middle"><text x="65" y="25">1. Casing</text><text x="190" y="25">2. Drill + bentonite</text><text x="315" y="25">3. Clean base</text><text x="440" y="25">4. Rebar cage</text><text x="565" y="25">5. Tremie concrete</text><text x="690" y="25">6. Pull casing</text></g>
+    <rect x="50" y="45" width="30" height="40" fill="none" stroke="#14181f" stroke-width="3"/>
+    <rect x="175" y="45" width="30" height="40" fill="none" stroke="#14181f" stroke-width="3"/><rect x="177" y="85" width="26" height="130" fill="#d9c7a0"/><rect x="186" y="40" width="8" height="160" fill="#56606d"/><polygon points="180,200 200,200 190,215" fill="#56606d"/>
+    <rect x="300" y="45" width="30" height="40" fill="none" stroke="#14181f" stroke-width="3"/><rect x="302" y="85" width="26" height="130" fill="#d9c7a0"/><rect x="302" y="208" width="26" height="7" fill="#8a6d3b"/><line x1="315" y1="40" x2="315" y2="206" stroke="#0469a8" stroke-width="3"/><text x="335" y="210" font-size="10">sludge ≤ 10 cm</text>
+    <rect x="425" y="45" width="30" height="40" fill="none" stroke="#14181f" stroke-width="3"/><rect x="427" y="85" width="26" height="130" fill="#d9c7a0"/><rect x="431" y="50" width="18" height="160" fill="none" stroke="#c8191e" stroke-width="2"/>
+    <rect x="550" y="45" width="30" height="40" fill="none" stroke="#14181f" stroke-width="3"/><rect x="552" y="85" width="26" height="60" fill="#d9c7a0"/><rect x="552" y="145" width="26" height="70" fill="#9aa5b1"/><line x1="565" y1="35" x2="565" y2="190" stroke="#14181f" stroke-width="4"/><text x="585" y="180" font-size="10">tremie ≥ 2 m in concrete</text>
+    <rect x="677" y="60" width="26" height="155" fill="#9aa5b1"/><rect x="675" y="20" width="30" height="30" fill="none" stroke="#14181f" stroke-width="3" stroke-dasharray="4 3"/><text x="715" y="45" font-size="16">↑</text>
+    <text x="380" y="242" text-anchor="middle" font-size="11" fill="#56606d">Construction to TCVN 9395:2012 · sludge and tremie values typical <tspan fill="#b45f06">(Verify)</tspan></text>
+   </svg>
+   <figcaption>Bored pile sequence. Then: integrity tests (sonic / PIT) and static load test on test piles.</figcaption>
+  </figure>
+  <figure class="fig" style="margin-top:12px;max-width:560px">
+   <svg viewBox="0 0 540 260" role="img" aria-label="Static load test with kentledge, jack and dial gauges">
+    <rect width="540" height="260" fill="#f8fafc" rx="8"/>
+    <rect x="120" y="20" width="300" height="60" fill="#c9d1da" stroke="#14181f"/><text x="270" y="55" text-anchor="middle" font-size="12" font-weight="bold">Kentledge (≥ 1.2 × test load)</text>
+    <rect x="90" y="80" width="360" height="14" fill="#14181f"/>
+    <rect x="255" y="94" width="30" height="40" fill="#c8191e"/><text x="295" y="118" font-size="12" fill="#c8191e" font-weight="bold">Jack</text>
+    <line x1="20" y1="150" x2="520" y2="150" stroke="#1d6b3f" stroke-width="2"/>
+    <rect x="258" y="134" width="24" height="110" fill="#56606d"/>
+    <g fill="#9aa5b1"><rect x="100" y="94" width="20" height="56"/><rect x="420" y="94" width="20" height="56"/></g>
+    <line x1="160" y1="130" x2="380" y2="130" stroke="#0469a8" stroke-width="2"/><g fill="#0469a8"><circle cx="240" cy="130" r="6"/><circle cx="300" cy="130" r="6"/></g>
+    <text x="160" y="124" font-size="11" fill="#0469a8">reference beam + dial gauges</text>
+    <g transform="translate(330,170)"><line x1="0" y1="0" x2="180" y2="0" stroke="#14181f"/><line x1="0" y1="0" x2="0" y2="75" stroke="#14181f"/><path d="M0 0 Q90 10 140 45 L170 75" fill="none" stroke="#c8191e" stroke-width="2"/><text x="90" y="-6" font-size="10" text-anchor="middle">load P →</text><text x="4" y="72" font-size="10">S ↓</text></g>
+   </svg>
+   <figcaption>Static axial load test (TCVN 9393:2012): load in steps, read settlement, plot P–S curve. Kentledge factor <span class="flag">Verify</span>.</figcaption>
+  </figure>
+ </div>
+</section>
+
+<!-- PILE GROUP -->
+<section class="tab" id="pilegroup" role="tabpanel">
+ <div class="wrap">
+  <h2>Pile group and pile cap calculator</h2>
+  <p class="lead">From column load and pile capacity to the number of piles, the cap layout and the load on the worst pile.</p>
+  <div class="eq"><i>n</i> = <i>k</i> · (<i>N</i> + <i>W</i><sub>cap</sub>) / <i>Q</i><sub>a</sub> &nbsp;·&nbsp; <i>P<sub>i</sub></i> = (<i>N</i> + <i>W</i><sub>cap</sub>)/<i>n</i> ± <i>M</i> · <i>x<sub>i</sub></i> / Σ<i>x<sub>i</sub></i>²<small>k ≈ 1.1 – 1.4 for moment · rigid cap · check P<sub>max</sub> ≤ Q<sub>a</sub> and P<sub>min</sub> ≥ 0 (no tension)</small></div>
+  <div class="two">
+   <div class="box">
+    <label for="pgType">Pile</label>
+    <select id="pgType">
+     <option value="0.3,600">PHC D300 · ≈ 600 kN</option>
+     <option value="0.4,1000" selected>PHC D400 · ≈ 1,000 kN</option>
+     <option value="0.5,1600">PHC D500 · ≈ 1,600 kN</option>
+     <option value="0.6,2200">PHC D600 · ≈ 2,200 kN</option>
+     <option value="0.8,4000">Bored D800 · ≈ 4,000 kN</option>
+     <option value="1.0,6000">Bored D1000 · ≈ 6,000 kN</option>
+     <option value="1.2,8500">Bored D1200 · ≈ 8,500 kN</option>
+    </select>
+    <label for="pgQ" style="margin-top:10px"><span>Allowable pile load <i>Q</i><sub>a</sub></span> <b id="pgQv"></b></label><input type="range" id="pgQ" min="300" max="12000" step="50" value="1000">
+    <label for="pgN" style="margin-top:10px"><span>Column load <i>N</i> (service)</span> <b id="pgNv"></b></label><input type="range" id="pgN" min="500" max="40000" step="250" value="6000">
+    <label for="pgM" style="margin-top:10px"><span>Moment <i>M</i></span> <b id="pgMv"></b></label><input type="range" id="pgM" min="0" max="8000" step="50" value="400">
+    <p class="why">Pile capacities are indicative only <span class="flag">Verify</span>: use the design value from TCVN 10304:2025 and the static load test.</p>
+   </div>
+   <div>
+    <div class="stats" id="pgOut"></div>
+    <ul class="checks" id="pgChk"></ul>
+    <figure class="fig" style="margin-top:12px"><svg id="pgSvg" viewBox="0 0 540 320" role="img" aria-label="Pile cap plan with pile loads"></svg><figcaption>Cap plan: spacing 3d, edge distance 1d; red = most loaded pile.</figcaption></figure>
+   </div>
+  </div>
+  <figure class="fig wide" style="margin-top:12px">
+   <svg viewBox="0 0 760 170" role="img" aria-label="Standard pile cap layouts for 2 to 6 piles">
+    <rect width="760" height="170" fill="#f8fafc" rx="8"/>
+    <g fill="#e2f0fa" stroke="#14181f" stroke-width="1.5">
+     <rect x="30" y="50" width="100" height="50"/><polygon points="190,110 290,110 240,25"/><rect x="340" y="30" width="90" height="90"/><rect x="480" y="30" width="90" height="90"/><rect x="620" y="35" width="120" height="80"/>
+    </g>
+    <g fill="#56606d">
+     <circle cx="55" cy="75" r="9"/><circle cx="105" cy="75" r="9"/>
+     <circle cx="215" cy="96" r="9"/><circle cx="265" cy="96" r="9"/><circle cx="240" cy="52" r="9"/>
+     <circle cx="362" cy="52" r="9"/><circle cx="408" cy="52" r="9"/><circle cx="362" cy="98" r="9"/><circle cx="408" cy="98" r="9"/>
+     <circle cx="500" cy="50" r="9"/><circle cx="550" cy="50" r="9"/><circle cx="525" cy="75" r="9"/><circle cx="500" cy="100" r="9"/><circle cx="550" cy="100" r="9"/>
+     <circle cx="642" cy="57" r="9"/><circle cx="680" cy="57" r="9"/><circle cx="718" cy="57" r="9"/><circle cx="642" cy="93" r="9"/><circle cx="680" cy="93" r="9"/><circle cx="718" cy="93" r="9"/>
+    </g>
+    <g font-size="12" font-weight="bold" text-anchor="middle"><text x="80" y="140">2 piles</text><text x="240" y="140">3 · triangle</text><text x="385" y="140">4 · square</text><text x="525" y="140">5 · quincunx</text><text x="680" y="140">6 · 2 × 3</text></g>
+    <text x="380" y="162" text-anchor="middle" font-size="11" fill="#56606d">Column at the centroid of the group · cap edge ≥ 1d from pile centre <tspan fill="#b45f06">(Verify)</tspan></text>
+   </svg>
+   <figcaption>Standard cap layouts: pick the smallest one that keeps every pile within Q<sub>a</sub>.</figcaption>
+  </figure>
  </div>
 </section>
 
@@ -465,6 +670,74 @@ h3{font-size:22px;margin:14px 0 6px;color:var(--blue)}
     </ul>
    </div>
   </div>
+
+  <h3>Uplift check for a basement</h3>
+  <div class="eq"><i>FS</i> = Σ<i>G</i> / <i>U</i> = (<i>t</i> · 25 + Σ<i>g</i><sub>floor</sub>) / (<i>γ<sub>w</sub></i> · <i>h<sub>w</sub></i>) ≥ 1.1<small>Per m² of basement · G = permanent weight only · U = water pressure under the slab <span class="flag">Verify</span> target factor (EC7 UPL / project spec)</small></div>
+  <div class="two">
+   <div class="box">
+    <label for="uH"><span>Slab underside below GWL <i>h<sub>w</sub></i></span> <b id="uHv"></b></label><input type="range" id="uH" min="0.5" max="20" step="0.5" value="6">
+    <label for="uT" style="margin-top:10px"><span>Base slab <i>t</i></span> <b id="uTv"></b></label><input type="range" id="uT" min="0.3" max="3" step="0.1" value="1">
+    <label for="uF" style="margin-top:10px"><span>Floors built above (incl. basements)</span> <b id="uFv"></b></label><input type="range" id="uF" min="0" max="40" step="1" value="2">
+    <label for="uG" style="margin-top:10px"><span>Dead load per floor</span> <b id="uGv"></b></label><input type="range" id="uG" min="4" max="14" step="0.5" value="8">
+   </div>
+   <div><div class="stats" id="uOut"></div><ul class="checks" id="uChk"></ul>
+    <figure class="fig" style="margin-top:12px"><svg id="uSvg" viewBox="0 0 540 240" role="img" aria-label="Basement uplift: weight down, water pressure up"></svg><figcaption>Weight down (grey) vs water pressure up (blue). The critical stage is often during construction, when few floors are built and dewatering stops.</figcaption></figure>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- SETTLEMENT -->
+<section class="tab" id="settle" role="tabpanel">
+ <div class="wrap">
+  <h2>Settlement: types, limits and a quick estimate</h2>
+  <p class="lead">Uniform settlement is rarely the problem; differential settlement and tilt crack the frame and walls.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 210" role="img" aria-label="Uniform settlement, differential settlement and tilt">
+    <rect width="760" height="210" fill="#f8fafc" rx="8"/>
+    <g stroke="#1d6b3f" stroke-width="2" stroke-dasharray="6 4"><line x1="20" y1="60" x2="230" y2="60"/><line x1="270" y1="60" x2="490" y2="60"/><line x1="530" y1="60" x2="740" y2="60"/></g>
+    <rect x="50" y="80" width="150" height="70" fill="#dfe7ef" stroke="#14181f" stroke-width="2"/><rect x="45" y="150" width="160" height="10" fill="#0469a8"/>
+    <line x1="215" y1="60" x2="215" y2="80" stroke="#c8191e" stroke-width="2"/><text x="220" y="75" font-size="12" fill="#c8191e" font-weight="bold">S</text>
+    <path d="M300 75 L380 95 L460 75 L460 145 L380 165 L300 145 Z" fill="#dfe7ef" stroke="#14181f" stroke-width="2"/>
+    <path d="M370 100 l8 18 -6 12 8 16" fill="none" stroke="#c8191e" stroke-width="2"/>
+    <text x="380" y="190" text-anchor="middle" font-size="11" fill="#c8191e">ΔS between columns · crack</text>
+    <g transform="rotate(5 640 150)"><rect x="565" y="70" width="150" height="80" fill="#dfe7ef" stroke="#14181f" stroke-width="2"/><rect x="560" y="150" width="160" height="10" fill="#0469a8"/></g>
+    <g font-size="13" font-weight="bold" text-anchor="middle"><text x="125" y="30">1. Uniform</text><text x="380" y="30">2. Differential</text><text x="640" y="30">3. Tilt</text></g>
+    <text x="125" y="190" text-anchor="middle" font-size="11" fill="#56606d">Services, ramps, levels</text><text x="640" y="190" text-anchor="middle" font-size="11" fill="#56606d">Towers, chimneys, tanks</text>
+   </svg>
+   <figcaption>Three ways a building settles. Limits below control each one.</figcaption>
+  </figure>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Structure</th><th>Relative ΔS / L</th><th>Max. average S</th></tr></thead>
+   <tbody>
+    <tr><th>RC frame, no infill walls</th><td>0.002</td><td>8 cm</td></tr>
+    <tr><th>Steel frame, no infill walls</th><td>0.004</td><td>12 cm</td></tr>
+    <tr><th>Frame with infill walls (RC / steel)</th><td>0.001 / 0.002</td><td>8 / 12 cm</td></tr>
+    <tr><th>Load-bearing walls: large panels</th><td>0.0016</td><td>10 cm</td></tr>
+    <tr><th>Load-bearing masonry, no reinforcement</th><td>0.0020</td><td>10 cm</td></tr>
+    <tr><th>Masonry with RC ring beams</th><td>0.0024</td><td>15 cm</td></tr>
+    <tr><th>Chimneys, water towers, silos on a raft</th><td>tilt 0.004</td><td>40 cm</td></tr>
+   </tbody>
+  </table></div>
+  <p class="why">From TCVN 9362:2012, Appendix (limit deformations of bases) <span class="flag">Verify</span> each row against the official table.</p>
+  <h3>Quick settlement estimate</h3>
+  <div class="eq"><i>S</i> = <i>β</i> · Σ <i>σ<sub>zi</sub></i> · <i>h<sub>i</sub></i> / <i>E<sub>i</sub></i> &nbsp;·&nbsp; <i>σ<sub>z</sub></i> = <i>p</i><sub>0</sub> · <i>B</i><i>L</i> / ((<i>B</i>+<i>z</i>)(<i>L</i>+<i>z</i>))<small>β = 0.8 · 2:1 load spread · stop where σ<sub>z</sub> ≤ 0.2 σ′<sub>v</sub> (TCVN 9362:2012 layer summation) <span class="flag">Verify</span></small></div>
+  <div class="two">
+   <div class="box">
+    <label for="sB"><span>Width <i>B</i></span> <b id="sBv"></b></label><input type="range" id="sB" min="1" max="40" step="0.5" value="3">
+    <label for="sL" style="margin-top:10px"><span>Length <i>L</i></span> <b id="sLv"></b></label><input type="range" id="sL" min="1" max="60" step="0.5" value="3">
+    <label for="sP" style="margin-top:10px"><span>Base pressure <i>p</i></span> <b id="sPv"></b></label><input type="range" id="sP" min="50" max="500" step="10" value="200">
+    <label for="sD" style="margin-top:10px"><span>Depth <i>D<sub>f</sub></i></span> <b id="sDv"></b></label><input type="range" id="sD" min="0.5" max="15" step="0.5" value="1.5">
+    <label for="sE" style="margin-top:10px"><span>Soil modulus <i>E</i></span> <b id="sEv"></b></label><input type="range" id="sE" min="2" max="60" step="1" value="12">
+    <label for="sT" style="margin-top:10px">Structure</label>
+    <select id="sT"><option value="8">RC frame · 8 cm</option><option value="12">Steel frame · 12 cm</option><option value="10">Masonry walls · 10 cm</option><option value="15">Masonry with ring beams · 15 cm</option></select>
+   </div>
+   <div>
+    <div class="stats" id="sOut"></div><ul class="checks" id="sChk"></ul>
+    <figure class="fig" style="margin-top:12px"><svg id="sSvg" viewBox="0 0 540 300" role="img" aria-label="Stress under the footing and compressible depth"></svg><figcaption>Added stress σ<sub>z</sub> (blue) falls with depth; the compressible zone ends where it meets 0.2 σ′<sub>v</sub> (green).</figcaption></figure>
+   </div>
+  </div>
+  <p class="why">One uniform soil layer, γ = 18 kN/m³, groundwater deep. <b>Use the layered soil profile of the geotechnical report for design.</b></p>
  </div>
 </section>
 
@@ -504,16 +777,17 @@ h3{font-size:22px;margin:14px 0 6px;color:var(--blue)}
   <div class="scroll"><table class="ct">
    <thead><tr><th>Code</th><th>Used for</th><th>Tabs</th></tr></thead>
    <tbody>
-    <tr><th>TCVN 9362:2012</th><td>Design of soil bases for buildings · allowable pressure <i>R</i> · settlement limits</td><td>01, 04, 10</td></tr>
-    <tr><th>TCVN 10304:2025</th><td>Pile foundation design · replaces TCVN 10304:2014 <span class="flag">Verify</span></td><td>02, 07</td></tr>
-    <tr><th>TCVN 9363:2012</th><td>Geotechnical investigation for high-rise buildings</td><td>03</td></tr>
-    <tr><th>TCVN 9351:2012</th><td>Standard penetration test (SPT)</td><td>03</td></tr>
-    <tr><th>TCVN 9393:2012</th><td>Static axial pile load test</td><td>07</td></tr>
-    <tr><th>TCVN 7888:2014</th><td>Prestressed spun concrete (PHC) piles <span class="flag">Verify</span></td><td>07</td></tr>
-    <tr><th>TCVN 14213-1:2024</th><td>Barrette walls: design and construction</td><td>07</td></tr>
-    <tr><th>TCVN 2737:2023 · TCVN 5574:2018</th><td>Loads and actions · RC design of footings and rafts (worked in <a href="../isolated-footing/" target="_blank" rel="noopener noreferrer">Isolated footing design</a>)</td><td>02, 04</td></tr>
+    <tr><th>Circular 34/2026/TT-BXD</th><td>Building grade by height, storeys, floor area, span, basements (in force 1 Jul 2026, replaces Circular 06/2021) <span class="flag">Verify</span></td><td>03</td></tr>
+    <tr><th>TCVN 9362:2012</th><td>Design of soil bases · allowable pressure <i>R</i> · settlement limits · layer summation</td><td>01, 05, 12, 13</td></tr>
+    <tr><th>TCVN 10304:2025</th><td>Pile foundation design · replaces TCVN 10304:2014 · γ<sub>n</sub> <span class="flag">Verify</span></td><td>03, 08, 09</td></tr>
+    <tr><th>TCVN 9363:2012</th><td>Geotechnical investigation for high-rise buildings</td><td>03, 04</td></tr>
+    <tr><th>TCVN 9351:2012</th><td>Standard penetration test (SPT)</td><td>04</td></tr>
+    <tr><th>TCVN 9395:2012 · TCVN 9393:2012</th><td>Bored pile construction · static axial pile load test</td><td>08</td></tr>
+    <tr><th>TCVN 7888:2014 · TCVN 14213-1:2024</th><td>PHC spun piles <span class="flag">Verify</span> · barrette walls</td><td>08</td></tr>
+    <tr><th>TCVN 9360:2024</th><td>Settlement measurement by geometric levelling</td><td>03, 12</td></tr>
+    <tr><th>TCVN 2737:2023 · TCVN 5574:2018</th><td>Loads and actions · RC design of footings, caps and rafts (worked in <a href="../isolated-footing/" target="_blank" rel="noopener noreferrer">Isolated footing design</a>)</td><td>02, 05, 09</td></tr>
     <tr><th>TCVN 9386:2012 · TCVN 9386-5:2025</th><td>Seismic design · Part 5: foundations and retaining structures <span class="flag">Verify</span></td><td>02</td></tr>
-    <tr><th>IS 1904:1986 · Eurocode 7 (EN 1997)</th><td>Minimum depth · presumptive bearing values · international cross-check</td><td>03, 09</td></tr>
+    <tr><th>IS 1904:1986 · Eurocode 7 (EN 1997)</th><td>Minimum depth · presumptive bearing values · geotechnical categories · uplift (UPL)</td><td>03, 04, 11</td></tr>
    </tbody>
   </table></div>
   <p class="why">Source: owner's brief "Foundation Design &amp; Types of Foundation", plus the codes above and Terzaghi / Meyerhof soil mechanics. Items marked <span class="flag">Verify</span> are not yet checked against the official text.</p>
@@ -577,6 +851,77 @@ function draw(B,Df){const W=540,cx=W/2,gy=50,b=Math.max(50,Math.min(180,B*30)),d
  $('calcSvgGeo').innerHTML=s}
 $('gwl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gw=b.dataset.v;press('gwl',gw);calc()});
 $('fType').addEventListener('change',calc);['fB','fDf','soilC','soilPhi','soilGamma'].forEach(i=>$(i).addEventListener('input',calc));press('gwl',gw);calc();
+
+
+/* building grade (Circular 34/2026/TT-BXD, Appendix II) */
+const GR=['IV','III','II','I','Special'];
+function grade(){const H=+$('gH').value,N=+$('gN').value,A=+$('gA').value,Bm=+$('gB').value;
+ $('gHv').textContent=H+' m';$('gNv').textContent=N;$('gAv').textContent=f0(A)+' m²';$('gBv').textContent=Bm;
+ const gH=H>200?4:H>75?3:H>28?2:H>6?1:0, gN=N>50?4:N>=25?3:N>=8?2:N>=2?1:0, gA=A>30000?3:A>=10000?2:A>=1000?1:0, gB=Bm>=5?3:Bm>=2?2:Bm>=1?1:0;
+ const g=Math.max(gH,gN,gA,gB),why=[['height',gH],['storeys',gN],['floor area',gA],['basements',gB]].filter(x=>x[1]===g).map(x=>x[0]).join(', ');
+ const gc=g>=3?'GC3':g===2?'GC2':'GC1 – GC2',gn=g>=3?'1.20':g===2?'1.15':'1.10';
+ const fd=g===0?'Isolated / strip footings':g===1?'Footings, strap or raft · short piles on soft ground':g===2?'Raft or PHC piles · piled raft':g===3?'Bored piles / barrettes · piled raft':'Barrettes + piled raft · specialist review';
+ $('gOut').innerHTML=stat('Building grade',GR[g])+stat('Set by',why)+stat('Geotech. category',gc)+stat('γ<sub>n</sub> piles',gn);
+ chk('gChk',[['ok','Typical foundation: <b>'+fd+'</b>'],[g>=2?'wn':'ok',g>=2?'Static pile load tests and settlement monitoring during works':'Investigation: boreholes + SPT to below the influence zone'],...(Bm>=2?[['wn','Deep basement: diaphragm wall, dewatering and <b>uplift</b> check <a href="#depth" data-go2="depth">Uplift →</a>']]:[])]);
+ document.querySelectorAll('#gChk [data-go2]').forEach(a=>a.onclick=e=>{e.preventDefault();document.querySelector('nav.tabs button[data-tab="depth"]').click()})}
+['gH','gN','gA','gB'].forEach(i=>$(i).addEventListener('input',grade));grade();
+
+/* pile group */
+function layout(n,s){const P=[];
+ if(n===1)P.push([0,0]);else if(n===2)P.push([-s/2,0],[s/2,0]);else if(n===3){const h=s*Math.sqrt(3)/2;P.push([-s/2,h/3],[s/2,h/3],[0,-2*h/3])}
+ else if(n===5){const a=s/Math.SQRT2;P.push([-a,-a],[a,-a],[0,0],[-a,a],[a,a])}
+ else{const D={4:[2,2],6:[3,2],8:[4,2],9:[3,3],12:[4,3],15:[5,3],16:[4,4],20:[5,4],25:[5,5],30:[6,5],36:[6,6],42:[7,6],49:[7,7]}[n];const c=D[0],r=D[1];
+  for(let j=0;j<r;j++)for(let i=0;i<c;i++)P.push([(i-(c-1)/2)*s,(j-(r-1)/2)*s])}
+ return P}
+function pileGroup(){const [d,q0]=$('pgType').value.split(',').map(Number),Q=+$('pgQ').value,N=+$('pgN').value,M=+$('pgM').value;
+ $('pgQv').textContent=f0(Q)+' kN';$('pgNv').textContent=f0(N)+' kN';$('pgMv').textContent=f0(M)+' kNm';
+ const s=3*d,e=d;const NS=[1,2,3,4,5,6,8,9,12,15,16,20,25,30,36,42,49],up=v=>NS.find(x=>x>=v)||49;let n=up(Math.max(1,Math.ceil(1.2*N/Q))),P,Wc,R,pm,pn,Bx,By,hc;
+ for(let k=0;k<40;k++){P=layout(n,s);const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);Bx=Math.max(...xs)-Math.min(...xs)+2*e;By=Math.max(...ys)-Math.min(...ys)+2*e;hc=Math.max(0.8,Math.round((d*2+0.3)*10)/10);Wc=Bx*By*hc*25;
+  const sx=P.reduce((a,p)=>a+p[0]*p[0],0);R=P.map(p=>(N+Wc)/n+(sx>0?M*p[0]/sx:0));pm=Math.max(...R);pn=Math.min(...R);if((pm<=Q&&(n>1||M===0))||n===49)break;n=up(n+1)}
+ $('pgOut').innerHTML=stat('Piles',n)+stat('Cap B × L × h',`${Bx.toFixed(1)} × ${By.toFixed(1)} × ${hc.toFixed(1)} m`)+stat('Cap weight',f0(Wc)+' kN')+stat('P<sub>max</sub> / P<sub>min</sub>',f0(pm)+' / '+f0(pn)+' kN')+stat('Spacing 3d',(s*1000).toFixed(0)+' mm')+stat('Use',Math.round(pm/Q*100)+' %');
+ chk('pgChk',[[pm<=Q?'ok':'bad',`P<sub>max</sub> = ${f0(pm)} kN ${pm<=Q?'≤':'&gt;'} Q<sub>a</sub> = ${f0(Q)} kN`],[pn>=0?'ok':'wn',pn>=0?'All piles in compression':`Tension in a pile (${f0(pn)} kN): check pull-out and pile joints`],...(Q>q0*1.3?[['wn',`Q<sub>a</sub> well above the typical ${f0(q0)} kN for this pile: confirm by load test`]]:[]),...(n>12?[['wn','Large group: consider bigger piles, a piled raft, or group efficiency/settlement analysis']]:[])]);
+ const W=540,H=320,sc=Math.min(380/Bx,250/By),cx=W/2,cy=H/2-5;let g=`<rect width="${W}" height="${H}" fill="#fbfcfd"/>`;
+ g+=`<rect x="${cx-Bx*sc/2}" y="${cy-By*sc/2}" width="${Bx*sc}" height="${By*sc}" fill="#e2f0fa" stroke="#14181f" stroke-width="2"/>`;
+ g+=`<rect x="${cx-12}" y="${cy-12}" width="24" height="24" fill="#14181f" opacity=".75"/>`;
+ P.forEach((p,i)=>{const hot=Math.abs(R[i]-pm)<1;g+=`<circle cx="${cx+p[0]*sc}" cy="${cy+p[1]*sc}" r="${Math.max(7,d*sc/2)}" fill="${hot?'#c8191e':'#56606d'}" opacity=".9"/>`;if(n<=16)g+=`<text x="${cx+p[0]*sc}" y="${cy+p[1]*sc-Math.max(9,d*sc/2)-3}" text-anchor="middle" font-size="13" font-weight="bold" fill="${hot?'#c8191e':'#14181f'}">${f0(R[i])}</text>`});
+ g+=`<text x="${cx}" y="${cy+By*sc/2+18}" text-anchor="middle" font-size="12" font-weight="bold">${Bx.toFixed(1)} m</text><text x="${cx-Bx*sc/2-8}" y="${cy}" text-anchor="end" font-size="12" font-weight="bold">${By.toFixed(1)} m</text>`;
+ if(M>0)g+=`<path d="M${cx-40} ${H-14} A40 12 0 0 0 ${cx+40} ${H-14}" fill="none" stroke="#c8191e" stroke-width="2"/><text x="${cx+46}" y="${H-10}" font-size="11" fill="#c8191e">M about y</text>`;
+ $('pgSvg').innerHTML=g}
+$('pgType').addEventListener('change',()=>{$('pgQ').value=$('pgType').value.split(',')[1];pileGroup()});['pgQ','pgN','pgM'].forEach(i=>$(i).addEventListener('input',pileGroup));pileGroup();
+
+/* settlement by layer summation */
+function settle(){const B=+$('sB').value,L=Math.max(+$('sL').value,B),p=+$('sP').value,Df=+$('sD').value,E=+$('sE').value*1000,lim=+$('sT').value,g=18;
+ $('sBv').textContent=B+' m';$('sLv').textContent=$('sL').value+' m';$('sPv').textContent=p+' kPa';$('sDv').textContent=Df+' m';$('sEv').textContent=$('sE').value+' MPa';
+ const p0=Math.max(0,p-g*Df),h=Math.max(0.2,B/10);let z=0,S=0,Ha=0;const pts=[];
+ for(let i=0;i<400;i++){const zm=z+h/2,sz=p0*B*L/((B+zm)*(L+zm)),sv=g*(Df+zm);pts.push([zm,sz,0.2*sv]);if(sz<=0.2*sv){Ha=z;break}S+=0.8*sz*h/E;z+=h;Ha=z}
+ const Scm=S*100;
+ $('sOut').innerHTML=stat('Net pressure p<sub>0</sub>',f0(p0)+' kPa')+stat('Compressible depth',Ha.toFixed(1)+' m')+stat('Settlement S',Scm.toFixed(1)+' cm')+stat('Limit',lim+' cm');
+ chk('sChk',[[Scm<=lim?'ok':'bad',Scm<=lim?`S = ${Scm.toFixed(1)} cm ≤ ${lim} cm`:`S = ${Scm.toFixed(1)} cm &gt; ${lim} cm: bigger base, raft, soil improvement or piles`],[Scm<=0.6*lim?'ok':'wn','Differential settlement often ≈ 50 % of S: check ΔS/L against the table']]);
+ const W=540,H=300,zmax=Math.max(Ha*1.15,B),k=220/zmax,smax=p0||1,x0=300,xs=200/smax;let s=`<rect width="${W}" height="${H}" fill="#fbfcfd"/><line x1="20" y1="40" x2="${W-20}" y2="40" stroke="#1d6b3f" stroke-width="2"/>`;
+ const bw=Math.min(200,B*k);s+=`<rect x="${150-bw/2}" y="32" width="${bw}" height="10" fill="#0469a8"/>`;
+ s+=`<path d="M${150-bw/2} 42 L${150-bw/2-Ha*k/2} ${40+Ha*k} L${150+bw/2+Ha*k/2} ${40+Ha*k} L${150+bw/2} 42 Z" fill="#0469a8" opacity=".12"/>`;
+ s+=`<line x1="20" y1="${40+Ha*k}" x2="${W-20}" y2="${40+Ha*k}" stroke="#c8191e" stroke-dasharray="6 4"/><text x="24" y="${36+Ha*k}" font-size="15" fill="#c8191e">H<tspan font-size="11" dy="3">a</tspan><tspan dy="-3"> = ${Ha.toFixed(1)} m</tspan></text>`;
+ s+=`<line x1="${x0}" y1="40" x2="${x0}" y2="${H-20}" stroke="#14181f"/>`;
+ s+=`<polyline points="${pts.map(q=>(x0+q[1]*xs)+','+(40+q[0]*k)).join(' ')}" fill="none" stroke="#0469a8" stroke-width="2.5"/>`;
+ s+=`<polyline points="${pts.map(q=>(x0+q[2]*xs)+','+(40+q[0]*k)).join(' ')}" fill="none" stroke="#1d6b3f" stroke-width="2" stroke-dasharray="5 4"/>`;
+ s+=`<text x="${x0+6}" y="56" font-size="15" fill="#0469a8">σ<tspan font-size="11" dy="3">z</tspan></text><text x="${x0+6}" y="${H-24}" font-size="15" fill="#1d6b3f">0.2 σ′<tspan font-size="11" dy="3">v</tspan></text>`;
+ $('sSvg').innerHTML=s}
+['sB','sL','sP','sD','sE'].forEach(i=>$(i).addEventListener('input',settle));$('sT').addEventListener('change',settle);settle();
+
+/* basement uplift */
+function uplift(){const hw=+$('uH').value,t=+$('uT').value,nf=+$('uF').value,gf=+$('uG').value;
+ $('uHv').textContent=hw+' m';$('uTv').textContent=t.toFixed(1)+' m';$('uFv').textContent=nf;$('uGv').textContent=gf+' kPa';
+ const U=9.81*hw,G=t*25+nf*gf,FS=G/U,need=Math.max(0,1.1*U-G);
+ $('uOut').innerHTML=stat('Uplift U',f0(U)+' kPa')+stat('Weight G',f0(G)+' kPa')+stat('FS = G/U',FS.toFixed(2))+stat('Shortfall',need>0?f0(need)+' kPa':'none');
+ chk('uChk',[[FS>=1.1?'ok':'bad',FS>=1.1?`FS = ${FS.toFixed(2)} ≥ 1.1`:`FS = ${FS.toFixed(2)} &lt; 1.1: thicker slab, tension piles / anchors, or keep dewatering until enough floors are built`],...(need>0?[['wn',`Tension piles at 6 × 6 m grid need ≈ ${f0(need*36)} kN each`]]:[])]);
+ const W=540,H=240,top=60,bot=170;let s=`<rect width="${W}" height="${H}" fill="#fbfcfd"/>`;
+ s+=`<line x1="20" y1="${bot-hw*6}" x2="${W-20}" y2="${bot-hw*6}" stroke="#0469a8" stroke-width="2" stroke-dasharray="6 4"/><text x="${W-80}" y="${bot-hw*6-5}" font-size="15" fill="#0469a8" font-weight="bold">▽ GWL</text>`;
+ s+=`<rect x="140" y="${top}" width="260" height="${bot-top}" fill="#fff" stroke="#14181f" stroke-width="2"/><rect x="140" y="${bot}" width="260" height="${Math.max(6,t*12)}" fill="#9aa5b1"/>`;
+ const ua=Math.min(60,U/2.5),ga=Math.min(50,G/2.5);
+ for(let x=165;x<=375;x+=35){s+=`<line x1="${x}" y1="${bot+Math.max(6,t*12)+ua}" x2="${x}" y2="${bot+Math.max(6,t*12)+2}" stroke="#0469a8" stroke-width="3"/>`;s+=`<line x1="${x+12}" y1="${top-ga}" x2="${x+12}" y2="${top-2}" stroke="#56606d" stroke-width="3"/>`}
+ s+=`<text x="410" y="${bot+20}" font-size="15" fill="#0469a8" font-weight="bold">U = ${f0(U)} kPa</text><text x="410" y="${top-10}" font-size="15" fill="#56606d" font-weight="bold">G = ${f0(G)} kPa</text>`;
+ $('uSvg').innerHTML=s}
+['uH','uT','uF','uG'].forEach(i=>$(i).addEventListener('input',uplift));uplift();
 
 show(location.hash.slice(1)||NAMES[0]);
 }
