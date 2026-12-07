@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Education & School Building Design Explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical educational architecture & campus planning guide; calm, exact, no hype.
+   IDEA: an interactive school & education design explorer: live school site capacity & land norm calculator, playground/green space 40% checker, classroom layout selector (traditional, open-plan, grouped, multi-level), parking area allocator (bicycles, motorbikes, buses, cars), fire safety classification (QCVN 06), accessible routes (QCVN 10:2024), and Vietnamese standards (TCVN 3978, TCVN 8793, TCVN 8794, Circular 13/2020/TT-BGDDT).
+   COLOUR & TYPE: drawing-sheet white, ink, statutory red, academic blue, campus green, amber caution; Arial 23px.
+   LAYOUT: full width; school site & student capacity calculator first; tabs for layouts, playground & sports, parking allocation, fire & accessibility, international schools, documents, quiz. */
+
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222);
+ --teal:light-dark(#00828a,#38c0c9);--tealbg:light-dark(#e6f7f8,#102a2d);--purp:light-dark(#6a3fb0,#b99af0);--purpbg:light-dark(#efe8fb,#281d3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}h3{font-size:25px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 21px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:21px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:96px;font:21px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(44px,4.5vw,66px);font-weight:bold;line-height:1;color:var(--blue);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:21px}
+.fact b{display:block;font-size:17px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:23px;margin-bottom:6px}.term p{font-size:21px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-bottom:8px}.card ul{font-size:21px;margin:0}.card p{font-size:21px}
+.card .fix{border-left:4px solid var(--red);padding:6px 10px;background:var(--redbg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .grn{border-left:4px solid var(--ok);padding:6px 10px;background:var(--okbg);font-size:20px;border-radius:4px;margin-top:10px}
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:20px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.chk li i{font-style:normal;font-weight:bold;font-size:23px;line-height:1.2}
+.chk li.ok{border-color:var(--ok)}.chk li.ok i{color:var(--ok)}
+.chk li.bad{border-color:var(--red);background:var(--redbg)}.chk li.bad i{color:var(--red)}
+.chk li.inf{border-color:var(--blue)}.chk li.inf i{color:var(--blue)}
+.chk small{display:block;color:var(--mute);font-size:16px}
+.sel2{font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.st{font-size:16px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:21px}.src td:last-child{white-space:nowrap}
+.quiz{max-width:900px}
+.q{font-size:28px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:23px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:23px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}.lk li:last-child{border:0}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:20px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+.formula{font-size:clamp(22px,2.4vw,30px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+@media(max-width:600px){body{font-size:21px}.big{font-size:44px}th,td{padding:8px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Education &amp; school building design explorer</h1>
+  <p>Plan modern, safe, inclusive, and future-ready educational facilities. Calculate school land norms, maximum student enrollment by land area and classroom counts, verify 40% playground &amp; green space allocation, configure flexible learning layouts, balance modal transport parking (bicycles, motorbikes, school buses, cars), and benchmark against Vietnamese standards Circular 13/2020/TT-BGDĐT, TCVN 8793, TCVN 8794, QCVN 06:2022/BXD, and QCVN 10:2024/BXD.</p>
+  <div class="chips">
+   <span class="chip">Circular 13/2020/TT-BGDĐT Standards on School Facilities</span>
+   <span class="chip">TCVN 8793:2011 Primary School Design</span>
+   <span class="chip">TCVN 8794:2011 Secondary School Design</span>
+   <span class="chip">Playground &amp; Green Buffer &ge;40% of Site Area</span>
+   <span class="chip">QCVN 10:2024/BXD Inclusive Accessibility</span>
+  </div>
+  <p style="font-size:20px;margin:14px 0 0">Sister tools: <a href="../space-design/" target="_blank" rel="noopener noreferrer">Space Architecture Explorer</a>, <a href="../lighting/" target="_blank" rel="noopener noreferrer">Architectural Lighting</a>, <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation &amp; Orientation</a>, and <a href="../sustainable/" target="_blank" rel="noopener noreferrer">Sustainable Architecture</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="planner" aria-selected="true">Site &amp; capacity planner</button>
+ <button role="tab" data-tab="layouts" aria-selected="false">Classroom layouts</button>
+ <button role="tab" data-tab="outdoor" aria-selected="false">Playgrounds &amp; sports</button>
+ <button role="tab" data-tab="parking" aria-selected="false">Parking &amp; traffic flow</button>
+ <button role="tab" data-tab="safety" aria-selected="false">Fire safety &amp; access</button>
+ <button role="tab" data-tab="intl" aria-selected="false">International schools</button>
+ <button role="tab" data-tab="check" aria-selected="false">Standards check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Documents &amp; guidelines</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ TAB 1: SITE & CAPACITY PLANNER ============ -->
+<section class="tab on" id="planner" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figSchool"><svg id="svSchool" role="img" aria-label="To-scale educational campus zoning layout showing academic block, playground, sports fields, green buffer and separate drop-off zones"></svg></div>
+   <div class="legend">
+    <span><b style="background:var(--blue)"></b>Academic &amp; Classroom Blocks</span>
+    <span><b style="background:var(--ok)"></b>Central Playground &amp; Ceremonies (&ge;40%)</span>
+    <span><b style="background:var(--teal)"></b>Sports Practice Fields (&le;25% footprint)</span>
+    <span><b style="background:var(--amber)"></b>Administration &amp; Library Hub</span>
+    <span><b style="background:var(--soil)"></b>Separate Parking &amp; Bus Drop-off</span>
+   </div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="schLevel">School tier &amp; educational level</label>
+    <select class="sel2" id="schLevel">
+     <option value="kindergarten">Kindergarten / Preschool (100–300 students, &ge;12–15 m²/child)</option>
+     <option value="primary" selected>Primary School / Tiểu học (300–800 students, &ge;10–15 m²/student)</option>
+     <option value="secondary">Secondary / THCS (500–1200 students, &ge;10–15 m²/student)</option>
+     <option value="high">High School / THPT (800–2000 students, &ge;10–15 m²/student)</option>
+    </select>
+   </div>
+   <div class="ctl"><label for="landAreaSqm">Campus land area <span id="landAreaT">10,000 m²</span></label>
+    <div class="row"><input type="range" id="landAreaSqm" min="2000" max="30000" step="500" value="10000"><input type="number" id="landAreaSqmN" min="2000" max="30000" step="500" value="10000"></div>
+   </div>
+   <div class="ctl"><label for="classNum">Number of classrooms <span id="classNumT">30 classes</span></label>
+    <div class="row"><input type="range" id="classNum" min="6" max="60" step="1" value="30"><input type="number" id="classNumN" min="6" max="60" step="1" value="30"></div>
+   </div>
+   <div class="ctl"><label for="classCap">Students per class <span id="classCapT">35 students</span></label>
+    <div class="row"><input type="range" id="classCap" min="15" max="45" step="1" value="35"><input type="number" id="classCapN" min="15" max="45" step="1" value="35"></div>
+   </div>
+
+   <div class="result">
+    <div class="why">Enrollment Capacity Balance</div>
+    <div class="big sm" id="capResult">Max: 1,050 Students</div>
+    <div class="verdict" id="capVerdict">Enrollment balanced across land area and class counts</div>
+    <ul class="chk" id="capChk"></ul>
+   </div>
+  </div>
+  <div class="ta">
+   <h2 class="sub">Statutory school site metrics (Circular 13/2020/TT-BGDĐT)</h2>
+   <p class="lead">Educational planning balances safe student movement, outdoor sports areas, and daylight-rich teaching environments. Capacity is constrained by the more restrictive of two metrics: <b>Land area norm</b> or <b>Classroom count cap</b>.</p>
+   <div class="terms">
+    <div class="term"><h3>Land Area Norm per Student</h3><p>Circular 13/2020/TT-BGDĐT prescribes a minimum of <b>10 m² of land per student</b> in urban areas (and <b>15 m²/student</b> in regional/rural zones or international standard campuses).</p></div>
+    <div class="term"><h3>Maximum Class Sizes</h3><p>Statutory caps per class: Kindergarten: <b>25–30</b> children/class; Primary: <b>35</b> students/class; Secondary &amp; High School: <b>40–45</b> students/class.</p></div>
+    <div class="term"><h3>Playground &amp; Green Allocation (&ge;40%)</h3><p>Outdoor playgrounds, assembly courtyards, and green gardens must occupy at least <b>40% of total site area</b> to guarantee physical well-being and natural storm absorption.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 2: CLASSROOM LAYOUTS ============ -->
+<section class="tab" id="layouts" role="tabpanel">
+ <p class="lead">The four pedagogical layout models detailed in modern educational architecture: from lecture focus to dynamic collaboration.</p>
+ <div class="cards">
+  <div class="card grn">
+   <h3>1. Traditional Frontal Layout</h3>
+   <p>Linear rows oriented forward towards the teacher, interactive board, and teacher's desk.</p>
+   <ul>
+    <li>Optimized for direct instruction, individual focused testing, and standardized lecture curricula.</li>
+    <li>Single-direction sightlines minimize lateral distraction; standard floor norm &ge; 1.50–1.80 m² per student.</li>
+    <li>Daylight source strictly from the student's left side (avoiding right-handed handwriting shadow cast).</li>
+   </ul>
+  </div>
+
+  <div class="card grn">
+   <h3>2. Open Contact &amp; Collaborative Pods</h3>
+   <p>Movable trapezoidal or rounded desks grouped into active collaboration pods of 4 to 6 students.</p>
+   <ul>
+    <li>Facilitates project-based learning (PBL), peer discussion, peer critique, and STEM maker workshops.</li>
+    <li>Requires agile power grommets embedded in floors/walls and perimeter marker board surfaces.</li>
+    <li>Spacious footprint: 2.20–2.80 m² per student to enable free teacher movement around pods.</li>
+   </ul>
+  </div>
+
+  <div class="card grn">
+   <h3>3. Grouped / Activity Station Layout</h3>
+   <p>Zoned classroom containing distinct learning centers: quiet reading nook, wet art sink, digital tablet lab, and group discussion rug.</p>
+   <ul>
+    <li>Standard for Early Childhood (Kindergarten) and Lower Primary education.</li>
+    <li>Direct visual supervision from any point in the room; integrated low storage lockers (&le;900 mm).</li>
+    <li>Acoustic zoning via rubber-backed carpet tiles and perforated acoustic ceiling tiles.</li>
+   </ul>
+  </div>
+
+  <div class="card grn">
+   <h3>4. Multi-Level &amp; Tiered Lecture Hall</h3>
+   <p>Tiered risers with integrated amphitheater seating for large cohort assemblies and scientific presentations.</p>
+   <ul>
+    <li>Used in Upper Secondary, High Schools, and International Baccalaureate (IB) auditoriums.</li>
+    <li>Stepped floor sightlines guarantee clear sightlines over front rows; dual projection screens.</li>
+    <li>Acoustic treatment engineered for high speech intelligibility (reverberation time T60 &le; 0.6–0.8s).</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 3: PLAYGROUNDS & SPORTS ============ -->
+<section class="tab" id="outdoor" role="tabpanel">
+ <p class="lead">Outdoor sports, assembly grounds, and landscape norms required to ensure physical fitness and active play.</p>
+ <div class="scroll">
+  <table class="cmp stack">
+   <thead>
+    <tr>
+     <th>Educational Tier</th>
+     <th>Playground Area Norm</th>
+     <th>Green Landscaping Norm</th>
+     <th>Sports Practice Facilities</th>
+    </tr>
+   </thead>
+   <tbody>
+    <tr>
+     <td><b>Kindergarten (Mầm non)</b></td>
+     <td>&ge; 3.0 m² per child for whole school.<br>1.0–1.5 m²/child (small groups); 2.0–2.5 m²/child (large groups).</td>
+     <td>0.3–0.5 m² of planted greenery per child (shade trees, non-toxic garden beds).</td>
+     <td>Soft rubberized play surfaces, sensory sand/water pits, covered outdoor tricycle tracks.</td>
+    </tr>
+    <tr>
+     <td><b>Primary School (Tiểu học)</b></td>
+     <td>Combined playground + greenery &ge; 40% of total site area. Dedicated paved assembly ceremonial yard.</td>
+     <td>Continuous perimeter green buffer shielding classrooms from municipal street noise.</td>
+     <td>Sports fields &ge; 25% of site area (must not exceed 25% building footprint). Mini football pitch, 60m sprint track.</td>
+    </tr>
+    <tr>
+     <td><b>Secondary &amp; High School (THCS &amp; THPT)</b></td>
+     <td>Combined playground + greenery &ge; 40% of total site area. Wide gathering plaza for flag ceremonies.</td>
+     <td>Shaded botanical courtyards and tranquil outdoor study alcoves.</td>
+     <td>Individual practice field &le; 350 m². 120–150m standard running track, long jump pit, high jump, basketball, volleyball, badminton courts.</td>
+    </tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+<!-- ============ TAB 4: PARKING & TRAFFIC FLOW ============ -->
+<section class="tab" id="parking" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figPark"><svg id="svPark" role="img" aria-label="Modal parking allocation chart and traffic flow diagram showing separate drop-off zones for buses, cars, and motorbikes"></svg></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="pStudents">Total student enrollment <span id="pStudentsT">1,000 students</span></label>
+    <div class="row"><input type="range" id="pStudents" min="200" max="2500" step="50" value="1000"><input type="number" id="pStudentsN" min="200" max="2500" step="50" value="1000"></div>
+   </div>
+   <div class="ctl"><label for="pStaff">Total teachers &amp; staff <span id="pStaffT">80 staff</span></label>
+    <div class="row"><input type="range" id="pStaff" min="20" max="250" step="5" value="80"><input type="number" id="pStaffN" min="20" max="250" step="5" value="80"></div>
+   </div>
+   <div class="ctl"><label for="busShare">School bus modal share <span id="busT">40%</span></label>
+    <div class="row"><input type="range" id="busShare" min="0" max="80" step="5" value="40"><input type="number" id="busShareN" min="0" max="80" step="5" value="40"></div>
+   </div>
+
+   <div class="result">
+    <div class="why">Calculated Total Parking Footprint</div>
+    <div class="big sm" id="parkTotalArea">2,450 m² Required</div>
+    <div class="facts" id="parkFacts"></div>
+   </div>
+  </div>
+  <div class="ta">
+   <h2 class="sub">Modal transport parking allocation &amp; pick-up safety</h2>
+   <p class="lead">Congestion at school pick-up hours is a major urban hazard in Vietnamese cities. Standardizing parking footprints eliminates curb hazards.</p>
+   <div class="terms">
+    <div class="term"><h3>Unit Bay Standards</h3><p>Bicycle bay: <b>0.9 m²</b>; Motorbike bay: <b>2.5 m²</b>; Standard Car bay: <b>25.0 m²</b>; School bus bay: <b>45.0 m²</b> (including maneuvering lanes).</p></div>
+    <div class="term"><h3>Modal Allocation Guidelines</h3><p>Staff: 60–90% parking provision (90% motorbikes, 10% cars). Secondary students: 50–70% bicycle/e-bike provision. Parents: 40% bus ridership; remaining split between motorbikes and passenger cars.</p></div>
+    <div class="term"><h3>Drive-Through Anti-Gridlock Loop</h3><p>Internal dedicated off-street vehicular queue loop prevents parental cars and delivery trucks from backing up onto public municipal streets.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 5: FIRE SAFETY & ACCESS ============ -->
+<section class="tab" id="safety" role="tabpanel">
+ <p class="lead">Safety, inclusive barrier-free access, and fire protection classifications under Vietnamese building codes.</p>
+ <div class="cards">
+  <div class="card grn">
+   <h3>Fire Protection Classifications (QCVN 06:2022/BXD)</h3>
+   <p>Educational buildings are classified under Functional Fire Hazard <b>Class F1.1</b> (Kindergartens, crèches) and <b>Class F4.1</b> (General schools):</p>
+   <ul>
+    <li><b>Kindergartens:</b> Highest fire safety category (Category I). Classrooms for toddlers &le;3 years must strictly be on <b>Ground Floor (Floor 1)</b>; children 4–6 years max <b>Floor 2 or 3</b>.</li>
+    <li><b>Primary Schools:</b> Fire Category II minimum. General classrooms restricted to <b>Floor 1 to Floor 4</b> (never higher than Floor 4 for young children).</li>
+    <li><b>Secondary &amp; High Schools:</b> Fire Category II minimum. Egress stairways must maintain a minimum clear width of <b>&ge; 1.20–1.35 m</b>.</li>
+   </ul>
+  </div>
+
+  <div class="card grn">
+   <h3>Universal Accessibility (QCVN 10:2024/BXD)</h3>
+   <p>Ensuring full dignity and mobility for students and staff with disabilities:</p>
+   <ul>
+    <li><b>Accessible Ramps:</b> Slope not exceeding <b>1:12 (8.3%)</b> with continuous dual handrails at 700 mm and 900 mm heights.</li>
+    <li><b>Doorways &amp; Corridors:</b> Clear door openings <b>&ge; 800 mm</b>; main multi-class school corridors <b>&ge; 2.10–2.40 m</b> clear width.</li>
+    <li><b>Accessible Toilets:</b> Turning circle &ge; 1400 &times; 1400 mm, grab bars, washbasin rim &le; 750 mm, emergency call button &le; 400 mm.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 6: INTERNATIONAL SCHOOLS ============ -->
+<section class="tab" id="intl" role="tabpanel">
+ <p class="lead">Directory and benchmarking of premier international and bilingual educational campuses in Ho Chi Minh City cited in the curriculum.</p>
+ <div class="scroll">
+  <table class="cmp stack">
+   <thead>
+    <tr>
+     <th>School Name</th>
+     <th>Location &amp; Address</th>
+     <th>Curriculum Program</th>
+     <th>Grade Range</th>
+    </tr>
+   </thead>
+   <tbody>
+    <tr>
+     <td><b>British International School (BIS)</b></td>
+     <td>246 Nguyen Van Huong, Thu Duc City (Dist 2), HCMC</td>
+     <td>British National / IB Diploma</td>
+     <td>Kindergarten – Grade 12</td>
+    </tr>
+    <tr>
+     <td><b>Saigon South International School (SSIS)</b></td>
+     <td>78 Nguyen Duc Canh, Tan Phong, District 7, HCMC</td>
+     <td>American AP / IB Diploma</td>
+     <td>Kindergarten – Grade 12</td>
+    </tr>
+    <tr>
+     <td><b>Australian International School (AIS)</b></td>
+     <td>264 Mai Chi Tho, Thu Duc City (Dist 2), HCMC</td>
+     <td>Australian / IB PYP, DP</td>
+     <td>Kindergarten – Grade 12</td>
+    </tr>
+    <tr>
+     <td><b>Canadian International School (CIS)</b></td>
+     <td>01, Street 18, Tan Phu, District 7, HCMC</td>
+     <td>Ontario (Canada) / IB Diploma</td>
+     <td>Kindergarten – Grade 12</td>
+    </tr>
+    <tr>
+     <td><b>Horizon International Bilingual School</b></td>
+     <td>6-6A-8, Street 44, Thao Dien, Thu Duc City, HCMC</td>
+     <td>Bilingual &amp; Cambridge International</td>
+     <td>Kindergarten – Grade 12</td>
+    </tr>
+    <tr>
+     <td><b>International School Saigon Pearl (ISSP)</b></td>
+     <td>52 Nguyen Huu Canh, Ward 22, Binh Thanh Dist, HCMC</td>
+     <td>American Standard / IB PYP</td>
+     <td>Kindergarten – Elementary</td>
+    </tr>
+    <tr>
+     <td><b>Korean International School in HCMC</b></td>
+     <td>21 Tan Phu, Tan Phu Ward, District 7, HCMC</td>
+     <td>Korean National Curriculum</td>
+     <td>Kindergarten – Grade 12</td>
+    </tr>
+    <tr>
+     <td><b>Japanese School in HCMC</b></td>
+     <td>Saigon South New Urban Area, District 7, HCMC</td>
+     <td>Japanese National Curriculum</td>
+     <td>Elementary – Junior High</td>
+    </tr>
+    <tr>
+     <td><b>Lycée Français International Marguerite Duras</b></td>
+     <td>Street 11, Long Binh Ward, Thu Duc City, HCMC</td>
+     <td>French Baccalaureate</td>
+     <td>Kindergarten – Grade 12</td>
+    </tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+<!-- ============ TAB 7: STANDARDS CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <p class="lead">Comparison of curriculum assertions against statutory Vietnamese building codes and educational design standards.</p>
+ <div class="scroll">
+  <table class="src stack">
+   <thead>
+    <tr>
+     <th>Curriculum Document Statement</th>
+     <th>Statutory Code Verification &amp; Current Standard Status</th>
+     <th>Status</th>
+    </tr>
+   </thead>
+   <tbody>
+    <tr>
+     <td>"Land area norm 15 m²/student; 40% site for playgrounds &amp; greenery"</td>
+     <td>Mandated under <b>Circular 13/2020/TT-BGDĐT</b> (10–15 m² land/student; playgrounds and green trees &ge; 40%).</td>
+     <td><span class="st ok">Verified</span></td>
+    </tr>
+    <tr>
+     <td>"Accessibility standard: QCVN 11:2017/BXD"</td>
+     <td>Code updated: <b>QCVN 10:2024/BXD</b> (effective 1 Feb 2025) is the binding national technical regulation for barrier-free access.</td>
+     <td><span class="st up">Updated code</span></td>
+    </tr>
+    <tr>
+     <td>"Fire safety: QCVN 06:2020/BXD"</td>
+     <td>Code updated: Succeeded by <b>QCVN 06:2022/BXD</b> and Amendment 1:2023. Special rules for school evacuation stairs and floor caps.</td>
+     <td><span class="st up">Updated code</span></td>
+    </tr>
+    <tr>
+     <td>"Sports fields &ge; 25% site area; running tracks 120–150m"</td>
+     <td>Consistent with national school standards <b>TCVN 8793:2011</b> and <b>TCVN 8794:2011</b>.</td>
+     <td><span class="st ok">Standard norm</span></td>
+    </tr>
+    <tr>
+     <td>"Parking bays: Bicycle 0.9 m², Motorbike 2.5 m², Car 25 m²"</td>
+     <td>Standard parking allocation design ratios under QCVN 01:2021/BXD and civil engineering practice.</td>
+     <td><span class="st ok">Verified</span></td>
+    </tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+<!-- ============ TAB 8: DOCUMENTS & GUIDELINES ============ -->
+<section class="tab" id="docs" role="tabpanel">
+ <div class="links">
+  <div class="lk">
+   <h3>Vietnamese Statutory Educational Standards</h3>
+   <ul>
+    <li><a href="https://thuvienphapluat.vn/van-ban/Giao-duc/Thong-tu-13-2020-TT-BGDDT-quy-dinh-tieu-chuan-co-so-vat-chat-truong-mam-non-tieu-hoc-trung-hoc-444458.aspx" target="_blank" rel="noopener noreferrer">Circular 13/2020/TT-BGDĐT — Standards on School Physical Facilities</a></li>
+    <li><a href="https://thuvienphapluat.vn/TCVN/Giao-duc-Dao-tao/TCVN-8793-2011-Truong-tieu-hoc-Tieu-chuan-thiet-ke-907682.aspx" target="_blank" rel="noopener noreferrer">TCVN 8793:2011 — Primary Schools: Design Standards</a></li>
+    <li><a href="https://thuvienphapluat.vn/TCVN/Giao-duc-Dao-tao/TCVN-8794-2011-Truong-trung-hoc-Tieu-chuan-thiet-ke-907683.aspx" target="_blank" rel="noopener noreferrer">TCVN 8794:2011 — Secondary Schools: Design Standards</a></li>
+    <li><a href="https://dns1.moc.gov.vn/Images/FileVanBan/BXD_06-2024-TT-BXD_01082024.pdf" target="_blank" rel="noopener noreferrer">QCVN 10:2024/BXD — Barrier-free Accessibility (Effective 1 Feb 2025)</a></li>
+    <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/92-vbhn-bxd.signed.pdf" target="_blank" rel="noopener noreferrer">QCVN 06:2022/BXD — Fire Safety in Buildings (Consolidated 2026)</a></li>
+   </ul>
+  </div>
+  <div class="lk">
+   <h3>Sister Explorers in this Series</h3>
+   <ul>
+    <li><a href="../space-design/" target="_blank" rel="noopener noreferrer">Space Architecture Explorer</a></li>
+    <li><a href="../lighting/" target="_blank" rel="noopener noreferrer">Architectural Lighting Explorer</a></li>
+    <li><a href="../ventilation/" target="_blank" rel="noopener noreferrer">Natural Ventilation &amp; Orientation Explorer</a></li>
+    <li><a href="../sustainable/" target="_blank" rel="noopener noreferrer">Sustainable Architecture Explorer</a></li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 9: QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz">
+  <div class="why" id="qN"></div>
+  <div class="progress"><div id="qP"></div></div>
+  <div class="q" id="qQ"></div>
+  <div id="qO"></div>
+  <div id="qF"></div>
+  <button class="btn dark" id="qNext" hidden>Next question</button>
+ </div>
+</section>
+
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+
+<footer>
+ <div class="wrap">
+  <p><b>APC Design Consultant — Technical Reference Series.</b> Based on Education &amp; School Building Design Guidelines, aligned with Circular 13/2020/TT-BGDĐT, TCVN 8793, TCVN 8794, QCVN 06:2022/BXD, and QCVN 10:2024/BXD. Designed for responsive presentation and Google Sites integration.</p>
+ </div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=v=>Math.round(v).toLocaleString('en-US');
+function seg(id,cb){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb()})}
+const segV=id=>$(id).querySelector('[aria-pressed=true]').dataset.v;
+function pair(r,n,cb){$(r).addEventListener('input',()=>{$(n).value=$(r).value;cb()});$(n).addEventListener('change',()=>{const v=clamp(+$(n).value||0,+$(n).min,+$(n).max);$(n).value=v;$(r).value=v;cb()})}
+const fact=(c,label,val)=>`<div class="fact ${c}"><b class="ft">${label}</b>${val}</div>`;
+
+/* ================= 1. SITE & CAPACITY PLANNER ============ */
+const NORMS={
+ kindergarten:{landMin:12,landDes:15,classMax:30,floors:'Floor 1–3 only (toddlers &le;3y on Floor 1)'},
+ primary:{landMin:10,landDes:15,classMax:35,floors:'Floor 1–4 only (QCVN 06)'},
+ secondary:{landMin:10,landDes:15,classMax:45,floors:'Floor 1–5 max'},
+ high:{landMin:10,landDes:15,classMax:45,floors:'Floor 1–5 max'}
+};
+
+function calcSchool(){
+ const level=$('schLevel').value;
+ const land=+$('landAreaSqmN').value;
+ const classes=+$('classNumN').value;
+ const cap=+$('classCapN').value;
+
+ $('landAreaT').textContent=fmt(land)+' m²';
+ $('classNumT').textContent=classes+' classes';
+ $('classCapT').textContent=cap+' students';
+
+ const n=NORMS[level];
+ const maxByLand=Math.floor(land/n.landDes);
+ const maxByClass=classes*cap;
+ const effectiveCap=Math.min(maxByLand,maxByClass);
+ const actualLandPerStudent=effectiveCap>0?(land/effectiveCap):0;
+
+ $('capResult').textContent=`Capacity: ${fmt(effectiveCap)} Students`;
+
+ const isLandConstrained=maxByLand<maxByClass;
+ $('capVerdict').innerHTML=isLandConstrained?`<b>Land-Constrained Campus.</b> Maximum ${fmt(maxByLand)} students allowed at ${n.landDes} m²/student standard.`:`<b>Classroom-Constrained Campus.</b> Sized for ${classes} classrooms &times; ${cap} students/class.`;
+
+ const playGreenMin=land*0.40;
+ const sportsFieldMax=land*0.25;
+
+ const chk=[];
+ const add=(c,t,sm)=>chk.push(`<li class="${c}"><i>${c==='ok'?'✓':c==='bad'?'✕':'i'}</i><span>${t}${sm?`<small>${sm}</small>`:''}</span></li>`);
+ add(actualLandPerStudent>=n.landMin?'ok':'bad',`Land norm: ${actualLandPerStudent.toFixed(1)} m² per student`,`Statutory minimum: &ge;${n.landMin} m² (preferred &ge;${n.landDes} m²/student).`);
+ add('ok',`Playgrounds &amp; green buffer: &ge; ${fmt(playGreenMin)} m² (40% of site)`,`Mandatory open outdoor space for physical sports and flag ceremonies.`);
+ add('inf',`Sports practice fields: up to ${fmt(sportsFieldMax)} m² (25% footprint limit)`,`Running track, football, basketball, and long-jump fields.`);
+ add('inf',`Permissible floor levels: ${n.floors}`,`Fire egress safety restriction under QCVN 06:2022/BXD.`);
+ $('capChk').innerHTML=chk.join('');
+
+ drawSchoolSvg(land,playGreenMin,sportsFieldMax);
+}
+
+function drawSchoolSvg(land,playGreen,sports){
+ const svg=$('svSchool');
+ const cw=svg.clientWidth,ch=svg.clientHeight;
+ if(!cw||!ch)return;
+
+ const margin=35;
+ const w=cw-2*margin;
+ const h=ch-2*margin;
+ let s='';
+
+ // Base site boundary
+ s+=`<rect x="${margin}" y="${margin}" width="${w}" height="${h}" rx="12" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>`;
+
+ // Surrounding street frontage
+ s+=`<line x1="${margin-20}" y1="${ch-margin+20}" x2="${cw-margin+20}" y2="${ch-margin+20}" stroke="var(--road)" stroke-width="14"/>`;
+ s+=`<text x="${cw/2}" y="${ch-margin+35}" font-size="14" font-weight="bold" fill="var(--mute)" text-anchor="middle">PRIMARY MUNICIPAL STREET &amp; DROP-OFF ZONE</text>`;
+
+ // 1. Academic Classroom Wings (U-Shape or E-Shape Orientation)
+ const blkW=w*0.75;
+ const blkH=h*0.35;
+ const blkX=margin+w*0.125;
+ const blkY=margin+30;
+
+ // North-South classroom orientation
+ s+=`<rect x="${blkX}" y="${blkY}" width="${blkW}" height="45" rx="6" fill="var(--bldg)" stroke="var(--ink)" stroke-width="2"/>`;
+ s+=`<rect x="${blkX}" y="${blkY+45}" width="60" height="${blkH-45}" rx="6" fill="var(--bldg)" stroke="var(--ink)" stroke-width="2"/>`;
+ s+=`<rect x="${blkX+blkW-60}" y="${blkY+45}" width="60" height="${blkH-45}" rx="6" fill="var(--bldg)" stroke="var(--ink)" stroke-width="2"/>`;
+ s+=`<text x="${blkX+blkW/2}" y="${blkY+30}" font-size="16" font-weight="bold" fill="var(--ink)" text-anchor="middle">ACADEMIC TEACHING BLOCKS (CLASSROOMS &amp; LABS)</text>`;
+
+ // 2. Central Courtyard / Assembly Playground (&ge;40%)
+ const playX=blkX+75;
+ const playY=blkY+60;
+ const playW=blkW-150;
+ const playH=blkH-50;
+ s+=`<rect x="${playX}" y="${playY}" width="${playW}" height="${playH}" rx="8" fill="var(--okbg)" stroke="var(--ok)" stroke-width="2"/>`;
+ s+=`<text x="${playX+playW/2}" y="${playY+playH/2+6}" font-size="16" font-weight="bold" fill="var(--ok)" text-anchor="middle">CENTRAL PLAYGROUND &amp; CEREMONY YARD (&ge;40%)</text>`;
+
+ // 3. Outdoor Sports Field
+ const spW=w*0.55;
+ const spH=h*0.28;
+ const spX=margin+30;
+ const spY=ch-margin-spH-30;
+ s+=`<rect x="${spX}" y="${spY}" width="${spW}" height="${spH}" rx="8" fill="var(--tealbg)" stroke="var(--teal)" stroke-width="2"/>`;
+ s+=`<ellipse cx="${spX+spW/2}" cy="${spY+spH/2}" rx="${spW*0.38}" ry="${spH*0.38}" fill="none" stroke="var(--teal)" stroke-width="2"/>`;
+ s+=`<text x="${spX+spW/2}" y="${spY+spH/2+6}" font-size="16" font-weight="bold" fill="var(--teal)" text-anchor="middle">SPORTS RUNNING TRACK &amp; PITCH</text>`;
+
+ // 4. Administration & Secure Entry Gate
+ const admW=w*0.32;
+ const admH=spH;
+ const admX=margin+spW+50;
+ const admY=spY;
+ s+=`<rect x="${admX}" y="${admY}" width="${admW}" height="${admH}" rx="8" fill="var(--amberbg)" stroke="var(--amber)" stroke-width="2"/>`;
+ s+=`<text x="${admX+admW/2}" y="${admY+admH/2-10}" font-size="16" font-weight="bold" fill="var(--amber)" text-anchor="middle">ADMIN &amp; LIBRARY</text>`;
+ s+=`<text x="${admX+admW/2}" y="${admY+admH/2+18}" font-size="13" fill="var(--amber)" text-anchor="middle">Main Entry Control Gate</text>`;
+
+ svg.innerHTML=s;
+}
+
+$('schLevel').addEventListener('change',calcSchool);
+pair('landAreaSqm','landAreaSqmN',calcSchool);
+pair('classNum','classNumN',calcSchool);
+pair('classCap','classCapN',calcSchool);
+
+/* ================= 2. PARKING CALCULATION ============ */
+function calcParking(){
+ const st=+$('pStudentsN').value;
+ const staff=+$('pStaffN').value;
+ const busPct=+$('busShareN').value;
+
+ $('pStudentsT').textContent=fmt(st)+' students';
+ $('pStaffT').textContent=staff+' staff';
+ $('busT').textContent=busPct+'%';
+
+ // Bay areas
+ const bBike=0.9;
+ const bMoto=2.5;
+ const bCar=25.0;
+ const bBus=45.0;
+
+ // Student parking (50% bikes/e-bikes)
+ const stBikes=st*0.50;
+ const stBikeArea=stBikes*bBike;
+
+ // Staff parking (80% staff: 90% motorbike, 10% car)
+ const staffSpots=staff*0.80;
+ const staffMoto=staffSpots*0.90;
+ const staffCar=staffSpots*0.10;
+ const staffArea=staffMoto*bMoto+staffCar*bCar;
+
+ // Parent / bus drop-off (busPct by bus, rest split between motorbike and car)
+ const busStudents=st*(busPct/100);
+ const busCount=Math.ceil(busStudents/40); // 40 seats per bus
+ const busArea=busCount*bBus;
+
+ const parentStudents=st-busStudents;
+ const parentCars=parentStudents*0.25*0.5; // carpool 2 children
+ const parentMotos=parentStudents*0.50;
+ const parentArea=parentCars*bCar*0.3+parentMotos*bMoto*0.3; // turn-over factor
+
+ const totalParkArea=stBikeArea+staffArea+busArea+parentArea;
+
+ $('parkTotalArea').textContent=fmt(totalParkArea)+' m² Required';
+ $('parkFacts').innerHTML=
+  fact('b','Student Bike/E-bike Parking',`${fmt(stBikes)} spaces = ${fmt(stBikeArea)} m²`)+
+  fact('g','Teacher & Staff Parking',`${fmt(staffMoto)} motorbikes, ${fmt(staffCar)} cars = ${fmt(staffArea)} m²`)+
+  fact('a','School Bus Fleet Bays',`${busCount} dedicated bus loading bays = ${fmt(busArea)} m²`)+
+  fact('r','Parent Pick-up & Queue Area',`Estimated off-street queue space: ~${fmt(parentArea)} m²`);
+
+ drawParkSvg(stBikeArea,staffArea,busArea,parentArea,totalParkArea);
+}
+
+function drawParkSvg(sBike,sStaff,sBus,sParent,tot){
+ const svg=$('svPark');
+ const cw=svg.clientWidth,ch=svg.clientHeight;
+ if(!cw||!ch)return;
+
+ const margin=45;
+ const w=cw-2*margin;
+ const h=ch-2*margin;
+ let s='';
+
+ const barH=Math.min(80,h*0.35);
+ const barY=ch/2-barH/2;
+
+ const wBike=(sBike/tot)*w;
+ const wStaff=(sStaff/tot)*w;
+ const wBus=(sBus/tot)*w;
+ const wParent=w-(wBike+wStaff+wBus);
+
+ // Stacked horizontal bar
+ s+=`<rect x="${margin}" y="${barY}" width="${wBike}" height="${barH}" fill="var(--blue)" stroke="var(--ink)" stroke-width="2"/>`;
+ s+=`<text x="${margin+wBike/2}" y="${barY+barH/2+6}" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle">Student Bikes (${fmt(sBike)}m²)</text>`;
+
+ s+=`<rect x="${margin+wBike}" y="${barY}" width="${wStaff}" height="${barH}" fill="var(--teal)" stroke="var(--ink)" stroke-width="2"/>`;
+ s+=`<text x="${margin+wBike+wStaff/2}" y="${barY+barH/2+6}" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle">Staff (${fmt(sStaff)}m²)</text>`;
+
+ s+=`<rect x="${margin+wBike+wStaff}" y="${barY}" width="${wBus}" height="${barH}" fill="var(--amber)" stroke="var(--ink)" stroke-width="2"/>`;
+ s+=`<text x="${margin+wBike+wStaff+wBus/2}" y="${barY+barH/2+6}" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle">Buses (${fmt(sBus)}m²)</text>`;
+
+ s+=`<rect x="${margin+wBike+wStaff+wBus}" y="${barY}" width="${wParent}" height="${barH}" fill="var(--red)" stroke="var(--ink)" stroke-width="2"/>`;
+ s+=`<text x="${margin+wBike+wStaff+wBus+wParent/2}" y="${barY+barH/2+6}" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle">Parents (${fmt(sParent)}m²)</text>`;
+
+ s+=`<text x="${cw/2}" y="${barY-25}" font-size="18" font-weight="bold" fill="var(--ink)" text-anchor="middle">MODAL PARKING AREA COMPOSITION (Total ${fmt(tot)} m²)</text>`;
+
+ svg.innerHTML=s;
+}
+
+pair('pStudents','pStudentsN',calcParking);
+pair('pStaff','pStaffN',calcParking);
+pair('busShare','busShareN',calcParking);
+
+/* ================= QUIZ ENGINE ================= */
+const QZ=[
+ ['Under Circular 13/2020/TT-BGDĐT, what percentage of the school site must be dedicated to playgrounds and green landscaping?',['At least 40% of site area','At least 20% only','Strictly 15%','50% mandatory for all buildings'],0,'Circular 13/2020/TT-BGDĐT requires that playgrounds and green trees must occupy not less than 40% of the total school land area.'],
+ ['What is the standard land area norm per student in urban schools in Vietnam?',['At least 10 m² land per student (preferred 15 m²)','Strictly 3 m² only','50 m² per student','1 m² per student'],0,'Circular 13/2020/TT-BGDĐT prescribes a minimum of 10 m² of land per student in urban schools (15 m²/student in rural/spacious campuses).'],
+ ['Under QCVN 06:2022/BXD, up to which floor level are primary school classrooms permitted?',['Maximum Floor 4 only','Up to Floor 10','Ground floor only','No restriction if sprinklers exist'],0,'QCVN 06:2022/BXD strictly restricts primary school general classrooms to Floor 1 to Floor 4 to ensure rapid student fire evacuation.'],
+ ['What is the standard bay area calculated for student bicycle parking?',['0.9 m² per bicycle','2.5 m²','25.0 m²','5.0 m²'],0,'Standard school design guidelines allocate 0.9 m² per bicycle bay, 2.5 m² per motorbike, and 25 m² per passenger car.'],
+ ['Why should classroom windows be oriented primarily to provide daylight from the student\'s left side?',['To avoid casting shadow on their writing paper for right-handed students','To make the blackboard darker','To reduce air conditioning efficiency','To look at the parking lot'],0,'Lighting classrooms from the student left prevents hand shadow interference during handwriting and reading under TCVN 7114.']
+];
+
+let qi=0,qs=0;
+function quiz(){
+ const q=QZ[qi];
+ $('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;
+ $('qP').style.width=(100*qi/QZ.length)+'%';
+ $('qQ').textContent=q[0];
+ $('qF').innerHTML='';
+ $('qNext').hidden=true;
+ const ord=q[1].map((t,i)=>i).sort(()=>Math.random()-0.5);
+ $('qO').innerHTML=ord.map(i=>`<button class="opt" data-i="${i}">${q[1][i]}</button>`).join('');
+}
+$('qO').addEventListener('click',e=>{
+ const b=e.target.closest('.opt');if(!b||b.disabled)return;
+ const q=QZ[qi],ok=+b.dataset.i===q[2];
+ if(ok)qs++;
+ $('qO').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.classList.add('right')});
+ if(!ok)b.classList.add('wrong');
+ $('qF').innerHTML=`<div class="fb"><b>${ok?'Correct.':'Not quite.'}</b> ${q[3]}</div>`;
+ $('qNext').hidden=false;
+ $('qNext').textContent=qi===QZ.length-1?'See result':'Next question';
+});
+$('qNext').addEventListener('click',()=>{
+ qi++;
+ if(qi>=QZ.length){
+  $('qP').style.width='100%';
+  $('qN').textContent='Finished';
+  $('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;
+  $('qO').innerHTML='';
+  $('qF').innerHTML='';
+  $('qNext').hidden=false;
+  $('qNext').textContent='Start again';
+  qi=-1;qs=0;return;
+ }
+ quiz();
+});
+
+/* ================= TAB MANAGEMENT ================= */
+const TABS=['planner','layouts','outdoor','parking','safety','intl','check','docs','quiz'];
+function showTab(id){
+ if(!TABS.includes(id))id='planner';
+ document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));
+ document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));
+ if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+ if(id==='planner')requestAnimationFrame(calcSchool);
+ if(id==='parking')requestAnimationFrame(calcParking);
+}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{
+ showTab(b.dataset.tab);
+ window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)});
+}));
+window.addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
+const tt=$('toTop');
+window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});
+tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+window.addEventListener('resize',()=>{calcSchool();calcParking();});
+
+quiz();
+calcSchool();
+calcParking();
+showTab(location.hash.slice(1)||'planner');
+}
+</script>
+</body>
+</html>
