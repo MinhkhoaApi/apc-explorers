@@ -1,6 +1,28 @@
 /* APC explorers: end-of-tab navigation shared by every page (see STYLE.md).
    After each tab: "Next" card with a teaser of the next tab, Back to top, All topics.
    On the last tab, "Next" points to the next topic page in the series. */
+/* Inside a frame (Google Sites embed): the page becomes a fixed-height app. <body> is the scroll box and fills the frame exactly,
+   so any amount of content stays reachable however tall the frame was set, even when the frame itself cannot scroll.
+   Window scrolling calls and scroll events of the page scripts are routed to that box. */
+(function(){
+if(window.self===window.top||document.documentElement.classList.contains('apcframe'))return;
+var de=document.documentElement,B=document.body;if(!B)return;
+de.classList.add('apcframe');
+var st=document.createElement('style');st.id='apc-frame';st.textContent=
+'html.apcframe{height:100%;overflow:hidden;scroll-padding-top:0}'+
+'html.apcframe body{height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scroll-padding-top:80px;box-sizing:border-box}';
+document.head.appendChild(st);
+function opt(a,b,rel){var o=(a&&typeof a==='object')?{top:a.top,left:a.left,behavior:a.behavior}:{left:a,top:b};
+ if(rel){o.top=(o.top||0)+B.scrollTop;o.left=(o.left||0)+B.scrollLeft}if(o.top==null)o.top=B.scrollTop;if(o.left==null)o.left=B.scrollLeft;return o}
+window.scrollTo=window.scroll=function(a,b){B.scrollTo(opt(a,b))};
+window.scrollBy=function(a,b){B.scrollTo(opt(a,b,true))};
+function g(n,f){try{Object.defineProperty(window,n,{configurable:true,get:f,set:function(){}})}catch(e){}}
+g('scrollY',function(){return B.scrollTop});g('pageYOffset',function(){return B.scrollTop});
+g('scrollX',function(){return B.scrollLeft});g('pageXOffset',function(){return B.scrollLeft});
+B.addEventListener('scroll',function(){window.dispatchEvent(new Event('scroll'))},{passive:true});
+/* reopen the #section named in the link inside the scroll box */
+if(location.hash){var t=document.getElementById(location.hash.slice(1));if(t)setTimeout(function(){t.scrollIntoView()},60)}
+})();
 (function(){
 var PAGES=[["guidelines", "Project execution guidelines"], ["architecture-design", "Architecture design"], ["setback", "Vietnam building setback"], ["density", "Vietnam building density"], ["far", "Vietnam flexible FAR"], ["ventilation", "Natural ventilation and orientation"], ["components", "Building components"], ["unit-design", "Vietnam apartment unit"], ["kitchen", "Kitchen design"], ["lowrise", "Vietnam low-rise building"], ["bathroom", "Toilet and bathroom design"], ["siteplan", "Site plan and site analysis"], ["parking", "Parking design"], ["masterplan", "Urban master planning"], ["basement", "Basement design"], ["fire", "Fire protection design"], ["refuge-room", "Refuge floor and refuge area"], ["lighting", "Architectural lighting design"], ["acoustics", "Architectural acoustics"], ["architecture-styles", "Architectural styles"], ["highrise", "High-rise residential"], ["amenities", "Amenities design"], ["materials", "Architectural materials"], ["landscape-utilities", "Landscape utilities"], ["landscape", "Landscape design"], ["landscape-elements", "Landscape elements"], ["green-roof", "Green roof design"], ["garden", "Garden types"], ["plants", "Plants and trees"], ["water-features", "Water features"], ["facades", "Facade design"], ["overhang", "Door and window overhang"], ["thermal", "Building thermal transfer & envelope design"], ["heat-transfer", "Heat transfer in buildings"], ["windows", "Window design"], ["microclimate", "Microclimate design"], ["sustainable", "Sustainable architecture & green building"], ["sustainable-design", "Sustainable design"], ["office", "Office building design"], ["podium", "Podium design"], ["resort", "Resort design"], ["space", "Architectural space"], ["retail", "Retail"], ["hospital", "Hospital building design & healthcare architecture"], ["education", "Education & school building design"], ["social-housing", "Social housing & high-density residential design"], ["staircase", "Staircase design and fire exit stairs"], ["elevator", "Elevator design guide"]];
 var nav=document.querySelector('nav.tabs');if(!nav)return;
@@ -21,7 +43,7 @@ document.head.appendChild(st);
 function teaser(sec){if(!sec)return'';var p=sec.querySelector('p.lead')||sec.querySelector('p');var t=p?p.textContent.replace(/\s+/g,' ').trim():'';return t.length>130?t.slice(0,127).replace(/\s+\S*$/,'')+'…':t}
 function lab(b){return b.textContent.replace(/\s+/g,' ').trim()}
 var bar;
-function canScroll(){return document.documentElement.scrollHeight>window.innerHeight+4}
+function canScroll(){var e=document.documentElement.classList.contains('apcframe')?document.body:document.documentElement;return e.scrollHeight>e.clientHeight+4}
 function toSec(id,smooth){var s=document.getElementById(id);if(!s)return;var h=s.querySelector('.apchead')||s;var off=(bar&&bar.offsetHeight||0)+8;var y=h.getBoundingClientRect().top+window.pageYOffset-off;window.scrollTo({top:Math.max(0,y),behavior:smooth?'smooth':'auto'})}
 function go(b,from){
  /* Embedded in a frame sized to the whole page (no inner scroll): keep the finished section and open the next one right below it, so reading continues where the eye already is. */
