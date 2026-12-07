@@ -112,6 +112,24 @@ h2.sub{font-size:30px;margin:34px 0 10px}
 .sib{font-size:20px;margin:14px 0 0}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:normal}.stack td:empty{display:none}}
 .big.sm{font-size:clamp(34px,3vw,48px);white-space:normal}
+/* education additions */
+.dgw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--paper);margin-top:12px}
+.dgw>svg{display:block;width:100%;min-width:680px;height:auto}
+.dgcap{font-size:19px;color:var(--mute);margin:8px 0 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:22px;margin-top:16px}
+.gbar{display:flex;height:46px;border-radius:8px;overflow:hidden;border:1px solid var(--line);margin:10px 0 6px}
+.gbar div{display:flex;align-items:center;justify-content:center;color:#fff;font:bold 16px Arial,sans-serif;white-space:nowrap;overflow:hidden}
+.sched td,.sched th{font-size:19px;padding:8px 10px}.sched td:first-child,.sched th:first-child{text-align:left}
+.sched td.n{text-align:right;font-variant-numeric:tabular-nums}
+.sched tr.grp th{background:var(--bluebg);color:var(--ink);text-align:left;font-size:19px}
+.sched tr.tot td{font-weight:bold;background:var(--paper)}
+.sched small{color:var(--mute);font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin:14px 0}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.kpi b{display:block;font-size:16px;color:var(--mute);font-weight:normal}
+.kpi span{font-size:32px;font-weight:bold;line-height:1.15}
+.kpi small{display:block;font-size:15px;color:var(--mute)}
+.fig.tall{height:clamp(420px,64vh,680px)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -121,7 +139,9 @@ h2.sub{font-size:30px;margin:34px 0 10px}
   <h1>Education &amp; school building design explorer</h1>
   <p>Plan modern, safe, inclusive, and future-ready educational facilities. Calculate school land norms, maximum student enrollment by land area and classroom counts, verify 40% playground &amp; green space allocation, configure flexible learning layouts, balance modal transport parking (bicycles, motorbikes, school buses, cars), and benchmark against Vietnamese standards Circular 13/2020/TT-BGDĐT, TCVN 8793, TCVN 8794, QCVN 06:2022/BXD, and QCVN 10:2024/BXD.</p>
   <div class="chips">
-   <span class="chip">Circular 13/2020/TT-BGDĐT Standards on School Facilities</span>
+   <span class="chip">Circular 13/2020/TT-BGDĐT, amended by TT 23/2024 (from 31 Jan 2025)</span>
+   <span class="chip">TT 14/2020 subject rooms (amended 2025)</span>
+   <span class="chip">TCVN 3907:2011 Preschool Design</span>
    <span class="chip">TCVN 8793:2011 Primary School Design</span>
    <span class="chip">TCVN 8794:2011 Secondary School Design</span>
    <span class="chip">Playground &amp; Green Buffer &ge;40% of Site Area</span>
@@ -132,7 +152,10 @@ h2.sub{font-size:30px;margin:34px 0 10px}
 </header>
 
 <nav class="tabs" role="tablist" aria-label="Sections">
- <button role="tab" data-tab="planner" aria-selected="true">Site &amp; capacity planner</button>
+ <button role="tab" data-tab="program" aria-selected="true">Program calculator</button>
+ <button role="tab" data-tab="planner" aria-selected="false">Site &amp; capacity planner</button>
+ <button role="tab" data-tab="drawings" aria-selected="false">Layout drawings</button>
+ <button role="tab" data-tab="diagrams" aria-selected="false">Design diagrams</button>
  <button role="tab" data-tab="layouts" aria-selected="false">Classroom layouts</button>
  <button role="tab" data-tab="outdoor" aria-selected="false">Playgrounds &amp; sports</button>
  <button role="tab" data-tab="parking" aria-selected="false">Parking &amp; traffic flow</button>
@@ -146,7 +169,82 @@ h2.sub{font-size:30px;margin:34px 0 10px}
 <main class="wrap">
 
 <!-- ============ TAB 1: SITE & CAPACITY PLANNER ============ -->
-<section class="tab on" id="planner" role="tabpanel">
+
+<!-- ============ NEW TAB: SCHOOL PROGRAM CALCULATOR ============ -->
+<section class="tab" id="program" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig tall" id="figProg"><svg id="svProg" role="img" aria-label="To-scale test fit of the school site: classroom blocks, schoolyard, sports field, green buffer, internal road and drop-off bay, sized from the room schedule"></svg></div>
+   <div class="legend">
+    <span><b style="background:var(--blue)"></b>Teaching &amp; support blocks (footprint)</span>
+    <span><b style="background:var(--amber)"></b>Admin / multipurpose hall</span>
+    <span><b style="background:var(--okbg);border:2px solid var(--ok)"></b>Schoolyard &amp; play yards</span>
+    <span><b style="background:var(--tealbg);border:2px solid var(--teal)"></b>Sports field &amp; track</span>
+    <span><b style="background:var(--ok)"></b>Green buffer &amp; gardens</span>
+    <span><b style="background:var(--soil)"></b>Internal road, parking, drop-off</span>
+   </div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>School level (cấp học)</label>
+    <div class="seg" id="pgLevel"><button data-v="mn" aria-pressed="false">Mầm non</button><button data-v="th" aria-pressed="true">Tiểu học</button><button data-v="thcs" aria-pressed="false">THCS</button><button data-v="thpt" aria-pressed="false">THPT</button></div>
+   </div>
+   <div class="ctl"><label>Size the school from</label>
+    <div class="seg" id="pgMode"><button data-v="st" aria-pressed="true">Student count</button><button data-v="pop" aria-pressed="false">Catchment population</button></div>
+   </div>
+   <div class="ctl" id="pgStBox"><label for="pgSt">Students (học sinh / trẻ) <span id="pgStT">1,050</span></label>
+    <div class="row"><input type="range" id="pgSt" min="100" max="2500" step="10" value="1050"><input type="number" id="pgStN" min="100" max="2500" step="10" value="1050"></div>
+   </div>
+   <div class="ctl" id="pgPopBox" hidden><label for="pgPop">Residents served <span id="pgPopT">16,000</span></label>
+    <div class="row"><input type="range" id="pgPop" min="2000" max="60000" step="500" value="16000"><input type="number" id="pgPopN" min="2000" max="60000" step="500" value="16000"></div>
+    <div class="why" id="pgPopNote"></div>
+   </div>
+   <div class="ctl"><label for="pgCs">Students per class <span id="pgCsT">35</span></label>
+    <div class="row"><input type="range" id="pgCs" min="15" max="45" step="1" value="35"><input type="number" id="pgCsN" min="15" max="45" step="1" value="35"></div>
+   </div>
+   <div class="ctl"><label>Location (land norm, TT 23/2024)</label>
+    <div class="seg" id="pgArea"><button data-v="u" aria-pressed="true">Urban type III+</button><button data-v="o" aria-pressed="false">Other areas</button></div>
+   </div>
+   <div class="ctl"><label for="pgFl">Floors of teaching blocks <span id="pgFlT">4</span></label>
+    <div class="row"><input type="range" id="pgFl" min="1" max="5" step="1" value="4"><input type="number" id="pgFlN" min="1" max="5" step="1" value="4"></div>
+   </div>
+   <div class="ctl"><label>Meals on site (bán trú)</label>
+    <div class="seg" id="pgSemi"><button data-v="1" aria-pressed="true">Semi-boarding</button><button data-v="0" aria-pressed="false">No canteen</button></div>
+   </div>
+   <div class="ctl" id="pgHrBox" hidden><label>Classrooms per class (THCS/THPT)</label>
+    <div class="seg" id="pgHr"><button data-v="1" aria-pressed="true">1.0 (home rooms)</button><button data-v="0.6" aria-pressed="false">0.6 (statutory minimum)</button></div>
+   </div>
+   <div class="ctl"><label>Corridors, stairs &amp; walls</label>
+    <div class="seg" id="pgCirc"><button data-v="0.25" aria-pressed="false">+25% double-loaded</button><button data-v="0.35" aria-pressed="true">+35% single-loaded</button><button data-v="0.45" aria-pressed="false">+45% galleries</button></div>
+   </div>
+   <div class="ctl"><label for="pgSite">Site you have (m², 0 = size it for me) <span id="pgSiteT">0</span></label>
+    <div class="row"><input type="range" id="pgSite" min="0" max="40000" step="250" value="0"><input type="number" id="pgSiteN" min="0" max="40000" step="250" value="0"></div>
+   </div>
+   <div class="result">
+    <div class="why">Minimum site area to fit this program</div>
+    <div class="big sm" id="pgBig">–</div>
+    <div class="verdict" id="pgVerdict"></div>
+    <ul class="chk" id="pgChk"></ul>
+   </div>
+  </div>
+  <div class="ta">
+   <h2 class="sub">Program summary</h2>
+   <div class="kpis" id="pgKpi"></div>
+   <h3>Gross floor area by group</h3>
+   <div class="gbar" id="pgBar"></div>
+   <div class="legend" id="pgBarLg"></div>
+   <h2 class="sub">Room schedule (bảng tính diện tích)</h2>
+   <p class="lead">Every row is a net usable area from the norm shown. Quantities follow the full program a new school would build (TT 13/2020/TT-BGDĐT as amended by TT 23/2024/TT-BGDĐT, subject rooms per TT 14/2020/TT-BGDĐT as amended in 2025, plus TCVN 3907 / 8793 / 8794:2011). Rows marked <span class="flag" style="margin:0">Verify</span> use a design-practice figure or a 2025 draft standard, so check them against the brief and the local Department of Education before you commit.</p>
+   <div class="scroll"><table class="sched stack" id="pgTbl"></table></div>
+   <div class="terms">
+    <div class="term"><h3>How the site is sized</h3><p>The site must pass three tests at once: the <b>land norm per student</b> (TT 23/2024), a <b>building footprint &le; 40%</b> of the site, and <b>yards + sports &le; the &ge;40% open share</b> (TCVN 8793 / 8794). The largest of the three governs and is shown above.</p></div>
+    <div class="term"><h3>Class count &amp; school scale</h3><p>Classes = students &divide; class size, rounded up. TT 23/2024 scale limits: Mầm non 9–30 groups, Tiểu học 10–40 classes, THPT 15–50 classes. THCS uses 8–45 from the 2025 draft TCVN. Class caps: Tiểu học 35, THCS/THPT 45, Mẫu giáo 25–35 by age.</p></div>
+    <div class="term"><h3>Teachers &amp; staff</h3><p>Teacher ratios per class: Mầm non 2.2 (mẫu giáo, full day), Tiểu học 1.5, THCS 1.9, THPT 2.25 <span class="flag">Verify</span>. They drive the meeting room, staff toilets, staff parking and canteen seats.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="tab" id="planner" role="tabpanel">
  <div class="calc">
   <div class="fa">
    <div class="fig" id="figSchool"><svg id="svSchool" role="img" aria-label="To-scale educational campus zoning layout showing academic block, playground, sports fields, green buffer and separate drop-off zones"></svg></div>
@@ -194,6 +292,296 @@ h2.sub{font-size:30px;margin:34px 0 10px}
    </div>
   </div>
  </div>
+</section>
+
+
+<!-- ============ NEW TAB: LAYOUT DRAWINGS ============ -->
+<section class="tab" id="drawings" role="tabpanel">
+ <p class="lead">Plans drawn to scale from the norms. Change the inputs and the room, furniture, dimensions and checks redraw. Grid squares are 1 m.</p>
+
+ <h2 class="sub">1. General classroom plan</h2>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figCls"><svg id="svCls" role="img" aria-label="Classroom floor plan to scale with desks, board, doors, windows on the students' left and the corridor, with dimension lines"></svg></div>
+   <div class="legend">
+    <span><b style="background:var(--bldg);border:2px solid var(--ink)"></b>Desks &amp; chairs</span>
+    <span><b style="background:var(--blue)"></b>Windows (main light on students' left)</span>
+    <span><b style="background:var(--red)"></b>Doors, 1.0 m, opening outward</span>
+    <span><i style="border-color:var(--amber)"></i>Sightline limit from the board</span>
+   </div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>Level</label>
+    <div class="seg" id="clLevel"><button data-v="th" aria-pressed="true">Tiểu học</button><button data-v="tr" aria-pressed="false">THCS / THPT</button></div>
+   </div>
+   <div class="ctl"><label for="clSt">Students in the room <span id="clStT">35</span></label>
+    <div class="row"><input type="range" id="clSt" min="20" max="45" step="1" value="35"><input type="number" id="clStN" min="20" max="45" step="1" value="35"></div>
+   </div>
+   <div class="ctl"><label>Furniture layout</label>
+    <div class="seg" id="clLay"><button data-v="rows" aria-pressed="true">Rows</button><button data-v="pods" aria-pressed="false">Group pods</button><button data-v="u" aria-pressed="false">U-shape</button></div>
+   </div>
+   <div class="ctl"><label>Room width (perpendicular to corridor)</label>
+    <div class="seg" id="clW"><button data-v="6.6" aria-pressed="false">6.6 m</button><button data-v="7.2" aria-pressed="true">7.2 m</button><button data-v="7.8" aria-pressed="false">7.8 m</button></div>
+   </div>
+   <div class="result">
+    <div class="why">Room size drawn</div>
+    <div class="big sm" id="clBig">–</div>
+    <ul class="chk" id="clChk"></ul>
+   </div>
+  </div>
+ </div>
+
+ <h2 class="sub">2. Preschool group unit (nhóm / lớp mầm non)</h2>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figMn"><svg id="svMn" role="img" aria-label="Preschool group unit plan to scale: activity room, sleeping room, toilet, storage and play veranda"></svg></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label>Group type</label>
+    <div class="seg" id="mnAge"><button data-v="nt" aria-pressed="false">Nhà trẻ (&lt;3 y)</button><button data-v="mg" aria-pressed="true">Mẫu giáo (3–6 y)</button></div>
+   </div>
+   <div class="ctl"><label for="mnN">Children in the group <span id="mnNT">30</span></label>
+    <div class="row"><input type="range" id="mnN" min="10" max="35" step="1" value="30"><input type="number" id="mnNN" min="10" max="35" step="1" value="30"></div>
+   </div>
+   <div class="ctl"><label>Activity and sleep</label>
+    <div class="seg" id="mnComb"><button data-v="0" aria-pressed="true">Separate rooms</button><button data-v="1" aria-pressed="false">Shared room</button></div>
+   </div>
+   <div class="result">
+    <div class="why">Unit net area</div>
+    <div class="big sm" id="mnBig">–</div>
+    <div class="facts" id="mnFacts"></div>
+   </div>
+  </div>
+ </div>
+
+ <h2 class="sub">3. Typical floor of a classroom block</h2>
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figBlk"><svg id="svBlk" role="img" aria-label="Typical floor plan of a single-loaded classroom block with stair cores, toilets and corridor"></svg></div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="bkN">Classrooms per floor <span id="bkNT">6</span></label>
+    <div class="row"><input type="range" id="bkN" min="3" max="12" step="1" value="6"><input type="number" id="bkNN" min="3" max="12" step="1" value="6"></div>
+   </div>
+   <div class="ctl"><label>Corridor type</label>
+    <div class="seg" id="bkType"><button data-v="s" aria-pressed="true">Single-loaded (open gallery)</button><button data-v="d" aria-pressed="false">Double-loaded</button></div>
+   </div>
+   <div class="ctl"><label for="bkStu">Students per classroom <span id="bkStuT">35</span></label>
+    <div class="row"><input type="range" id="bkStu" min="20" max="45" step="1" value="35"><input type="number" id="bkStuN" min="20" max="45" step="1" value="35"></div>
+   </div>
+   <div class="result">
+    <div class="why">Block dimensions</div>
+    <div class="big sm" id="bkBig">–</div>
+    <ul class="chk" id="bkChk"></ul>
+   </div>
+  </div>
+ </div>
+
+ <h2 class="sub">4. Classroom cross-section: daylight, air and heights</h2>
+ <div class="dgw"><svg viewBox="-90 0 1090 470" role="img" aria-label="Cross-section through a single-loaded classroom block showing clear height, window sills, corridor, sun shading and cross ventilation">
+  <defs><marker id="arA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--blue)"/></marker>
+  <marker id="arS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--amber)"/></marker>
+  <marker id="dm" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,5L10,5M5,0L5,10" stroke="var(--ink)" stroke-width="2"/></marker></defs>
+  <rect x="0" y="400" width="1000" height="70" fill="var(--soil)" opacity=".35"/>
+  <!-- floor slabs -->
+  <rect x="150" y="390" width="640" height="12" fill="var(--ink)"/>
+  <rect x="150" y="190" width="640" height="12" fill="var(--ink)"/>
+  <rect x="130" y="40" width="680" height="14" fill="var(--ink)"/>
+  <!-- walls: north (left) wall with windows; corridor wall -->
+  <rect x="150" y="202" width="10" height="188" fill="var(--ink)"/>
+  <rect x="150" y="54" width="10" height="136" fill="var(--ink)"/>
+  <rect x="150" y="250" width="10" height="100" fill="var(--blue)"/>
+  <rect x="150" y="98" width="10" height="70" fill="var(--blue)"/>
+  <rect x="610" y="202" width="10" height="188" fill="var(--ink)"/>
+  <rect x="610" y="54" width="10" height="136" fill="var(--ink)"/>
+  <rect x="610" y="345" width="10" height="45" fill="var(--paper)"/><rect x="610" y="215" width="10" height="35" fill="var(--blue)"/>
+  <rect x="610" y="70" width="10" height="35" fill="var(--blue)"/>
+  <!-- corridor & railing -->
+  <line x1="790" y1="390" x2="790" y2="345" stroke="var(--ink)" stroke-width="4"/><line x1="790" y1="190" x2="790" y2="145" stroke="var(--ink)" stroke-width="4"/>
+  <rect x="790" y="40" width="70" height="10" fill="var(--ink)"/>
+  <!-- overhang/louvres north -->
+  <rect x="100" y="240" width="50" height="8" fill="var(--ink)"/><rect x="100" y="90" width="50" height="8" fill="var(--ink)"/>
+  <!-- desks -->
+  <g fill="var(--bldg)" stroke="var(--ink)" stroke-width="1.5"><rect x="220" y="360" width="50" height="8"/><rect x="310" y="360" width="50" height="8"/><rect x="400" y="360" width="50" height="8"/><rect x="490" y="360" width="50" height="8"/></g>
+  <g fill="var(--ink)" opacity=".75"><circle cx="245" cy="335" r="9"/><circle cx="335" cy="335" r="9"/><circle cx="425" cy="335" r="9"/><circle cx="515" cy="335" r="9"/></g>
+  <!-- ventilation -->
+  <path d="M40,300 C200,290 400,310 600,290 S760,250 900,240" fill="none" stroke="var(--blue)" stroke-width="3" stroke-dasharray="10 6" marker-end="url(#arA)"/>
+  <path d="M40,150 C200,140 400,160 600,140 S760,100 900,90" fill="none" stroke="var(--blue)" stroke-width="3" stroke-dasharray="10 6" marker-end="url(#arA)"/>
+  <!-- sun -->
+  <circle cx="960" cy="100" r="18" fill="var(--amber)" opacity=".85"/>
+  <line x1="945" y1="112" x2="875" y2="170" stroke="var(--amber)" stroke-width="3" marker-end="url(#arS)"/>
+  <!-- dims -->
+  <g stroke="var(--ink)" stroke-width="1.5" fill="none"><line x1="60" y1="202" x2="60" y2="390" marker-start="url(#dm)" marker-end="url(#dm)"/>
+  <line x1="160" y1="430" x2="610" y2="430" marker-start="url(#dm)" marker-end="url(#dm)"/><line x1="620" y1="430" x2="790" y2="430" marker-start="url(#dm)" marker-end="url(#dm)"/>
+  <line x1="175" y1="390" x2="175" y2="250" stroke-dasharray="4 3"/></g>
+  <g font-size="17" fill="var(--ink)" class="halo">
+   <text x="52" y="300" text-anchor="end" font-weight="bold">3.30–3.60 m</text><text x="52" y="320" text-anchor="end">clear height</text>
+   <text x="385" y="455" text-anchor="middle" font-weight="bold">Classroom 6.6–7.2 m (one-side daylight &le; 7.2 m)</text>
+   <text x="705" y="455" text-anchor="middle" font-weight="bold">Corridor &ge; 2.10 m</text>
+   <text x="185" y="300">sill height</text><text x="185" y="318">(TCVN: see note)</text>
+   <text x="805" y="335">railing &ge; 1.0 m,</text><text x="805" y="353">no climbable rails</text>
+   <text x="100" y="230">shading</text>
+   <text x="380" y="235" text-anchor="middle" fill="var(--blue)" font-weight="bold">cross-ventilation: low inlet, high outlet</text>
+   <text x="990" y="205" text-anchor="end" fill="var(--amber)" font-weight="bold">low sun: shade</text>
+   <text x="20" y="30" font-weight="bold">NORTH (students' left)</text><text x="980" y="30" text-anchor="end" font-weight="bold">SOUTH / corridor side</text>
+  </g>
+ </svg></div>
+ <p class="dgcap">North-facing main windows on the students' left give even light without glare. The corridor side gets high windows or vents for cross-ventilation; shading on the south and west. Heights and widths per TCVN 8793 / 8794 and TT 14/2020 (room height &ge; 3.30 m, or &ge; 2.80 m under a services ceiling). Sill heights differ between the 2011 standards and practice <span class="flag">Verify</span>.</p>
+</section>
+
+<!-- ============ NEW TAB: DESIGN DIAGRAMS ============ -->
+<section class="tab" id="diagrams" role="tabpanel">
+ <p class="lead">The design guidelines as diagrams: zoning and separated flows, orientation, which floor each age may use, block typologies and room adjacencies.</p>
+
+ <h2 class="sub">1. Site zoning &amp; separated flows</h2>
+ <div class="dgw"><svg viewBox="0 0 1000 620" role="img" aria-label="Site zoning diagram with gate set back from the street, drop-off bay, separated pedestrian, vehicle and service flows, quiet and noisy zones, and buffer distances">
+  <defs>
+   <marker id="aP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--ok)"/></marker>
+   <marker id="aV" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--red)"/></marker>
+   <marker id="aS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--purp)"/></marker>
+  </defs>
+  <rect x="0" y="560" width="1000" height="60" fill="var(--road)"/>
+  <text x="500" y="597" text-anchor="middle" fill="#fff" font-size="18" font-weight="bold">MAIN STREET</text>
+  <rect x="40" y="30" width="920" height="510" rx="6" fill="var(--okbg)" stroke="var(--ink)" stroke-width="3"/>
+  <rect x="70" y="60" width="860" height="450" fill="var(--paper)" stroke="var(--ok)" stroke-width="2" stroke-dasharray="8 5"/>
+  <text x="80" y="52" font-size="15" fill="var(--ok)" font-weight="bold">green buffer &amp; fence &ge; 1.5 m all round</text>
+  <!-- teaching blocks (quiet) -->
+  <rect x="100" y="85" width="480" height="70" fill="var(--bldg)" stroke="var(--ink)" stroke-width="2"/>
+  <rect x="100" y="155" width="70" height="180" fill="var(--bldg)" stroke="var(--ink)" stroke-width="2"/>
+  <text x="340" y="118" text-anchor="middle" font-size="18" font-weight="bold" fill="var(--ink)">QUIET ZONE: classroom blocks</text>
+  <text x="340" y="140" text-anchor="middle" font-size="15" fill="var(--ink)">long axis E–W, windows N &amp; S, away from the street</text>
+  <!-- subject rooms -->
+  <rect x="510" y="155" width="70" height="120" fill="var(--purpbg)" stroke="var(--purp)" stroke-width="2"/>
+  <text x="545" y="210" text-anchor="middle" font-size="14" fill="var(--purp)" font-weight="bold">labs</text>
+  <text x="545" y="228" text-anchor="middle" font-size="14" fill="var(--purp)">&amp; library</text>
+  <!-- yard -->
+  <rect x="190" y="175" width="300" height="160" rx="8" fill="var(--okbg)" stroke="var(--ok)" stroke-width="2"/>
+  <text x="340" y="250" text-anchor="middle" font-size="17" font-weight="bold" fill="var(--ok)">SCHOOLYARD</text>
+  <text x="340" y="270" text-anchor="middle" font-size="15" fill="var(--ok)">assembly, shaded play</text>
+  <!-- sports (noisy) -->
+  <rect x="640" y="85" width="270" height="250" rx="8" fill="var(--tealbg)" stroke="var(--teal)" stroke-width="2"/>
+  <ellipse cx="775" cy="210" rx="105" ry="90" fill="none" stroke="var(--teal)" stroke-width="2"/>
+  <text x="775" y="205" text-anchor="middle" font-size="17" font-weight="bold" fill="var(--teal)">ACTIVE ZONE</text>
+  <text x="775" y="225" text-anchor="middle" font-size="15" fill="var(--teal)">sports field &amp; track</text>
+  <line x1="580" y1="120" x2="640" y2="120" stroke="var(--ink)" stroke-width="1.5"/>
+  <text x="610" y="78" text-anchor="middle" font-size="14" fill="var(--ink)" class="halo">&ge; 15 m + trees</text>
+  <!-- admin & hall near gate -->
+  <rect x="100" y="370" width="230" height="90" fill="var(--amberbg)" stroke="var(--amber)" stroke-width="2"/>
+  <text x="215" y="410" text-anchor="middle" font-size="16" font-weight="bold" fill="var(--amber)">ADMIN, health room</text>
+  <text x="215" y="432" text-anchor="middle" font-size="14" fill="var(--amber)">visitors stop here</text>
+  <rect x="640" y="370" width="170" height="110" fill="var(--amberbg)" stroke="var(--amber)" stroke-width="2"/>
+  <text x="725" y="420" text-anchor="middle" font-size="16" font-weight="bold" fill="var(--amber)">MULTIPURPOSE</text>
+  <text x="725" y="440" text-anchor="middle" font-size="14" fill="var(--amber)">hall (after-hours use)</text>
+  <!-- kitchen/service -->
+  <rect x="830" y="370" width="80" height="110" fill="var(--redbg)" stroke="var(--red)" stroke-width="2"/>
+  <text x="870" y="420" text-anchor="middle" font-size="14" font-weight="bold" fill="var(--red)">kitchen</text>
+  <text x="870" y="438" text-anchor="middle" font-size="13" fill="var(--red)">waste &ge;25 m</text>
+  <!-- drop-off bay & gate -->
+  <rect x="360" y="505" width="250" height="55" fill="var(--soil)"/>
+  <text x="540" y="540" text-anchor="middle" font-size="14" font-weight="bold" fill="var(--ink)">drop-off bay</text>
+  <rect x="440" y="497" width="90" height="10" fill="var(--red)"/>
+  <!-- parking -->
+  <rect x="360" y="370" width="250" height="80" fill="var(--soil)" opacity=".7"/>
+  <text x="420" y="405" text-anchor="middle" font-size="15" font-weight="bold" fill="var(--ink)">bike &amp;</text><text x="420" y="425" text-anchor="middle" font-size="15" font-weight="bold" fill="var(--ink)">motorbikes</text><text x="555" y="415" text-anchor="middle" font-size="15" font-weight="bold" fill="var(--ink)">staff</text>
+  <!-- flows -->
+  <path d="M485,500 L485,345" stroke="var(--ok)" stroke-width="5" fill="none" marker-end="url(#aP)"/>
+  <path d="M300,585 C330,575 345,555 365,540" stroke="var(--red)" stroke-width="4" fill="none" stroke-dasharray="12 6" marker-end="url(#aV)"/>
+  <path d="M960,580 L960,520 L910,470" stroke="var(--purp)" stroke-width="4" fill="none" stroke-dasharray="4 5" marker-end="url(#aS)"/>
+  <g font-size="15" font-weight="bold" class="halo">
+   <text x="495" y="470" fill="var(--ok)">students on foot</text>
+   <text x="200" y="552" fill="var(--red)">cars queue off-street</text>
+   <text x="945" y="512" fill="var(--purp)" text-anchor="end">service gate</text>
+  </g>
+  <!-- north -->
+  <g transform="translate(965,75)"><circle r="20" fill="var(--bg)" stroke="var(--ink)"/><path d="M0,-16L7,8L0,3L-7,8z" fill="var(--red)"/><text y="-24" text-anchor="middle" font-size="15" font-weight="bold" fill="var(--ink)">N</text></g>
+ </svg></div>
+ <p class="dgcap">Rules drawn: building footprint &le; 40%, greenery + yards + sports &ge; 40%, internal roads &ge; 20% (TCVN 8793); sports grounds &ge; 15 m from classroom windows behind a tree belt; refuse point &ge; 25 m downwind of classrooms; gate set back to form a drop-off bay so parents queue inside the lot, not on the street; one pedestrian route that crosses no vehicle lane. A 2025 draft TCVN for secondary schools proposes &ge; 35% open and &ge; 25% roads <span class="flag">Verify</span>.</p>
+
+ <div class="grid2">
+  <div>
+   <h2 class="sub">2. Orientation &amp; climate</h2>
+   <div class="dgw"><svg viewBox="0 0 560 460" role="img" aria-label="Orientation diagram: classroom block long axis east-west, windows north and south, summer breeze from the south-east, winter monsoon from the north-east in the north, west sun blocked">
+    <defs><marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--blue)"/></marker>
+    <marker id="aW" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--purp)"/></marker>
+    <marker id="aSu" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--amber)"/></marker></defs>
+    <circle cx="280" cy="230" r="170" fill="none" stroke="var(--line)" stroke-width="2"/>
+    <g font-size="20" font-weight="bold" fill="var(--ink)" text-anchor="middle"><text x="280" y="48">N</text><text x="280" y="428">S</text><text x="92" y="237">W</text><text x="470" y="237">E</text></g>
+    <path d="M110,230 A170,120 0 0 1 450,230" fill="none" stroke="var(--amber)" stroke-width="2" stroke-dasharray="6 5" transform="rotate(180 280 230)"/>
+    <rect x="160" y="205" width="240" height="50" fill="var(--bldg)" stroke="var(--ink)" stroke-width="2"/>
+    <rect x="160" y="201" width="240" height="6" fill="var(--blue)"/><rect x="160" y="253" width="240" height="6" fill="var(--blue)"/>
+    <rect x="152" y="205" width="8" height="50" fill="var(--ink)"/><rect x="400" y="205" width="8" height="50" fill="var(--ink)"/>
+    <text x="280" y="236" text-anchor="middle" font-size="16" font-weight="bold" fill="var(--ink)">classrooms</text>
+    <path d="M420,410 L330,280" stroke="var(--blue)" stroke-width="4" marker-end="url(#aB)"/>
+    <path d="M440,70 L350,170" stroke="var(--purp)" stroke-width="4" stroke-dasharray="8 5" marker-end="url(#aW)"/>
+    <path d="M40,300 L140,245" stroke="var(--amber)" stroke-width="4" marker-end="url(#aSu)"/>
+    <g font-size="15" class="halo" font-weight="bold"><text x="555" y="445" text-anchor="end" fill="var(--blue)">summer breeze S–SE</text>
+    <text x="555" y="62" text-anchor="end" fill="var(--purp)">winter NE monsoon</text><text x="555" y="80" text-anchor="end" fill="var(--purp)">(North VN)</text>
+    <text x="20" y="330" fill="var(--amber)">hot west sun:</text><text x="20" y="348" fill="var(--amber)">blind gable wall</text></g>
+   </svg></div>
+   <p class="dgcap">Long axis east–west, windows north and south, gables (stairs, toilets, stores) to the west. Main light from the north or north-east on the students' left (TCVN 8793, 6.2.3).</p>
+  </div>
+  <div>
+   <h2 class="sub">3. Which floor for which age</h2>
+   <div class="dgw"><svg viewBox="0 0 560 460" role="img" aria-label="Stacking diagram showing permitted floors for nursery, kindergarten, primary and secondary students">
+    <g font-size="15" fill="var(--ink)">
+     <line x1="40" y1="410" x2="540" y2="410" stroke="var(--ink)" stroke-width="3"/>
+     <g fill="var(--mute)" text-anchor="end"><text x="34" y="390">F1</text><text x="34" y="320">F2</text><text x="34" y="250">F3</text><text x="34" y="180">F4</text><text x="34" y="110">F5</text></g>
+     <g stroke="var(--line)" stroke-dasharray="4 4"><line x1="40" y1="340" x2="540" y2="340"/><line x1="40" y1="270" x2="540" y2="270"/><line x1="40" y1="200" x2="540" y2="200"/><line x1="40" y1="130" x2="540" y2="130"/><line x1="40" y1="60" x2="540" y2="60"/></g>
+     <rect x="50" y="342" width="105" height="66" fill="var(--okbg)" stroke="var(--ok)" stroke-width="2"/>
+     <text x="102" y="372" text-anchor="middle" font-weight="bold" fill="var(--ok)">Nhà trẻ</text><text x="102" y="392" text-anchor="middle" fill="var(--ok)">ground only</text>
+     <rect x="170" y="202" width="105" height="206" fill="var(--okbg)" stroke="var(--ok)" stroke-width="2"/>
+     <text x="222" y="295" text-anchor="middle" font-weight="bold" fill="var(--ok)">Mẫu giáo</text><text x="222" y="315" text-anchor="middle" fill="var(--ok)">F1–F3</text>
+     <rect x="290" y="62" width="110" height="346" fill="var(--bluebg)" stroke="var(--blue)" stroke-width="2"/>
+     <text x="345" y="220" text-anchor="middle" font-weight="bold" fill="var(--blue)">Tiểu học</text><text x="345" y="240" text-anchor="middle" fill="var(--blue)">F1–F5</text>
+     <rect x="296" y="66" width="98" height="60" fill="var(--redbg)" stroke="var(--red)" stroke-dasharray="5 4"/>
+     <text x="345" y="92" text-anchor="middle" font-size="13" fill="var(--red)" font-weight="bold">no Grade 1</text><text x="345" y="110" text-anchor="middle" font-size="13" fill="var(--red)">on top floor</text>
+     <rect x="415" y="62" width="115" height="346" fill="var(--purpbg)" stroke="var(--purp)" stroke-width="2"/>
+     <text x="472" y="220" text-anchor="middle" font-weight="bold" fill="var(--purp)">THCS / THPT</text><text x="472" y="240" text-anchor="middle" fill="var(--purp)">F1–F5</text>
+     <text x="290" y="40" font-size="14" fill="var(--mute)">TT 23/2024: teaching blocks &le; 5 floors</text>
+    </g>
+   </svg></div>
+   <p class="dgcap">TT 23/2024/TT-BGDĐT (from 31 Jan 2025) lifts primary and secondary teaching blocks to 5 floors. The 2025 draft TCVN for secondary schools still says rooms used by students stay at or below floor 4, and preschool care blocks &le; 3 floors with nursery groups on the ground floor. Fire rules in QCVN 06:2022/BXD (F1.1 preschool, F4.1 schools) can lower these limits <span class="flag">Verify</span>.</p>
+  </div>
+ </div>
+
+ <h2 class="sub">4. Block typologies</h2>
+ <div class="dgw"><svg viewBox="0 0 1000 300" role="img" aria-label="Four school block typologies: linear bar, courtyard U, comb or finger blocks, and cluster">
+  <g font-size="17" font-weight="bold" fill="var(--ink)" text-anchor="middle">
+   <text x="125" y="285">Linear bar</text><text x="375" y="285">Courtyard (U / O)</text><text x="625" y="285">Comb / fingers</text><text x="875" y="285">Clusters</text></g>
+  <g fill="var(--bldg)" stroke="var(--ink)" stroke-width="2">
+   <rect x="30" y="110" width="190" height="40"/>
+   <rect x="280" y="40" width="190" height="40"/><rect x="280" y="80" width="40" height="150"/><rect x="430" y="80" width="40" height="150"/>
+   <rect x="530" y="40" width="190" height="34"/><rect x="540" y="74" width="34" height="150"/><rect x="608" y="74" width="34" height="150"/><rect x="676" y="74" width="34" height="150"/>
+   <rect x="790" y="40" width="70" height="70"/><rect x="890" y="40" width="70" height="70"/><rect x="790" y="150" width="70" height="70"/><rect x="890" y="150" width="70" height="70"/></g>
+  <g fill="var(--okbg)" stroke="var(--ok)"><rect x="325" y="85" width="100" height="140"/><rect x="580" y="80" width="24" height="140"/><rect x="648" y="80" width="24" height="140"/><rect x="860" y="110" width="30" height="40"/></g>
+  <g stroke="var(--amber)" stroke-width="3"><line x1="825" y1="110" x2="825" y2="150"/><line x1="925" y1="110" x2="925" y2="150"/><line x1="860" y1="75" x2="890" y2="75"/><line x1="860" y1="185" x2="890" y2="185"/></g>
+  <g font-size="14" fill="var(--mute)" text-anchor="middle">
+   <text x="125" y="185">best daylight &amp; breeze,</text><text x="125" y="203">long walks on big schools</text>
+   <text x="375" y="250">safe enclosed yard; watch</text><text x="375" y="266">corner rooms &amp; echo</text>
+   <text x="625" y="250">each wing its own garden;</text><text x="625" y="266">spine is the busy corridor</text>
+   <text x="875" y="250">age-group "houses"; suits</text><text x="875" y="266">preschool &amp; primary</text></g>
+ </svg></div>
+
+ <h2 class="sub">5. Room adjacencies</h2>
+ <div class="dgw"><svg viewBox="0 0 1000 440" role="img" aria-label="Bubble diagram of school functions: entrance, administration, classrooms, subject rooms, library, multipurpose hall, canteen and kitchen, schoolyard, sports field, health room, with strong and weak links">
+  <g stroke="var(--ink)" stroke-width="5" opacity=".6">
+   <line x1="140" y1="220" x2="320" y2="130"/><line x1="320" y1="130" x2="520" y2="210"/><line x1="520" y1="210" x2="700" y2="110"/><line x1="520" y1="210" x2="720" y2="300"/><line x1="520" y1="210" x2="520" y2="360"/><line x1="140" y1="220" x2="320" y2="330"/></g>
+  <g stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 6" opacity=".6">
+   <line x1="320" y1="130" x2="320" y2="330"/><line x1="720" y1="300" x2="880" y2="230"/><line x1="700" y1="110" x2="880" y2="230"/><line x1="320" y1="330" x2="520" y2="360"/><line x1="140" y1="220" x2="520" y2="360"/></g>
+  <g font-size="16" font-weight="bold" text-anchor="middle">
+   <circle cx="140" cy="220" r="62" fill="var(--soil)"/><text x="140" y="216" fill="var(--ink)">Entrance</text><text x="140" y="236" fill="var(--ink)">&amp; drop-off</text>
+   <circle cx="320" cy="130" r="62" fill="var(--amberbg)" stroke="var(--amber)" stroke-width="2"/><text x="320" y="126" fill="var(--amber)">Admin</text><text x="320" y="146" fill="var(--amber)">health room</text>
+   <circle cx="520" cy="210" r="80" fill="var(--okbg)" stroke="var(--ok)" stroke-width="2"/><text x="520" y="206" fill="var(--ok)">Schoolyard</text><text x="520" y="226" fill="var(--ok)">(the hub)</text>
+   <circle cx="700" cy="110" r="70" fill="var(--bluebg)" stroke="var(--blue)" stroke-width="2"/><text x="700" y="106" fill="var(--blue)">Classrooms</text><text x="700" y="126" fill="var(--blue)">by grade</text>
+   <circle cx="720" cy="300" r="62" fill="var(--purpbg)" stroke="var(--purp)" stroke-width="2"/><text x="720" y="296" fill="var(--purp)">Subject rooms</text><text x="720" y="316" fill="var(--purp)">+ prep rooms</text>
+   <circle cx="880" cy="230" r="55" fill="var(--purpbg)" stroke="var(--purp)" stroke-width="2"/><text x="880" y="235" fill="var(--purp)">Library</text>
+   <circle cx="320" cy="330" r="60" fill="var(--amberbg)" stroke="var(--amber)" stroke-width="2"/><text x="320" y="326" fill="var(--amber)">Multipurpose</text><text x="320" y="346" fill="var(--amber)">hall</text>
+   <circle cx="520" cy="360" r="55" fill="var(--redbg)" stroke="var(--red)" stroke-width="2"/><text x="520" y="356" fill="var(--red)">Canteen</text><text x="520" y="376" fill="var(--red)">&amp; kitchen</text>
+  </g>
+  <g font-size="15" fill="var(--mute)"><line x1="40" y1="410" x2="90" y2="410" stroke="var(--ink)" stroke-width="5" opacity=".6"/><text x="100" y="415">direct link</text>
+  <line x1="220" y1="410" x2="270" y2="410" stroke="var(--ink)" stroke-width="2" stroke-dasharray="6 6"/><text x="280" y="415">near / shared access</text></g>
+ </svg></div>
+ <p class="dgcap">The yard is the hub; classrooms and subject rooms open onto it. The hall and canteen sit by the entrance so they can open after hours without opening the teaching blocks. Kitchen has its own service gate.</p>
 </section>
 
 <!-- ============ TAB 2: CLASSROOM LAYOUTS ============ -->
@@ -277,6 +665,48 @@ h2.sub{font-size:30px;margin:34px 0 10px}
    </tbody>
   </table>
  </div>
+
+ <h2 class="sub">Outdoor area norms by the codes</h2>
+ <div class="scroll">
+  <table class="codes stack">
+   <thead><tr><th>Space</th><th>Mầm non</th><th>Tiểu học</th><th>THCS / THPT</th><th>Source</th></tr></thead>
+   <tbody>
+    <tr><td>Schoolyard / shared play yard</td><td>&ge; 3.0 m²/child (shared)</td><td>1.50 m²/student</td><td>1.50 m²/student</td><td>TT 13/2020 annexes; draft TCVN 2025</td></tr>
+    <tr><td>Group play yard</td><td>1.0 m²/child (nhà trẻ), 2.0 m²/child (mẫu giáo)</td><td>–</td><td>–</td><td>TT 23/2024</td></tr>
+    <tr><td>Sports field</td><td>–</td><td>0.35 m²/student, &ge; 350 m²</td><td>0.35 m²/student, &ge; 350 m²</td><td>TT 13/2020 annexes</td></tr>
+    <tr><td>Multipurpose hall</td><td>PE room 2 m²/child, &ge; 60 m²</td><td>&ge; 450 m² (12 &times; 24 m hall), level 2</td><td>&ge; 450 m²; 18 &times; 30 m large hall</td><td>TCVN 8793; draft TCVN 2025</td></tr>
+    <tr><td>Green + yards + sports</td><td>&ge; 40% of site</td><td>&ge; 40% of site</td><td>&ge; 40% (draft: &ge; 35%)</td><td>TCVN 8793 / 8794</td></tr>
+   </tbody>
+  </table>
+ </div>
+ <h2 class="sub">Sports ground layout, drawn to scale</h2>
+ <div class="dgw"><svg viewBox="0 0 900 400" role="img" aria-label="To-scale sports ground: 60 metre four-lane sprint straight, basketball court, volleyball court, two badminton courts and long-jump runway with pit">
+  <rect x="20" y="20" width="840" height="350" rx="8" fill="var(--tealbg)" stroke="var(--teal)" stroke-width="2"/>
+  <!-- track 80 m x 4 lanes of 1.22 m -->
+  <rect x="40" y="40" width="800" height="49" fill="var(--redbg)" stroke="var(--red)" stroke-width="2"/>
+  <g stroke="var(--red)" stroke-width="1"><line x1="40" y1="52" x2="840" y2="52"/><line x1="40" y1="64.5" x2="840" y2="64.5"/><line x1="40" y1="76.7" x2="840" y2="76.7"/></g>
+  <line x1="90" y1="40" x2="90" y2="89" stroke="var(--ink)" stroke-width="3"/><line x1="690" y1="40" x2="690" y2="89" stroke="var(--ink)" stroke-width="3"/>
+  <text x="390" y="70" text-anchor="middle" font-size="16" font-weight="bold" fill="var(--red)" class="halo">60 m sprint straight, 4 lanes &times; 1.22 m, +15 m run-out</text>
+  <!-- basketball 28x15 -->
+  <rect x="40" y="120" width="280" height="150" fill="none" stroke="var(--ink)" stroke-width="2"/>
+  <line x1="180" y1="120" x2="180" y2="270" stroke="var(--ink)"/><circle cx="180" cy="195" r="18" fill="none" stroke="var(--ink)"/>
+  <path d="M40,128 L69,128 A67.5,67.5 0 0 1 69,262 L40,262" fill="none" stroke="var(--ink)"/><path d="M320,128 L291,128 A67.5,67.5 0 0 0 291,262 L320,262" fill="none" stroke="var(--ink)"/>
+  <text x="180" y="290" text-anchor="middle" font-size="15" font-weight="bold" fill="var(--ink)">Basketball 28 &times; 15 m</text>
+  <!-- volleyball 18x9 -->
+  <rect x="360" y="120" width="180" height="90" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="450" y1="120" x2="450" y2="210" stroke="var(--ink)" stroke-width="3"/>
+  <text x="450" y="230" text-anchor="middle" font-size="15" font-weight="bold" fill="var(--ink)">Volleyball 18 &times; 9 m</text>
+  <!-- badminton 13.4x6.1 x2 -->
+  <rect x="360" y="260" width="134" height="61" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="427" y1="260" x2="427" y2="321" stroke="var(--ink)" stroke-width="2"/>
+  <rect x="510" y="260" width="134" height="61" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="577" y1="260" x2="577" y2="321" stroke="var(--ink)" stroke-width="2"/>
+  <text x="502" y="345" text-anchor="middle" font-size="15" font-weight="bold" fill="var(--ink)">2 badminton courts 13.4 &times; 6.1 m</text>
+  <!-- long jump -->
+  <rect x="580" y="140" width="180" height="12" fill="var(--redbg)" stroke="var(--red)"/>
+  <rect x="760" y="132" width="90" height="28" fill="var(--soil)" stroke="var(--ink)"/>
+  <text x="715" y="185" text-anchor="middle" font-size="15" font-weight="bold" fill="var(--ink)">Long jump: 18 m runway + 9 m pit</text>
+  <!-- scale -->
+  <g transform="translate(680,230)"><rect width="100" height="8" fill="var(--ink)"/><rect x="50" width="50" height="8" fill="var(--bg)" stroke="var(--ink)"/><text y="28" font-size="14" fill="var(--ink)">0</text><text x="100" y="28" font-size="14" fill="var(--ink)" text-anchor="end">10 m</text></g>
+ </svg></div>
+ <p class="dgcap">About 84 &times; 35 m (&asymp; 2,900 m²) holds a 60 m straight, a basketball court, a volleyball court, two badminton courts and a jump pit. That covers the sports field norm (0.35 m²/student) for a school of about 8,000 students, so most urban schools can fit a smaller set. A 120–150 m running loop is the norm for THCS/THPT (draft TCVN 2025) when land allows. Keep courts with long axis north–south, so low sun is not in players' eyes.</p>
 </section>
 
 <!-- ============ TAB 4: PARKING & TRAFFIC FLOW ============ -->
@@ -323,7 +753,7 @@ h2.sub{font-size:30px;margin:34px 0 10px}
    <p>Educational buildings are classified under Functional Fire Hazard <b>Class F1.1</b> (Kindergartens, crèches) and <b>Class F4.1</b> (General schools):</p>
    <ul>
     <li><b>Kindergartens:</b> Highest fire safety category (Category I). Classrooms for toddlers &le;3 years must strictly be on <b>Ground Floor (Floor 1)</b>; children 4–6 years max <b>Floor 2 or 3</b>.</li>
-    <li><b>Primary Schools:</b> Fire Category II minimum. General classrooms restricted to <b>Floor 1 to Floor 4</b> (never higher than Floor 4 for young children).</li>
+    <li><b>Primary Schools:</b> Fire Category II minimum. TT 23/2024/TT-BGDĐT (from 31 Jan 2025) allows teaching blocks up to <b>5 floors</b> (was 3); keep Grade 1 off the top floor and check the floor limits of QCVN 06:2022/BXD for the fire-resistance grade you build <span class="flag">Verify</span>.</li>
     <li><b>Secondary &amp; High Schools:</b> Fire Category II minimum. Egress stairways must maintain a minimum clear width of <b>&ge; 1.20–1.35 m</b>.</li>
    </ul>
   </div>
@@ -447,6 +877,26 @@ h2.sub{font-size:30px;margin:34px 0 10px}
      <td><span class="st ok">Standard norm</span></td>
     </tr>
     <tr>
+     <td>"Land norm 10 m²/student; teaching blocks max 3–4 floors"</td>
+     <td><b>TT 23/2024/TT-BGDĐT</b> (from 31 Jan 2025) amends TT 13/2020: land 12 m²/child (mầm non) and 10 m²/student, reduced to <b>8 and 6 m²</b> in urban areas type III and above; teaching blocks up to <b>5 floors</b>; scale up to 30 groups (MN), 40 classes (TH), 50 classes (THPT).</td>
+     <td><span class="st up">Updated code</span></td>
+    </tr>
+    <tr>
+     <td>"Each subject needs its own room"</td>
+     <td><b>TT 14/2020/TT-BGDĐT</b> as amended in 2025 sets subject-room areas (1.50–2.45 m²/student, ≥ 50–60 m²) and lets rooms with matching functions be shared.</td>
+     <td><span class="st up">Updated code</span></td>
+    </tr>
+    <tr>
+     <td>"TCVN 3907 / 8793 / 8794:2011 are the design standards"</td>
+     <td>Still the published versions. The Ministry of Construction circulated <b>2025 drafts</b> to replace them (preschool: shared yard 3 m²/child, 9–20 groups; secondary: ≥ 35% open, ≥ 25% roads, rooms used by students ≤ floor 4). Not yet in force when this page was updated.</td>
+     <td><span class="st ver">Verify</span></td>
+    </tr>
+    <tr>
+     <td>"Planning norms per 1,000 residents: QCVN 01:2021/BXD"</td>
+     <td><b>QCVN 01:2026/BXD</b> (Circular 46/2026/TT-BXD) replaces QCVN 01:2021/BXD from 1 Jan 2027. The calculator still uses the 2021 rates (50 / 65 / 55 / 40 places per 1,000 people).</td>
+     <td><span class="st ver">Verify</span></td>
+    </tr>
+    <tr>
      <td>"Parking bays: Bicycle 0.9 m², Motorbike 2.5 m², Car 25 m²"</td>
      <td>Standard parking allocation design ratios under QCVN 01:2021/BXD and civil engineering practice.</td>
      <td><span class="st ok">Verified</span></td>
@@ -463,6 +913,11 @@ h2.sub{font-size:30px;margin:34px 0 10px}
    <h3>Vietnamese Statutory Educational Standards</h3>
    <ul>
     <li><a href="https://thuvienphapluat.vn/van-ban/Giao-duc/Thong-tu-13-2020-TT-BGDDT-quy-dinh-tieu-chuan-co-so-vat-chat-truong-mam-non-tieu-hoc-trung-hoc-444458.aspx" target="_blank" rel="noopener noreferrer">Circular 13/2020/TT-BGDĐT — Standards on School Physical Facilities</a></li>
+    <li><a href="https://thuvienphapluat.vn/van-ban/Giao-duc/Thong-tu-23-2024-TT-BGDDT-sua-doi-Thong-tu-13-2020-TT-BGDDT-636063.aspx" target="_blank" rel="noopener noreferrer">Circular 23/2024/TT-BGDĐT — Amendments to TT 13/2020 (from 31 Jan 2025)</a></li>
+    <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/9/04-vbhn-bgddt-kem.pdf" target="_blank" rel="noopener noreferrer">Subject rooms in general schools — consolidated TT 14/2020 (2025)</a></li>
+    <li><a href="https://rangdong.com.vn/uploads/tailieu/Tai_lieu_chieu_sang/19705_TCVN-3907_2011_XD-truong-mam-non.pdf" target="_blank" rel="noopener noreferrer">TCVN 3907:2011 — Preschools: Design Requirements</a></li>
+    <li><a href="https://dns1.moc.gov.vn/Images/editor/files/Duthao/2025/Truong%20mam%20non%20%E2%80%93%20yeu%20cau%20thiet%20ke.pdf" target="_blank" rel="noopener noreferrer">Draft TCVN 2025 — Preschools: Design Requirements</a></li>
+    <li><a href="https://dns1.moc.gov.vn/Images/editor/files/Duthao/2025/Truong%20trung%20hoc%20%E2%80%93%20yeu%20cau%20thiet%20ke.pdf" target="_blank" rel="noopener noreferrer">Draft TCVN 2025 — Secondary Schools: Design Requirements</a></li>
     <li><a href="https://thuvienphapluat.vn/TCVN/Giao-duc-Dao-tao/TCVN-8793-2011-Truong-tieu-hoc-Tieu-chuan-thiet-ke-907682.aspx" target="_blank" rel="noopener noreferrer">TCVN 8793:2011 — Primary Schools: Design Standards</a></li>
     <li><a href="https://thuvienphapluat.vn/TCVN/Giao-duc-Dao-tao/TCVN-8794-2011-Truong-trung-hoc-Tieu-chuan-thiet-ke-907683.aspx" target="_blank" rel="noopener noreferrer">TCVN 8794:2011 — Secondary Schools: Design Standards</a></li>
     <li><a href="https://dns1.moc.gov.vn/Images/FileVanBan/BXD_06-2024-TT-BXD_01082024.pdf" target="_blank" rel="noopener noreferrer">QCVN 10:2024/BXD — Barrier-free Accessibility (Effective 1 Feb 2025)</a></li>
@@ -499,7 +954,7 @@ h2.sub{font-size:30px;margin:34px 0 10px}
 
 <footer>
  <div class="wrap">
-  <p><b>APC Design Consultant — Technical Reference Series.</b> Based on Education &amp; School Building Design Guidelines, aligned with Circular 13/2020/TT-BGDĐT, TCVN 8793, TCVN 8794, QCVN 06:2022/BXD, and QCVN 10:2024/BXD. Designed for responsive presentation and Google Sites integration.</p>
+  <p><b>APC Design Consultant — Technical Reference Series.</b> Based on Education &amp; School Building Design Guidelines, aligned with Circular 13/2020/TT-BGDĐT as amended by TT 23/2024/TT-BGDĐT, TT 14/2020/TT-BGDĐT, TCVN 3907, TCVN 8793, TCVN 8794, QCVN 06:2022/BXD, and QCVN 10:2024/BXD. Designed for responsive presentation and Google Sites integration.</p>
  </div>
 </footer>
 
@@ -519,9 +974,9 @@ const fact=(c,label,val)=>`<div class="fact ${c}"><b class="ft">${label}</b>${va
 /* ================= 1. SITE & CAPACITY PLANNER ============ */
 const NORMS={
  kindergarten:{landMin:12,landDes:15,classMax:30,floors:'Floor 1–3 only (toddlers &le;3y on Floor 1)'},
- primary:{landMin:10,landDes:15,classMax:35,floors:'Floor 1–4 only (QCVN 06)'},
- secondary:{landMin:10,landDes:15,classMax:45,floors:'Floor 1–5 max'},
- high:{landMin:10,landDes:15,classMax:45,floors:'Floor 1–5 max'}
+ primary:{landMin:10,landDes:15,classMax:35,floors:'Floor 1–5 (TT 23/2024); fire rules may lower it'},
+ secondary:{landMin:10,landDes:15,classMax:45,floors:'Floor 1–5 (TT 23/2024); fire rules may lower it'},
+ high:{landMin:10,landDes:15,classMax:45,floors:'Floor 1–5 (TT 23/2024); fire rules may lower it'}
 };
 
 function calcSchool(){
@@ -710,12 +1165,333 @@ pair('pStudents','pStudentsN',calcParking);
 pair('pStaff','pStaffN',calcParking);
 pair('busShare','busShareN',calcParking);
 
+
+/* ================= SCHOOL PROGRAM CALCULATOR ================= */
+const LV={
+ mn:{name:'Mầm non',unit:'children',csDef:30,csMax:35,cMin:9,cMax:30,land:{u:8,o:12},flMax:3,rate:50,tpc:2.2,src:'TT 23/2024'},
+ th:{name:'Tiểu học',unit:'students',csDef:35,csMax:35,cMin:10,cMax:40,land:{u:6,o:10},flMax:5,rate:65,tpc:1.5,src:'TT 23/2024'},
+ thcs:{name:'THCS',unit:'students',csDef:45,csMax:45,cMin:8,cMax:45,land:{u:6,o:10},flMax:5,rate:55,tpc:1.9,src:'TT 23/2024',cNote:'2025 draft TCVN'},
+ thpt:{name:'THPT',unit:'students',csDef:45,csMax:45,cMin:15,cMax:50,land:{u:6,o:10},flMax:5,rate:40,tpc:2.25,src:'TT 23/2024'}
+};
+const GRP={teach:['Teaching','var(--blue)'],sup:['Learning support','var(--purp)'],adm:['Administration','var(--amber)'],svc:['Services & toilets','var(--red)'],hall:['Multipurpose hall','var(--teal)']};
+const V='<span class="flag">Verify</span>';
+let pgLast=null;
+function pgCompute(){
+ const lk=segV('pgLevel'),L=LV[lk],mode=segV('pgMode'),urb=segV('pgArea'),semi=segV('pgSemi')==='1',circ=+segV('pgCirc');
+ $('pgHrBox').hidden=!(lk==='thcs'||lk==='thpt');
+ const flN=$('pgFlN');flN.max=$('pgFl').max=L.flMax;if(+flN.value>L.flMax){flN.value=$('pgFl').value=L.flMax}
+ const fl=+flN.value;
+ const csN=$('pgCsN');csN.max=$('pgCs').max=L.csMax;if(+csN.value>L.csMax){csN.value=$('pgCs').value=L.csMax}
+ const cs=+csN.value;
+ $('pgStBox').hidden=mode!=='st';$('pgPopBox').hidden=mode!=='pop';
+ let N=+$('pgStN').value;
+ if(mode==='pop'){const pop=+$('pgPopN').value;N=Math.round(pop*L.rate/1000);$('pgPopT').textContent=fmt(pop);
+  $('pgPopNote').innerHTML=`${L.rate} places per 1,000 residents (QCVN 01:2021/BXD) = <b>${fmt(N)} ${L.unit}</b>. QCVN 01:2026/BXD replaces it from 1 Jan 2027 ${V}`}
+ $('pgStT').textContent=fmt(+$('pgStN').value);$('pgCsT').textContent=cs;$('pgFlT').textContent=fl;
+ const site=+$('pgSiteN').value;$('pgSiteT').textContent=site?fmt(site)+' m²':'not set';
+ const classes=Math.max(1,Math.ceil(N/cs));
+ const teachers=Math.ceil(classes*L.tpc),staff=teachers+Math.max(6,Math.ceil(classes*(lk==='mn'?0.6:0.3)));
+ const R=[];const add=(g,name,norm,qty,unit,flag)=>{if(qty>0)R.push({g,name,norm,qty,unit:Math.round(unit*10)/10,tot:Math.round(qty*unit),flag})};
+ const hr=(lk==='thcs'||lk==='thpt')?+segV('pgHr'):1;
+ if(lk==='mn'){
+  add('teach','Sinh hoạt chung (group activity room)','1.5 m²/child, ≥ 36 m²',classes,Math.max(36,1.5*cs));
+  add('teach','Phòng ngủ (sleeping room)','1.2 m²/child, ≥ 30 m²',classes,Math.max(30,1.2*cs));
+  add('teach','Vệ sinh nhóm lớp (group toilet)','0.4 m²/child, ≥ 12 m²',classes,Math.max(12,0.4*cs));
+  add('teach','Hiên chơi, đón trẻ (play veranda)','0.5 m²/child, ≥ 2.1 m wide',classes,0.5*cs);
+  add('teach','Kho nhóm lớp (group store)','6 m²',classes,6);
+  add('sup','Phòng giáo dục thể chất (PE room)','2 m²/child, ≥ 60 m²',1,Math.max(60,2*cs));
+  add('sup','Phòng giáo dục nghệ thuật (arts room)','2 m²/child, ≥ 60 m²; 2 rooms if > 14 groups',classes>14?2:1,Math.max(60,2*cs));
+  add('sup','Tin học, ngoại ngữ (IT & language)','40 m²',1,40);
+  add('sup','Thư viện (library corner / room)','≥ 48 m²',1,48,1);
+  add('adm','Phòng hiệu trưởng (principal)','12–15 m²',1,15,1);
+  add('adm','Phòng phó hiệu trưởng (deputies)','10–12 m² each',classes>=15?2:1,12,1);
+  add('adm','Văn phòng (office)','6 m²/staff, ≥ 24 m²',1,24,1);
+  add('adm','Phòng họp (meeting)','1.2 m²/person',1,Math.max(24,1.2*staff),1);
+  add('adm','Phòng y tế (health)','≥ 12 m²',1,12,1);
+  add('adm','Bảo vệ (guard)','6 m²',1,6);
+  add('svc','Bếp (kitchen, one-way flow)','0.3 m²/child',1,0.3*N);
+  add('svc','Kho thực phẩm (food stores)','12 + 10 m²',1,22,1);
+  add('svc','Vệ sinh giáo viên (staff toilets)','6 m² per 15–20 staff',Math.ceil(staff/18),6);
+  add('svc','Kho chung (general store)','≥ 24 m²',1,24,1);
+ }else{
+  const sec=lk!=='th';
+  const crN=lk==='th'?(semi?1.5:1.35):1.5,crMin=lk==='th'?40:45;
+  add('teach','Phòng học (general classroom)',`${crN} m²/student, ≥ ${crMin} m²${lk==='th'&&semi?' (nap in room)':''}${sec?`; ${hr} room/class`:''}`,Math.ceil(classes*hr),Math.max(crMin,crN*cs));
+  const SR=lk==='th'?[['Âm nhạc (music)',1.85,60,1],['Mỹ thuật (art)',1.85,60,1],['Khoa học – Công nghệ',1.85,60,1],['Tin học (IT)',1.5,50,classes>25?2:1],['Ngoại ngữ (language)',1.5,50,classes>25?2:1],['Đa chức năng (multi-use)',1.5,50,classes>25?2:1,1]]
+   :lk==='thcs'?[['Khoa học tự nhiên (science lab)',1.85,60,classes>30?2:1],['Tin học (IT)',1.85,60,classes>30?2:1],['Ngoại ngữ (language)',1.85,60,classes>30?2:1],['Công nghệ (technology)',2.25,60,1],['Âm nhạc (music)',2.25,60,1],['Mỹ thuật (art)',2.25,60,1],['Khoa học xã hội (social sci.)',1.5,60,classes>20?1:0],['Đa chức năng (multi-use)',1.85,60,classes>20?1:0]]
+   :[['Vật lí (physics lab)',2.0,60,1],['Hóa học (chemistry lab)',2.0,60,1],['Sinh học (biology lab)',2.0,60,1],['Tin học (IT)',2.0,60,classes>30?2:1],['Ngoại ngữ (language)',2.0,60,classes>30?2:1],['Công nghệ (technology)',2.45,60,1],['Âm nhạc (music)',2.45,60,1],['Mỹ thuật (art)',2.45,60,1],['Khoa học xã hội (social sci.)',1.5,60,1]];
+  SR.forEach(r=>add('teach','Phòng bộ môn: '+r[0],`${r[1]} m²/student, ≥ ${r[2]} m²`,r[3],Math.max(r[2],r[1]*cs),r[4]));
+  const labs=lk==='th'?0:lk==='thcs'?SR[0][3]+1:3+1;
+  add('teach','Phòng chuẩn bị (lab prep rooms)','12–27 m² each',labs,18);
+  add('sup','Thư viện (library)',`0.6 m²/student × 30% enrolment, ≥ ${lk==='th'?54:60} m²`,1,Math.max(lk==='th'?54:60,0.6*0.3*N));
+  add('sup','Phòng thiết bị giáo dục (equipment)','≥ 48 m²',1,48);
+  add('sup','Phòng truyền thống (heritage room)','48 m²',1,48);
+  add('sup',lk==='th'?'Phòng Đội (Pioneers)':'Phòng Đoàn, Đội (Youth Union)','0.03 m²/student, ≥ 18 m²',1,Math.max(18,0.03*N),1);
+  add('sup','Tư vấn & hỗ trợ hòa nhập (counselling, inclusion)','24 m²',1,24);
+  add('sup','Sảnh (entrance hall)','0.10 m²/student',1,0.1*N);
+  add('adm','Phòng hiệu trưởng (principal)','12–15 m²',1,15);
+  add('adm','Phòng phó hiệu trưởng (deputies)','10–12 m² each',classes>=28?3:2,12,1);
+  add('adm','Văn phòng (office)','6 m²/staff',1,Math.max(24,6*Math.ceil((staff-teachers)*0.6)));
+  add('adm','Phòng họp hội đồng (staff meeting)','1.2 m²/person',1,1.2*(staff));
+  add('adm','Phòng tổ chuyên môn (subject teams)','30 m²/room',lk==='th'?5:lk==='thcs'?4:5,30,1);
+  add('adm','Phòng nghỉ giáo viên (teacher rest)','12 m², 1 per 10 classes',Math.ceil(classes/10),12);
+  add('adm','Phòng y tế (health)','24 m²',1,24);
+  add('adm','Kho (stores) + bảo vệ (guard)','48 + 6 m²',1,54);
+  add('svc','Vệ sinh học sinh (student toilets)','0.06 m²/student',1,0.06*N);
+  add('svc','Vệ sinh giáo viên (staff toilets)','6 m² per 15–20 staff',Math.ceil(staff/18),6);
+  add('hall','Nhà đa năng (multipurpose hall)',sec?'≥ 450 m²; 18 × 30 m hall + stores':'≥ 450 m² (12 × 24 m), level 2',1,sec?540+60:450+40,sec?0:0);
+ }
+ const seats=Math.ceil(0.35*(N+staff));
+ if(semi&&lk!=='mn'){
+  add('svc','Nhà ăn (canteen)',`${lk==='th'?0.65:0.75} m²/seat × 35% of people`,1,(lk==='th'?0.65:0.75)*seats);
+  add('svc','Bếp + kho (kitchen & stores)','0.30–0.35 m²/seat',1,0.35*seats+22,1);
+ }
+ const net=R.reduce((s,r)=>s+r.tot,0);
+ const hallNet=R.filter(r=>r.g==='hall').reduce((s,r)=>s+r.tot,0);
+ const gfaMain=(net-hallNet)*(1+circ),hallG=hallNet*1.1,gfa=gfaMain+hallG;
+ const foot=gfaMain/fl+hallG;
+ // outdoor
+ let yard,sports,yardLbl,sportsLbl;
+ if(lk==='mn'){yard=3.0*N+(2.0)*N;sports=0;yardLbl='Shared yard 3.0 + group yards 2.0 m²/child';sportsLbl='–'}
+ else{yard=1.5*N;sports=Math.max(350,0.35*N);yardLbl='Schoolyard 1.5 m²/student';sportsLbl='Sports field 0.35 m²/student, ≥ 350 m²'}
+ // parking
+ let park;
+ if(lk==='mn')park=staff*0.75*2.5;
+ else{const share=lk==='th'?0.25:0.6,bArea=lk==='thpt'?(0.9+2.5)/2:0.9;park=N*share*bArea+staff*0.75*(0.9*2.5+0.1*25)}
+ const landN=L.land[urb];
+ const sNorm=N*landN,sFoot=foot/0.40,sOpen=(yard+sports)/0.40,sRoad=park/0.20;
+ const need=Math.max(sNorm,sFoot,sOpen);
+ const gov=need===sNorm?'land norm':need===sFoot?'40% building coverage':'yard + sports space';
+ const A=site||need;
+ pgLast={lk,N,classes,cs,fl,foot,gfa,net,yard,sports,park,A,hallG,staff,teachers,R,need,site};
+ let fitA=need;for(let i=0;i<80&&!progLayout(pgLast,fitA).fits;i++)fitA*=1.03;fitA=Math.ceil(fitA/50)*50;
+ if(!site)pgLast.A=fitA;
+ // output
+ $('pgBig').textContent=fmt(need)+' m²';
+ $('pgVerdict').innerHTML=`${fmt(N)} ${L.unit} in <b>${classes} ${lk==='mn'?'groups':'classes'}</b> of ≤ ${cs}. Governed by the <b>${gov}</b> (≈ ${(need/10000).toFixed(2)} ha).`;
+ const chk=[];const c=(k,t,s)=>chk.push(`<li class="${k}"><i>${k==='ok'?'✓':k==='bad'?'✕':'i'}</i><span>${t}${s?`<small>${s}</small>`:''}</span></li>`);
+ c(classes>=L.cMin&&classes<=L.cMax?'ok':'bad',`School scale: ${classes} ${lk==='mn'?'groups':'classes'} (allowed ${L.cMin}–${L.cMax})`,(L.cNote||L.src)+(classes>L.cMax?'. Split into two schools or add a satellite site.':''));
+ c(cs<=L.csMax?'ok':'bad',`Class size ${cs} (cap ${L.csMax})`,lk==='mn'?'Mẫu giáo cap 25 / 30 / 35 by age; nhà trẻ 15 / 20 / 25.':lk==='th'?'Điều lệ trường tiểu học: ≤ 35.':'Điều lệ trường trung học: ≤ 45.');
+ c('inf',`Land norm: ${landN} m²/${lk==='mn'?'child':'student'} → ${fmt(sNorm)} m²`,urb==='u'?'Urban type III and above (TT 23/2024).':'Other areas (TT 23/2024).');
+ c('inf',`Coverage test: footprint ${fmt(foot)} m² ÷ 40% → ${fmt(sFoot)} m²`,`${fl} floor${fl>1?'s':''} of teaching blocks${hallG?', hall single-storey':''}.`);
+ c('inf',`Open-space test: yards + sports ${fmt(yard+sports)} m² ÷ 40% → ${fmt(sOpen)} m²`,'Green + yards + sports ≥ 40% of site.');
+ c(fitA<=need*1.001?'ok':'inf',`Practical test fit: ≈ ${fmt(fitA)} m²`,fitA>need*1.001?`Bars 9.3 m deep, 20% roads, 3 m green edge: this layout needs ${fmt(fitA-need)} m² more than the legal minimum. Add a floor or use a tighter plan.`:'The drawn layout fits on the legal minimum.');
+ if(site){
+  const cov=foot/site,open=(site-foot-Math.max(0.2*site,park))/site;
+  c(site>=sNorm?'ok':'bad',`Your site ${fmt(site)} m² = ${(site/N).toFixed(1)} m²/${lk==='mn'?'child':'student'}`,site>=sNorm?'Meets the land norm.':`Short of the norm by ${fmt(sNorm-site)} m². Max enrolment on this site ≈ ${fmt(site/landN)}.`);
+  c(cov<=0.40?'ok':'bad',`Building coverage ${(cov*100).toFixed(0)}% (≤ 40%)`,cov>0.40?'Add a floor, or shrink the program.':'');
+  c(site-foot-0.2*site>=yard+sports?'ok':'bad',`Room left for yards & sports: ${fmt(Math.max(0,site-foot-0.2*site))} m² of ${fmt(yard+sports)} m² needed`,'After footprint and 20% internal roads.');
+ }
+ $('pgChk').innerHTML=chk.join('');
+ $('pgKpi').innerHTML=[
+  [lk==='mn'?'Groups / classes':'Classes',classes,`${cs} per class`],
+  ['Teachers / all staff',`${teachers} / ${staff}`,`${L.tpc} teachers per class ${'(Verify)'}`],
+  ['Net usable area',fmt(net)+' m²',`${(net/N).toFixed(1)} m² per ${lk==='mn'?'child':'student'}`],
+  ['Gross floor area',fmt(gfa)+' m²',`+${Math.round(circ*100)}% circulation & walls`],
+  ['Footprint',fmt(foot)+' m²',`${fl} floors`],
+  [lk==='mn'?'Play yards':'Yard + sports',fmt(yard+sports)+' m²',lk==='mn'?yardLbl:`${fmt(yard)} + ${fmt(sports)} m²`],
+  ['Parking',fmt(park)+' m²',lk==='mn'?'staff motorbikes':(lk==='th'?'25%':'60%')+' of students + 75% of staff'],
+  ['Canteen seats',semi?fmt(seats):'–',semi?'35% of students + staff':'no canteen']
+ ].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span><small>${k[2]}</small></div>`).join('');
+ const gsum={};R.forEach(r=>gsum[r.g]=(gsum[r.g]||0)+r.tot);
+ const gk=Object.keys(GRP).filter(k=>gsum[k]);
+ $('pgBar').innerHTML=gk.map(k=>`<div style="width:${100*gsum[k]/net}%;background:${GRP[k][1]}" title="${GRP[k][0]}">${gsum[k]/net>0.08?Math.round(100*gsum[k]/net)+'%':''}</div>`).join('');
+ $('pgBarLg').innerHTML=gk.map(k=>`<span><b style="background:${GRP[k][1]}"></b>${GRP[k][0]}: ${fmt(gsum[k])} m² net</span>`).join('');
+ let h='<thead><tr><th>Space</th><th>Norm</th><th>Qty</th><th>m² each</th><th>m² total</th></tr></thead><tbody>';
+ gk.forEach(k=>{h+=`<tr class="grp"><th colspan="5">${GRP[k][0]} <small>(${fmt(gsum[k])} m²)</small></th></tr>`;
+  R.filter(r=>r.g===k).forEach(r=>h+=`<tr><td>${r.name}${r.flag?V:''}</td><td><small>${r.norm}</small></td><td class="n">${r.qty}</td><td class="n">${r.unit.toLocaleString('en-US')}</td><td class="n">${fmt(r.tot)}</td></tr>`)});
+ h+=`<tr class="tot"><td>Net usable area</td><td></td><td></td><td></td><td class="n">${fmt(net)}</td></tr>`;
+ h+=`<tr class="tot"><td>Gross floor area (+${Math.round(circ*100)}%${hallG?', hall +10%':''})</td><td></td><td></td><td></td><td class="n">${fmt(gfa)}</td></tr>`;
+ h+=`<tr class="grp"><th colspan="5">Outdoor &amp; site</th></tr>`;
+ h+=`<tr><td>${lk==='mn'?'Sân chơi (play yards)':'Sân trường (schoolyard)'}</td><td><small>${yardLbl}</small></td><td class="n">1</td><td class="n">${fmt(yard)}</td><td class="n">${fmt(yard)}</td></tr>`;
+ if(sports)h+=`<tr><td>Sân thể dục thể thao (sports field)</td><td><small>${sportsLbl}</small></td><td class="n">1</td><td class="n">${fmt(sports)}</td><td class="n">${fmt(sports)}</td></tr>`;
+ h+=`<tr><td>Bãi xe (parking)${V}</td><td><small>bicycle 0.9, motorbike 2.5, car 25 m²</small></td><td class="n">1</td><td class="n">${fmt(park)}</td><td class="n">${fmt(park)}</td></tr>`;
+ if(lk!=='mn'){const boys=Math.ceil(N/2),girls=N-boys;
+  h+=`<tr><td>Student WC fixtures</td><td><small>boys: 1 WC + 1 urinal + 1 basin / 30; girls: 1 WC + 1 basin / 20</small></td><td class="n" colspan="3">${Math.ceil(boys/30)} WC + ${Math.ceil(boys/30)} urinals (boys), ${Math.ceil(girls/20)} WC (girls), ${Math.ceil(boys/30)+Math.ceil(girls/20)} basins</td></tr>`}
+ else h+=`<tr><td>Hand basins in group toilets</td><td><small>1 basin / 8 children</small></td><td class="n" colspan="3">${Math.ceil(cs/8)} per group, ${classes*Math.ceil(cs/8)} in total</td></tr>`;
+ h+=`<tr class="tot"><td>Minimum site area</td><td><small>governed by ${gov}</small></td><td></td><td></td><td class="n">${fmt(need)}</td></tr></tbody>`;
+ $('pgTbl').innerHTML=h;
+ drawProg();
+}
+function progLayout(P,A){
+ const W=Math.sqrt(A*1.45),H=A/W,b=3,iw=W-2*b,ih=H-2*b,ix=b,iy=b,dep=9.3;
+ const out={W,H,rects:[],fits:true};const R=(x,y,w,h,t,lbl)=>out.rects.push({x,y,w,h,t,lbl});
+ const roadA=Math.max(0.2*A,P.park),rd=Math.min(ih*0.35,roadA/iw);out.roadA=roadA;
+ R(ix,iy+ih-rd,iw,rd,'road');
+ const top=iy,avH=ih-rd-3,hallFoot=P.hallG,barLen=(P.foot-hallFoot)/dep;
+ const nRows=Math.max(1,Math.ceil(barLen/iw));let gap=12;
+ let bandH=avH-nRows*(dep+gap);if(bandH<20){gap=6;bandH=avH-nRows*(dep+gap)}
+ let left=barLen,lastEnd=0,lastY=0;
+ for(let r=0;r<nRows;r++){const l=Math.min(left,iw);left-=l;const yy=top+r*(dep+gap);R(ix,yy,l,dep,'bar',r===0);lastEnd=l;lastY=yy}
+ // hall may sit beside the last, partial bar row
+ const parts=[];let hallPlaced=false;
+ if(hallFoot){const hh=dep+gap-3,hw=hallFoot/hh;if(iw-lastEnd-4>=hw&&nRows>0){R(ix+iw-hw,lastY,hw,hh,'hall');hallPlaced=true}}
+ const by=top+nRows*(dep+gap),bh=bandH;
+ if(hallFoot&&!hallPlaced)parts.push(['hall',hallFoot]);
+ parts.push(['yard',P.yard]);if(P.sports)parts.push(['sports',P.sports]);
+ if(bh<6){out.fits=false;return out}
+ const wsum=parts.reduce((t,q)=>t+q[1]/bh,0)+(parts.length-1)*4;
+ if(wsum>iw)out.fits=false;const sc=Math.min(1,iw/wsum);let px=ix;
+ parts.forEach(q=>{const w=q[1]/bh*sc;R(px,by,w,bh,q[0]);px+=w+4});
+ return out}
+function drawProg(){
+ const P=pgLast,svg=$('svProg');if(!P)return;const [cw,ch]=vbox(svg);if(!cw||!ch)return;
+ const G=progLayout(P,P.A),W=G.W,H=G.H;
+ const pad=46,k=Math.min((cw-2*pad)/W,(ch-2*pad-40)/H),ox=(cw-W*k)/2,oy=pad+12;
+ const X=v=>ox+v*k,Y=v=>oy+v*k,S=v=>v*k;let s='';
+ s+=`<rect x="${X(0)}" y="${Y(0)}" width="${S(W)}" height="${S(H)}" fill="var(--ok)" opacity=".55" stroke="var(--ink)" stroke-width="3"/>`;
+ s+=`<rect x="${X(-10)}" y="${Y(H)+4}" width="${S(W+20)}" height="${Math.max(14,S(8))}" fill="var(--road)"/>`;
+ s+=`<text x="${cw/2}" y="${Y(H)+4+Math.max(14,S(8))/2+5}" font-size="13" font-weight="bold" fill="#fff" text-anchor="middle">STREET</text>`;
+ const ST={road:['var(--soil)','none','var(--ink)'],bar:['var(--blue)','var(--ink)','#fff'],hall:['var(--amber)','var(--ink)','#fff'],yard:['var(--okbg)','var(--ok)','var(--ok)'],sports:['var(--tealbg)','var(--teal)','var(--teal)']};
+ G.rects.forEach(r=>{const st=ST[r.t];s+=`<rect x="${X(r.x)}" y="${Y(r.y)}" width="${S(r.w)}" height="${S(r.h)}" rx="2" fill="${st[0]}" stroke="${st[1]}" stroke-width="${r.t==='road'?0:1.8}"/>`;
+  if(r.t==='sports')s+=`<ellipse cx="${X(r.x+r.w/2)}" cy="${Y(r.y+r.h/2)}" rx="${S(r.w*0.4)}" ry="${S(r.h*0.36)}" fill="none" stroke="var(--teal)" stroke-width="2"/>`;
+  const lbl=r.t==='road'?`Road, parking & drop-off ${fmt(G.roadA)} m²`:r.t==='bar'?(r.lbl?`${P.fl}-storey teaching blocks · ${fmt(P.foot-P.hallG)} m² footprint`:''):r.t==='hall'?'Hall':r.t==='yard'?`${P.lk==='mn'?'Play yards':'Schoolyard'} ${fmt(P.yard)} m²`:`Sports ${fmt(P.sports)} m²`;
+  if(lbl&&S(r.w)>34){const halo=r.t==='bar'||r.t==='hall'?'':' class="halo"';s+=`<text x="${X(r.x+r.w/2)}" y="${Y(r.y+r.h/2)+5}" font-size="${S(r.w)>150?13:11}" font-weight="bold" fill="${st[2]}" text-anchor="middle"${halo}>${lbl}</text>`}});
+ if(!G.fits)s+=`<text x="${X(W/2)}" y="${Y(H/2)}" font-size="16" font-weight="bold" fill="var(--red)" text-anchor="middle" class="halo">Does not fit: add floors or land</text>`;
+ s+=`<text x="${X(W/2)}" y="${Y(0)-12}" font-size="14" fill="var(--ink)" text-anchor="middle" class="halo">${W.toFixed(0)} m</text>`;
+ s+=`<text x="${X(0)-10}" y="${Y(H/2)}" font-size="14" fill="var(--ink)" text-anchor="end" class="halo">${H.toFixed(0)} m</text>`;
+ const sb=W>120?20:10;s+=`<g transform="translate(${X(0)},${ch-14})"><rect width="${S(sb)}" height="6" fill="var(--ink)"/><text x="${S(sb)+8}" y="7" font-size="13" fill="var(--ink)">${sb} m</text></g>`;
+ s+=`<g transform="translate(${cw-30},28)"><path d="M0,-14L7,8L0,3L-7,8z" fill="var(--red)"/><text y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="var(--ink)">N</text></g>`;
+ s+=`<text x="16" y="22" font-size="14" font-weight="bold" fill="var(--ink)">Test fit on ${fmt(P.A)} m² ${P.site?'(your site)':'(smallest site that fits)'}, drawn to scale; 3 m green edge, 9.3 m deep blocks</text>`;
+ svg.innerHTML=s;
+}
+['pgLevel','pgMode','pgArea','pgSemi','pgHr','pgCirc'].forEach(id=>seg(id,()=>{if(id==='pgLevel'){const L=LV[segV('pgLevel')];$('pgCs').value=$('pgCsN').value=L.csDef}pgCompute()}));
+pair('pgSt','pgStN',pgCompute);pair('pgPop','pgPopN',pgCompute);pair('pgCs','pgCsN',pgCompute);pair('pgFl','pgFlN',pgCompute);pair('pgSite','pgSiteN',pgCompute);
+
+/* ================= CLASSROOM PLAN ================= */
+function grid(x0,y0,w,h,k){let s='';for(let i=0;i<=w;i++)s+=`<line x1="${x0+i*k}" y1="${y0}" x2="${x0+i*k}" y2="${y0+h*k}" stroke="var(--line)" stroke-width=".6"/>`;for(let j=0;j<=h;j++)s+=`<line x1="${x0}" y1="${y0+j*k}" x2="${x0+w*k}" y2="${y0+j*k}" stroke="var(--line)" stroke-width=".6"/>`;return s}
+function dimH(x1,x2,y,t){return `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="var(--ink)" stroke-width="1.2"/><line x1="${x1}" y1="${y-6}" x2="${x1}" y2="${y+6}" stroke="var(--ink)" stroke-width="1.2"/><line x1="${x2}" y1="${y-6}" x2="${x2}" y2="${y+6}" stroke="var(--ink)" stroke-width="1.2"/><text x="${(x1+x2)/2}" y="${y-6}" font-size="13" text-anchor="middle" fill="var(--ink)" class="halo">${t}</text>`}
+function dimV(x,y1,y2,t){return `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="var(--ink)" stroke-width="1.2"/><line x1="${x-6}" y1="${y1}" x2="${x+6}" y2="${y1}" stroke="var(--ink)" stroke-width="1.2"/><line x1="${x-6}" y1="${y2}" x2="${x+6}" y2="${y2}" stroke="var(--ink)" stroke-width="1.2"/><text x="${x-8}" y="${(y1+y2)/2+4}" font-size="13" text-anchor="end" fill="var(--ink)" class="halo">${t}</text>`}
+function drawCls(){
+ const lv=segV('clLevel'),lay=segV('clLay'),W=+segV('clW'),n=+$('clStN').value;$('clStT').textContent=n;
+ const norm=lv==='th'?1.35:1.5,minA=lv==='th'?40:45,dw=lv==='th'?1.1:1.2,dd=lv==='th'?0.45:0.5,pitch=lv==='th'?0.9:0.95;
+ const desks=Math.ceil(n/2);let cols,rows,L;
+ if(lay==='rows'){cols=W>=7.2&&n>36?4:3;if(W<7.2)cols=3;rows=Math.ceil(desks/cols);L=2.2+rows*pitch+1.0}
+ else if(lay==='pods'){const pods=Math.ceil(n/6);cols=W>=7.2?3:2;rows=Math.ceil(pods/cols);L=2.2+rows*2.6+0.4}
+ else{L=Math.max(7.2,2.4+Math.ceil(Math.max(0,n-2*Math.floor((W-1.6)/0.65))/4)*0.9+1.6)}
+ L=Math.max(L,minA/W,norm*n/W);L=Math.ceil(L*10)/10;
+ const svg=$('svCls'),[cw,ch]=vbox(svg);if(!cw)return;
+ const cor=2.1,tw=L,th=W+cor;const k=Math.min((cw-120)/tw,(ch-90)/th);const x0=(cw-tw*k)/2+20,y0=40;
+ const X=v=>x0+v*k,Y=v=>y0+v*k;let s=grid(x0,y0,Math.floor(tw),Math.floor(th),k);
+ s+=`<rect x="${X(0)}" y="${Y(W)}" width="${tw*k}" height="${cor*k}" fill="var(--paper)" stroke="none"/>`;
+ s+=`<text x="${X(tw/2)}" y="${Y(W+cor/2)+5}" font-size="14" font-weight="bold" fill="var(--mute)" text-anchor="middle">CORRIDOR ≥ 2.10 m</text>`;
+ s+=`<rect x="${X(0)}" y="${Y(0)}" width="${L*k}" height="${W*k}" fill="none" stroke="var(--ink)" stroke-width="5"/>`;
+ // windows on north (top) wall: students face +x (board on right), so their left is the top wall
+ for(let x=0.8;x<L-1;x+=1.9)s+=`<rect x="${X(x)}" y="${Y(0)-3}" width="${1.4*k}" height="6" fill="var(--blue)"/>`;
+ for(let x=2.4;x<L-2.4;x+=2.4)s+=`<rect x="${X(x)}" y="${Y(W)-2}" width="${1.2*k}" height="4" fill="var(--blue)" opacity=".6"/>`;
+ // doors at both ends of corridor wall
+ [[0.3],[L-1.3]].forEach(d=>{s+=`<rect x="${X(d[0])}" y="${Y(W)-3}" width="${k}" height="6" fill="var(--bg)"/><path d="M${X(d[0])},${Y(W)} A${k},${k} 0 0 0 ${X(d[0]+1)},${Y(W+1)} L${X(d[0])},${Y(W+1)}" fill="none" stroke="var(--red)" stroke-width="2"/><line x1="${X(d[0])}" y1="${Y(W)}" x2="${X(d[0])}" y2="${Y(W+1)}" stroke="var(--red)" stroke-width="3"/>`});
+ // board on right (east) wall
+ const bw=Math.min(4,W-2);s+=`<rect x="${X(L)-8}" y="${Y((W-bw)/2)}" width="6" height="${bw*k}" fill="var(--ink)"/>`;
+ s+=`<rect x="${X(L-1.6)}" y="${Y(W/2-1.2)}" width="${1.2*k}" height="${0.6*k}" fill="var(--amberbg)" stroke="var(--amber)"/>`;
+ s+=`<text x="${X(L)-12}" y="${Y((W-bw)/2)-6}" font-size="13" font-weight="bold" fill="var(--ink)" text-anchor="end" class="halo">board</text>`;
+ const desk=(x,y,w,d)=>`<rect x="${X(x)}" y="${Y(y)}" width="${w*k}" height="${d*k}" fill="var(--bldg)" stroke="var(--ink)" stroke-width="1"/>`;
+ const chair=(x,y)=>`<circle cx="${X(x)}" cy="${Y(y)}" r="${Math.max(3,0.18*k)}" fill="var(--ink)" opacity=".7"/>`;
+ let seats=0,lastX=0,firstX=0;
+ if(lay==='rows'){const ais=(W-cols*dw)/(cols+1);
+  for(let r=0;r<rows;r++){const xr=L-2.2-dd-r*pitch;if(r===0)firstX=xr+dd;lastX=xr;for(let c=0;c<cols;c++){if(seats>=n)break;const yc=ais+c*(dw+ais);s+=desk(xr,yc,dd,dw);const two=Math.min(2,n-seats);for(let q=0;q<two;q++)s+=chair(xr-0.25,yc+dw*(q?0.75:0.25));seats+=two}}}
+ else if(lay==='pods'){const pw=1.2,pd=1.8;const ais=(W-cols*pw)/(cols+1);let pods=Math.ceil(n/6);
+  for(let r=0;r<rows;r++){const xr=L-2.2-pd-r*2.6;if(r===0)firstX=xr+pd;lastX=xr;for(let c=0;c<cols;c++){if(pods--<=0)break;const yc=ais+c*(pw+ais);s+=desk(xr,yc,pd,pw);const m=Math.min(6,n-seats);for(let q=0;q<m;q++){const side=q%2,pos=Math.floor(q/2);s+=chair(xr+0.3+pos*0.6,side?yc+pw+0.22:yc-0.22)}seats+=m}}}
+ else{const per=Math.floor((W-1.6)/0.65);let cnt=0;firstX=L-2.4;
+  for(let i=0;i<per&&cnt<n;i++){s+=desk(0.9,0.8+i*0.65,0.5,0.6);s+=chair(0.65,1.1+i*0.65);cnt++}
+  for(let x=L-2.4-0.6;x>1.6&&cnt<n;x-=0.65){s+=desk(x,0.5,0.6,0.5);s+=chair(x+0.3,1.25);cnt++;if(cnt<n){s+=desk(x,W-1.0,0.6,0.5);s+=chair(x+0.3,W-1.25);cnt++}}
+  const rest=n-cnt;for(let i=0;i<rest;i++){const x=L-3.2-Math.floor(i/4)*0.9,y=W/2-1.2+(i%4)*0.65;s+=desk(x,y,0.5,0.6);s+=chair(x-0.25,y+0.3)}
+  seats=n;lastX=0.9}
+ // sightline: 30° from board ends
+ const bx=X(L),by1=Y((W-bw)/2),by2=Y((W+bw)/2),t=Math.tan(Math.PI/6);
+ s+=`<line x1="${bx}" y1="${by1}" x2="${bx-(by1-Y(0))/t}" y2="${Y(0)}" stroke="var(--amber)" stroke-width="2" stroke-dasharray="6 5"/>`;
+ s+=`<line x1="${bx}" y1="${by2}" x2="${bx-(Y(W)-by2)/t}" y2="${Y(W)}" stroke="var(--amber)" stroke-width="2" stroke-dasharray="6 5"/>`;
+ // dims
+ s+=dimH(X(0),X(L),Y(W+cor)+28,`${L.toFixed(1)} m`);s+=dimV(X(0)-14,Y(0),Y(W),`${W} m`);
+ const fd=L-firstX;if(lay!=='u')s+=dimH(X(firstX),X(L),Y(0)-14,`${fd.toFixed(1)} m to front desk`);
+ const back=L-lastX;
+ s+=`<text x="${X(0)}" y="${Y(0)-22}" font-size="13" font-weight="bold" fill="var(--blue)">N · windows on students' left</text>`;
+ svg.innerHTML=s;
+ const area=L*W,ok=area>=norm*n&&area>=minA;
+ $('clBig').textContent=`${W} × ${L.toFixed(1)} m = ${area.toFixed(1)} m²`;
+ const out=[];const c=(k2,t2,sm)=>out.push(`<li class="${k2}"><i>${k2==='ok'?'✓':k2==='bad'?'✕':'i'}</i><span>${t2}${sm?`<small>${sm}</small>`:''}</span></li>`);
+ c(ok?'ok':'bad',`${(area/n).toFixed(2)} m²/student (norm ≥ ${norm}, room ≥ ${minA} m²)`,lv==='th'?'TT 13/2020 primary annex; TCVN 8793 gives 1.25.':'TT 13/2020 THCS/THPT annex.');
+ c(W<=7.2?'ok':'bad',`Width ${W} m (one-side daylight ≤ 7.2 m)`,W>7.2?'Add high windows on the corridor wall, or light from both sides.':'TCVN 8793, 5.2.2.');
+ c(L<=2*W?'ok':'bad',`Length ${L.toFixed(1)} m ≤ 2 × width`,'Subject-room proportion rule (TT 14/2020) applied here too.');
+ if(lay!=='u'){c(fd>=2.0?'ok':'bad',`Board to front desk ${fd.toFixed(1)} m (≥ 2.0 m)`,'Design practice '+'');c(back<=8.5?'ok':'bad',`Board to rear desk ${back.toFixed(1)} m (≤ 8.0–8.5 m)`,'Legibility limit for board text '+'(design practice).')}
+ c('inf',`${seats} seats; 2 doors × 1.0 m at the corridor ends`,'Doors open outward (TCVN 8793, 5.2.7–5.2.8).');
+ $('clChk').innerHTML=out.join('');
+}
+seg('clLevel',()=>{$('clSt').value=$('clStN').value=segV('clLevel')==='th'?35:45;drawCls()});seg('clLay',drawCls);seg('clW',drawCls);pair('clSt','clStN',drawCls);
+
+/* ================= PRESCHOOL UNIT ================= */
+function drawMn(){
+ const nt=segV('mnAge')==='nt',n=+$('mnNN').value,comb=segV('mnComb')==='1';$('mnNT').textContent=n;
+ const shc=Math.max(nt?24:36,1.5*n),ngu=Math.max(nt?18:30,1.2*n),vs=Math.max(12,0.4*n),hien=0.5*n,kho=6;
+ const D=7.2,hd=Math.max(2.1,hien/((shc+(comb?0:ngu)+vs+kho)/D));
+ const rooms=comb?[['Activity + sleep',shc+ngu*0.0,'var(--bldg)']]:[['Activity (SHC)',shc,'var(--bldg)'],['Sleep',ngu,'var(--purpbg)']];
+ rooms.push(['Toilet',vs,'var(--bluebg)'],['Store',kho,'var(--paper)']);
+ if(comb)rooms[0][1]=Math.max(shc,(nt?24:36));
+ const tot=rooms.reduce((s,r)=>s+r[1],0),Ltot=tot/D;
+ const svg=$('svMn'),[cw,ch]=vbox(svg);if(!cw)return;
+ const k=Math.min((cw-100)/Ltot,(ch-110)/(D+hd)),x0=(cw-Ltot*k)/2,y0=46;let s=grid(x0,y0,Math.floor(Ltot),Math.floor(D+hd),k);
+ let x=0,lb='';
+ rooms.forEach(r=>{const w=r[1]/D;s+=`<rect x="${x0+x*k}" y="${y0}" width="${w*k}" height="${D*k}" fill="${r[2]}" stroke="var(--ink)" stroke-width="3"/>`;
+  lb+=`<text x="${x0+(x+w/2)*k}" y="${y0+D*k/2}" font-size="${w*k>70?15:12}" font-weight="bold" fill="var(--ink)" text-anchor="middle" class="halo">${r[0]}</text><text x="${x0+(x+w/2)*k}" y="${y0+D*k/2+18}" font-size="13" fill="var(--ink)" text-anchor="middle" class="halo">${r[1].toFixed(1)} m²</text>`;
+  if(r[0]==='Toilet'){for(let i=0;i<Math.ceil(n/8);i++)s+=`<circle cx="${x0+(x+0.4)*k}" cy="${y0+(0.6+i*0.7)*k}" r="${0.2*k}" fill="var(--bg)" stroke="var(--blue)"/>`}
+  if(r[0].startsWith('Sleep')||comb){for(let i=0;i<Math.min(n,Math.floor((w-0.4)/0.7)*Math.floor((D-1)/1.4));i++){const cx=x+0.3+(i%Math.floor((w-0.4)/0.7))*0.7,cy=0.5+Math.floor(i/Math.floor((w-0.4)/0.7))*1.4;if(!comb)s+=`<rect x="${x0+cx*k}" y="${y0+cy*k}" width="${0.55*k}" height="${1.2*k}" rx="3" fill="var(--bg)" stroke="var(--purp)"/>`}}
+  x+=w});
+ s+=lb;s+=`<rect x="${x0}" y="${y0+D*k}" width="${Ltot*k}" height="${hd*k}" fill="var(--okbg)" stroke="var(--ok)" stroke-width="2"/>`;
+ s+=`<text x="${x0+Ltot*k/2}" y="${y0+(D+hd/2)*k+5}" font-size="14" font-weight="bold" fill="var(--ok)" text-anchor="middle" class="halo">Play veranda ${hien.toFixed(1)} m² · ≥ 2.1 m wide</text>`;
+ s+=dimH(x0,x0+Ltot*k,y0+(D+hd)*k+26,`${Ltot.toFixed(1)} m`);s+=dimV(x0-12,y0,y0+D*k,`${D} m`);
+ s+=`<text x="${x0}" y="${y0-16}" font-size="13" font-weight="bold" fill="var(--mute)">Group yard ${nt?1:2} m²/child = ${(n*(nt?1:2)).toFixed(0)} m² outside the veranda</text>`;
+ svg.innerHTML=s;
+ $('mnBig').textContent=fmt(tot+hien)+' m²';
+ $('mnFacts').innerHTML=fact('b','Activity room',`1.5 m²/child, ≥ ${nt?24:36} m² → ${shc.toFixed(1)} m²`)+(comb?fact('a','Shared activity + sleep','Allowed where beds fold away; the activity norm governs '+V):fact('a','Sleeping room',`1.2 m²/child, ≥ ${nt?18:30} m² → ${ngu.toFixed(1)} m²`))+fact('b','Toilet',`0.4 m²/child, ≥ 12 m²; ${Math.ceil(n/8)} basins (1 per 8)`)+fact('g','Play veranda',`0.5 m²/child, clear width ≥ 2.1 m`)+fact(n>(nt?25:35)?'r':'g','Group size',`${n} children (cap ${nt?'15 / 20 / 25 by age':'25 / 30 / 35 by age'})`);
+}
+seg('mnAge',()=>{$('mnN').value=$('mnNN').value=segV('mnAge')==='nt'?20:30;drawMn()});seg('mnComb',drawMn);pair('mnN','mnNN',drawMn);
+
+/* ================= CLASSROOM BLOCK ================= */
+function drawBlk(){
+ const n=+$('bkNN').value,dbl=segV('bkType')==='d',st=+$('bkStuN').value;$('bkNT').textContent=n;$('bkStuT').textContent=st;
+ const D=7.2,cl=Math.max(7.8,Math.ceil(1.35*st/D*10)/10),cor=dbl?3.0:2.1,stairW=Math.max(3.6,st*n>200?2.1*2+0.2:1.8*2+0.2),stairL=6.0,wcL=6.0;
+ const perSide=dbl?Math.ceil(n/2):n;
+ const midStair=perSide>6;const Lb=perSide*cl+2*stairW+wcL+(midStair?stairW:0);
+ const depth=dbl?2*D+cor:D+cor;
+ const svg=$('svBlk'),[cw,ch]=vbox(svg);if(!cw)return;
+ const k=Math.min((cw-150)/Lb,(ch-110)/depth),x0=(cw-Lb*k)/2+20,y0=50;let s=grid(x0,y0,Math.floor(Lb),Math.floor(depth),k);
+ const X=v=>x0+v*k,Y=v=>y0+v*k;
+ s+=`<rect x="${X(0)}" y="${Y(dbl?D:D)}" width="${Lb*k}" height="${cor*k}" fill="var(--paper)"/>`;
+ const row=(yy,cnt,startNo)=>{let x=stairW,no=startNo,out='';for(let i=0;i<cnt;i++){if(midStair&&i===Math.ceil(cnt/2)){out+=`<rect x="${X(x)}" y="${Y(yy)}" width="${stairW*k}" height="${D*k}" fill="var(--amberbg)" stroke="var(--ink)" stroke-width="2"/><text x="${X(x+stairW/2)}" y="${Y(yy+D/2)}" font-size="12" text-anchor="middle" fill="var(--amber)" font-weight="bold">stair</text>`;x+=stairW}
+  out+=`<rect x="${X(x)}" y="${Y(yy)}" width="${cl*k}" height="${D*k}" fill="var(--bldg)" stroke="var(--ink)" stroke-width="2"/><text x="${X(x+cl/2)}" y="${Y(yy+D/2)+5}" font-size="${cl*k>60?14:11}" text-anchor="middle" fill="var(--ink)" font-weight="bold">C${no++}</text>`;x+=cl}return out};
+ s+=row(0,perSide,1);
+ if(dbl)s+=row(D+cor,n-perSide,perSide+1);
+ const ends=[[0],[Lb-stairW-wcL]];
+ s+=`<rect x="${X(0)}" y="${Y(0)}" width="${stairW*k}" height="${D*k}" fill="var(--amberbg)" stroke="var(--ink)" stroke-width="2"/><text x="${X(stairW/2)}" y="${Y(D/2)}" font-size="12" text-anchor="middle" fill="var(--amber)" font-weight="bold">stair</text>`;
+ const ex=Lb-stairW-wcL;
+ s+=`<rect x="${X(ex)}" y="${Y(0)}" width="${wcL*k}" height="${D*k}" fill="var(--bluebg)" stroke="var(--ink)" stroke-width="2"/><text x="${X(ex+wcL/2)}" y="${Y(D/2)}" font-size="12" text-anchor="middle" fill="var(--blue)" font-weight="bold">WC</text><text x="${X(ex+wcL/2)}" y="${Y(D/2)+15}" font-size="11" text-anchor="middle" fill="var(--blue)">boys/girls</text>`;
+ s+=`<rect x="${X(Lb-stairW)}" y="${Y(0)}" width="${stairW*k}" height="${D*k}" fill="var(--amberbg)" stroke="var(--ink)" stroke-width="2"/><text x="${X(Lb-stairW/2)}" y="${Y(D/2)}" font-size="12" text-anchor="middle" fill="var(--amber)" font-weight="bold">stair</text>`;
+ s+=`<rect x="${X(0)}" y="${Y(0)}" width="${Lb*k}" height="${depth*k}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+ s+=`<text x="${X(Lb/2)}" y="${Y(D+cor/2)+5}" font-size="13" font-weight="bold" fill="var(--mute)" text-anchor="middle" class="halo">${dbl?'internal corridor ≥ 3.0 m':'open gallery ≥ 2.10 m'}</text>`;
+ s+=dimH(X(0),X(Lb),Y(depth)+26,`${Lb.toFixed(1)} m`);s+=dimV(X(0)-10,Y(0),Y(depth),`${depth.toFixed(1)} m`);
+ s+=dimH(X(stairW),X(stairW+cl),Y(0)-12,`${cl} m`);
+ svg.innerHTML=s;
+ const flStu=n*st,far=Lb-stairW/2;
+ $('bkBig').textContent=`${Lb.toFixed(1)} × ${depth.toFixed(1)} m · ${fmt(Lb*depth)} m²/floor`;
+ const out=[];const c=(k2,t2,sm)=>out.push(`<li class="${k2}"><i>${k2==='ok'?'✓':k2==='bad'?'✕':'i'}</i><span>${t2}${sm?`<small>${sm}</small>`:''}</span></li>`);
+ c('inf',`${flStu} students on this floor → main stair flights ≥ ${flStu>200?'2.10':'1.80'} m`,'TCVN 8793 / 8794: 1.80 m up to 200 students, 2.10 m above; secondary stair ≥ 1.20 m.');
+ c(midStair?'ok':'inf',midStair?'Middle stair added (more than 6 rooms in a row)':'Two end stairs; add a middle stair past 6 rooms',`Check travel distance to the nearest stair under QCVN 06:2022/BXD ${V}`);
+ c(dbl?'bad':'ok',dbl?'Double-loaded: rooms lose cross-ventilation and one facade':'Single-loaded: cross-ventilation and daylight on both sides','Single-loaded galleries suit Vietnam\'s climate.');
+ c('inf',`Classroom bay ${cl} m × ${D} m = ${(cl*D).toFixed(1)} m²`,`Sized at 1.35 m²/student for ${st} students, min 7.8 m bay.`);
+ $('bkChk').innerHTML=out.join('');
+}
+seg('bkType',drawBlk);pair('bkN','bkNN',drawBlk);pair('bkStu','bkStuN',drawBlk);
+
 /* ================= QUIZ ENGINE ================= */
 const QZ=[
  ['Under Circular 13/2020/TT-BGDĐT, what percentage of the school site must be dedicated to playgrounds and green landscaping?',['At least 40% of site area','At least 20% only','Strictly 15%','50% mandatory for all buildings'],0,'Circular 13/2020/TT-BGDĐT requires that playgrounds and green trees must occupy not less than 40% of the total school land area.'],
  ['What is the standard land area norm per student in urban schools in Vietnam?',['At least 10 m² land per student (preferred 15 m²)','Strictly 3 m² only','50 m² per student','1 m² per student'],0,'Circular 13/2020/TT-BGDĐT prescribes a minimum of 10 m² of land per student in urban schools (15 m²/student in rural/spacious campuses).'],
  ['Under QCVN 06:2022/BXD, up to which floor level are primary school classrooms permitted?',['Maximum Floor 4 only','Up to Floor 10','Ground floor only','No restriction if sprinklers exist'],0,'QCVN 06:2022/BXD strictly restricts primary school general classrooms to Floor 1 to Floor 4 to ensure rapid student fire evacuation.'],
  ['What is the standard bay area calculated for student bicycle parking?',['0.9 m² per bicycle','2.5 m²','25.0 m²','5.0 m²'],0,'Standard school design guidelines allocate 0.9 m² per bicycle bay, 2.5 m² per motorbike, and 25 m² per passenger car.'],
+ ['Under TT 23/2024/TT-BGDĐT, what is the minimum land per student for a primary school in an urban area of type III or above?',['6 m² per student','10 m² per student','15 m² per student','3 m² per student'],0,'TT 23/2024 (from 31 Jan 2025) lowers the urban norm to 6 m²/student for primary and secondary schools, and 8 m²/child for preschools; elsewhere it stays at 10 and 12 m².'],
+ ['What is the floor area norm for a THCS general classroom?',['1.50 m²/student and at least 45 m²','1.0 m²/student','2.45 m²/student','0.6 m²/student'],0,'TT 13/2020 sets 1.50 m²/student, ≥ 45 m² per room, for THCS and THPT classrooms; 2.25–2.45 m² applies to music, art and technology rooms.'],
+ ['How much play veranda (hiên chơi) does a preschool group need?',['0.5 m²/child, clear width ≥ 2.1 m','1.5 m²/child','No veranda is required','3 m²/child'],0,'The group unit needs an activity room 1.5, a sleeping room 1.2, a toilet 0.4 and a play veranda 0.5 m²/child, at least 2.1 m wide.'],
+ ['Why are single-loaded open-gallery classroom blocks preferred in Vietnam?',['Every classroom gets cross-ventilation and daylight from both sides','They are always cheaper','They need no stairs','They allow 60 students per room'],0,'A gallery on one side leaves both long walls free for windows, so air moves through the room and daylight is even.'],
  ['Why should classroom windows be oriented primarily to provide daylight from the student\'s left side?',['To avoid casting shadow on their writing paper for right-handed students','To make the blackboard darker','To reduce air conditioning efficiency','To look at the parking lot'],0,'Lighting classrooms from the student left prevents hand shadow interference during handwriting and reading under TCVN 7114.']
 ];
 
@@ -756,12 +1532,14 @@ $('qNext').addEventListener('click',()=>{
 });
 
 /* ================= TAB MANAGEMENT ================= */
-const TABS=['planner','layouts','outdoor','parking','safety','intl','check','docs','quiz'];
+const TABS=['program','planner','drawings','diagrams','layouts','outdoor','parking','safety','intl','check','docs','quiz'];
 function showTab(id){
- if(!TABS.includes(id))id='planner';
+ if(!TABS.includes(id))id='program';
  document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));
  document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));
  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+ if(id==='program')requestAnimationFrame(pgCompute);
+ if(id==='drawings')requestAnimationFrame(()=>{drawCls();drawMn();drawBlk()});
  if(id==='planner')requestAnimationFrame(calcSchool);
  if(id==='parking')requestAnimationFrame(calcParking);
 }
@@ -773,12 +1551,13 @@ window.addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
 const tt=$('toTop');
 window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});
 tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
-window.addEventListener('resize',()=>{calcSchool();calcParking();});
+window.addEventListener('resize',()=>{calcSchool();calcParking();drawProg();drawCls();drawMn();drawBlk();});
 
 quiz();
 calcSchool();
 calcParking();
-showTab(location.hash.slice(1)||'planner');
+pgCompute();drawCls();drawMn();drawBlk();
+showTab(location.hash.slice(1)||'program');
 }
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
