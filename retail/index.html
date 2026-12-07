@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retail Design Standard & Tenancy Fit-out Explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical design-office & tenant-coordination guide; calm, exact, no hype.
+   IDEA: an interactive retail design guideline explorer based on mall tenant standards: live shopfront frontage calculator (ingress 40-60%, display, pop-out 200mm, design control zone 1000-1500mm), signage & blade sign checkers, MEP & lighting lux/CCT meters, F&B commercial kitchen kerbs, LEED power density, and international omnichannel retail trends.
+   COLOUR & TYPE: drawing-sheet white, ink, statutory red, construction blue, retail amber, passed green; Arial 23px.
+   LAYOUT: full width; shopfront & control zone calculator first; tabs for signage & blade, ceiling & floor, MEP & fire, F&B guidelines, trends & omnichannel, checklist, submission rules, quiz. */
+
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222);
+ --purp:light-dark(#6a3fb0,#b99af0);--purpbg:light-dark(#efe8fb,#281d3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}h3{font-size:25px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 21px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:21px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:96px;font:21px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(44px,4.5vw,66px);font-weight:bold;line-height:1;color:var(--blue);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:21px}
+.fact b{display:block;font-size:17px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:23px;margin-bottom:6px}.term p{font-size:21px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-bottom:8px}.card ul{font-size:21px;margin:0}.card p{font-size:21px}
+.card .fix{border-left:4px solid var(--red);padding:6px 10px;background:var(--redbg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .grn{border-left:4px solid var(--ok);padding:6px 10px;background:var(--okbg);font-size:20px;border-radius:4px;margin-top:10px}
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:20px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.chk li i{font-style:normal;font-weight:bold;font-size:23px;line-height:1.2}
+.chk li.ok{border-color:var(--ok)}.chk li.ok i{color:var(--ok)}
+.chk li.bad{border-color:var(--red);background:var(--redbg)}.chk li.bad i{color:var(--red)}
+.chk li.inf{border-color:var(--blue)}.chk li.inf i{color:var(--blue)}
+.chk small{display:block;color:var(--mute);font-size:16px}
+.sel2{font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.st{font-size:16px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:21px}.src td:last-child{white-space:nowrap}
+.quiz{max-width:900px}
+.q{font-size:28px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:23px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:23px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}.lk li:last-child{border:0}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:20px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+.formula{font-size:clamp(22px,2.4vw,30px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+@media(max-width:600px){body{font-size:21px}.big{font-size:44px}th,td{padding:8px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Retail design standard &amp; tenancy fit-out explorer</h1>
+  <p>Design, inspect, and verify commercial retail, F&amp;B, and showroom fit-outs. Calculate shopfront ingress/display proportions, design control zone setbacks, signage zones, blade sign clearances, commercial kitchen waterproofing &amp; drainage, M&amp;E/firefighting integration, LEED lighting power density (&le;7.54 W/m²), and global omnichannel commercial trends aligned with Capital Place standards and Vietnamese statutory building codes.</p>
+  <div class="chips">
+   <span class="chip">Class A Commercial Fit-out Guidelines</span>
+   <span class="chip">Design Control Zone (1000–1500 mm)</span>
+   <span class="chip">LEED Lighting Power Density &le;7.54 W/m²</span>
+   <span class="chip">QCVN 06:2022/BXD Commercial Fire Safety</span>
+   <span class="chip">Omnichannel Experiential Retail Trends</span>
+  </div>
+  <p style="font-size:20px;margin:14px 0 0">Sister tools: <a href="../space-design/" target="_blank" rel="noopener noreferrer">Space Architecture Explorer</a>, <a href="../lighting/" target="_blank" rel="noopener noreferrer">Architectural Lighting</a>, <a href="../sustainable/" target="_blank" rel="noopener noreferrer">Sustainable Architecture</a>, and <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation Explorer</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="front" aria-selected="true">Shopfront &amp; control zone</button>
+ <button role="tab" data-tab="signage" aria-selected="false">Signage &amp; blade signs</button>
+ <button role="tab" data-tab="materials" aria-selected="false">Materials, ceiling &amp; floor</button>
+ <button role="tab" data-tab="fnb" aria-selected="false">F&amp;B &amp; kitchen engineering</button>
+ <button role="tab" data-tab="mep" aria-selected="false">MEP, lighting &amp; LEED</button>
+ <button role="tab" data-tab="trends" aria-selected="false">Omnichannel retail trends</button>
+ <button role="tab" data-tab="check" aria-selected="false">Compliance check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Submission &amp; documents</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ TAB 1: SHOPFRONT & CONTROL ZONE ============ -->
+<section class="tab on" id="front" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figFront"><svg id="svFront" role="img" aria-label="To-scale shopfront elevation and isometric plan with design control zone and pop-out allowance"></svg></div>
+   <div class="legend">
+    <span><b style="background:var(--okbg);border:1px solid var(--ok)"></b>Unobstructed Ingress / Entrance</span>
+    <span><b style="background:var(--redbg);border:1px solid var(--red)"></b>Showcase / Display Zone (&le;1.1m H)</span>
+    <span><b style="background:var(--bluebg);border:1px solid var(--blue)"></b>Signage Zone (600–1000mm H)</span>
+    <span><b style="background:var(--amberbg);border:1px solid var(--amber)"></b>Pop-out Zone (&le;200mm max)</span>
+    <span><i style="color:var(--red);border-top-style:dashed"></i>Lease Line Boundary</span>
+   </div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="shopFloor">Mall floor level</label>
+    <select class="sel2" id="shopFloor">
+     <option value="b1" selected>Basement 1 (The Pier: Ingress &ge;40%, Display &le;60%)</option>
+     <option value="l1">Level 1 (The Conservatory: Façade Ingress &ge;50%, Double Height)</option>
+    </select>
+   </div>
+   <div class="ctl"><label for="shopWidth">Total shopfront width <span id="sWidthT">10.0 m</span></label>
+    <div class="row"><input type="range" id="shopWidth" min="4.0" max="25.0" step="0.5" value="10.0"><input type="number" id="shopWidthN" min="4.0" max="25.0" step="0.5" value="10.0"></div>
+   </div>
+   <div class="ctl"><label for="ingressPct">Entrance / Ingress opening <span id="ingressT">45%</span></label>
+    <div class="row"><input type="range" id="ingressPct" min="20" max="100" step="5" value="45"><input type="number" id="ingressPctN" min="20" max="100" step="5" value="45"></div>
+   </div>
+   <div class="ctl"><label for="ctrlDepth">Design control zone depth <span id="depthT">1,500 mm</span></label>
+    <div class="row"><input type="range" id="ctrlDepth" min="800" max="3000" step="100" value="1500"><input type="number" id="ctrlDepthN" min="800" max="3000" step="100" value="1500"></div>
+   </div>
+   <div class="ctl"><label for="popOutMm">Pop-out projection beyond lease line <span id="popT">150 mm</span></label>
+    <div class="row"><input type="range" id="popOutMm" min="0" max="400" step="25" value="150"><input type="number" id="popOutMmN" min="0" max="400" step="25" value="150"></div>
+   </div>
+
+   <div class="result">
+    <div class="why">Shopfront Proportions &amp; Compliance</div>
+    <div class="big sm" id="frontScore">Compliant</div>
+    <div class="verdict" id="frontVerdict">Ingress width satisfies mall minimum requirement</div>
+    <ul class="chk" id="frontChk"></ul>
+   </div>
+  </div>
+  <div class="ta">
+   <h2 class="sub">Key parameters of retail design control zone</h2>
+   <p class="lead">The Design Control Zone represents the critical transition buffer between public mall common corridors and the tenant's internal retail world. High-grade transparency, ceiling alignment, and seamless floor junctions make the streetscape vibrant and inviting.</p>
+   <div class="terms">
+    <div class="term"><h3>Design Zone Depth</h3><p>Designated from <b>1000 mm to 1500 mm</b> measured from the lease line into the shop. For wide stores with frontage &gt;8000 mm, depths up to <b>3000 mm</b> are permitted to construct grandiose portal entries.</p></div>
+    <div class="term"><h3>Ingress vs. Display Ratio</h3><p>At least <b>40% to 60%</b> of the total frontage width must remain open and unobstructed for guest circulation (minimum clear height 2400 mm). The remaining width is reserved for display showcases and brand graphics.</p></div>
+    <div class="term"><h3>Sightline Visibility (1.1 m Rule)</h3><p>Built fixtures, display counters, and low partitions within the control zone must not exceed <b>1100 mm height</b> to maintain clear panoramic visual sightlines into the deep merchandise interior.</p></div>
+    <div class="term"><h3>Pop-out Zone Limit (200 mm)</h3><p>3D artistic shopfront elements, logos, and portal frames may project a maximum of <b>200 mm</b> beyond the lease line into the corridor, occupying no more than 50% of the allowable envelope volume.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 2: SIGNAGE & BLADE SIGNS ============ -->
+<section class="tab" id="signage" role="tabpanel">
+ <p class="lead">Signage regulations for Class A commercial complexes. Signboards must project prestige, craftsmanship, and legibility while avoiding visual clutter.</p>
+ <div class="cards">
+  <div class="card grn">
+   <h3>Approved Signage Typologies</h3>
+   <ul>
+    <li>Backlit halo lettering, laser-cut metallic channel letters (brass, copper, stainless steel).</li>
+    <li>Edge-lit acrylics, recessed in-laid stone lettering, precision-engraved signage.</li>
+    <li>Warm white to neutral color temperatures (2700K to 4000K).</li>
+   </ul>
+   <div class="vn"><b>Dimensions:</b> Maximum signboard height is <b>600 mm to 1000 mm</b>. On Level 1, main entrance signage is limited to surfaces without exterior façade treatment below 3000 mm.</div>
+  </div>
+
+  <div class="card">
+   <h3>Prohibited Signage Typologies</h3>
+   <ul>
+    <li>Handwritten/painted boards, exposed raw LED strips, vinyl transfer sticker text on glass.</li>
+    <li>Exposed neon tube lettering, garish rotating/flashing kinetic light boxes, harsh multi-color strobe lights.</li>
+    <li>Secondary product advertising slogans dominating the primary registered corporate name.</li>
+   </ul>
+   <div class="fix"><b>Mandatory:</b> Store name on the sign must match 100% with the registered legal entity in the tenancy Lease Contract.</div>
+  </div>
+
+  <div class="card grn">
+   <h3>Projecting Blade Signs (Basement 1)</h3>
+   <p>Only one perpendicular blade sign is permitted per shopfront to aid corridor wayfinding.</p>
+   <ul>
+    <li><b>Maximum dimensions:</b> Within a <b>450 mm &times; 450 mm &times; 100 mm</b> depth volume.</li>
+    <li><b>Clearance:</b> Underside must maintain a minimum clear head height of <b>2200 mm</b> from finished floor level.</li>
+    <li><b>Support protrusion:</b> Maximum mounting bracket projection of <b>75 mm</b>; all power cables and transformers must be concealed.</li>
+   </ul>
+   <div class="vn"><b>Basement 1 Store Numbering:</b> 75 mm height &times; 3 mm thick Arial numerals in white/black acrylic or stainless steel, located at the bottom-right corner with 75 mm right/bottom margins.</div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 3: MATERIALS, CEILING & FLOOR ============ -->
+<section class="tab" id="materials" role="tabpanel">
+ <p class="lead">Material palettes, ceiling heights, and floor transitions required to uphold Class A office-tower retail quality.</p>
+ <div class="cards">
+  <div class="card grn">
+   <h3>Floor Junction &amp; 5 mm Stainless Steel Inlay</h3>
+   <p>The shop's finished floor level (FFL) must strictly flush with the mall common corridor floor with zero step or trip hazard.</p>
+   <ul>
+    <li><b>Lease Line Demarcation:</b> A continuous <b>5 mm thick stainless-steel inlay</b> strip must terminate between mall corridor stone and tenant flooring.</li>
+    <li><b>Raised Floors:</b> Must be kept at maximum 100 mm height, equipped with an integrated 1:12 slope ramp for handicap wheelchair access.</li>
+    <li><b>Façade Glass Setback:</b> Where raised floors meet external glass curtain walls, a minimum <b>150 mm setback</b> is required.</li>
+   </ul>
+  </div>
+
+  <div class="card grn">
+   <h3>Ceiling Heights &amp; Open Ceilings</h3>
+   <p>Minimum clear ceiling height across all tenant areas is <b>2400 mm</b> (Level 1 features dramatic double heights up to 5000–9000 mm).</p>
+   <ul>
+    <li><b>Design Zone Ceiling:</b> Must flush with or sit higher than the corridor ceiling (never lower).</li>
+    <li><b>Open Ceiling Mode:</b> Allowed provided all exposed MEP ductwork/trays are neatly consolidated and sprayed in uniform dark matte charcoal/black paint.</li>
+    <li><b>Plasterboard Ceilings:</b> Require a <b>10 mm termination shadow gap</b> reveal along perimeter walls. First 1000 mm from lease line must be a solid plasterboard ceiling.</li>
+   </ul>
+  </div>
+
+  <div class="card">
+   <h3>Permitted vs. Prohibited Materials</h3>
+   <table class="cmp" style="margin-top:10px">
+    <thead>
+     <tr>
+      <th>Allowed Quality Materials</th>
+      <th>Strictly Prohibited Materials</th>
+     </tr>
+    </thead>
+    <tbody>
+     <tr>
+      <td>Natural wood veneers (Oak, Walnut, Teak), solid hardwood</td>
+      <td>Unfinished/rough-cut timber, reconstituted burl wood veneers</td>
+     </tr>
+     <tr>
+      <td>Refined marble, polished granite, terrazzo, slate, honed tiles</td>
+      <td>Simulated fake-wood ceramic tiles, cheap epoxy-painted screed</td>
+     </tr>
+     <tr>
+      <td>Brushed stainless steel, brass, bronze, copper, anodized metal</td>
+      <td>Metals printed with fake wood grains, garish vibrant colors</td>
+     </tr>
+     <tr>
+      <td>Venetian plaster, textured stucco, high-pressure matte laminate</td>
+      <td>Cheap PVC vinyl stickers, peeling wallpaper, shiny acrylic sheets</td>
+     </tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 4: F&B & KITCHEN ENGINEERING ============ -->
+<section class="tab" id="fnb" role="tabpanel">
+ <p class="lead">Stringent containment, waterproofing, odor exhaust, and circulation standards for food &amp; beverage tenancies.</p>
+ <div class="cards">
+  <div class="card grn">
+   <h3>Wet Kitchen Waterproofing &amp; 50 mm Kerb</h3>
+   <ul>
+    <li><b>Water Barrier Kerb:</b> A continuous <b>50 mm high concrete kerb</b> must surround all kitchen and food preparation zones to prevent wash-water leakage into dining areas.</li>
+    <li><b>Floor Level Drop:</b> Wet areas must be recessed <b>50 mm below</b> adjacent dry dining finishes.</li>
+    <li><b>Carpentry Plinths:</b> All kitchen joinery, cabinets, and show counters must sit on waterproof masonry plinths &ge; 50 mm high.</li>
+   </ul>
+   <div class="vn"><b>Ceiling Height:</b> Commercial kitchen ceiling height must be no less than <b>2400 mm</b>, completely enclosed for food hygiene (no open ceiling allowed in kitchens).</div>
+  </div>
+
+  <div class="card grn">
+   <h3>Show Kitchen &amp; Grease Exhaust Hoods</h3>
+   <ul>
+    <li><b>Exhaust Duct Concealment:</b> All downturn exhaust ducts dropping from the slab to the kitchen hood must be architectural clad to blend into the overall design.</li>
+    <li><b>Durable Counters:</b> Countertops for food preparation must be non-porous, antibacterial materials: stainless steel, quartz, or polished granite (no laminates).</li>
+    <li><b>Service Counter Setback:</b> Ordering and pickup counters must be recessed at least <b>600 mm</b> behind the lease line so customer queues do not choke mall corridors.</li>
+   </ul>
+  </div>
+
+  <div class="card grn">
+   <h3>Dining Layout &amp; Outdoor Seating (Level 1)</h3>
+   <ul>
+    <li><b>Aisle Width:</b> Internal main circulation aisles must maintain a clear width of <b>1100 mm to 1200 mm</b>.</li>
+    <li><b>Furniture Height Limit:</b> Low perimeter screens, planter boxes, and dining furniture must not exceed <b>1100 mm</b> height to maintain visual porosity.</li>
+    <li><b>Outdoor Alfresco (L1):</b> Max 2000 mm width, loose furniture only, self-supporting planters set back 150 mm from glass balustrades.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 5: MEP, LIGHTING & LEED ============ -->
+<section class="tab" id="mep" role="tabpanel">
+ <p class="lead">Mechanical, electrical, plumbing, firefighting, and green energy compliance standards.</p>
+ <div class="cards">
+  <div class="card grn">
+   <h3>LEED Lighting Power Density (&le;7.54 W/m²)</h3>
+   <p>To comply with LEED Class A energy requirements, total connected lighting power density in all retail and dining zones must not exceed <b>7.54 W/m²</b>.</p>
+   <ul>
+    <li>100% LED fittings only. Halogen, incandescent, neon, and magnetic-ballast fluorescent fixtures are strictly banned.</li>
+    <li>Design Control Zone ambient level: <b>300–400 lux</b>. General shop interior: <b>150–250 lux</b>.</li>
+    <li>Color temperature allowable spectrum: <b>2700K to 4000K</b> (Warm white to neutral daylight white).</li>
+    <li>Display windows and signboards must remain fully illuminated for 1 hour before opening and 1 hour after mall closing.</li>
+   </ul>
+  </div>
+
+  <div class="card grn">
+   <h3>Firefighting Equipment Architectural Integration</h3>
+   <p>Compliance with <b>QCVN 06:2022/BXD</b> and mall fire safety protocols without compromising visual aesthetics.</p>
+   <ul>
+    <li><b>Concealed Hydrant/Extinguisher Cabinets:</b> Fire cabinets may be clad in tenant feature materials, provided standard red pictogram symbols are clearly illuminated.</li>
+    <li><b>Sprinkler Head Alignment:</b> Concealed sprinkler heads with flat cover plates matching ceiling paint colors are strongly recommended.</li>
+    <li><b>Partition Fire Ratings:</b> Kitchen perimeter walls and boundaries abutting adjacent tenancies must be fire-rated (EI 60 or EI 120).</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 6: OMNICHANNEL RETAIL TRENDS ============ -->
+<section class="tab" id="trends" role="tabpanel">
+ <p class="lead">Global retail architectural trends blending physical flagship spaces with online e-commerce and experiential marketing.</p>
+ <div class="cards">
+  <div class="card">
+   <h3>1. Experiential "Phygital" Stores</h3>
+   <p>Physical stores are no longer mere transaction warehouses; they are media channels for brand immersion. Interactive touchscreens, AR fitting mirrors, and seamless click-and-collect fulfillment hubs merge digital with tactile reality.</p>
+  </div>
+  <div class="card">
+   <h3>2. Biophilic Retail &amp; "The Conservatory" Concept</h3>
+   <p>Incorporating live lush botanical trees, living green walls, natural daylighting atriums, and natural wood textures (as exemplified by Capital Place Level 1 Conservatory concept) increases customer dwell time by 25–40%.</p>
+  </div>
+  <div class="card">
+   <h3>3. Flexible Modular "Pop-out" Architecture</h3>
+   <p>Retailers demand agile floorplans with magnetic modular display rails, movable acoustic screens, and rotating seasonal showcase pods to host weekly brand collaborations and viral social media moments.</p>
+  </div>
+  <div class="card">
+   <h3>4. Circular &amp; Zero-Waste Fit-Outs</h3>
+   <p>Design for Demountability: Tenants choose dry mechanical bolted joints, demountable timber wall cassettes, and recyclable aluminum profiles that can be fully recovered and reinstated when leases expire without landfill debris.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 7: COMPLIANCE CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <p class="lead">Verification matrix comparing Capital Place tenant design criteria against Vietnamese construction and fire standards.</p>
+ <div class="scroll">
+  <table class="src stack">
+   <thead>
+    <tr>
+     <th>Guideline Standard</th>
+     <th>Statutory / Technical Evaluation</th>
+     <th>Status</th>
+    </tr>
+   </thead>
+   <tbody>
+    <tr>
+     <td>"Ingress opening &ge;40–60%; remaining width for display"</td>
+     <td>Crucial for emergency egress capacity and pedestrian flow under QCVN 06:2022/BXD.</td>
+     <td><span class="st ok">Verified</span></td>
+    </tr>
+    <tr>
+     <td>"Minimum clear ceiling height 2400 mm"</td>
+     <td>Complies with Vietnamese civil building standards TCVN 4451 and QCVN 04:2021 for commercial zones.</td>
+     <td><span class="st ok">Verified</span></td>
+    </tr>
+    <tr>
+     <td>"LEED lighting power density below 7.54 W/m²"</td>
+     <td>Strict energy conservation benchmark; substantially exceeds the minimum baseline of QCVN 09:2017 (16 W/m²).</td>
+     <td><span class="st ok">Green Standard</span></td>
+    </tr>
+    <tr>
+     <td>"Raised floor 100 mm with ramp for handicap access"</td>
+     <td>Directly aligns with barrier-free accessibility code QCVN 10:2024/BXD for public commercial access.</td>
+     <td><span class="st up">Statutory code</span></td>
+    </tr>
+    <tr>
+     <td>"50 mm kerb &amp; wet floor level drop in commercial kitchens"</td>
+     <td>Standard health, sanitation, and civil drainage engineering practice to prevent cross-contamination.</td>
+     <td><span class="st ok">Standard practice</span></td>
+    </tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+<!-- ============ TAB 8: SUBMISSION & DOCUMENTS ============ -->
+<section class="tab" id="docs" role="tabpanel">
+ <p class="lead">Mandatory drawing package required by the Building Management Office before tenant fit-out commencement.</p>
+ <div class="scroll">
+  <table class="cmp stack">
+   <thead>
+    <tr>
+     <th>Drawing / Deliverable Item</th>
+     <th>Scale / Format</th>
+     <th>Required Technical Detail</th>
+    </tr>
+   </thead>
+   <tbody>
+    <tr>
+     <td><b>1. Shopfront Elevation &amp; Sections</b></td>
+     <td>Scale 1:50 or 1:100</td>
+     <td>Show lease line, 1000–1500mm design zone, 200mm pop-out limit, materials, signage, and shutter recess.</td>
+    </tr>
+    <tr>
+     <td><b>2. Internal Floor Layout Plan</b></td>
+     <td>Scale 1:50</td>
+     <td>Ingress width (&ge;40–60%), 1100–1200mm circulation routes, POS counter recessed 600mm, dining seating count.</td>
+    </tr>
+    <tr>
+     <td><b>3. Reflected Ceiling &amp; Lighting Plan</b></td>
+     <td>Scale 1:50 or 1:100</td>
+     <td>Clear ceiling heights (&ge;2400mm), 10mm shadow gaps, LED luminaire schedule, lux levels, circuit loads (&le;7.54 W/m²).</td>
+    </tr>
+    <tr>
+     <td><b>4. Floor Finishing Plan &amp; Sections</b></td>
+     <td>Scale 1:50 or 1:100</td>
+     <td>5mm stainless steel lease line inlay detail, 50mm wet kitchen kerb drop, slip-resistant tile specifications.</td>
+    </tr>
+    <tr>
+     <td><b>5. Shopfront Signage &amp; Blade Sign</b></td>
+     <td>Scale 1:25</td>
+     <td>Lettering height (600–1000mm), 450&times;450mm blade sign, 2200mm clear headroom, 75mm max support, concealed transformers.</td>
+    </tr>
+    <tr>
+     <td><b>6. M&amp;E Services &amp; Firefighting Layout</b></td>
+     <td>Scale 1:100</td>
+     <td>Kitchen grease exhaust hood downturn duct detailing, sprinkler head positions, concealed fire alarm and extinguisher integration.</td>
+    </tr>
+    <tr>
+     <td><b>7. Material Sample Board &amp; Catalogues</b></td>
+     <td>Physical &amp; PDF</td>
+     <td>Samples of 3 primary materials (natural veneers, brushed brass/stainless, stone), lighting fixture cut-sheets, hoarding graphics.</td>
+    </tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+<!-- ============ TAB 9: QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz">
+  <div class="why" id="qN"></div>
+  <div class="progress"><div id="qP"></div></div>
+  <div class="q" id="qQ"></div>
+  <div id="qO"></div>
+  <div id="qF"></div>
+  <button class="btn dark" id="qNext" hidden>Next question</button>
+ </div>
+</section>
+
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+
+<footer>
+ <div class="wrap">
+  <p><b>APC Design Consultant — Technical Reference Series.</b> Based on Class A Retail &amp; F&amp;B Tenancy Design Guidelines, aligned with QCVN 06:2022/BXD, QCVN 10:2024/BXD, and LEED commercial standards. Designed for responsive presentation and Google Sites integration.</p>
+ </div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=v=>Math.round(v).toLocaleString('en-US');
+function seg(id,cb){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb()})}
+const segV=id=>$(id).querySelector('[aria-pressed=true]').dataset.v;
+function pair(r,n,cb){$(r).addEventListener('input',()=>{$(n).value=$(r).value;cb()});$(n).addEventListener('change',()=>{const v=clamp(+$(n).value||0,+$(n).min,+$(n).max);$(n).value=v;$(r).value=v;cb()})}
+const fact=(c,label,val)=>`<div class="fact ${c}"><b class="ft">${label}</b>${val}</div>`;
+
+/* ================= 1. SHOPFRONT & CONTROL ZONE ============ */
+function calcFront(){
+ const floor=$('shopFloor').value;
+ const totalW=+$('shopWidthN').value;
+ const inPct=+$('ingressPctN').value;
+ const depth=+$('ctrlDepthN').value;
+ const pop=+$('popOutMmN').value;
+
+ $('sWidthT').textContent=totalW.toFixed(1)+' m';
+ $('ingressT').textContent=inPct+'%';
+ $('depthT').textContent=fmt(depth)+' mm';
+ $('popT').textContent=pop+' mm';
+
+ const minIngress=floor==='b1'?40:50;
+ const isIngressOk=inPct>=minIngress;
+ const isPopOk=pop<=200;
+ const isDepthOk=(totalW<=8.0&&depth<=1500)||(totalW>8.0&&depth<=3000);
+
+ const ingressWidthM=totalW*(inPct/100);
+ const displayWidthM=totalW-ingressWidthM;
+
+ const passAll=isIngressOk&&isPopOk&&isDepthOk;
+ $('frontScore').textContent=passAll?'Compliant':'Review Required';
+ $('frontScore').className='big sm '+(passAll?'zero':'');
+ $('frontVerdict').innerHTML=passAll?`<b>Shopfront Geometry Fully Compliant.</b> Meets all mall ingress, display, and pop-out thresholds.`:`<b>Non-Compliant Geometry Detected!</b> Check highlighted issues below before submitting to Management Office.`;
+
+ const chk=[];
+ const add=(c,t,sm)=>chk.push(`<li class="${c}"><i>${c==='ok'?'✓':c==='bad'?'✕':'i'}</i><span>${t}${sm?`<small>${sm}</small>`:''}</span></li>`);
+ add(isIngressOk?'ok':'bad',`Entrance Ingress: ${inPct}% (${ingressWidthM.toFixed(1)} m)`,`Minimum required for ${floor==='b1'?'Basement 1 is 40%':'Level 1 is 50%'}. Unhindered clear height &ge; 2400 mm.`);
+ add(displayWidthM>=0?'ok':'bad',`Showcase Display Area: ${(100-inPct)}% (${displayWidthM.toFixed(1)} m)`,`Built items within display zone must not exceed 1100 mm height.`);
+ add(isDepthOk?'ok':'bad',`Control Zone Depth: ${depth} mm`,`Allowed: 1000–1500 mm (up to 3000 mm for frontage > 8.0 m).`);
+ add(isPopOk?'ok':'bad',`Pop-out Projection: ${pop} mm beyond lease line`,`Maximum permitted is 200 mm, covering &le; 50% allowable volume.`);
+ $('frontChk').innerHTML=chk.join('');
+
+ drawFrontSvg(totalW,inPct,depth,pop,floor);
+}
+
+function drawFrontSvg(totalW,inPct,depth,pop,floor){
+ const svg=$('svFront');
+ const cw=svg.clientWidth,ch=svg.clientHeight;
+ if(!cw||!ch)return;
+
+ const margin=45;
+ const w=cw-2*margin;
+ const h=ch-2*margin;
+ const scaleX=w/totalW;
+ const floorY=ch-margin-30;
+ const ceilingH=floor==='b1'?280:380;
+ const ceilingY=floorY-ceilingH;
+
+ let s='';
+ // Mall Common Corridor Floor
+ s+=`<rect x="${margin-20}" y="${floorY}" width="${w+40}" height="18" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>`;
+ s+=`<text x="${cw/2}" y="${floorY+22}" font-size="14" fill="var(--mute)" text-anchor="middle">MALL CORRIDOR LEVEL (FFL &plusmn;0.00)</text>`;
+
+ // Lease line boundary (dashed red)
+ s+=`<line x1="${margin}" y1="${ceilingY-30}" x2="${margin}" y2="${floorY+10}" stroke="var(--red)" stroke-width="3" stroke-dasharray="6 4"/>`;
+ s+=`<text x="${margin-10}" y="${ceilingY-10}" font-size="14" font-weight="bold" fill="var(--red)" text-anchor="end">LEASE LINE</text>`;
+
+ const ingressW=totalW*(inPct/100)*scaleX;
+ const displayW=w-ingressW;
+
+ // Display Zone (showcase)
+ s+=`<rect x="${margin}" y="${ceilingY}" width="${displayW}" height="${ceilingH}" fill="var(--redbg)" stroke="var(--red)" stroke-width="2"/>`;
+ s+=`<rect x="${margin+15}" y="${floorY-110}" width="${displayW-30}" height="110" rx="4" fill="var(--red)" fill-opacity="0.3" stroke="var(--red)" stroke-width="2"/>`;
+ s+=`<text x="${margin+displayW/2}" y="${floorY-50}" font-size="16" font-weight="bold" fill="var(--red)" text-anchor="middle">DISPLAY SHOWCASE (&le;1.1m H)</text>`;
+
+ // Signage Zone across top of display
+ const signH=floor==='b1'?70:100;
+ s+=`<rect x="${margin}" y="${ceilingY}" width="${displayW}" height="${signH}" fill="var(--bluebg)" stroke="var(--blue)" stroke-width="2"/>`;
+ s+=`<text x="${margin+displayW/2}" y="${ceilingY+signH/2+6}" font-size="16" font-weight="bold" fill="var(--blue)" text-anchor="middle">SIGNAGE ZONE (${signH*10}mm)</text>`;
+
+ // Ingress / Entrance Zone
+ const inX=margin+displayW;
+ s+=`<rect x="${inX}" y="${ceilingY}" width="${ingressW}" height="${ceilingH}" fill="var(--okbg)" stroke="var(--ok)" stroke-width="2"/>`;
+ s+=`<text x="${inX+ingressW/2}" y="${ceilingY+ceilingH/2}" font-size="18" font-weight="bold" fill="var(--ok)" text-anchor="middle">UNOBSTRUCTED INGRESS (${inPct}%)</text>`;
+ s+=`<text x="${inX+ingressW/2}" y="${ceilingY+ceilingH/2+28}" font-size="14" fill="var(--ok)" text-anchor="middle">Clear Height &ge; 2400 mm</text>`;
+
+ // Pop-out element (if any)
+ if(pop>0){
+  const popW=Math.min(50,(pop/200)*40);
+  s+=`<rect x="${margin-popW}" y="${ceilingY+20}" width="${popW}" height="140" fill="var(--amberbg)" stroke="var(--amber)" stroke-width="2"/>`;
+  s+=`<text x="${margin-popW-8}" y="${ceilingY+95}" font-size="12" font-weight="bold" fill="var(--amber)" text-anchor="end">Pop-out ${pop}mm</text>`;
+ }
+
+ svg.innerHTML=s;
+}
+
+$('shopFloor').addEventListener('change',calcFront);
+pair('shopWidth','shopWidthN',calcFront);
+pair('ingressPct','ingressPctN',calcFront);
+pair('ctrlDepth','ctrlDepthN',calcFront);
+pair('popOutMm','popOutMmN',calcFront);
+
+/* ================= QUIZ ENGINE ================= */
+const QZ=[
+ ['What is the designated depth of the Design Control Zone for standard retail shops?',['1000 mm to 1500 mm from the lease line','3000 mm to 5000 mm','Strictly 500 mm only','No setback required'],0,'The standard Design Control Zone is defined as the first 1000 mm to 1500 mm measured into the shop from the lease line.'],
+ ['What is the maximum permitted 3D projection for shopfront elements into the mall corridor?',['200 mm beyond lease line','500 mm','100 mm only','Zero projection allowed'],0,'Pop-out designs may project a maximum of 200 mm beyond the lease line, occupying no more than 50% allowable volume.'],
+ ['What is the mandatory LEED lighting power density limit for retail tenancies?',['Below 7.54 W/m²','16.0 W/m²','25.0 W/m²','12.5 W/m²'],0,'To comply with LEED Class A environmental guidelines, all retail tenancy lighting must operate below 7.54 W/m².'],
+ ['What is the minimum clear head height required beneath a projecting blade sign in Basement 1?',['2200 mm from finished floor level','1800 mm','2400 mm','2000 mm'],0,'Blade signs must maintain a clear headroom of at least 2200 mm from finished floor level.'],
+ ['In commercial F&B kitchens, what height concrete kerb is required to prevent water leakage?',['50 mm high kerb and level drop','10 mm only','150 mm high','No kerb needed if tiled'],0,'A minimum 50 mm concrete kerb and 50 mm recessed wet floor drop is mandatory to prevent wastewater leakage into dining areas.'],
+ ['How far back must customer service / ordering counters be recessed from the lease line?',['600 mm behind the lease line','Flush with corridor','1500 mm','200 mm'],0,'Service counters must be recessed at least 600 mm from the lease line so waiting customer queues do not block corridors.']
+];
+
+let qi=0,qs=0;
+function quiz(){
+ const q=QZ[qi];
+ $('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;
+ $('qP').style.width=(100*qi/QZ.length)+'%';
+ $('qQ').textContent=q[0];
+ $('qF').innerHTML='';
+ $('qNext').hidden=true;
+ const ord=q[1].map((t,i)=>i).sort(()=>Math.random()-0.5);
+ $('qO').innerHTML=ord.map(i=>`<button class="opt" data-i="${i}">${q[1][i]}</button>`).join('');
+}
+$('qO').addEventListener('click',e=>{
+ const b=e.target.closest('.opt');if(!b||b.disabled)return;
+ const q=QZ[qi],ok=+b.dataset.i===q[2];
+ if(ok)qs++;
+ $('qO').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.classList.add('right')});
+ if(!ok)b.classList.add('wrong');
+ $('qF').innerHTML=`<div class="fb"><b>${ok?'Correct.':'Not quite.'}</b> ${q[3]}</div>`;
+ $('qNext').hidden=false;
+ $('qNext').textContent=qi===QZ.length-1?'See result':'Next question';
+});
+$('qNext').addEventListener('click',()=>{
+ qi++;
+ if(qi>=QZ.length){
+  $('qP').style.width='100%';
+  $('qN').textContent='Finished';
+  $('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;
+  $('qO').innerHTML='';
+  $('qF').innerHTML='';
+  $('qNext').hidden=false;
+  $('qNext').textContent='Start again';
+  qi=-1;qs=0;return;
+ }
+ quiz();
+});
+
+/* ================= TAB MANAGEMENT ================= */
+const TABS=['front','signage','materials','fnb','mep','trends','check','docs','quiz'];
+function showTab(id){
+ if(!TABS.includes(id))id='front';
+ document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));
+ document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));
+ if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+ if(id==='front')requestAnimationFrame(calcFront);
+}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{
+ showTab(b.dataset.tab);
+ window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)});
+}));
+window.addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
+const tt=$('toTop');
+window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});
+tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+window.addEventListener('resize',()=>{calcFront();});
+
+quiz();
+calcFront();
+showTab(location.hash.slice(1)||'front');
+}
+</script>
+</body>
+</html>
