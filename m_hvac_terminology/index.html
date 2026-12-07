@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HVAC Terminology, Psychrometrics & Energy Metrics Explorer</title>
+<style>
+/* VOICE: Clear, practical MEP design-office guide; calm, exact, technical.
+   THEME: Drawing-sheet white/slate, technical ink, ventilation cyan, psychrometric blue, thermal amber.
+   LAYOUT: Full width, interactive Psychrometric State Point & COP/EER Calculator first, responsive tabbed sections. */
+
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #0e131a);
+  --paper: light-dark(#f6f8fa, #151b24);
+  --ink: light-dark(#14181f, #e6ecf2);
+  --mute: light-dark(#56606d, #94a1b0);
+  --line: light-dark(#d5dbe2, #263240);
+  --red: light-dark(#c8191e, #ff575c);
+  --blue: light-dark(#0366d6, #3b9cff);
+  --cyan: light-dark(#00838f, #26c6da);
+  --amber: light-dark(#b45f06, #f0a330);
+  --amberbg: light-dark(#fdf0dc, #352610);
+  --redbg: light-dark(#fde5e5, #351416);
+  --bluebg: light-dark(#e2f0fa, #0f2438);
+  --green: light-dark(#1a7f37, #46c16e);
+  --greenbg: light-dark(#dafbe1, #102d1a);
+}
+
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 80px; }
+body {
+  margin: 0;
+  width: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font: 20px/1.5 Arial, Helvetica, sans-serif;
+  overflow-x: clip;
+}
+
+h1, h2, h3 { line-height: 1.2; margin: 0; font-weight: bold; }
+h1 { font-size: clamp(30px, 3.2vw, 46px); }
+h2 { font-size: 28px; }
+h3 { font-size: 22px; }
+p { margin: 0 0 14px; }
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.wrap { width: 100%; padding: 0 clamp(16px, 3vw, 48px); }
+
+header {
+  border-bottom: 6px solid var(--cyan);
+  padding: 26px 0 20px;
+  background: var(--paper);
+}
+header p { color: var(--mute); margin: 8px 0 14px; max-width: 80ch; font-size: 19px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.chip {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+  margin: 18px 0 0;
+}
+.hero a {
+  display: block;
+  text-decoration: none;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--cyan);
+  border-radius: 8px;
+  padding: 10px 14px;
+  background: var(--bg);
+  font-size: 17px;
+}
+.hero a b { display: block; font-size: 19px; color: var(--cyan); }
+.hero a:hover { border-color: var(--ink); }
+
+/* TABS */
+nav.tabs {
+  position: static;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+  padding: 14px clamp(12px, 3vw, 48px);
+  border-bottom: 2px solid var(--line);
+  background: var(--paper);
+  counter-reset: tb;
+}
+nav.tabs button {
+  counter-increment: tb;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  font: 800 14px/1.25 Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  color: var(--ink);
+  background: var(--bg);
+  border: 2px solid var(--line);
+  border-left: 6px solid var(--cyan);
+  border-radius: 8px;
+  padding: 10px;
+  min-height: 50px;
+  cursor: pointer;
+  transition: background .15s, transform .1s;
+}
+nav.tabs button::before {
+  content: counter(tb, decimal-leading-zero);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--mute);
+  min-width: 20px;
+}
+nav.tabs button:hover { background: var(--bluebg); transform: translateY(-1px); }
+nav.tabs button[aria-selected=true] {
+  background: var(--cyan);
+  border-color: var(--cyan);
+  color: #fff;
+}
+nav.tabs button[aria-selected=true]::before { color: #fff; }
+
+section.tab { display: none; padding: 26px 0 48px; }
+section.tab.on { display: block; }
+
+/* CALCULATOR & PANELS */
+.calc {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) 420px;
+  gap: 24px;
+  align-items: start;
+}
+@media(max-width: 1050px) { .calc { grid-template-columns: minmax(0, 1fr); } }
+
+.fig {
+  position: relative;
+  height: clamp(340px, 48vh, 520px);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  overflow: hidden;
+}
+.fig > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.panel {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px;
+  background: var(--bg);
+}
+.ctl { margin-bottom: 15px; }
+.ctl label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: bold;
+  font-size: 18px;
+  margin-bottom: 5px;
+}
+.ctl label span { font-weight: normal; color: var(--mute); font-size: 16px; }
+.row { display: flex; gap: 10px; align-items: center; }
+input[type=range] { flex: 1; accent-color: var(--cyan); height: 38px; }
+input[type=number], select.sel {
+  font: 18px Arial, sans-serif;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+}
+input[type=number] { width: 90px; text-align: right; }
+select.sel { width: 100%; min-height: 42px; }
+
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button {
+  flex: 1 1 auto;
+  font: bold 15px Arial, sans-serif;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+.seg button[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+.result { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 10px; }
+.big { font-size: clamp(38px, 4vw, 54px); font-weight: bold; line-height: 1; color: var(--cyan); }
+
+.facts { display: grid; gap: 9px; margin-top: 12px; }
+.fact {
+  border-left: 5px solid var(--line);
+  padding: 8px 12px;
+  background: var(--paper);
+  border-radius: 4px;
+  font-size: 18px;
+}
+.fact b { display: block; font-size: 14px; color: var(--mute); }
+.fact.r { border-color: var(--red); }
+.fact.b { border-color: var(--blue); }
+.fact.c { border-color: var(--cyan); }
+.fact.g { border-color: var(--green); }
+.fact.a { border-color: var(--amber); }
+
+.sub { font-size: 26px; margin: 32px 0 10px; }
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  background: var(--bg);
+}
+.card h3 { margin-bottom: 6px; }
+.card ul { padding-left: 20px; margin: 6px 0 0; font-size: 18px; }
+
+.tech {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.tc {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.tc svg { display: block; width: 100%; height: 180px; background: var(--paper); }
+.tc div { padding: 12px 14px; }
+.tc h3 { font-size: 20px; margin-bottom: 4px; }
+.tc p { font-size: 17px; color: var(--mute); margin: 0; }
+
+table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; font-size: 17px; }
+thead th { background: var(--ink); color: var(--bg); }
+tbody tr:nth-child(even) { background: var(--paper); }
+
+.pill {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 14px;
+  font-weight: bold;
+}
+.pill.ok { background: var(--greenbg); color: var(--green); }
+.pill.mid { background: var(--amberbg); color: var(--amber); }
+.pill.bad { background: var(--redbg); color: var(--red); }
+
+.note {
+  border-left: 6px solid var(--blue);
+  background: var(--bluebg);
+  padding: 14px;
+  border-radius: 6px;
+  margin: 16px 0;
+  font-size: 18px;
+}
+.warn {
+  border-left: 6px solid var(--amber);
+  background: var(--amberbg);
+  padding: 14px;
+  border-radius: 6px;
+  margin: 16px 0;
+  font-size: 18px;
+}
+
+.flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+  counter-reset: f;
+}
+.flow li {
+  counter-increment: f;
+  flex: 1 1 200px;
+  border: 2px solid var(--line);
+  border-top: 5px solid var(--cyan);
+  border-radius: 8px;
+  padding: 12px;
+  background: var(--bg);
+  font-size: 17px;
+}
+.flow li b { display: block; font-size: 18px; margin-bottom: 4px; }
+.flow li b::before { content: counter(f) ". "; }
+
+/* GLOSSARY SEARCH & FILTER */
+.search-box {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.search-box input {
+  flex: 1;
+  font: 18px Arial, sans-serif;
+  padding: 10px 14px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.search-box input:focus {
+  outline: none;
+  border-color: var(--cyan);
+}
+.dict-list {
+  display: grid;
+  gap: 14px;
+}
+.dict-item {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px 18px;
+  background: var(--bg);
+  transition: border-color .15s;
+}
+.dict-item:hover {
+  border-color: var(--cyan);
+}
+.dict-item h3 {
+  font-size: 21px;
+  color: var(--cyan);
+  margin-bottom: 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.dict-item p {
+  margin: 0;
+  font-size: 18px;
+  color: var(--ink);
+}
+.dict-item .note-txt {
+  font-size: 16px;
+  color: var(--mute);
+  margin-top: 6px;
+  border-top: 1px dashed var(--line);
+  padding-top: 6px;
+}
+
+/* QUIZ */
+.quiz { max-width: 820px; }
+.q { font-size: 24px; font-weight: bold; margin-bottom: 12px; }
+.opt {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: 18px Arial, sans-serif;
+  padding: 12px 14px;
+  margin: 8px 0;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+}
+.opt:hover:not(:disabled) { border-color: var(--cyan); }
+.opt.right { border-color: var(--green); background: var(--greenbg); }
+.opt.wrong { border-color: var(--red); background: var(--redbg); }
+.fb { margin-top: 10px; padding: 12px; border-radius: 6px; background: var(--paper); font-size: 17px; }
+
+footer {
+  border-top: 1px solid var(--line);
+  padding: 24px 0 40px;
+  color: var(--mute);
+  font-size: 17px;
+  margin-top: 36px;
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="wrap">
+  <h1>HVAC Terminology, Psychrometrics & Energy Metrics Explorer</h1>
+  <p>Technical glossary, thermodynamics definitions, and design calculations based on standard HVAC Terminology: psychrometric state points (DBT, WBT, DPT, RH), energy efficiency ratios (COP & EER), energy recovery ventilation (ERV), indoor air quality (BRI & SBS), environmental impact indices (GWP & ODP), and smoke containment.</p>
+  <div class="chips">
+   <span class="chip">Standard Atmospheric Pressure (101.325 kPa / 76 cm Hg)</span>
+   <span class="chip">Psychrometrics (DBT, WBT, DPT, Relative Humidity)</span>
+   <span class="chip">Thermodynamics: Sensible vs Latent Heat Enthalpy</span>
+   <span class="chip">Energy Metrics: COP (Refrigeration & Heat Pump) vs EER (Btu/Wh)</span>
+   <span class="chip">Environmental: GWP (CO₂=1.0) & ODP (R-11=1.0)</span>
+   <span class="chip">Thermal Comfort: Operative & Mean Radiant Temperature</span>
+  </div>
+  <div class="hero">
+   <a href="#psycalc"><b>Psychrometric & COP Sizer</b>Calculate DPT, Enthalpy & COP/EER Metrics</a>
+   <a href="#thermo"><b>Thermodynamics & Comfort</b>Sensible, Latent, MRT, Operative & Effective Temp</a>
+   <a href="#systems"><b>Ventilation & Air Cycles</b>ERV Enthalpy Core, DOAS, Indirect-Direct Cooling</a>
+   <a href="#environ"><b>Environmental & Building Health</b>SBS, BRI, GWP (100-yr), ODP, Water Hardness</a>
+   <a href="#glossary"><b>Master A–Z Terminology</b>Searchable dictionary of all terms and definitions</a>
+   <a href="#quiz"><b>Design Review Test</b>Validate HVAC engineering terminology knowledge</a>
+  </div>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="psycalc" aria-selected="true">Psychrometric & COP Sizer</button>
+ <button role="tab" data-tab="thermo">Thermodynamics & Comfort</button>
+ <button role="tab" data-tab="systems">Ventilation & Air Cycles</button>
+ <button role="tab" data-tab="environ">Environment, Health & Safety</button>
+ <button role="tab" data-tab="glossary">Master A–Z Dictionary</button>
+ <button role="tab" data-tab="quiz">Knowledge Check</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ TAB 1: PSYCHROMETRIC & COP SIZER ============ -->
+<section class="tab on" id="psycalc" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figP"><svg id="svP" role="img" aria-label="Psychrometric state point and Mollier boundary curve"></svg></div>
+   <div style="font-size:15px;color:var(--mute);margin-top:8px">Visual representation: Dry-Bulb Temperature (DBT), Wet-Bulb line (WBT), Dew Point condensation limit (DPT), and 100% saturation curve.</div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl">
+    <label for="cDBT">Dry-Bulb Temperature (DBT) <span>°C</span></label>
+    <div class="row"><input type="range" id="cDBT" min="10" max="45" step="0.5" value="28"><input type="number" id="cDBTN" min="10" max="45" step="0.5" value="28"></div>
+   </div>
+   <div class="ctl">
+    <label for="cRH">Relative Humidity (RH) <span>%</span></label>
+    <div class="row"><input type="range" id="cRH" min="15" max="100" step="1" value="60"><input type="number" id="cRHN" min="15" max="100" step="1" value="60"></div>
+   </div>
+   <div class="ctl">
+    <label for="cPower">Cooling Power Input <span>kW (Electrical)</span></label>
+    <div class="row"><input type="range" id="cPower" min="1" max="100" step="1" value="10"><input type="number" id="cPowerN" min="1" max="100" step="1" value="10"></div>
+   </div>
+   <div class="ctl">
+    <label for="cOutput">Net Refrigeration Effect <span>kW (Thermal)</span></label>
+    <div class="row"><input type="range" id="cOutput" min="2" max="400" step="2" value="38"><input type="number" id="cOutputN" min="2" max="400" step="2" value="38"></div>
+   </div>
+   <div class="result">
+    <div style="font-size:15px;color:var(--mute)">Calculated Dew Point (DPT) & COP</div>
+    <div class="big" id="cResultOut">DPT: 19.5 °C</div>
+    <div class="facts" id="cFacts"></div>
+   </div>
+  </div>
+ </div>
+
+ <h2 class="sub">Psychrometric Definitions & Standard Atmosphere</h2>
+ <div class="cards">
+  <div class="card">
+   <h3>Standard Atmospheric Pressure</h3>
+   <p>Standard atmospheric pressure (barometric pressure) is defined as the force exerted by a <b>76 cm mercury column</b> with density 13.5951 g/cm³ under standard gravity 980.665 cm/s², equal to <b>101.325 kPa (10,332 mm H₂O)</b>.</p>
+  </div>
+  <div class="card">
+   <h3>Saturation Equilibrium</h3>
+   <p>When moist air is completely saturated, <b>Dry-Bulb Temperature (DBT) = Wet-Bulb Temperature (WBT) = Dew Point Temperature (DPT)</b>, and Relative Humidity (RH) is exactly 100%.</p>
+  </div>
+  <div class="card">
+   <h3>COP & EER Relationship</h3>
+   <p><b>COP (Coefficient of Performance)</b> is the dimensionless ratio of net cooling/heating capacity (kW) to electric input (kW). <b>EER (Energy Efficiency Ratio)</b> is expressed in (Btu/h) / Watt. Mathematically, <code>EER = COP &times; 3.41214</code>.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 2: THERMODYNAMICS & COMFORT ============ -->
+<section class="tab" id="thermo" role="tabpanel">
+ <h2 class="sub" style="margin-top:0">Thermodynamics: Sensible vs Latent Heat Mechanisms</h2>
+ 
+ <div class="tech">
+  <div class="tc">
+   <svg viewBox="0 0 320 180">
+    <rect x="30" y="30" width="260" height="120" rx="6" fill="#f6f8fa" stroke="#00838f" stroke-width="3"/>
+    <path d="M50 120 L160 50 L270 120" stroke="#ff575c" stroke-width="4" fill="none"/>
+    <text x="160" y="85" fill="#c8191e" font-size="16" font-weight="bold" text-anchor="middle">&Delta;T (Temperature Change)</text>
+    <text x="160" y="140" fill="#14181f" font-size="13" text-anchor="middle">No Phase Change</text>
+   </svg>
+   <div>
+    <h3>Sensible Heat & Cooling</h3>
+    <p>Heat associated with a change in dry-bulb temperature without a change of state. Sensible cooling lowers air DBT along a horizontal path on the psychrometric chart.</p>
+   </div>
+  </div>
+  <div class="tc">
+   <svg viewBox="0 0 320 180">
+    <rect x="30" y="30" width="260" height="120" rx="6" fill="#f6f8fa" stroke="#0366d6" stroke-width="3"/>
+    <line x1="60" y1="90" x2="260" y2="90" stroke="#0366d6" stroke-width="5"/>
+    <circle cx="160" cy="90" r="18" fill="#ffd24a"/>
+    <text x="160" y="55" fill="#0366d6" font-size="15" font-weight="bold" text-anchor="middle">Constant T (&Delta;Phase)</text>
+    <text x="160" y="140" fill="#14181f" font-size="13" text-anchor="middle">kcal/kg Enthalpy Shift</text>
+   </svg>
+   <div>
+    <h3>Latent Heat & Load</h3>
+    <p>Change of enthalpy during a change of state (evaporation/condensation) at constant temperature. Latent heat load is the refrigeration power required to dehumidify moisture.</p>
+   </div>
+  </div>
+  <div class="tc">
+   <svg viewBox="0 0 320 180">
+    <circle cx="160" cy="90" r="55" fill="#e2f0fa" stroke="#00838f" stroke-width="3"/>
+    <path d="M125 90 L195 90 M160 55 L160 125" stroke="#00838f" stroke-width="3"/>
+    <text x="160" y="95" fill="#14181f" font-size="13" font-weight="bold" text-anchor="middle">Operative T</text>
+   </svg>
+   <div>
+    <h3>Mean Radiant & Operative Temp</h3>
+    <p><b>MRT:</b> Uniform surface temperature radiating equivalent body heat. <b>Operative Temperature:</b> Average of air temperature and MRT, representing true dry resultant thermal perception.</p>
+   </div>
+  </div>
+ </div>
+
+ <h2 class="sub">Human Thermal Comfort Parameters</h2>
+ <table>
+  <thead>
+   <tr><th>Parameter</th><th>Engineering Definition</th><th>Measurement / Formula Context</th></tr>
+  </thead>
+  <tbody>
+   <tr>
+    <td><b>Thermal Comfort</b></td>
+    <td>Condition of mind expressing satisfaction with the thermal environment.</td>
+    <td>Assessed by subjective evaluation (PMV / PPD indexes).</td>
+   </tr>
+   <tr>
+    <td><b>Effective Temperature (ET)</b></td>
+    <td>Combined index reflecting air temperature, humidity, air velocity, MRT, clothing insulation (clo), and metabolic activity rate (met).</td>
+    <td>Numerically equivalent to the temperature of still saturated air inducing the identical thermal sensation.</td>
+   </tr>
+   <tr>
+    <td><b>Thermal Adaptation</b></td>
+    <td>Gradual diminution of physiological and behavioral response to environmental stimulation over time.</td>
+    <td>Underpins adaptive comfort standards in naturally conditioned buildings.</td>
+   </tr>
+  </tbody>
+ </table>
+</section>
+
+<!-- ============ TAB 3: VENTILATION & AIR CYCLES ============ -->
+<section class="tab" id="systems" role="tabpanel">
+ <h2 class="sub" style="margin-top:0">Advanced Air Distribution & Recovery Cycles</h2>
+
+ <div class="cards">
+  <div class="card">
+   <h3>Energy Recovery Unit (ERV) / Enthalpy Core</h3>
+   <p>A heat exchanger assembly transferring both sensible and latent energy between two isolated fluid streams (incoming fresh outdoor air and outgoing stale exhaust air) via an enthalpy matrix.</p>
+  </div>
+  <div class="card">
+   <h3>Dedicated Outdoor Air System (DOAS)</h3>
+   <p>A specialized air handling unit dedicated strictly to conditioning 100% outdoor fresh air for ventilation and latent dehumidification, leaving space sensible loads to local terminal FCUs.</p>
+  </div>
+  <div class="card">
+   <h3>Two-Stage Indirect-Direct Cooling</h3>
+   <p><b>Stage 1:</b> Sensible cooling via heat exchanger without water contact (lowers DBT and WBT). <b>Stage 2:</b> Direct adiabatic evaporative cooling. Yields supply air DBT <b>lower than ambient outdoor WBT</b>.</p>
+  </div>
+  <div class="card">
+   <h3>Air Economizer ("Free Cooling")</h3>
+   <p>Duct, damper, and logic control system that introduces 100% outdoor air to cool the building whenever the outdoor air enthalpy/temperature is lower than indoor return air conditions.</p>
+  </div>
+ </div>
+
+ <h2 class="sub">Hydronic & Air System Balancing</h2>
+ <ul>
+  <li><b>Air System Balancing:</b> Adjusting dampers, splitter vanes, extractors, and VAV terminal boxes so each diffuser delivers design CFM/CMH airflow.</li>
+  <li><b>Hydronic System Balancing:</b> Adjusting manual balancing valves, circuit setters, and pressure-independent control valves (PICV) to ensure design water flow through coils and chillers.</li>
+  <li><b>Static vs Velocity Pressure:</b> Static pressure is the outward radial force exerted perpendicular to the duct wall; Velocity pressure is the kinetic force exerted in the direction of flow ($P_{total} = P_{static} + P_{velocity}$).</li>
+ </ul>
+</section>
+
+<!-- ============ TAB 4: ENVIRONMENT, HEALTH & SAFETY ============ -->
+<section class="tab" id="environ" role="tabpanel">
+ <h2 class="sub" style="margin-top:0">Building Health, Refrigerant Ecology & Fire Protection</h2>
+
+ <div class="cards">
+  <div class="card">
+   <h3>Sick Building Syndrome (SBS)</h3>
+   <p>Acute non-specific symptoms (eye/throat irritation, headaches, dizziness, fatigue, nausea) experienced by occupants during presence in an adverse indoor environment, which disappear shortly after exiting.</p>
+  </div>
+  <div class="card">
+   <h3>Building-Related Illness (BRI)</h3>
+   <p>Diagnosable medical illness attributed directly to airborne building contaminants, characterized by specific clinical criteria (e.g., Legionnaires' disease, occupational asthma).</p>
+  </div>
+  <div class="card">
+   <h3>Global Warming Potential (GWP)</h3>
+   <p>Relative measure of how much a refrigerant contributes to atmospheric heat retention compared to CO₂ (GWP = 1.0) over a designated time horizon, typically benchmarked over <b>100 years</b>.</p>
+  </div>
+  <div class="card">
+   <h3>Ozone Depletion Potential (ODP)</h3>
+   <p>Relative capability of a halogenated refrigerant gas to degrade stratospheric ozone compared to <b>trichlorofluoromethane (CFC-11 / R-11 = 1.0)</b>.</p>
+  </div>
+ </div>
+
+ <h2 class="sub">Fire, Smoke & Pressure Safety Controls</h2>
+ <table>
+  <thead>
+   <tr><th>Component / Concept</th><th>Standard Operating Principle</th><th>Fire Safety Role</th></tr>
+  </thead>
+  <tbody>
+   <tr>
+    <td><b>Fire Damper</b></td>
+    <td>Normally held open; designed to close automatically upon detection of elevated thermal heat (fusible link or electric actuator).</td>
+    <td>Maintains the integrity of fire-resistance-rated floor and wall separations.</td>
+   </tr>
+   <tr>
+    <td><b>Smoke Damper</b></td>
+    <td>Equipped with motorized electric actuator to close automatically upon sensing smoke particulate in air ducts or spaces.</td>
+    <td>Prevents toxic smoke migration across air-conditioned compartments.</td>
+   </tr>
+   <tr>
+    <td><b>Smoke Barrier</b></td>
+    <td>Continuous vertical or horizontal structural membrane (wall, floor, ceiling).</td>
+    <td>Restricts smoke movement in conjunction with mechanical smoke control fans.</td>
+   </tr>
+   <tr>
+    <td><b>Stack Effect</b></td>
+    <td>Vertical air movement in shafts caused by temperature/density differentials.</td>
+    <td>Must be controlled to prevent high-velocity vertical smoke propagation in high-rises.</td>
+   </tr>
+  </tbody>
+ </table>
+</section>
+
+<!-- ============ TAB 5: MASTER A–Z DICTIONARY ============ -->
+<section class="tab" id="glossary" role="tabpanel">
+ <h2 class="sub" style="margin-top:0">Master HVAC Terminology Index</h2>
+ <p>Comprehensive searchable lexicon of essential HVAC engineering definitions:</p>
+ 
+ <div class="search-box">
+  <input type="text" id="dictSearch" placeholder="Type to filter terms (e.g. Economizer, COP, Dew Point, Latent, SBS)...">
+ </div>
+
+ <div class="dict-list" id="dictContainer"></div>
+</section>
+
+<!-- ============ TAB 6: KNOWLEDGE CHECK (QUIZ) ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz">
+  <div style="font-size:15px;color:var(--mute)" id="qCount">Question 1 of 5</div>
+  <div class="q" id="qText"></div>
+  <div id="qOpts"></div>
+  <div id="qFeedback"></div>
+  <button class="opt" style="background:var(--ink);color:var(--bg);font-weight:bold;margin-top:14px;display:none" id="qNext">Next Question</button>
+ </div>
+</section>
+
+</main>
+
+<footer>
+ <div class="wrap">
+  <p><b>HVAC Terminology & Technical Definitions Guide.</b> Formatted in strict compliance with the Design Office standard engineering suite.</p>
+ </div>
+</footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+
+/* ================= 1. PSYCHROMETRIC & COP CALC ================= */
+function calcDewPoint(dbt, rh) {
+  // Magnus-Tetens approximation
+  const a = 17.27;
+  const b = 237.7;
+  const alpha = ((a * dbt) / (b + dbt)) + Math.log(rh / 100);
+  return (b * alpha) / (a - alpha);
+}
+
+function updatePsyCalc() {
+  const dbt = +$('cDBT').value;
+  const rh = +$('cRH').value;
+  const powerKw = +$('cPower').value;
+  const outKw = +$('cOutput').value;
+
+  const dpt = calcDewPoint(dbt, rh);
+  const cop = outKw / powerKw;
+  const eer = cop * 3.41214;
+
+  // Stull formula for Wet-Bulb approximation
+  const wbt = dbt * Math.atan(0.151977 * Math.pow(rh + 8.313659, 0.5)) +
+              Math.atan(dbt + rh) - Math.atan(rh - 1.676331) +
+              0.00391838 * Math.pow(rh, 1.5) * Math.atan(0.023101 * rh) - 4.686035;
+
+  $('cResultOut').textContent = `DPT: ${dpt.toFixed(1)} °C | COP: ${cop.toFixed(2)}`;
+
+  $('cFacts').innerHTML = `
+    <div class="fact c">
+      <b>Moist Air State Point:</b> DBT = ${dbt.toFixed(1)} °C | WBT ≈ ${wbt.toFixed(1)} °C | DPT = ${dpt.toFixed(1)} °C (RH: ${rh}%)
+    </div>
+    <div class="fact g">
+      <b>Thermodynamic Efficiency:</b> COP = ${cop.toFixed(2)} (Thermal kW / Electric kW) | Equivalent EER = ${eer.toFixed(1)} Btu/Wh
+    </div>
+    <div class="fact b">
+      <b>Condensation Boundary:</b> Moisture begins condensing out of the air if surfaces drop below ${dpt.toFixed(1)} °C.
+    </div>
+    <div class="fact a">
+      <b>Standard Barometric Pressure:</b> Evaluated at standard sea-level 101.325 kPa (760 mm Hg / 10,332 mm H₂O).
+    </div>
+  `;
+
+  drawPsySvg(dbt, wbt, dpt, rh);
+}
+
+function drawPsySvg(dbt, wbt, dpt, rh) {
+  const sv = $('svP');
+  const w = sv.clientWidth || 400;
+  const h = sv.clientHeight || 340;
+  sv.setAttribute('viewBox', `0 0 ${w} ${h}`);
+
+  const midX = w / 2;
+  const ox = 50;
+  const oy = 280;
+  const graphW = w - 90;
+  const graphH = 220;
+
+  // Map DBT (10 to 45) to X
+  const pxX = ox + ((dbt - 10) / 35) * graphW;
+  // Map moisture/RH to Y
+  const pxY = oy - (rh / 100) * (graphH * 0.85);
+
+  sv.innerHTML = `
+    <rect width="${w}" height="${h}" fill="var(--paper)"/>
+    
+    <!-- Axes -->
+    <line x1="${ox}" y1="${oy}" x2="${ox + graphW}" y2="${oy}" stroke="var(--line)" stroke-width="3"/>
+    <line x1="${ox}" y1="${oy}" x2="${ox}" y2="${oy - graphH}" stroke="var(--line)" stroke-width="3"/>
+    <text x="${ox + graphW}" y="${oy + 28}" font-size="12" fill="var(--mute)" font-weight="bold" text-anchor="end">DRY-BULB TEMP (°C)</text>
+    <text x="${ox}" y="${oy - graphH - 12}" font-size="12" fill="var(--mute)" font-weight="bold">HUMIDITY RATIO (W)</text>
+
+    <!-- 100% Saturation Curve -->
+    <path d="M ${ox} ${oy} Q ${ox + graphW * 0.4} ${oy - graphH * 0.65} ${ox + graphW} ${oy - graphH}" fill="none" stroke="var(--cyan)" stroke-width="3"/>
+    <text x="${ox + graphW - 10}" y="${oy - graphH + 20}" font-size="11" fill="var(--cyan)" font-weight="bold">100% RH (Saturation)</text>
+
+    <!-- 50% RH Curve -->
+    <path d="M ${ox} ${oy} Q ${ox + graphW * 0.4} ${oy - graphH * 0.35} ${ox + graphW} ${oy - graphH * 0.5}" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+    <!-- State Point -->
+    <circle cx="${pxX}" cy="${pxY}" r="7" fill="var(--red)"/>
+    
+    <!-- Guidelines -->
+    <!-- DBT Drop -->
+    <line x1="${pxX}" y1="${pxY}" x2="${pxX}" y2="${oy}" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <text x="${pxX}" y="${oy + 18}" font-size="11" fill="var(--red)" font-weight="bold" text-anchor="middle">${dbt.toFixed(1)}°C</text>
+
+    <!-- Dew Point Horizontal to Saturation -->
+    <line x1="${pxX}" y1="${pxY}" x2="${ox + ((dpt - 10)/35)*graphW*0.6}" y2="${pxY}" stroke="var(--blue)" stroke-width="2" stroke-dasharray="4 3"/>
+    <circle cx="${ox + ((dpt - 10)/35)*graphW*0.6}" cy="${pxY}" r="4" fill="var(--blue)"/>
+    <text x="${ox + 10}" y="${pxY - 6}" font-size="11" fill="var(--blue)" font-weight="bold">DPT: ${dpt.toFixed(1)}°C</text>
+
+    <!-- Status Header -->
+    <text x="${midX}" y="25" font-size="13" fill="var(--ink)" font-weight="bold" text-anchor="middle">Air State: ${dbt}°C DBT | ${rh}% RH | WBT: ${wbt.toFixed(1)}°C</text>
+  `;
+}
+
+$('cDBT').addEventListener('input', e => { $('cDBTN').value = e.target.value; updatePsyCalc(); });
+$('cDBTN').addEventListener('change', e => { $('cDBT').value = e.target.value; updatePsyCalc(); });
+$('cRH').addEventListener('input', e => { $('cRHN').value = e.target.value; updatePsyCalc(); });
+$('cRHN').addEventListener('change', e => { $('cRH').value = e.target.value; updatePsyCalc(); });
+$('cPower').addEventListener('input', e => { $('cPowerN').value = e.target.value; updatePsyCalc(); });
+$('cPowerN').addEventListener('change', e => { $('cPower').value = e.target.value; updatePsyCalc(); });
+$('cOutput').addEventListener('input', e => { $('cOutputN').value = e.target.value; updatePsyCalc(); });
+$('cOutputN').addEventListener('change', e => { $('cOutput').value = e.target.value; updatePsyCalc(); });
+
+/* ================= 2. DICTIONARY DATA & SEARCH ================= */
+const GLOSSARY = [
+  { term: "Air Conditioning", def: "The process of treating air so as to control simultaneously its temperature, humidity, purity, distribution and movement and pressure to meet the requirements of the conditioned space.", tag: "Core" },
+  { term: "Air System Balancing", def: "Adjusting air flow rates through air distribution devices (fans, diffusers) by manually adjusting dampers, splitter vanes, extractors, or by using automatic control devices like CAV or VAV boxes.", tag: "Distribution" },
+  { term: "Atmospheric Pressure", def: "The force per unit area exerted against a surface by the weight of air above. Standard atmosphere is 76 cm of mercury (13.5951 g/cm³) under standard gravity 980.665 cm/s², equal to 101.325 kPa or 10,332 mm H₂O.", tag: "Physics" },
+  { term: "Building Energy Simulation", def: "Use of computer models for design and optimization of building energy performance to compare cost-effectiveness of energy conservation measures in design and operational stages.", tag: "Design" },
+  { term: "Building Integrated Renewable Energy (BIPV)", def: "Integration of renewable energy applications into parts of the building envelope, such as roofs, skylights, or facades.", tag: "Renewable" },
+  { term: "Building Management System (BMS)", def: "An energy management and digital control (DDC) system governing the overall operation, monitoring, safety, and security of HVAC, lighting, lifts, power, and fire systems.", tag: "Controls" },
+  { term: "Building-Related Illness (BRI)", def: "Diagnosable illnesses attributed directly to specific airborne building contaminants, such as Legionnaires' disease or occupational asthma.", tag: "Health" },
+  { term: "Coefficient of Performance (COP, Refrigerating)", def: "Ratio of the rate of heat removal (refrigerating effect) to the rate of energy input, in consistent units, under designated operating conditions.", tag: "Efficiency" },
+  { term: "Coefficient of Performance (COP, Heat Pump)", def: "Ratio of the rate of heat delivered to the rate of energy input, in consistent units, under designated operating conditions.", tag: "Efficiency" },
+  { term: "Cooling Load", def: "Amount of cooling per unit time required by the conditioned space or product, or the heat that a cooling system must remove from a controlled space over time.", tag: "Thermal" },
+  { term: "Cooling Tower", def: "An enclosed device, often tower-like, for evaporatively cooling water by direct or indirect contact with atmospheric air.", tag: "Equipment" },
+  { term: "Dedicated Outdoor Air System (DOAS)", def: "A unit used to separately condition 100% outdoor air brought into the building for ventilation or to replace air exhausted from the building.", tag: "Ventilation" },
+  { term: "Demand Based Ventilation (DCV)", def: "Intelligent airflow management that modulates outdoor ventilation air intake based on real-time occupant count and CO2 generation.", tag: "Ventilation" },
+  { term: "Design Pressure Difference", def: "The desired pressure difference between a given space and an adjacent space measured across boundaries (e.g., hospitals, clean rooms, smoke pressurization).", tag: "Pressure" },
+  { term: "Dew Point Temperature (DPT)", def: "The temperature at which condensation of moisture begins when moist air is cooled at constant barometric pressure.", tag: "Psychrometric" },
+  { term: "Dry-Bulb Temperature (DBT)", def: "The temperature of the air read on a standard thermometer, shielded to avoid radiation errors.", tag: "Psychrometric" },
+  { term: "Duct System", def: "A continuous passageway for transmitting air, including ducts, fittings, dampers, plenums, grilles, and diffusers.", tag: "Distribution" },
+  { term: "Economizer, Air", def: "A system of ducts, dampers, and controls that introduces cool outdoor air to condition the building whenever outdoor ambient temperatures are lower than indoor setpoints.", tag: "Efficiency" },
+  { term: "Economizer, Water", def: "A system where supply air is cooled indirectly using water that is cooled via ambient heat/mass transfer (e.g., cooling tower) without operating mechanical chillers.", tag: "Efficiency" },
+  { term: "Effective Temperature (ET)", def: "An arbitrary index reflecting the combined thermal sensations of dry-bulb temperature, humidity, air motion, mean radiant temperature, clothing, and metabolic activity.", tag: "Comfort" },
+  { term: "Energy Efficiency Ratio (EER)", def: "Ratio of net cooling capacity in Btu/h to the total electric power input in Watts under designated operating conditions (EER = COP × 3.412).", tag: "Efficiency" },
+  { term: "Energy Recovery Unit (ERV)", def: "A heat exchanger assembly transferring sensible and latent energy between two isolated fluid streams (fresh intake and stale exhaust).", tag: "Ventilation" },
+  { term: "Evaporative Cooling", def: "The thermodynamic process of evaporating part of a liquid by supplying the necessary latent heat from the sensible heat of the remaining liquid bulk.", tag: "Psychrometric" },
+  { term: "Fire Damper", def: "A normally open damper installed in ducts or fire-rated walls/floors designed to close automatically upon fire/heat detection to preserve fire compartmentation.", tag: "Safety" },
+  { term: "Geothermal Heat Pump", def: "A system utilizing the earth's crust as a thermal heat source in winter or heat sink in summer by circulating fluid through ground-embedded heat exchange loops.", tag: "Equipment" },
+  { term: "Global Warming Potential (GWP)", def: "The relative measure of how much a given mass of refrigerant gas contributes to atmospheric global warming over a time horizon (typically 100 years) compared to CO₂ (GWP = 1.0).", tag: "Environment" },
+  { term: "Heating Load", def: "Rate of heat supply required to offset transmission, infiltration, and ventilation heat losses from a conditioned space.", tag: "Thermal" },
+  { term: "Heat Pump", def: "A thermodynamic refrigerating system designed to transfer heat reversibly between indoor air and outdoor/hydronic heat sources.", tag: "Equipment" },
+  { term: "Heat Recovery", def: "Capturing and utilizing thermal energy that would otherwise be rejected as waste (e.g., heat recovery chillers producing domestic hot water).", tag: "Efficiency" },
+  { term: "Hybrid Building", def: "A building integrating both active mechanical and passive architectural systems, requiring minimal non-renewable energy to maintain comfort.", tag: "Design" },
+  { term: "Hydronic System & Balancing", def: "Water piping loops transferring thermal energy via chillers/boilers to coils. Balanced via manual valves or automatic pressure-independent valves.", tag: "Hydronics" },
+  { term: "Indirect-Direct Cooling", def: "Two-stage evaporative cycle: Stage 1 cools air sensibly via heat exchanger (no moisture addition); Stage 2 evaporates water directly, achieving a DBT lower than ambient WBT.", tag: "Psychrometric" },
+  { term: "Indoor Air Quality (IAQ)", def: "The chemical, physical, and thermal nature of air circulating in indoor working and living spaces that occupants breathe.", tag: "Health" },
+  { term: "Infiltration / Exfiltration", def: "The uncontrolled leakage of outdoor air inward (infiltration) or conditioned indoor air outward (exfiltration) through cracks in the building envelope.", tag: "Envelope" },
+  { term: "Latent Heat", def: "Enthalpy change associated with a change of state at constant temperature and pressure (expressed in kcal/kg or kJ/kg).", tag: "Physics" },
+  { term: "Mean Radiant Temperature (MRT)", def: "The uniform temperature of an imaginary black enclosure in which radiant heat exchange from a human body equals the actual non-uniform enclosure.", tag: "Comfort" },
+  { term: "Mixed-Mode Building", def: "A hybrid building combining operable windows for natural ventilation with supplemental mechanical air conditioning during peak weather.", tag: "Design" },
+  { term: "Naturally Conditioned Building", def: "A building relying entirely on occupant-controlled operable windows and architectural shading for thermal comfort without mechanical cooling.", tag: "Design" },
+  { term: "Operative Temperature", def: "Uniform temperature of a radiantly black enclosure in which an occupant exchanges the same heat by radiation and convection; average of air temperature and MRT.", tag: "Comfort" },
+  { term: "Ozone Depletion Potential (ODP)", def: "Relative capability of a refrigerant gas to degrade stratospheric ozone compared to CFC-11 (R-11 = 1.0).", tag: "Environment" },
+  { term: "Passive Cooling / Heating", def: "Architectural strategies utilizing solar orientation, thermal mass, shading, and natural stack ventilation to heat/cool without mechanical energy.", tag: "Passive" },
+  { term: "Plenum", def: "An air compartment or architectural ceiling space connected to one or more distributing ducts to equalize pressure.", tag: "Distribution" },
+  { term: "Positive Ventilation", def: "The continuous forced mechanical supply of outdoor air into an indoor space using powered blowers or fans.", tag: "Ventilation" },
+  { term: "Psychrometric Chart", def: "A graphical thermodynamic chart plotting the simultaneous physical properties of moist air at a fixed barometric pressure.", tag: "Psychrometric" },
+  { term: "Relative Humidity (RH)", def: "Ratio of the partial vapor pressure of water in air to the saturation vapor pressure of water at the same dry-bulb temperature.", tag: "Psychrometric" },
+  { term: "Sensible Heat", def: "Heat causing a measurable temperature change in a substance without undergoing a phase change.", tag: "Physics" },
+  { term: "Sick Building Syndrome (SBS)", def: "Acute, non-specific health symptoms (headache, lethargy, mucosal irritation) experienced in a building that subside upon leaving.", tag: "Health" },
+  { term: "Smoke Barrier & Damper", def: "Continuous fire-resistant partitions and motorized dampers engineered to restrict smoke propagation across evacuation corridors.", tag: "Safety" },
+  { term: "Stack Effect", def: "Vertical buoyancy-driven airflow through elevator shafts and stairwells caused by indoor-outdoor air density and temperature differences.", tag: "Physics" },
+  { term: "Static Pressure", def: "The radial outward force per unit area exerted perpendicular to the duct boundary by a moving air stream.", tag: "Physics" },
+  { term: "Thermal Energy Storage (TES)", def: "Storing sensible or latent cooling/heating energy (chilled water or ice) during off-peak hours for use during peak daytime demand.", tag: "Efficiency" },
+  { term: "Variable Refrigerant Flow (VRF)", def: "An inverter-driven direct-expansion refrigeration system modulating refrigerant mass flow to multiple fan coils to match individual room loads.", tag: "Equipment" },
+  { term: "Velocity Pressure", def: "The kinetic pressure exerted by the velocity of a moving air stream, acting always in the direction of flow.", tag: "Physics" },
+  { term: "Water Hardness & Treatment", def: "The sum of calcium and magnesium salts in hydronic/cooling tower water; treated to maintain hardness &le; 50 ppm CaCO₃ to prevent scaling.", tag: "Hydronics" },
+  { term: "Wet-Bulb Temperature (WBT)", def: "The lowest temperature reachable by evaporating water into an air stream adiabatically at constant pressure.", tag: "Psychrometric" }
+];
+
+function renderGlossary(filterText = "") {
+  const container = $('dictContainer');
+  const txt = filterText.toLowerCase().trim();
+
+  const filtered = GLOSSARY.filter(item => 
+    item.term.toLowerCase().includes(txt) || 
+    item.def.toLowerCase().includes(txt) ||
+    item.tag.toLowerCase().includes(txt)
+  );
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<div style="padding:20px;text-align:center;color:var(--mute)">No HVAC terminology matching "${filterText}".</div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map(item => `
+    <div class="dict-item">
+      <h3>
+        ${item.term}
+        <span class="pill ok">${item.tag}</span>
+      </h3>
+      <p>${item.def}</p>
+    </div>
+  `).join('');
+}
+
+$('dictSearch').addEventListener('input', e => renderGlossary(e.target.value));
+
+/* ================= 3. TAB SWITCHER ================= */
+document.querySelectorAll('nav.tabs button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tab = btn.dataset.tab;
+    document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b === btn));
+    document.querySelectorAll('section.tab').forEach(sec => sec.classList.toggle('on', sec.id === tab));
+    if (tab === 'psycalc') updatePsyCalc();
+  });
+});
+
+/* ================= 4. QUIZ ENGINE ================= */
+const QA = [
+  {
+    q: "What is standard atmospheric pressure in SI kilopascals (kPa)?",
+    opts: ["76.0 kPa", "100.0 kPa", "101.325 kPa", "103.32 kPa"],
+    a: 2,
+    exp: "Standard atmospheric pressure is defined as 76 cm Hg, which evaluates to exactly 101.325 kPa (or 10,332 mm H₂O)."
+  },
+  {
+    q: "Under what condition are Dry-Bulb, Wet-Bulb, and Dew Point temperatures all equal to each other?",
+    opts: ["When Relative Humidity is 0%", "When Relative Humidity is 50%", "When air reaches 100% saturation", "When static pressure equals velocity pressure"],
+    a: 2,
+    exp: "When moist air is saturated (100% RH), DBT, WBT, and DPT are all identical."
+  },
+  {
+    q: "How does Two-Stage Indirect-Direct Evaporative Cooling achieve air temperatures lower than ambient Wet-Bulb?",
+    opts: ["By using chemical refrigeration compressors", "Stage 1 precools air sensibly without water contact, lowering both DBT and WBT before direct Stage 2 adiabatic evaporation", "By freezing water into ice slurries", "By drawing 100% recirculation air"],
+    a: 1,
+    exp: "Stage 1 sensible heat exchange reduces both dry-bulb and wet-bulb temperatures without moisture addition; subsequent evaporative cooling drives DBT below ambient outdoor WBT."
+  },
+  {
+    q: "What is the baseline benchmark gas and numerical value for Global Warming Potential (GWP)?",
+    opts: ["CFC-11 with a GWP of 1.0", "Methane (CH4) with a GWP of 10", "Carbon Dioxide (CO₂) with a GWP of 1.0", "Water vapor with a GWP of 0.0"],
+    a: 2,
+    exp: "Carbon dioxide (CO₂) is the international benchmark reference with a GWP defined as exactly 1.0 (typically measured over a 100-year time horizon)."
+  },
+  {
+    q: "What is the key clinical difference between Sick Building Syndrome (SBS) and Building-Related Illness (BRI)?",
+    opts: ["SBS symptoms disappear soon after leaving the building, whereas BRI is a diagnosable clinical illness (like Legionnaires' disease)", "SBS only affects children, while BRI affects adults", "BRI is caused only by mold, while SBS is caused by CO2", "SBS requires hospital quarantine"],
+    a: 0,
+    exp: "SBS produces acute non-specific symptoms that subside after leaving the structure; BRI refers to medically diagnosed illnesses directly attributed to specific airborne contaminants."
+  }
+];
+
+let curQ = 0;
+function renderQ() {
+  const q = QA[curQ];
+  $('qCount').textContent = `Question ${curQ + 1} of ${QA.length}`;
+  $('qText').textContent = q.q;
+  $('qFeedback').innerHTML = '';
+  $('qNext').style.display = 'none';
+  $('qOpts').innerHTML = q.opts.map((opt, i) => `<button class="opt" data-i="${i}">${opt}</button>`).join('');
+}
+
+$('qOpts').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || b.disabled) return;
+  const chosen = +b.dataset.i;
+  const q = QA[curQ];
+
+  $('qOpts').querySelectorAll('button').forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.a) btn.classList.add('right');
+  });
+
+  if (chosen !== q.a) b.classList.add('wrong');
+  $('qFeedback').innerHTML = `<div class="fb"><b>${chosen === q.a ? 'Correct!' : 'Incorrect.'}</b> ${q.exp}</div>`;
+  $('qNext').style.display = 'block';
+});
+
+$('qNext').addEventListener('click', () => {
+  curQ++;
+  if (curQ < QA.length) {
+    renderQ();
+  } else {
+    $('qCount').textContent = "Completed!";
+    $('qText').textContent = "You have finished the HVAC Terminology & Definitions review.";
+    $('qOpts').innerHTML = "";
+    $('qFeedback').innerHTML = "<div class='fb'>All thermodynamic concepts, psychrometric state points, and safety terminology have been reviewed.</div>";
+    $('qNext').style.display = 'none';
+  }
+});
+
+// Initial run
+updatePsyCalc();
+renderGlossary();
+renderQ();
+}
+</script>
+</body>
+</html>
