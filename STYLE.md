@@ -16,6 +16,9 @@ Agreed with the project owner on 7 Dec 2026. Every new page, and every change to
 - **Order from general to detailed:** basics / types / principles → procedure → tools and detailed topics → rules and HCMC vs Hanoi comparisons → source check / documents → self-test last.
 - The first tab opens by default (the shared script at the end of `<body>` does this); `#section` links still work.
 - Every tab ends with the shared "what next" card from `apc-nav.js` (load it with `<script src="../apc-nav.js"></script>` before `</body>`): a progress bar, a red **Next** button with the next tab's name and a one-line teaser (taken from the tab's first `p.lead`, so write a good lead), **Back to top**, **Back to section 01** and **All topics**. On the last tab, Next opens the next topic page in the series. Add a new page to `PAGES` in `apc-nav.js` in series order.
+- **Next must land on content.** Pressing Next (or ◀ ▶ in the section bar) opens the tab and scrolls so its title (`.apchead`, added automatically: "02 / 11 · NAME") sits just under the top edge. No scrolling back up to find where the new section starts.
+- A compact **section bar** (☰ menu · current section · ◀ ▶) slides in at the top once the big menu has scrolled out of view.
+- **Google Sites:** pages run in a cross-origin iframe, so they cannot scroll the Google Sites page itself. Give the embed a fixed height of about one screen (the page then scrolls inside the frame and everything above works). If the frame is stretched to the whole page height, Next instead opens the next section directly below the one just finished, so reading continues where the eye already is.
 - The page keeps the floating `#toTop` button.
 
 ## 3. Phones
