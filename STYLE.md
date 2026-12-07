@@ -1,0 +1,27 @@
+# Page style guide (applies to every page, new and existing)
+
+Agreed with the project owner on 7 Dec 2026. Every new page, and every change to an existing page, follows these rules.
+
+## 1. Content style: a visual design guideline, not an essay
+- **Keywords, not paragraphs.** Short labels, bullet keywords, numbers with units. A lead paragraph is at most 2 sentences.
+- **Show, don't tell.** Every section has at least one visual: a dimensioned drawing, diagram, flow/procedure chart, comparison table or photo.
+- **Procedures as steps.** Approval routes and design processes are numbered step diagrams, not prose.
+- **Interactive where it helps.** Calculators, layer toggles, tap-for-details, sliders (see social-housing tabs "Layout, units & regulations" and "Min. layouts & cost estimate").
+- **Short video clips** where motion explains better than a drawing (construction sequence, how a system works). Keep clips ≤ 60 s, muted, with captions; use `<video controls preload="none" playsinline>` with a poster image, MP4 ≤ 5 MB in the page folder, or a `youtube-nocookie.com` embed with `loading="lazy"`. Only clips we made or that are licensed for reuse, with the source credited.
+- **Images:** our own drawings, or images we may reuse, credited under the image. Never copy press or developer photos; link to them instead.
+- **Accuracy:** every rule cites its source (decree, QCVN/TCVN with clause). Anything not checked against an official text gets `<span class="flag">Verify</span>`.
+
+## 2. Menu (tabs)
+- Use `nav.tabs` with `button[data-tab]` and `section.tab#id`, plus the shared `<style id="apc-tabs">` block (copy it from any page): all tabs visible in a numbered grid, uppercase and bold, 2 per row on phones. No horizontal scroll bar.
+- **Order from general to detailed:** basics / types / principles → procedure → tools and detailed topics → rules and HCMC vs Hanoi comparisons → source check / documents → self-test last.
+- The first tab opens by default (the shared script at the end of `<body>` does this); `#section` links still work.
+- Every tab ends with a "↑ Back to top" button, and the page keeps the floating `#toTop` button.
+
+## 3. Phones
+- Check at 390 px wide: no sideways page scroll (`document.documentElement.scrollWidth` must equal the viewport). Wide tables go in `.scroll`; wide drawings pan inside their own box.
+- Body text ≥ 16 px, tap targets ≥ 44 px.
+
+## 4. Before publishing
+- Bump the cache name in `sw.js` (`const C='apc-vNN'`). Pages always load fresh from the network, so Google Sites embeds update after a hard reload.
+- Open the page in a browser at 1300 px and 390 px: no console errors, every tab renders.
+- Add the page to `index.html` and to `P` in `sw.js`.
