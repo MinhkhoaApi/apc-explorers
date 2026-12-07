@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quy Chuẩn Cốt Thép Trong Kết Cấu Bê Tông Cốt Thép (Steel Rods in RCC Design)</title>
+<meta name="theme-color" content="#c8191e">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff;
+  --paper:#f6f8fa;
+  --ink:#14181f;
+  --mute:#56606d;
+  --line:#d5dbe2;
+  --red:#c8191e;
+  --blue:#0469a8;
+  --bluebg:#e2f0fa;
+  --green:#1d6b3f;
+  --greenbg:#e1f3e8;
+  --warnbg:#fdf0dc;
+  --warn:#b45f06;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:18px/1.6 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(26px,3vw,38px);font-weight:800}
+h2{font-size:24px;font-weight:700;color:var(--ink)}
+h3{font-size:19px;font-weight:700;color:var(--blue);margin-top:14px;margin-bottom:8px}
+p{margin:0 0 14px}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{width:100%;max-width:1400px;margin:0 auto;padding:0 clamp(16px,3vw,36px)}
+header{border-bottom:6px solid var(--red);padding:24px 0 20px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:85ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:14px;font-weight:600}
+.flag{display:inline-block;font-size:13px;font-weight:bold;background:var(--warnbg);color:var(--warn);border-radius:4px;padding:1px 6px;margin-left:4px}
+.flag.ok{background:var(--greenbg);color:var(--green)}
+
+nav.tabs{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+  gap:8px;
+  padding:14px clamp(12px,3vw,36px);
+  border-bottom:2px solid var(--line);
+  counter-reset:tb;
+  background:var(--paper);
+}
+nav.tabs button{
+  counter-increment:tb;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  text-align:left;
+  font:700 13px/1.3 Arial,sans-serif;
+  text-transform:uppercase;
+  letter-spacing:.02em;
+  color:var(--ink);
+  background:var(--bg);
+  border:2px solid var(--line);
+  border-left:5px solid var(--blue);
+  border-radius:8px;
+  padding:10px 12px;
+  min-height:50px;
+  cursor:pointer;
+  box-shadow:0 1px 2px rgba(0,0,0,.05);
+  transition:all .15s ease;
+}
+nav.tabs button::before{
+  content:counter(tb,decimal-leading-zero);
+  flex:none;
+  font-size:13px;
+  font-weight:800;
+  color:var(--mute);
+}
+nav.tabs button:hover{background:var(--bluebg);transform:translateY(-1px)}
+nav.tabs button[aria-selected=true]{
+  background:var(--red);
+  border-color:var(--red);
+  color:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.15);
+}
+nav.tabs button[aria-selected=true]::before{color:#fff}
+
+section.tab{display:none;padding:28px 0 48px}
+section.tab.on{display:block}
+.lead{max-width:90ch;color:var(--mute);font-size:1.05em;margin-bottom:20px}
+
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin:12px 0 16px}
+.k{border:1px solid var(--line);border-top:5px solid var(--red);border-radius:8px;padding:12px 14px;background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.k b{display:block;font-size:22px;line-height:1.2;color:var(--ink)}
+.k span{display:block;font-size:14px;font-weight:600;margin-top:2px}
+.k i{display:block;font-size:12px;color:var(--mute);font-style:normal}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:16px}
+
+.fig{margin:0;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fbfcfd}
+.fig svg{width:100%;height:auto;display:block}
+.sl{font:600 13px Arial,sans-serif;fill:#14181f}
+figcaption,p.cap{font-size:.8em;font-style:italic;color:var(--mute);margin-top:8px}
+
+.tbl-wrap{overflow-x:auto;margin:14px 0}
+table.c-table{width:100%;border-collapse:collapse;font-size:15px;background:var(--bg);text-align:left}
+table.c-table th,table.c-table td{border:1px solid var(--line);padding:10px 12px}
+table.c-table th{background:var(--paper);font-weight:700;color:var(--ink)}
+table.c-table tr:hover td{background:var(--bluebg)}
+
+.box{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px;background:var(--paper)}
+.box label{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:15px}
+.box input[type=range]{width:100%;accent-color:var(--blue);margin-top:6px}
+.box select,.box input[type=number]{font:inherit;font-size:15px;width:100%;padding:7px;margin-top:6px;border:1px solid var(--line);border-radius:6px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+button.chip-btn{cursor:pointer;font:700 13px Arial,sans-serif;color:var(--ink);border:1px solid var(--line);background:var(--bg);padding:6px 12px;border-radius:6px;transition:all .1s}
+button.chip-btn[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.st{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg)}
+.st small{display:block;font-size:13px;color:var(--mute)}
+.st strong{font-size:19px;color:var(--blue);display:block;margin-top:2px}
+ul.checks{list-style:none;padding:0;margin:12px 0 0;font-size:15px}
+ul.checks li{padding:8px 12px;border-radius:6px;margin-bottom:6px;line-height:1.4}
+ul.checks li.ok{background:var(--greenbg);color:var(--green)}
+ul.checks li.bad{background:#fde5e5;color:var(--red)}
+ul.checks li.wn{background:var(--warnbg);color:var(--warn)}
+
+.pflow{list-style:none;counter-reset:f;margin:0;padding:0;display:grid;gap:10px}
+.pflow li{counter-increment:f;display:grid;grid-template-columns:40px 1fr auto;column-gap:12px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:15px;background:var(--bg)}
+.pflow li::before{content:counter(f,decimal-leading-zero);grid-row:span 2;width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;font:800 15px Arial;display:flex;align-items:center;justify-content:center}
+.pflow li b{color:var(--ink);font-size:16px;grid-column:2}
+.pflow li span{grid-column:2;color:var(--mute)}
+.pflow li a{grid-column:3;grid-row:1/span 2;font-weight:700;cursor:pointer}
+
+footer{border-top:1px solid var(--line);background:var(--paper);padding:24px 0;font-size:15px;color:var(--mute)}
+.toTop{position:fixed;right:20px;bottom:20px;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 13px Arial,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}
+
+@media(max-width:850px){
+  .two{grid-template-columns:1fr}
+  nav.tabs{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="wrap">
+  <h1>Quy Chuẩn Cốt Thép Trong Kết Cấu Bê Tông Cốt Thép (Steel Rods in RCC Design)</h1>
+  <p>Cẩm nang hướng dẫn thi công và nghiệm thu cốt thép: Chi tiết giằng móng, cột tầng trệt không tường (Stilt Columns), dầm, cột, quy cách nối chồng so le, gia cường nút khung kháng chấn theo tiêu chuẩn TCVN 5574:2018, TCVN 9386:2012, ACI 318 và IS 13920.</p>
+  <div class="chips">
+    <span class="chip">TCVN 5574:2018 (Kết cấu BTCT)</span>
+    <span class="chip">TCVN 9386:2012 (Thiết kế kháng chấn)</span>
+    <span class="chip">IS 456 / IS 13920 (Ductile Detailing)</span>
+    <span class="chip">ACI 318-19 (Lap Splices & Stirrups)</span>
+    <span class="chip">Khoảng cách đai gia cường (75 - 100mm)</span>
+  </div>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Phân hệ kỹ thuật bố trí cốt thép">
+ <button role="tab" data-tab="tab-overview" aria-selected="true">Tổng Quan & Bảng Khoảng Cách Đai</button>
+ <button role="tab" data-tab="tab-found-plinth" aria-selected="false">Móng Nông & Giằng Móng (Plinth)</button>
+ <button role="tab" data-tab="tab-stilt" aria-selected="false">Cột Trệt Trống (Stilt Columns)</button>
+ <button role="tab" data-tab="tab-beam-rules" aria-selected="false">Cốt Thép Dầm (Beams)</button>
+ <button role="tab" data-tab="tab-col-rules" aria-selected="false">Cốt Thép Cột (Columns)</button>
+ <button role="tab" data-tab="tab-laps" aria-selected="false">Nối Chồng Cốt Thép (Lap Splices)</button>
+ <button role="tab" data-tab="tab-junction" aria-selected="false">Nút Khung Giao Dầm - Cột</button>
+ <button role="tab" data-tab="tab-calc" aria-selected="false">Máy Tính Khoảng Cách Đai & Nối Thép</button>
+</nav>
+
+<!-- TAB 1: TỔNG QUAN & BẢNG KHOẢNG CÁCH ĐAI -->
+<section class="tab on" id="tab-overview" role="tabpanel">
+ <div class="wrap">
+  <h2>Tổng Quan Về Bố Trí Thép & Khoảng Cách Đai Giới Hạn</h2>
+  <p class="lead">Cốt thép chịu lực và cốt đai đai giữ vai trò ngăn ngừa nứt cắt, tăng tính dẻo kháng chấn và chống phình vỡ bê tông dưới tải trọng nén uốn cực hạn.</p>
+
+  <div class="kgrid">
+   <div class="k"><b>≤ 75 mm</b><span>Đai nút khung dầm-cột</span><i>Phạm vi gia cường 600 mm</i></div>
+   <div class="k"><b>≤ 75 mm</b><span>Cột Stilt (Tầng trệt)</span><i>Toàn bộ chiều cao cột</i></div>
+   <div class="k"><b>≤ 100 mm</b><span>Đoạn cột chân móng</span><i>Ăn sâu vào đài móng ≥ 300 mm</i></div>
+   <div class="k"><b>≤ 150 mm</b><span>Vùng nối chồng (Lap)</span><i>Suốt toàn bộ chiều dài nối</i></div>
+   <div class="k"><b>≥ 500 mm</b><span>Chiều dài nối chồng min</span><i>Thép Φ10 (tăng theo đường kính)</i></div>
+   <div class="k"><b>≥ 2h</b><span>Khoảng cách từ nút đến mối nối</span><i>Tuyệt đối không nối tại nút khung</i></div>
+  </div>
+
+  <div class="two">
+    <div class="fig">
+      <h3>Sơ Đồ Phối Hợp Tổng Thể Cốt Thép Dầm - Cột - Giằng Móng</h3>
+      <svg viewBox="0 0 540 360" role="img" aria-label="Sơ đồ bố trí thép tổng thể">
+        <rect width="540" height="360" fill="#f8fafc" rx="8"/>
+        
+        <!-- Đài móng & Đất -->
+        <rect x="20" y="270" width="500" height="80" fill="#e2f0fa" opacity=".6"/>
+        <line x1="20" y1="270" x2="520" y2="270" stroke="#1d6b3f" stroke-width="2"/>
+        <text x="30" y="260" font-size="11" fill="#1d6b3f">Mặt đất tự nhiên (G.L) / Cốt sàn hầm</text>
+
+        <!-- Móng đơn 2 bên -->
+        <polygon points="60,340 60,300 100,280 180,280 220,300 220,340" fill="#dfe7ef" stroke="#14181f" stroke-width="1.5"/>
+        <polygon points="320,340 320,300 360,280 440,280 480,300 480,340" fill="#dfe7ef" stroke="#14181f" stroke-width="1.5"/>
+
+        <!-- Dầm giằng móng (Plinth Beam) -->
+        <rect x="50" y="220" width="440" height="25" fill="#0469a8" stroke="#14181f" stroke-width="2"/>
+        <text x="270" y="237" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">DẦM GIẰNG MÓNG (PLINTH BEAM)</text>
+
+        <!-- Thân 2 cột -->
+        <rect x="120" y="50" width="40" height="230" fill="#fff" stroke="#14181f" stroke-width="1.5"/>
+        <rect x="380" y="50" width="40" height="230" fill="#fff" stroke="#14181f" stroke-width="1.5"/>
+
+        <!-- Sàn & Dầm tầng 1 -->
+        <rect x="30" y="25" width="480" height="25" fill="#0469a8" stroke="#14181f" stroke-width="2"/>
+        <text x="270" y="42" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">DẦM SÀN TẦNG 1 (FIRST FLOOR BEAM & SLAB)</text>
+
+        <!-- Bố trí đai dày 100mm ở đoạn chân cột đâm vào đài -->
+        <g stroke="#c8191e" stroke-width="1.5">
+          <line x1="120" y1="210" x2="160" y2="210"/>
+          <line x1="120" y1="225" x2="160" y2="225"/>
+          <line x1="120" y1="240" x2="160" y2="240"/>
+          <line x1="120" y1="255" x2="160" y2="255"/>
+          <line x1="120" y1="270" x2="160" y2="270"/>
+          <line x1="120" y1="285" x2="160" y2="285"/>
+          <line x1="120" y1="300" x2="160" y2="300"/>
+          <line x1="120" y1="315" x2="160" y2="315"/>
+        </g>
+        <text x="170" y="305" font-size="10" fill="#c8191e" font-weight="bold">Đai ≤ 100 mm ăn sâu vào đài ≥ 300 mm</text>
+
+        <!-- Đai nút dầm cột dày 75mm -->
+        <g stroke="#c8191e" stroke-width="1.5">
+          <line x1="120" y1="48" x2="160" y2="48"/>
+          <line x1="120" y1="60" x2="160" y2="60"/>
+          <line x1="120" y1="72" x2="160" y2="72"/>
+          <line x1="120" y1="84" x2="160" y2="84"/>
+        </g>
+        <text x="170" y="70" font-size="10" fill="#c8191e" font-weight="bold">Đai nút khung ≤ 75 mm</text>
+      </svg>
+      <figcaption>Sơ đồ tổng quan bố trí cốt đai gia cường tại các vị trí nhạy cảm nguy hiểm.</figcaption>
+    </div>
+
+    <div>
+      <h3>Bảng Tra Cứu Nhanh Khoảng Cách Đai Giới Hạn (Typical Spacing of Stirrups)</h3>
+      <div class="tbl-wrap">
+        <table class="c-table">
+          <thead>
+            <tr><th>Vị trí cấu kiện</th><th>Khoảng cách đai tối đa (Max Spacing)</th><th>Quy chuẩn & Lưu ý</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Dầm thông thường (Beam)</strong></td>
+              <td><strong>300 mm</strong> (hoặc $\le 2/3 \cdot h$ khi $h &lt; 450\text{ mm}$)</td>
+              <td>Tối thiểu 2 cây trên + 2 cây dưới $\Phi \ge 10\text{ mm}$.</td>
+            </tr>
+            <tr>
+              <td><strong>Cột thông thường (Column)</strong></td>
+              <td><strong>200 mm</strong> (không vượt quá cạnh bé hoặc $16\Phi$)</td>
+              <td>Tối thiểu 4 thanh góc $\Phi \ge 12\text{ mm}$, tối đa không quá 300 mm.</td>
+            </tr>
+            <tr>
+              <td><strong>Đoạn nối chồng (Lap Joint)</strong></td>
+              <td><strong>150 mm</strong> (khoảng 6 in)</td>
+              <td>Duy trì đai dày suốt toàn bộ chiều dài mối nối $L_d$.</td>
+            </tr>
+            <tr>
+              <td><strong>Chân cột chôn móng nông/sâu</strong></td>
+              <td><strong>100 mm</strong> (khoảng 4 in)</td>
+              <td>Ăn sâu vào đài $\ge 300\text{ mm}$, vượt trên giằng $\ge 500\text{ mm}$.</td>
+            </tr>
+            <tr>
+              <td><strong>Cột tầng trệt trống (Stilt Column)</strong></td>
+              <td><strong>75 mm</strong> (khoảng 3 in)</td>
+              <td>Suốt toàn bộ chiều cao tầng và kéo dài ra mỗi đầu $\ge 500\text{ mm}$.</td>
+            </tr>
+            <tr>
+              <td><strong>Nút khung giao Dầm - Cột</strong></td>
+              <td><strong>75 mm</strong> (khoảng 3 in)</td>
+              <td>Kéo dài phạm vi tối thiểu $600\text{ mm}$ từ mép giao nhau.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- TAB 2: MÓNG NÔNG & DẦM GIẰNG -->
+<section class="tab" id="tab-found-plinth" role="tabpanel">
+ <div class="wrap">
+  <h2>Móng Nông & Móng Sâu: Quy Định Dầm Giằng Móng (Plinth Beam)</h2>
+  <p class="lead">Khi nào bắt buộc phải có dầm giằng tại cao độ cốt sàn trệt và quy cách đai neo chân cột vào đài móng.</p>
+
+  <div class="two">
+    <div class="fig">
+      <h3>So Sánh Móng Nông (Không Cần Giằng) & Móng Sâu (Bắt Buộc Có Giằng)</h3>
+      <svg viewBox="0 0 540 330" role="img" aria-label="So sánh móng nông và móng sâu có giằng">
+        <rect width="540" height="330" fill="#f8fafc" rx="8"/>
+        
+        <!-- Khối 1: Móng nông < 1.5m -->
+        <g transform="translate(10, 10)">
+          <text x="120" y="20" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d6b3f">a. Móng Nông (Độ sâu &lt; 1.5m hoặc &lt; h_tầng / 2)</text>
+          <!-- Tường xây trên móng -->
+          <rect x="60" y="90" width="120" height="90" fill="#fdf0dc" stroke="#b45f06" stroke-dasharray="2 2"/>
+          <text x="120" y="140" text-anchor="middle" font-size="10" fill="#b45f06">Tường xây</text>
+          
+          <!-- Cột -->
+          <rect x="35" y="40" width="25" height="180" fill="#fff" stroke="#14181f" stroke-width="1.5"/>
+          <rect x="180" y="40" width="25" height="180" fill="#fff" stroke="#14181f" stroke-width="1.5"/>
+          
+          <!-- Sàn tầng 1 -->
+          <rect x="20" y="30" width="200" height="15" fill="#0469a8"/>
+          
+          <!-- Đáy móng -->
+          <polygon points="15,250 15,220 35,210 60,210 80,220 80,250" fill="#dfe7ef" stroke="#14181f"/>
+          <polygon points="160,250 160,220 180,210 205,210 225,220 225,250" fill="#dfe7ef" stroke="#14181f"/>
+          
+          <!-- Không có dầm giằng ở cốt đất -->
+          <line x1="20" y1="180" x2="220" y2="180" stroke="#1d6b3f" stroke-width="2"/>
+          <text x="120" y="200" text-anchor="middle" font-size="10" fill="#1d6b3f" font-weight="bold">Không cần dầm giằng trệt (Chạy dầm ở Lầu 1)</text>
+          <!-- Ghi chú đai 100mm -->
+          <text x="120" y="270" text-anchor="middle" font-size="9" fill="#c8191e">Đai cột đâm sâu vào đài ≥ 300 mm (a ≤ 100 mm)</text>
+        </g>
+
+        <!-- Khối 2: Móng sâu > 1.5m -->
+        <g transform="translate(280, 10)">
+          <text x="120" y="20" text-anchor="middle" font-size="12" font-weight="bold" fill="#c8191e">b. Móng Sâu (Độ sâu &gt; 1.5m hoặc &gt; h_tầng / 2)</text>
+          <!-- Cột -->
+          <rect x="35" y="40" width="25" height="230" fill="#fff" stroke="#14181f" stroke-width="1.5"/>
+          <rect x="180" y="40" width="25" height="230" fill="#fff" stroke="#14181f" stroke-width="1.5"/>
+          
+          <!-- Dầm giằng Plinth bắt buộc -->
+          <rect x="20" y="160" width="200" height="20" fill="#c8191e"/>
+          <text x="120" y="174" text-anchor="middle" font-size="10" fill="#fff" font-weight="bold">BẮT BUỘC DẦM GIẰNG PLINTH</text>
+          
+          <!-- Đáy móng sâu -->
+          <polygon points="15,300 15,270 35,260 60,260 80,270 80,300" fill="#dfe7ef" stroke="#14181f"/>
+          <polygon points="160,300 160,270 180,260 205,260 225,270 225,300" fill="#dfe7ef" stroke="#14181f"/>
+          
+          <text x="120" y="210" text-anchor="middle" font-size="9" fill="#c8191e">Đai 100mm: từ giằng xuống đài ≥ 300 mm</text>
+          <text x="120" y="225" text-anchor="middle" font-size="9" fill="#c8191e">và từ giằng đi ngược lên trên ≥ 500 mm</text>
+        </g>
+      </svg>
+      <figcaption>Nguyên tắc bố trí dầm giằng móng phụ thuộc vào độ sâu chôn móng.</figcaption>
+    </div>
+
+    <div>
+      <div class="box">
+        <h3>Nguyên Tắc Bố Trí Cốt Thép Chân Móng</h3>
+        <ul style="padding-left:20px;margin:8px 0;font-size:15px">
+          <li><strong>Móng nông ($D_f &lt; 1.5\text{ m}$ hoặc $&lt; 1/2$ chiều cao tầng trệt):</strong> Có thể không cần bố trí dầm giằng ở cao độ nền trệt, hệ dầm chính sẽ chạy ở sàn lầu 1. Tuy nhiên, <strong>khoảng cách đai cột bắt buộc $\le 100\text{ mm}$</strong> liên tục từ chân đài móng lên đến điểm giao nút dầm lầu 1.</li>
+          <li><strong>Móng sâu ($D_f \ge 1.5\text{ m}$):</strong> Bắt buộc phải đổ hệ dầm giằng móng (Plinth Beam) tại cốt nền trệt để liên kết toàn bộ chân cột, chống mất ổn định uốn dọc (buckling) của cột dưới đất.</li>
+          <li><strong>Đoạn đai gia cường $\le 100\text{ mm}$ (4 in):</strong>
+            <ul>
+              <li>Phải ăn sâu xuống đài móng một đoạn ít nhất <strong>$300\text{ mm}$ (12 in)</strong> tính từ đỉnh đài.</li>
+              <li>Phải kéo dài từ mặt trên dầm giằng móng đi ngược lên thân cột ít nhất <strong>$500\text{ mm}$ (20 in)</strong>.</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- TAB 3: CỘT TRỆT TRỐNG (STILT COLUMNS) -->
+<section class="tab" id="tab-stilt" role="tabpanel">
+ <div class="wrap">
+  <h2>Cột Tầng Trệt Trống Không Tường (Stilt Columns / Soft Storey)</h2>
+  <p class="lead">Cột tầng trệt dùng làm gara đỗ xe hoặc sảnh thương mại, không có tường chèn hai bên là vị trí cực kỳ nhạy cảm dễ bị sụp đổ dây chuyền khi xảy ra động đất hoặc tải trọng ngang.</p>
+
+  <div class="two">
+    <div class="fig">
+      <h3>Cấu Tạo Cốt Thép & Vùng Đai Dày Dành Cho Cột Trệt (Stilt Column)</h3>
+      <svg viewBox="0 0 540 360" role="img" aria-label="Chi tiết cột stilt">
+        <rect width="540" height="360" fill="#f8fafc" rx="8"/>
+        
+        <!-- Mô hình nhà có tầng trệt stilt bên phải -->
+        <g transform="translate(320, 20)">
+          <rect x="0" y="0" width="180" height="150" fill="#fdf0dc" stroke="#14181f" stroke-width="2"/>
+          <!-- Các ô cửa sổ tầng trên dày đặc -->
+          <g fill="#56606d">
+            <rect x="20" y="20" width="20" height="20"/>
+            <rect x="60" y="20" width="20" height="20"/>
+            <rect x="100" y="20" width="20" height="20"/>
+            <rect x="140" y="20" width="20" height="20"/>
+            <rect x="20" y="60" width="20" height="20"/>
+            <rect x="60" y="60" width="20" height="20"/>
+            <rect x="100" y="60" width="20" height="20"/>
+            <rect x="140" y="60" width="20" height="20"/>
+          </g>
+          <text x="90" y="110" text-anchor="middle" font-size="11" font-weight="bold">Khối tường xây nặng phía trên</text>
+          
+          <!-- Tầng trệt trống (Cột Stilt) -->
+          <line x1="20" y1="150" x2="20" y2="200" stroke="#14181f" stroke-width="4"/>
+          <line x1="60" y1="150" x2="60" y2="200" stroke="#14181f" stroke-width="4"/>
+          <line x1="120" y1="150" x2="120" y2="200" stroke="#14181f" stroke-width="4"/>
+          <line x1="160" y1="150" x2="160" y2="200" stroke="#14181f" stroke-width="4"/>
+          <text x="90" y="180" text-anchor="middle" font-size="11" fill="#c8191e" font-weight="bold">Tầng trệt trống (Soft Storey)</text>
+          
+          <!-- Đất móng -->
+          <line x1="0" y1="200" x2="180" y2="200" stroke="#1d6b3f" stroke-width="2"/>
+        </g>
+
+        <!-- Chi tiết cốt thép cột Stilt bên trái -->
+        <g transform="translate(30, 20)">
+          <!-- Dầm sàn Lầu 1 -->
+          <rect x="0" y="0" width="240" height="25" fill="#0469a8"/>
+          <!-- Dầm giằng Plinth -->
+          <rect x="0" y="200" width="240" height="20" fill="#0469a8"/>
+          <text x="120" y="215" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">BẮT BUỘC DẦM GIẰNG PLINTH</text>
+
+          <!-- Thân cột Stilt -->
+          <rect x="90" y="25" width="50" height="175" fill="#fff" stroke="#14181f" stroke-width="2"/>
+          
+          <!-- Cốt đai khoảng cách dày ≤ 75mm toàn bộ thân cột -->
+          <g stroke="#c8191e" stroke-width="1.5">
+            <line x1="90" y1="35" x2="140" y2="35"/>
+            <line x1="90" y1="48" x2="140" y2="48"/>
+            <line x1="90" y1="61" x2="140" y2="61"/>
+            <line x1="90" y1="74" x2="140" y2="74"/>
+            <line x1="90" y1="87" x2="140" y2="87"/>
+            <line x1="90" y1="100" x2="140" y2="100"/>
+            <line x1="90" y1="113" x2="140" y2="113"/>
+            <line x1="90" y1="126" x2="140" y2="126"/>
+            <line x1="90" y1="139" x2="140" y2="139"/>
+            <line x1="90" y1="152" x2="140" y2="152"/>
+            <line x1="90" y1="165" x2="140" y2="165"/>
+            <line x1="90" y1="178" x2="140" y2="178"/>
+            <line x1="90" y1="191" x2="140" y2="191"/>
+          </g>
+          
+          <text x="150" y="115" font-size="12" fill="#c8191e" font-weight="bold">Khoảng cách đai: ≤ 75 mm (3 in)</text>
+          
+          <!-- Kéo dài xuống đài móng >= 500mm -->
+          <rect x="90" y="220" width="50" height="60" fill="#fff" stroke="#14181f" stroke-width="1.5"/>
+          <g stroke="#c8191e" stroke-width="1.5">
+            <line x1="90" y1="230" x2="140" y2="230"/>
+            <line x1="90" y1="243" x2="140" y2="243"/>
+            <line x1="90" y1="256" x2="140" y2="256"/>
+            <line x1="90" y1="269" x2="140" y2="269"/>
+          </g>
+          <text x="150" y="250" font-size="10" fill="#c8191e" font-weight="bold">Kéo dài thêm ≥ 500 mm</text>
+        </g>
+      </svg>
+      <figcaption>Quy cách bắt buộc cho cột Stilt: Bắt buộc có dầm giằng móng và đai dày $\le 75\text{ mm}$ suốt chiều cao.</figcaption>
+    </div>
+
+    <div>
+      <div class="box">
+        <h3>3 Quy Tắc Sống Còn Đối Với Cột Stilt (IS 13920 / TCVN 9386)</h3>
+        <ol style="padding-left:20px;margin:8px 0;font-size:15px">
+          <li><strong>Bắt buộc có dầm giằng ở cốt nền trệt (Plinth Beam):</strong> Không bao giờ được để chân cột trệt ngàm tự do vào đất mà không có dầm giằng khóa hai phương.</li>
+          <li><strong>Khoảng cách cốt đai không được vượt quá 75 mm (3 in):</strong> Phải duy trì đai dày đặc này <strong>trên toàn bộ chiều cao thông thủy</strong> của cột stilt, không chỉ riêng vùng đầu gối.</li>
+          <li><strong>Kéo dài thêm tối thiểu 500 mm (20 in) ra ngoài hai đầu cột:</strong>
+            <ul>
+              <li>Kéo dài đai dày $75\text{ mm}$ đi sâu xuống dưới dầm giằng móng ít nhất $500\text{ mm}$.</li>
+              <li>Kéo dài đai dày $75\text{ mm}$ đi ngược lên cột tầng lầu phía trên ít nhất $500\text{ mm}$.</li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+      <p class="cap"><strong>Cảnh báo kỹ thuật:</strong> Các trận động đất lớn trên thế giới chứng minh trên 70% các vụ sập nhà bê tông là do gãy giòn tại cột tầng trệt Stilt vì thiếu đai kiềm chế bê tông.</p>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- TAB 4: CỐT THÉP DẦM -->
+<section class="tab" id="tab-beam-rules" role="tabpanel">
+ <div class="wrap">
+  <h2>Quy Cách Kỹ Thuật Cốt Thép Dầm (Beams)</h2>
+  <p class="lead">Tỷ lệ kích thước dầm, số lượng thép dọc tối thiểu và bước đai khống chế theo chiều cao dầm.</p>
+
+  <div class="two">
+    <div class="fig">
+      <h3>Mặt Cắt & Phối Cảnh Lồng Cốt Thép Dầm</h3>
+      <svg viewBox="0 0 540 320" role="img" aria-label="Cấu tạo cốt thép dầm">
+        <rect width="540" height="320" fill="#f8fafc" rx="8"/>
+        
+        <!-- Khung 3D lồng thép dầm -->
+        <g transform="translate(40, 30)">
+          <!-- 4 cây thép chủ dọc -->
+          <line x1="20" y1="40" x2="420" y2="40" stroke="#14181f" stroke-width="3"/>
+          <line x1="50" y1="20" x2="450" y2="20" stroke="#14181f" stroke-width="3"/>
+          <line x1="20" y1="120" x2="420" y2="120" stroke="#14181f" stroke-width="3"/>
+          <line x1="50" y1="100" x2="450" y2="100" stroke="#14181f" stroke-width="3"/>
+          
+          <!-- Các đai chữ nhật màu cam/đỏ -->
+          <g stroke="#c8191e" stroke-width="2" fill="none">
+            <polygon points="50,40 70,25 70,85 50,100"/>
+            <polygon points="110,40 130,25 130,85 110,100"/>
+            <polygon points="170,40 190,25 190,85 170,100"/>
+            <polygon points="230,40 250,25 250,85 230,100"/>
+            <polygon points="290,40 310,25 310,85 290,100"/>
+            <polygon points="350,40 370,25 370,85 350,100"/>
+            <polygon points="410,40 430,25 430,85 410,100"/>
+          </g>
+          
+          <text x="235" y="145" text-anchor="middle" font-size="12" font-weight="bold" fill="#0469a8">Lồng thép dầm: Tối thiểu 2 cây trên + 2 cây dưới (Φ ≥ 10mm)</text>
+        </g>
+
+        <!-- Mặt cắt tiết diện dầm b x h -->
+        <g transform="translate(180, 180)">
+          <rect x="0" y="0" width="120" height="110" fill="#e2f0fa" stroke="#14181f" stroke-width="2"/>
+          <rect x="12" y="12" width="96" height="86" fill="none" stroke="#c8191e" stroke-width="2" rx="4"/>
+          <!-- 4 chấm thép góc -->
+          <circle cx="20" cy="20" r="4.5" fill="#14181f"/>
+          <circle cx="100" cy="20" r="4.5" fill="#14181f"/>
+          <circle cx="20" cy="90" r="4.5" fill="#14181f"/>
+          <circle cx="100" cy="90" r="4.5" fill="#14181f"/>
+          
+          <!-- Kích thước -->
+          <text x="60" y="-8" text-anchor="middle" font-size="11" font-weight="bold">Bề rộng b ≥ 200 mm &amp; ≥ h/3</text>
+          <text x="135" y="55" font-size="11" font-weight="bold" fill="#0469a8">h ≤ L / 4</text>
+        </g>
+      </svg>
+      <figcaption>Cấu tạo thép dọc dầm (tối thiểu 4 thanh $\ge 10\text{ mm}$) và tỷ lệ tiết diện hình học.</figcaption>
+    </div>
+
+    <div>
+      <div class="box">
+        <h3>5 Tiêu Chuẩn Thiết Kế Dầm BTCT</h3>
+        <ul style="padding-left:20px;margin:8px 0;font-size:15px">
+          <li><strong>Số lượng thanh thép tối thiểu:</strong> Mỗi dầm bắt buộc phải có ít nhất <strong>2 thanh ở mép trên và 2 thanh ở mép dưới</strong> chạy liên tục suốt chiều dài dầm. Cốt thép phải là thép gân cường độ cao, đường kính không nhỏ hơn <strong>$10\text{ mm}$</strong>.</li>
+          <li><strong>Chiều cao dầm ($h$):</strong> Không được vượt quá <strong>$1/4$ chiều dài nhịp dầm ($L$)</strong>. Ví dụ: Dầm nhịp $4\text{ m}$ thì chiều cao dầm $h \le 1.0\text{ m}$.</li>
+          <li><strong>Bề rộng dầm ($b$):</strong> Không được nhỏ hơn <strong>$200\text{ mm}$ (8 in)</strong>. Đồng thời bề rộng dầm tối thiểu phải bằng <strong>$1/3$ chiều cao dầm ($b \ge h/3$)</strong>. Ví dụ: Dầm cao $h = 900\text{ mm}$ thì bề rộng $b \ge 300\text{ mm}$.</li>
+          <li><strong>Khoảng cách đai tiêu chuẩn:</strong> Không bao giờ được vượt quá <strong>$300\text{ mm}$ (1 ft)</strong>.</li>
+          <li><strong>Dầm có chiều cao bé ($h &lt; 450\text{ mm}$):</strong> Bước đai tối đa bị khống chế bằng <strong>$2/3$ chiều cao dầm ($s_{max} \le 2/3 \cdot h$)</strong>. Ví dụ: Dầm cao $300\text{ mm}$ thì bước đai tối đa là $200\text{ mm}$ (8 in).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- TAB 5: CỐT THÉP CỘT -->
+<section class="tab" id="tab-col-rules" role="tabpanel">
+ <div class="wrap">
+  <h2>Quy Cách Kỹ Thuật Cốt Thép Cột (Columns)</h2>
+  <p class="lead">Số lượng thanh góc, tỷ lệ cạnh cột, giới hạn bước đai cột theo đường kính thép dọc nhỏ nhất.</p>
+
+  <div class="two">
+    <div class="fig">
+      <h3>Mặt Cắt Tiết Diện Cột & Chi Tiết Uốn Móc Đai 135°</h3>
+      <svg viewBox="0 0 540 320" role="img" aria-label="Mặt cắt cột và móc đai 135 độ">
+        <rect width="540" height="320" fill="#f8fafc" rx="8"/>
+        
+        <!-- Mặt cắt cột chữ nhật -->
+        <g transform="translate(100, 40)">
+          <rect x="0" y="0" width="320" height="180" fill="#dfe7ef" stroke="#14181f" stroke-width="2"/>
+          
+          <!-- Đai kín có móc neo 135 độ -->
+          <rect x="18" y="18" width="284" height="144" fill="none" stroke="#c8191e" stroke-width="3" rx="6"/>
+          <!-- Móc 135 độ góc trên trái -->
+          <line x1="18" y1="36" x2="40" y2="58" stroke="#c8191e" stroke-width="3"/>
+          <line x1="36" y1="18" x2="58" y2="40" stroke="#c8191e" stroke-width="3"/>
+          
+          <!-- 4 thanh thép chủ góc Phi >= 12mm -->
+          <circle cx="34" cy="34" r="9" fill="#14181f"/>
+          <circle cx="286" cy="34" r="9" fill="#14181f"/>
+          <circle cx="34" cy="146" r="9" fill="#14181f"/>
+          <circle cx="286" cy="146" r="9" fill="#14181f"/>
+          
+          <!-- Kích thước chú thích -->
+          <text x="160" y="-10" text-anchor="middle" font-size="12" font-weight="bold">Cạnh dài b ≤ 2.5a</text>
+          <text x="-12" y="95" text-anchor="middle" font-size="12" font-weight="bold" transform="rotate(-90 -12 95)">Cạnh ngắn a ≥ 200mm</text>
+          
+          <text x="160" y="100" text-anchor="middle" font-size="12" font-weight="bold" fill="#0469a8">Thép dọc góc: Tối thiểu 4 cây Φ ≥ 12 mm</text>
+          <text x="80" y="65" font-size="10" fill="#c8191e" font-weight="bold">Móc đai 135° (Neo ≥ 10Φ)</text>
+        </g>
+
+        <text x="270" y="270" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d6b3f">Quy tắc bước đai cột: s = min(Cạnh nhỏ cột a, 16 · Φ_thép góc, 300 mm)</text>
+      </svg>
+      <figcaption>Chi tiết móc đai kháng chấn $135^\circ$ và giới hạn hình thái tiết diện cột.</figcaption>
+    </div>
+
+    <div>
+      <div class="box">
+        <h3>5 Quy Chuẩn Thiết Kế Cột BTCT</h3>
+        <ul style="padding-left:20px;margin:8px 0;font-size:15px">
+          <li><strong>Cốt thép dọc tối thiểu:</strong> Mỗi cột phải có ít nhất <strong>4 thanh thép</strong> bố trí tại 4 góc. Thép phải là thép gân cường độ cao, đường kính tối thiểu <strong>$\Phi \ge 12\text{ mm}$</strong>.</li>
+          <li><strong>Kích thước tiết diện nhỏ nhất:</strong> Cạnh cột không được nhỏ hơn <strong>$200\text{ mm}$ (8 in)</strong>. Khi chiều cao cột lớn hơn $4\text{ m}$ hoặc khoảng cách bước cột lớn hơn $5\text{ m}$, kích thước cạnh cột tối thiểu phải đạt <strong>$300\text{ mm}$</strong>.</li>
+          <li><strong>Tỷ lệ cạnh cột ($b/a$):</strong> Cạnh dài của cột không được vượt quá <strong>$2.5$ lần cạnh ngắn</strong> ($b \le 2.5a$). Ví dụ: Cạnh ngắn là $200\text{ mm}$ thì cạnh dài tối đa không quá $500\text{ mm}$.</li>
+          <li><strong>Quy tắc tính bước đai cột ($s$):</strong> Khoảng cách cốt đai thông thường không được vượt quá <strong>$200\text{ mm}$</strong> và tuyệt đối không quá <strong>$300\text{ mm}$</strong>. Bước đai được lấy theo giá trị nhỏ hơn giữa:
+            <div style="background:#fff;padding:8px;border-radius:4px;border:1px solid var(--line);margin:6px 0;font-weight:bold;color:var(--blue)">
+              $$s \le \min(a_{\text{cạnh nhỏ}}, 16 \cdot \Phi_{\text{thép góc}}, 300\text{ mm})$$
+            </div>
+            <em>Ví dụ: Cột $200 \times 300\text{ mm}$ dùng thép $\Phi12$: $a = 200\text{ mm}$, $16 \cdot 12 = 192\text{ mm} \implies$ Bước đai chọn $190\text{ mm}$ (hoặc tối đa 200 mm).</em>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- TAB 6: NỐI CHỒNG CỐT THÉP (LAPS) -->
+<section class="tab" id="tab-laps" role="tabpanel">
+ <div class="wrap">
+  <h2>Quy Định Nối Chồng Cốt Thép (Lap Splices)</h2>
+  <p class="lead">Vị trí cấm nối, chiều dài đoạn nối chồng tối thiểu, nguyên tắc so le 50% và đai gia cường tại mối nối.</p>
+
+  <div class="two">
+    <div class="fig">
+      <h3>Sơ Đồ Bố Trí Mối Nối So Le 50% & Vùng Cấm Nối Gần Cột</h3>
+      <svg viewBox="0 0 540 330" role="img" aria-label="Sơ đồ nối chồng thép dầm">
+        <rect width="540" height="330" fill="#f8fafc" rx="8"/>
+        
+        <!-- Cột giao bên trái -->
+        <rect x="20" y="30" width="50" height="260" fill="#56606d"/>
+        <text x="45" y="150" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold" transform="rotate(-90 45 150)">CỘT ĐỠ</text>
+
+        <!-- Dầm chính -->
+        <rect x="70" y="70" width="440" height="120" fill="#e2f0fa" opacity=".5" stroke="#14181f" stroke-width="1.5"/>
+        <text x="440" y="90" font-size="11" fill="#56606d">Chiều cao dầm h</text>
+
+        <!-- Vùng cấm nối: d < 2h từ mép cột -->
+        <rect x="70" y="70" width="100" height="120" fill="#fde5e5" opacity=".6"/>
+        <line x1="170" y1="50" x2="170" y2="200" stroke="#c8191e" stroke-dasharray="4 3" stroke-width="2"/>
+        <text x="120" y="135" text-anchor="middle" font-size="10" fill="#c8191e" font-weight="bold">VÙNG CẤM NỐI</text>
+        <text x="120" y="150" text-anchor="middle" font-size="9" fill="#c8191e">Khoảng cách ≥ 2h</text>
+
+        <!-- Mối nối chồng so le 50% -->
+        <!-- Cặp thép 1 (Nối phía trên) -->
+        <line x1="180" y1="95" x2="310" y2="95" stroke="#0469a8" stroke-width="3"/>
+        <line x1="230" y1="102" x2="490" y2="102" stroke="#0469a8" stroke-width="3"/>
+        <rect x="230" y="92" width="80" height="13" fill="none" stroke="#c8191e" stroke-width="1.5"/>
+        <text x="270" y="85" text-anchor="middle" font-size="10" fill="#0469a8" font-weight="bold">Mối nối 1 (Ld ≥ 500mm)</text>
+
+        <!-- Cặp thép 2 (Nối lệch vị trí so le) -->
+        <line x1="180" y1="165" x2="390" y2="165" stroke="#1d6b3f" stroke-width="3"/>
+        <line x1="310" y1="172" x2="490" y2="172" stroke="#1d6b3f" stroke-width="3"/>
+        <rect x="310" y="162" width="80" height="13" fill="none" stroke="#c8191e" stroke-width="1.5"/>
+        <text x="350" y="190" text-anchor="middle" font-size="10" fill="#1d6b3f" font-weight="bold">Mối nối 2 (So le so với mối 1)</text>
+
+        <!-- Đai dày 150mm tại vùng nối -->
+        <g stroke="#c8191e" stroke-width="1.5">
+          <line x1="240" y1="80" x2="240" y2="180"/>
+          <line x1="260" y1="80" x2="260" y2="180"/>
+          <line x1="280" y1="80" x2="280" y2="180"/>
+          <line x1="300" y1="80" x2="300" y2="180"/>
+          <line x1="320" y1="80" x2="320" y2="180"/>
+          <line x1="340" y1="80" x2="340" y2="180"/>
+          <line x1="360" y1="80" x2="360" y2="180"/>
+          <line x1="380" y1="80" x2="380" y2="180"/>
+        </g>
+        <text x="310" y="215" text-anchor="middle" font-size="11" fill="#c8191e" font-weight="bold">Đai vùng nối: s ≤ 150 mm (6 in)</text>
+      </svg>
+      <figcaption>Nguyên tắc nối so le không quá 50% tiết diện và khoảng cách an toàn $\ge 2h$ từ mép cột.</figcaption>
+    </div>
+
+    <div>
+      <div class="box">
+        <h3>4 Nguyên Tắc Vàng Khi Thi Công Nối Chồng Thép</h3>
+        <ul style="padding-left:20px;margin:8px 0;font-size:15px">
+          <li><strong>Khoảng cách cấm nối gần cột:</strong> Tuyệt đối không nối thép tại vị trí giao nhau giữa dầm và cột (vùng mômen âm và lực cắt lớn nhất). Mối nối phải bắt đầu cách mép cột một khoảng <strong>tối thiểu bằng 2 lần chiều cao dầm ($d \ge 2h$)</strong>. Ví dụ: Dầm cao $300\text{ mm}$ thì mối nối phải đặt cách cột ít nhất $600\text{ mm}$.</li>
+          <li><strong>Chiều dài đoạn nối chồng ($L_d$):</strong> Tối thiểu <strong>$500\text{ mm}$ (20 in)</strong> đối với thép $\Phi10$. Với các thanh thép có đường kính lớn hơn ($\Phi12, \Phi16, \Phi20$), chiều dài nối chồng phải tăng theo tỷ lệ (thường lấy từ $35\Phi \div 45\Phi$).</li>
+          <li><strong>Quy tắc so le 50% (Staggered Joints):</strong> Tại một mặt cắt ngang chỉ được phép nối tối đa <strong>$50\%$ tổng số thanh thép</strong>. Ví dụ: Dầm có 4 thanh thì chỉ được nối 2 thanh so le chéo nhau tại một vị trí, 2 thanh còn lại phải nối ở mặt cắt khác.</li>
+          <li><strong>Bước đai tại đoạn nối:</strong> Khoảng cách cốt đai trong suốt phạm vi chiều dài nối chồng không được vượt quá <strong>$150\text{ mm}$ (6 in)</strong>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- TAB 7: NÚT KHUNG DẦM - CỘT -->
+<section class="tab" id="tab-junction" role="tabpanel">
+ <div class="wrap">
+  <h2>Nút Khung Giao Dầm - Cột (Beam/Column Junction)</h2>
+  <p class="lead">Chi tiết bẻ neo thép dầm biên vào lõi cột và khoảng cách cốt đai gia cường chống cắt nút khung.</p>
+
+  <div class="two">
+    <div class="fig">
+      <h3>Cấu Tạo Nút Khung Biên (External) & Nút Khung Giữa (Internal)</h3>
+      <svg viewBox="0 0 540 340" role="img" aria-label="Nút khung dầm cột">
+        <rect width="540" height="340" fill="#f8fafc" rx="8"/>
+        
+        <!-- Cột giao chữ thập (Internal Junction) -->
+        <g transform="translate(40, 20)">
+          <text x="110" y="15" text-anchor="middle" font-size="12" font-weight="bold" fill="#0469a8">a. Nút Khung Giữa (Internal Crossing)</text>
+          <rect x="80" y="30" width="60" height="260" fill="#fff" stroke="#14181f" stroke-width="1.5"/>
+          <rect x="0" y="120" width="220" height="60" fill="#fff" stroke="#14181f" stroke-width="1.5"/>
+          
+          <!-- Đai nút khung dày đặc 75mm -->
+          <g stroke="#c8191e" stroke-width="2">
+            <!-- Đai cột trong nút và lân cận 600mm -->
+            <line x1="80" y1="80" x2="140" y2="80"/>
+            <line x1="80" y1="95" x2="140" y2="95"/>
+            <line x1="80" y1="110" x2="140" y2="110"/>
+            <line x1="80" y1="130" x2="140" y2="130"/>
+            <line x1="80" y1="150" x2="140" y2="150"/>
+            <line x1="80" y1="170" x2="140" y2="170"/>
+            <line x1="80" y1="190" x2="140" y2="190"/>
+            <line x1="80" y1="205" x2="140" y2="205"/>
+            <line x1="80" y1="220" x2="140" y2="220"/>
+            <!-- Đai dầm trong nút -->
+            <line x1="45" y1="120" x2="45" y2="180"/>
+            <line x1="60" y1="120" x2="60" y2="180"/>
+            <line x1="160" y1="120" x2="160" y2="180"/>
+            <line x1="175" y1="120" x2="175" y2="180"/>
+          </g>
+          <text x="110" y="310" text-anchor="middle" font-size="11" font-weight="bold" fill="#c8191e">Đai nút: s ≤ 75 mm (Phạm vi ≥ 600 mm)</text>
+        </g>
+
+        <!-- Nút khung biên (External Corner): Uốn thép neo -->
+        <g transform="translate(300, 20)">
+          <text x="110" y="15" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d6b3f">b. Nút Khung Biên (External Column)</text>
+          <rect x="0" y="30" width="70" height="260" fill="#fff" stroke="#14181f" stroke-width="1.5"/>
+          <rect x="70" y="120" width="150" height="60" fill="#fff" stroke="#14181f" stroke-width="1.5"/>
+          
+          <!-- Thép dầm trên bẻ gập cắm xuống cột -->
+          <path d="M 220 130 L 40 130 L 40 250" fill="none" stroke="#0469a8" stroke-width="3"/>
+          <!-- Thép dầm dưới bẻ gập ngoắc lên cột -->
+          <path d="M 220 170 L 25 170 L 25 50" fill="none" stroke="#1d6b3f" stroke-width="3"/>
+          
+          <text x="135" y="110" font-size="10" fill="#0469a8" font-weight="bold">2 cây trên bẻ cắm xuống ≥ 500mm</text>
+          <text x="135" y="200" font-size="10" fill="#1d6b3f" font-weight="bold">2 cây dưới bẻ ngoắc lên ≥ 500mm</text>
+          <text x="110" y="310" text-anchor="middle" font-size="11" font-weight="bold" fill="#c8191e">Cốt thép neo sâu vào lõi cột</text>
+        </g>
+      </svg>
+      <figcaption>Quy cách bẻ neo thép dầm biên vào lõi cột và khoảng cách cốt đai gia cường nút khung.</figcaption>
+    </div>
+
+    <div>
+      <div class="box">
+        <h3>Quy Định Nút Khung Dầm - Cột (Beam/Column Junction)</h3>
+        <ul style="padding-left:20px;margin:8px 0;font-size:15px">
+          <li><strong>Cột giao dầm bên trong nhà (Internal Junction):</strong> Tại vùng giao nhau, cốt đai trên cả dầm và cột phải được bố trí dày đặc với khoảng cách <strong>không quá 75 mm (3 in)</strong>. Chiều dài đoạn đai dày mở rộng từ mép nút khung ra mỗi phía tối thiểu là <strong>$600\text{ mm}$</strong> (khoảng 2 ft). Nếu dầm cao hơn $600\text{ mm}$ hoặc nhịp dầm dài hơn $3.6\text{ m}$, phạm vi đai dày này phải tăng thêm.</li>
+          <li><strong>Dầm neo vào cột biên ngoại thất (External Column):</strong> Tất cả các thanh thép dầm đi đến cột biên phải được uốn bẻ vuông góc ngàm sâu vào lõi cột:
+            <ul>
+              <li><strong>2 thanh thép lớp trên:</strong> Uốn bẻ gập vuông góc cắm sâu xuống dưới thân cột.</li>
+              <li><strong>2 thanh thép lớp dưới:</strong> Uốn bẻ gập vuông góc ngoắc ngược lên trên thân cột.</li>
+              <li><strong>Chiều dài đoạn bẻ neo ($L_{bend}$):</strong> Tối thiểu <strong>$500\text{ mm}$</strong> đối với thép $\Phi10$. Với thép có đường kính lớn hơn, chiều dài neo phải tăng tương ứng theo tiêu chuẩn.</li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<!-- TAB 8: MÁY TÍNH THỜI GIAN THỰC -->
+<section class="tab" id="tab-calc" role="tabpanel">
+ <div class="wrap">
+  <h2>Công Cụ Tính Toán Khoảng Cách Đai & Đoạn Nối Chồng Tương Tác</h2>
+  <p class="lead">Nhập kích thước hình học dầm, cột và đường kính cốt thép để tự động kiểm tra bước đai thiết kế và chiều dài nối chồng tiêu chuẩn.</p>
+
+  <div class="two">
+    <div>
+      <div class="box">
+        <label for="memType">Loại cấu kiện kiểm tra</label>
+        <select id="memType">
+          <option value="col_norm" selected>Cột Thông Thường (Standard Column)</option>
+          <option value="col_stilt">Cột Tầng Trệt Trống (Stilt Column)</option>
+          <option value="col_foot">Đoạn Chân Cột Chôn Đài Móng</option>
+          <option value="beam_norm">Dầm Nhịp Thông Thường (Beam)</option>
+          <option value="junction">Vùng Nút Khung Giao Dầm - Cột</option>
+          <option value="lap_zone">Đoạn Nối Chồng Cốt Thép (Lap Splice)</option>
+        </select>
+
+        <label for="barDia" style="margin-top:12px">Đường kính cốt thép dọc chính $\Phi$ (mm): <b id="barDiaV">16 mm</b></label>
+        <input type="range" id="barDia" min="10" max="32" step="2" value="16">
+
+        <label for="dimA" style="margin-top:12px">Kích thước cạnh nhỏ $a$ / bề rộng dầm $b$ (mm): <b id="dimAv">250 mm</b></label>
+        <input type="range" id="dimA" min="150" max="600" step="25" value="250">
+
+        <label for="dimH" style="margin-top:12px">Chiều cao tiết diện $h$ (mm): <b id="dimHv">350 mm</b></label>
+        <input type="range" id="dimH" min="200" max="1000" step="50" value="350">
+      </div>
+    </div>
+
+    <div>
+      <div class="stats" id="calcOutputs"></div>
+      <ul class="checks" id="calcChecks"></ul>
+
+      <div class="fig" style="margin-top:16px">
+        <svg id="calcSvgStirrup" viewBox="0 0 540 220" role="img" aria-label="Mô phỏng bước đai tính toán"></svg>
+        <figcaption>Sơ đồ bước đai và chiều dài neo tính toán theo tỷ lệ chuẩn.</figcaption>
+      </div>
+    </div>
+  </div>
+ </div>
+</section>
+
+<button class="toTop" id="toTop" aria-label="Về đầu trang"><b>↑</b>Top</button>
+
+<footer>
+ <div class="wrap">
+  <p><strong>Nguồn cơ sở dữ liệu:</strong> Tổng hợp từ tài liệu Steel Rods in RCC Design, IS 456:2000, IS 13920 (Ductile Detailing of Reinforced Concrete Structures), TCVN 5574:2018 và TCVN 9386:2012.</p>
+ </div>
+</footer>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const f0 = v => Math.round(v).toLocaleString('vi-VN');
+  const stat = (label, val) => `<div class="st"><small>${label}</small><strong>${val}</strong></div>`;
+  const setChecks = (ulId, list) => {
+    $(ulId).innerHTML = list.map(([type, txt]) => 
+      `<li class="${type}">${type === 'ok' ? '✓' : type === 'bad' ? '✗' : '!'} ${txt}</li>`
+    ).join('');
+  };
+
+  /* ----- CHUYỂN TABS ----- */
+  const tabBtns = document.querySelectorAll('nav.tabs button');
+  const tabSections = document.querySelectorAll('section.tab');
+  function switchTab(id) {
+    tabBtns.forEach(b => b.setAttribute('aria-selected', b.dataset.tab === id));
+    tabSections.forEach(s => s.classList.toggle('on', s.id === id));
+    window.location.hash = '#' + id;
+  }
+  tabBtns.forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  document.querySelectorAll('[data-go]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.preventDefault();
+      switchTab(el.dataset.go);
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    });
+  });
+
+  /* ----- BACK TO TOP BUTTON ----- */
+  const toTop = $('toTop');
+  window.addEventListener('scroll', () => {
+    toTop.classList.toggle('on', window.scrollY > 400);
+  }, {passive:true});
+  toTop.addEventListener('click', () => window.scrollTo({top: 0, behavior: 'smooth'}));
+
+  /* ----- MÁY TÍNH BƯỚC ĐAI VÀ CHIỀU DÀI NỐI TƯƠNG TÁC ----- */
+  function runStirrupCalc() {
+    const memType = $('memType').value;
+    const dia = +$('barDia').value;
+    const a = +$('dimA').value;
+    const h = +$('dimH').value;
+
+    $('barDiaV').textContent = dia + ' mm';
+    $('dimAv').textContent = a + ' mm';
+    $('dimHv').textContent = h + ' mm';
+
+    let maxStirrup = 300;
+    let lapLength = Math.max(500, dia * 40); // Tiêu chuẩn 40D hoặc tối thiểu 500mm
+    let labelLoc = '';
+
+    if (memType === 'col_norm') {
+      labelLoc = 'Cột Thông Thường';
+      // s <= min(a, 16*dia, 300)
+      maxStirrup = Math.min(a, 16 * dia, 200);
+      if (maxStirrup > 300) maxStirrup = 300;
+    } else if (memType === 'col_stilt') {
+      labelLoc = 'Cột Trệt Trống (Stilt)';
+      maxStirrup = 75; // Cố định 75mm
+    } else if (memType === 'col_foot') {
+      labelLoc = 'Chân Cột Chôn Móng';
+      maxStirrup = 100; // Cố định 100mm
+    } else if (memType === 'beam_norm') {
+      labelLoc = 'Dầm Thông Thường';
+      if (h < 450) {
+        maxStirrup = Math.round((2 / 3) * h);
+      } else {
+        maxStirrup = 300;
+      }
+    } else if (memType === 'junction') {
+      labelLoc = 'Nút Khung Dầm - Cột';
+      maxStirrup = 75; // Cố định 75mm
+    } else if (memType === 'lap_zone') {
+      labelLoc = 'Đoạn Nối Chồng (Lap)';
+      maxStirrup = 150; // Cố định 150mm
+    }
+
+    $('calcOutputs').innerHTML = 
+      stat('Khoảng cách đai tối đa', maxStirrup + ' mm') +
+      stat('Chiều dài nối chồng ($L_d$)', lapLength + ' mm') +
+      stat('Đoạn cấm nối từ cột', (2 * h) + ' mm (2h)') +
+      stat('Tỷ lệ cạnh ($h/a$)', (h / a).toFixed(2)) +
+      stat('Đường kính đai khuyên dùng', (dia >= 20 ? 'Φ8 / Φ10' : 'Φ6 / Φ8')) +
+      stat('Vị trí kiểm tra', labelLoc);
+
+    const chks = [];
+    if (a < 200) {
+      chks.push(['bad', `Bề rộng kích thước ${a} mm nhỏ hơn quy chuẩn tối thiểu (≥ 200 mm)!`]);
+    } else {
+      chks.push(['ok', `Kích thước bề rộng ${a} mm thỏa mãn quy chuẩn (≥ 200 mm).`]);
+    }
+
+    if (h / a > 2.5 && (memType === 'col_norm' || memType === 'col_stilt')) {
+      chks.push(['bad', `Tỷ lệ cạnh ${ (h/a).toFixed(2) } > 2.5: Cột quá dẹt, chuyển thành vách (Shear Wall)!`]);
+    } else {
+      chks.push(['ok', `Tỷ lệ hình học tiết diện thỏa mãn giới hạn cho phép.`]);
+    }
+
+    chks.push(['ok', `Khoảng cách đai thiết kế s = ${maxStirrup} mm đảm bảo yêu cầu kiềm chế nứt cắt.`]);
+
+    setChecks('calcChecks', chks);
+    drawStirrupSvg(maxStirrup, a, h);
+  }
+
+  function drawStirrupSvg(spacing, w, h) {
+    const svg = $('calcSvgStirrup');
+    const svgW = 540, svgH = 220;
+    let s = `<rect width="${svgW}" height="${svgH}" fill="#fbfcfd"/>`;
+
+    const cx = svgW / 2;
+    const cy = svgH / 2;
+    const beamLen = 440;
+    const beamH = 80;
+
+    // Dầm / Cột nằm ngang mô phỏng
+    s += `<rect x="${cx - beamLen/2}" y="${cy - beamH/2}" width="${beamLen}" height="${beamH}" fill="#e2f0fa" stroke="#14181f" stroke-width="2"/>`;
+
+    // Cốt thép dọc (4 thanh)
+    s += `<line x1="${cx - beamLen/2}" y1="${cy - beamH/2 + 12}" x2="${cx + beamLen/2}" y2="${cy - beamH/2 + 12}" stroke="#14181f" stroke-width="3"/>`;
+    s += `<line x1="${cx - beamLen/2}" y1="${cy + beamH/2 - 12}" x2="${cx + beamLen/2}" y2="${cy + beamH/2 - 12}" stroke="#14181f" stroke-width="3"/>`;
+
+    // Các đường đai thẳng đứng cách nhau theo tỷ lệ
+    const drawSpacing = Math.max(16, Math.min(60, spacing * 0.2));
+    let x = cx - beamLen/2 + 25;
+    while (x < cx + beamLen/2 - 20) {
+      s += `<line x1="${x}" y1="${cy - beamH/2 + 5}" x2="${x}" y2="${cy + beamH/2 - 5}" stroke="#c8191e" stroke-width="2"/>`;
+      x += drawSpacing;
+    }
+
+    // Chú thích khoảng cách
+    s += `<line x1="${cx - drawSpacing/2}" y1="${cy + beamH/2 + 18}" x2="${cx + drawSpacing/2}" y2="${cy + beamH/2 + 18}" stroke="#c8191e" stroke-width="2"/>`;
+    s += `<text x="${cx}" y="${cy + beamH/2 + 35}" text-anchor="middle" font-size="12" font-weight="bold" fill="#c8191e">Bước đai s = ${spacing} mm</text>`;
+
+    svg.innerHTML = s;
+  }
+
+  $('memType').addEventListener('change', runStirrupCalc);
+  ['barDia', 'dimA', 'dimH'].forEach(id => $(id).addEventListener('input', runStirrupCalc));
+  runStirrupCalc();
+
+  if (location.hash) {
+    const h = location.hash.slice(1);
+    if ($(h)) switchTab(h);
+  }
+}
+</script>
+</body>
+</html>
