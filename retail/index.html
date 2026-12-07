@@ -52,7 +52,7 @@ input[type=number]{width:96px;font:21px Arial,sans-serif;padding:8px;border:1px 
 .seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .result{border-top:1px solid var(--line);padding-top:16px}
-.big{font-size:clamp(44px,4.5vw,66px);font-weight:bold;line-height:1;color:var(--blue);white-space:nowrap}
+.big{font-size:clamp(51px,5vw,74px);font-weight:bold;line-height:1;color:var(--amber);white-space:nowrap}
 .big.zero{color:var(--ok)}
 .verdict{margin:10px 0 14px}
 .facts{display:grid;gap:10px}
@@ -99,7 +99,21 @@ svg text{font-family:Arial,Helvetica,sans-serif}
 .halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
 .formula{font-size:clamp(22px,2.4vw,30px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
 @media(max-width:600px){body{font-size:21px}.big{font-size:44px}th,td{padding:8px}}
+/* shared series styles */
+.btn{font:bold 20px Arial,sans-serif;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn:hover{border-color:var(--ink)}.btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cmp td,.cmp th{text-align:left;vertical-align:top}.cmp td{font-size:21px}.cmp thead th:first-child{width:22%}
+.codes td,.codes th{text-align:left;font-size:20px}.codes td:first-child{white-space:nowrap;font-weight:bold}
+h2.sub{font-size:30px;margin:34px 0 10px}
+.flag{display:inline-block;font-size:16px;font-weight:bold;color:var(--amber);border:1px solid var(--amber);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+.why{font-size:18px;color:var(--mute)}
+.fact b:not(.ft){display:inline;font-size:inherit;color:inherit}
+.btn:disabled{opacity:.45;cursor:default}
+.sib{font-size:20px;margin:14px 0 0}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:normal}.stack td:empty{display:none}}
+.big.sm{font-size:clamp(34px,3vw,48px);white-space:normal}
 </style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header>
@@ -113,7 +127,7 @@ svg text{font-family:Arial,Helvetica,sans-serif}
    <span class="chip">QCVN 06:2022/BXD Commercial Fire Safety</span>
    <span class="chip">Omnichannel Experiential Retail Trends</span>
   </div>
-  <p style="font-size:20px;margin:14px 0 0">Sister tools: <a href="../space-design/" target="_blank" rel="noopener noreferrer">Space Architecture Explorer</a>, <a href="../lighting/" target="_blank" rel="noopener noreferrer">Architectural Lighting</a>, <a href="../sustainable/" target="_blank" rel="noopener noreferrer">Sustainable Architecture</a>, and <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation Explorer</a>.</p>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Sister pages: <a href="../space/" target="_blank" rel="noopener noreferrer">Architectural Space</a>, <a href="../lighting/" target="_blank" rel="noopener noreferrer">Architectural Lighting</a>, <a href="../materials/" target="_blank" rel="noopener noreferrer">Architectural Materials</a>, <a href="../fire/" target="_blank" rel="noopener noreferrer">Fire Protection</a>, <a href="../sustainable/" target="_blank" rel="noopener noreferrer">Sustainable Architecture</a>, <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation and Orientation</a>.</p>
  </div>
 </header>
 
@@ -531,22 +545,22 @@ function drawFrontSvg(totalW,inPct,depth,pop,floor){
  const cw=svg.clientWidth,ch=svg.clientHeight;
  if(!cw||!ch)return;
 
- const margin=45;
- const w=cw-2*margin;
- const h=ch-2*margin;
+ const nar=cw<600;const margin=nar?72:Math.min(140,Math.max(110,cw*0.12));const fs=nar?13:16;
+ const w=cw-margin-40;
+ const h=ch-90;
  const scaleX=w/totalW;
- const floorY=ch-margin-30;
- const ceilingH=floor==='b1'?280:380;
+ const floorY=ch-50;
+ const ceilingH=Math.min(ch-130,floor==='b1'?380:480)*(floor==='b1'?0.75:1);
  const ceilingY=floorY-ceilingH;
 
  let s='';
  // Mall Common Corridor Floor
  s+=`<rect x="${margin-20}" y="${floorY}" width="${w+40}" height="18" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>`;
- s+=`<text x="${cw/2}" y="${floorY+22}" font-size="14" fill="var(--mute)" text-anchor="middle">MALL CORRIDOR LEVEL (FFL &plusmn;0.00)</text>`;
+ s+=`<text x="${cw/2}" y="${floorY+22}" font-size="14" fill="var(--mute)" text-anchor="middle" dy="18">MALL CORRIDOR LEVEL (FFL &plusmn;0.00)</text>`;
 
  // Lease line boundary (dashed red)
  s+=`<line x1="${margin}" y1="${ceilingY-30}" x2="${margin}" y2="${floorY+10}" stroke="var(--red)" stroke-width="3" stroke-dasharray="6 4"/>`;
- s+=`<text x="${margin-10}" y="${ceilingY-10}" font-size="14" font-weight="bold" fill="var(--red)" text-anchor="end">LEASE LINE</text>`;
+ s+=`<text x="${nar?margin+6:margin-10}" y="${ceilingY-(nar?14:10)}" font-size="14" font-weight="bold" fill="var(--red)" text-anchor="${nar?'start':'end'}">LEASE LINE</text>`;
 
  const ingressW=totalW*(inPct/100)*scaleX;
  const displayW=w-ingressW;
@@ -554,24 +568,24 @@ function drawFrontSvg(totalW,inPct,depth,pop,floor){
  // Display Zone (showcase)
  s+=`<rect x="${margin}" y="${ceilingY}" width="${displayW}" height="${ceilingH}" fill="var(--redbg)" stroke="var(--red)" stroke-width="2"/>`;
  s+=`<rect x="${margin+15}" y="${floorY-110}" width="${displayW-30}" height="110" rx="4" fill="var(--red)" fill-opacity="0.3" stroke="var(--red)" stroke-width="2"/>`;
- s+=`<text x="${margin+displayW/2}" y="${floorY-50}" font-size="16" font-weight="bold" fill="var(--red)" text-anchor="middle">DISPLAY SHOWCASE (&le;1.1m H)</text>`;
+ s+=`<text x="${margin+displayW/2}" y="${floorY-50}" font-size="${fs}" font-weight="bold" fill="var(--red)" text-anchor="middle">${nar?'DISPLAY':'DISPLAY SHOWCASE (&le;1.1m H)'}</text>`;
 
  // Signage Zone across top of display
  const signH=floor==='b1'?70:100;
  s+=`<rect x="${margin}" y="${ceilingY}" width="${displayW}" height="${signH}" fill="var(--bluebg)" stroke="var(--blue)" stroke-width="2"/>`;
- s+=`<text x="${margin+displayW/2}" y="${ceilingY+signH/2+6}" font-size="16" font-weight="bold" fill="var(--blue)" text-anchor="middle">SIGNAGE ZONE (${signH*10}mm)</text>`;
+ s+=`<text x="${margin+displayW/2}" y="${ceilingY+signH/2+6}" font-size="${fs}" font-weight="bold" fill="var(--blue)" text-anchor="middle">${nar?'SIGNAGE':'SIGNAGE ZONE ('+signH*10+'mm)'}</text>`;
 
  // Ingress / Entrance Zone
  const inX=margin+displayW;
  s+=`<rect x="${inX}" y="${ceilingY}" width="${ingressW}" height="${ceilingH}" fill="var(--okbg)" stroke="var(--ok)" stroke-width="2"/>`;
- s+=`<text x="${inX+ingressW/2}" y="${ceilingY+ceilingH/2}" font-size="18" font-weight="bold" fill="var(--ok)" text-anchor="middle">UNOBSTRUCTED INGRESS (${inPct}%)</text>`;
- s+=`<text x="${inX+ingressW/2}" y="${ceilingY+ceilingH/2+28}" font-size="14" fill="var(--ok)" text-anchor="middle">Clear Height &ge; 2400 mm</text>`;
+ s+=`<text x="${inX+ingressW/2}" y="${ceilingY+ceilingH/2}" font-size="${nar?13:18}" font-weight="bold" fill="var(--ok)" text-anchor="middle">${nar?'INGRESS '+inPct+'%':'UNOBSTRUCTED INGRESS ('+inPct+'%)'}</text>`;
+ s+=`<text x="${inX+ingressW/2}" y="${ceilingY+ceilingH/2+28}" font-size="${nar?12:14}" fill="var(--ok)" text-anchor="middle">${nar?'H &ge; 2.4 m':'Clear Height &ge; 2400 mm'}</text>`;
 
  // Pop-out element (if any)
  if(pop>0){
   const popW=Math.min(50,(pop/200)*40);
   s+=`<rect x="${margin-popW}" y="${ceilingY+20}" width="${popW}" height="140" fill="var(--amberbg)" stroke="var(--amber)" stroke-width="2"/>`;
-  s+=`<text x="${margin-popW-8}" y="${ceilingY+95}" font-size="12" font-weight="bold" fill="var(--amber)" text-anchor="end">Pop-out ${pop}mm</text>`;
+  s+=`<text x="${margin-popW/2}" y="${ceilingY+180}" font-size="13" font-weight="bold" fill="var(--amber)" text-anchor="middle">Pop-out</text><text x="${margin-popW/2}" y="${ceilingY+197}" font-size="13" font-weight="bold" fill="var(--amber)" text-anchor="middle">${pop} mm</text>`;
  }
 
  svg.innerHTML=s;
@@ -653,5 +667,6 @@ calcFront();
 showTab(location.hash.slice(1)||'front');
 }
 </script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})</script>
 </body>
 </html>
