@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hospital Building Design & Healthcare Architecture Explorer</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* VOICE: clear, practical healthcare architecture & medical planning guide; calm, exact, no hype.
+   IDEA: an interactive hospital & medical planning explorer: live hospital capacity & bed-to-area calculator, clean/dirty & patient/staff flow zoning, emergency triage flow, cleanroom HVAC & positive/negative pressure isolation, healing architecture, and Vietnamese standards (TCVN 4470:2012 General Hospital, QCVN 06:2022/BXD, QCVN 10:2024/BXD, Decision 34/2005/QD-BYT).
+   COLOUR & TYPE: drawing-sheet white, ink, statutory red, clinical blue, surgical teal, sterile green, quarantine amber; Arial 23px.
+   LAYOUT: full width; hospital bed capacity & zoning calculator first; tabs for department zoning, traffic & clean/dirty flows, infection control & HVAC, inpatient ward planning, smart hospital & healing, documents, quiz. */
+
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
+ --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
+ --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222);
+ --teal:light-dark(#00828a,#38c0c9);--tealbg:light-dark(#e6f7f8,#102a2d);--purp:light-dark(#6a3fb0,#b99af0);--purpbg:light-dark(#efe8fb,#281d3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}h3{font-size:25px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 clamp(16px,3vw,48px)}
+nav.tabs button{flex:none;font:bold 21px Arial,sans-serif;color:var(--mute);background:none;border:0;border-bottom:4px solid transparent;padding:16px 14px 12px;min-height:44px;cursor:pointer}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--red)}
+nav.tabs button:hover{color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+.lead{max-width:80ch;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 420px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+@media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
+.fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
+.legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg)}
+.ctl{margin-bottom:18px}.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:bold;font-size:21px;margin-bottom:6px}
+.ctl label span{font-weight:normal;color:var(--mute);font-size:18px}
+.row{display:flex;gap:12px;align-items:center}
+input[type=range]{flex:1;accent-color:var(--red);height:44px}
+input[type=number]{width:96px;font:21px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);text-align:right}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;font:bold 18px Arial,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.result{border-top:1px solid var(--line);padding-top:16px}
+.big{font-size:clamp(44px,4.5vw,66px);font-weight:bold;line-height:1;color:var(--blue);white-space:nowrap}
+.big.zero{color:var(--ok)}
+.verdict{margin:10px 0 14px}
+.facts{display:grid;gap:10px}
+.fact{border-left:6px solid var(--line);padding:8px 12px;background:var(--paper);border-radius:4px;font-size:21px}
+.fact b{display:block;font-size:17px;color:var(--mute);text-transform:none}
+.fact.r{border-color:var(--red)}.fact.b{border-color:var(--blue)}.fact.a{border-color:var(--amber)}.fact.g{border-color:var(--ok)}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:28px}
+.term{border-top:4px solid var(--line);padding-top:10px}.term h3{font-size:23px;margin-bottom:6px}.term p{font-size:21px;color:var(--mute);margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:12px 14px;text-align:center}
+thead th{background:var(--ink);color:var(--bg)}
+tbody th{text-align:left;background:var(--paper);white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:18px;margin-top:16px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.card h3{margin-bottom:8px}.card ul{font-size:21px;margin:0}.card p{font-size:21px}
+.card .fix{border-left:4px solid var(--red);padding:6px 10px;background:var(--redbg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:20px;border-radius:4px;margin-top:10px}
+.card .grn{border-left:4px solid var(--ok);padding:6px 10px;background:var(--okbg);font-size:20px;border-radius:4px;margin-top:10px}
+.chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:20px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.chk li i{font-style:normal;font-weight:bold;font-size:23px;line-height:1.2}
+.chk li.ok{border-color:var(--ok)}.chk li.ok i{color:var(--ok)}
+.chk li.bad{border-color:var(--red);background:var(--redbg)}.chk li.bad i{color:var(--red)}
+.chk li.inf{border-color:var(--blue)}.chk li.inf i{color:var(--blue)}
+.chk small{display:block;color:var(--mute);font-size:16px}
+.sel2{font:20px Arial,sans-serif;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);min-height:44px;width:100%}
+.st{font-size:16px;font-weight:bold;border-radius:4px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.ok{background:var(--okbg);color:var(--ok)}.st.up{background:var(--bluebg);color:var(--blue)}.st.fix{background:var(--redbg);color:var(--red)}.st.ver{background:var(--amberbg);color:var(--amber)}
+.src td,.src th{text-align:left;vertical-align:top;font-size:21px}.src td:last-child{white-space:nowrap}
+.quiz{max-width:900px}
+.q{font-size:28px;font-weight:bold;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;font:23px Arial,sans-serif;padding:14px 18px;margin:10px 0;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--blue)}.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.progress{height:8px;background:var(--paper);border-radius:4px;margin:6px 0 18px;overflow:hidden}.progress div{height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:12px;padding:14px 16px;border-radius:8px;background:var(--paper)}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:14px}
+.lk{border:1px solid var(--line);border-radius:10px;padding:16px 18px}.lk h3{font-size:23px;margin-bottom:6px}.lk ul{list-style:none;padding:0;margin:0}.lk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:21px}.lk li:last-child{border:0}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:20px}
+svg text{font-family:Arial,Helvetica,sans-serif}
+.halo{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
+.formula{font-size:clamp(22px,2.4vw,30px);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:14px 0;overflow-x:auto;white-space:nowrap}
+@media(max-width:600px){body{font-size:21px}.big{font-size:44px}th,td{padding:8px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Hospital building design &amp; healthcare architecture explorer</h1>
+  <p>Design modern, resilient, and patient-centered healthcare facilities. Calculate site zoning, bed capacity, gross floor area (GFA) ratios, emergency department triage flows, clean/dirty segregation pathways, negative/positive pressure isolation HVAC, and healing biophilic architecture aligned with Vietnamese standards TCVN 4470:2012, Decision 34/2005/QĐ-BYT, QCVN 06:2022/BXD, and AIA/FGI international guidelines.</p>
+  <div class="chips">
+   <span class="chip">TCVN 4470:2012 General Hospital Design Standards</span>
+   <span class="chip">Decision 34/2005/QĐ-BYT Standard Hospital Norms</span>
+   <span class="chip">Infection Control &amp; Pressure Regimes (CDC/WHO)</span>
+   <span class="chip">QCVN 06:2022/BXD Healthcare Fire Evacuation</span>
+   <span class="chip">Smart Hospital &amp; Telemedicine Infrastructure</span>
+  </div>
+  <p style="font-size:20px;margin:14px 0 0">Sister tools: <a href="../space-design/" target="_blank" rel="noopener noreferrer">Space Architecture Explorer</a>, <a href="../lighting/" target="_blank" rel="noopener noreferrer">Architectural Lighting</a>, <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation &amp; Orientation</a>, and <a href="../sustainable/" target="_blank" rel="noopener noreferrer">Sustainable Architecture</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="planner" aria-selected="true">Capacity &amp; area planner</button>
+ <button role="tab" data-tab="zoning" aria-selected="false">Functional zoning</button>
+ <button role="tab" data-tab="flows" aria-selected="false">Traffic &amp; clean/dirty flows</button>
+ <button role="tab" data-tab="hvac" aria-selected="false">Infection control &amp; HVAC</button>
+ <button role="tab" data-tab="wards" aria-selected="false">Inpatient ward layout</button>
+ <button role="tab" data-tab="healing" aria-selected="false">Healing architecture &amp; tech</button>
+ <button role="tab" data-tab="check" aria-selected="false">Standards check</button>
+ <button role="tab" data-tab="docs" aria-selected="false">Documents &amp; guidelines</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ TAB 1: CAPACITY & AREA PLANNER ============ -->
+<section class="tab on" id="planner" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figHosp"><svg id="svHosp" role="img" aria-label="To-scale healthcare campus zoning layout showing emergency, outpatients, surgical block, inpatient tower, logistics and green buffer"></svg></div>
+   <div class="legend">
+    <span><b style="background:var(--red)"></b>Emergency Dept (Immediate Road Access)</span>
+    <span><b style="background:var(--blue)"></b>Outpatient Clinics (OPD) &amp; Public Hub</span>
+    <span><b style="background:var(--teal)"></b>Diagnostic &amp; Surgical Core (OR/ICU)</span>
+    <span><b style="background:var(--ok)"></b>Inpatient Wards (Quiet Garden Facing)</span>
+    <span><b style="background:var(--soil)"></b>Logistics &amp; Biohazard Waste Disposal</span>
+   </div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="hospScale">Hospital tier &amp; classification</label>
+    <select class="sel2" id="hospScale">
+     <option value="tier1">Central / General Hospital (Grade I: 500–1000+ beds)</option>
+     <option value="tier2" selected>Provincial / Regional Hospital (Grade II: 250–500 beds)</option>
+     <option value="tier3">District / Community Hospital (Grade III: 100–200 beds)</option>
+     <option value="special">Specialized Boutique / International Hospital (50–150 beds)</option>
+    </select>
+   </div>
+   <div class="ctl"><label for="bedCount">Number of inpatient beds <span id="bedCountT">300 beds</span></label>
+    <div class="row"><input type="range" id="bedCount" min="50" max="1200" step="25" value="300"><input type="number" id="bedCountN" min="50" max="1200" step="25" value="300"></div>
+   </div>
+   <div class="ctl"><label for="gfaPerBed">GFA norm per bed <span id="gfaPerBedT">85 m²/bed</span></label>
+    <div class="row"><input type="range" id="gfaPerBed" min="60" max="130" step="5" value="85"><input type="number" id="gfaPerBedN" min="60" max="130" step="5" value="85"></div>
+   </div>
+   <div class="ctl"><label for="siteAreaHa">Hospital site land area <span id="siteAreaHaT">3.5 ha</span></label>
+    <div class="row"><input type="range" id="siteAreaHa" min="1.0" max="15.0" step="0.5" value="3.5"><input type="number" id="siteAreaHaN" min="1.0" max="15.0" step="0.5" value="3.5"></div>
+   </div>
+
+   <div class="result">
+    <div class="why">Master Hospital Scale Estimation</div>
+    <div class="big sm" id="hospGfa">25,500 m² GFA</div>
+    <div class="verdict" id="hospVerdict">Complies with TCVN 4470:2012 land norm (&ge;70–100 m² land/bed)</div>
+    <ul class="chk" id="hospChk"></ul>
+   </div>
+  </div>
+  <div class="ta">
+   <h2 class="sub">Statutory hospital planning metrics (TCVN 4470:2012)</h2>
+   <p class="lead">Healthcare architecture balances complex medical lifelines, clinical separation, rapid emergency response, and serene healing environments. Sizing and zoning must obey strict national norms.</p>
+   <div class="terms">
+    <div class="term"><h3>Land Area Norm per Bed</h3><p>TCVN 4470:2012 and Decision 34/2005/QĐ-BYT require a land norm of <b>70 to 100 m² of site land per hospital bed</b> (minimum 50–60 m²/bed in high-density urban infill cores) to ensure ample greenery, setbacks, and parking.</p></div>
+    <div class="term"><h3>Building Coverage &amp; Green Space</h3><p>Maximum building coverage ratio (mật độ xây dựng) should not exceed <b>30% to 35%</b>. A minimum of <b>30% to 40%</b> of the site must remain dedicated to green therapy gardens, therapeutic courtyards, and open-air breathing zones.</p></div>
+    <div class="term"><h3>Gross Floor Area (GFA) Ratios</h3><p>Modern general hospitals require <b>75 to 95 m² of GFA per bed</b> (extending up to 110–130 m²/bed for high-tech international teaching hospitals) to house diagnostics, intensive care, research, and isolation wards.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 2: FUNCTIONAL ZONING ============ -->
+<section class="tab" id="zoning" role="tabpanel">
+ <p class="lead">The four core functional divisions of a modern hospital, structured to eliminate traffic congestion and cross-contamination.</p>
+ <div class="cards">
+  <div class="card grn">
+   <h3>1. Emergency &amp; Critical Care Block (Cấp cứu &amp; Hồi sức)</h3>
+   <p>High-priority immediate life-saving core located on Ground Level.</p>
+   <ul>
+    <li>Dedicated exclusive ambulance entrance with multi-bay covered canopy and decontamination shower airlocks.</li>
+    <li>Direct express lift connection to Operating Theaters (OR) and Intensive Care Units (ICU).</li>
+    <li>Rapid on-site triage, resuscitation bays, and emergency diagnostic imaging (dedicated CT/X-Ray).</li>
+   </ul>
+   <div class="vn"><b>Zoning Law:</b> Zero shared circulation with general outpatient visitors or public waiting lobbies.</div>
+  </div>
+
+  <div class="card grn">
+   <h3>2. Outpatient Department (Khoa Khám bệnh - OPD)</h3>
+   <p>High-volume public access zone situated directly at the main entrance.</p>
+   <ul>
+    <li>Reception concourse, digital queuing kiosks, registration, and specialist consultation clinics.</li>
+    <li>Direct adjacencies to Central Pharmacy, cashier, and Outpatient Phlebotomy labs.</li>
+    <li>Wide public corridors (&ge;2.4–3.0 m) designed to facilitate high morning patient influx without clogging inpatient zones.</li>
+   </ul>
+  </div>
+
+  <div class="card grn">
+   <h3>3. Diagnostic &amp; Interventional Core (Cận lâm sàng &amp; Phẫu thuật)</h3>
+   <p>The technological nerve center serving both outpatients and inpatients.</p>
+   <ul>
+    <li>Diagnostic Imaging: MRI, CT, Fluoroscopy, Ultrasound (requires heavy structural floor slab and lead radiation shielding).</li>
+    <li>Operating Suite (Khoa Phẫu thuật): Modular cleanroom theaters with HEPA laminar air flow, scrub stations, and sterile core supply.</li>
+    <li>Central Sterile Services Department (CSSD - Tiệt trùng trung tâm) positioned directly below or adjacent with clean/dirty dumbwaiters.</li>
+   </ul>
+  </div>
+
+  <div class="card grn">
+   <h3>4. Inpatient Ward Towers (Khu Điều trị nội trú)</h3>
+   <p>Quiet, recuperative zones placed in upper towers or rear tranquil pavilions.</p>
+   <ul>
+    <li>Isolated from street noise and public chaos; rooms oriented towards natural daylight and therapeutic park views.</li>
+    <li>Centralized Nursing Stations providing clear visual supervision of all patient doors.</li>
+    <li>Standard ward distribution: Single, double, and 4-bed patient rooms with en-suite barrier-free bathrooms.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 3: TRAFFIC & CLEAN/DIRTY FLOWS ============ -->
+<section class="tab" id="flows" role="tabpanel">
+ <p class="lead">Separation of flows is the single most vital principle in hospital architecture. Intersecting flows trigger catastrophic hospital-acquired infections (HAI).</p>
+ <div class="scroll">
+  <table class="cmp stack">
+   <thead>
+    <tr>
+     <th>Circulation Stream</th>
+     <th>User / Flow Route</th>
+     <th>Dedicated Architectural Corridor / Elevator</th>
+     <th>Isolation &amp; Control Strategy</th>
+    </tr>
+   </thead>
+   <tbody>
+    <tr>
+     <td><b>Clean Sterile Flow</b></td>
+     <td>Sterile surgical instruments, clean pharmaceuticals, surgical staff, clean linen, dietary food trays.</td>
+     <td>Sterile central core corridors, dedicated clean dumbwaiters, clean utility rooms.</td>
+     <td>Positive air pressure (+10 to +25 Pa); strictly restricted card-access airlocks; zero intersection with waste.</td>
+    </tr>
+    <tr>
+     <td><b>Dirty / Biohazard Flow</b></td>
+     <td>Used surgical instruments, contaminated dressings, infectious laundry, bio-medical waste, autopsy transfers.</td>
+     <td>Dedicated dirty corridors, separate dirty service lifts, sealed soiled utility rooms (Khoa Kiểm soát nhiễm khuẩn).</td>
+     <td>Negative air pressure (&minus;10 Pa); sealed leak-proof carts; direct vertical transit to basement waste treatment plant.</td>
+    </tr>
+    <tr>
+     <td><b>Public / Outpatient Flow</b></td>
+     <td>Walking patients, visiting family members, delivery couriers, retail café customers.</td>
+     <td>Public arrival plaza, concourse atriums, public passenger elevator banks, wide visitor corridors (&ge;3.0 m).</td>
+     <td>Physical barriers and access-control checkpoints preventing visitors from entering operating blocks or sterile cores.</td>
+    </tr>
+    <tr>
+     <td><b>Inpatient Bed &amp; Stretcher Flow</b></td>
+     <td>Post-operative patients, ICU transfers, internal hospital bed moves.</td>
+     <td>Dedicated bed elevators (cabin &ge;1.5 &times; 2.4 m), back-of-house medical transit corridors (&ge;2.4 m clear).</td>
+     <td>Speedy, bump-free flooring, seamless wall corner crash rails, quiet non-public circulation network.</td>
+    </tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+<!-- ============ TAB 4: INFECTION CONTROL & HVAC ============ -->
+<section class="tab" id="hvac" role="tabpanel">
+ <div class="calc">
+  <div class="fa">
+   <div class="fig" id="figHvac"><svg id="svHvac" role="img" aria-label="HVAC cleanroom diagram showing laminar airflow, positive pressure operating room, and negative pressure airborne infectious isolation room"></svg></div>
+   <div class="legend">
+    <span><b style="background:var(--ok)"></b>Positive Pressure (+25 Pa) Sterile Room</span>
+    <span><b style="background:var(--red)"></b>Negative Pressure (&minus;15 Pa) Isolation Room</span>
+    <span><i style="color:var(--blue);border-top-style:solid"></i>Laminar HEPA Airflow (99.97% 0.3&mu;m)</span>
+    <span><b style="background:var(--amber)"></b>Airlock Anteroom Buffer</span>
+   </div>
+  </div>
+  <div class="pa panel">
+   <div class="ctl"><label for="roomHvacType">Specialized medical room type</label>
+    <select class="sel2" id="roomHvacType">
+     <option value="or" selected>Operating Room (OR - Positive Pressure +25 Pa)</option>
+     <option value="aiir">Airborne Infectious Isolation Room (AIIR - Negative Pressure &minus;15 Pa)</option>
+     <option value="pe">Protective Environment / Bone Marrow (Positive Pressure +15 Pa)</option>
+     <option value="icu">Intensive Care Unit (ICU - Neutral/Controlled Balance)</option>
+    </select>
+   </div>
+   <div class="ctl"><label for="achRate">Air Changes per Hour (ACH) <span id="achT">25 ACH</span></label>
+    <div class="row"><input type="range" id="achRate" min="6" max="35" step="1" value="25"><input type="number" id="achRateN" min="6" max="35" step="1" value="25"></div>
+   </div>
+   <div class="ctl"><label for="filTier">Air filtration standard</label>
+    <div class="seg" id="filSeg">
+     <button data-v="hepa" aria-pressed="true">HEPA H14 (99.995%)</button>
+     <button data-v="f9" aria-pressed="false">MERV 14 / F9 (95%)</button>
+    </div>
+   </div>
+
+   <div class="result">
+    <div class="why">Pressure Differential &amp; Cleanliness Class</div>
+    <div class="big sm" id="pressNum">+25 Pa (Positive)</div>
+    <div class="verdict" id="pressVerdict">Air flows OUTWARD: Prevents airborne pathogens from entering sterile theater</div>
+    <div class="facts" id="pressFacts"></div>
+   </div>
+  </div>
+  <div class="ta">
+   <h2 class="sub">Infection control through HVAC pressure regimes (CDC &amp; WHO)</h2>
+   <p class="lead">Airflow engineering is the frontline weapon against healthcare-associated infections. Air must always cascade from cleaner zones toward less clean zones.</p>
+   <div class="terms">
+    <div class="term"><h3>Positive Pressure Suite (+15 to +30 Pa)</h3><p>Used for surgical operating rooms and immunocompromised patient suites. Air pressure inside is higher than the corridor; when doors open, clean air rushes <b>outward</b>, preventing microbial contamination from entering.</p></div>
+    <div class="term"><h3>Negative Pressure Isolation (AIIR: &minus;10 to &minus;25 Pa)</h3><p>Used for tuberculosis, COVID-19, and infectious respiratory pathogens. Room pressure is lower than the corridor; air rushes <b>inward</b>. Exhaust air is 100% HEPA filtered or discharged above the roofline away from fresh air intakes.</p></div>
+    <div class="term"><h3>Anteroom Airlocks</h3><p>A transition vestibule between corridor and isolation room maintaining a pressure cascade and providing PPE gowning and hand sanitizing stations.</p></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 5: INPATIENT WARD LAYOUT ============ -->
+<section class="tab" id="wards" role="tabpanel">
+ <p class="lead">Modern inpatient unit design: prioritizing nurse travel distance, visual supervision, patient dignity, and infection barrier protection.</p>
+ <div class="cards">
+  <div class="card grn">
+   <h3>Single-Patient Rooms vs. Multi-Bed Wards</h3>
+   <p>Global best practice has moved toward 100% single-occupancy patient rooms (with sleeper couches for family members):</p>
+   <ul>
+    <li>Reduces cross-infection rates by over 50%.</li>
+    <li>Enhances acoustic peace and circadian sleep quality (vital for physical recovery).</li>
+    <li>Ensures confidential doctor-patient medical discussions and patient privacy.</li>
+   </ul>
+   <div class="vn"><b>TCVN 4470:2012 Norm:</b> Standard ward room area: Single room &ge;14–18 m²; 2-bed room &ge;20–24 m²; general beds &ge;6.0–7.5 m² per bed excluding bathroom.</div>
+  </div>
+
+  <div class="card grn">
+   <h3>Nursing Station &amp; Decentralized Care</h3>
+   <p>Minimizing nurse walking fatigue by decentralizing monitoring posts:</p>
+   <ul>
+    <li>Central nursing station anchors logistics, medicine dispensing, and administrative record-keeping.</li>
+    <li>Sub-nursing stations positioned between every 2 to 4 patient rooms with direct observation windows.</li>
+    <li>Maximum walking distance from nurse station to farthest patient room &le;25–30 meters.</li>
+   </ul>
+  </div>
+
+  <div class="card grn">
+   <h3>Universal Accessibility (QCVN 10:2024/BXD)</h3>
+   <p>Every healthcare restroom and bedroom must accommodate wheelchair mobility:</p>
+   <ul>
+    <li>En-suite patient bathrooms equipped with <b>1400 &times; 1400 mm</b> turning clearance.</li>
+    <li>Zero threshold steps (flat roll-in showers), safety grab bars at 850–900 mm height, and nurse call panic cords.</li>
+    <li>Patient room entrance doors &ge;1100–1200 mm clear width to permit bed and stretcher rolling.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 6: HEALING ARCHITECTURE & TECH ============ -->
+<section class="tab" id="healing" role="tabpanel">
+ <p class="lead">Evidence-Based Design (EBD) and smart hospital technological ecosystems proven to accelerate clinical recovery.</p>
+ <div class="cards">
+  <div class="card">
+   <h3>Biophilic Healing &amp; Therapeutic Gardens</h3>
+   <p>Dr. Roger Ulrich's landmark medical studies proved that patients with window views of natural greenery, trees, and gardens recover 10% faster, require significantly less narcotic analgesics, and experience fewer post-surgical complications than those facing brick walls.</p>
+  </div>
+  <div class="card">
+   <h3>Smart Building &amp; Health IT Integration</h3>
+   <p>Next-generation infrastructure integrating IoT building management with clinical care:</p>
+   <ul>
+    <li>Automated pneumatic tube transport systems dispatching blood samples and medications across floors in seconds.</li>
+    <li>Electronic Health Records (EHR) integration with bedside smart touchscreens and AI diagnostic imaging.</li>
+    <li>Automated Guided Vehicles (AGV) navigating back-of-house corridors for sterile supply and linen replenishment.</li>
+   </ul>
+  </div>
+  <div class="card">
+   <h3>Acoustic Comfort &amp; Circadian Lighting</h3>
+   <p>Sound-dampening acoustic ceilings (&ge;NRC 0.80) to eliminate alarm chatter; tunable white LED circadian lighting shifting from 4500K bright white mornings to 2700K warm evenings to align patient melatonin cycles.</p>
+  </div>
+  <div class="card">
+   <h3>Disaster &amp; Epidemic Resilience</h3>
+   <p>Dual 100% emergency generator backup (critical medical equipment must never lose power); rapid-conversion surge capacity allowing normal wards to transition into negative-pressure pandemic zones in under 24 hours.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 7: STANDARDS CHECK ============ -->
+<section class="tab" id="check" role="tabpanel">
+ <p class="lead">Comparison of modern hospital design requirements against Vietnamese statutory standards and WHO/AIA benchmarks.</p>
+ <div class="scroll">
+  <table class="src stack">
+   <thead>
+    <tr>
+     <th>Healthcare Design Parameter</th>
+     <th>Statutory Code / Guidelines Verification</th>
+     <th>Status</th>
+    </tr>
+   </thead>
+   <tbody>
+    <tr>
+     <td>"Hospital land norm: 70–100 m² land per bed"</td>
+     <td>Mandated under <b>TCVN 4470:2012</b> clause 4.2 and Decision 34/2005/QĐ-BYT.</td>
+     <td><span class="st ok">Verified</span></td>
+    </tr>
+    <tr>
+     <td>"Clean and dirty circulation segregation"</td>
+     <td>Core requirement under Ministry of Health (BYT) hospital accreditation criteria and Circular 16/2018/TT-BYT on infection control.</td>
+     <td><span class="st ok">Mandatory</span></td>
+    </tr>
+    <tr>
+     <td>"Universal accessibility: ramps &le;1:12, doors &ge;1.2m, 1400mm WC clearance"</td>
+     <td>Codified in <b>QCVN 10:2024/BXD</b> (effective 1 Feb 2025) for all healthcare buildings.</td>
+     <td><span class="st up">Statutory code</span></td>
+    </tr>
+    <tr>
+     <td>"Healthcare Fire Safety &amp; Smoke Compartmentation"</td>
+     <td>Governed by <b>QCVN 06:2022/BXD</b> (Class F1.1): non-ambulatory patient evacuation, fire-rated elevator vestibules, horizontal refugee compartments.</td>
+     <td><span class="st ok">Fire Code</span></td>
+    </tr>
+    <tr>
+     <td>"Operating room positive pressure (+25 Pa, 20–25 ACH, HEPA H14)"</td>
+     <td>Conforms with international health standards (AIA/FGI Guidelines, ASHRAE 170) and TCVN 4470.</td>
+     <td><span class="st ok">Global standard</span></td>
+    </tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+<!-- ============ TAB 8: DOCUMENTS & GUIDELINES ============ -->
+<section class="tab" id="docs" role="tabpanel">
+ <div class="links">
+  <div class="lk">
+   <h3>Vietnamese Statutory Healthcare Standards</h3>
+   <ul>
+    <li><a href="https://thuvienphapluat.vn/TCVN/Y-te-Suc-khoe/TCVN-4470-2012-Benh-vien-da-khoa-Tieu-chuan-thiet-ke-907693.aspx" target="_blank" rel="noopener noreferrer">TCVN 4470:2012 — General Hospital Design Standards</a></li>
+    <li><a href="https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Quyet-dinh-34-2005-QD-BYT-Dinh-muc-su-dung-dat-benh-vien-da-khoa-53472.aspx" target="_blank" rel="noopener noreferrer">Decision 34/2005/QĐ-BYT — Land Use Norms for General Hospitals</a></li>
+    <li><a href="https://dns1.moc.gov.vn/Images/FileVanBan/BXD_06-2024-TT-BXD_01082024.pdf" target="_blank" rel="noopener noreferrer">QCVN 10:2024/BXD — Barrier-free Accessibility (Effective 1 Feb 2025)</a></li>
+    <li><a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/92-vbhn-bxd.signed.pdf" target="_blank" rel="noopener noreferrer">QCVN 06:2022/BXD — Fire Safety in Buildings (Consolidated 2026)</a></li>
+    <li><a href="https://thuvienphapluat.vn/van-ban/Y-te-Suc-khoe/Thong-tu-16-2018-TT-BYT-quy-dinh-ve-kiem-soat-nhiem-khuan-trong-co-so-kham-benh-chua-benh-390757.aspx" target="_blank" rel="noopener noreferrer">Circular 16/2018/TT-BYT — Infection Control Regulations in Medical Facilities</a></li>
+   </ul>
+  </div>
+  <div class="lk">
+   <h3>Sister Explorers in this Series</h3>
+   <ul>
+    <li><a href="../space-design/" target="_blank" rel="noopener noreferrer">Space Architecture Explorer</a></li>
+    <li><a href="../lighting/" target="_blank" rel="noopener noreferrer">Architectural Lighting Explorer</a></li>
+    <li><a href="../ventilation/" target="_blank" rel="noopener noreferrer">Natural Ventilation &amp; Orientation Explorer</a></li>
+    <li><a href="../sustainable/" target="_blank" rel="noopener noreferrer">Sustainable Architecture Explorer</a></li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- ============ TAB 9: QUIZ ============ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="quiz">
+  <div class="why" id="qN"></div>
+  <div class="progress"><div id="qP"></div></div>
+  <div class="q" id="qQ"></div>
+  <div id="qO"></div>
+  <div id="qF"></div>
+  <button class="btn dark" id="qNext" hidden>Next question</button>
+ </div>
+</section>
+
+</main>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+
+<footer>
+ <div class="wrap">
+  <p><b>APC Design Consultant — Technical Reference Series.</b> Based on Hospital Building Design Guidelines, aligned with TCVN 4470:2012, QCVN 06:2022/BXD, QCVN 10:2024/BXD, and international healthcare architectural standards. Designed for responsive presentation and Google Sites integration.</p>
+ </div>
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=v=>Math.round(v).toLocaleString('en-US');
+function seg(id,cb){const el=$(id);el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb()})}
+const segV=id=>$(id).querySelector('[aria-pressed=true]').dataset.v;
+function pair(r,n,cb){$(r).addEventListener('input',()=>{$(n).value=$(r).value;cb()});$(n).addEventListener('change',()=>{const v=clamp(+$(n).value||0,+$(n).min,+$(n).max);$(n).value=v;$(r).value=v;cb()})}
+const fact=(c,label,val)=>`<div class="fact ${c}"><b class="ft">${label}</b>${val}</div>`;
+
+/* ================= 1. HOSPITAL CAPACITY & ZONING ============ */
+function calcHosp(){
+ const tier=$('hospScale').value;
+ const beds=+$('bedCountN').value;
+ const gfaPerBed=+$('gfaPerBedN').value;
+ const siteHa=+$('siteAreaHaN').value;
+
+ $('bedCountT').textContent=beds+' beds';
+ $('gfaPerBedT').textContent=gfaPerBed+' m²/bed';
+ $('siteAreaHaT').textContent=siteHa.toFixed(1)+' ha';
+
+ const totalGfa=beds*gfaPerBed;
+ const siteSqm=siteHa*10000;
+ const landNormPerBed=siteSqm/beds;
+ const estFootprint=totalGfa/5.0; // typical 5-story average
+ const estBcr=(estFootprint/siteSqm)*100;
+
+ $('hospGfa').textContent=fmt(totalGfa)+' m² GFA';
+
+ const isLandOk=landNormPerBed>=70;
+ $('hospVerdict').innerHTML=isLandOk?`<b>Complies with TCVN 4470:2012.</b> Land norm is ${landNormPerBed.toFixed(1)} m²/bed (&ge;70 m² statutory baseline).`:`<b>Constrained urban site (${landNormPerBed.toFixed(1)} m²/bed &lt; 70 m²).</b> Requires high-rise tower solution with structured parking.`;
+
+ const chk=[];
+ const add=(c,t,sm)=>chk.push(`<li class="${c}"><i>${c==='ok'?'✓':c==='bad'?'✕':'i'}</i><span>${t}${sm?`<small>${sm}</small>`:''}</span></li>`);
+ add(isLandOk?'ok':'bad',`Site Land Norm: ${landNormPerBed.toFixed(1)} m² per bed`,`Statutory standard: 70–100 m² land per bed for general hospitals.`);
+ add(estBcr<=35?'ok':'inf',`Estimated Building Coverage (BCR): ~${estBcr.toFixed(1)}%`,`Target &le; 30–35% to preserve required green therapeutic courtyards.`);
+ add('inf',`Estimated GFA allocation: Emergency ~8%, OPD ~18%, Diagnostic/OR ~24%, Inpatient ~38%, Admin/Logistics ~12%`,`Based on standard general hospital departmental area splits.`);
+ $('hospChk').innerHTML=chk.join('');
+
+ drawHospSvg(tier,beds,estBcr);
+}
+
+function drawHospSvg(tier,beds,bcr){
+ const svg=$('svHosp');
+ const cw=svg.clientWidth,ch=svg.clientHeight;
+ if(!cw||!ch)return;
+
+ const margin=35;
+ const w=cw-2*margin;
+ const h=ch-2*margin;
+ let s='';
+
+ // Base site boundary
+ s+=`<rect x="${margin}" y="${margin}" width="${w}" height="${h}" rx="12" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/>`;
+
+ // Surrounding arterial roads
+ s+=`<line x1="${margin-20}" y1="${ch-margin+20}" x2="${cw-margin+20}" y2="${ch-margin+20}" stroke="var(--road)" stroke-width="14"/>`;
+ s+=`<text x="${cw/2}" y="${ch-margin+35}" font-size="14" font-weight="bold" fill="var(--mute)" text-anchor="middle">PRIMARY MAIN ARTERIAL ROAD</text>`;
+
+ // 1. Emergency Department (Ground Level, Direct Ambulance Road)
+ const erW=w*0.35;
+ const erH=h*0.28;
+ const erX=margin+30;
+ const erY=ch-margin-erH-25;
+ s+=`<rect x="${erX}" y="${erY}" width="${erW}" height="${erH}" rx="8" fill="var(--redbg)" stroke="var(--red)" stroke-width="3"/>`;
+ s+=`<text x="${erX+erW/2}" y="${erY+erH/2-10}" font-size="18" font-weight="bold" fill="var(--red)" text-anchor="middle">EMERGENCY DEPT (ER)</text>`;
+ s+=`<text x="${erX+erW/2}" y="${erY+erH/2+18}" font-size="14" fill="var(--red)" text-anchor="middle">Direct Ambulance Bay &amp; Triage</text>`;
+
+ // Ambulance drive-in arrow
+ s+=`<line x1="${erX+40}" y1="${ch-margin+15}" x2="${erX+40}" y2="${erY+erH+2}" stroke="var(--red)" stroke-width="4" stroke-dasharray="5 3"/>`;
+
+ // 2. Outpatient Concourse (OPD)
+ const opdW=w*0.50;
+ const opdH=h*0.28;
+ const opdX=margin+erW+50;
+ const opdY=erY;
+ s+=`<rect x="${opdX}" y="${opdY}" width="${opdW}" height="${opdH}" rx="8" fill="var(--bluebg)" stroke="var(--blue)" stroke-width="3"/>`;
+ s+=`<text x="${opdX+opdW/2}" y="${opdY+opdH/2-10}" font-size="18" font-weight="bold" fill="var(--blue)" text-anchor="middle">OUTPATIENTS (OPD)</text>`;
+ s+=`<text x="${opdX+opdW/2}" y="${opdY+opdH/2+18}" font-size="14" fill="var(--blue)" text-anchor="middle">Public Lobby, Clinics, Pharmacy</text>`;
+
+ // 3. Diagnostic, Imaging & Surgical Core (Central Hub)
+ const diagW=w*0.65;
+ const diagH=h*0.26;
+ const diagX=margin+w*0.18;
+ const diagY=erY-diagH-35;
+ s+=`<rect x="${diagX}" y="${diagY}" width="${diagW}" height="${diagH}" rx="8" fill="var(--tealbg)" stroke="var(--teal)" stroke-width="3"/>`;
+ s+=`<text x="${diagX+diagW/2}" y="${diagY+diagH/2-10}" font-size="18" font-weight="bold" fill="var(--teal)" text-anchor="middle">SURGICAL THEATERS &amp; ICU CORE</text>`;
+ s+=`<text x="${diagX+diagW/2}" y="${diagY+diagH/2+18}" font-size="14" fill="var(--teal)" text-anchor="middle">MRI, CT, CSSD &amp; Interventional Labs</text>`;
+
+ // Interconnecting clean medical link
+ s+=`<line x1="${erX+erW/2}" y1="${erY}" x2="${diagX+100}" y2="${diagY+diagH}" stroke="var(--red)" stroke-width="5"/>`;
+ s+=`<text x="${erX+erW/2+45}" y="${erY-15}" font-size="13" font-weight="bold" fill="var(--red)">Express Trauma Lifeline</text>`;
+
+ // 4. Inpatient Ward Tower (Facing serene northern gardens)
+ const wardW=w*0.75;
+ const wardH=h*0.22;
+ const wardX=margin+w*0.12;
+ const wardY=margin+25;
+ s+=`<rect x="${wardX}" y="${wardY}" width="${wardW}" height="${wardH}" rx="8" fill="var(--okbg)" stroke="var(--ok)" stroke-width="3"/>`;
+ s+=`<text x="${wardX+wardW/2}" y="${wardY+wardH/2-8}" font-size="18" font-weight="bold" fill="var(--ok)" text-anchor="middle">INPATIENT WARD TOWERS (${beds} Beds)</text>`;
+ s+=`<text x="${wardX+wardW/2}" y="${wardY+wardH/2+18}" font-size="14" fill="var(--ok)" text-anchor="middle">Oriented toward Healing Gardens &amp; Daylight</text>`;
+
+ svg.innerHTML=s;
+}
+
+$('hospScale').addEventListener('change',calcHosp);
+pair('bedCount','bedCountN',calcHosp);
+pair('gfaPerBed','gfaPerBedN',calcHosp);
+pair('siteAreaHa','siteAreaHaN',calcHosp);
+
+/* ================= 2. INFECTION CONTROL & HVAC ============ */
+const HVAC_CONFIGS={
+ or:{p:'+25 Pa',flow:'Outward Airflow Cascade',desc:'Air cascades outward into scrub/corridors, preventing unsterile air from contaminating surgical incisions.',fil:'HEPA H14'},
+ aiir:{p:'-15 Pa',flow:'Inward Airflow Containment',desc:'Air rushes inward from anteroom, trapping airborne droplet nuclei inside for 100% HEPA exhaust.',fil:'HEPA H14'},
+ pe:{p:'+15 Pa',flow:'Outward Protective Flow',desc:'Protects severely immunocompromised and leukemia patients from any opportunistic fungal spores.',fil:'HEPA H14'},
+ icu:{p:'Neutral / +10 Pa',flow:'Controlled Pressure',desc:'High ACH ventilation ensuring rapid aerosol purge and patient visibility.',fil:'MERV 14 / F9'}
+};
+
+function calcHvac(){
+ const type=$('roomHvacType').value;
+ const ach=+$('achRateN').value;
+ const fil=segV('filSeg');
+
+ $('achT').textContent=ach+' ACH';
+
+ const cfg=HVAC_CONFIGS[type];
+ $('pressNum').textContent=cfg.p;
+ $('pressVerdict').innerHTML=`<b>${cfg.flow}:</b> ${cfg.desc}`;
+
+ $('pressFacts').innerHTML=
+  fact('b','Air Change Rate',`${ach} Air Changes per Hour (Min: ${type==='or'?'&ge;20 ACH':type==='aiir'?'&ge;12 ACH':'&ge;6 ACH'})`)+
+  fact('g','Filtration Standard',`${fil==='hepa'?'HEPA Filter H14 (99.995% efficiency down to 0.3 &mu;m)':'MERV 14 / F9 particulate filter'}`)+
+  fact('a','Exhaust Route',type==='aiir'?'Direct dedicated vertical exhaust duct terminating &ge;3.0 m above hospital roof away from fresh air intakes.':'Recirculated with &ge;20% fresh makeup air.');
+
+ drawHvacSvg(type,ach,fil);
+}
+
+function drawHvacSvg(type,ach,fil){
+ const svg=$('svHvac');
+ const cw=svg.clientWidth,ch=svg.clientHeight;
+ if(!cw||!ch)return;
+
+ const margin=45;
+ const w=cw-2*margin;
+ const h=ch-2*margin;
+ const cx=cw/2,cy=ch/2;
+ let s='';
+
+ const isPositive=type==='or'||type==='pe';
+ const isNegative=type==='aiir';
+
+ // Corridor (Left)
+ const corW=w*0.28;
+ s+=`<rect x="${margin}" y="${margin}" width="${corW}" height="${h}" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>`;
+ s+=`<text x="${margin+corW/2}" y="${cy}" font-size="18" fill="var(--mute)" text-anchor="middle" transform="rotate(-90 ${margin+corW/2} ${cy})">CORRIDOR (&plusmn;0 Pa)</text>`;
+
+ // Anteroom Airlock (Center)
+ const anteW=w*0.22;
+ const anteX=margin+corW;
+ s+=`<rect x="${anteX}" y="${margin}" width="${anteW}" height="${h}" fill="var(--amberbg)" stroke="var(--amber)" stroke-width="3"/>`;
+ s+=`<text x="${anteX+anteW/2}" y="${margin+40}" font-size="16" font-weight="bold" fill="var(--amber)" text-anchor="middle">AIRLOCK</text>`;
+ s+=`<text x="${anteX+anteW/2}" y="${cy}" font-size="16" font-weight="bold" fill="var(--amber)" text-anchor="middle">${isPositive?'+10 Pa':isNegative?'-5 Pa':'0 Pa'}</text>`;
+
+ // Primary Medical Room (Right)
+ const roomW=w-(corW+anteW);
+ const roomX=anteX+anteW;
+ s+=`<rect x="${roomX}" y="${margin}" width="${roomW}" height="${h}" fill="${isPositive?'var(--okbg)':isNegative?'var(--redbg)':'var(--bluebg)'}" stroke="var(--ink)" stroke-width="3"/>`;
+ s+=`<text x="${roomX+roomW/2}" y="${margin+40}" font-size="20" font-weight="bold" fill="var(--ink)" text-anchor="middle">${type==='or'?'OPERATING SUITE':type==='aiir'?'ISOLATION ROOM (AIIR)':'PATIENT ROOM'}</text>`;
+ s+=`<text x="${roomX+roomW/2}" y="${cy-20}" font-size="34" font-weight="bold" fill="${isPositive?'var(--ok)':isNegative?'var(--red)':'var(--blue)'}" text-anchor="middle">${isPositive?'+25 Pa':isNegative?'-15 Pa':'Controlled'}</text>`;
+ s+=`<text x="${roomX+roomW/2}" y="${cy+25}" font-size="16" fill="var(--mute)" text-anchor="middle">Laminar Flow: ${ach} ACH</text>`;
+
+ // Pressure Cascade Airflow Arrows
+ if(isPositive){
+  // Arrows Outward: Room -> Anteroom -> Corridor
+  s+=`<line x1="${roomX+20}" y1="${cy+70}" x2="${anteX+anteW-20}" y2="${cy+70}" stroke="var(--ok)" stroke-width="5" marker-end="url(#ar)"/>`;
+  s+=`<line x1="${anteX+20}" y1="${cy+70}" x2="${margin+corW-20}" y2="${cy+70}" stroke="var(--ok)" stroke-width="5" marker-end="url(#ar)"/>`;
+  s+=`<text x="${roomX-40}" y="${cy+100}" font-size="14" font-weight="bold" fill="var(--ok)" text-anchor="middle">Air Cascades OUTWARD &rarr;</text>`;
+ } else if(isNegative){
+  // Arrows Inward: Corridor -> Anteroom -> Isolation Room
+  s+=`<line x1="${margin+corW-20}" y1="${cy+70}" x2="${anteX+20}" y2="${cy+70}" stroke="var(--red)" stroke-width="5" marker-end="url(#ar)"/>`;
+  s+=`<line x1="${anteX+anteW-20}" y1="${cy+70}" x2="${roomX+20}" y2="${cy+70}" stroke="var(--red)" stroke-width="5" marker-end="url(#ar)"/>`;
+  s+=`<text x="${roomX-40}" y="${cy+100}" font-size="14" font-weight="bold" fill="var(--red)" text-anchor="middle">&larr; Air Trapped INWARD</text>`;
+ }
+
+ svg.innerHTML=s;
+}
+
+$('roomHvacType').addEventListener('change',calcHvac);
+pair('achRate','achRateN',calcHvac);
+seg('filSeg',calcHvac);
+
+/* ================= QUIZ ENGINE ================= */
+const QZ=[
+ ['Under TCVN 4470:2012, what is the standard land norm required per hospital bed for general hospitals?',['70 to 100 m² of land per bed','10 to 20 m² per bed','200 to 300 m² per bed','Strictly 35 m² only'],0,'TCVN 4470:2012 prescribes a statutory land norm of 70 to 100 m² per hospital bed (down to 50–60 m² in dense urban centers).'],
+ ['Why must an operating room maintain a positive air pressure differential (+25 Pa)?',['To force air outward and prevent airborne contaminants from entering the surgical field','To suck out anesthetic gases into corridors','To keep the operating room cooler','To save on air conditioning electrical power'],0,'Positive pressure ensures that whenever doors open, clean HEPA-filtered air cascades outward, preventing outside bacteria from entering.'],
+ ['What is the core design requirement for an Airborne Infectious Isolation Room (AIIR)?',['Negative pressure (-10 to -25 Pa) with 100% HEPA exhaust to prevent pathogen escape','Shared air conditioning return with general wards','Zero ventilation air changes','Direct door opening into public waiting cafeteria'],0,'Negative pressure ensures air rushes inward when the door opens, trapping airborne pathogens (tuberculosis, viral aerosols) inside until HEPA-exhausted.'],
+ ['Under QCVN 10:2024/BXD, what is the minimum turning clear space in accessible hospital patient bathrooms?',['1400 × 1400 mm clear space','800 × 800 mm only','2000 × 2000 mm minimum','No turning space required'],0,'QCVN 10:2024/BXD mandates a minimum 1400 × 1400 mm wheelchair turning clearance in accessible restrooms.'],
+ ['What architectural flow rule is absolute in preventing hospital-acquired infections (HAI)?',['Strict physical segregation between clean/sterile supply and dirty/biohazard disposal flows','Combining waste carts and clean food trays in the same elevator','Allowing public visitors to walk through operating suites','Placing emergency triage on the hospital roof'],0,'Clean supply and soiled/biohazard waste must never share circulation corridors, elevators, or utility rooms.']
+];
+
+let qi=0,qs=0;
+function quiz(){
+ const q=QZ[qi];
+ $('qN').textContent=`Question ${qi+1} of ${QZ.length} · score ${qs}`;
+ $('qP').style.width=(100*qi/QZ.length)+'%';
+ $('qQ').textContent=q[0];
+ $('qF').innerHTML='';
+ $('qNext').hidden=true;
+ const ord=q[1].map((t,i)=>i).sort(()=>Math.random()-0.5);
+ $('qO').innerHTML=ord.map(i=>`<button class="opt" data-i="${i}">${q[1][i]}</button>`).join('');
+}
+$('qO').addEventListener('click',e=>{
+ const b=e.target.closest('.opt');if(!b||b.disabled)return;
+ const q=QZ[qi],ok=+b.dataset.i===q[2];
+ if(ok)qs++;
+ $('qO').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===q[2])x.classList.add('right')});
+ if(!ok)b.classList.add('wrong');
+ $('qF').innerHTML=`<div class="fb"><b>${ok?'Correct.':'Not quite.'}</b> ${q[3]}</div>`;
+ $('qNext').hidden=false;
+ $('qNext').textContent=qi===QZ.length-1?'See result':'Next question';
+});
+$('qNext').addEventListener('click',()=>{
+ qi++;
+ if(qi>=QZ.length){
+  $('qP').style.width='100%';
+  $('qN').textContent='Finished';
+  $('qQ').textContent=`You scored ${qs} of ${QZ.length}.`;
+  $('qO').innerHTML='';
+  $('qF').innerHTML='';
+  $('qNext').hidden=false;
+  $('qNext').textContent='Start again';
+  qi=-1;qs=0;return;
+ }
+ quiz();
+});
+
+/* ================= TAB MANAGEMENT ================= */
+const TABS=['planner','zoning','flows','hvac','wards','healing','check','docs','quiz'];
+function showTab(id){
+ if(!TABS.includes(id))id='planner';
+ document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));
+ document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));
+ if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+ if(id==='planner')requestAnimationFrame(calcHosp);
+ if(id==='hvac')requestAnimationFrame(calcHvac);
+}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{
+ showTab(b.dataset.tab);
+ window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)});
+}));
+window.addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
+const tt=$('toTop');
+window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});
+tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
+window.addEventListener('resize',()=>{calcHosp();});
+
+quiz();
+calcHosp();
+calcHvac();
+showTab(location.hash.slice(1)||'planner');
+}
+</script>
+</body>
+</html>
