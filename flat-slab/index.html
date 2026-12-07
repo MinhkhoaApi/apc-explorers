@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flat slab design: flat plates, drop panels and punching shear</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* One page, 11 short tabs, general to detailed. Same base styles as civil-engineering/. */
+:root{color-scheme:light;--bg:#ffffff;--paper:#f6f8fa;--ink:#14181f;--mute:#56606d;--line:#d5dbe2;--red:#c8191e;--blue:#0469a8;--bluebg:#e2f0fa}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{display:flex;flex-wrap:wrap}nav.tabs button{cursor:pointer}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+section.tab h2{margin-bottom:6px}
+.lead{max-width:80ch;color:var(--mute)}
+iframe.doc{display:block;width:100%;height:80vh;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#f8f9fa}
+p.src{font-size:.7em;font-style:italic;color:var(--mute);margin-top:10px}
+.flag{display:inline-block;font-size:14px;font-weight:bold;background:#fdf0dc;color:#b45f06;border-radius:4px;padding:0 6px;margin-left:4px}
+footer{border-top:1px solid var(--line);background:var(--paper);padding:20px 0;font-size:17px;color:var(--mute)}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+@media(max-width:600px){body{font-size:19px}h2{font-size:26px}}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:6px 0 8px}
+.k{border:2px solid var(--line);border-top:6px solid var(--red);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.k b{display:block;font-size:30px;line-height:1.1}.k span{display:block;font-size:17px}.k i{display:block;font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:14px}
+.fig{margin:0;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fbfcfd}.fig svg{width:100%;height:auto;display:block}
+.sl{font:600 14px Arial,sans-serif;fill:#14181f}
+figcaption,p.cap{font-size:.7em;font-style:italic;color:var(--mute);margin-top:6px}
+.pflow{list-style:none;counter-reset:f;margin:0;padding:0;display:grid;gap:10px}
+.pflow li{counter-increment:f;display:grid;grid-template-columns:44px 1fr auto;column-gap:12px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:17px;color:var(--mute);background:var(--bg)}
+.pflow li::before{content:counter(f,decimal-leading-zero);grid-row:span 2;width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;font:800 16px Arial;display:flex;align-items:center;justify-content:center}
+.pflow li b{color:var(--ink);font-size:19px;grid-column:2}.pflow li span{grid-column:2}.pflow li a{grid-column:3;grid-row:1/span 2;white-space:nowrap}.pflow li a{cursor:pointer;font-weight:700;margin-left:6px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px;background:var(--paper)}
+.box label{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:17px}
+.box input[type=range]{width:100%;accent-color:var(--blue)}.box select{font:inherit;font-size:17px;width:100%;padding:6px;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+button.chip{cursor:pointer;font:700 15px Arial,sans-serif;color:var(--ink)}button.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}button.chip.sm{font-size:13px;padding:2px 10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.st{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}.st small{display:block;font-size:14px;color:var(--mute)}.st strong{font-size:24px;color:var(--blue)}
+ul.checks{list-style:none;padding:0;margin:12px 0 0;font-size:17px}ul.checks li{padding:7px 10px;border-radius:8px;margin-bottom:6px}
+ul.checks li.ok{background:#e1f3e8;color:#1d6b3f}ul.checks li.bad{background:#fde5e5;color:#c8191e}ul.checks li.wn{background:#fdf0dc;color:#b45f06}
+@media(max-width:800px){.two{grid-template-columns:1fr}.k b{font-size:24px}}
+section.tab{padding-left:clamp(12px,3vw,48px);padding-right:clamp(12px,3vw,48px)}section.tab .wrap{padding:0}
+.fig.wide svg{max-width:760px;margin:0 auto}
+@media(max-width:600px){.k{padding:8px 10px}.k b{font-size:20px}.k span{font-size:14px}.pflow li{padding:8px 10px;font-size:15px}.pflow li b{font-size:16px}.pflow li::before{width:34px;height:34px;font-size:13px}.pflow li{grid-template-columns:34px 1fr auto}.box label{font-size:15px}.st strong{font-size:19px}}
+.scroll{overflow-x:auto;margin:12px 0}
+table.ct{width:100%;border-collapse:collapse;font-size:17px;background:var(--bg);text-align:left}
+table.ct th,table.ct td{border:1px solid var(--line);padding:8px 10px;vertical-align:top}
+table.ct th{background:var(--paper)}
+table.ct tbody th{background:var(--bg);white-space:nowrap}
+.kw{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.kw li{border-left:5px solid var(--blue);background:var(--bg);border-radius:0 8px 8px 0;padding:6px 10px;font-size:17px}
+.kw li b{display:block;color:var(--ink)}.kw li span{color:var(--mute)}
+.kw li.r{border-left-color:var(--red)}
+.flag.ok{background:#e1f3e8;color:#1d6b3f}
+p.why{margin-top:8px}
+@media(max-width:600px){table.ct{font-size:14px}.kw li{font-size:15px}}
+</style>
+<style id="apc-tabs">
+/* Site-wide menu: all tabs visible at once, uppercase, bold, numbered, easy to tap */
+nav.tabs{position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;overflow:visible;padding:14px clamp(12px,3vw,48px);border-bottom:2px solid var(--line);counter-reset:tb;background:var(--paper,var(--bg))}
+nav.tabs button{counter-increment:tb;display:flex;align-items:center;gap:8px;text-align:left;font:800 15px/1.25 Arial,Helvetica,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-left:6px solid var(--blue,#2f6f8f);border-radius:10px;padding:12px 12px;min-height:54px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06);transition:background .15s,transform .1s}
+nav.tabs button::before{content:counter(tb,decimal-leading-zero);flex:none;font-size:13px;font-weight:800;color:var(--mute);min-width:22px}
+nav.tabs button:hover{background:var(--bluebg,#e2f0fa);transform:translateY(-1px)}
+nav.tabs button[aria-selected=true]{background:var(--red,#c0392b);border-color:var(--red,#c0392b);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+nav.tabs button[aria-selected=true]::before{color:#fff}
+nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
+@media(max-width:600px){nav.tabs{grid-template-columns:1fr 1fr;gap:6px;padding:10px 10px}nav.tabs button{font-size:13px;padding:10px 8px;min-height:52px;border-left-width:5px}nav.tabs button::before{font-size:11px;min-width:18px}}
+</style>
+<style>
+/* flat-slab extras */
+.eq{background:#fff;border:2px solid var(--line);border-left:6px solid var(--blue);border-radius:8px;padding:10px 14px;margin:8px 0;font:700 21px/1.5 "Times New Roman",Georgia,serif;color:var(--ink);overflow-x:auto;white-space:nowrap}
+.eq i{font-style:italic}.eq small{display:block;font:italic 14px Arial,sans-serif;color:var(--mute);white-space:normal}
+.m i{font-family:"Times New Roman",Georgia,serif;font-style:italic}
+@media(max-width:600px){.eq{font-size:17px}}
+</style>
+<script>window.__apcH0=location.hash</script>
+<link rel="stylesheet" href="../apc.css">
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Flat slab design: flat plates, drop panels and punching shear</h1>
+  <p>Beamless two-way RC slabs (sàn nấm / sàn phẳng không dầm): types, pros and cons, punching shear, column and middle strips, a sizing calculator and detailing rules.</p>
+  <div class="chips"><span class="chip">TCVN 5574:2018 (concrete)</span><span class="chip">ACI 318-19 (two-way slabs)</span><span class="chip">Eurocode 2 (EN 1992-1-1)</span><span class="chip">Punching shear</span><span class="chip">DDM / EFM strips</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Sister pages: <a href="../civil-engineering/" target="_blank" rel="noopener noreferrer">Civil engineering</a>, <a href="../components/" target="_blank" rel="noopener noreferrer">Building components</a>, <a href="../basement/" target="_blank" rel="noopener noreferrer">Basement design</a>, <a href="../parking/" target="_blank" rel="noopener noreferrer">Parking design</a>, <a href="../highrise/" target="_blank" rel="noopener noreferrer">High-rise residential</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="overview" aria-selected="true">Overview and key numbers</button>
+ <button role="tab" data-tab="process" aria-selected="false">Design procedure</button>
+ <button role="tab" data-tab="types" aria-selected="false">Four flat slab types</button>
+ <button role="tab" data-tab="pros" aria-selected="false">Pros and cons</button>
+ <button role="tab" data-tab="punching" aria-selected="false">Punching shear</button>
+ <button role="tab" data-tab="strips" aria-selected="false">Column and middle strips</button>
+ <button role="tab" data-tab="calc" aria-selected="false">Slab sizing calculator</button>
+ <button role="tab" data-tab="detailing" aria-selected="false">Rebar and shear studs</button>
+ <button role="tab" data-tab="openings" aria-selected="false">Openings near columns</button>
+ <button role="tab" data-tab="audit" aria-selected="false">Risk and site checklist</button>
+ <button role="tab" data-tab="codes" aria-selected="false">Codes and sources</button>
+</nav>
+
+<!-- 01 OVERVIEW -->
+<section class="tab on" id="overview" role="tabpanel">
+ <div class="wrap">
+  <h2>Flat slab at a glance</h2>
+  <p class="lead">A two-way RC slab that carries load straight into the columns: no beams, flat soffit, thinner storeys.</p>
+  <div class="kgrid">
+   <div class="k"><b class="m">L/30 – L/36</b><span>Slab depth h<sub>s</sub></span><i>Preliminary, by span</i></div>
+   <div class="k"><b>≥ 125 mm</b><span>Minimum depth</span><i>ACI 318-19, no drop panel <span class="flag">Verify</span></i></div>
+   <div class="k"><b class="m">d/2</b><span>Critical perimeter</span><i>From column face</i></div>
+   <div class="k"><b>≥ B25 / B30</b><span>Concrete class</span><i>Bending + punching</i></div>
+   <div class="k"><b>≈ 10 %</b><span>Lower building</span><i>No beam depth <span class="flag">Verify</span></i></div>
+   <div class="k"><b class="m">f ≤ L/250</b><span>Middle strip deflection</span><i>Serviceability (SLS) <span class="flag">Verify</span></i></div>
+  </div>
+  <p class="why">Rules of thumb from the owner's brief. <b>Always confirm by calculation</b> to TCVN 5574:2018 for the project. The brief gave ≥ 150 mm as the ACI minimum; ACI 318-19 Table 8.3.1.1 gives 125 mm without drop panels and 100 mm with them <span class="flag">Verify</span>.</p>
+  <div class="two">
+   <figure class="fig">
+    <svg viewBox="0 0 540 340" role="img" aria-label="3D sketch of a building frame with flat slabs">
+     <rect width="540" height="340" fill="#f8fafc" rx="8"/>
+     <polygon points="50,290 120,320 220,320 150,290" fill="#d5dbe2" stroke="#14181f" stroke-width="1.5"/>
+     <polygon points="200,290 270,320 370,320 300,290" fill="#d5dbe2" stroke="#14181f" stroke-width="1.5"/>
+     <polygon points="350,290 420,320 520,320 450,290" fill="#d5dbe2" stroke="#14181f" stroke-width="1.5"/>
+     <polygon points="40,280 140,305 480,305 380,280" fill="#e2f0fa" stroke="#0469a8" stroke-width="2"/>
+     <g fill="#56606d"><rect x="70" y="190" width="14" height="90"/><rect x="220" y="190" width="14" height="90"/><rect x="370" y="190" width="14" height="90"/></g>
+     <g fill="#14181f"><rect x="170" y="210" width="14" height="90"/><rect x="320" y="210" width="14" height="90"/><rect x="470" y="210" width="14" height="90"/></g>
+     <polyline points="280,280 330,200 350,200 400,120" fill="none" stroke="#c8191e" stroke-width="4"/>
+     <polygon points="40,190 140,215 480,215 380,190" fill="#e2f0fa" stroke="#0469a8" stroke-width="2.5"/>
+     <g fill="#56606d"><rect x="70" y="100" width="14" height="90"/><rect x="220" y="100" width="14" height="90"/><rect x="370" y="100" width="14" height="90"/></g>
+     <g fill="#14181f"><rect x="170" y="120" width="14" height="90"/><rect x="320" y="120" width="14" height="90"/><rect x="470" y="120" width="14" height="90"/></g>
+     <polygon points="40,100 140,125 480,125 380,100" fill="#dfe7ef" stroke="#0469a8" stroke-width="2.5"/>
+     <text x="260" y="88" text-anchor="middle" font-size="14" font-weight="bold" fill="#0469a8">FLAT SOFFIT · NO BEAMS</text>
+     <text x="430" y="150" font-size="12" font-weight="bold" fill="#c8191e">stair</text>
+     <text x="20" y="28" font-size="12" fill="#56606d">Columns → slab → piles / pile caps</text>
+    </svg>
+    <figcaption>Multi-storey frame: flat slabs on a column grid, stair between floors. Not to scale.</figcaption>
+   </figure>
+   <div>
+    <ul class="kw">
+     <li><b>Flat plate</b><span>Uniform slab, no thickening · light loads, short spans</span></li>
+     <li><b>Flat slab</b><span>Slab thickened at columns: drop panel and/or column head</span></li>
+     <li class="r"><b>Governing check</b><span>Punching shear at the columns · brittle, no warning</span></li>
+     <li><b>Typical uses</b><span>Apartments · offices · car parks · warehouses</span></li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 02 PROCESS -->
+<section class="tab" id="process" role="tabpanel">
+ <div class="wrap">
+  <h2>6 steps: design a flat slab</h2>
+  <p class="lead">From loads and spans to rebar: the order in which a flat slab is sized and checked.</p>
+  <ol class="pflow">
+   <li><b>Loads and spans</b><span>Dead load g<sub>k</sub> · live load p<sub>k</sub> · spans L<sub>x</sub>, L<sub>y</sub> (TCVN 2737:2023)</span></li>
+   <li><b>Choose the slab type</b><span>Flat plate · drop panel · column head · both</span><a data-go="types">Types →</a></li>
+   <li><b>Preliminary depth h<sub>s</sub></b><span>Span/depth ratio for deflection · crack control (TCVN 5574:2018)</span><a data-go="calc">Calculate →</a></li>
+   <li><b>Punching shear check</b><span>Critical perimeter u at d/2 from the column face</span><a data-go="punching">Punching →</a></li>
+   <li><b>Strip moments</b><span>Column strip + middle strip · DDM or EFM · or FE model</span><a data-go="strips">Strips →</a></li>
+   <li><b>Rebar and crack control</b><span>Top and bottom mesh · shear studs or links · integrity bars</span><a data-go="detailing">Rebar →</a></li>
+  </ol>
+  <p class="why">Steps 3 to 5 loop: if punching fails, go back to step 2 (drop panel) or step 3 (thicker slab, bigger column).</p>
+ </div>
+</section>
+
+<!-- 03 TYPES -->
+<section class="tab" id="types" role="tabpanel">
+ <div class="wrap">
+  <h2>Four flat slab types</h2>
+  <p class="lead">Pick by span, load and the space MEP needs under the slab.</p>
+  <div class="two">
+   <figure class="fig">
+    <svg viewBox="0 0 540 360" role="img" aria-label="Sections of four flat slab types at the column">
+     <rect width="540" height="360" fill="#f8fafc" rx="8"/>
+     <g transform="translate(10,10)">
+      <rect x="10" y="20" width="230" height="18" fill="#e2f0fa" stroke="#0469a8" stroke-width="2"/>
+      <rect x="115" y="38" width="20" height="90" fill="#56606d"/>
+      <text x="125" y="145" text-anchor="middle" font-size="14" font-weight="bold">1. Flat plate</text>
+      <text x="125" y="161" text-anchor="middle" font-size="12" fill="#56606d">No head, no drop · span ≤ 6 m</text>
+     </g>
+     <g transform="translate(280,10)">
+      <rect x="10" y="20" width="230" height="18" fill="#e2f0fa" stroke="#0469a8" stroke-width="2"/>
+      <rect x="85" y="38" width="80" height="16" fill="#0469a8" opacity=".8"/>
+      <rect x="115" y="54" width="20" height="74" fill="#56606d"/>
+      <text x="125" y="145" text-anchor="middle" font-size="14" font-weight="bold">2. Drop panel</text>
+      <text x="125" y="161" text-anchor="middle" font-size="12" fill="#56606d">Thicker at column · resists punching</text>
+     </g>
+     <g transform="translate(10,185)">
+      <rect x="10" y="20" width="230" height="18" fill="#e2f0fa" stroke="#0469a8" stroke-width="2"/>
+      <polygon points="115,80 85,38 165,38 135,80" fill="#b45f06" opacity=".8"/>
+      <rect x="115" y="80" width="20" height="50" fill="#56606d"/>
+      <text x="125" y="145" text-anchor="middle" font-size="14" font-weight="bold">3. Column head</text>
+      <text x="125" y="161" text-anchor="middle" font-size="12" fill="#56606d">45° flared capital · wider support</text>
+     </g>
+     <g transform="translate(280,185)">
+      <rect x="10" y="20" width="230" height="18" fill="#e2f0fa" stroke="#0469a8" stroke-width="2"/>
+      <rect x="80" y="38" width="90" height="14" fill="#0469a8" opacity=".8"/>
+      <polygon points="115,80 95,52 155,52 135,80" fill="#b45f06" opacity=".8"/>
+      <rect x="115" y="80" width="20" height="50" fill="#56606d"/>
+      <text x="125" y="145" text-anchor="middle" font-size="14" font-weight="bold">4. Drop panel + head</text>
+      <text x="125" y="161" text-anchor="middle" font-size="12" fill="#56606d">Heavy loads · warehouses, industry</text>
+     </g>
+    </svg>
+    <figcaption>Slab–column joint of the four types (after ACI 318). Not to scale.</figcaption>
+   </figure>
+   <div class="scroll"><table class="ct">
+    <thead><tr><th>Type</th><th>Span L</th><th>Live load</th><th>Use</th></tr></thead>
+    <tbody>
+     <tr><th>Flat plate</th><td>≤ 6.5 m</td><td>Light–medium · q ≤ 3 kN/m²</td><td>Simplest formwork · flat ceiling · apartments, offices</td></tr>
+     <tr><th>Drop panel</th><td>6.0–9.0 m</td><td>Medium–heavy · q ≥ 5 kN/m²</td><td>Stiffer at support · strong punching · basement car parks</td></tr>
+     <tr><th>Column head</th><td>6.0–10.0 m</td><td>Very heavy</td><td>Shorter clear span · longer shear perimeter · complex formwork</td></tr>
+     <tr><th>Drop + head</th><td>≥ 9.0 m</td><td>Extreme · q &gt; 10 kN/m²</td><td>Heavy storage · industrial floors · dynamic loads</td></tr>
+    </tbody>
+   </table></div>
+  </div>
+  <p class="why">Span and load bands from the owner's brief <span class="flag">Verify</span>. Above about 8 m consider a <b>post-tensioned (PT)</b> flat slab: see <a href="../civil-engineering/#slabs">Slab systems compared</a>.</p>
+ </div>
+</section>
+
+<!-- 04 PROS AND CONS -->
+<section class="tab" id="pros" role="tabpanel">
+ <div class="wrap">
+  <h2>Pros and cons</h2>
+  <p class="lead">Lower storeys, faster formwork and free MEP routes, paid for with a thicker slab and a punching risk.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 640 270" role="img" aria-label="Storey section: beam and slab compared with flat slab">
+    <rect width="640" height="270" fill="#f8fafc" rx="8"/>
+    <g font-size="14" font-weight="bold" text-anchor="middle"><text x="160" y="24">Beam and slab</text><text x="480" y="24">Flat slab</text></g>
+    <rect x="30" y="40" width="260" height="12" fill="#56606d"/><rect x="130" y="52" width="60" height="44" fill="#56606d"/>
+    <line x1="30" y1="110" x2="290" y2="110" stroke="#b45f06" stroke-width="2" stroke-dasharray="6 4"/><text x="40" y="128" font-size="12" fill="#b45f06">false ceiling under beam + ducts</text>
+    <rect x="30" y="230" width="260" height="12" fill="#56606d"/>
+    <line x1="270" y1="112" x2="270" y2="228" stroke="#0469a8" stroke-width="2"/><text x="262" y="175" text-anchor="end" font-size="12" fill="#0469a8">clear height</text>
+    <line x1="14" y1="40" x2="14" y2="230" stroke="#14181f" stroke-width="1.5"/><text x="20" y="200" font-size="12" transform="rotate(-90 20 200)">storey height</text>
+    <rect x="350" y="90" width="260" height="20" fill="#56606d"/>
+    <line x1="350" y1="112" x2="610" y2="112" stroke="#1d6b3f" stroke-width="2" stroke-dasharray="6 4"/><text x="360" y="128" font-size="12" fill="#1d6b3f">paint the soffit · sprinklers close to slab</text>
+    <rect x="350" y="230" width="260" height="12" fill="#56606d"/>
+    <line x1="590" y1="112" x2="590" y2="228" stroke="#0469a8" stroke-width="2"/><text x="582" y="175" text-anchor="end" font-size="12" fill="#0469a8">same clear height</text>
+    <line x1="340" y1="40" x2="620" y2="40" stroke="#c8191e" stroke-width="1" stroke-dasharray="3 3"/>
+    <line x1="625" y1="40" x2="625" y2="90" stroke="#c8191e" stroke-width="3"/><text x="618" y="62" text-anchor="end" font-size="12" font-weight="bold" fill="#c8191e">saved 200–300 mm</text>
+    <text x="320" y="262" text-anchor="middle" font-size="12" fill="#56606d">Not to scale</text>
+   </svg>
+   <figcaption>Same clear height, lower storey: the beam depth (350–600 mm) is gone.</figcaption>
+  </figure>
+  <div class="two">
+   <div>
+    <h3 style="color:#1d6b3f;margin:0 0 6px">Advantages</h3>
+    <ul class="kw">
+     <li><b>Free partition layout</b><span>Flat soffit · walls anywhere · easy to re-plan</span></li>
+     <li><b>No false ceiling needed</b><span>Skim and paint the soffit · lower fit-out cost</span></li>
+     <li><b>Lower building</b><span>−200 to 300 mm per floor · 30 floors ≈ 2–3 storeys · less wind and seismic load <span class="flag">Verify</span></span></li>
+     <li><b>≈ 10 % less vertical structure</b><span>Shorter columns and cores · lighter foundations <span class="flag">Verify</span></span></li>
+     <li><b>Fast formwork</b><span>Flying tables · no beam sides · 4–5 days per floor <span class="flag">Verify</span></span></li>
+     <li><b>Easy MEP and sprinklers</b><span>Pipes, ducts, sprinkler heads run straight under the slab</span></li>
+    </ul>
+   </div>
+   <div>
+    <h3 style="color:#c8191e;margin:0 0 6px">Disadvantages</h3>
+    <ul class="kw">
+     <li class="r"><b>Medium spans only</b><span>RC (not PT) economic span 6–7.5 m · beyond: deflection and concrete rise fast</span></li>
+     <li class="r"><b>Punching shear</b><span>Brittle cone failure at the column · sudden, no warning</span></li>
+     <li class="r"><b>Poor under brick walls</b><span>Middle strip deflection cracks clay brick · use drywall or AAC/ALC panels</span></li>
+     <li class="r"><b>Thicker slab</b><span>180–250 mm vs 100–130 mm in beam and slab · more concrete in the slab</span></li>
+     <li class="r"><b>Drop panels block ducts</b><span>100–150 mm drop near columns · clashes with large HVAC ducts</span></li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 05 PUNCHING -->
+<section class="tab" id="punching" role="tabpanel">
+ <div class="wrap">
+  <h2>Punching shear</h2>
+  <p class="lead">Principal tension near the column exceeds the concrete's tensile strength and a cone punches through the slab.</p>
+  <div class="two">
+   <figure class="fig">
+    <svg viewBox="0 0 540 330" role="img" aria-label="Section through a punching shear cone and the critical perimeter">
+     <rect width="540" height="330" fill="#f8fafc" rx="8"/>
+     <rect x="40" y="80" width="460" height="40" fill="#e2f0fa" stroke="#14181f" stroke-width="2"/>
+     <line x1="30" y1="80" x2="30" y2="120" stroke="#b45f06" stroke-width="2"/><text x="24" y="105" text-anchor="end" font-size="13" font-weight="bold" fill="#b45f06">h</text>
+     <rect x="230" y="120" width="80" height="150" fill="#56606d"/>
+     <text x="270" y="200" text-anchor="middle" fill="#fff" font-weight="bold" font-size="14">COLUMN</text>
+     <line x1="230" y1="285" x2="310" y2="285" stroke="#14181f" stroke-width="2"/><text x="270" y="305" text-anchor="middle" font-size="13" font-weight="bold">column size c</text>
+     <polygon points="170,80 230,120 310,120 370,80" fill="#c8191e" opacity=".3"/>
+     <line x1="170" y1="80" x2="230" y2="120" stroke="#c8191e" stroke-width="3" stroke-dasharray="6 3"/>
+     <line x1="370" y1="80" x2="310" y2="120" stroke="#c8191e" stroke-width="3" stroke-dasharray="6 3"/>
+     <text x="150" y="150" text-anchor="middle" font-size="13" fill="#c8191e" font-weight="bold">crack ≈ 35–45°</text>
+     <line x1="200" y1="50" x2="200" y2="140" stroke="#0469a8" stroke-width="1.5" stroke-dasharray="4 4"/>
+     <line x1="340" y1="50" x2="340" y2="140" stroke="#0469a8" stroke-width="1.5" stroke-dasharray="4 4"/>
+     <text x="270" y="44" text-anchor="middle" font-size="13" fill="#0469a8" font-weight="bold">critical perimeter u at d/2 from column face</text>
+     <path d="M270 20 v40" stroke="#14181f" stroke-width="3"/><polygon points="262,56 278,56 270,72" fill="#14181f"/><text x="282" y="30" font-size="13" font-weight="bold">F</text>
+    </svg>
+    <figcaption>Punching cone around the column and the critical section at d/2 (ACI 318; TCVN uses h<sub>0</sub>/2).</figcaption>
+   </figure>
+   <div>
+    <div class="box">
+     <h3 style="margin:0 0 6px">Check to TCVN 5574:2018 (§8.1.6)</h3>
+     <div class="eq"><i>F</i> ≤ <i>F</i><sub>b,ult</sub> + <i>F</i><sub>sw,ult</sub><small>Concrete + shear reinforcement</small></div>
+     <div class="eq"><i>F</i><sub>b,ult</sub> = <i>R</i><sub>bt</sub> · <i>A</i><sub>b</sub> ,&nbsp; <i>A</i><sub>b</sub> = <i>u</i> · <i>h</i><sub>0</sub></div>
+     <div class="eq"><i>F</i><sub>sw,ult</sub> = 0.8 · <i>R</i><sub>sw</sub> · <i>A</i><sub>sw</sub><small>Brief's form <span class="flag">Verify</span> · TCVN writes 0.8 q<sub>sw</sub> u, limited to 0.25–1.0 × F<sub>b,ult</sub></small></div>
+     <ul class="kw">
+      <li><b>F</b><span>Punching force = column reaction − load inside the cone</span></li>
+      <li><b>R<sub>bt</sub></b><span>Design tensile strength of concrete (B30 ≈ 1.15 MPa)</span></li>
+      <li><b>u, h<sub>0</sub></b><span>Perimeter at h<sub>0</sub>/2 from the face · effective depth</span></li>
+      <li><b>A<sub>sw</sub></b><span>Links or studs crossing the cone</span></li>
+     </ul>
+    </div>
+    <p class="why"><b>If F &gt; R<sub>bt</sub> · A<sub>b</sub>:</b> thicker slab · drop panel · bigger column · shear stud rails.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 06 STRIPS -->
+<section class="tab" id="strips" role="tabpanel">
+ <div class="wrap">
+  <h2>Column and middle strips</h2>
+  <p class="lead">Split each panel into column strips and a middle strip, then share the moments between them (DDM or EFM).</p>
+  <div class="two">
+   <figure class="fig">
+    <svg viewBox="0 0 540 340" role="img" aria-label="Plan of a slab panel split into column strips and a middle strip">
+     <rect width="540" height="340" fill="#f8fafc" rx="8"/>
+     <rect x="50" y="35" width="440" height="68" fill="#0469a8" opacity=".2"/>
+     <text x="270" y="74" text-anchor="middle" font-size="13" font-weight="bold" fill="#0469a8">½ COLUMN STRIP = L/4</text>
+     <rect x="50" y="103" width="440" height="134" fill="#1d6b3f" opacity=".15"/>
+     <text x="270" y="175" text-anchor="middle" font-size="15" font-weight="bold" fill="#1d6b3f">MIDDLE STRIP = L/2</text>
+     <rect x="50" y="237" width="440" height="68" fill="#0469a8" opacity=".2"/>
+     <text x="270" y="276" text-anchor="middle" font-size="13" font-weight="bold" fill="#0469a8">½ COLUMN STRIP = L/4</text>
+     <g fill="#14181f"><rect x="50" y="20" width="30" height="30"/><rect x="460" y="20" width="30" height="30"/><rect x="50" y="290" width="30" height="30"/><rect x="460" y="290" width="30" height="30"/></g>
+     <line x1="65" y1="10" x2="65" y2="330" stroke="#c8191e" stroke-dasharray="6 4" stroke-width="1.5"/>
+     <line x1="475" y1="10" x2="475" y2="330" stroke="#c8191e" stroke-dasharray="6 4" stroke-width="1.5"/>
+     <line x1="20" y1="35" x2="20" y2="305" stroke="#c8191e" stroke-width="1.5"/><text x="28" y="175" font-size="13" fill="#c8191e" font-weight="bold">L</text>
+    </svg>
+    <figcaption>Column strip: L/4 each side of the column line (L = shorter span). Middle strip: the rest.</figcaption>
+   </figure>
+   <div>
+    <figure class="fig">
+     <svg viewBox="0 0 540 170" role="img" aria-label="Share of moment taken by column strip and middle strip">
+      <rect width="540" height="170" fill="#fbfcfd"/>
+      <text x="10" y="40" font-size="13" font-weight="bold">Negative M</text><text x="10" y="56" font-size="12" fill="#56606d">at column</text>
+      <rect x="120" y="26" width="300" height="34" fill="#0469a8"/><rect x="420" y="26" width="100" height="34" fill="#1d6b3f"/>
+      <text x="270" y="48" text-anchor="middle" fill="#fff" font-weight="bold" font-size="14">column strip 75–80 %</text><text x="470" y="48" text-anchor="middle" fill="#fff" font-weight="bold" font-size="13">20–25 %</text>
+      <text x="10" y="110" font-size="13" font-weight="bold">Positive M</text><text x="10" y="126" font-size="12" fill="#56606d">at midspan</text>
+      <rect x="120" y="96" width="240" height="34" fill="#0469a8"/><rect x="360" y="96" width="160" height="34" fill="#1d6b3f"/>
+      <text x="240" y="118" text-anchor="middle" fill="#fff" font-weight="bold" font-size="14">55–60 %</text><text x="440" y="118" text-anchor="middle" fill="#fff" font-weight="bold" font-size="14">middle 40–45 %</text>
+      <text x="120" y="158" font-size="12" fill="#56606d">Share of the panel moment (DDM, interior panel)</text>
+     </svg>
+    </figure>
+    <div class="scroll"><table class="ct">
+     <thead><tr><th>Moment</th><th>Column strip</th><th>Middle strip</th></tr></thead>
+     <tbody>
+      <tr><th>Negative, at support</th><td><b>75–80 %</b> · dense top bars, crack and shear control</td><td>20–25 % · nominal top bars</td></tr>
+      <tr><th>Positive, at midspan</th><td>55–60 %</td><td><b>40–45 %</b> · watch long-term deflection</td></tr>
+     </tbody>
+    </table></div>
+    <p class="why"><b>Key point:</b> the stiff column strip pulls most negative moment to the column, so <b>top bars bunch over the columns</b>. Shares per ACI 318 DDM <span class="flag">Verify</span>.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 07 CALCULATOR -->
+<section class="tab" id="calc" role="tabpanel">
+ <div class="wrap">
+  <h2>Slab sizing calculator</h2>
+  <p class="lead">Set span, live load and column size: get slab depth, drop panel, column load and a quick punching check.</p>
+  <div class="two">
+   <div>
+    <div class="box"><label for="spanL">Longest column span L <b id="spanLv">6.6 m</b></label><input type="range" id="spanL" min="4.0" max="10.0" step="0.2" value="6.6"></div>
+    <div class="box"><label for="liveQ"><span>Live load p<sub>k</sub></span> <b id="liveQv">3.0 kN/m²</b></label><input type="range" id="liveQ" min="1.5" max="10.0" step="0.5" value="3.0"></div>
+    <div class="box"><label for="colSize">Square column c <b id="colSizeV">500 mm</b></label><input type="range" id="colSize" min="300" max="900" step="50" value="500"></div>
+    <div class="box"><label>Slab type</label><div class="row" id="slabOpt"><button class="chip" data-opt="plate">Flat plate</button><button class="chip" data-opt="drop">Drop panel</button></div></div>
+    <p class="why">Assumptions: h<sub>s</sub> = L/32 (plate) or L/36 (drop), min 160 mm · finishes 1.5 kN/m² · ULS 1.2 g + 1.4 p · B30, R<sub>bt</sub> = 1.15 MPa · d = h<sub>s</sub> − 35 mm · u = 4 (c + d) · V<sub>c</sub> = 0.75 R<sub>bt</sub> u d · column load = q<sub>u</sub> × L² (interior column, conservative). <b>Preliminary only</b> <span class="flag">Verify</span>.</p>
+   </div>
+   <div>
+    <div class="stats" id="calcOutputs"></div>
+    <ul class="checks" id="calcChecks"></ul>
+    <figure class="fig" style="margin-top:14px">
+     <svg id="calcSvgDetail" viewBox="0 0 540 250" role="img" aria-label="Section and plan of the slab at the column, drawn from the inputs"></svg>
+     <figcaption>Section and plan at the column, scaled from your inputs.</figcaption>
+    </figure>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 08 DETAILING -->
+<section class="tab" id="detailing" role="tabpanel">
+ <div class="wrap">
+  <h2>Rebar and shear studs</h2>
+  <p class="lead">When concrete alone cannot resist punching, add shear reinforcement; always add integrity bars through the column.</p>
+  <div class="two">
+   <figure class="fig">
+    <svg viewBox="0 0 540 300" role="img" aria-label="Shear links, shear stud rails and integrity bars at a column">
+     <rect width="540" height="300" fill="#f8fafc" rx="8"/>
+     <g transform="translate(10,10)">
+      <rect x="10" y="20" width="240" height="50" fill="#e2f0fa" stroke="#14181f" stroke-width="2"/>
+      <rect x="110" y="70" width="40" height="60" fill="#56606d"/>
+      <g stroke="#c8191e" stroke-width="3"><line x1="70" y1="26" x2="70" y2="64"/><line x1="90" y1="26" x2="90" y2="64"/><line x1="170" y1="26" x2="170" y2="64"/><line x1="190" y1="26" x2="190" y2="64"/></g>
+      <text x="130" y="150" text-anchor="middle" font-size="14" font-weight="bold">a. Closed links / shear hooks</text>
+     </g>
+     <g transform="translate(280,10)">
+      <rect x="10" y="20" width="240" height="50" fill="#e2f0fa" stroke="#14181f" stroke-width="2"/>
+      <rect x="110" y="70" width="40" height="60" fill="#56606d"/>
+      <line x1="56" y1="65" x2="104" y2="65" stroke="#0469a8" stroke-width="4"/><line x1="156" y1="65" x2="204" y2="65" stroke="#0469a8" stroke-width="4"/>
+      <g stroke="#0469a8" stroke-width="3"><line x1="70" y1="65" x2="70" y2="30"/><line x1="90" y1="65" x2="90" y2="30"/><line x1="170" y1="65" x2="170" y2="30"/><line x1="190" y1="65" x2="190" y2="30"/></g>
+      <g fill="#0469a8"><circle cx="70" cy="28" r="5"/><circle cx="90" cy="28" r="5"/><circle cx="170" cy="28" r="5"/><circle cx="190" cy="28" r="5"/></g>
+      <text x="130" y="150" text-anchor="middle" font-size="14" font-weight="bold">b. Shear stud rails</text>
+     </g>
+     <text x="270" y="195" text-anchor="middle" font-size="14" font-weight="bold" fill="#0469a8">Structural integrity bars</text>
+     <rect x="240" y="215" width="60" height="60" fill="#56606d"/>
+     <line x1="40" y1="238" x2="500" y2="238" stroke="#1d6b3f" stroke-width="4"/><line x1="40" y1="252" x2="500" y2="252" stroke="#1d6b3f" stroke-width="4"/>
+     <text x="270" y="292" text-anchor="middle" font-size="12" fill="#1d6b3f">≥ 2 bottom bars run through the column core, each direction</text>
+    </svg>
+    <figcaption>Shear reinforcement at the column (a, b) and bottom integrity bars against progressive collapse.</figcaption>
+   </figure>
+   <div>
+    <ul class="kw">
+     <li class="r"><b>Integrity bars (ACI 318-19 §8.7.4.2)</b><span>≥ 2 continuous bottom bars through the column cage, both directions · they hang the slab if punching occurs</span></li>
+     <li><b>Minimum steel</b><span>μ<sub>min</sub> ≥ 0.15 % of the concrete section for CB400 / CB500 <span class="flag">Verify</span></span></li>
+     <li><b>Welded mesh</b><span>High-strength mesh for the bottom layer · about half the site fixing time <span class="flag">Verify</span></span></li>
+     <li><b>Top bars</b><span>Concentrate in the column strip over the columns (see strips)</span></li>
+     <li><b>Stud rails</b><span>Radial or orthogonal rails · first stud ≤ d/2 from face · fast to fix</span></li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 09 OPENINGS -->
+<section class="tab" id="openings" role="tabpanel">
+ <div class="wrap">
+  <h2>Openings near columns</h2>
+  <p class="lead">Put MEP openings in the middle strips; near a column an opening cuts the punching perimeter.</p>
+  <div class="two">
+   <figure class="fig">
+    <svg viewBox="0 0 520 460" role="img" aria-label="Plan of a slab panel showing where openings are allowed">
+     <rect width="520" height="460" fill="#f8fafc" rx="8"/>
+     <g opacity=".85">
+      <rect x="60" y="40" width="100" height="100" fill="#c8191e" opacity=".3"/><rect x="360" y="40" width="100" height="100" fill="#c8191e" opacity=".3"/>
+      <rect x="60" y="340" width="100" height="100" fill="#c8191e" opacity=".3"/><rect x="360" y="340" width="100" height="100" fill="#c8191e" opacity=".3"/>
+      <rect x="160" y="40" width="200" height="100" fill="#b45f06" opacity=".22"/><rect x="160" y="340" width="200" height="100" fill="#b45f06" opacity=".22"/>
+      <rect x="60" y="140" width="100" height="200" fill="#b45f06" opacity=".22"/><rect x="360" y="140" width="100" height="200" fill="#b45f06" opacity=".22"/>
+      <rect x="160" y="140" width="200" height="200" fill="#1d6b3f" opacity=".2"/>
+     </g>
+     <rect x="60" y="40" width="400" height="400" fill="none" stroke="#14181f" stroke-width="1.5"/>
+     <g fill="none" stroke="#c8191e" stroke-width="2" stroke-dasharray="5 4"><circle cx="60" cy="40" r="62"/><circle cx="460" cy="40" r="62"/><circle cx="60" cy="440" r="62"/><circle cx="460" cy="440" r="62"/></g>
+     <g fill="#14181f"><rect x="48" y="28" width="24" height="24"/><rect x="448" y="28" width="24" height="24"/><rect x="48" y="428" width="24" height="24"/><rect x="448" y="428" width="24" height="24"/></g>
+     <text x="260" y="235" text-anchor="middle" font-size="15" font-weight="bold" fill="#1d6b3f">MIDDLE × MIDDLE</text>
+     <text x="260" y="255" text-anchor="middle" font-size="13" fill="#1d6b3f">best place for openings</text>
+     <text x="260" y="95" text-anchor="middle" font-size="13" font-weight="bold" fill="#b45f06">COLUMN × MIDDLE</text>
+     <text x="260" y="113" text-anchor="middle" font-size="12" fill="#b45f06">≤ ¼ strip width</text>
+     <text x="110" y="100" text-anchor="middle" font-size="12" font-weight="bold" fill="#c8191e">COL × COL</text>
+     <text x="110" y="116" text-anchor="middle" font-size="11" fill="#c8191e">≤ ⅛ strip</text>
+     <text x="410" y="372" text-anchor="middle" font-size="12" fill="#c8191e" font-weight="bold">no-go zone</text>
+    </svg>
+    <figcaption>One panel between four columns. Dashed circles: keep openings out, or reduce the punching perimeter. Not to scale.</figcaption>
+   </figure>
+   <div>
+    <ul class="kw">
+     <li><b>Middle strip × middle strip</b><span>Openings of any size, if strength is checked (ACI 318-19 §8.5.4) <span class="flag">Verify</span></span></li>
+     <li><b>Column strip × middle strip</b><span>Interrupt ≤ ¼ of each strip's width <span class="flag">Verify</span></span></li>
+     <li class="r"><b>Column strip × column strip</b><span>Interrupt ≤ ⅛ of the column strip width <span class="flag">Verify</span></span></li>
+     <li class="r"><b>No-go zone (brief)</b><span>No openings within 10 · h<sub>s</sub> of the column centre <span class="flag">Verify</span></span></li>
+     <li class="r"><b>Within 4 h of column face</b><span>Opening cuts the critical perimeter: reduce u (ACI 318-19 §22.6.4.3) <span class="flag">Verify</span></span></li>
+     <li><b>If unavoidable</b><span>Trim bars round the opening · local edge beam · move to the middle strip</span></li>
+    </ul>
+    <p class="why">Fix shaft and riser positions <b>before</b> the slab is designed: late core drilling near a column is the most common flat slab defect.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 10 AUDIT -->
+<section class="tab" id="audit" role="tabpanel">
+ <div class="wrap">
+  <h2>Risk and site checklist</h2>
+  <p class="lead">Design and site checks that prevent the four classic flat slab failures.</p>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Item</th><th>Rule</th><th>Risk if ignored</th><th>Fix</th></tr></thead>
+   <tbody>
+    <tr><th>MEP openings near columns</th><td>None within the punching zone (10 · h<sub>s</sub> from column centre) · do not cut perimeter u <span class="flag">Verify</span></td><td>Sudden punching: the concrete perimeter is cut</td><td>Move to the middle strip · trim bars or edge beam <a data-go="openings">Openings →</a></td></tr>
+    <tr><th>Heavy brick walls</th><td>No 200 mm solid clay brick walls on the middle strip</td><td>Excess deflection f &gt; L/250 · horizontal wall cracks</td><td>AAC/ALC panels or gypsum board partitions</td></tr>
+    <tr><th>Striking formwork</th><td>No early removal of props before the specified strength</td><td>Permanent creep deflection and cracks</td><td>Keep props / reshores on ≥ 3 floors below while casting <span class="flag">Verify</span></td></tr>
+    <tr><th>Sprinklers</th><td>Deflector 25–100 mm below a smooth flat soffit <span class="flag">Verify</span> (brief cites QCVN 06:2022; check TCVN 7336:2021)</td><td>Hot gas spreads before the bulb breaks</td><td>Use the flat soffit to collect heat and smoke</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+</section>
+
+<!-- 11 CODES -->
+<section class="tab" id="codes" role="tabpanel">
+ <div class="wrap">
+  <h2>Codes and sources</h2>
+  <p class="lead">The codes behind each tab, with what is checked and what still needs checking.</p>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Code</th><th>Used for</th><th>Tabs</th></tr></thead>
+   <tbody>
+    <tr><th>TCVN 5574:2018</th><td>Concrete and RC design · punching §8.1.6 · deflection and cracks</td><td>01, 05, 07</td></tr>
+    <tr><th>TCVN 2737:2023</th><td>Loads and actions: dead, live, wind</td><td>02, 07</td></tr>
+    <tr><th>ACI 318-19</th><td>Min. depth Table 8.3.1.1 · openings §8.5.4 · integrity §8.7.4.2 · punching §22.6 · DDM strips</td><td>01, 06, 08, 09</td></tr>
+    <tr><th>Eurocode 2 (EN 1992-1-1)</th><td>Punching §6.4 · control perimeter at 2d (differs from ACI)</td><td>05</td></tr>
+    <tr><th>QCVN 06:2022/BXD + Amd 1:2023</th><td>Fire safety · fire resistance of slabs (REI)</td><td>10</td></tr>
+    <tr><th>TCVN 7336:2021</th><td>Sprinkler systems: deflector distance below ceiling <span class="flag">Verify</span></td><td>10</td></tr>
+   </tbody>
+  </table></div>
+  <p class="why">Source: owner's brief "Flat Slabs Floor General" plus the codes above. Items marked <span class="flag">Verify</span> are not yet checked against the official text.</p>
+ </div>
+</section>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap"><p style="margin:0"><b>Sources.</b> Flat Slabs Floor General (owner's brief), TCVN 5574:2018, TCVN 2737:2023, ACI 318-19, Eurocode 2 (EN 1992-1-1), QCVN 06:2022/BXD. Items marked <span class="flag">Verify</span> are not yet checked against the official text.</p></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const stat=(l,v)=>`<div class="st"><small>${l}</small><strong>${v}</strong></div>`;
+const chk=(ul,list)=>{$(ul).innerHTML=list.map(([t,x])=>`<li class="${t}">${t==='ok'?'✓':t==='bad'?'✗':'!'} ${x}</li>`).join('')};
+const press=(c,a,v)=>$(c).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[a]===String(v)));
+
+/* tabs: old links (#tab-punching …) still open the right tab */
+const NAMES=[...document.querySelectorAll('nav.tabs button')].map(b=>b.dataset.tab);
+const OLD={'tab-overview':'overview','tab-types':'types','tab-pros-cons':'pros','tab-punching':'punching','tab-strips':'strips','tab-calculator':'calc','tab-detailing':'detailing','tab-audit':'audit'};
+function show(id){id=OLD[id]||id;if(!NAMES.includes(id))id=NAMES[0];document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector('nav.tabs button[data-tab="'+a.dataset.go+'"]');if(t){t.click();const s=$(a.dataset.go);const h=s.querySelector('.apchead')||s;scrollTo({top:h.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})}}));
+const tt=$('toTop');addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+
+/* slab sizing calculator */
+let opt='plate';
+function calc(){const L=+$('spanL').value,qk=+$('liveQ').value,c=+$('colSize').value;
+ $('spanLv').textContent=L.toFixed(1)+' m';$('liveQv').textContent=qk.toFixed(1)+' kN/m²';$('colSizeV').textContent=c+' mm';
+ let hs=Math.max(160,Math.round(L*1000/(opt==='plate'?32:36)/10)*10);
+ const dH=opt==='drop'?Math.round(hs*0.4/10)*10:0,dW=opt==='drop'?Math.round(L*1000/3/50)*50:0;
+ const gk=hs/1000*25+1.5,qu=1.2*gk+1.4*qk,N=qu*L*L,d=hs-35+dH,u=4*(c+d),Vc=0.75*1.15*u*d/1000,r=N/Vc;
+ $('calcOutputs').innerHTML=stat('Slab depth h<sub>s</sub>',hs+' mm')+stat('Drop panel',opt==='drop'?`${f0(dW)} mm wide · +${dH} mm`:'None')+stat('ULS load q<sub>u</sub>',qu.toFixed(2)+' kN/m²')+stat('Column load',f0(N)+' kN')+stat('Concrete V<sub>c</sub>',f0(Vc)+' kN')+stat('Punching ratio',r.toFixed(2));
+ chk('calcChecks',[[r<=1?'ok':'bad',r<=1?`Concrete resists punching: V<sub>u</sub>/V<sub>c</sub> = ${r.toFixed(2)} ≤ 1.0`:`Punching risk: V<sub>u</sub>/V<sub>c</sub> = ${r.toFixed(2)} &gt; 1.0 · bigger column, drop panel or shear studs`],
+  [L<=7.5||opt==='drop'?'ok':'wn',L<=7.5?`Span ${L.toFixed(1)} m: economic range for a flat plate`:opt==='drop'?`Span ${L.toFixed(1)} m with drop panel: check deflection; consider PT above 8–9 m`:`Span ${L.toFixed(1)} m is long for a flat plate: long-term deflection · use drop panel or post-tensioning`]]);
+ draw(hs,dH,dW,c,d)}
+function draw(hs,dH,dW,c,d){const k=0.12,y=50,sh=Math.max(16,hs*k),dh=dH*k,dw=Math.max(60,dW*0.06),cw=Math.max(30,c*k),cx=180;
+ let s='<rect width="540" height="250" fill="#fbfcfd"/>';
+ s+=`<rect x="20" y="${y}" width="320" height="${sh}" fill="#e2f0fa" stroke="#14181f" stroke-width="2"/>`;
+ if(dH>0)s+=`<rect x="${cx-dw/2}" y="${y+sh}" width="${dw}" height="${dh}" fill="#0469a8" opacity=".7" stroke="#14181f" stroke-width="1.5"/><text x="${cx+dw/2+6}" y="${y+sh+dh}" font-size="11" fill="#0469a8" font-weight="bold">drop +${dH}</text>`;
+ const ct=y+sh+dh;s+=`<rect x="${cx-cw/2}" y="${ct}" width="${cw}" height="${230-ct}" fill="#56606d"/><text x="${cx}" y="${ct+40}" text-anchor="middle" font-size="11" fill="#fff" font-weight="bold">${c}</text>`;
+ s+=`<line x1="14" y1="${y}" x2="14" y2="${y+sh}" stroke="#c8191e" stroke-width="2"/><text x="24" y="${y-8}" font-size="12" fill="#c8191e" font-weight="bold">h<tspan font-size="9" dy="3">s</tspan><tspan dy="-3"> = ${hs} mm</tspan></text>`;
+ s+='<text x="180" y="245" text-anchor="middle" font-size="12" fill="#56606d">SECTION</text><text x="445" y="245" text-anchor="middle" font-size="12" fill="#56606d">PLAN</text>';
+ const P=445,Q=130,cp=Math.max(24,c*0.1),up=cp+d*0.1;
+ s+=`<rect x="${P-up/2}" y="${Q-up/2}" width="${up}" height="${up}" fill="none" stroke="#0469a8" stroke-width="2" stroke-dasharray="5 4"/><rect x="${P-cp/2}" y="${Q-cp/2}" width="${cp}" height="${cp}" fill="#56606d"/>`;
+ s+=`<text x="${P}" y="${Q-up/2-8}" text-anchor="middle" font-size="12" fill="#0469a8" font-weight="bold">u = ${f0(4*(c+d))} mm</text><text x="${P}" y="${Q+up/2+18}" text-anchor="middle" font-size="11" fill="#56606d">at d/2 · d = ${d} mm</text>`;
+ $('calcSvgDetail').innerHTML=s}
+$('slabOpt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;opt=b.dataset.opt;press('slabOpt','opt',opt);calc()});
+['spanL','liveQ','colSize'].forEach(i=>$(i).addEventListener('input',calc));press('slabOpt','opt',opt);calc();
+
+show(location.hash.slice(1)||NAMES[0]);
+}
+</script>
+<script>function SWR(){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}})}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).catch(()=>{});SWR()</script>
+<script>/* open the first (most general) tab when no section is named in the link */
+(function(){var b=document.querySelector('nav.tabs button');if(b&&!window.__apcH0&&b.getAttribute('aria-selected')!=='true')b.click();if(!window.__apcH0&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}})()</script>
+<script src="../apc-nav.js"></script>
+</body>
+</html>
