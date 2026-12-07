@@ -15,7 +15,8 @@ Agreed with the project owner on 7 Dec 2026. Every new page, and every change to
 - Use `nav.tabs` with `button[data-tab]` and `section.tab#id`, plus the shared `<style id="apc-tabs">` block (copy it from any page): all tabs visible in a numbered grid, uppercase and bold, 2 per row on phones. No horizontal scroll bar.
 - **Order from general to detailed:** basics / types / principles → procedure → tools and detailed topics → rules and HCMC vs Hanoi comparisons → source check / documents → self-test last.
 - The first tab opens by default (the shared script at the end of `<body>` does this); `#section` links still work.
-- Every tab ends with a "↑ Back to top" button, and the page keeps the floating `#toTop` button.
+- Every tab ends with the shared "what next" card from `apc-nav.js` (load it with `<script src="../apc-nav.js"></script>` before `</body>`): a progress bar, a red **Next** button with the next tab's name and a one-line teaser (taken from the tab's first `p.lead`, so write a good lead), **Back to top**, **Back to section 01** and **All topics**. On the last tab, Next opens the next topic page in the series. Add a new page to `PAGES` in `apc-nav.js` in series order.
+- The page keeps the floating `#toTop` button.
 
 ## 3. Phones
 - Check at 390 px wide: no sideways page scroll (`document.documentElement.scrollWidth` must equal the viewport). Wide tables go in `.scroll`; wide drawings pan inside their own box.
