@@ -1,6 +1,8 @@
 /* APC explorers: "Questions & feedback" card at the end of every tab (see STYLE.md).
    Loaded by apc-nav.js. Sits just above the "what next" card of each section.
-   Messages go by email to the APC team through Web3Forms (https://web3forms.com, free plan):
+   PUBLIC Q&A: with QA_URL set (a Google Apps Script web app, tools/qa-apps-script.gs), every message is saved in a Google Sheet and
+   emailed to contact@apcproject.com; questions the team answers and ticks "Public" show under "Answered questions" of their section.
+   Without QA_URL, messages go by email to the APC team through Web3Forms (https://web3forms.com, free plan):
    the email address that the access key was made for receives every message, so the address itself never appears in the page.
    One-time setup: make an access key at web3forms.com with the team mailbox (…@apcproject.com) and paste it in ACCESS_KEY below.
    Until a key is set, Send opens the visitor's mail app addressed to FALLBACK_EMAIL (if set), otherwise it shows the hotline.
@@ -8,6 +10,7 @@
    minimum fill time, and at most 5 messages per visitor per 10 minutes. */
 (function(){
 if(window.APCAsk||!document.body)return;window.APCAsk=1;
+var QA_URL='https://script.google.com/macros/s/AKfycbx0IesSCBQr6yd-3b--SCID4UgM1yLE0TsSSnz7M_qBdJ5KntWQ4r3RZcMjblGLuc3n/exec';                     /* Apps Script web app URL (…/exec): public Q&A + email. Setup: tools/qa-apps-script.gs */
 var ACCESS_KEY='';                 /* Web3Forms access key (public by design, safe in the page) */
 var FALLBACK_EMAIL='contact@apcproject.com'; /* used only while ACCESS_KEY is empty: Send opens the visitor's mail app */
 var HOTLINE='(+84) 903 151 659',ZALO='https://zalo.me/84903151659';
@@ -48,6 +51,18 @@ var st=document.createElement('style');st.id='apc-ask';st.textContent=
 '.apcask-st.ok,.apcask-st.err{padding:12px 14px;border-radius:10px}.apcask-st.ok{background:#e3f4e8;color:#1d6b34;border:1.5px solid #9fd3ae}.apcask-st.err{background:#fdecea;color:#9b2a1f;border:1.5px solid #f1b3ab}'+
 '.apcask-st a{color:inherit;font-weight:700}'+
 '@media(max-width:600px){.apcask-h{padding:14px 14px 10px}.apcask-ch{padding:4px 14px 14px}.apcask form{padding:14px}.apcask-2{grid-template-columns:1fr}.apcask-ic{width:36px;height:36px}}'+
+'.apcask-qa{padding:0 18px 14px}.apcask-qa[hidden]{display:none}'+
+'.apcask-qa h4{margin:2px 0 8px;font:800 13px Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mute,#56606d)}.apcask-qn{display:inline-block;min-width:22px;margin-left:6px;padding:2px 7px;border-radius:999px;background:var(--red,#c0392b);color:#fff;font-size:12px;text-align:center}'+
+'.apcask-qa ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}'+
+'.apcask-qa details{border:1.5px solid var(--line,#d5dde3);border-radius:10px;background:var(--paper,#f6f8fa);overflow-wrap:anywhere}'+
+'.apcask-qa summary{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;cursor:pointer;font-weight:700;line-height:1.45;list-style:none;min-height:24px}.apcask-qa summary::-webkit-details-marker{display:none}'+
+'.apcask-qa summary::after{content:"+";margin-left:auto;flex:none;font:800 18px/1 Arial,sans-serif;color:var(--red,#c0392b)}.apcask-qa details[open] summary::after{content:"–"}'+
+'.apcask-q{flex:none;width:24px;height:24px;border-radius:6px;display:grid;place-items:center;background:var(--red,#c0392b);color:#fff;font:800 13px Arial,sans-serif;font-style:normal}'+
+'.apcask-a{display:flex;gap:10px;align-items:flex-start;padding:0 12px 6px;line-height:1.5;white-space:pre-line}.apcask-a .apcask-q{background:#1d6b34}'+
+'.apcask-by{display:block;padding:0 12px 10px 46px;font-size:12px;font-style:italic;color:var(--mute,#56606d)}'+
+'.apcask-cs{display:flex!important;grid-template-columns:none;gap:10px!important;align-items:flex-start;font:400 14px/1.45 Arial,sans-serif!important;text-transform:none!important;letter-spacing:0!important;color:var(--ink,#14181f)!important;cursor:pointer}.apcask-cs[hidden]{display:none!important}'+
+'.apcask-cs input{flex:none;width:22px;height:22px;margin:0;accent-color:var(--red,#c0392b)}'+
+'@media(max-width:600px){.apcask-qa{padding:0 14px 12px}.apcask-by{padding-left:12px}}'+
 '@media print{.apcask{display:none}}';
 document.head.appendChild(st);
 
@@ -56,7 +71,19 @@ var KINDS={q:['❓','Ask a question','Question','Type your question about this s
  f:['💬','Give feedback','Feedback','What was useful, unclear or missing?'],
  s:['💡','Suggest an improvement','Suggestion','How could we make this page better?']};
 var pageName=(document.querySelector('header h1')||{}).textContent||document.title;pageName=pageName.replace(/\s+/g,' ').trim();
-var n=0;
+var n=0,slug=(location.pathname.match(/\/([a-z0-9-]+)\/(index\.html)?$/)||[])[1]||'hub',cards=[];
+function txt(tag,cls,t){var e=document.createElement(tag);if(cls)e.className=cls;if(t!=null)e.textContent=t;return e}
+/* answered questions, fetched once for the page and shown in their section */
+function showQA(items){cards.forEach(function(c){var mine=items.filter(function(it){return c.all||it.s===c.id});var w=c.box.querySelector('.apcask-qa');
+ if(!mine.length){w.hidden=true;return}w.hidden=false;w.querySelector('.apcask-qn').textContent=mine.length;var ul=w.querySelector('ul');ul.textContent='';
+ mine.forEach(function(it,k){var li=document.createElement('li'),d=document.createElement('details');if(k===0&&mine.length<3)d.open=true;
+  var sm=document.createElement('summary');sm.appendChild(txt('i','apcask-q','Q'));var q=txt('span','',it.q);q.setAttribute('translate','no');sm.appendChild(q);d.appendChild(sm);
+  var a=txt('div','apcask-a');a.appendChild(txt('i','apcask-q','A'));var at=txt('div','',it.a);at.setAttribute('translate','no');a.appendChild(at);d.appendChild(a);
+  var m=txt('small','apcask-by');var who=txt('span','',it.n||'');who.setAttribute('translate','no');m.appendChild(it.n?who:txt('span','','Visitor'));
+  if(it.d){m.appendChild(document.createTextNode(' · '));m.appendChild(txt('span','',it.d))}m.appendChild(document.createTextNode(' · '));m.appendChild(txt('span','','Answered by APC'));d.appendChild(m);
+  li.appendChild(d);ul.appendChild(li)})})}
+function loadQA(){if(!QA_URL)return;fetch(QA_URL+(QA_URL.indexOf('?')<0?'?':'&')+'page='+encodeURIComponent(slug)).then(function(r){return r.json()})
+ .then(function(j){if(j&&j.ok&&j.items)showQA(j.items)}).catch(function(){})}
 
 function build(sec){
  var i=btns.findIndex?btns.findIndex(function(b){return b.dataset.tab===sec.id}):-1;
@@ -65,6 +92,7 @@ function build(sec){
  var id='apcask'+(++n),opened=0,kind='q';
  var box=document.createElement('aside');box.className='apcask';box.setAttribute('aria-label','Questions & feedback');
  box.innerHTML='<div class="apcask-h"><div class="apcask-ic">'+ICON+'</div><div><b>Questions & feedback</b><span>Ask the APC team about this section, or tell us how to make this page better.</span></div></div>'+
+  '<div class="apcask-qa" hidden><h4><span>Answered questions</span><span class="apcask-qn">0</span></h4><ul></ul></div>'+
   '<div class="apcask-ch" role="group" aria-label="Questions & feedback">'+Object.keys(KINDS).map(function(k){return '<button type="button" data-k="'+k+'" aria-pressed="false" aria-controls="'+id+'"><i aria-hidden="true">'+KINDS[k][0]+'</i><span>'+KINDS[k][1]+'</span></button>'}).join('')+'</div>'+
   '<form id="'+id+'" hidden novalidate>'+
    (secName?'<div class="apcask-ab"><span>About this section:</span> <b><i></i> · <span></span></b></div>':'')+
@@ -72,14 +100,15 @@ function build(sec){
    '<div class="apcask-2"><label><span>Name</span><input type="text" name="name" autocomplete="name" maxlength="80"></label>'+
    '<label><span class="apcask-el">Email</span><input type="email" name="email" autocomplete="email" maxlength="120"></label></div>'+
    '<div class="apcask-hp" aria-hidden="true"><label>Leave empty<input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label></div>'+
+   '<label class="apcask-cs" hidden><input type="checkbox" name="consent" checked><span>APC may publish my question and its answer on this page (without my email).</span></label>'+
    '<p class="apcask-pv">Sent only to the APC team (apcproject.com). Your email is used only to reply to you.</p>'+
    '<div class="apcask-act"><button type="submit" class="apcask-send">Send</button><button type="button" class="apcask-x">Close</button></div>'+
    '<p class="apcask-st" role="status" aria-live="polite"></p></form>';
  if(secName){box.querySelector('.apcask-ab i').textContent=secNo;box.querySelector('.apcask-ab b span').textContent=secName}
  var f=box.querySelector('form'),ta=f.querySelector('textarea'),em=f.querySelector('input[type=email]'),nm=f.querySelector('input[name=name]'),
-  stt=f.querySelector('.apcask-st'),send=f.querySelector('.apcask-send'),el=f.querySelector('.apcask-el'),cb=[].slice.call(box.querySelectorAll('.apcask-ch button'));
+  stt=f.querySelector('.apcask-st'),cs=f.querySelector('.apcask-cs'),send=f.querySelector('.apcask-send'),el=f.querySelector('.apcask-el'),cb=[].slice.call(box.querySelectorAll('.apcask-ch button'));
  function pick(k){kind=k;cb.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.k===k?'true':'false')});
-  ta.setAttribute('placeholder',KINDS[k][3]);el.textContent=k==='q'?'Email (needed for a reply)':'Email (optional)';em.required=k==='q';
+  ta.setAttribute('placeholder',KINDS[k][3]);el.textContent=k==='q'?'Email (needed for a reply)':'Email (optional)';em.required=k==='q';cs.hidden=!QA_URL||k!=='q';
   if(f.hidden){f.hidden=false;opened=Date.now();msg('','')}setTimeout(function(){try{ta.focus({preventScroll:true})}catch(e){ta.focus()}},30)}
  cb.forEach(function(b){b.addEventListener('click',function(){pick(b.dataset.k)})});
  box.querySelector('.apcask-x').addEventListener('click',function(){f.hidden=true;cb.forEach(function(b){b.setAttribute('aria-pressed','false')})});
@@ -100,6 +129,14 @@ function build(sec){
    type:label,page:pageName,section:where,message:text,name:nm.value.trim()||'(not given)',email:mail||'(not given)',
    language:lang(),url:location.href.split('#')[0]+(sec.id&&sec.tagName==='SECTION'?'#'+sec.id:''),embedded_in:(window.self!==window.top&&document.referrer)||'',botcheck:''};
   if(!mail)delete data.email;
+  if(QA_URL){var qd={slug:slug,section_id:sec.tagName==='SECTION'?sec.id:'',type:label,page:pageName,section:where,message:text,name:nm.value.trim(),email:mail,
+    consent:kind==='q'&&cs.querySelector('input').checked,language:lang(),url:data.url,embedded_in:data.embedded_in,botcheck:''};
+   send.disabled=true;msg('','<span>Sending…</span>');
+   /* text/plain keeps it a simple request (no preflight), which Apps Script web apps accept */
+   fetch(QA_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(qd)})
+    .then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)throw j;done();if(qd.consent)msg('ok','<b>Thank you!</b> <span>Your message has been sent to the APC team.</span> <span>Once answered, it will appear here.</span>')})
+    .catch(function(){msg('err','<span>Sorry, the message could not be sent. Please try again, or contact us:</span> '+hot)})
+    .then(function(){send.disabled=false});return}
   if(!ACCESS_KEY){
    if(FALLBACK_EMAIL){var body=label+' · '+pageName+(where?' · '+where:'')+'\n'+data.url+'\n\n'+text+'\n\n'+(nm.value.trim()||'');
     window.open('mailto:'+FALLBACK_EMAIL+'?subject='+encodeURIComponent(data.subject)+'&body='+encodeURIComponent(body),'_top');
@@ -110,9 +147,11 @@ function build(sec){
    .then(function(r){return r.json().then(function(j){if(!r.ok||!j.success)throw j;done()})})
    .catch(function(){msg('err','<span>Sorry, the message could not be sent. Please try again, or contact us:</span> '+hot)})
    .then(function(){send.disabled=false})});
+ cards.push({box:box,id:sec.tagName==='SECTION'?sec.id:'',all:sec.tagName!=='SECTION'});
  return box}
 
 targets.forEach(function(sec){if(sec.querySelector(':scope > .apcask'))return;var b=build(sec),nx=sec.querySelector(':scope > .apcnext');
  var ft=sec===document.body&&document.getElementById('apcfoot');
  if(nx)sec.insertBefore(b,nx);else if(ft)sec.insertBefore(b,ft);else sec.appendChild(b)});
+loadQA();
 })();
