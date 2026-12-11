@@ -32,7 +32,7 @@ var ZH_COMMON={
  'Window design':'窗户设计','Microclimate design':'微气候设计','Sustainable architecture & green building':'可持续建筑与绿色建筑','Sustainable design':'可持续设计',
  'Office building design':'办公楼设计','Podium design':'裙楼设计','Resort design':'度假村设计','Architectural space':'建筑空间','Retail':'零售商业',
  'Hospital building design & healthcare architecture':'医院建筑与医疗建筑设计','Education & school building design':'教育与学校建筑设计',
- 'Social housing & high-density residential design':'社会住房与高密度住宅设计','Staircase design and fire exit stairs':'楼梯与疏散楼梯设计','Elevator design guide':'电梯设计指南'
+ 'Social housing & high-density residential design':'社会住房与高密度住宅设计','Staircase design and fire exit stairs':'楼梯与疏散楼梯设计','Elevator design guide':'电梯设计指南','Structural components':'结构构件'
 };
 var COMMON={vi:{
  'Next · {0}':'Tiếp theo · {0}','{*0} →':'{*0} →','Section {0} of {1} done':'Đã xong mục {0}/{1}',
@@ -58,7 +58,7 @@ var COMMON={vi:{
  'Window design':'Thiết kế cửa sổ','Microclimate design':'Thiết kế vi khí hậu','Sustainable architecture & green building':'Kiến trúc bền vững & công trình xanh','Sustainable design':'Thiết kế bền vững',
  'Office building design':'Thiết kế tòa nhà văn phòng','Podium design':'Thiết kế khối đế','Resort design':'Thiết kế khu nghỉ dưỡng','Architectural space':'Không gian kiến trúc','Retail':'Thương mại bán lẻ',
  'Hospital building design & healthcare architecture':'Thiết kế bệnh viện & kiến trúc y tế','Education & school building design':'Thiết kế trường học & công trình giáo dục',
- 'Social housing & high-density residential design':'Nhà ở xã hội & nhà ở mật độ cao','Staircase design and fire exit stairs':'Thiết kế cầu thang và thang thoát hiểm','Elevator design guide':'Hướng dẫn thiết kế thang máy'
+ 'Social housing & high-density residential design':'Nhà ở xã hội & nhà ở mật độ cao','Staircase design and fire exit stairs':'Thiết kế cầu thang và thang thoát hiểm','Elevator design guide':'Hướng dẫn thiết kế thang máy','Structural components':'Cấu kiện kết cấu'
 },
 zh:ZH_COMMON};
 var SKIP={SCRIPT:1,STYLE:1,NOSCRIPT:1,TEXTAREA:1,CODE:1,PRE:1,INPUT:1,SELECT:0,TEMPLATE:1};
