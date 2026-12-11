@@ -28,14 +28,14 @@ Agreed with the project owner on 7 Dec 2026. Every new page, and every change to
 - The page keeps the floating `#toTop` button.
 - **Company footer** (small, muted, all items linked) is added at the end of every page by `apc-footer.js`, loaded automatically by `apc-nav.js`; pages without `apc-nav.js` load `../apc-footer.js` directly. Edit its text and links only there. It sits at the end of the scrolling content (not fixed), so the Google Sites footer can be turned off.
 
-## 2b. Language switch (EN / VI)
-- Every page that loads `apc-nav.js` gets an **EN | VI** switch at the top right of its header (and a small one in the section bar), from the shared `apc-lang.js`. Nothing to add to the page itself. Pages without `apc-nav.js` load `../apc-lang.js` directly.
-- Pages stay written in English. The Vietnamese text of a page lives next to it in **`vi.json`** (`{"English": "Tiếng Việt"}`); the hub uses `hub/vi.json`. Shared words (next card, section bar, footer, topic names) are in `COMMON` inside `apc-lang.js`.
-- **Make or update a page's `vi.json`:** `node tools/vi-extract.js <page-folder>` lists every text on the page (all tabs opened) and keeps translations already done; fill in the empty values. Text drawn later by scripts (calculator results, quiz) is added by hand: `{0}` matches a number, `{*0}` any text, e.g. `"Question {0} of {1}": "Câu {0}/{1}"`.
-- Use the current Vietnamese terms of the codes (chỉ giới đường đỏ, lộ giới, ô văng…); keep code numbers as written; **Verify** becomes **Cần kiểm tra**.
-- The choice is remembered for every page. A link or Google Sites embed can force it: `…/overhang/?lang=vi`.
-- A page without `vi.json` still switches the shared parts and shows a short note that its Vietnamese version is being prepared.
-- Check: open the page with `?lang=vi` at 390 px, open every tab and run its tools; no English sentence left except code names and quoted sources.
+## 2b. Language switch (EN / VI / 中文)
+- Every page that loads `apc-nav.js` gets an **EN | VI | 中文** switch at the top right of its header (and a small one in the section bar), from the shared `apc-lang.js`. Nothing to add to the page itself. Pages without `apc-nav.js` load `../apc-lang.js` directly.
+- Pages stay written in English. The Vietnamese and Chinese (Simplified) text of a page live next to it in **`vi.json`** and **`zh.json`** (`{"English": "Tiếng Việt"}`); the hub uses `hub/vi.json` and `hub/zh.json`. Shared words (next card, section bar, footer, topic names) are in `COMMON` inside `apc-lang.js`.
+- **Make or update a page's file:** `node tools/vi-extract.js <page-folder> vi` (or `zh`) lists every text on the page (all tabs opened) and keeps translations already done; fill in the empty values. Text drawn later by scripts (calculator results, quiz) is added by hand: `{0}` matches a number, `{*0}` any text, e.g. `"Question {0} of {1}": "Câu {0}/{1}"`.
+- Use the current Vietnamese terms of the codes (chỉ giới đường đỏ, lộ giới, ô văng…); keep code numbers as written; **Verify** becomes **Cần kiểm tra** / **待核实**. Chinese text is shown upright (no italics).
+- The choice is remembered for every page. A link or Google Sites embed can force it: `…/overhang/?lang=vi` or `?lang=zh`.
+- A page without the language file still switches the shared parts and shows a short note that its translation is being prepared.
+- Check: open the page with `?lang=vi` and `?lang=zh` at 390 px, open every tab and run its tools; no English sentence left except code names and quoted sources.
 
 ## 3. Phones
 - Check at 390 px wide: no sideways page scroll (`document.documentElement.scrollWidth` must equal the viewport). Wide tables go in `.scroll`; wide drawings pan inside their own box.
