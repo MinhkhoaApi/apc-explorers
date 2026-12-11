@@ -87,3 +87,6 @@ window.addEventListener('scroll',upd,{passive:true});btns.forEach(function(b){b.
 /* company footer at the end of the page: text and links live in apc-footer.js, next to this file */
 (function(){if(document.getElementById('apcfoot'))return;var me=document.currentScript||[].slice.call(document.scripts).filter(function(s){return /apc-nav\.js/.test(s.src)})[0];
 var s=document.createElement('script');s.src=(me&&me.src?me.src.replace(/apc-nav\.js([?#].*)?$/,''):'../')+'apc-footer.js';document.body.appendChild(s)})();
+/* English / Vietnamese switch at the top of the page: apc-lang.js, next to this file */
+(function(){if(window.APCLang||document.querySelector('script[src*="apc-lang.js"]'))return;var me=[].slice.call(document.scripts).filter(function(s){return /apc-nav\.js/.test(s.src)})[0];
+var s=document.createElement('script');s.src=(me&&me.src?me.src.replace(/apc-nav\.js([?#].*)?$/,''):'../')+'apc-lang.js';document.body.appendChild(s)})();
