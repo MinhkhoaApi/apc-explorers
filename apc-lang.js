@@ -14,6 +14,17 @@ var ZH_COMMON={
  'You finished this page · next topic':'本页已读完 · 下一主题','Open the next explorer in the series.':'打开本系列的下一个查询页。',
  '↑ Back to top':'↑ 返回顶部','⟲ Back to section 01':'⟲ 回到第 01 节','⌂ All topics':'⌂ 全部主题',
  'Menu':'目录','Next section':'下一节','Previous section':'上一节','What next':'下一步','Sections':'章节','Back to top':'返回顶部','↑ Top':'↑ 顶部','<b>↑</b>Top':'<b>↑</b>顶部',
+ 'Questions & feedback':'问答与意见','Ask the APC team about this section, or tell us how to make this page better.':'就本节向 APC 团队提问，或告诉我们如何改进本页。',
+ 'Ask a question':'提问','Give feedback':'反馈意见','Suggest an improvement':'改进建议','About this section:':'所属章节：',
+ 'Type your question about this section…':'请输入您关于本节的问题…','What was useful, unclear or missing?':'哪些内容有用、不清楚或缺少？','How could we make this page better?':'我们如何改进本页？',
+ 'Your message':'留言内容','Name':'姓名','Email (needed for a reply)':'电子邮箱（用于回复）','Email (optional)':'电子邮箱（可选）','Leave empty':'请留空',
+ 'Sent only to the APC team (apcproject.com). Your email is used only to reply to you.':'仅发送给 APC 团队（apcproject.com）。您的邮箱仅用于回复您。',
+ 'Send':'发送','Close':'关闭','Thank you!':'谢谢！','Your message has been sent to the APC team.':'您的留言已发送给 APC 团队。','Sending…':'正在发送…',
+ 'Please write your message first.':'请先填写留言内容。','Please enter a valid email so we can reply.':'请填写有效的邮箱以便我们回复。',
+ 'You have sent several messages just now. Please try again in a few minutes.':'您刚刚已发送多条留言，请几分钟后再试。',
+ 'Your mail app has opened with the message. Press send there.':'邮件应用已打开并填好内容，请在其中点击发送。',
+ 'Online sending is being set up. Please contact us:':'在线发送功能正在设置中，请联系我们：','Hotline / Zalo:':'热线 / Zalo：',
+ 'Sorry, the message could not be sent. Please try again, or contact us:':'抱歉，发送失败。请重试或联系我们：',
  'CONSTRUCTION PERMIT CONSULTING':'建筑许可咨询','Address:':'地址：','Hotline /':'热线 /','Website:':'网站：',
  '27 Street No. 2, Binh Dong Ward, Ho Chi Minh City':'胡志明市平东坊 2 号街 27 号',
  'Home Page':'首页','Featured Portfolio':'精选作品','Insights & News':'观点与新闻',
@@ -39,6 +50,17 @@ var COMMON={vi:{
  'You finished this page · next topic':'Bạn đã xem hết trang · chủ đề tiếp theo','Open the next explorer in the series.':'Mở trang tra cứu tiếp theo trong bộ.',
  '↑ Back to top':'↑ Lên đầu trang','⟲ Back to section 01':'⟲ Về mục 01','⌂ All topics':'⌂ Tất cả chủ đề',
  'Menu':'Danh mục','Next section':'Mục sau','Previous section':'Mục trước','What next':'Tiếp theo','Sections':'Các mục','Back to top':'Lên đầu trang','↑ Top':'↑ Đầu trang','<b>↑</b>Top':'<b>↑</b>Lên','↑':'↑',
+ 'Questions & feedback':'Hỏi đáp & góp ý','Ask the APC team about this section, or tell us how to make this page better.':'Hỏi đội ngũ APC về mục này, hoặc góp ý để trang ngày càng tốt hơn.',
+ 'Ask a question':'Đặt câu hỏi','Give feedback':'Gửi góp ý','Suggest an improvement':'Đề xuất cải thiện','About this section:':'Về mục:',
+ 'Type your question about this section…':'Nhập câu hỏi của bạn về mục này…','What was useful, unclear or missing?':'Điều gì hữu ích, chưa rõ hoặc còn thiếu?','How could we make this page better?':'Chúng tôi có thể cải thiện trang này như thế nào?',
+ 'Your message':'Nội dung','Name':'Họ tên','Email (needed for a reply)':'Email (để nhận trả lời)','Email (optional)':'Email (không bắt buộc)','Leave empty':'Để trống',
+ 'Sent only to the APC team (apcproject.com). Your email is used only to reply to you.':'Chỉ gửi đến đội ngũ APC (apcproject.com). Email của bạn chỉ dùng để trả lời.',
+ 'Send':'Gửi','Close':'Đóng','Thank you!':'Cảm ơn bạn!','Your message has been sent to the APC team.':'Nội dung đã được gửi đến đội ngũ APC.','Sending…':'Đang gửi…',
+ 'Please write your message first.':'Vui lòng nhập nội dung trước.','Please enter a valid email so we can reply.':'Vui lòng nhập email hợp lệ để chúng tôi trả lời.',
+ 'You have sent several messages just now. Please try again in a few minutes.':'Bạn vừa gửi nhiều tin liên tiếp. Vui lòng thử lại sau vài phút.',
+ 'Your mail app has opened with the message. Press send there.':'Ứng dụng email đã mở sẵn nội dung. Hãy bấm gửi ở đó.',
+ 'Online sending is being set up. Please contact us:':'Chức năng gửi trực tuyến đang được thiết lập. Vui lòng liên hệ:','Hotline / Zalo:':'Hotline / Zalo:',
+ 'Sorry, the message could not be sent. Please try again, or contact us:':'Rất tiếc, chưa gửi được. Vui lòng thử lại hoặc liên hệ:',
  'CONSTRUCTION PERMIT CONSULTING':'TƯ VẤN XIN PHÉP XÂY DỰNG','Address:':'Địa chỉ:','Hotline /':'Hotline /','Website:':'Website:',
  '27 Street No. 2, Binh Dong Ward, Ho Chi Minh City':'27 Đường số 2, Phường Bình Đông, TP. Hồ Chí Minh',
  'Home Page':'Trang chủ','Featured Portfolio':'Dự án tiêu biểu','Insights & News':'Góc nhìn & tin tức',
@@ -112,7 +134,7 @@ function apply(){busy=true;
  if(lang!=='en'){walk(document.body);var t=look(norm(titleO));if(t)document.title=t}
  document.documentElement.lang=lang!=='en'&&pageDict?HTMLLANG[lang]:'en';if(obs)obs.takeRecords();busy=false;ui()}
 function watch(on){if(!window.MutationObserver)return;if(!obs)obs=new MutationObserver(function(rs){if(busy||lang==='en')return;busy=true;var seen=new Set();
- rs.forEach(function(r){if(r.type==='characterData'){if(!skip(r.target.parentNode))tText(r.target)}else if(r.type==='attributes'){if(!skip(r.target))tAttr(r.target)}else if(r.addedNodes.length&&!skip(r.target)){/* re-check the parent too: a script that rewrites innerHTML makes a new mixed sentence */if(r.target!==document.body&&!seen.has(r.target)){seen.add(r.target);walk(r.target)}else if(r.target===document.body)[].forEach.call(r.addedNodes,walk)}});obs.takeRecords();busy=false});
+ rs.forEach(function(r){if(r.type==='characterData'){if(!skip(r.target.parentNode))tText(r.target)}else if(r.type==='attributes'){var at=r.target,fld=at.tagName==='INPUT'||at.tagName==='TEXTAREA';if(!skip(fld?at.parentNode:at))tAttr(at)}else if(r.addedNodes.length&&!skip(r.target)){/* re-check the parent too: a script that rewrites innerHTML makes a new mixed sentence */if(r.target!==document.body&&!seen.has(r.target)){seen.add(r.target);walk(r.target)}else if(r.target===document.body)[].forEach.call(r.addedNodes,walk)}});obs.takeRecords();busy=false});
  if(on)obs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});else obs.disconnect()}
 /* ---------- switch ---------- */
 var st=document.createElement('style');st.id='apc-lang';st.textContent=
