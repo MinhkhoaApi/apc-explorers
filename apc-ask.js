@@ -10,7 +10,7 @@
    minimum fill time, and at most 5 messages per visitor per 10 minutes. */
 (function(){
 if(window.APCAsk||!document.body)return;window.APCAsk=1;
-var QA_URL='';                     /* Apps Script web app URL (…/exec): public Q&A + email. Setup: tools/qa-apps-script.gs */
+var QA_URL='https://script.google.com/macros/s/AKfycbx0IesSCBQr6yd-3b--SCID4UgM1yLE0TsSSnz7M_qBdJ5KntWQ4r3RZcMjblGLuc3n/exec';                     /* Apps Script web app URL (…/exec): public Q&A + email. Setup: tools/qa-apps-script.gs */
 var ACCESS_KEY='';                 /* Web3Forms access key (public by design, safe in the page) */
 var FALLBACK_EMAIL='contact@apcproject.com'; /* used only while ACCESS_KEY is empty: Send opens the visitor's mail app */
 var HOTLINE='(+84) 903 151 659',ZALO='https://zalo.me/84903151659';
