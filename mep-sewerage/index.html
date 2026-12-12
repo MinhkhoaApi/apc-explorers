@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sewerage and building drainage: stacks, vents, traps, refuse chutes</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* One page, 11 short tabs, general to detailed. Same base styles as civil-engineering/ and flat-slab/. */
+:root{color-scheme:light;--bg:#ffffff;--paper:#f6f8fa;--ink:#14181f;--mute:#56606d;--line:#d5dbe2;--red:#c8191e;--blue:#0469a8;--bluebg:#e2f0fa}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{display:flex;flex-wrap:wrap}nav.tabs button{cursor:pointer}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+section.tab h2{margin-bottom:6px}
+.lead{max-width:80ch;color:var(--mute)}
+iframe.doc{display:block;width:100%;height:80vh;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#f8f9fa}
+p.src{font-size:.7em;font-style:italic;color:var(--mute);margin-top:10px}
+.flag{display:inline-block;font-size:14px;font-weight:bold;background:#fdf0dc;color:#b45f06;border-radius:4px;padding:0 6px;margin-left:4px}
+footer{border-top:1px solid var(--line);background:var(--paper);padding:20px 0;font-size:17px;color:var(--mute)}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+@media(max-width:600px){body{font-size:19px}h2{font-size:26px}}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:6px 0 8px}
+.k{border:2px solid var(--line);border-top:6px solid var(--red);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.k b{display:block;font-size:30px;line-height:1.1}.k span{display:block;font-size:17px}.k i{display:block;font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:14px}
+.fig{margin:0;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fbfcfd}.fig svg{width:100%;height:auto;display:block}
+.sl{font:600 14px Arial,sans-serif;fill:#14181f}
+figcaption,p.cap{font-size:.7em;font-style:italic;color:var(--mute);margin-top:6px}
+.pflow{list-style:none;counter-reset:f;margin:0;padding:0;display:grid;gap:10px}
+.pflow li{counter-increment:f;display:grid;grid-template-columns:44px 1fr auto;column-gap:12px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:17px;color:var(--mute);background:var(--bg)}
+.pflow li::before{content:counter(f,decimal-leading-zero);grid-row:span 2;width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;font:800 16px Arial;display:flex;align-items:center;justify-content:center}
+.pflow li b{color:var(--ink);font-size:19px;grid-column:2}.pflow li span{grid-column:2}.pflow li a{grid-column:3;grid-row:1/span 2;white-space:nowrap}.pflow li a{cursor:pointer;font-weight:700;margin-left:6px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px;background:var(--paper)}
+.box label{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:17px}
+.box input[type=range]{width:100%;accent-color:var(--blue)}.box select{font:inherit;font-size:17px;width:100%;padding:6px;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+button.chip{cursor:pointer;font:700 15px Arial,sans-serif;color:var(--ink)}button.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}button.chip.sm{font-size:13px;padding:2px 10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.st{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}.st small{display:block;font-size:14px;color:var(--mute)}.st strong{font-size:24px;color:var(--blue)}
+ul.checks{list-style:none;padding:0;margin:12px 0 0;font-size:17px}ul.checks li{padding:7px 10px;border-radius:8px;margin-bottom:6px}
+ul.checks li.ok{background:#e1f3e8;color:#1d6b3f}ul.checks li.bad{background:#fde5e5;color:#c8191e}ul.checks li.wn{background:#fdf0dc;color:#b45f06}
+@media(max-width:800px){.two{grid-template-columns:1fr}.k b{font-size:24px}}
+section.tab{padding-left:clamp(12px,3vw,48px);padding-right:clamp(12px,3vw,48px)}section.tab .wrap{padding:0}
+.fig.wide svg{max-width:760px;margin:0 auto}
+@media(max-width:600px){.k{padding:8px 10px}.k b{font-size:20px}.k span{font-size:14px}.pflow li{padding:8px 10px;font-size:15px}.pflow li b{font-size:16px}.pflow li::before{width:34px;height:34px;font-size:13px}.pflow li{grid-template-columns:34px 1fr auto}.box label{font-size:15px}.st strong{font-size:19px}}
+.scroll{overflow-x:auto;margin:12px 0}
+table.ct{width:100%;border-collapse:collapse;font-size:17px;background:var(--bg);text-align:left}
+table.ct th,table.ct td{border:1px solid var(--line);padding:8px 10px;vertical-align:top}
+table.ct th{background:var(--paper)}
+table.ct tbody th{background:var(--bg);white-space:nowrap}
+.kw{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.kw li{border-left:5px solid var(--blue);background:var(--bg);border-radius:0 8px 8px 0;padding:6px 10px;font-size:17px}
+.kw li b{display:block;color:var(--ink)}.kw li span{color:var(--mute)}
+.kw li.r{border-left-color:var(--red)}
+.flag.ok{background:#e1f3e8;color:#1d6b3f}
+p.why{margin-top:8px}
+@media(max-width:600px){table.ct{font-size:14px}.kw li{font-size:15px}}
+</style>
+<style id="apc-tabs">
+/* Site-wide menu: all tabs visible at once, uppercase, bold, numbered, easy to tap */
+nav.tabs{position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;overflow:visible;padding:14px clamp(12px,3vw,48px);border-bottom:2px solid var(--line);counter-reset:tb;background:var(--paper,var(--bg))}
+nav.tabs button{counter-increment:tb;display:flex;align-items:center;gap:8px;text-align:left;font:800 15px/1.25 Arial,Helvetica,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-left:6px solid var(--blue,#2f6f8f);border-radius:10px;padding:12px 12px;min-height:54px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06);transition:background .15s,transform .1s}
+nav.tabs button::before{content:counter(tb,decimal-leading-zero);flex:none;font-size:13px;font-weight:800;color:var(--mute);min-width:22px}
+nav.tabs button:hover{background:var(--bluebg,#e2f0fa);transform:translateY(-1px)}
+nav.tabs button[aria-selected=true]{background:var(--red,#c0392b);border-color:var(--red,#c0392b);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+nav.tabs button[aria-selected=true]::before{color:#fff}
+nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
+@media(max-width:600px){nav.tabs{grid-template-columns:1fr 1fr;gap:6px;padding:10px 10px}nav.tabs button{font-size:13px;padding:10px 8px;min-height:52px;border-left-width:5px}nav.tabs button::before{font-size:11px;min-width:18px}}
+<style>
+/* M&E page extras (same as mep-services/) */
+:root{--amber:#b45f06;--amberbg:#fdf0dc;--ok:#1d6b3f;--okbg:#e1f3e8;--redbg:#fde5e5}
+.sysg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin-top:12px}
+.sys{display:flex;flex-direction:column;gap:6px;border:2px solid var(--line);border-top:6px solid var(--c,var(--blue));border-radius:10px;padding:12px 14px;background:var(--bg)}
+.sys h3{font-size:19px;margin:0;text-transform:uppercase;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.sys h3 svg{width:30px;height:30px;flex:none}
+.sys span{font-size:16px;color:var(--mute)}
+.sys .pg{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.sys .pg a{font:700 14px Arial,sans-serif;padding:6px 10px;border-radius:8px;background:var(--paper);border:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:36px;display:inline-flex;align-items:center}
+.sys .pg a:hover{border-color:var(--c,var(--blue));color:var(--c,var(--blue))}
+.rule{border-left:6px solid var(--red);background:var(--redbg);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:18px}
+.rule.a{border-left-color:var(--amber);background:var(--amberbg)}.rule.b{border-left-color:var(--blue);background:var(--bluebg)}
+.calc{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:12px}
+@media(max-width:900px){.calc{grid-template-columns:1fr}}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.seg button{flex:1 1 auto;font:700 15px Arial,sans-serif;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:bold;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.mid{background:var(--amberbg);color:var(--amber)}.pill.bad{background:var(--redbg);color:var(--red)}
+.pipe{display:inline-block;width:34px;height:10px;border-radius:5px;vertical-align:middle;margin-right:6px}
+.quiz{max-width:850px}
+.q{font-size:22px;font-weight:bold;margin:6px 0 12px}
+.opt{display:block;width:100%;text-align:left;font:18px Arial,sans-serif;padding:12px 16px;margin:8px 0;min-height:48px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.fb{margin-top:10px;padding:12px;border-radius:8px;background:var(--paper);font-size:17px}
+#qNext{font:700 17px Arial,sans-serif;min-height:48px;padding:8px 18px;border:0;border-radius:8px;background:var(--ink);color:#fff;cursor:pointer;margin-top:12px}
+@media(max-width:600px){.fig.wide{overflow-x:auto}.fig.wide svg{min-width:640px;max-width:none}.sys h3{font-size:16px}.sys span{font-size:14px}.rule{font-size:15px}.q{font-size:18px}.opt{font-size:16px}}
+</style>
+<script>window.__apcH0=location.hash</script>
+<link rel="stylesheet" href="../apc.css">
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Sewerage and building drainage: stacks, vents, traps, refuse chutes</h1>
+  <p>How waste water leaves a tall building: five stack systems, trap seals and vents, refuse chutes and collection rooms, and the public sewer, septic tank and treatment plant beyond the site.</p>
+  <div class="chips"><span class="chip">Separate sewer: foul vs storm</span><span class="chip">5 stack systems</span><span class="chip">Trap seal 38 / 76 mm</span><span class="chip">Vent ≥ 900 mm above window</span><span class="chip">Refuse 0.054 m³ / flat / day</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Overview: <a href="../mep-services/" target="_blank" rel="noopener noreferrer">M&amp;E building services</a>. Sister pages: <a href="../m_watersupply/" target="_blank" rel="noopener noreferrer">Water supply</a>, <a href="../mep-fbp-system/#garbage" target="_blank" rel="noopener noreferrer">MEP &amp; FBP master spec</a>, <a href="../bathroom/" target="_blank" rel="noopener noreferrer">Toilet and bathroom design</a>, <a href="../landscape-utilities/" target="_blank" rel="noopener noreferrer">Landscape utilities</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="overview" aria-selected="true">Overview and key numbers</button>
+ <button role="tab" data-tab="process" aria-selected="false">Design procedure</button>
+ <button role="tab" data-tab="network" aria-selected="false">From building to sewer</button>
+ <button role="tab" data-tab="drainage" aria-selected="false">Five stack systems</button>
+ <button role="tab" data-tab="traps" aria-selected="false">Traps and water seals</button>
+ <button role="tab" data-tab="venting" aria-selected="false">Venting rules</button>
+ <button role="tab" data-tab="chutes" aria-selected="false">Refuse chutes</button>
+ <button role="tab" data-tab="sizer" aria-selected="false">Stack and refuse calculator</button>
+ <button role="tab" data-tab="treatment" aria-selected="false">Septic tank and treatment</button>
+ <button role="tab" data-tab="codes" aria-selected="false">Codes and sources</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<!-- 01 OVERVIEW -->
+<section class="tab on" id="overview" role="tabpanel">
+ <div class="wrap">
+  <h2>Drainage at a glance</h2>
+  <p class="lead">Keep the water seal in every trap, let air in and out of the stacks, and carry waste down by gravity.</p>
+  <div class="kgrid">
+   <div class="k"><b>2</b><span>Separate networks</span><i>Foul sewage vs storm water</i></div>
+   <div class="k"><b>38 mm</b><span>Trap seal, vented</span><i>Normal traps</i></div>
+   <div class="k"><b>76 mm</b><span>Trap seal, single stack</span><i>No branch vents</i></div>
+   <div class="k"><b>75–450</b><span>Anti-siphon vent</span><i>mm from the trap crown</i></div>
+   <div class="k"><b>≥ 900 mm</b><span>Vent above window</span><i>If the window is &lt; 3 m away</i></div>
+   <div class="k"><b>0.054 m³</b><span>Refuse</span><i>Per flat per day</i></div>
+   <div class="k"><b>750 mm</b><span>Chute hopper</span><i>Lower edge above floor</i></div>
+   <div class="k"><b>45–60°</b><span>Hopper throat</span><i>Slope to the chute</i></div>
+  </div>
+  <p class="why">From the owner's sewerage design specification; the rules follow common international practice (Indian NBC / BS EN 12056 style). <b>Check against TCVN 4474:1987</b> and the project's codes <span class="flag">Verify</span>.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 320" role="img" aria-label="Tower section with soil stack, vent stack, refuse chute and collection room, and connection to the public sewer">
+    <rect width="760" height="320" fill="#f8fafc" rx="8"/>
+    <rect x="0" y="250" width="760" height="70" fill="#efe7da"/><line x1="0" y1="250" x2="760" y2="250" stroke="#6b5a3a" stroke-width="3"/>
+    <rect x="240" y="40" width="260" height="210" fill="#fff" stroke="#14181f" stroke-width="2.5"/>
+    <g stroke="#d5dbe2"><line x1="240" y1="92" x2="500" y2="92"/><line x1="240" y1="144" x2="500" y2="144"/><line x1="240" y1="196" x2="500" y2="196"/></g>
+    <line x1="300" y1="10" x2="300" y2="270" stroke="#6b5a3a" stroke-width="8"/><line x1="320" y1="10" x2="320" y2="240" stroke="#b45f06" stroke-width="3"/>
+    <g stroke="#b45f06" stroke-width="2"><line x1="300" y1="86" x2="320" y2="74"/><line x1="300" y1="138" x2="320" y2="126"/><line x1="300" y1="190" x2="320" y2="178"/></g>
+    <path d="M300 270 q0 20 20 20 h420" stroke="#6b5a3a" stroke-width="8" fill="none"/>
+    <rect x="420" y="40" width="26" height="190" fill="#cdb88f" stroke="#6b5a3a"/><g fill="#6b5a3a"><rect x="404" y="76" width="16" height="10"/><rect x="404" y="128" width="16" height="10"/><rect x="404" y="180" width="16" height="10"/></g>
+    <rect x="410" y="200" width="80" height="48" fill="#fff" stroke="#c8191e" stroke-width="3"/><rect x="425" y="224" width="40" height="22" fill="#6b5a3a"/>
+    <text x="680" y="282" font-size="12" class="sl">public sewer →</text>
+    <g font-size="13" class="sl">
+     <text x="20" y="30">① Vent stack open above roof</text>
+     <text x="20" y="120">② Soil + waste stack</text>
+     <text x="20" y="296">③ Easy bend + rest at the base</text>
+     <text x="530" y="90">④ Refuse chute + hoppers</text>
+     <text x="530" y="226">⑤ Collection room</text>
+    </g>
+    <g stroke="#56606d"><line x1="225" y1="26" x2="318" y2="14"/><line x1="160" y1="116" x2="296" y2="116"/><line x1="215" y1="292" x2="300" y2="282"/><line x1="528" y1="86" x2="448" y2="86"/><line x1="528" y1="222" x2="492" y2="222"/></g>
+   </svg>
+   <figcaption>What drains where in a tower. Schematic, not to scale.</figcaption>
+  </figure>
+ </div>
+</section>
+
+<!-- 02 PROCESS -->
+<section class="tab" id="process" role="tabpanel">
+ <div class="wrap">
+  <h2>Design procedure</h2>
+  <p class="lead">Follow the water: from the fixture to the treatment plant.</p>
+  <ol class="pflow">
+   <li><b>Fixtures + traps</b><span>Trap type and seal depth for every fixture</span><a data-go="traps" href="#traps">05 ›</a></li>
+   <li><b>Choose the stack system</b><span>One-pipe, two-pipe, ventilated, single stack, modified</span><a data-go="drainage" href="#drainage">04 ›</a></li>
+   <li><b>Branches + slopes</b><span>Bore and gradient per fixture · stack entry levels</span><a data-go="drainage" href="#drainage">04 ›</a></li>
+   <li><b>Vents</b><span>Anti-siphon positions · stack termination vs windows</span><a data-go="venting" href="#venting">06 ›</a></li>
+   <li><b>Stack base</b><span>Easy bend R ≥ 2D on a rest · relief vent</span><a data-go="venting" href="#venting">06 ›</a></li>
+   <li><b>Refuse</b><span>Chute, hoppers, collection room size</span><a data-go="sizer" href="#sizer">08 ›</a></li>
+   <li><b>Outfall</b><span>Public sewer, or septic tank / on-site treatment</span><a data-go="treatment" href="#treatment">09 ›</a></li>
+   <li><b>Discharge limits</b><span>Effluent quality to QCVN 14:2025/BTNMT</span><a data-go="codes" href="#codes">10 ›</a></li>
+  </ol>
+ </div>
+</section>
+
+<!-- 03 NETWORK -->
+<section class="tab" id="network" role="tabpanel">
+ <div class="wrap">
+  <h2>From building to sewer</h2>
+  <p class="lead">Foul sewage and storm water travel in separate pipes, through ever larger sewers, to the treatment plant.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 210" role="img" aria-label="Sewer hierarchy: house drain, house sewer, lateral, branch, trunk and interceptor, treatment plant">
+    <rect width="760" height="210" fill="#f8fafc" rx="8"/>
+    <g font-size="12" font-weight="bold" text-anchor="middle">
+     <rect x="14" y="70" width="100" height="56" rx="8" fill="#e2f0fa" stroke="#0469a8"/><text x="64" y="94">House drain</text><text x="64" y="110" font-size="10" font-weight="normal">soil + waste pipes</text>
+     <rect x="134" y="70" width="100" height="56" rx="8" fill="#e2f0fa" stroke="#0469a8"/><text x="184" y="94">House sewer</text><text x="184" y="110" font-size="10" font-weight="normal">private, to street</text>
+     <rect x="254" y="70" width="100" height="56" rx="8" fill="#fff" stroke="#6b5a3a" stroke-width="2"/><text x="304" y="94">Lateral</text><text x="304" y="110" font-size="10" font-weight="normal">street sewer</text>
+     <rect x="374" y="70" width="100" height="56" rx="8" fill="#fff" stroke="#6b5a3a" stroke-width="3"/><text x="424" y="94">Branch</text><text x="424" y="110" font-size="10" font-weight="normal">district collector</text>
+     <rect x="494" y="70" width="110" height="56" rx="8" fill="#fff" stroke="#6b5a3a" stroke-width="5"/><text x="549" y="94">Trunk</text><text x="549" y="110" font-size="10" font-weight="normal">+ interceptor</text>
+     <rect x="624" y="70" width="120" height="56" rx="8" fill="#1d6b3f"/><text x="684" y="94" fill="#fff">WWTP</text><text x="684" y="110" font-size="10" font-weight="normal" fill="#fff">treat → river</text>
+    </g>
+    <g stroke="#6b5a3a" stroke-width="3"><line x1="114" y1="98" x2="134" y2="98"/><line x1="234" y1="98" x2="254" y2="98"/><line x1="354" y1="98" x2="374" y2="98"/><line x1="474" y1="98" x2="494" y2="98"/><line x1="604" y1="98" x2="624" y2="98"/></g>
+    <text x="380" y="40" font-size="13" text-anchor="middle" class="sl">Pipes grow at each step: private → street → district → city</text>
+    <line x1="14" y1="160" x2="744" y2="160" stroke="#4fb3f0" stroke-width="4" stroke-dasharray="10 6"/><text x="380" y="185" font-size="12" text-anchor="middle" fill="#0469a8">Storm water: own network to drains and rivers, not to the WWTP</text>
+   </svg>
+   <figcaption>Separate system: foul sewage (brown) and storm water (blue dashed) never mix.</figcaption>
+  </figure>
+  <ul class="kw">
+   <li><b>Separate sewer</b><span>Foul to treatment · storm to drains · smaller plant, no overflow of sewage in storms</span></li>
+   <li><b>Interceptor</b><span>Catches dry-weather sewage before the river and sends it to the WWTP</span></li>
+   <li><b>No public sewer?</b><span>Septic tank + soakaway or on-site plant</span> <a data-go="treatment" href="#treatment">09 ›</a></li>
+  </ul>
+ </div>
+</section>
+
+<!-- 04 DRAINAGE -->
+<section class="tab" id="drainage" role="tabpanel">
+ <div class="wrap">
+  <h2>Five stack systems</h2>
+  <p class="lead">From two stacks per toilet block down to one unvented stack: fewer pipes need deeper seals and stricter geometry.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 250" role="img" aria-label="Five drainage stack systems side by side" id="stackChart"></svg>
+   <figcaption>Brown: discharge stack · orange: vent. Schematic.</figcaption>
+  </figure>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>System</th><th>Pipes</th><th>Vents</th><th>Seal</th><th>Use</th></tr></thead>
+   <tbody>
+    <tr><th>1 · One-pipe</th><td>1 soil + waste stack + 1 vent stack</td><td>Branch vents to one main vent</td><td>38 mm</td><td>Towers with stacked toilets · economical</td></tr>
+    <tr><th>2 · Two-pipe</th><td>Soil stack + waste stack + 2 vents (4)</td><td>Separate soil and waste vents</td><td>Waste via trapped gully</td><td>Costly · pipe clutter on walls</td></tr>
+    <tr><th>3 · Fully vented one-pipe</th><td>125 mm stack + 75 mm vent stack</td><td>Each trap vented 75–450 mm from crown</td><td>38 mm</td><td>Long ranges of fixtures, commercial</td></tr>
+    <tr><th>4 · Single stack</th><td>1 stack, no vents</td><td>Stack open to the roof only</td><td><b>76 mm</b></td><td>Lowest cost · strict slopes and entries</td></tr>
+    <tr><th>5 · Modified single stack</th><td>1 stack + partial vent</td><td>25 mm vent if ≥ 5 basins or run &gt; 4.5 m</td><td>WC 100 / basin 50 mm branches</td><td>Apartment toilet clusters</td></tr>
+   </tbody>
+  </table></div>
+  <div class="two">
+   <ul class="kw">
+    <li><b>Single stack slopes</b><span>Sink / bath 18–19 mm/m · basin 20–120 mm/m · WC ≥ 18 mm/m</span></li>
+    <li><b>Single stack entries</b><span>Opposite branches enter ≥ 200 mm below the WC centre</span></li>
+   </ul>
+   <ul class="kw">
+    <li><b>Modified single stack</b><span>WC branch ≥ 100 mm at 90.5–95° · basin waste ≥ 50 mm at 91–92.5°</span></li>
+    <li><b>Fully vented</b><span>75 mm vent stack joins the 125 mm stack near the base</span></li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- 05 TRAPS -->
+<section class="tab" id="traps" role="tabpanel">
+ <div class="wrap">
+  <h2>Traps and water seals</h2>
+  <p class="lead">A trap holds a plug of water that stops sewer gas; lose the water and the smell comes in.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 240" role="img" aria-label="P, Q and S traps with the water seal depth marked">
+    <rect width="760" height="240" fill="#f8fafc" rx="8"/>
+    <g fill="none" stroke="#14181f" stroke-width="14" stroke-linecap="round">
+     <path d="M90 30v80a40 40 0 0 0 80 0v-30h70"/>
+     <path d="M340 30v80a40 40 0 0 0 80 0v-20l50 50"/>
+     <path d="M590 30v80a40 40 0 0 0 80 0v-60M670 50v-20h0"/>
+    </g>
+    <g fill="none" stroke="#4fb3f0" stroke-width="8" stroke-linecap="round">
+     <path d="M90 90v20a40 40 0 0 0 80 0v-20"/><path d="M340 90v20a40 40 0 0 0 80 0v-20"/><path d="M590 90v20a40 40 0 0 0 80 0v-20"/>
+    </g>
+    <path d="M670 50v-30" stroke="#fff" stroke-width="0"/>
+    <path d="M670 40 q0 -20 -20 -20 h0" fill="none"/>
+    <g stroke="#c8191e" stroke-width="2"><line x1="190" y1="90" x2="190" y2="150"/></g><text x="196" y="125" font-size="12" fill="#c8191e" class="sl">seal</text>
+    <g font-size="14" font-weight="bold" text-anchor="middle"><text x="130" y="200">P trap</text><text x="400" y="200">Q trap</text><text x="630" y="200">S trap</text></g>
+    <g font-size="11" text-anchor="middle" fill="#56606d"><text x="130" y="218">horizontal outlet</text><text x="400" y="218">sloped outlet</text><text x="630" y="218">vertical outlet</text></g>
+   </svg>
+   <figcaption>Water seal (blue) between the dip and the crown. 38 mm normally, 76 mm in a single stack. Schematic.</figcaption>
+  </figure>
+  <div class="sysg">
+   <div class="sys" style="--c:#0469a8"><h3>Floor trap</h3><span>Nahani trap with removable grate · bathrooms, balconies</span></div>
+   <div class="sys" style="--c:#6b5a3a"><h3>Gully trap</h3><span>Outside · takes waste water before the sewer</span></div>
+   <div class="sys" style="--c:#c8191e"><h3>Intercepting trap</h3><span>Last manhole · stops public sewer gas entering the building drain</span></div>
+   <div class="sys" style="--c:#b45f06"><h3>Grease trap</h3><span>Kitchens · holds fat before it clogs the sewer</span></div>
+  </div>
+ </div>
+</section>
+
+<!-- 06 VENTING -->
+<section class="tab" id="venting" role="tabpanel">
+ <div class="wrap">
+  <h2>Venting rules</h2>
+  <p class="lead">Falling water sucks air behind it and pushes air ahead of it; vents balance both so seals stay put.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 290" role="img" aria-label="Three venting rules: vent 900 mm above a nearby window, anti-siphon vent 75 to 450 mm from the trap crown, easy bend on a rest at the stack base">
+    <rect width="760" height="290" fill="#f8fafc" rx="8"/>
+    <rect x="30" y="120" width="160" height="150" fill="#fff" stroke="#14181f" stroke-width="2"/><rect x="60" y="140" width="50" height="60" fill="#e2f0fa" stroke="#0469a8" stroke-width="2"/><text x="85" y="216" font-size="10" text-anchor="middle">window</text>
+    <line x1="160" y1="270" x2="160" y2="70" stroke="#b45f06" stroke-width="5"/>
+    <g stroke="#c8191e" stroke-width="1.5"><line x1="110" y1="140" x2="200" y2="140" stroke-dasharray="4 3"/><line x1="200" y1="140" x2="200" y2="70"/><line x1="110" y1="236" x2="160" y2="236"/></g>
+    <text x="206" y="108" font-size="12" fill="#c8191e" class="sl">≥ 900</text><text x="112" y="252" font-size="11" fill="#c8191e">L &lt; 3 m</text>
+    <text x="110" y="40" font-size="13" font-weight="bold" text-anchor="middle">① Vent vs window</text>
+    <path d="M310 110v40a24 24 0 0 0 48 0v-16h110" fill="none" stroke="#14181f" stroke-width="10"/><path d="M310 130v20a24 24 0 0 0 48 0v-16" fill="none" stroke="#4fb3f0" stroke-width="5"/>
+    <line x1="400" y1="134" x2="400" y2="70" stroke="#b45f06" stroke-width="5"/>
+    <g stroke="#c8191e" stroke-width="1.5"><line x1="358" y1="180" x2="440" y2="180"/><line x1="358" y1="175" x2="358" y2="185"/><line x1="440" y1="175" x2="440" y2="185"/></g>
+    <rect x="358" y="128" width="82" height="12" fill="#fde5e5" opacity=".9"/><text x="400" y="200" font-size="12" text-anchor="middle" fill="#c8191e" class="sl">vent 75–450 from crown</text>
+    <text x="390" y="40" font-size="13" font-weight="bold" text-anchor="middle">② Anti-siphon vent</text>
+    <path d="M600 60v150a40 40 0 0 0 40 40h100" fill="none" stroke="#6b5a3a" stroke-width="12"/><line x1="640" y1="60" x2="640" y2="200" stroke="#b45f06" stroke-width="4"/><line x1="600" y1="200" x2="640" y2="170" stroke="#b45f06" stroke-width="3"/>
+    <rect x="575" y="250" width="70" height="20" fill="#56606d"/><text x="610" y="285" font-size="11" text-anchor="middle">rest</text>
+    <text x="690" y="236" font-size="11" fill="#6b5a3a">R ≥ 2D</text><text x="660" y="160" font-size="11" fill="#b45f06">relief vent</text>
+    <text x="640" y="40" font-size="13" font-weight="bold" text-anchor="middle">③ Stack base</text>
+   </svg>
+   <figcaption>Three vent rules from the spec. Schematic, dimensions in mm.</figcaption>
+  </figure>
+  <ul class="kw">
+   <li><b>Vent vs window</b><span>Stack within 3 m of a window ends ≥ 900 mm above its head</span></li>
+   <li><b>Anti-siphon vent</b><span>On the branch, downstream, 75–450 mm from the trap crown</span></li>
+   <li><b>Stack base</b><span>Easy bend (radius ≥ 2 × bore) on a structural rest · relief (yoke) vent above</span></li>
+  </ul>
+ </div>
+</section>
+
+<!-- 07 CHUTES -->
+<section class="tab" id="chutes" role="tabpanel">
+ <div class="wrap">
+  <h2>Refuse chutes</h2>
+  <p class="lead">Hoppers on each floor, a smooth fire-safe chute, a vent at the top and a room with bins at the bottom.</p>
+  <div class="two">
+   <figure class="fig">
+    <svg viewBox="0 0 520 340" role="img" aria-label="Refuse chute hopper at 750 mm with sloped throat, chute down to a bin with a 300 mm gap">
+     <rect width="520" height="340" fill="#f8fafc" rx="8"/>
+     <rect x="240" y="10" width="44" height="270" fill="#cdb88f" stroke="#6b5a3a" stroke-width="2"/>
+     <line x1="40" y1="160" x2="240" y2="160" stroke="#14181f" stroke-width="3"/><text x="44" y="176" font-size="11" class="sl">floor</text>
+     <polygon points="150,110 200,110 240,80 240,100 200,130 150,130" fill="#6b5a3a"/>
+     <rect x="140" y="104" width="14" height="32" fill="#c8191e"/><text x="120" y="96" font-size="11" fill="#c8191e" class="sl">fire-rated door</text>
+     <g stroke="#c8191e" stroke-width="1.5"><line x1="120" y1="130" x2="120" y2="160"/></g><text x="60" y="150" font-size="11" fill="#c8191e" class="sl">750</text>
+     <text x="200" y="74" font-size="11" class="sl" fill="#6b5a3a">45–60°</text>
+     <rect x="200" y="290" width="124" height="40" fill="#6b5a3a" rx="4"/><text x="262" y="315" font-size="11" fill="#fff" text-anchor="middle">bin</text>
+     <g stroke="#c8191e" stroke-width="1.5"><line x1="300" y1="280" x2="300" y2="290"/></g><text x="306" y="290" font-size="11" fill="#c8191e" class="sl">≈ 300 gap</text>
+     <text x="300" y="30" font-size="11" class="sl">vent above roof ↑</text>
+     <text x="300" y="200" font-size="11" class="sl">smooth inside</text><text x="300" y="214" font-size="11" fill="#56606d">steel / spun concrete</text><text x="300" y="228" font-size="11" fill="#56606d">washing points</text>
+    </svg>
+    <figcaption>Hopper and chute. Opening ≤ 360 × 250 mm. Schematic.</figcaption>
+   </figure>
+   <ul class="kw">
+    <li><b>Hopper</b><span>Lower edge 750 mm · opening ≤ 360 wide × 250 high · diagonal &lt; chute bore</span></li>
+    <li><b>Throat</b><span>45–60° to the horizontal · flap never swings into the chute</span></li>
+    <li class="r"><b>Fire</b><span>Fire-rated self-closing hopper doors · see fire rules for chute rooms <span class="flag">Verify</span></span></li>
+    <li><b>Top vent</b><span>Full bore, above roof</span></li>
+    <li><b>Collection room</b><span>≥ 1.2 × 1.2 m, 1.8 m high (better 2.0 m) for small chutes · chute ends ≈ 300 mm above the bin</span></li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- 08 SIZER -->
+<section class="tab" id="sizer" role="tabpanel">
+ <div class="wrap">
+  <h2>Stack and refuse calculator</h2>
+  <p class="lead">Refuse volume for the collection room, plus the checks for your stack system and vent position.</p>
+  <div class="calc">
+   <figure class="fig" style="margin:0"><svg id="svS" viewBox="0 0 420 300" role="img" aria-label="Bins needed in the collection room"></svg><figcaption>Bins needed between collections (rounded up).</figcaption></figure>
+   <div>
+    <div class="box"><label for="cApts">Flats served <output id="oApts">60</output></label><input type="range" id="cApts" min="10" max="400" step="5" value="60"></div>
+    <div class="box"><label for="cClearDays">Days between collections <output id="oDays">1</output></label><input type="range" id="cClearDays" min="1" max="3" step="1" value="1"></div>
+    <div class="box"><label>Bin size</label><div class="seg" id="cBin"><button data-v="240" aria-pressed="false">240 L</button><button data-v="660" aria-pressed="true">660 L</button><button data-v="1100" aria-pressed="false">1,100 L</button></div></div>
+    <div class="box"><label for="cStackType">Stack system</label><select id="cStackType"><option value="one_pipe">Fully vented one-pipe</option><option value="single_stack">Single stack</option><option value="two_pipe">Two-pipe</option><option value="modified_single">Modified single stack</option></select></div>
+    <div class="box"><label for="cWindowDist">Vent stack to nearest window L <output id="oWin">2.0 m</output></label><input type="range" id="cWindowDist" min="0.5" max="6" step="0.5" value="2"></div>
+    <div class="stats" id="sStats"></div>
+    <ul class="checks" id="sChecks"></ul>
+   </div>
+  </div>
+  <p class="why">0.054 m³ per flat per day is the spec's figure <span class="flag">Verify</span> against local collection rules. Bins are filled to about 80 % in this check.</p>
+ </div>
+</section>
+
+<!-- 09 TREATMENT -->
+<section class="tab" id="treatment" role="tabpanel">
+ <div class="wrap">
+  <h2>Septic tank and treatment</h2>
+  <p class="lead">Where there is no sewer, settle and digest on site; in the city, the treatment plant cleans the water in four stages.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 250" role="img" aria-label="Septic tank with sludge and soakaway pipes; treatment plant in four stages">
+    <rect width="760" height="250" fill="#f8fafc" rx="8"/>
+    <rect x="30" y="60" width="200" height="110" fill="#fff" stroke="#14181f" stroke-width="3"/><line x1="130" y1="60" x2="130" y2="140" stroke="#14181f" stroke-width="3"/>
+    <rect x="33" y="140" width="194" height="27" fill="#6b5a3a"/><text x="130" y="158" font-size="11" fill="#fff" text-anchor="middle">sludge (digested)</text>
+    <rect x="33" y="90" width="194" height="50" fill="#e2f0fa" opacity=".8"/><text x="130" y="50" font-size="13" font-weight="bold" text-anchor="middle">SEPTIC TANK</text>
+    <path d="M10 85h20M230 100h40" stroke="#6b5a3a" stroke-width="5"/>
+    <g stroke="#1d6b3f" stroke-width="4"><line x1="270" y1="100" x2="270" y2="200"/><line x1="270" y1="200" x2="380" y2="200" stroke-dasharray="6 5"/><line x1="270" y1="160" x2="380" y2="160" stroke-dasharray="6 5"/></g>
+    <text x="325" y="225" font-size="11" text-anchor="middle" fill="#1d6b3f">soakaway / leaching field</text>
+    <g font-size="12" font-weight="bold" text-anchor="middle">
+     <rect x="420" y="60" width="74" height="60" rx="6" fill="#8a9aa8"/><text x="457" y="86" fill="#fff">1</text><text x="457" y="104" font-size="10" fill="#fff">screen + settle</text>
+     <rect x="504" y="60" width="74" height="60" rx="6" fill="#0b7d86"/><text x="541" y="86" fill="#fff">2</text><text x="541" y="104" font-size="10" fill="#fff">aeration</text>
+     <rect x="588" y="60" width="74" height="60" rx="6" fill="#6b5a3a"/><text x="625" y="86" fill="#fff">3</text><text x="625" y="104" font-size="10" fill="#fff">sludge digest</text>
+     <rect x="672" y="60" width="74" height="60" rx="6" fill="#1d6b3f"/><text x="709" y="86" fill="#fff">4</text><text x="709" y="104" font-size="10" fill="#fff">filter + Cl₂</text>
+    </g>
+    <text x="583" y="50" font-size="13" font-weight="bold" text-anchor="middle">TREATMENT PLANT (WWTP)</text>
+    <text x="583" y="150" font-size="11" text-anchor="middle" fill="#56606d">primary · biological (activated sludge / trickling filter) · digestion · tertiary</text>
+    <text x="583" y="175" font-size="11" text-anchor="middle" fill="#1d6b3f">clean effluent → river, to QCVN 14:2025/BTNMT</text>
+   </svg>
+   <figcaption>Left: on-site septic tank and soakaway. Right: city treatment plant stages. Schematic.</figcaption>
+  </figure>
+  <ul class="kw">
+   <li><b>Septic tank</b><span>Anaerobic settling · sludge stays and digests · liquid to a soakaway in porous soil</span></li>
+   <li><b>Treatment plant</b><span>Screening + settling · aeration · digestion · filtration + chlorine</span></li>
+   <li class="r"><b>Discharge limits</b><span>QCVN 14:2025/BTNMT replaced QCVN 14:2008/BTNMT (Circular 05/2025/TT-BTNMT)</span></li>
+  </ul>
+ </div>
+</section>
+
+<!-- 10 CODES -->
+<section class="tab" id="codes" role="tabpanel">
+ <div class="wrap">
+  <h2>Codes and sources</h2>
+  <p class="lead">Vietnamese codes for drainage and discharge, and the practice the spec draws on.</p>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Code</th><th>Covers</th><th>Status</th></tr></thead>
+   <tbody>
+    <tr><th>TCVN 4474:1987</th><td>Internal drainage: design</td><td><span class="flag">Verify</span> for a newer edition</td></tr>
+    <tr><th>TCVN 7957:2023</th><td>External drainage networks and works</td><td><span class="flag">Verify</span></td></tr>
+    <tr><th>QCVN 07:2023/BXD</th><td>Technical infrastructure (sewer networks)</td><td><span class="flag">Verify</span></td></tr>
+    <tr><th>QCVN 14:2025/BTNMT</th><td>Domestic and urban wastewater discharge</td><td><span class="flag ok">Current</span></td></tr>
+    <tr><th>QCVN 06:2022/BXD + Amd. 1:2023</th><td>Fire safety: refuse chutes and rooms</td><td><span class="flag ok">Current</span></td></tr>
+    <tr><th>BS EN 12056 · Indian NBC Part 9</th><td>Stack systems, vents, trap seals (reference)</td><td>Foreign</td></tr>
+   </tbody>
+  </table></div>
+  <p class="src">Source: owner's sewerage system design specification; <a href="https://thuvienphapluat.vn/van-ban/Tai-nguyen-Moi-truong/Circular-05-2025-TT-BTNMT-promulgating-national-technical-regulation-on-domestic-municipal-wastewater-647847.aspx" target="_blank" rel="noopener noreferrer">Circular 05/2025/TT-BTNMT (QCVN 14:2025/BTNMT)</a>; <a href="https://thuvienphapluat.vn/van-ban/Xay-dung-Do-thi/Thong-tu-15-2023-TT-BXD-Quy-chuan-quoc-gia-QCVN-07-2023-BXD-He-thong-cong-trinh-ha-tang-ky-thuat-595312.aspx" target="_blank" rel="noopener noreferrer">Circular 15/2023/TT-BXD (QCVN 07:2023/BXD)</a>. Items marked <span class="flag">Verify</span> are not yet checked against the official text.</p>
+  <p class="why">More: <a href="../m_watersupply/">Water supply</a> · <a href="../landscape-utilities/">Landscape utilities</a> (site drainage) · <a href="../bathroom/">Toilet and bathroom design</a>.</p>
+ </div>
+</section>
+
+<!-- 11 QUIZ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="wrap">
+  <h2>Self-test</h2>
+  <p class="lead">Seven quick questions on seals, vents, chutes and sewers.</p>
+  <div class="quiz">
+   <div class="cap" id="qCount">Question 1 of 7</div>
+   <div class="q" id="qText"></div>
+   <div id="qOpts"></div>
+   <div id="qFeedback"></div>
+   <button type="button" id="qNext" hidden>Next question</button>
+  </div>
+ </div>
+</section>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap"><p style="margin:0"><b>Sources.</b> Sewerage system design specification (owner's brief), TCVN 4474:1987, QCVN 14:2025/BTNMT, QCVN 07:2023/BXD. Items marked <span class="flag">Verify</span> are not yet checked against the official text.</p></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const stat=(l,v)=>`<div class="st"><small>${l}</small><strong>${v}</strong></div>`;
+const chk=(ul,list)=>{$(ul).innerHTML=list.map(([t,x])=>`<li class="${t}">${t==='ok'?'✓':t==='bad'?'✗':'!'} ${x}</li>`).join('')};
+
+const NAMES=[...document.querySelectorAll('nav.tabs button')].map(b=>b.dataset.tab);
+function show(id){if(!NAMES.includes(id))id=NAMES[0];document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector('nav.tabs button[data-tab="'+a.dataset.go+'"]');if(t){t.click();const s=$(a.dataset.go);const h=s.querySelector('.apchead')||s;scrollTo({top:h.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})}}));
+const tt=$('toTop');addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+
+/* five stack systems */
+(function(){const S=[['One-pipe',1,1,0],['Two-pipe',2,2,0],['Fully vented',1,1,1],['Single stack',1,0,0],['Modified single',1,0,2]];
+ let s='<rect width="760" height="250" fill="#f8fafc" rx="8"/>';
+ S.forEach(([n,d,v,x],i)=>{const cx=20+i*150;s+=`<rect x="${cx}" y="30" width="130" height="170" fill="#fff" stroke="#d5dbe2"/>`;
+  for(let f=0;f<3;f++)s+=`<line x1="${cx}" y1="${80+f*45}" x2="${cx+130}" y2="${80+f*45}" stroke="#eef1f4"/>`;
+  for(let k=0;k<d;k++){const px=cx+45+k*30;s+=`<line x1="${px}" y1="16" x2="${px}" y2="200" stroke="#6b5a3a" stroke-width="7"/>`;for(let f=0;f<3;f++)s+=`<line x1="${cx+12}" y1="${72+f*45}" x2="${px}" y2="${80+f*45}" stroke="#6b5a3a" stroke-width="3"/>`}
+  for(let k=0;k<v;k++){const vx=cx+45+d*30+k*12;s+=`<line x1="${vx}" y1="16" x2="${vx}" y2="190" stroke="#b45f06" stroke-width="3"/>`;if(x!==2)for(let f=0;f<3;f++)s+=`<line x1="${cx+45+(d-1)*30}" y1="${76+f*45}" x2="${vx}" y2="${66+f*45}" stroke="#b45f06" stroke-width="1.5"/>`}
+  if(x===1)for(let f=0;f<3;f++)s+=`<path d="M${cx+22} ${74+f*45}v-20h${45+30}" fill="none" stroke="#b45f06" stroke-width="1.5"/>`;
+  if(x===2)s+=`<path d="M${cx+14} ${163}v-14h20v14" fill="none" stroke="#b45f06" stroke-width="2"/>`;
+  s+=`<text x="${cx+65}" y="222" font-size="12" font-weight="bold" text-anchor="middle">${i+1} · ${n}</text><text x="${cx+65}" y="238" font-size="10" text-anchor="middle" fill="#56606d">${['38 mm seals','gully at base','vent each trap','76 mm seals','25 mm vent'][i]}</text>`});
+ $('stackChart').innerHTML=s})();
+
+/* stack + refuse calculator */
+let bin=660;
+function size(){const n=+$('cApts').value,d=+$('cClearDays').value,t=$('cStackType').value,L=+$('cWindowDist').value;
+ $('oApts').textContent=n;$('oDays').textContent=d;$('oWin').textContent=L.toFixed(1)+' m';
+ const V=n*d*0.054,nb=Math.ceil(V*1000/(bin*0.8));
+ $('sStats').innerHTML=stat('Refuse volume',V.toFixed(2)+' m³')+stat('Bins ('+bin+' L)',nb);
+ const T={one_pipe:['ok','Fully vented: 125 mm stack + 75 mm vent · 38 mm seals · vents 75–450 mm from crowns'],single_stack:['wn','Single stack: waste trap seals ≥ 76 mm · strict branch slopes'],two_pipe:['ok','Two-pipe: waste stack to a trapped gully before the sewer'],modified_single:['ok','Modified: WC branch ≥ 100 mm · basin ≥ 50 mm · 25 mm vent if ≥ 5 basins']};
+ chk('sChecks',[T[t],L<3?['wn',`Window ${L.toFixed(1)} m away (&lt; 3 m): vent must end ≥ 900 mm above the window head`]:['ok','Window ≥ 3 m away: normal roof termination'],['ok','Stack base: easy bend on a rest']]);
+ let s='<rect width="420" height="300" fill="#fbfcfd"/>';const cols=10,sz=Math.min(34,Math.max(12,300/Math.max(cols,Math.ceil(Math.sqrt(nb))*1.2)));
+ const per=Math.max(1,Math.floor(380/(sz+6)));for(let i=0;i<Math.min(nb,per*6);i++){const x=20+(i%per)*(sz+6),y=60+Math.floor(i/per)*(sz*1.3+8);s+=`<rect x="${x}" y="${y}" width="${sz}" height="${sz*1.3}" rx="3" fill="#6b5a3a"/>`}
+ if(nb>per*6)s+=`<text x="20" y="${70+6*(sz*1.3+8)}" font-size="12" fill="#56606d">+ ${nb-per*6} more</text>`;
+ s+=`<text x="20" y="36" font-size="15" font-weight="bold">${nb} × ${bin} L bins · ${V.toFixed(2)} m³</text>`;$('svS').innerHTML=s}
+['cApts','cClearDays','cStackType','cWindowDist'].forEach(i=>$(i).addEventListener('input',size));
+$('cBin').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('cBin').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));bin=+b.dataset.v;size()});size();
+
+/* self-test */
+const QA=[
+ {q:'Minimum water seal on waste traps in a single stack system?',o:['25 mm','38 mm','50 mm','76 mm'],a:3,x:'76 mm, because there are no branch vents to stop siphonage.'},
+ {q:'A vent stack 2 m from a window must end…',o:['at the window head','≥ 300 mm above the window','≥ 900 mm above the window head','≥ 2 m above the parapet'],a:2,x:'Within 3 m of a window, the vent ends at least 900 mm above its head.'},
+ {q:'Refuse volume to store per flat per day?',o:['0.012 m³','0.025 m³','0.054 m³','0.100 m³'],a:2,x:'0.054 m³ per flat per day between collections (spec value).'},
+ {q:'Chute hopper height and throat slope?',o:['500 mm, 30°','750 mm, 45–60°','1,000 mm, 15°','1,200 mm, 90°'],a:1,x:'Lower edge 750 mm above floor, throat at 45–60° to the horizontal.'},
+ {q:'Where does an anti-siphon vent join the branch?',o:['In the water seal','75–450 mm from the trap crown, downstream','≥ 1 m downstream','In the overflow'],a:1,x:'Downstream of the trap, 75–450 mm from its crown.'},
+ {q:'In a separate sewer system, storm water goes…',o:['to the treatment plant','into the soil stack','to its own drains, not the treatment plant','into the septic tank'],a:2,x:'Storm water has its own network; foul sewage goes to treatment.'},
+ {q:'What sits at the base of a discharge stack?',o:['A tight 90° elbow','An easy bend on a rest, with a relief vent','A grease trap','Nothing'],a:1,x:'An easy bend (R ≥ 2D) supported on a rest, plus a relief (yoke) vent.'}
+];
+let cur=0,score=0;
+function renderQ(){const q=QA[cur];$('qCount').textContent=`Question ${cur+1} of ${QA.length}`;$('qText').textContent=q.q;$('qFeedback').innerHTML='';$('qNext').hidden=true;
+ $('qOpts').innerHTML=q.o.map((t,i)=>`<button type="button" class="opt" data-i="${i}">${t}</button>`).join('')}
+$('qOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.i,q=QA[cur];
+ $('qOpts').querySelectorAll('button').forEach((x,j)=>{x.disabled=true;if(j===q.a)x.classList.add('right')});
+ if(i!==q.a)b.classList.add('wrong');else score++;
+ $('qFeedback').innerHTML=`<div class="fb"><b>${i===q.a?'Correct.':'Not quite.'}</b> ${q.x}</div>`;
+ $('qNext').textContent=cur<QA.length-1?'Next question':'See score';$('qNext').hidden=false});
+$('qNext').addEventListener('click',()=>{if(cur===-1){cur=0;score=0;renderQ();return}
+ if(cur<QA.length-1){cur++;renderQ();return}
+ $('qCount').textContent='Done';$('qText').textContent=`Score: ${score} / ${QA.length}`;$('qOpts').innerHTML='';$('qFeedback').innerHTML='<div class="fb">Review the tabs above, then try again.</div>';$('qNext').textContent='Restart';cur=-1});
+renderQ();
+
+show(location.hash.slice(1)||NAMES[0]);
+}
+</script>
+<script>function SWR(){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}})}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).catch(()=>{});SWR()</script>
+<script>/* open the first (most general) tab when no section is named in the link */
+(function(){var b=document.querySelector('nav.tabs button');if(b&&!window.__apcH0&&b.getAttribute('aria-selected')!=='true')b.click();if(!window.__apcH0&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}})()</script>
+<script src="../apc-nav.js"></script>
+</body>
+</html>
