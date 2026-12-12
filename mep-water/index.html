@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Water supply and plumbing: demand, tanks, pressure zones</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* One page, 11 short tabs, general to detailed. Same base styles as civil-engineering/ and flat-slab/. */
+:root{color-scheme:light;--bg:#ffffff;--paper:#f6f8fa;--ink:#14181f;--mute:#56606d;--line:#d5dbe2;--red:#c8191e;--blue:#0469a8;--bluebg:#e2f0fa}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{display:flex;flex-wrap:wrap}nav.tabs button{cursor:pointer}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+section.tab h2{margin-bottom:6px}
+.lead{max-width:80ch;color:var(--mute)}
+iframe.doc{display:block;width:100%;height:80vh;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#f8f9fa}
+p.src{font-size:.7em;font-style:italic;color:var(--mute);margin-top:10px}
+.flag{display:inline-block;font-size:14px;font-weight:bold;background:#fdf0dc;color:#b45f06;border-radius:4px;padding:0 6px;margin-left:4px}
+footer{border-top:1px solid var(--line);background:var(--paper);padding:20px 0;font-size:17px;color:var(--mute)}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+@media(max-width:600px){body{font-size:19px}h2{font-size:26px}}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:6px 0 8px}
+.k{border:2px solid var(--line);border-top:6px solid var(--red);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.k b{display:block;font-size:30px;line-height:1.1}.k span{display:block;font-size:17px}.k i{display:block;font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:14px}
+.fig{margin:0;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fbfcfd}.fig svg{width:100%;height:auto;display:block}
+.sl{font:600 14px Arial,sans-serif;fill:#14181f}
+figcaption,p.cap{font-size:.7em;font-style:italic;color:var(--mute);margin-top:6px}
+.pflow{list-style:none;counter-reset:f;margin:0;padding:0;display:grid;gap:10px}
+.pflow li{counter-increment:f;display:grid;grid-template-columns:44px 1fr auto;column-gap:12px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:17px;color:var(--mute);background:var(--bg)}
+.pflow li::before{content:counter(f,decimal-leading-zero);grid-row:span 2;width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;font:800 16px Arial;display:flex;align-items:center;justify-content:center}
+.pflow li b{color:var(--ink);font-size:19px;grid-column:2}.pflow li span{grid-column:2}.pflow li a{grid-column:3;grid-row:1/span 2;white-space:nowrap}.pflow li a{cursor:pointer;font-weight:700;margin-left:6px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px;background:var(--paper)}
+.box label{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:17px}
+.box input[type=range]{width:100%;accent-color:var(--blue)}.box select{font:inherit;font-size:17px;width:100%;padding:6px;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+button.chip{cursor:pointer;font:700 15px Arial,sans-serif;color:var(--ink)}button.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}button.chip.sm{font-size:13px;padding:2px 10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.st{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}.st small{display:block;font-size:14px;color:var(--mute)}.st strong{font-size:24px;color:var(--blue)}
+ul.checks{list-style:none;padding:0;margin:12px 0 0;font-size:17px}ul.checks li{padding:7px 10px;border-radius:8px;margin-bottom:6px}
+ul.checks li.ok{background:#e1f3e8;color:#1d6b3f}ul.checks li.bad{background:#fde5e5;color:#c8191e}ul.checks li.wn{background:#fdf0dc;color:#b45f06}
+@media(max-width:800px){.two{grid-template-columns:1fr}.k b{font-size:24px}}
+section.tab{padding-left:clamp(12px,3vw,48px);padding-right:clamp(12px,3vw,48px)}section.tab .wrap{padding:0}
+.fig.wide svg{max-width:760px;margin:0 auto}
+@media(max-width:600px){.k{padding:8px 10px}.k b{font-size:20px}.k span{font-size:14px}.pflow li{padding:8px 10px;font-size:15px}.pflow li b{font-size:16px}.pflow li::before{width:34px;height:34px;font-size:13px}.pflow li{grid-template-columns:34px 1fr auto}.box label{font-size:15px}.st strong{font-size:19px}}
+.scroll{overflow-x:auto;margin:12px 0}
+table.ct{width:100%;border-collapse:collapse;font-size:17px;background:var(--bg);text-align:left}
+table.ct th,table.ct td{border:1px solid var(--line);padding:8px 10px;vertical-align:top}
+table.ct th{background:var(--paper)}
+table.ct tbody th{background:var(--bg);white-space:nowrap}
+.kw{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.kw li{border-left:5px solid var(--blue);background:var(--bg);border-radius:0 8px 8px 0;padding:6px 10px;font-size:17px}
+.kw li b{display:block;color:var(--ink)}.kw li span{color:var(--mute)}
+.kw li.r{border-left-color:var(--red)}
+.flag.ok{background:#e1f3e8;color:#1d6b3f}
+p.why{margin-top:8px}
+@media(max-width:600px){table.ct{font-size:14px}.kw li{font-size:15px}}
+</style>
+<style id="apc-tabs">
+/* Site-wide menu: all tabs visible at once, uppercase, bold, numbered, easy to tap */
+nav.tabs{position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;overflow:visible;padding:14px clamp(12px,3vw,48px);border-bottom:2px solid var(--line);counter-reset:tb;background:var(--paper,var(--bg))}
+nav.tabs button{counter-increment:tb;display:flex;align-items:center;gap:8px;text-align:left;font:800 15px/1.25 Arial,Helvetica,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-left:6px solid var(--blue,#2f6f8f);border-radius:10px;padding:12px 12px;min-height:54px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06);transition:background .15s,transform .1s}
+nav.tabs button::before{content:counter(tb,decimal-leading-zero);flex:none;font-size:13px;font-weight:800;color:var(--mute);min-width:22px}
+nav.tabs button:hover{background:var(--bluebg,#e2f0fa);transform:translateY(-1px)}
+nav.tabs button[aria-selected=true]{background:var(--red,#c0392b);border-color:var(--red,#c0392b);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+nav.tabs button[aria-selected=true]::before{color:#fff}
+nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
+@media(max-width:600px){nav.tabs{grid-template-columns:1fr 1fr;gap:6px;padding:10px 10px}nav.tabs button{font-size:13px;padding:10px 8px;min-height:52px;border-left-width:5px}nav.tabs button::before{font-size:11px;min-width:18px}}
+<style>
+/* M&E page extras (same as mep-services/) */
+:root{--amber:#b45f06;--amberbg:#fdf0dc;--ok:#1d6b3f;--okbg:#e1f3e8;--redbg:#fde5e5}
+.sysg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin-top:12px}
+.sys{display:flex;flex-direction:column;gap:6px;border:2px solid var(--line);border-top:6px solid var(--c,var(--blue));border-radius:10px;padding:12px 14px;background:var(--bg)}
+.sys h3{font-size:19px;margin:0;text-transform:uppercase;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.sys h3 svg{width:30px;height:30px;flex:none}
+.sys span{font-size:16px;color:var(--mute)}
+.sys .pg{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.sys .pg a{font:700 14px Arial,sans-serif;padding:6px 10px;border-radius:8px;background:var(--paper);border:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:36px;display:inline-flex;align-items:center}
+.sys .pg a:hover{border-color:var(--c,var(--blue));color:var(--c,var(--blue))}
+.rule{border-left:6px solid var(--red);background:var(--redbg);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:18px}
+.rule.a{border-left-color:var(--amber);background:var(--amberbg)}.rule.b{border-left-color:var(--blue);background:var(--bluebg)}
+.calc{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:12px}
+@media(max-width:900px){.calc{grid-template-columns:1fr}}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.seg button{flex:1 1 auto;font:700 15px Arial,sans-serif;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:bold;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.mid{background:var(--amberbg);color:var(--amber)}.pill.bad{background:var(--redbg);color:var(--red)}
+.pipe{display:inline-block;width:34px;height:10px;border-radius:5px;vertical-align:middle;margin-right:6px}
+.quiz{max-width:850px}
+.q{font-size:22px;font-weight:bold;margin:6px 0 12px}
+.opt{display:block;width:100%;text-align:left;font:18px Arial,sans-serif;padding:12px 16px;margin:8px 0;min-height:48px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.fb{margin-top:10px;padding:12px;border-radius:8px;background:var(--paper);font-size:17px}
+#qNext{font:700 17px Arial,sans-serif;min-height:48px;padding:8px 18px;border:0;border-radius:8px;background:var(--ink);color:#fff;cursor:pointer;margin-top:12px}
+@media(max-width:600px){.fig.wide{overflow-x:auto}.fig.wide svg{min-width:640px;max-width:none}.sys h3{font-size:16px}.sys span{font-size:14px}.rule{font-size:15px}.q{font-size:18px}.opt{font-size:16px}}
+</style>
+<style>.fig.sm svg{max-width:560px;display:block;margin:0 auto}.eq{font:700 18px/1.5 "Courier New",monospace;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0;overflow-x:auto}@media(max-width:600px){.eq{font-size:15px}}</style>
+<script>window.__apcH0=location.hash</script>
+<link rel="stylesheet" href="../apc.css">
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Water supply and plumbing: demand, tanks, pressure zones</h1>
+  <p>Cold water for buildings: daily demand by user, ground and roof tanks, pressure zones with PRVs and boosters, pipe materials and routing, sanitary fixtures and access, and treatment before discharge.</p>
+  <div class="chips"><span class="chip">200 L/person/day</span><span class="chip">Static ≤ 60 m H₂O</span><span class="chip">Main 1.5–2.0 m/s</span><span class="chip">Zones ≤ 40–50 m</span><span class="chip">Separate domestic and fire tanks</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Overview: <a href="../mep-services/" target="_blank" rel="noopener noreferrer">M&amp;E building services</a>. Sister pages: <a href="../mep-sewerage/" target="_blank" rel="noopener noreferrer">Sewerage and drainage</a>, <a href="../mep-fbp-system/" target="_blank" rel="noopener noreferrer">MEP &amp; FBP master spec</a>, <a href="../bathroom/" target="_blank" rel="noopener noreferrer">Toilet and bathroom design</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="overview" aria-selected="true">Overview and key numbers</button>
+ <button role="tab" data-tab="process" aria-selected="false">Design procedure</button>
+ <button role="tab" data-tab="demand" aria-selected="false">Daily demand</button>
+ <button role="tab" data-tab="sizer" aria-selected="false">Demand, tank and zone sizer</button>
+ <button role="tab" data-tab="zones" aria-selected="false">Pressure and velocity</button>
+ <button role="tab" data-tab="pipes" aria-selected="false">Pipes and routing</button>
+ <button role="tab" data-tab="fixtures" aria-selected="false">Fixtures and access</button>
+ <button role="tab" data-tab="stp" aria-selected="false">Treatment and groundwater</button>
+ <button role="tab" data-tab="codes" aria-selected="false">Codes and sources</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<!-- 01 OVERVIEW -->
+<section class="tab on" id="overview" role="tabpanel">
+ <div class="wrap">
+  <h2>Water supply at a glance</h2>
+  <p class="lead">City main → ground tank → pumps → roof tank → zones by gravity, with valves to keep pressure in range.</p>
+  <div class="kgrid">
+   <div class="k"><b>200 L</b><span>Per resident per day</span><i>Apartments</i></div>
+   <div class="k"><b>75 L</b><span>Per person per day</span><i>Shops, play areas</i></div>
+   <div class="k"><b>≤ 60 m</b><span>Max static head</span><i>0.6 MPa · 6 bar</i></div>
+   <div class="k"><b>20–30 m</b><span>After a PRV</span><i>Comfortable tapping</i></div>
+   <div class="k"><b>1.5–2.0</b><span>m/s in mains</span><i>≤ 2.5 m/s branches</i></div>
+   <div class="k"><b>1 / 3 / 4 / 10 m</b><span>Residual head</span><i>Tap / WC / shower / flush valve</i></div>
+   <div class="k"><b>10 %</b><span>Pool volume per day</span><i>Make-up</i></div>
+   <div class="k"><b>6 L/m²</b><span>Irrigation per day</span><i>Roads 1.5 L/m²</i></div>
+  </div>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 320" role="img" aria-label="Tower section: city main into ground tank, transfer pumps to roof tank, gravity down risers with PRVs for lower zones, booster for top floors, separate fire tank">
+    <rect width="760" height="320" fill="#f8fafc" rx="8"/>
+    <rect x="240" y="40" width="260" height="230" fill="#fff" stroke="#14181f" stroke-width="2.5"/><rect x="240" y="270" width="260" height="40" fill="#efe7da" stroke="#14181f" stroke-width="2.5"/>
+    <g stroke="#d5dbe2"><line x1="240" y1="98" x2="500" y2="98"/><line x1="240" y1="155" x2="500" y2="155"/><line x1="240" y1="212" x2="500" y2="212"/></g>
+    <rect x="300" y="14" width="80" height="26" fill="#cfe3ff" stroke="#2f6f8f" stroke-width="2"/><text x="340" y="31" font-size="11" text-anchor="middle">roof tank</text>
+    <rect x="260" y="278" width="80" height="26" fill="#cfe3ff" stroke="#2f6f8f" stroke-width="2"/><text x="300" y="295" font-size="11" text-anchor="middle">domestic tank</text>
+    <rect x="400" y="278" width="80" height="26" fill="#fde5e5" stroke="#c8191e" stroke-width="2"/><text x="440" y="295" font-size="11" text-anchor="middle">fire tank</text>
+    <path d="M20 292 H260" stroke="#2f6f8f" stroke-width="4"/><circle cx="355" cy="290" r="8" fill="#2f6f8f"/>
+    <path d="M340 291 H355 V40" stroke="#2f6f8f" stroke-width="3" fill="none"/>
+    <path d="M370 40 V260" stroke="#1f4e79" stroke-width="5"/><g fill="#b45f06"><rect x="364" y="165" width="12" height="12"/><rect x="364" y="222" width="12" height="12"/></g>
+    <circle cx="420" cy="60" r="7" fill="#1d6b3f"/><path d="M380 30 H420 V70" stroke="#1d6b3f" stroke-width="3" fill="none"/>
+    <g font-size="12" class="sl"><text x="20" y="284">city main</text><text x="520" y="30">① roof tank: gravity</text><text x="520" y="70">② booster: top floors</text><text x="520" y="175">③ PRV: lower zones</text><text x="520" y="290">④ separate fire tank</text><text x="120" y="190">transfer pumps</text></g>
+    <g stroke="#56606d"><line x1="518" y1="26" x2="382" y2="26"/><line x1="518" y1="66" x2="428" y2="62"/><line x1="518" y1="171" x2="378" y2="171"/><line x1="518" y1="286" x2="482" y2="290"/><line x1="200" y1="190" x2="350" y2="284"/></g>
+   </svg>
+   <figcaption>Typical high-rise cold-water scheme. Schematic.</figcaption>
+  </figure>
+  <p class="why">From the owner's water supply design specification, codes updated to current editions (tab 09).</p>
+ </div>
+</section>
+
+<!-- 02 PROCESS -->
+<section class="tab" id="process" role="tabpanel">
+ <div class="wrap">
+  <h2>Design procedure</h2>
+  <p class="lead">Demand → storage → pressure → pipes → fixtures → discharge.</p>
+  <ol class="pflow">
+   <li><b>Demand</b><span>People, irrigation, washing, pool</span><a data-go="demand" href="#demand">03 ›</a></li>
+   <li><b>Tanks</b><span>Ground + roof volumes · fire tank separate</span><a data-go="sizer" href="#sizer">04 ›</a></li>
+   <li><b>Zones</b><span>≤ 60 m static · PRVs · boosters</span><a data-go="zones" href="#zones">05 ›</a></li>
+   <li><b>Pipe sizes</b><span>Velocity 1.5–2.0 m/s mains</span><a data-go="zones" href="#zones">05 ›</a></li>
+   <li><b>Materials + routes</b><span>PPR / HDPE / SS · away from bedrooms</span><a data-go="pipes" href="#pipes">06 ›</a></li>
+   <li><b>Fixtures</b><span>Basic set per flat · accessible toilets · traps</span><a data-go="fixtures" href="#fixtures">07 ›</a></li>
+   <li><b>Treatment</b><span>STP to QCVN 14:2025/BTNMT</span><a data-go="stp" href="#stp">08 ›</a></li>
+  </ol>
+ </div>
+</section>
+
+<!-- 03 DEMAND -->
+<section class="tab" id="demand" role="tabpanel">
+ <div class="wrap">
+  <h2>Daily demand</h2>
+  <p class="lead">Add up each user group.</p>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>User</th><th>Quota</th><th>Code</th></tr></thead>
+   <tbody>
+    <tr><th>Apartment resident</th><td>200 L/person/day</td><td>TCVN 4513:1988</td></tr>
+    <tr><th>Shop / kids' plaza</th><td>75 L/person/day</td><td>TCVN 4513:1988</td></tr>
+    <tr><th>Irrigation</th><td>6 L/m²/day</td><td>TCVN 13606:2023 (was TCXDVN 33:2006) <span class="flag">Verify</span></td></tr>
+    <tr><th>Road / basement washing</th><td>1.5 L/m²/day</td><td>TCVN 13606:2023 <span class="flag">Verify</span></td></tr>
+    <tr><th>Pool make-up</th><td>10 % of volume/day</td><td>Spec value</td></tr>
+   </tbody>
+  </table></div>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 130" role="img" aria-label="Stacked bar: example 400 residents, 2000 m2 garden, 3000 m2 washing, 300 m3 pool"><rect width="760" height="130" fill="#f8fafc" rx="8"/><g id="dBar"></g></svg>
+   <figcaption>Example split: 400 residents, 2,000 m² garden, 3,000 m² washing, 300 m³ pool.</figcaption>
+  </figure>
+ </div>
+</section>
+
+<!-- 04 SIZER -->
+<section class="tab" id="sizer" role="tabpanel">
+ <div class="wrap">
+  <h2>Demand, tank and zone sizer</h2>
+  <p class="lead">Set users and building height: get daily water, tank volumes and pressure zones.</p>
+  <div class="calc">
+   <figure class="fig" style="margin:0"><svg id="svW" viewBox="0 0 420 300" role="img" aria-label="Building height split into pressure zones with tanks"></svg><figcaption>Zones of ≤ 45 m each. Blue = served by gravity + PRV, green = booster.</figcaption></figure>
+   <div>
+    <div class="box"><label for="cRes">Residents <output id="oRes">400</output></label><input type="range" id="cRes" min="0" max="5000" step="20" value="400"></div>
+    <div class="box"><label for="cCom">Shop / office users <output id="oCom">200</output></label><input type="range" id="cCom" min="0" max="5000" step="20" value="200"></div>
+    <div class="box"><label for="cIrr">Garden area <output id="oIrr">2,000 m²</output></label><input type="range" id="cIrr" min="0" max="20000" step="100" value="2000"></div>
+    <div class="box"><label for="cRd">Washing area <output id="oRd">3,000 m²</output></label><input type="range" id="cRd" min="0" max="30000" step="100" value="3000"></div>
+    <div class="box"><label for="cPool">Pool volume <output id="oPool">300 m³</output></label><input type="range" id="cPool" min="0" max="2000" step="10" value="300"></div>
+    <div class="box"><label for="cHt">Building height <output id="oHt">90 m</output></label><input type="range" id="cHt" min="12" max="300" step="3" value="90"></div>
+    <div class="stats" id="wStats"></div>
+    <ul class="checks" id="wChecks"></ul>
+   </div>
+  </div>
+  <p class="why">Tank split is the spec's rule of thumb: ground ≈ 65 %, roof ≈ 35 % of daily demand. Fire water is extra and separate. Zone height 45 m keeps static head ≤ 60 m with margin <span class="flag">Verify</span> with the plumbing engineer.</p>
+ </div>
+</section>
+
+<!-- 05 ZONES -->
+<section class="tab" id="zones" role="tabpanel">
+ <div class="wrap">
+  <h2>Pressure and velocity</h2>
+  <p class="lead">Enough pressure at the top tap, not too much at the bottom one.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 240" role="img" aria-label="Bar chart of minimum residual head: faucet 1 m, consumer tap 1.8 m, WC 3 m, shower 4 m, flush valve 10 m; and maximum static 60 m">
+    <rect width="760" height="240" fill="#f8fafc" rx="8"/><g id="hBar"></g>
+   </svg>
+   <figcaption>Minimum residual head at fixtures vs the 60 m static limit, m H₂O.</figcaption>
+  </figure>
+  <ul class="checks">
+   <li class="ok">✓ Static head ≤ 60 m H₂O (0.6 MPa) anywhere in the domestic network</li>
+   <li class="ok">✓ Zones ≤ 40–50 m tall · PRVs reduce to 20–30 m</li>
+   <li class="ok">✓ Booster pump or sub-riser for the top floors under the roof tank</li>
+   <li class="ok">✓ Mains and risers 1.5–2.0 m/s · fixture branches ≤ 2.5 m/s (no hammer, no noise)</li>
+   <li class="ok">✓ Domestic tank fully separate from the fire tank</li>
+   <li class="ok">✓ Tanks: SUS 304/316, FRP panels or concrete · check roof structure</li>
+  </ul>
+ </div>
+</section>
+
+<!-- 06 PIPES -->
+<section class="tab" id="pipes" role="tabpanel">
+ <div class="wrap">
+  <h2>Pipes and routing</h2>
+  <p class="lead">Clean water in safe pipes; waste in its own stacks; both away from bedrooms.</p>
+  <div class="sysg">
+   <div class="sys" style="--c:#2f6f8f"><h3>Supply</h3><span>PPR · HDPE · stainless steel · non-toxic, no rust</span></div>
+   <div class="sys" style="--c:#6b5a3a"><h3>Drainage</h3><span>uPVC · solvent or rubber-ring joints</span></div>
+   <div class="sys" style="--c:#b45f06"><h3>Soil ≠ waste</h3><span>WC stack separate from basin / sink stack · both vented through the roof</span></div>
+   <div class="sys" style="--c:#c8191e"><h3>Quiet</h3><span>No pipes through bedrooms, living or dining · else wrap + box in</span></div>
+  </div>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Zone</th><th>Plumbing</th><th>Special</th></tr></thead>
+   <tbody>
+    <tr><th>Apartments</th><td>Soil and waste apart, vent stack · capped pipes for fit-out</td><td>Acoustic wrap near dry rooms</td></tr>
+    <tr><th>Shops</th><td>Sub-meter per tenant · kitchen waste separate</td><td>Grease trap before the sewer</td></tr>
+    <tr><th>Garbage rooms</th><td>Hose tap for washing · floor drain to STP</td><td>—</td></tr>
+    <tr><th>Basement car park</th><td>Wash taps · trench drains, cast-iron gratings</td><td>Sump pit + submersible pumps</td></tr>
+   </tbody>
+  </table></div>
+  <p class="why">Stacks, traps and vents in detail: <a href="../mep-sewerage/">Sewerage and drainage</a>.</p>
+ </div>
+</section>
+
+<!-- 07 FIXTURES -->
+<section class="tab" id="fixtures" role="tabpanel">
+ <div class="wrap">
+  <h2>Fixtures and access</h2>
+  <p class="lead">Every home gets the basic set; public toilets work for wheelchair users.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 250" role="img" aria-label="Accessible toilet plan with 1500 mm turning circle, 900 mm door opening outward, grab bars beside the WC and an alarm button">
+    <rect width="760" height="250" fill="#f8fafc" rx="8"/>
+    <rect x="60" y="30" width="260" height="200" fill="#fff" stroke="#14181f" stroke-width="3"/>
+    <circle cx="190" cy="140" r="75" fill="#e1f3e8" fill-opacity=".6" stroke="#1d6b3f" stroke-dasharray="6 4"/><text x="190" y="144" font-size="12" text-anchor="middle" fill="#1d6b3f">Ø 1,500</text>
+    <rect x="70" y="40" width="44" height="60" rx="16" fill="#f4f6f8" stroke="#14181f"/><line x1="122" y1="45" x2="122" y2="105" stroke="#b45f06" stroke-width="4"/>
+    <rect x="250" y="40" width="60" height="36" rx="10" fill="#f4f6f8" stroke="#14181f"/><circle cx="80" cy="130" r="6" fill="#c8191e"/>
+    <rect x="200" y="226" width="90" height="8" fill="#fff"/><path d="M200 230 a90 90 0 0 0 90 0" fill="none" stroke="#14181f"/><text x="245" y="246" font-size="11" text-anchor="middle" class="sl">door ≥ 900</text>
+    <g font-size="12" class="sl"><text x="340" y="60">WC + grab bars</text><text x="340" y="130">alarm button</text><text x="340" y="190">wheelchair turning circle</text></g>
+    <line x1="460" y1="20" x2="460" y2="230" stroke="#d5dbe2" stroke-width="2"/>
+    <text x="600" y="40" font-size="14" font-weight="bold" text-anchor="middle">Basic set per dwelling</text>
+    <g font-size="13" class="sl"><text x="500" y="80">🚽 WC</text><text x="500" y="110">🚰 washbasin</text><text x="500" y="140">🍽 kitchen sink</text><text x="500" y="170">🚿 bath or shower</text></g>
+   </svg>
+   <figcaption>Accessible toilet (left) and the minimum fixtures per home (right). Schematic.</figcaption>
+  </figure>
+  <ul class="checks">
+   <li class="ok">✓ Every fixture has a trap seal · vents stop siphonage</li>
+   <li class="ok">✓ Cleanouts at every horizontal run and base bend</li>
+   <li class="ok">✓ Accessible toilets to QCVN 10:2024/BXD <span class="flag">Verify</span>: door ≥ 900, Ø 1,500 turning, grab bars, alarm</li>
+   <li class="ok">✓ Water-saving fixtures · meters, shut-off valves, pump bypasses for maintenance</li>
+  </ul>
+  <p class="why">More: <a href="../bathroom/">Toilet and bathroom design</a>.</p>
+ </div>
+</section>
+
+<!-- 08 STP -->
+<section class="tab" id="stp" role="tabpanel">
+ <div class="wrap">
+  <h2>Treatment and groundwater</h2>
+  <p class="lead">No untreated sewage into rivers or the ground.</p>
+  <ul class="checks">
+   <li class="ok">✓ STP effluent to QCVN 14:2025/BTNMT (replaces 14:2008 Column A) before the sewer or reuse</li>
+   <li class="ok">✓ STP tanks placed so smells don't reach homes · gravity outfall levels checked</li>
+   <li class="ok">✓ Soakaways only after checking the wet-season water table and rock</li>
+   <li class="ok">✓ Stacks and STP vents above the roof with a cowl</li>
+   <li class="ok">✓ Reuse treated water for irrigation and flushing where allowed</li>
+  </ul>
+  <p class="why">Septic tank, soakaway and treatment stages in pictures: <a href="../mep-sewerage/#treatment">Sewerage: septic tank and treatment</a>.</p>
+ </div>
+</section>
+
+<!-- 09 CODES -->
+<section class="tab" id="codes" role="tabpanel">
+ <div class="wrap">
+  <h2>Codes and sources</h2>
+  <p class="lead">The spec cited older codes; current ones below.</p>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Code</th><th>Covers</th><th>Status</th></tr></thead>
+   <tbody>
+    <tr><th>TCVN 4513:1988</th><td>Internal water supply: design</td><td><span class="flag">Verify</span> for a newer edition</td></tr>
+    <tr><th>TCVN 13606:2023</th><td>Water supply networks and works (replaces TCXDVN 33:2006)</td><td><span class="flag">Verify</span></td></tr>
+    <tr><th>QCVN 14:2025/BTNMT</th><td>Domestic wastewater discharge (replaces 14:2008)</td><td><span class="flag ok">Current</span></td></tr>
+    <tr><th>QCVN 01-1:2018/BYT</th><td>Drinking water quality</td><td><span class="flag">Verify</span></td></tr>
+    <tr><th>QCVN 06:2022/BXD + Amd. 1:2023</th><td>Fire water reserve, separate tanks</td><td><span class="flag ok">Current</span></td></tr>
+    <tr><th>QCVN 10:2024/BXD</th><td>Accessible buildings</td><td><span class="flag">Verify</span></td></tr>
+   </tbody>
+  </table></div>
+  <p class="src">Sources: owner's water supply design specification; <a href="https://thuvienphapluat.vn/van-ban/Tai-nguyen-Moi-truong/Circular-05-2025-TT-BTNMT-promulgating-national-technical-regulation-on-domestic-municipal-wastewater-647847.aspx" target="_blank" rel="noopener noreferrer">QCVN 14:2025/BTNMT</a>. Items marked <span class="flag">Verify</span> are not yet checked against the official text.</p>
+ </div>
+</section>
+
+<!-- 10 QUIZ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="wrap">
+  <h2>Self-test</h2>
+  <p class="lead">Six quick questions on water supply.</p>
+  <div class="quiz">
+   <div class="cap" id="qCount">Question 1 of 6</div>
+   <div class="q" id="qText"></div>
+   <div id="qOpts"></div>
+   <div id="qFeedback"></div>
+   <button type="button" id="qNext" hidden>Next question</button>
+  </div>
+ </div>
+</section>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap"><p style="margin:0"><b>Sources.</b> Water supply design specification (owner's brief), TCVN 4513:1988, QCVN 14:2025/BTNMT. Items marked <span class="flag">Verify</span> are not yet checked against the official text.</p></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const stat=(l,v)=>`<div class="st"><small>${l}</small><strong>${v}</strong></div>`;
+const chk=(ul,list)=>{$(ul).innerHTML=list.map(([t,x])=>`<li class="${t}">${t==='ok'?'✓':t==='bad'?'✗':'!'} ${x}</li>`).join('')};
+
+const NAMES=[...document.querySelectorAll('nav.tabs button')].map(b=>b.dataset.tab);
+function show(id){if(!NAMES.includes(id))id=NAMES[0];document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector('nav.tabs button[data-tab="'+a.dataset.go+'"]');if(t){t.click();const s=$(a.dataset.go);const h=s.querySelector('.apchead')||s;scrollTo({top:h.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})}}));
+const tt=$('toTop');addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+
+
+const dem=(r,c,i,w,p)=>[['Residents',r*0.2,'#2f6f8f'],['Shops',c*0.075,'#6b4c9a'],['Garden',i*0.006,'#1d6b3f'],['Washing',w*0.0015,'#6b5a3a'],['Pool',p*0.1,'#b45f06']];
+(function(){const D=dem(400,0,2000,3000,300),T=D.reduce((a,b)=>a+b[1],0);let x=20,s='';let k=0;D.forEach(([n,v,c])=>{if(!v)return;const w=v/T*720,dy=(k++%2)*30;s+=`<rect x="${x}" y="30" width="${w}" height="36" fill="${c}"/><text x="${x+w/2}" y="${82+dy}" font-size="12" text-anchor="middle" class="sl">${n} ${v.toFixed(0)} m³</text>`;x+=w});s+=`<text x="20" y="22" font-size="13" font-weight="bold">${T.toFixed(0)} m³/day</text>`;$('dBar').innerHTML=s})();
+(function(){const D=[['Faucet',1],['Consumer tap',1.8],['WC',3],['Shower',4],['Flush valve',10],['Max static',60]];let s='';D.forEach(([n,v],i)=>{const y=16+i*36,w=v*9;s+=`<text x="130" y="${y+18}" font-size="13" text-anchor="end" class="sl">${n}</text><rect x="140" y="${y}" width="${w}" height="24" rx="3" fill="${v===60?'#c8191e':'#2f6f8f'}"/><text x="${146+w}" y="${y+17}" font-size="13" font-weight="bold" class="sl">${v} m</text>`});$('hBar').innerHTML=s})();
+function ws(){const r=+$('cRes').value,c=+$('cCom').value,i=+$('cIrr').value,w=+$('cRd').value,p=+$('cPool').value,H=+$('cHt').value;
+ $('oRes').textContent=f0(r);$('oCom').textContent=f0(c);$('oIrr').textContent=f0(i)+' m²';$('oRd').textContent=f0(w)+' m²';$('oPool').textContent=f0(p)+' m³';$('oHt').textContent=H+' m';
+ const D=dem(r,c,i,w,p),T=D.reduce((a,b)=>a+b[1],0),z=Math.max(1,Math.ceil(H/45));
+ $('wStats').innerHTML=stat('Daily demand',T.toFixed(1)+' m³')+stat('Ground tank ≈',(T*0.65).toFixed(0)+' m³')+stat('Roof tank ≈',(T*0.35).toFixed(0)+' m³')+stat('Pressure zones',z)+stat('PRV stations',Math.max(0,z-1))+stat('Peak hour ≈',(T/24*2.5).toFixed(1)+' m³/h');
+ chk('wChecks',[H>60?['wn',`${H} m tall: static head over 60 m without zoning → ${z} zones`]:['ok','≤ 60 m: one zone possible'],['ok','Top 2–3 floors under the roof tank need a booster'],['ok','Fire water in its own tank (not included here)'],p>0?['ok',`Pool make-up ${(p*0.1).toFixed(0)} m³/day`]:['ok','No pool']]);
+ let s='<rect width="420" height="300" fill="#fbfcfd"/>';const sc=240/H,top=30,base=270;
+ s+=`<rect x="120" y="${top}" width="140" height="${base-top}" fill="#fff" stroke="#14181f" stroke-width="2"/>`;
+ for(let k=0;k<z;k++){const y1=base-Math.min(H,(k+1)*45)*sc,y0=base-k*45*sc;s+=`<rect x="122" y="${y1}" width="136" height="${y0-y1}" fill="${k===z-1?'#e1f3e8':'#e2f0fa'}" stroke="#9aa5b1"/><text x="190" y="${(y0+y1)/2+4}" font-size="12" text-anchor="middle" class="sl">zone ${k+1}</text>`;if(k<z-1)s+=`<rect x="262" y="${y1-5}" width="10" height="10" fill="#b45f06"/>`}
+ s+=`<rect x="150" y="${top-20}" width="80" height="18" fill="#cfe3ff" stroke="#2f6f8f"/><rect x="150" y="${base+4}" width="80" height="18" fill="#cfe3ff" stroke="#2f6f8f"/><text x="280" y="${top-6}" font-size="11" class="sl">roof ${(T*0.35).toFixed(0)} m³</text><text x="240" y="${base+18}" font-size="11" class="sl">ground ${(T*0.65).toFixed(0)} m³</text><text x="20" y="${top+10}" font-size="11" class="sl">${H} m</text><text x="280" y="150" font-size="11" class="sl">■ PRV</text>`;
+ $('svW').innerHTML=s}
+['cRes','cCom','cIrr','cRd','cPool','cHt'].forEach(i=>$(i).addEventListener('input',ws));ws();
+const QA=[
+ {q:'Design water quota per apartment resident (TCVN 4513)?',o:['100 L/day','150 L/day','200 L/day','300 L/day'],a:2,x:'200 L per person per day.'},
+ {q:'Maximum static head in the domestic network?',o:['30 m','45 m','60 m','100 m'],a:2,x:'60 m H₂O (0.6 MPa); zone the building and use PRVs.'},
+ {q:'Velocity in mains / fixture branches?',o:['0.5 / 1.0 m/s','1.5–2.0 / ≤ 2.5 m/s','3 / 4 m/s','5 / 6 m/s'],a:1,x:'Mains 1.5–2.0 m/s, branches up to 2.5 m/s.'},
+ {q:'Minimum residual head at a shower?',o:['1 m','2 m','4 m','10 m'],a:2,x:'Shower > 4 m; WC > 3 m; faucet > 1 m; flush valve ≥ 10 m.'},
+ {q:'Which code sets treated sewage quality now?',o:['QCVN 14:2008','QCVN 14:2025/BTNMT','TCVN 4513','None'],a:1,x:'QCVN 14:2025/BTNMT replaced the 2008 edition.'},
+ {q:'Can domestic and fire water share one tank?',o:['Yes','No, keep separate tanks','Only below 60 m','Only with a PRV'],a:1,x:'Separate tanks protect drinking water and the fire reserve.'}
+];
+let cur=0,score=0;
+function renderQ(){const q=QA[cur];$('qCount').textContent=`Question ${cur+1} of ${QA.length}`;$('qText').textContent=q.q;$('qFeedback').innerHTML='';$('qNext').hidden=true;
+ $('qOpts').innerHTML=q.o.map((t,i)=>`<button type="button" class="opt" data-i="${i}">${t}</button>`).join('')}
+$('qOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.i,q=QA[cur];
+ $('qOpts').querySelectorAll('button').forEach((x,j)=>{x.disabled=true;if(j===q.a)x.classList.add('right')});
+ if(i!==q.a)b.classList.add('wrong');else score++;
+ $('qFeedback').innerHTML=`<div class="fb"><b>${i===q.a?'Correct.':'Not quite.'}</b> ${q.x}</div>`;
+ $('qNext').textContent=cur<QA.length-1?'Next question':'See score';$('qNext').hidden=false});
+$('qNext').addEventListener('click',()=>{if(cur===-1){cur=0;score=0;renderQ();return}
+ if(cur<QA.length-1){cur++;renderQ();return}
+ $('qCount').textContent='Done';$('qText').textContent=`Score: ${score} / ${QA.length}`;$('qOpts').innerHTML='';$('qFeedback').innerHTML='<div class="fb">Review the tabs above, then try again.</div>';$('qNext').textContent='Restart';cur=-1});
+renderQ();
+
+show(location.hash.slice(1)||NAMES[0]);
+
+}
+</script>
+<script>function SWR(){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}})}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).catch(()=>{});SWR()</script>
+<script>/* open the first (most general) tab when no section is named in the link */
+(function(){var b=document.querySelector('nav.tabs button');if(b&&!window.__apcH0&&b.getAttribute('aria-selected')!=='true')b.click();if(!window.__apcH0&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}})()</script>
+<script src="../apc-nav.js"></script>
+</body>
+</html>
