@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VRV / VRF systems: inverter air conditioning, piping, testing</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* One page, 11 short tabs, general to detailed. Same base styles as civil-engineering/ and flat-slab/. */
+:root{color-scheme:light;--bg:#ffffff;--paper:#f6f8fa;--ink:#14181f;--mute:#56606d;--line:#d5dbe2;--red:#c8191e;--blue:#0469a8;--bluebg:#e2f0fa}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{display:flex;flex-wrap:wrap}nav.tabs button{cursor:pointer}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+section.tab h2{margin-bottom:6px}
+.lead{max-width:80ch;color:var(--mute)}
+iframe.doc{display:block;width:100%;height:80vh;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#f8f9fa}
+p.src{font-size:.7em;font-style:italic;color:var(--mute);margin-top:10px}
+.flag{display:inline-block;font-size:14px;font-weight:bold;background:#fdf0dc;color:#b45f06;border-radius:4px;padding:0 6px;margin-left:4px}
+footer{border-top:1px solid var(--line);background:var(--paper);padding:20px 0;font-size:17px;color:var(--mute)}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+@media(max-width:600px){body{font-size:19px}h2{font-size:26px}}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:6px 0 8px}
+.k{border:2px solid var(--line);border-top:6px solid var(--red);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.k b{display:block;font-size:30px;line-height:1.1}.k span{display:block;font-size:17px}.k i{display:block;font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:14px}
+.fig{margin:0;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fbfcfd}.fig svg{width:100%;height:auto;display:block}
+.sl{font:600 14px Arial,sans-serif;fill:#14181f}
+figcaption,p.cap{font-size:.7em;font-style:italic;color:var(--mute);margin-top:6px}
+.pflow{list-style:none;counter-reset:f;margin:0;padding:0;display:grid;gap:10px}
+.pflow li{counter-increment:f;display:grid;grid-template-columns:44px 1fr auto;column-gap:12px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:17px;color:var(--mute);background:var(--bg)}
+.pflow li::before{content:counter(f,decimal-leading-zero);grid-row:span 2;width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;font:800 16px Arial;display:flex;align-items:center;justify-content:center}
+.pflow li b{color:var(--ink);font-size:19px;grid-column:2}.pflow li span{grid-column:2}.pflow li a{grid-column:3;grid-row:1/span 2;white-space:nowrap}.pflow li a{cursor:pointer;font-weight:700;margin-left:6px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px;background:var(--paper)}
+.box label{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:17px}
+.box input[type=range]{width:100%;accent-color:var(--blue)}.box select{font:inherit;font-size:17px;width:100%;padding:6px;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+button.chip{cursor:pointer;font:700 15px Arial,sans-serif;color:var(--ink)}button.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}button.chip.sm{font-size:13px;padding:2px 10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.st{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}.st small{display:block;font-size:14px;color:var(--mute)}.st strong{font-size:24px;color:var(--blue)}
+ul.checks{list-style:none;padding:0;margin:12px 0 0;font-size:17px}ul.checks li{padding:7px 10px;border-radius:8px;margin-bottom:6px}
+ul.checks li.ok{background:#e1f3e8;color:#1d6b3f}ul.checks li.bad{background:#fde5e5;color:#c8191e}ul.checks li.wn{background:#fdf0dc;color:#b45f06}
+@media(max-width:800px){.two{grid-template-columns:1fr}.k b{font-size:24px}}
+section.tab{padding-left:clamp(12px,3vw,48px);padding-right:clamp(12px,3vw,48px)}section.tab .wrap{padding:0}
+.fig.wide svg{max-width:760px;margin:0 auto}
+@media(max-width:600px){.k{padding:8px 10px}.k b{font-size:20px}.k span{font-size:14px}.pflow li{padding:8px 10px;font-size:15px}.pflow li b{font-size:16px}.pflow li::before{width:34px;height:34px;font-size:13px}.pflow li{grid-template-columns:34px 1fr auto}.box label{font-size:15px}.st strong{font-size:19px}}
+.scroll{overflow-x:auto;margin:12px 0}
+table.ct{width:100%;border-collapse:collapse;font-size:17px;background:var(--bg);text-align:left}
+table.ct th,table.ct td{border:1px solid var(--line);padding:8px 10px;vertical-align:top}
+table.ct th{background:var(--paper)}
+table.ct tbody th{background:var(--bg);white-space:nowrap}
+.kw{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.kw li{border-left:5px solid var(--blue);background:var(--bg);border-radius:0 8px 8px 0;padding:6px 10px;font-size:17px}
+.kw li b{display:block;color:var(--ink)}.kw li span{color:var(--mute)}
+.kw li.r{border-left-color:var(--red)}
+.flag.ok{background:#e1f3e8;color:#1d6b3f}
+p.why{margin-top:8px}
+@media(max-width:600px){table.ct{font-size:14px}.kw li{font-size:15px}}
+</style>
+<style id="apc-tabs">
+/* Site-wide menu: all tabs visible at once, uppercase, bold, numbered, easy to tap */
+nav.tabs{position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;overflow:visible;padding:14px clamp(12px,3vw,48px);border-bottom:2px solid var(--line);counter-reset:tb;background:var(--paper,var(--bg))}
+nav.tabs button{counter-increment:tb;display:flex;align-items:center;gap:8px;text-align:left;font:800 15px/1.25 Arial,Helvetica,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-left:6px solid var(--blue,#2f6f8f);border-radius:10px;padding:12px 12px;min-height:54px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06);transition:background .15s,transform .1s}
+nav.tabs button::before{content:counter(tb,decimal-leading-zero);flex:none;font-size:13px;font-weight:800;color:var(--mute);min-width:22px}
+nav.tabs button:hover{background:var(--bluebg,#e2f0fa);transform:translateY(-1px)}
+nav.tabs button[aria-selected=true]{background:var(--red,#c0392b);border-color:var(--red,#c0392b);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+nav.tabs button[aria-selected=true]::before{color:#fff}
+nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
+@media(max-width:600px){nav.tabs{grid-template-columns:1fr 1fr;gap:6px;padding:10px 10px}nav.tabs button{font-size:13px;padding:10px 8px;min-height:52px;border-left-width:5px}nav.tabs button::before{font-size:11px;min-width:18px}}
+<style>
+/* M&E page extras (same as mep-services/) */
+:root{--amber:#b45f06;--amberbg:#fdf0dc;--ok:#1d6b3f;--okbg:#e1f3e8;--redbg:#fde5e5}
+.sysg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin-top:12px}
+.sys{display:flex;flex-direction:column;gap:6px;border:2px solid var(--line);border-top:6px solid var(--c,var(--blue));border-radius:10px;padding:12px 14px;background:var(--bg)}
+.sys h3{font-size:19px;margin:0;text-transform:uppercase;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.sys h3 svg{width:30px;height:30px;flex:none}
+.sys span{font-size:16px;color:var(--mute)}
+.sys .pg{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.sys .pg a{font:700 14px Arial,sans-serif;padding:6px 10px;border-radius:8px;background:var(--paper);border:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:36px;display:inline-flex;align-items:center}
+.sys .pg a:hover{border-color:var(--c,var(--blue));color:var(--c,var(--blue))}
+.rule{border-left:6px solid var(--red);background:var(--redbg);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:18px}
+.rule.a{border-left-color:var(--amber);background:var(--amberbg)}.rule.b{border-left-color:var(--blue);background:var(--bluebg)}
+.calc{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:12px}
+@media(max-width:900px){.calc{grid-template-columns:1fr}}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.seg button{flex:1 1 auto;font:700 15px Arial,sans-serif;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:bold;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.mid{background:var(--amberbg);color:var(--amber)}.pill.bad{background:var(--redbg);color:var(--red)}
+.pipe{display:inline-block;width:34px;height:10px;border-radius:5px;vertical-align:middle;margin-right:6px}
+.quiz{max-width:850px}
+.q{font-size:22px;font-weight:bold;margin:6px 0 12px}
+.opt{display:block;width:100%;text-align:left;font:18px Arial,sans-serif;padding:12px 16px;margin:8px 0;min-height:48px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.fb{margin-top:10px;padding:12px;border-radius:8px;background:var(--paper);font-size:17px}
+#qNext{font:700 17px Arial,sans-serif;min-height:48px;padding:8px 18px;border:0;border-radius:8px;background:var(--ink);color:#fff;cursor:pointer;margin-top:12px}
+@media(max-width:600px){.fig.wide{overflow-x:auto}.fig.wide svg{min-width:640px;max-width:none}.sys h3{font-size:16px}.sys span{font-size:14px}.rule{font-size:15px}.q{font-size:18px}.opt{font-size:16px}}
+</style>
+<style>.eq{font:700 18px/1.5 "Courier New",monospace;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0;overflow-x:auto}@media(max-width:600px){.eq{font-size:15px}}</style>
+<script>window.__apcH0=location.hash</script>
+<link rel="stylesheet" href="../apc.css">
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>VRV / VRF systems: inverter air conditioning, piping, testing</h1>
+  <p>Variable refrigerant flow air conditioning: how it works, heat pump vs heat recovery, indoor unit types, compressor redundancy, piping limits, and brazing, pressure and vacuum tests before charging.</p>
+  <div class="chips"><span class="chip">VRV = Daikin trademark · VRF = generic</span><span class="chip">Multi-inverter: 67 % backup</span><span class="chip">N₂ purge while brazing</span><span class="chip">Pressure hold 12 h</span><span class="chip">Vacuum 500 µm Hg · 12 h</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Overview: <a href="../mep-services/" target="_blank" rel="noopener noreferrer">M&amp;E building services</a>. Sister pages: <a href="../mep-hvac-plant/" target="_blank" rel="noopener noreferrer">HVAC plant and space planning</a>, <a href="../m_hvac_design/" target="_blank" rel="noopener noreferrer">HVAC design</a>, <a href="../m_hvac_terminology/" target="_blank" rel="noopener noreferrer">HVAC terminology</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="overview" aria-selected="true">Overview and key numbers</button>
+ <button role="tab" data-tab="process" aria-selected="false">Design and install procedure</button>
+ <button role="tab" data-tab="principles" aria-selected="false">How VRF works</button>
+ <button role="tab" data-tab="units" aria-selected="false">Indoor units and zoning</button>
+ <button role="tab" data-tab="compressors" aria-selected="false">Three compressor set-ups</button>
+ <button role="tab" data-tab="sizer" aria-selected="false">Capacity and backup sizer</button>
+ <button role="tab" data-tab="piping" aria-selected="false">Piping and limits</button>
+ <button role="tab" data-tab="install" aria-selected="false">Brazing, pressure, vacuum</button>
+ <button role="tab" data-tab="codes" aria-selected="false">Codes and sources</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<!-- 01 OVERVIEW -->
+<section class="tab on" id="overview" role="tabpanel">
+ <div class="wrap">
+  <h2>VRF at a glance</h2>
+  <p class="lead">One outdoor unit, many indoor units, copper pipes between. Inverter speed control gives each room exactly what it needs.</p>
+  <div class="kgrid">
+   <div class="k"><b>1980s</b><span>VRV by Daikin</span><i>Trademark · others say VRF</i></div>
+   <div class="k"><b>2</b><span>System types</span><i>Heat pump · heat recovery</i></div>
+   <div class="k"><b>67 %</b><span>Capacity left</span><i>Multi-inverter, one compressor down</i></div>
+   <div class="k"><b>21 / 10</b><span>kg/cm² test</span><i>High / low side, spec <span class="flag">Verify</span></i></div>
+   <div class="k"><b>12 h</b><span>Pressure hold</span><i>No drop allowed</i></div>
+   <div class="k"><b>500 µm</b><span>Vacuum Hg</span><i>Hold 12 h · ambient ≥ 16 °C</i></div>
+   <div class="k"><b>≥ 4 m³/h</b><span>Vacuum pump</span><i>Systems ≤ 15 TR</i></div>
+   <div class="k"><b>N₂</b><span>While brazing</span><i>No oxide scale in pipes</i></div>
+  </div>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 300" role="img" aria-label="Outdoor unit on the roof connected by liquid and gas copper pipes through refnet joints to a cassette, a wall unit and a ducted unit on different floors">
+    <rect width="760" height="300" fill="#f8fafc" rx="8"/>
+    <rect x="160" y="70" width="440" height="210" fill="#fff" stroke="#14181f" stroke-width="2.5"/>
+    <g stroke="#d5dbe2"><line x1="160" y1="140" x2="600" y2="140"/><line x1="160" y1="210" x2="600" y2="210"/></g>
+    <rect x="200" y="20" width="90" height="50" rx="4" fill="#e2f0fa" stroke="#2f6f8f" stroke-width="2"/><circle cx="245" cy="45" r="16" fill="none" stroke="#2f6f8f" stroke-width="2"/><text x="245" y="14" font-size="12" font-weight="bold" text-anchor="middle">Outdoor unit</text>
+    <path d="M280 70 V250" stroke="#c8191e" stroke-width="4"/><path d="M290 70 V250" stroke="#2f6f8f" stroke-width="3"/>
+    <g stroke-width="3" fill="none"><path d="M280 105 H420" stroke="#c8191e"/><path d="M290 112 H420" stroke="#2f6f8f"/><path d="M280 175 H460" stroke="#c8191e"/><path d="M290 182 H460" stroke="#2f6f8f"/><path d="M280 245 H380" stroke="#c8191e"/><path d="M290 252 H380" stroke="#2f6f8f"/></g>
+    <g fill="#14181f"><circle cx="285" cy="108" r="5"/><circle cx="285" cy="178" r="5"/></g>
+    <rect x="420" y="96" width="80" height="22" rx="3" fill="#e1f3e8" stroke="#1d6b3f" stroke-width="2"/><text x="460" y="134" font-size="11" text-anchor="middle" class="sl">4-way cassette</text>
+    <rect x="460" y="150" width="90" height="26" rx="10" fill="#e1f3e8" stroke="#1d6b3f" stroke-width="2"/><text x="505" y="200" font-size="11" text-anchor="middle" class="sl">wall unit</text>
+    <rect x="380" y="232" width="110" height="26" rx="3" fill="#e1f3e8" stroke="#1d6b3f" stroke-width="2"/><text x="435" y="275" font-size="11" text-anchor="middle" class="sl">slim ducted unit</text>
+    <g font-size="12" class="sl"><text x="620" y="100">red = liquid line</text><text x="620" y="118">blue = gas line</text><text x="620" y="150">● refnet Y-joint</text><text x="20" y="170">one pipe pair</text><text x="20" y="186">serves many rooms</text></g>
+   </svg>
+   <figcaption>VRF network. Schematic, not to scale.</figcaption>
+  </figure>
+  <div class="sysg">
+   <div class="sys" style="--c:#1d6b3f"><h3>Zoning</h3><span>Each room its own setpoint</span></div>
+   <div class="sys" style="--c:#2f6f8f"><h3>Efficiency</h3><span>Inverter matches part load · no on/off cycling</span></div>
+   <div class="sys" style="--c:#b45f06"><h3>Compact</h3><span>Units fit a service lift · no big ducts or risers</span></div>
+   <div class="sys" style="--c:#6b4c9a"><h3>Quiet, low upkeep</h3><span>Soft starts · fewer moving parts than chillers</span></div>
+  </div>
+ </div>
+</section>
+
+<!-- 02 PROCESS -->
+<section class="tab" id="process" role="tabpanel">
+ <div class="wrap">
+  <h2>Design and install procedure</h2>
+  <p class="lead">Size, choose, route, then test before a gram of refrigerant goes in.</p>
+  <ol class="pflow">
+   <li><b>Load + zones</b><span>Room loads · group zones per outdoor unit</span><a data-go="sizer" href="#sizer">06 ›</a></li>
+   <li><b>System type</b><span>Heat pump or heat recovery</span><a data-go="principles" href="#principles">03 ›</a></li>
+   <li><b>Indoor units</b><span>Cassette, wall, ducted per room type</span><a data-go="units" href="#units">04 ›</a></li>
+   <li><b>Outdoor unit</b><span>Compressor set-up for the backup needed</span><a data-go="compressors" href="#compressors">05 ›</a></li>
+   <li><b>Refrigerant check</b><span>Charge ÷ smallest room volume ≤ limit</span><a data-go="sizer" href="#sizer">06 ›</a></li>
+   <li><b>Pipe route</b><span>Lengths, heights, refnets, headers</span><a data-go="piping" href="#piping">07 ›</a></li>
+   <li><b>Braze with N₂</b><span>Valves with Schrader ports at each branch</span><a data-go="install" href="#install">08 ›</a></li>
+   <li><b>Pressure + vacuum</b><span>12 h hold · 500 µm 12 h</span><a data-go="install" href="#install">08 ›</a></li>
+   <li><b>Commission</b><span>Maker's engineer: addresses, trial run, training</span><a data-go="install" href="#install">08 ›</a></li>
+  </ol>
+ </div>
+</section>
+
+<!-- 03 PRINCIPLES -->
+<section class="tab" id="principles" role="tabpanel">
+ <div class="wrap">
+  <h2>How VRF works</h2>
+  <p class="lead">Same technology, two names. The inverter changes compressor speed, so refrigerant flow follows the load.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 260" role="img" aria-label="Left: heat pump, all indoor units in the same mode. Right: heat recovery, some rooms cooling and some heating with a branch selector box moving heat between them">
+    <rect width="760" height="260" fill="#f8fafc" rx="8"/><g id="hpChart"></g>
+   </svg>
+   <figcaption>Heat pump vs heat recovery. Blue = cooling room, red = heating room.</figcaption>
+  </figure>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Mode</th><th>Expansion valve at</th><th>Liquid line</th><th>Gas line</th></tr></thead>
+   <tbody>
+    <tr><th>Cooling</th><td>Indoor unit (EEV)</td><td>High-pressure subcooled liquid from the outdoor condenser</td><td>Low-pressure vapour back to the compressor</td></tr>
+    <tr><th>Heating</th><td>Outdoor unit</td><td>Liquid from the indoor coils (now condensers)</td><td>Hot gas to the indoor units</td></tr>
+   </tbody>
+  </table></div>
+  <figure class="fig">
+   <svg viewBox="0 0 520 200" role="img" aria-label="Room temperature over time: on/off unit swings around the setpoint, inverter unit stays close to it">
+    <rect width="520" height="200" fill="#f8fafc" rx="8"/>
+    <line x1="40" y1="100" x2="500" y2="100" stroke="#56606d" stroke-dasharray="4 4"/><text x="44" y="92" font-size="11" class="sl">setpoint</text>
+    <polyline points="40,60 90,140 140,60 190,140 240,60 290,140 340,60 390,140 440,60 490,140" fill="none" stroke="#c8191e" stroke-width="2.5"/>
+    <path d="M40 60 Q120 110 200 102 T500 100" fill="none" stroke="#1d6b3f" stroke-width="3"/>
+    <g font-size="12" class="sl"><text x="40" y="180" fill="#c8191e">on/off: hunting ±2 K</text><text x="300" y="180" fill="#1d6b3f">inverter: steady</text></g>
+   </svg>
+   <figcaption>Inverter vs on/off control. Illustrative.</figcaption>
+  </figure>
+ </div>
+</section>
+
+<!-- 04 UNITS -->
+<section class="tab" id="units" role="tabpanel">
+ <div class="wrap">
+  <h2>Indoor units and zoning</h2>
+  <p class="lead">Pick the unit to suit the room. One floor can mix all three.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 260" role="img" aria-label="Floor plan with 15 zones: cassettes in the open-plan office and meeting room, wall units in perimeter cellular offices, ducted units in the reception and corridor">
+    <rect width="760" height="260" fill="#f8fafc" rx="8"/><g id="zonePlan"></g>
+   </svg>
+   <figcaption>Sample 15-zone office floor. Green square = cassette, green bar = wall unit, dashed = ducted unit.</figcaption>
+  </figure>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Unit</th><th>Where</th><th>Why</th></tr></thead>
+   <tbody>
+    <tr><th>4-way cassette</th><td>Open offices, meeting halls</td><td>360° throw, centred in the ceiling</td></tr>
+    <tr><th>High-wall</th><td>Cellular offices, managers' rooms</td><td>Cheap, quiet, no ceiling needed</td></tr>
+    <tr><th>Slim ducted</th><td>Hotel rooms, reception, corridors</td><td>Hidden above a bulkhead, only grilles show</td></tr>
+   </tbody>
+  </table></div>
+  <ul class="kw"><li>Condensate drain + pump if no fall</li><li>Access panel ≥ 450 × 450 mm under each unit <span class="flag">Verify</span> maker</li><li>Fresh air via a separate unit or heat-recovery ventilator</li></ul>
+ </div>
+</section>
+
+<!-- 05 COMPRESSORS -->
+<section class="tab" id="compressors" role="tabpanel">
+ <div class="wrap">
+  <h2>Three compressor set-ups</h2>
+  <p class="lead">More inverter compressors mean more backup and better part-load efficiency.</p>
+  <div class="sysg">
+   <div class="sys" style="--c:#c8191e"><h3>1 · Single inverter</h3><span>One large inverter compressor</span><span class="pill bad">0 % backup</span><span>Simple · all wear on one unit</span></div>
+   <div class="sys" style="--c:#b45f06"><h3>2 · Inverter + fixed</h3><span>Inverter ramps up, fixed speed cuts in at full load</span><span class="pill mid">≈ 50 % backup</span><span>Step changes · higher start current</span></div>
+   <div class="sys" style="--c:#1d6b3f"><h3>3 · Multi-inverter</h3><span>Two or more inverter compressors share the load</span><span class="pill ok">67 % backup</span><span>Rotated starts · even run hours · best part load</span></div>
+  </div>
+  <div class="rule b"><b>Critical buildings</b> (offices, server rooms, hotels): choose multi-inverter. A failed compressor can be isolated with its service valves while the others keep cooling.</div>
+ </div>
+</section>
+
+<!-- 06 SIZER -->
+<section class="tab" id="sizer" role="tabpanel">
+ <div class="wrap">
+  <h2>Capacity and backup sizer</h2>
+  <p class="lead">Check capacity, what is left after a compressor fault, the indoor-to-outdoor ratio and the refrigerant limit for the smallest room.</p>
+  <div class="calc">
+   <figure class="fig" style="margin:0"><svg id="svV" viewBox="0 0 420 300" role="img" aria-label="Compressors running and capacity available"></svg><figcaption>Compressors: green = running, red = failed.</figcaption></figure>
+   <div>
+    <div class="box"><label for="cHP">Outdoor unit size <output id="oHP">20 HP</output></label><input type="range" id="cHP" min="4" max="60" step="2" value="20"></div>
+    <div class="box"><label for="cIdu">Indoor units total <output id="oIdu">24 HP</output></label><input type="range" id="cIdu" min="2" max="80" step="1" value="24"></div>
+    <div class="box"><label for="cType">Compressor set-up</label><select id="cType"><option value="multi">Multi-inverter</option><option value="fixed">Inverter + fixed</option><option value="single">Single inverter</option></select></div>
+    <div class="box"><label>Fault</label><div class="seg" id="cMode"><button data-v="ok" aria-pressed="true">All running</button><button data-v="fail" aria-pressed="false">One compressor fails</button></div></div>
+    <div class="box"><label for="cRoom">Smallest room served <output id="oRoom">30 m³</output></label><input type="range" id="cRoom" min="10" max="200" step="5" value="30"></div>
+    <div class="box"><label for="cPipe">Total liquid pipe length <output id="oPipe">150 m</output></label><input type="range" id="cPipe" min="20" max="600" step="10" value="150"></div>
+    <div class="stats" id="vStats"></div>
+    <ul class="checks" id="vChecks"></ul>
+   </div>
+  </div>
+  <p class="why">1 HP ≈ 2.8 kW cooling (approx.). Charge ≈ 0.4 kg/HP factory + 0.12 kg per m of liquid pipe (average); limit 0.44 kg/m³ for R410A (ISO 5149 / EN 378). All are planning values <span class="flag">Verify</span> with the maker's data and the refrigerant used (R32 limits differ).</p>
+ </div>
+</section>
+
+<!-- 07 PIPING -->
+<section class="tab" id="piping" role="tabpanel">
+ <div class="wrap">
+  <h2>Piping and limits</h2>
+  <p class="lead">Check the maker's limits for length and height before fixing shaft and unit positions.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 270" role="img" aria-label="Section with outdoor unit on the roof, indoor units on several floors, dimensions for height difference outdoor to indoor, indoor to indoor, farthest equivalent length and first branch to farthest unit">
+    <rect width="760" height="270" fill="#f8fafc" rx="8"/>
+    <rect x="80" y="20" width="80" height="40" rx="4" fill="#e2f0fa" stroke="#2f6f8f" stroke-width="2"/><text x="120" y="45" font-size="11" text-anchor="middle">ODU</text>
+    <path d="M150 60 V230 H600" stroke="#c8191e" stroke-width="3" fill="none"/>
+    <g stroke="#c8191e" stroke-width="2.5"><path d="M150 110 H400"/><path d="M400 230 V200"/><path d="M600 230 V200"/><path d="M250 110 V80"/></g>
+    <g fill="#e1f3e8" stroke="#1d6b3f" stroke-width="2"><rect x="370" y="100" width="60" height="18"/><rect x="225" y="70" width="50" height="16"/><rect x="370" y="190" width="60" height="16"/><rect x="570" y="190" width="60" height="16"/></g>
+    <g fill="#14181f"><circle cx="150" cy="110" r="5"/><circle cx="250" cy="110" r="5"/><circle cx="400" cy="230" r="5"/></g>
+    <g stroke="#56606d" stroke-width="1.5"><line x1="40" y1="40" x2="40" y2="198"/><line x1="680" y1="78" x2="680" y2="198"/></g>
+    <g font-size="12" class="sl"><text x="46" y="120">H1 ODU ↔ IDU</text><text x="674" y="140" text-anchor="end">H2 IDU ↔ IDU</text><text x="420" y="250">L farthest equivalent length</text><text x="160" y="150">● refnet joints</text><text x="460" y="96">first branch → farthest unit</text></g>
+   </svg>
+   <figcaption>Limits to check. Values depend on the model <span class="flag">Verify</span> with the maker's data book.</figcaption>
+  </figure>
+  <ul class="checks">
+   <li class="wn">! Height ODU ↔ IDU and IDU ↔ IDU: oil return limit</li>
+   <li class="wn">! Farthest equivalent length, and first branch to farthest unit</li>
+   <li class="ok">✓ Refnet Y-joints and headers of the same make · less copper, fewer joints, less charge</li>
+   <li class="ok">✓ Insulate both lines · support at maker spacing · sleeves through walls, fire-stopped</li>
+   <li class="ok">✓ Outdoor units fit the service lift: no crane permit needed</li>
+  </ul>
+ </div>
+</section>
+
+<!-- 08 INSTALL -->
+<section class="tab" id="install" role="tabpanel">
+ <div class="wrap">
+  <h2>Brazing, pressure, vacuum</h2>
+  <p class="lead">Dry, clean, tight. Skip a step and the expansion valves clog.</p>
+  <ol class="pflow">
+   <li><b>Braze with N₂</b><span>Dry nitrogen flowing through the pipe at low pressure · no black oxide scale</span></li>
+   <li><b>Service valves</b><span>Ball valves with Schrader ports at each indoor unit and branch</span></li>
+   <li><b>Pressure test</b><span>N₂ · high side 21 kg/cm², low side 10 kg/cm² · hold 12 h, no drop <span class="flag">Verify</span></span></li>
+   <li><b>Vacuum</b><span>Ambient ≥ 16 °C · pump ≥ 4 m³/h (≤ 15 TR) · 500 µm Hg · hold 12 h</span></li>
+   <li><b>Charge</b><span>Weigh in the extra charge for the pipe length · record on the unit</span></li>
+   <li><b>Commission</b><span>Maker's engineer: addressing, trial run, training</span></li>
+  </ol>
+  <figure class="fig">
+   <svg viewBox="0 0 520 200" role="img" aria-label="Vacuum gauge reading over time: falls to 500 microns, then holds flat for 12 hours">
+    <rect width="520" height="200" fill="#f8fafc" rx="8"/>
+    <line x1="50" y1="20" x2="50" y2="170" stroke="#14181f"/><line x1="50" y1="170" x2="500" y2="170" stroke="#14181f"/>
+    <path d="M50 30 C90 120 120 150 160 150 H490" fill="none" stroke="#2f6f8f" stroke-width="3"/><path d="M160 150 C250 145 350 120 490 90" fill="none" stroke="#c8191e" stroke-width="2" stroke-dasharray="5 4"/>
+    <line x1="50" y1="150" x2="500" y2="150" stroke="#1d6b3f" stroke-dasharray="2 3"/>
+    <g font-size="12" class="sl"><text x="56" y="146">500 µm</text><text x="170" y="190">hold 12 h →</text><text x="330" y="102" fill="#c8191e">rising = leak or moisture</text><text x="330" y="140" fill="#2f6f8f">flat = pass</text></g>
+   </svg>
+   <figcaption>Vacuum hold test. Illustrative.</figcaption>
+  </figure>
+  <div class="rule"><b>Why N₂:</b> without it, copper oxide flakes off inside. With POE/PVE oil it blocks the tiny EEV orifices and the compressor seizes.</div>
+  <div class="rule a"><b>Check the test pressure:</b> R410A and R32 makers usually ask for ≈ 4.0 MPa (≈ 41 kg/cm²) on the high side. The spec's 21 kg/cm² may be for older refrigerants <span class="flag">Verify</span>.</div>
+ </div>
+</section>
+
+<!-- 09 CODES -->
+<section class="tab" id="codes" role="tabpanel">
+ <div class="wrap">
+  <h2>Codes and sources</h2>
+  <p class="lead">Vietnamese codes plus the refrigerant safety standards used for VRF.</p>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Code</th><th>Covers</th><th>Status</th></tr></thead>
+   <tbody>
+    <tr><th>TCVN 5687:2024</th><td>Ventilation and air conditioning: design</td><td><span class="flag ok">Current</span></td></tr>
+    <tr><th>QCVN 06:2022/BXD + Amd. 1:2023</th><td>Fire stopping of pipe sleeves, shafts</td><td><span class="flag ok">Current</span></td></tr>
+    <tr><th>QCVN 09:2017/BXD</th><td>Energy efficiency (AC equipment)</td><td><span class="flag">Verify</span> for a newer edition</td></tr>
+    <tr><th>TCVN 6104 (ISO 5149)</th><td>Refrigerating systems: safety, charge limits</td><td><span class="flag">Verify</span> edition</td></tr>
+    <tr><th>Decree 06/2022/NĐ-CP</th><td>Ozone layer and controlled refrigerants (HFC phase-down)</td><td><span class="flag">Verify</span></td></tr>
+    <tr><th>EN 378 · ASHRAE 15</th><td>Refrigerant safety (reference)</td><td>Foreign</td></tr>
+   </tbody>
+  </table></div>
+  <p class="src">Source: owner's VRF/VRV design and installation specification. Items marked <span class="flag">Verify</span> are not yet checked against the official text.</p>
+  <p class="why">More: <a href="../mep-hvac-plant/">HVAC plant</a> · <a href="../m_hvac_design/">HVAC design</a> · <a href="../m_hvac_terminology/">HVAC terminology</a>.</p>
+ </div>
+</section>
+
+<!-- 10 QUIZ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="wrap">
+  <h2>Self-test</h2>
+  <p class="lead">Six quick questions on VRF design and testing.</p>
+  <div class="quiz">
+   <div class="cap" id="qCount">Question 1 of 6</div>
+   <div class="q" id="qText"></div>
+   <div id="qOpts"></div>
+   <div id="qFeedback"></div>
+   <button type="button" id="qNext" hidden>Next question</button>
+  </div>
+ </div>
+</section>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap"><p style="margin:0"><b>Sources.</b> VRF/VRV design and installation specification (owner's brief), TCVN 5687:2024, ISO 5149. Items marked <span class="flag">Verify</span> are not yet checked against the official text.</p></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const stat=(l,v)=>`<div class="st"><small>${l}</small><strong>${v}</strong></div>`;
+const chk=(ul,list)=>{$(ul).innerHTML=list.map(([t,x])=>`<li class="${t}">${t==='ok'?'✓':t==='bad'?'✗':'!'} ${x}</li>`).join('')};
+
+const NAMES=[...document.querySelectorAll('nav.tabs button')].map(b=>b.dataset.tab);
+function show(id){if(!NAMES.includes(id))id=NAMES[0];document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector('nav.tabs button[data-tab="'+a.dataset.go+'"]');if(t){t.click();const s=$(a.dataset.go);const h=s.querySelector('.apchead')||s;scrollTo({top:h.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})}}));
+const tt=$('toTop');addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+
+
+/* heat pump vs heat recovery */
+(function(){let s='';const room=(x,y,c,t)=>`<rect x="${x}" y="${y}" width="70" height="40" rx="4" fill="${c==='h'?'#fde5e5':'#e2f0fa'}" stroke="${c==='h'?'#c8191e':'#2f6f8f'}" stroke-width="2"/><text x="${x+35}" y="${y+25}" font-size="11" text-anchor="middle">${t}</text>`;
+ [[20,'1 · Heat pump',['c','c','c'],0],[400,'2 · Heat recovery',['c','h','c'],1]].forEach(([x,n,R,hr])=>{
+  s+=`<text x="${x+170}" y="26" font-size="14" font-weight="bold" text-anchor="middle">${n}</text><rect x="${x+20}" y="50" width="80" height="50" rx="4" fill="#fff" stroke="#14181f" stroke-width="2"/><text x="${x+60}" y="80" font-size="11" text-anchor="middle">ODU</text>`;
+  if(hr)s+=`<rect x="${x+130}" y="120" width="70" height="30" rx="4" fill="#fdf0dc" stroke="#b45f06" stroke-width="2"/><text x="${x+165}" y="139" font-size="10" text-anchor="middle">BS box</text>`;
+  R.forEach((c,i)=>{const rx=x+20+i*110,ry=190;s+=room(rx,ry,c,c==='h'?'heating':'cooling');s+=`<path d="M${x+60} 100 V${hr?135:170} ${hr?'H'+(x+130):''}" stroke="#56606d" stroke-width="2" fill="none"/>`;s+=`<path d="M${hr?x+165:x+60} ${hr?150:170} V170 H${rx+35} V${ry}" stroke="#56606d" stroke-width="2" fill="none"/>`});
+  s+=`<text x="${x+170}" y="250" font-size="11" text-anchor="middle" fill="#56606d">${hr?'heat from cooled rooms warms the others':'all rooms cool, or all rooms heat'}</text>`});
+ $('hpChart').innerHTML=s})();
+/* zone plan */
+(function(){let s='<rect x="20" y="20" width="720" height="220" fill="#fff" stroke="#14181f" stroke-width="2.5"/>';
+ const cells=[[20,20,120,70],[140,20,120,70],[260,20,120,70],[380,20,120,70],[500,20,120,70],[620,20,120,70]];
+ cells.forEach(([x,y,w,h],i)=>{s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#9aa5b1"/><rect x="${x+20}" y="${y+6}" width="80" height="8" rx="4" fill="#1d6b3f"/><text x="${x+60}" y="${y+48}" font-size="10" text-anchor="middle" class="sl">office ${i+1}</text>`});
+ s+=`<rect x="20" y="90" width="720" height="30" fill="#f4f6f8" stroke="#9aa5b1"/><g fill="none" stroke="#1d6b3f" stroke-dasharray="4 3" stroke-width="2"><rect x="60" y="96" width="70" height="18"/><rect x="330" y="96" width="70" height="18"/><rect x="600" y="96" width="70" height="18"/></g><text x="180" y="110" font-size="10" class="sl">corridor (ducted)</text>`;
+ s+=`<rect x="20" y="120" width="480" height="120" fill="none" stroke="#9aa5b1"/><text x="260" y="232" font-size="11" text-anchor="middle" class="sl">open-plan office</text>`;
+ for(let i=0;i<4;i++)s+=`<rect x="${70+i*110}" y="160" width="30" height="30" fill="#e1f3e8" stroke="#1d6b3f" stroke-width="2"/>`;
+ s+=`<rect x="500" y="120" width="120" height="120" fill="none" stroke="#9aa5b1"/><rect x="545" y="165" width="30" height="30" fill="#e1f3e8" stroke="#1d6b3f" stroke-width="2"/><text x="560" y="230" font-size="10" text-anchor="middle" class="sl">meeting</text>`;
+ s+=`<rect x="620" y="120" width="120" height="120" fill="none" stroke="#9aa5b1"/><rect x="645" y="160" width="70" height="18" fill="none" stroke="#1d6b3f" stroke-dasharray="4 3" stroke-width="2"/><text x="680" y="230" font-size="10" text-anchor="middle" class="sl">reception</text>`;
+ $('zonePlan').innerHTML=s})();
+/* sizer */
+let mode='ok';
+function vrf(){const hp=+$('cHP').value,idu=+$('cIdu').value,t=$('cType').value,V=+$('cRoom').value,Lp=+$('cPipe').value;
+ $('oHP').textContent=hp+' HP';$('oIdu').textContent=idu+' HP';$('oRoom').textContent=V+' m³';$('oPipe').textContent=Lp+' m';
+ const n={multi:3,fixed:2,single:1}[t],left={multi:67,fixed:50,single:0}[t],pct=mode==='fail'?left:100,ratio=idu/hp*100,kg=hp*0.4+Lp*0.12,conc=kg/V;
+ $('vStats').innerHTML=stat('Capacity',f0(hp*2.8)+' kW')+stat('Available',pct+' %')+stat('Connection ratio',f0(ratio)+' %')+stat('Charge ≈',kg.toFixed(1)+' kg')+stat('kg per m³',conc.toFixed(2));
+ chk('vChecks',[pct===0?['bad','No backup: whole system stops']:pct<100?['wn',`Backup running at ${pct} %`]:['ok','All compressors running'],ratio<50||ratio>130?['bad',`Connection ratio ${f0(ratio)} % outside 50–130 %`]:['ok',`Connection ratio ${f0(ratio)} % within 50–130 %`],conc>0.44?['bad',`${conc.toFixed(2)} kg/m³ &gt; 0.44: split the system, add leak detection or ventilation`]:['ok',`${conc.toFixed(2)} kg/m³ ≤ 0.44 (R410A)`]]);
+ let s='<rect width="420" height="300" fill="#fbfcfd"/>';const w=Math.min(110,320/n);
+ for(let i=0;i<n;i++){const failed=mode==='fail'&&i===0,x=30+i*(w+20);s+=`<rect x="${x}" y="50" width="${w}" height="120" rx="10" fill="${failed?'#fde5e5':'#e1f3e8'}" stroke="${failed?'#c8191e':'#1d6b3f'}" stroke-width="3"/><text x="${x+w/2}" y="115" font-size="13" font-weight="bold" text-anchor="middle">${t==='fixed'&&i===1?'fixed':'inverter'}</text><text x="${x+w/2}" y="190" font-size="12" text-anchor="middle" class="sl">${failed?'✗ failed':'✓ running'}</text>`}
+ s+=`<rect x="30" y="220" width="360" height="26" fill="#eef1f4"/><rect x="30" y="220" width="${3.6*pct}" height="26" fill="${pct===0?'#c8191e':pct<100?'#b45f06':'#1d6b3f'}"/><text x="30" y="272" font-size="15" font-weight="bold">${pct} % capacity available</text>`;
+ $('svV').innerHTML=s}
+['cHP','cIdu','cType','cRoom','cPipe'].forEach(i=>$(i).addEventListener('input',vrf));
+$('cMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('cMode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));mode=b.dataset.v;vrf()});vrf();
+const QA=[
+ {q:'Who registered "VRV" as a trademark in the 1980s?',o:['Mitsubishi','Daikin','Carrier','LG'],a:1,x:'Daikin; other makers use the generic term VRF.'},
+ {q:'Which system can heat some rooms while cooling others?',o:['Heat pump','Heat recovery','Split unit','Chiller'],a:1,x:'Heat recovery moves heat from cooled rooms to heated ones.'},
+ {q:'Multi-inverter outdoor unit, one compressor fails. Capacity left?',o:['0 %','33 %','50 %','67 %'],a:3,x:'About 67 % stays available.'},
+ {q:'What must flow through the pipe while brazing?',o:['Air','Dry nitrogen','Refrigerant','Water'],a:1,x:'Dry N₂ stops copper oxide scale forming inside.'},
+ {q:'Vacuum level and hold before charging?',o:['5,000 µm, 1 h','1,000 µm, 4 h','500 µm, 12 h','50 µm, 30 min'],a:2,x:'500 µm Hg held for 12 hours, ambient ≥ 16 °C.'},
+ {q:'Why check charge per m³ of the smallest room?',o:['Noise','A leak could reach a harmful concentration','Condensate','Cost'],a:1,x:'If all refrigerant leaks into the smallest room it must stay below the safety limit.'}
+];
+let cur=0,score=0;
+function renderQ(){const q=QA[cur];$('qCount').textContent=`Question ${cur+1} of ${QA.length}`;$('qText').textContent=q.q;$('qFeedback').innerHTML='';$('qNext').hidden=true;
+ $('qOpts').innerHTML=q.o.map((t,i)=>`<button type="button" class="opt" data-i="${i}">${t}</button>`).join('')}
+$('qOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.i,q=QA[cur];
+ $('qOpts').querySelectorAll('button').forEach((x,j)=>{x.disabled=true;if(j===q.a)x.classList.add('right')});
+ if(i!==q.a)b.classList.add('wrong');else score++;
+ $('qFeedback').innerHTML=`<div class="fb"><b>${i===q.a?'Correct.':'Not quite.'}</b> ${q.x}</div>`;
+ $('qNext').textContent=cur<QA.length-1?'Next question':'See score';$('qNext').hidden=false});
+$('qNext').addEventListener('click',()=>{if(cur===-1){cur=0;score=0;renderQ();return}
+ if(cur<QA.length-1){cur++;renderQ();return}
+ $('qCount').textContent='Done';$('qText').textContent=`Score: ${score} / ${QA.length}`;$('qOpts').innerHTML='';$('qFeedback').innerHTML='<div class="fb">Review the tabs above, then try again.</div>';$('qNext').textContent='Restart';cur=-1});
+renderQ();
+
+show(location.hash.slice(1)||NAMES[0]);
+
+}
+</script>
+<script>function SWR(){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}})}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).catch(()=>{});SWR()</script>
+<script>/* open the first (most general) tab when no section is named in the link */
+(function(){var b=document.querySelector('nav.tabs button');if(b&&!window.__apcH0&&b.getAttribute('aria-selected')!=='true')b.click();if(!window.__apcH0&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}})()</script>
+<script src="../apc-nav.js"></script>
+</body>
+</html>
