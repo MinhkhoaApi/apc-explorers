@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Substations and switchrooms: siting, clearances, room sizes</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* One page, 11 short tabs, general to detailed. Same base styles as civil-engineering/ and flat-slab/. */
+:root{color-scheme:light;--bg:#ffffff;--paper:#f6f8fa;--ink:#14181f;--mute:#56606d;--line:#d5dbe2;--red:#c8191e;--blue:#0469a8;--bluebg:#e2f0fa}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{display:flex;flex-wrap:wrap}nav.tabs button{cursor:pointer}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+section.tab h2{margin-bottom:6px}
+.lead{max-width:80ch;color:var(--mute)}
+iframe.doc{display:block;width:100%;height:80vh;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#f8f9fa}
+p.src{font-size:.7em;font-style:italic;color:var(--mute);margin-top:10px}
+.flag{display:inline-block;font-size:14px;font-weight:bold;background:#fdf0dc;color:#b45f06;border-radius:4px;padding:0 6px;margin-left:4px}
+footer{border-top:1px solid var(--line);background:var(--paper);padding:20px 0;font-size:17px;color:var(--mute)}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+@media(max-width:600px){body{font-size:19px}h2{font-size:26px}}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:6px 0 8px}
+.k{border:2px solid var(--line);border-top:6px solid var(--red);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.k b{display:block;font-size:30px;line-height:1.1}.k span{display:block;font-size:17px}.k i{display:block;font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:14px}
+.fig{margin:0;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fbfcfd}.fig svg{width:100%;height:auto;display:block}
+.sl{font:600 14px Arial,sans-serif;fill:#14181f}
+figcaption,p.cap{font-size:.7em;font-style:italic;color:var(--mute);margin-top:6px}
+.pflow{list-style:none;counter-reset:f;margin:0;padding:0;display:grid;gap:10px}
+.pflow li{counter-increment:f;display:grid;grid-template-columns:44px 1fr auto;column-gap:12px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:17px;color:var(--mute);background:var(--bg)}
+.pflow li::before{content:counter(f,decimal-leading-zero);grid-row:span 2;width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;font:800 16px Arial;display:flex;align-items:center;justify-content:center}
+.pflow li b{color:var(--ink);font-size:19px;grid-column:2}.pflow li span{grid-column:2}.pflow li a{grid-column:3;grid-row:1/span 2;white-space:nowrap}.pflow li a{cursor:pointer;font-weight:700;margin-left:6px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px;background:var(--paper)}
+.box label{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:17px}
+.box input[type=range]{width:100%;accent-color:var(--blue)}.box select{font:inherit;font-size:17px;width:100%;padding:6px;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+button.chip{cursor:pointer;font:700 15px Arial,sans-serif;color:var(--ink)}button.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}button.chip.sm{font-size:13px;padding:2px 10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.st{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}.st small{display:block;font-size:14px;color:var(--mute)}.st strong{font-size:24px;color:var(--blue)}
+ul.checks{list-style:none;padding:0;margin:12px 0 0;font-size:17px}ul.checks li{padding:7px 10px;border-radius:8px;margin-bottom:6px}
+ul.checks li.ok{background:#e1f3e8;color:#1d6b3f}ul.checks li.bad{background:#fde5e5;color:#c8191e}ul.checks li.wn{background:#fdf0dc;color:#b45f06}
+@media(max-width:800px){.two{grid-template-columns:1fr}.k b{font-size:24px}}
+section.tab{padding-left:clamp(12px,3vw,48px);padding-right:clamp(12px,3vw,48px)}section.tab .wrap{padding:0}
+.fig.wide svg{max-width:760px;margin:0 auto}
+@media(max-width:600px){.k{padding:8px 10px}.k b{font-size:20px}.k span{font-size:14px}.pflow li{padding:8px 10px;font-size:15px}.pflow li b{font-size:16px}.pflow li::before{width:34px;height:34px;font-size:13px}.pflow li{grid-template-columns:34px 1fr auto}.box label{font-size:15px}.st strong{font-size:19px}}
+.scroll{overflow-x:auto;margin:12px 0}
+table.ct{width:100%;border-collapse:collapse;font-size:17px;background:var(--bg);text-align:left}
+table.ct th,table.ct td{border:1px solid var(--line);padding:8px 10px;vertical-align:top}
+table.ct th{background:var(--paper)}
+table.ct tbody th{background:var(--bg);white-space:nowrap}
+.kw{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.kw li{border-left:5px solid var(--blue);background:var(--bg);border-radius:0 8px 8px 0;padding:6px 10px;font-size:17px}
+.kw li b{display:block;color:var(--ink)}.kw li span{color:var(--mute)}
+.kw li.r{border-left-color:var(--red)}
+.flag.ok{background:#e1f3e8;color:#1d6b3f}
+p.why{margin-top:8px}
+@media(max-width:600px){table.ct{font-size:14px}.kw li{font-size:15px}}
+</style>
+<style id="apc-tabs">
+/* Site-wide menu: all tabs visible at once, uppercase, bold, numbered, easy to tap */
+nav.tabs{position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;overflow:visible;padding:14px clamp(12px,3vw,48px);border-bottom:2px solid var(--line);counter-reset:tb;background:var(--paper,var(--bg))}
+nav.tabs button{counter-increment:tb;display:flex;align-items:center;gap:8px;text-align:left;font:800 15px/1.25 Arial,Helvetica,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-left:6px solid var(--blue,#2f6f8f);border-radius:10px;padding:12px 12px;min-height:54px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06);transition:background .15s,transform .1s}
+nav.tabs button::before{content:counter(tb,decimal-leading-zero);flex:none;font-size:13px;font-weight:800;color:var(--mute);min-width:22px}
+nav.tabs button:hover{background:var(--bluebg,#e2f0fa);transform:translateY(-1px)}
+nav.tabs button[aria-selected=true]{background:var(--red,#c0392b);border-color:var(--red,#c0392b);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+nav.tabs button[aria-selected=true]::before{color:#fff}
+nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
+@media(max-width:600px){nav.tabs{grid-template-columns:1fr 1fr;gap:6px;padding:10px 10px}nav.tabs button{font-size:13px;padding:10px 8px;min-height:52px;border-left-width:5px}nav.tabs button::before{font-size:11px;min-width:18px}}
+<style>
+/* M&E page extras (same as mep-services/) */
+:root{--amber:#b45f06;--amberbg:#fdf0dc;--ok:#1d6b3f;--okbg:#e1f3e8;--redbg:#fde5e5}
+.sysg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin-top:12px}
+.sys{display:flex;flex-direction:column;gap:6px;border:2px solid var(--line);border-top:6px solid var(--c,var(--blue));border-radius:10px;padding:12px 14px;background:var(--bg)}
+.sys h3{font-size:19px;margin:0;text-transform:uppercase;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.sys h3 svg{width:30px;height:30px;flex:none}
+.sys span{font-size:16px;color:var(--mute)}
+.sys .pg{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.sys .pg a{font:700 14px Arial,sans-serif;padding:6px 10px;border-radius:8px;background:var(--paper);border:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:36px;display:inline-flex;align-items:center}
+.sys .pg a:hover{border-color:var(--c,var(--blue));color:var(--c,var(--blue))}
+.rule{border-left:6px solid var(--red);background:var(--redbg);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:18px}
+.rule.a{border-left-color:var(--amber);background:var(--amberbg)}.rule.b{border-left-color:var(--blue);background:var(--bluebg)}
+.calc{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:12px}
+@media(max-width:900px){.calc{grid-template-columns:1fr}}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.seg button{flex:1 1 auto;font:700 15px Arial,sans-serif;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:bold;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.mid{background:var(--amberbg);color:var(--amber)}.pill.bad{background:var(--redbg);color:var(--red)}
+.pipe{display:inline-block;width:34px;height:10px;border-radius:5px;vertical-align:middle;margin-right:6px}
+.quiz{max-width:850px}
+.q{font-size:22px;font-weight:bold;margin:6px 0 12px}
+.opt{display:block;width:100%;text-align:left;font:18px Arial,sans-serif;padding:12px 16px;margin:8px 0;min-height:48px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.fb{margin-top:10px;padding:12px;border-radius:8px;background:var(--paper);font-size:17px}
+#qNext{font:700 17px Arial,sans-serif;min-height:48px;padding:8px 18px;border:0;border-radius:8px;background:var(--ink);color:#fff;cursor:pointer;margin-top:12px}
+@media(max-width:600px){.fig.wide{overflow-x:auto}.fig.wide svg{min-width:640px;max-width:none}.sys h3{font-size:16px}.sys span{font-size:14px}.rule{font-size:15px}.q{font-size:18px}.opt{font-size:16px}}
+</style>
+<style>.fig.sm svg{max-width:560px;display:block;margin:0 auto}.eq{font:700 18px/1.5 "Courier New",monospace;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0;overflow-x:auto}@media(max-width:600px){.eq{font-size:15px}}</style>
+<script>window.__apcH0=location.hash</script>
+<link rel="stylesheet" href="../apc.css">
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Substations and switchrooms: siting, clearances, room sizes</h1>
+  <p>Where to put the building's transformer substation and how big to make it: flood and basement rules, oil-filled vs dry-type transformers, clearances and switchboard aisles, room sizes by kVA, and power for fire and life-safety systems.</p>
+  <div class="chips"><span class="chip">Floor ≥ 300 mm above flood</span><span class="chip">≥ 1,200 mm above equipment</span><span class="chip">Facing boards 2.0 m apart</span><span class="chip">Oil &gt; 2,000 L: 4 h baffle walls</span><span class="chip">6 m for fire tenders</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Overview: <a href="../mep-services/" target="_blank" rel="noopener noreferrer">M&amp;E building services</a>. Sister pages: <a href="../mep-electrical/" target="_blank" rel="noopener noreferrer">Electrical systems</a>, <a href="../mep-fbp-system/#power" target="_blank" rel="noopener noreferrer">MEP &amp; FBP: power</a>, <a href="../mep-solar/" target="_blank" rel="noopener noreferrer">Solar energy</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="overview" aria-selected="true">Overview and key numbers</button>
+ <button role="tab" data-tab="process" aria-selected="false">Planning procedure</button>
+ <button role="tab" data-tab="siting" aria-selected="false">Siting and flood rules</button>
+ <button role="tab" data-tab="types" aria-selected="false">Oil-filled vs dry-type</button>
+ <button role="tab" data-tab="spacing" aria-selected="false">Clearances and aisles</button>
+ <button role="tab" data-tab="sizer" aria-selected="false">Room size calculator</button>
+ <button role="tab" data-tab="life" aria-selected="false">Fire and life-safety supply</button>
+ <button role="tab" data-tab="codes" aria-selected="false">Codes and sources</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<!-- 01 OVERVIEW -->
+<section class="tab on" id="overview" role="tabpanel">
+ <div class="wrap">
+  <h2>Substation at a glance</h2>
+  <p class="lead">Power comes in at medium voltage, is metered, stepped down and shared out. The rooms must stay dry, cool, reachable and safe.</p>
+  <div class="kgrid">
+   <div class="k"><b>+300 mm</b><span>Floor above flood</span><i>Plus sump pumps</i></div>
+   <div class="k"><b>1,200 mm</b><span>Top of equipment → beam</span><i>Minimum headroom</i></div>
+   <div class="k"><b>0.75–1.25 m</b><span>Transformer to wall</span><i>2, 3 or 4 walls</i></div>
+   <div class="k"><b>1.0 / 2.0 m</b><span>Switchboard aisle</span><i>Single / facing</i></div>
+   <div class="k"><b>&lt; 200 or &gt; 750</b><span>mm behind boards</span><i>No access / access</i></div>
+   <div class="k"><b>&gt; 2,000 L</b><span>Oil → 4 h baffles</span><i>&gt; 9,000 L drain tank</i></div>
+   <div class="k"><b>6 m</b><span>Clear for fire tenders</span><i>From other buildings</i></div>
+   <div class="k"><b>≤ 12 kV</b><span>HV up the building</span><i>Spec <span class="flag">Verify</span> (VN grid 22 kV)</i></div>
+  </div>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 270" role="img" aria-label="Plan: utility meter room, HV panel room, two transformer rooms, LV main switchboard room, cable trench, outward doors to the outside">
+    <rect width="760" height="270" fill="#f8fafc" rx="8"/>
+    <rect x="30" y="40" width="700" height="180" fill="#fff" stroke="#14181f" stroke-width="3"/>
+    <g stroke="#14181f" stroke-width="2"><line x1="150" y1="40" x2="150" y2="220"/><line x1="280" y1="40" x2="280" y2="220"/><line x1="410" y1="40" x2="410" y2="220"/><line x1="540" y1="40" x2="540" y2="220"/></g>
+    <g fill="#e2f0fa" stroke="#2f6f8f" stroke-width="2"><rect x="50" y="70" width="80" height="40"/><rect x="170" y="70" width="90" height="40"/></g>
+    <g fill="#fdf0dc" stroke="#b45f06" stroke-width="2"><rect x="305" y="90" width="80" height="70" rx="6"/><rect x="435" y="90" width="80" height="70" rx="6"/></g>
+    <rect x="560" y="60" width="150" height="34" fill="#e1f3e8" stroke="#1d6b3f" stroke-width="2"/><rect x="560" y="166" width="150" height="34" fill="#e1f3e8" stroke="#1d6b3f" stroke-width="2"/>
+    <path d="M90 200 H690" stroke="#56606d" stroke-width="10" stroke-dasharray="2 4"/>
+    <g fill="none" stroke="#c8191e" stroke-width="2"><path d="M60 220 a30 30 0 0 0 30 30"/><path d="M320 220 a30 30 0 0 0 30 30"/><path d="M450 220 a30 30 0 0 0 30 30"/><path d="M640 220 a30 30 0 0 0 30 30"/></g>
+    <g font-size="12" class="sl" text-anchor="middle"><text x="90" y="30">① EVN meter</text><text x="215" y="30">② HV panels</text><text x="345" y="30">③ TX 1</text><text x="475" y="30">③ TX 2</text><text x="635" y="30">④ LV main switchboard</text><text x="635" y="136">2.0 m aisle</text><text x="390" y="266">doors open outwards · cable trench along the rooms</text></g>
+   </svg>
+   <figcaption>Power flow through a building substation. Schematic plan.</figcaption>
+  </figure>
+  <p class="why">From the owner's substation design specification, which follows Indian-style practice (11 / 33 kV). Check every value against Vietnamese electrical rules and EVN requirements <span class="flag">Verify</span>.</p>
+ </div>
+</section>
+
+<!-- 02 PROCESS -->
+<section class="tab" id="process" role="tabpanel">
+ <div class="wrap">
+  <h2>Planning procedure</h2>
+  <p class="lead">Reserve the space at concept stage; EVN and the fire authority both check it.</p>
+  <ol class="pflow">
+   <li><b>Load estimate</b><span>kVA and number of transformers</span><a href="../mep-fbp-system/#powersizer">MEP spec ›</a></li>
+   <li><b>Location</b><span>Near the load centre · never under wet areas</span><a data-go="siting" href="#siting">03 ›</a></li>
+   <li><b>Transformer type</b><span>Oil-filled outside / dry-type inside</span><a data-go="types" href="#types">04 ›</a></li>
+   <li><b>Room size</b><span>Area, face width, headroom</span><a data-go="sizer" href="#sizer">06 ›</a></li>
+   <li><b>Clearances</b><span>Walls, between transformers, aisles</span><a data-go="spacing" href="#spacing">05 ›</a></li>
+   <li><b>Doors + access</b><span>Outward doors, two exits, 6 m tender route</span><a data-go="siting" href="#siting">03 ›</a></li>
+   <li><b>Fire + life safety</b><span>Dual supply, fire-rated cables</span><a data-go="life" href="#life">07 ›</a></li>
+   <li><b>Ventilation</b><span>Room ≤ 45 °C, exhaust outdoors</span><a href="../mep-hvac-design/#tech">HVAC ›</a></li>
+  </ol>
+ </div>
+</section>
+
+<!-- 03 SITING -->
+<section class="tab" id="siting" role="tabpanel">
+ <div class="wrap">
+  <h2>Siting and flood rules</h2>
+  <p class="lead">Dry, central, reachable from outside.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 270" role="img" aria-label="Section: substation on the ground floor with floor 300 mm above flood level; crossed-out positions below a water tank, in the lowest basement, and under a pool">
+    <rect width="760" height="270" fill="#f8fafc" rx="8"/>
+    <rect x="200" y="40" width="360" height="160" fill="#fff" stroke="#14181f" stroke-width="2.5"/><rect x="200" y="200" width="360" height="60" fill="#efe7da" stroke="#14181f" stroke-width="2.5"/>
+    <line x1="0" y1="178" x2="760" y2="178" stroke="#2f6f8f" stroke-width="2" stroke-dasharray="6 4"/><text x="20" y="172" font-size="12" fill="#2f6f8f">highest flood level</text>
+    <rect x="220" y="140" width="110" height="30" fill="#fdf0dc" stroke="#b45f06" stroke-width="2"/><rect x="215" y="168" width="120" height="4" fill="#14181f"/><text x="275" y="160" font-size="12" text-anchor="middle">Substation</text>
+    <g stroke="#c8191e" stroke-width="2"><line x1="345" y1="178" x2="345" y2="170"/></g><text x="352" y="176" font-size="11" fill="#c8191e">≥ 300 mm</text>
+    <rect x="420" y="50" width="120" height="40" fill="#cfe3ff" stroke="#2f6f8f" stroke-width="2"/><text x="480" y="75" font-size="12" text-anchor="middle">water tank</text>
+    <rect x="420" y="100" width="120" height="30" fill="#fff" stroke="#c8191e" stroke-dasharray="5 3" stroke-width="2"/><text x="480" y="120" font-size="16" text-anchor="middle" fill="#c8191e">✗</text>
+    <rect x="300" y="220" width="120" height="30" fill="#fff" stroke="#c8191e" stroke-dasharray="5 3" stroke-width="2"/><text x="360" y="241" font-size="11" text-anchor="middle" fill="#c8191e">✗ lowest basement</text>
+    <g font-size="12" class="sl"><text x="580" y="80">✗ under or over tanks,</text><text x="580" y="96">pools, STP</text><text x="580" y="230">✗ basement of a</text><text x="580" y="246">single-basement building</text></g>
+   </svg>
+   <figcaption>Where a substation may and may not go. Schematic.</figcaption>
+  </figure>
+  <ul class="checks">
+   <li class="ok">✓ Near the load centre: between the building centre and the AC plant</li>
+   <li class="ok">✓ Floor ≥ 300 mm above the highest flood level · automatic sump pumps</li>
+   <li class="bad">✗ Not in the basement of a single-basement building · never in the lowest basement</li>
+   <li class="bad">✗ Not above or below water tanks, pools or STP tanks</li>
+   <li class="ok">✓ All doors open outwards · roller shutters get a wicket door</li>
+   <li class="ok">✓ Large rooms: two exits far apart</li>
+   <li class="ok">✓ Separate utility building: 6 m clear to others for fire tenders</li>
+  </ul>
+ </div>
+</section>
+
+<!-- 04 TYPES -->
+<section class="tab" id="types" role="tabpanel">
+ <div class="wrap">
+  <h2>Oil-filled vs dry-type</h2>
+  <p class="lead">Oil is cheaper but a fire and spill risk. Dry-type can go inside the building.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 250" role="img" aria-label="Left: oil transformer on a soak pit with gravel, door kerb, and 4-hour baffle wall to the next transformer. Right: dry-type cast resin transformer in a unit substation beside the switchgear">
+    <rect width="760" height="250" fill="#f8fafc" rx="8"/>
+    <text x="190" y="26" font-size="14" font-weight="bold" text-anchor="middle">Oil-filled</text><text x="570" y="26" font-size="14" font-weight="bold" text-anchor="middle">Dry-type (cast resin)</text>
+    <rect x="40" y="190" width="200" height="30" fill="#cdb88f" stroke="#6b5a3a"/><g fill="#9a8a6a"><circle cx="60" cy="205" r="4"/><circle cx="90" cy="210" r="4"/><circle cx="130" cy="203" r="4"/><circle cx="170" cy="209" r="4"/><circle cx="210" cy="204" r="4"/></g>
+    <rect x="70" y="90" width="120" height="100" rx="6" fill="#fdf0dc" stroke="#b45f06" stroke-width="2.5"/><g stroke="#b45f06"><line x1="80" y1="100" x2="80" y2="180"/><line x1="90" y1="100" x2="90" y2="180"/><line x1="170" y1="100" x2="170" y2="180"/><line x1="180" y1="100" x2="180" y2="180"/></g>
+    <rect x="250" y="50" width="14" height="170" fill="#c8191e"/><rect x="20" y="180" width="14" height="20" fill="#14181f"/>
+    <g font-size="11" class="sl"><text x="140" y="238" text-anchor="middle">soak pit + gravel</text><text x="270" y="44">4 h baffle</text><text x="20" y="176">kerb</text></g>
+    <line x1="380" y1="20" x2="380" y2="240" stroke="#d5dbe2" stroke-width="2"/>
+    <rect x="420" y="90" width="110" height="120" rx="4" fill="#e1f3e8" stroke="#1d6b3f" stroke-width="2.5"/><g fill="#9aa5b1"><rect x="435" y="105" width="22" height="90" rx="8"/><rect x="465" y="105" width="22" height="90" rx="8"/><rect x="495" y="105" width="22" height="90" rx="8"/></g>
+    <rect x="530" y="90" width="150" height="120" fill="#e2f0fa" stroke="#2f6f8f" stroke-width="2"/><text x="605" y="155" font-size="12" text-anchor="middle">MV / LV switchgear</text>
+    <text x="550" y="236" font-size="11" text-anchor="middle" class="sl">unit substation · no baffle, no soak pit</text>
+   </svg>
+   <figcaption>Oil vs dry-type installations. Schematic.</figcaption>
+  </figure>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th></th><th>Oil-filled</th><th>Dry-type</th></tr></thead>
+   <tbody>
+    <tr><th>Where</th><td>Outdoor yard or separate building · ground floor or B1 only</td><td>In the building: ground, B1, upper plant floors</td></tr>
+    <tr><th>Spill</th><td>Soak pit + gravity drain + door kerb</td><td>None needed</td></tr>
+    <tr><th>Oil &gt; 2,000 L</th><td>4 h baffle walls between transformers</td><td>—</td></tr>
+    <tr><th>Oil &gt; 9,000 L</th><td>External emergency drain tank</td><td>—</td></tr>
+    <tr><th>Basement link</th><td><span class="pill bad">No</span> shared basement with the main building</td><td><span class="pill ok">Allowed</span> with fire access</td></tr>
+   </tbody>
+  </table></div>
+  <div class="rule b"><b>Towers &gt; 100 m and data centres:</b> dry-type substations on upper plant floors cut LV cable size and I²R loss. A ground-level base substation must be able to cut them off for the fire brigade.</div>
+ </div>
+</section>
+
+<!-- 05 SPACING -->
+<section class="tab" id="spacing" role="tabpanel">
+ <div class="wrap">
+  <h2>Clearances and aisles</h2>
+  <p class="lead">Room to work, cool and escape.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 270" role="img" aria-label="Plan: transformer with 0.75, 1.0 or 1.25 m to walls, gap between transformers by voltage, facing switchboards 2.0 m apart, single switchboard 1.0 m aisle, rear gap under 200 or over 750 mm">
+    <rect width="760" height="270" fill="#f8fafc" rx="8"/>
+    <rect x="20" y="30" width="330" height="220" fill="#fff" stroke="#14181f" stroke-width="3"/>
+    <rect x="60" y="80" width="80" height="80" fill="#fdf0dc" stroke="#b45f06" stroke-width="2"/><rect x="230" y="80" width="80" height="80" fill="#fdf0dc" stroke="#b45f06" stroke-width="2"/>
+    <g stroke="#c8191e" stroke-width="1.5"><line x1="20" y1="120" x2="60" y2="120"/><line x1="140" y1="120" x2="230" y2="120"/><line x1="100" y1="30" x2="100" y2="80"/></g>
+    <g font-size="11" fill="#c8191e"><text x="24" y="112">0.75–1.25</text><text x="185" y="112" text-anchor="middle">1.5 / 2.0 / 2.5 m</text><text x="104" y="60">to wall</text></g>
+    <text x="185" y="196" font-size="11" text-anchor="middle" class="sl">11 / 22 / 33 kV between transformers</text>
+    <rect x="400" y="30" width="340" height="220" fill="#fff" stroke="#14181f" stroke-width="3"/>
+    <rect x="430" y="50" width="280" height="40" fill="#e1f3e8" stroke="#1d6b3f" stroke-width="2"/><rect x="430" y="170" width="280" height="40" fill="#e1f3e8" stroke="#1d6b3f" stroke-width="2"/>
+    <g stroke="#c8191e" stroke-width="1.5"><line x1="570" y1="90" x2="570" y2="170"/><line x1="560" y1="90" x2="580" y2="90"/><line x1="560" y1="170" x2="580" y2="170"/><line x1="460" y1="30" x2="460" y2="50"/><line x1="460" y1="210" x2="460" y2="250"/></g>
+    <g font-size="12" font-weight="bold" fill="#c8191e"><text x="580" y="135">≥ 2.0 m facing</text></g>
+    <g font-size="11" class="sl"><text x="470" y="44">rear &lt; 200 or &gt; 750 mm</text><text x="470" y="236">single board: front ≥ 1.0 m</text></g>
+   </svg>
+   <figcaption>Left: transformer clearances. Right: switchboard aisles. Schematic.</figcaption>
+  </figure>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Item</th><th>Clearance</th></tr></thead>
+   <tbody>
+    <tr><th>Transformer, walls on 2 sides</th><td>0.75 m</td></tr>
+    <tr><th>Transformer, walls on 3 sides</th><td>1.00 m</td></tr>
+    <tr><th>Transformer, enclosed room</th><td>1.25 m all round</td></tr>
+    <tr><th>Between transformers, no wall</th><td>11 kV 1.5 m · 22 kV 2.0 m · 33 kV 2.5 m · above: 4 h wall</td></tr>
+    <tr><th>Switchboard front, single</th><td>≥ 1.0 m</td></tr>
+    <tr><th>Switchboards facing</th><td>≥ 2.0 m</td></tr>
+    <tr><th>Switchboard rear</th><td>&lt; 200 mm (no access) or &gt; 750 mm (access)</td></tr>
+    <tr><th>Top of equipment to beam</th><td>≥ 1,200 mm · more if cables enter from above</td></tr>
+    <tr><th>Outdoor compact unit fence</th><td>≤ 12 kV 750 mm · 12–24 kV 1,000 mm · more above</td></tr>
+   </tbody>
+  </table></div>
+ </div>
+</section>
+
+<!-- 06 SIZER -->
+<section class="tab" id="sizer" role="tabpanel">
+ <div class="wrap">
+  <h2>Room size calculator</h2>
+  <p class="lead">Pick the transformers: get minimum areas, face width and floor-to-beam height.</p>
+  <div class="calc">
+   <figure class="fig" style="margin:0"><svg id="svR" viewBox="0 0 420 300" role="img" aria-label="Substation plan block to scale and section with headroom"></svg><figcaption>Plan block = total area at the suggested face width. Right: height section.</figcaption></figure>
+   <div>
+    <div class="box"><label for="cCfg">Transformers</label><select id="cCfg"></select></div>
+    <div class="box"><label for="cEq">Tallest equipment <output id="oEq">2,200 mm</output></label><input type="range" id="cEq" min="1500" max="3200" step="50" value="2200"></div>
+    <div class="box"><label for="cCl">Clearance to beam <output id="oCl">1,200 mm</output></label><input type="range" id="cCl" min="600" max="2000" step="50" value="1200"></div>
+    <div class="stats" id="rStats"></div>
+    <ul class="checks" id="rChecks"></ul>
+   </div>
+  </div>
+  <p class="why">Area table from the spec (excludes generator room) <span class="flag">Verify</span> with EVN for the actual equipment.</p>
+ </div>
+</section>
+
+<!-- 07 LIFE -->
+<section class="tab" id="life" role="tabpanel">
+ <div class="wrap">
+  <h2>Fire and life-safety supply</h2>
+  <p class="lead">Two sources, automatic change-over, cables that survive the fire.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 240" role="img" aria-label="Grid supply and standby generator into an automatic transfer switch feeding the essential board, which supplies fire pumps, pressurisation fans, firefighting lifts, emergency lighting and fire alarm">
+    <rect width="760" height="240" fill="#f8fafc" rx="8"/>
+    <rect x="30" y="40" width="110" height="40" rx="6" fill="#e2f0fa" stroke="#2f6f8f" stroke-width="2"/><text x="85" y="65" font-size="12" text-anchor="middle">Grid (TX)</text>
+    <rect x="30" y="140" width="110" height="40" rx="6" fill="#fdf0dc" stroke="#b45f06" stroke-width="2"/><text x="85" y="165" font-size="12" text-anchor="middle">Generator</text>
+    <rect x="200" y="90" width="80" height="40" rx="6" fill="#fff" stroke="#14181f" stroke-width="2"/><text x="240" y="115" font-size="12" font-weight="bold" text-anchor="middle">ATS</text>
+    <rect x="330" y="90" width="110" height="40" rx="6" fill="#fde5e5" stroke="#c8191e" stroke-width="2"/><text x="385" y="115" font-size="12" font-weight="bold" text-anchor="middle">Essential board</text>
+    <g stroke="#14181f" stroke-width="2.5" fill="none"><path d="M140 60 H170 V105 H200"/><path d="M140 160 H170 V115 H200"/><path d="M280 110 H330"/></g>
+    <g stroke="#c8191e" stroke-width="2.5" fill="none"><path d="M440 110 H480 V30 H520"/><path d="M480 70 H520"/><path d="M480 110 H520"/><path d="M480 110 V150 H520"/><path d="M480 150 V190 H520"/></g>
+    <g font-size="12" class="sl"><text x="526" y="34">fire pumps</text><text x="526" y="74">pressurisation + smoke fans</text><text x="526" y="114">firefighting lifts</text><text x="526" y="154">emergency + exit lighting</text><text x="526" y="194">fire alarm + voice PA</text><text x="400" y="225" text-anchor="middle">red = fire-resistant cable or fire-rated route</text></g>
+   </svg>
+   <figcaption>Essential supply for fire and life-safety systems. Schematic.</figcaption>
+  </figure>
+  <ul class="checks">
+   <li class="ok">✓ Dual source (grid + generator) with automatic change-over</li>
+   <li class="ok">✓ Circuit-integrity fire-resistant cables or fire-rated enclosures</li>
+   <li class="ok">✓ Fire alarm and PA cables in metal conduit or armoured, apart from power</li>
+   <li class="wn">! HV up the building ≤ 12 kV in its own fire-rated shaft (spec) <span class="flag">Verify</span> vs 22 kV practice in Vietnam</li>
+  </ul>
+ </div>
+</section>
+
+<!-- 08 CODES -->
+<section class="tab" id="codes" role="tabpanel">
+ <div class="wrap">
+  <h2>Codes and sources</h2>
+  <p class="lead">Vietnamese electrical and fire rules plus the practice the spec follows.</p>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Code</th><th>Covers</th><th>Status</th></tr></thead>
+   <tbody>
+    <tr><th>QCVN 06:2022/BXD + Amd. 1:2023</th><td>Fire safety: transformer rooms, fire separation</td><td><span class="flag ok">Current</span></td></tr>
+    <tr><th>QCVN 01:2020/BCT</th><td>Electrical safety</td><td><span class="flag">Verify</span></td></tr>
+    <tr><th>Electrical installation rules (Quy phạm trang bị điện, 11 TCN 18–21:2006)</th><td>Clearances, substations, switchgear rooms</td><td><span class="flag">Verify</span> edition</td></tr>
+    <tr><th>TCVN 9206:2012</th><td>Electrical installation in dwellings and public buildings</td><td><span class="flag">Verify</span></td></tr>
+    <tr><th>EVN connection rules</th><td>Meter room, HV incomer, access</td><td>Ask the local power company</td></tr>
+    <tr><th>Indian NBC Part 8 / CEA regulations</th><td>Source of the spec's clearances (reference)</td><td>Foreign</td></tr>
+   </tbody>
+  </table></div>
+  <p class="src">Source: owner's substation design specification. Items marked <span class="flag">Verify</span> are not yet checked against the official text.</p>
+ </div>
+</section>
+
+<!-- 09 QUIZ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="wrap">
+  <h2>Self-test</h2>
+  <p class="lead">Six quick questions on substation planning.</p>
+  <div class="quiz">
+   <div class="cap" id="qCount">Question 1 of 6</div>
+   <div class="q" id="qText"></div>
+   <div id="qOpts"></div>
+   <div id="qFeedback"></div>
+   <button type="button" id="qNext" hidden>Next question</button>
+  </div>
+ </div>
+</section>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap"><p style="margin:0"><b>Sources.</b> Substation design specification (owner's brief), QCVN 06:2022/BXD. Items marked <span class="flag">Verify</span> are not yet checked against the official text.</p></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const stat=(l,v)=>`<div class="st"><small>${l}</small><strong>${v}</strong></div>`;
+const chk=(ul,list)=>{$(ul).innerHTML=list.map(([t,x])=>`<li class="${t}">${t==='ok'?'✓':t==='bad'?'✗':'!'} ${x}</li>`).join('')};
+
+const NAMES=[...document.querySelectorAll('nav.tabs button')].map(b=>b.dataset.tab);
+function show(id){if(!NAMES.includes(id))id=NAMES[0];document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector('nav.tabs button[data-tab="'+a.dataset.go+'"]');if(t){t.click();const s=$(a.dataset.go);const h=s.querySelector('.apchead')||s;scrollTo({top:h.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})}}));
+const tt=$('toTop');addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+
+
+const SUB=[["1x160",14,90,9],["2x160",28,118,13.5],["1x250",15,91,9],["2x250",30,121,13.5],["1x400",16.5,93,9],["2x400",33,125,13.5],["3x400",49.5,167,18],["2x500",36,130,14.5],["3x500",54,172,19],["2x630",36,132,14.5],["3x630",54,176,19],["2x800",39,135,14.5],["3x800",58,181,19],["2x1000",39,149,14.5],["3x1000",58,197,19]];
+$('cCfg').innerHTML=SUB.map(([k])=>`<option value="${k}"${k==='2x630'?' selected':''}>${k.replace('x',' × ')} kVA</option>`).join('');
+function rs(){const k=$('cCfg').value,[,ta,sa,fw]=SUB.find(s=>s[0]===k),eq=+$('cEq').value,cl=+$('cCl').value,[n,kva]=k.split('x').map(Number);
+ $('oEq').textContent=f0(eq)+' mm';$('oCl').textContent=f0(cl)+' mm';
+ const H=eq+cl,depth=sa/fw;
+ $('rStats').innerHTML=stat('Total kVA',f0(n*kva))+stat('Transformer rooms',ta+' m²')+stat('Substation',sa+' m²')+stat('Face width',fw+' m')+stat('Depth ≈',depth.toFixed(1)+' m')+stat('Floor to beam',f0(H)+' mm');
+ chk('rChecks',[cl<1200?['bad',`Clearance ${f0(cl)} mm &lt; 1,200 mm`]:['ok','≥ 1,200 mm above equipment'],n>1?['ok',`${n} transformers: check spacing by voltage (tab 05)`]:['wn','Single transformer: no redundancy'],['ok','Face width on an outside wall with outward doors'],['ok','Floor ≥ 300 mm above flood level']]);
+ const sc=Math.min(240/fw,200/depth);let s='<rect width="420" height="300" fill="#fbfcfd"/>';
+ s+=`<rect x="20" y="40" width="${fw*sc}" height="${depth*sc}" fill="#fff" stroke="#14181f" stroke-width="2.5"/>`;
+ const tw=ta/n;for(let i=0;i<n;i++){const w=Math.sqrt(tw)*sc*0.9;s+=`<rect x="${30+i*(w+8)}" y="${50}" width="${w}" height="${w}" fill="#fdf0dc" stroke="#b45f06" stroke-width="1.5"/>`}
+ s+=`<text x="20" y="30" font-size="13" font-weight="bold">${fw} m × ${depth.toFixed(1)} m ≈ ${sa} m²</text>`;
+ const hx=300,hs=200/4500,base=270;s+=`<line x1="${hx-20}" y1="${base}" x2="${hx+90}" y2="${base}" stroke="#14181f" stroke-width="2"/><rect x="${hx}" y="${base-eq*hs}" width="50" height="${eq*hs}" fill="#e1f3e8" stroke="#1d6b3f"/><rect x="${hx-20}" y="${base-H*hs-10}" width="110" height="10" fill="#cfd6de" stroke="#14181f"/>`;
+ s+=`<line x1="${hx+70}" y1="${base-eq*hs}" x2="${hx+70}" y2="${base-H*hs}" stroke="#c8191e" stroke-width="2"/><text x="${hx+75}" y="${base-eq*hs-(cl*hs)/2+4}" font-size="11" fill="#c8191e">${f0(cl)}</text><text x="${hx+25}" y="${base+16}" font-size="11" text-anchor="middle" class="sl">${f0(H)} mm</text>`;
+ $('svR').innerHTML=s}
+['cCfg','cEq','cCl'].forEach(i=>$(i).addEventListener('input',rs));rs();
+const QA=[
+ {q:'Substation floor above the highest flood level?',o:['100 mm','200 mm','300 mm','1,000 mm'],a:2,x:'At least 300 mm, with automatic pumps.'},
+ {q:'Clear space from the top of equipment to the beam?',o:['600 mm','900 mm','1,200 mm','2,000 mm'],a:2,x:'At least 1,200 mm; more if cables enter from above.'},
+ {q:'When are 4-hour baffle walls needed between transformers?',o:['Always','Oil content over 2,000 L','Dry-type only','Under 500 kVA'],a:1,x:'Oil-filled transformers with more than 2,000 L of oil.'},
+ {q:'Aisle between two facing switchboards?',o:['0.75 m','1.0 m','2.0 m','3.0 m'],a:2,x:'At least 2.0 m; 1.0 m in front of a single board.'},
+ {q:'Which transformer type can sit on an upper plant floor of a 150 m tower?',o:['Oil-filled','Dry-type','Either','Neither'],a:1,x:'Dry-type; oil-filled stays at ground or B1, outside or separate.'},
+ {q:'Substation in a building with only one basement level?',o:['In the basement','Not in the basement','Under the pool','Anywhere'],a:1,x:'In a single-basement building, not in the basement.'}
+];
+let cur=0,score=0;
+function renderQ(){const q=QA[cur];$('qCount').textContent=`Question ${cur+1} of ${QA.length}`;$('qText').textContent=q.q;$('qFeedback').innerHTML='';$('qNext').hidden=true;
+ $('qOpts').innerHTML=q.o.map((t,i)=>`<button type="button" class="opt" data-i="${i}">${t}</button>`).join('')}
+$('qOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.i,q=QA[cur];
+ $('qOpts').querySelectorAll('button').forEach((x,j)=>{x.disabled=true;if(j===q.a)x.classList.add('right')});
+ if(i!==q.a)b.classList.add('wrong');else score++;
+ $('qFeedback').innerHTML=`<div class="fb"><b>${i===q.a?'Correct.':'Not quite.'}</b> ${q.x}</div>`;
+ $('qNext').textContent=cur<QA.length-1?'Next question':'See score';$('qNext').hidden=false});
+$('qNext').addEventListener('click',()=>{if(cur===-1){cur=0;score=0;renderQ();return}
+ if(cur<QA.length-1){cur++;renderQ();return}
+ $('qCount').textContent='Done';$('qText').textContent=`Score: ${score} / ${QA.length}`;$('qOpts').innerHTML='';$('qFeedback').innerHTML='<div class="fb">Review the tabs above, then try again.</div>';$('qNext').textContent='Restart';cur=-1});
+renderQ();
+
+show(location.hash.slice(1)||NAMES[0]);
+
+}
+</script>
+<script>function SWR(){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}})}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).catch(()=>{});SWR()</script>
+<script>/* open the first (most general) tab when no section is named in the link */
+(function(){var b=document.querySelector('nav.tabs button');if(b&&!window.__apcH0&&b.getAttribute('aria-selected')!=='true')b.click();if(!window.__apcH0&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}})()</script>
+<script src="../apc-nav.js"></script>
+</body>
+</html>
