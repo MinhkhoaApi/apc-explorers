@@ -10,10 +10,8 @@ const srv=http.createServer((q,r)=>{let f=path.join(root,decodeURIComponent(q.ur
  fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'});r.end(b)})}).listen(0,async()=>{
  const port=srv.address().port;const b=await chromium.launch();const p=await b.newPage();
  await p.goto(`http://localhost:${port}/${page==='hub'?'':page+'/'}`,{waitUntil:'networkidle'});
- await p.evaluate(async()=>{for(const t of document.querySelectorAll('nav.tabs button[data-tab]')){t.click();await new Promise(r=>setTimeout(r,120))}
-  const f=document.querySelector('nav.tabs button[data-tab]');if(f)f.click()});
- await p.waitForTimeout(400);
- const keys=await p.evaluate(()=>{const L=window.APCLang,norm=L.norm,out=[];const seen=new Set();
+ await p.exposeFunction('__noop',()=>0);
+ await p.evaluate(()=>{window.__collect=()=>{const L=window.APCLang,norm=L.norm,out=window.__out=window.__out||[];const seen=window.__seen=window.__seen||new Set();
   const SKIP={SCRIPT:1,STYLE:1,NOSCRIPT:1,TEXTAREA:1,CODE:1,PRE:1,INPUT:1,TEMPLATE:1};
   const add=k=>{k=norm(k);if(!k||!/[A-Za-z]{2}/.test(k.replace(/<[^>]*>/g,''))||seen.has(k)||(L.common.vi[k]!=null||L.common.zh[k]!=null))return;seen.add(k);out.push(k)};
   const mixed=el=>[...el.childNodes].some(c=>c.nodeType===3&&/[A-Za-z]/.test(c.nodeValue));const simple=el=>!el.querySelector('[id],input,select,textarea,button,svg,canvas,img,video,iframe,script,style,p,div,ul,ol,li,table,section,h1,h2,h3,h4,h5,h6,figure,details');
@@ -23,7 +21,17 @@ const srv=http.createServer((q,r)=>{let f=path.join(root,decodeURIComponent(q.ur
    ['title','placeholder','aria-label','alt'].forEach(a=>{const v=n.getAttribute(a);if(v)add(v)});
    if(n.firstElementChild&&mixed(n)&&n.namespaceURI==='http://www.w3.org/1999/xhtml'&&n.innerHTML.length<4000&&simple(n)&&/[A-Za-z]{2}/.test(n.textContent)){add(n.innerHTML);return}
    for(let c=n.firstChild;c;c=c.nextSibling)walk(c)})(document.body);
-  add(document.title);return out});
+  add(document.title);return out}});
+ /* every tab, then every control inside it (buttons, clickable diagram parts, select options), collecting after each: text that scripts draw on demand is found too */
+ const keys=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));window.__collect();
+  const tabs=[...document.querySelectorAll('nav.tabs button[data-tab]')];
+  for(const t of (tabs.length?tabs:[null])){if(t){t.click();await W(150)}window.__collect();
+   const sec=t?document.getElementById(t.dataset.tab):document.body;if(!sec)continue;
+   const ctl=[...sec.querySelectorAll('button,[role=button],[data-i]:not(input):not(a),[tabindex="0"]:not(a)')].filter(e=>!e.closest('.apcnext,.apclang,a')&&!/copy|clear|reset|print|share/i.test(e.textContent)).slice(0,150);
+   for(const c of ctl){try{c.dispatchEvent(new MouseEvent('click',{bubbles:true}))}catch(e){}await W(30);window.__collect()}
+   for(const s of sec.querySelectorAll('select')){for(const o of s.options){s.value=o.value;s.dispatchEvent(new Event('change',{bubbles:true}));s.dispatchEvent(new Event('input',{bubbles:true}));await W(30);window.__collect()}}
+  }
+  if(tabs[0])tabs[0].click();return window.__out});
  const lang=process.argv[3]||'vi';const file=process.argv[4]||path.join(root,page,lang+'.json');let old={};try{old=JSON.parse(fs.readFileSync(file,'utf8'))}catch(e){}
  const res={};if(old._note)res._note=old._note;for(const k in old)if(k!=='_note'&&old[k])res[k]=old[k]; /* translated keys stay: text drawn later by scripts (quiz, results) is not on the page at load */
  /* glossary: the same English already translated on another page (tab names, codes, common labels) */
