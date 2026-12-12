@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MEP and FBP system design: master spec for towers</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* One page, 11 short tabs, general to detailed. Same base styles as civil-engineering/ and flat-slab/. */
+:root{color-scheme:light;--bg:#ffffff;--paper:#f6f8fa;--ink:#14181f;--mute:#56606d;--line:#d5dbe2;--red:#c8191e;--blue:#0469a8;--bluebg:#e2f0fa}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{display:flex;flex-wrap:wrap}nav.tabs button{cursor:pointer}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+section.tab h2{margin-bottom:6px}
+.lead{max-width:80ch;color:var(--mute)}
+iframe.doc{display:block;width:100%;height:80vh;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#f8f9fa}
+p.src{font-size:.7em;font-style:italic;color:var(--mute);margin-top:10px}
+.flag{display:inline-block;font-size:14px;font-weight:bold;background:#fdf0dc;color:#b45f06;border-radius:4px;padding:0 6px;margin-left:4px}
+footer{border-top:1px solid var(--line);background:var(--paper);padding:20px 0;font-size:17px;color:var(--mute)}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+@media(max-width:600px){body{font-size:19px}h2{font-size:26px}}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:6px 0 8px}
+.k{border:2px solid var(--line);border-top:6px solid var(--red);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.k b{display:block;font-size:30px;line-height:1.1}.k span{display:block;font-size:17px}.k i{display:block;font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:14px}
+.fig{margin:0;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fbfcfd}.fig svg{width:100%;height:auto;display:block}
+.sl{font:600 14px Arial,sans-serif;fill:#14181f}
+figcaption,p.cap{font-size:.7em;font-style:italic;color:var(--mute);margin-top:6px}
+.pflow{list-style:none;counter-reset:f;margin:0;padding:0;display:grid;gap:10px}
+.pflow li{counter-increment:f;display:grid;grid-template-columns:44px 1fr auto;column-gap:12px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:17px;color:var(--mute);background:var(--bg)}
+.pflow li::before{content:counter(f,decimal-leading-zero);grid-row:span 2;width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;font:800 16px Arial;display:flex;align-items:center;justify-content:center}
+.pflow li b{color:var(--ink);font-size:19px;grid-column:2}.pflow li span{grid-column:2}.pflow li a{grid-column:3;grid-row:1/span 2;white-space:nowrap}.pflow li a{cursor:pointer;font-weight:700;margin-left:6px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px;background:var(--paper)}
+.box label{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:17px}
+.box input[type=range]{width:100%;accent-color:var(--blue)}.box select{font:inherit;font-size:17px;width:100%;padding:6px;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+button.chip{cursor:pointer;font:700 15px Arial,sans-serif;color:var(--ink)}button.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}button.chip.sm{font-size:13px;padding:2px 10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.st{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}.st small{display:block;font-size:14px;color:var(--mute)}.st strong{font-size:24px;color:var(--blue)}
+ul.checks{list-style:none;padding:0;margin:12px 0 0;font-size:17px}ul.checks li{padding:7px 10px;border-radius:8px;margin-bottom:6px}
+ul.checks li.ok{background:#e1f3e8;color:#1d6b3f}ul.checks li.bad{background:#fde5e5;color:#c8191e}ul.checks li.wn{background:#fdf0dc;color:#b45f06}
+@media(max-width:800px){.two{grid-template-columns:1fr}.k b{font-size:24px}}
+section.tab{padding-left:clamp(12px,3vw,48px);padding-right:clamp(12px,3vw,48px)}section.tab .wrap{padding:0}
+.fig.wide svg{max-width:760px;margin:0 auto}
+@media(max-width:600px){.k{padding:8px 10px}.k b{font-size:20px}.k span{font-size:14px}.pflow li{padding:8px 10px;font-size:15px}.pflow li b{font-size:16px}.pflow li::before{width:34px;height:34px;font-size:13px}.pflow li{grid-template-columns:34px 1fr auto}.box label{font-size:15px}.st strong{font-size:19px}}
+.scroll{overflow-x:auto;margin:12px 0}
+table.ct{width:100%;border-collapse:collapse;font-size:17px;background:var(--bg);text-align:left}
+table.ct th,table.ct td{border:1px solid var(--line);padding:8px 10px;vertical-align:top}
+table.ct th{background:var(--paper)}
+table.ct tbody th{background:var(--bg);white-space:nowrap}
+.kw{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.kw li{border-left:5px solid var(--blue);background:var(--bg);border-radius:0 8px 8px 0;padding:6px 10px;font-size:17px}
+.kw li b{display:block;color:var(--ink)}.kw li span{color:var(--mute)}
+.kw li.r{border-left-color:var(--red)}
+.flag.ok{background:#e1f3e8;color:#1d6b3f}
+p.why{margin-top:8px}
+@media(max-width:600px){table.ct{font-size:14px}.kw li{font-size:15px}}
+</style>
+<style id="apc-tabs">
+/* Site-wide menu: all tabs visible at once, uppercase, bold, numbered, easy to tap */
+nav.tabs{position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;overflow:visible;padding:14px clamp(12px,3vw,48px);border-bottom:2px solid var(--line);counter-reset:tb;background:var(--paper,var(--bg))}
+nav.tabs button{counter-increment:tb;display:flex;align-items:center;gap:8px;text-align:left;font:800 15px/1.25 Arial,Helvetica,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-left:6px solid var(--blue,#2f6f8f);border-radius:10px;padding:12px 12px;min-height:54px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06);transition:background .15s,transform .1s}
+nav.tabs button::before{content:counter(tb,decimal-leading-zero);flex:none;font-size:13px;font-weight:800;color:var(--mute);min-width:22px}
+nav.tabs button:hover{background:var(--bluebg,#e2f0fa);transform:translateY(-1px)}
+nav.tabs button[aria-selected=true]{background:var(--red,#c0392b);border-color:var(--red,#c0392b);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+nav.tabs button[aria-selected=true]::before{color:#fff}
+nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
+@media(max-width:600px){nav.tabs{grid-template-columns:1fr 1fr;gap:6px;padding:10px 10px}nav.tabs button{font-size:13px;padding:10px 8px;min-height:52px;border-left-width:5px}nav.tabs button::before{font-size:11px;min-width:18px}}
+<style>
+/* M&E page extras (same as mep-services/) */
+:root{--amber:#b45f06;--amberbg:#fdf0dc;--ok:#1d6b3f;--okbg:#e1f3e8;--redbg:#fde5e5}
+.sysg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin-top:12px}
+.sys{display:flex;flex-direction:column;gap:6px;border:2px solid var(--line);border-top:6px solid var(--c,var(--blue));border-radius:10px;padding:12px 14px;background:var(--bg)}
+.sys h3{font-size:19px;margin:0;text-transform:uppercase;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.sys h3 svg{width:30px;height:30px;flex:none}
+.sys span{font-size:16px;color:var(--mute)}
+.sys .pg{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.sys .pg a{font:700 14px Arial,sans-serif;padding:6px 10px;border-radius:8px;background:var(--paper);border:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:36px;display:inline-flex;align-items:center}
+.sys .pg a:hover{border-color:var(--c,var(--blue));color:var(--c,var(--blue))}
+.rule{border-left:6px solid var(--red);background:var(--redbg);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:18px}
+.rule.a{border-left-color:var(--amber);background:var(--amberbg)}.rule.b{border-left-color:var(--blue);background:var(--bluebg)}
+.calc{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:12px}
+@media(max-width:900px){.calc{grid-template-columns:1fr}}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.seg button{flex:1 1 auto;font:700 15px Arial,sans-serif;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:bold;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.mid{background:var(--amberbg);color:var(--amber)}.pill.bad{background:var(--redbg);color:var(--red)}
+.pipe{display:inline-block;width:34px;height:10px;border-radius:5px;vertical-align:middle;margin-right:6px}
+.quiz{max-width:850px}
+.q{font-size:22px;font-weight:bold;margin:6px 0 12px}
+.opt{display:block;width:100%;text-align:left;font:18px Arial,sans-serif;padding:12px 16px;margin:8px 0;min-height:48px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.fb{margin-top:10px;padding:12px;border-radius:8px;background:var(--paper);font-size:17px}
+#qNext{font:700 17px Arial,sans-serif;min-height:48px;padding:8px 18px;border:0;border-radius:8px;background:var(--ink);color:#fff;cursor:pointer;margin-top:12px}
+@media(max-width:600px){.fig.wide{overflow-x:auto}.fig.wide svg{min-width:640px;max-width:none}.sys h3{font-size:16px}.sys span{font-size:14px}.rule{font-size:15px}.q{font-size:18px}.opt{font-size:16px}}
+</style>
+<script>window.__apcH0=location.hash</script>
+<link rel="stylesheet" href="../apc.css">
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>MEP and FBP system design: master spec for towers</h1>
+  <p>The ten M&amp;E branches of a residential / mixed-use tower, with power reserve and generator sizing, fire and plumbing systems, telecom, garbage rooms and lifts.</p>
+  <div class="chips"><span class="chip">≥ 5 % power reserve</span><span class="chip">Generator: public + fire loads</span><span class="chip">2-cable telecom line per unit</span><span class="chip">Fire-rated garbage rooms</span><span class="chip">≥ 2 lifts + fire lift</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Overview: <a href="../mep-services/" target="_blank" rel="noopener noreferrer">M&amp;E building services</a>. Sister pages: <a href="../fire/" target="_blank" rel="noopener noreferrer">Fire protection design</a>, <a href="../m_substation/" target="_blank" rel="noopener noreferrer">Substation</a>, <a href="../M_electrical/" target="_blank" rel="noopener noreferrer">Electrical</a>, <a href="../elevator/" target="_blank" rel="noopener noreferrer">Elevator design</a>, <a href="../highrise/" target="_blank" rel="noopener noreferrer">High-rise residential</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="overview" aria-selected="true">Overview and key numbers</button>
+ <button role="tab" data-tab="process" aria-selected="false">Design procedure</button>
+ <button role="tab" data-tab="tree" aria-selected="false">M&amp;E system tree</button>
+ <button role="tab" data-tab="power" aria-selected="false">Power and standby rules</button>
+ <button role="tab" data-tab="powersizer" aria-selected="false">Transformer and generator sizer</button>
+ <button role="tab" data-tab="fire" aria-selected="false">Fire fighting and plumbing</button>
+ <button role="tab" data-tab="telecom" aria-selected="false">Telecom and ELV cabling</button>
+ <button role="tab" data-tab="garbage" aria-selected="false">Garbage rooms</button>
+ <button role="tab" data-tab="lifts" aria-selected="false">Lifts and fire lift</button>
+ <button role="tab" data-tab="codes" aria-selected="false">Codes and sources</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<!-- 01 OVERVIEW -->
+<section class="tab on" id="overview" role="tabpanel">
+ <div class="wrap">
+  <h2>Master spec at a glance</h2>
+  <p class="lead">Six numbers from the master MEP &amp; FBP spec that shape the plans of every tower.</p>
+  <div class="kgrid">
+   <div class="k"><b>≥ 5 %</b><span>Power reserve</span><i>Of total calculated load</i></div>
+   <div class="k"><b>100 %</b><span>Standby power</span><i>Public + retail + fire loads</i></div>
+   <div class="k"><b>0 %</b><span>Standby for apartments</span><i>Per project spec, not a code rule</i></div>
+   <div class="k"><b>2</b><span>Telecom cables</span><i>Into each unit's technical box</i></div>
+   <div class="k"><b>1 / day</b><span>Garbage removal</span><i>Daytime, from every floor</i></div>
+   <div class="k"><b>≥ 2 + 1</b><span>Lifts per block</span><i>Incl. ≥ 1 fire lift <span class="flag">Verify</span></i></div>
+  </div>
+  <p class="why">From the owner's master MEP &amp; FBP specification. Project specs may differ: <b>the apartment no-standby rule is a client choice</b>, not a code requirement.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 300" role="img" aria-label="Tower section with power, fire, telecom, garbage and lift systems">
+    <rect width="760" height="300" fill="#f8fafc" rx="8"/>
+    <rect x="0" y="250" width="760" height="50" fill="#efe7da"/><line x1="0" y1="250" x2="760" y2="250" stroke="#6b5a3a" stroke-width="3"/>
+    <rect x="260" y="30" width="240" height="220" fill="#fff" stroke="#14181f" stroke-width="2.5"/>
+    <g stroke="#d5dbe2"><line x1="260" y1="74" x2="500" y2="74"/><line x1="260" y1="118" x2="500" y2="118"/><line x1="260" y1="162" x2="500" y2="162"/><line x1="260" y1="206" x2="500" y2="206"/></g>
+    <rect x="300" y="30" width="26" height="220" fill="#d5dbe2" stroke="#14181f"/><text x="313" y="140" font-size="11" font-weight="bold" text-anchor="middle" transform="rotate(-90 313 140)">LIFTS</text>
+    <rect x="328" y="30" width="22" height="220" fill="#fde5e5" stroke="#c8191e"/><text x="339" y="140" font-size="10" font-weight="bold" fill="#c8191e" text-anchor="middle" transform="rotate(-90 339 140)">FIRE LIFT</text>
+    <rect x="400" y="30" width="16" height="220" fill="#e0a800"/><rect x="418" y="30" width="12" height="220" fill="#5b3fa6"/><rect x="432" y="30" width="14" height="220" fill="#0469a8"/>
+    <g fill="#6b5a3a"><rect x="460" y="56" width="26" height="14"/><rect x="460" y="100" width="26" height="14"/><rect x="460" y="144" width="26" height="14"/><rect x="460" y="188" width="26" height="14"/></g>
+    <rect x="270" y="256" width="60" height="34" fill="#f0a53a"/><text x="300" y="277" font-size="10" font-weight="bold" text-anchor="middle">TRANSF.</text>
+    <rect x="335" y="256" width="50" height="34" fill="#c8191e"/><text x="360" y="277" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">GEN.</text>
+    <rect x="390" y="256" width="60" height="34" fill="#1d6b3f"/><text x="420" y="277" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">FIRE PUMP</text>
+    <rect x="455" y="256" width="40" height="34" fill="#4fb3f0"/><text x="475" y="277" font-size="10" font-weight="bold" fill="#fff" text-anchor="middle">TANK</text>
+    <g font-size="13" class="sl">
+     <text x="20" y="60">① Lifts: ≥ 2 + fire lift</text>
+     <text x="20" y="120">② Risers: power · ELV · water</text>
+     <text x="20" y="270">③ Basement plant</text><text x="20" y="287" font-size="11" fill="#56606d">transformer · genset · pumps</text>
+     <text x="520" y="66">④ Garbage room on each floor</text>
+     <text x="520" y="84" font-size="11" fill="#56606d">fire-rated · vented · sprinklered</text>
+     <text x="520" y="140">⑤ 2-cable telecom line per unit</text>
+    </g>
+    <g stroke="#56606d"><line x1="190" y1="56" x2="300" y2="56"/><line x1="230" y1="116" x2="400" y2="116"/><line x1="518" y1="62" x2="488" y2="62"/><line x1="518" y1="136" x2="448" y2="136"/></g>
+   </svg>
+   <figcaption>Where the spec's rules land in a tower. Schematic, not to scale.</figcaption>
+  </figure>
+ </div>
+</section>
+
+<!-- 02 PROCESS -->
+<section class="tab" id="process" role="tabpanel">
+ <div class="wrap">
+  <h2>Design procedure</h2>
+  <p class="lead">Eight principles from the spec, in the order a design team meets them.</p>
+  <ol class="pflow">
+   <li><b>Read the brief + codes</b><span>Client objectives · building use · governing QCVN / TCVN</span><a data-go="codes" href="#codes">10 ›</a></li>
+   <li><b>Coordinate early</b><span>Architecture, structure, interiors: clash-free from concept</span><a data-go="tree" href="#tree">03 ›</a></li>
+   <li><b>Size right</b><span>No oversized plant, no undersized systems · reserve ≥ 5 %</span><a data-go="powersizer" href="#powersizer">05 ›</a></li>
+   <li><b>Energy efficiency</b><span>High COP equipment · VFDs · lighting power density limits</span><a data-go="power" href="#power">04 ›</a></li>
+   <li><b>Quality equipment</b><span>Certified, durable products matched to the building's life</span></li>
+   <li><b>Maintainability</b><span>Spacious plant rooms · accessible risers · replacement routes</span><a data-go="garbage" href="#garbage">08 ›</a></li>
+   <li><b>Sustainability</b><span>Water-saving fixtures · solar · recyclable materials</span><a href="../Solar_system/">Solar ›</a></li>
+   <li><b>Test + commission</b><span>Documented pre-commissioning and T&amp;C before handover</span><a data-go="quiz" href="#quiz">11 ›</a></li>
+  </ol>
+ </div>
+</section>
+
+<!-- 03 TREE -->
+<section class="tab" id="tree" role="tabpanel">
+ <div class="wrap">
+  <h2>M&amp;E system tree</h2>
+  <p class="lead">Five main branches and four auxiliary ones, serving common areas, shops and apartments.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 330" role="img" aria-label="Tree of ten M and E branches">
+    <rect width="760" height="330" fill="#f8fafc" rx="8"/>
+    <rect x="300" y="16" width="160" height="40" rx="8" fill="#14181f"/><text x="380" y="42" fill="#fff" font-size="15" font-weight="bold" text-anchor="middle">MEP + FBP</text>
+    <g stroke="#56606d" stroke-width="2" fill="none"><path d="M380 56v24M70 80h620M70 80v20M220 80v20M370 80v20M520 80v20M690 80v20"/></g>
+    <g font-size="12" font-weight="bold" text-anchor="middle">
+     <rect x="20" y="100" width="100" height="34" rx="6" fill="#b45f06"/><text x="70" y="122" fill="#fff">ELECTRIC</text>
+     <rect x="170" y="100" width="100" height="34" rx="6" fill="#5b3fa6"/><text x="220" y="122" fill="#fff">ELV</text>
+     <rect x="320" y="100" width="100" height="34" rx="6" fill="#0b7d86"/><text x="370" y="122" fill="#fff">MECHANICAL</text>
+     <rect x="470" y="100" width="100" height="34" rx="6" fill="#c8191e"/><text x="520" y="122" fill="#fff">FIRE FIGHTING</text>
+     <rect x="640" y="100" width="100" height="34" rx="6" fill="#0469a8"/><text x="690" y="122" fill="#fff">PLUMBING</text>
+    </g>
+    <g font-size="11" fill="#14181f" text-anchor="middle">
+     <text x="70" y="152">Power</text><text x="70" y="167">Lighting</text><text x="70" y="182">Generator</text><text x="70" y="197">Emergency light</text><text x="70" y="212">Earthing</text><text x="70" y="227">Lightning</text>
+     <text x="220" y="152">Internet</text><text x="220" y="167">Telephone</text><text x="220" y="182">Security / CCTV</text><text x="220" y="197">Public address</text>
+     <text x="370" y="152">Air conditioning</text><text x="370" y="167">Fresh air</text><text x="370" y="182">Pressurisation</text>
+     <text x="520" y="152">Sprinklers (wet)</text><text x="520" y="167">Addressable alarm</text><text x="520" y="182">Fire pumps</text><text x="520" y="197">Hose reels</text>
+     <text x="690" y="152">Water tanks</text><text x="690" y="167">Booster pumps</text><text x="690" y="182">Sump tanks</text><text x="690" y="197">Storm drainage</text>
+    </g>
+    <g stroke="#56606d" stroke-width="2" fill="none"><path d="M380 250v-8M145 250h470M145 250v14M295 250v14M445 250v14M615 250v14"/></g>
+    <g font-size="12" font-weight="bold" text-anchor="middle">
+     <rect x="95" y="264" width="100" height="34" rx="6" fill="#56606d"/><text x="145" y="286" fill="#fff">BMS</text>
+     <rect x="245" y="264" width="100" height="34" rx="6" fill="#f0a53a"/><text x="295" y="286">GAS</text>
+     <rect x="395" y="264" width="100" height="34" rx="6" fill="#6b5a3a"/><text x="445" y="286" fill="#fff">GARBAGE</text>
+     <rect x="565" y="264" width="100" height="34" rx="6" fill="#14181f"/><text x="615" y="286" fill="#fff">ELEVATOR</text>
+    </g>
+    <text x="380" y="240" font-size="12" text-anchor="middle" fill="#56606d" class="sl">Auxiliary + life safety</text>
+    <text x="380" y="320" font-size="11" text-anchor="middle" fill="#56606d">Central automation · LPG / LNG piping · fire-separated chutes + bins · passenger + fire lifts</text>
+   </svg>
+   <figcaption>Main branches (top) and auxiliary + life-safety branches (bottom), as listed in the spec.</figcaption>
+  </figure>
+  <div class="sysg">
+   <div class="sys" style="--c:#b45f06"><h3>Power</h3><span>Substation · MSB · genset · lighting</span><div class="pg"><a href="../m_substation/">Substation</a><a href="../M_electrical/">Electrical</a></div></div>
+   <div class="sys" style="--c:#0b7d86"><h3>Mechanical</h3><span>AC · fresh air · stair pressurisation</span><div class="pg"><a href="../m_hvac_design/">HVAC design</a><a href="../m_prevent_smoke/">Smoke control</a></div></div>
+   <div class="sys" style="--c:#0469a8"><h3>Plumbing</h3><span>Tanks · pumps · drainage · storm</span><div class="pg"><a href="../m_watersupply/">Water supply</a><a href="../M_sewerage/">Sewerage</a></div></div>
+   <div class="sys" style="--c:#14181f"><h3>Lifts</h3><span>Passenger + fire lift · traffic</span><div class="pg"><a href="../elevator/">Elevator design</a></div></div>
+  </div>
+ </div>
+</section>
+
+<!-- 04 POWER RULES -->
+<section class="tab" id="power" role="tabpanel">
+ <div class="wrap">
+  <h2>Power and standby rules</h2>
+  <p class="lead">Grid to transformer to main board; the generator backs up public and fire loads through a changeover switch.</p>
+  <div class="two">
+   <figure class="fig">
+    <svg viewBox="0 0 520 330" role="img" aria-label="Single-line diagram: grid, transformer, main switchboard, generator with changeover switch, public and apartment loads">
+     <rect width="520" height="330" fill="#f8fafc" rx="8"/>
+     <g font-size="12" font-weight="bold" text-anchor="middle">
+      <rect x="20" y="20" width="110" height="40" rx="6" fill="#56606d"/><text x="75" y="45" fill="#fff">GRID 22 kV</text>
+      <rect x="20" y="95" width="110" height="46" rx="6" fill="#f0a53a"/><text x="75" y="115">TRANSFORMER</text><text x="75" y="132" font-size="10">load + ≥ 5 %</text>
+      <rect x="20" y="180" width="110" height="40" rx="6" fill="#14181f"/><text x="75" y="205" fill="#fff">MSB</text>
+      <rect x="390" y="95" width="110" height="46" rx="6" fill="#c8191e"/><text x="445" y="115" fill="#fff">GENERATOR</text><text x="445" y="132" font-size="10" fill="#fff">diesel standby</text>
+      <rect x="250" y="180" width="90" height="40" rx="6" fill="#fff" stroke="#c8191e" stroke-width="2.5"/><text x="295" y="205" fill="#c8191e">ATS</text>
+      <rect x="20" y="265" width="140" height="44" rx="6" fill="#e2f0fa" stroke="#0469a8" stroke-width="2"/><text x="90" y="284" fill="#0469a8">APARTMENTS</text><text x="90" y="300" font-size="10" fill="#56606d">grid only</text>
+      <rect x="225" y="265" width="140" height="44" rx="6" fill="#e1f3e8" stroke="#1d6b3f" stroke-width="2"/><text x="295" y="284" fill="#1d6b3f">PUBLIC + RETAIL</text><text x="295" y="300" font-size="10" fill="#56606d">grid + genset</text>
+      <rect x="380" y="265" width="120" height="44" rx="6" fill="#fde5e5" stroke="#c8191e" stroke-width="2"/><text x="440" y="284" fill="#c8191e">FIRE LOADS</text><text x="440" y="300" font-size="10" fill="#56606d">pumps · fans · lift</text>
+     </g>
+     <g stroke="#14181f" stroke-width="2.5" fill="none"><path d="M75 60v35M75 141v39M75 220v45M130 200h120M445 141v39h-105M295 220v45M340 210h100v55"/></g>
+    </svg>
+    <figcaption>Single-line sketch. ATS = automatic transfer switch. Fire loads also need their own protected supply route under QCVN 06:2022/BXD <span class="flag">Verify</span>.</figcaption>
+   </figure>
+   <div>
+    <ul class="kw">
+     <li><b>≥ 5 % reserve</b><span>Of total calculated capacity · future load + losses · TCVN 9206:2012 <span class="flag">Verify</span></span></li>
+     <li><b>Substation room</b><span>Dry · ventilated · truck access for rigging · utility + fire rules</span></li>
+     <li class="r"><b>Generator</b><span>100 % of public, commercial and fire-fighting loads</span></li>
+     <li><b>Apartments</b><span>No generator backup in a grid failure (project spec)</span></li>
+     <li><b>Efficiency</b><span>Lighting power density + AC COP limits · QCVN 04-3:2026/BXD <span class="flag">Verify</span></span></li>
+     <li><b>Safety</b><span>Overload · short circuit · shock · lightning · QCVN 12:2014/BXD</span></li>
+    </ul>
+    <p class="why">Try your load in the <a href="#powersizer" data-go="powersizer">sizer (05)</a>. Detail: <a href="../m_substation/">Substation</a>.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 05 SIZER -->
+<section class="tab" id="powersizer" role="tabpanel">
+ <div class="wrap">
+  <h2>Transformer and generator sizer</h2>
+  <p class="lead">Base load plus reserve gives the transformer; the public and fire share gives the generator.</p>
+  <div class="calc">
+   <figure class="fig" style="margin:0"><svg id="svP" viewBox="0 0 420 320" role="img" aria-label="Transformer capacity split between generator-backed and grid-only loads"></svg><figcaption>Bar = transformer capacity. Red part is also backed by the generator.</figcaption></figure>
+   <div>
+    <div class="box"><label for="cBaseLoad">Base calculated load <output id="oBase">1,200 kVA</output></label><input type="range" id="cBaseLoad" min="200" max="5000" step="50" value="1200"></div>
+    <div class="box"><label for="cReserve">Reserve margin (≥ 5 %) <output id="oRes">10 %</output></label><input type="range" id="cReserve" min="5" max="25" step="1" value="10"></div>
+    <div class="box"><label for="cPublicShare">Public + retail + fire share <output id="oPub">45 %</output></label><input type="range" id="cPublicShare" min="20" max="70" step="5" value="45"></div>
+    <div class="stats" id="pStats"></div>
+    <ul class="checks" id="pChecks"></ul>
+   </div>
+  </div>
+  <p class="why">Indicative: real sizing uses demand factors, motor starting and standard transformer / genset ratings <span class="flag">Verify</span> with the electrical engineer.</p>
+ </div>
+</section>
+
+<!-- 06 FIRE + PLUMBING -->
+<section class="tab" id="fire" role="tabpanel">
+ <div class="wrap">
+  <h2>Fire fighting and plumbing</h2>
+  <p class="lead">Fire water and domestic water share tanks and pump rooms but never the reserve: the fire volume is kept for fire only.</p>
+  <div class="two">
+   <figure class="fig">
+    <svg viewBox="0 0 520 320" role="img" aria-label="Water tank with fire reserve at the bottom and domestic draw-off above it, feeding fire pumps and booster pumps">
+     <rect width="520" height="320" fill="#f8fafc" rx="8"/>
+     <rect x="30" y="40" width="170" height="200" fill="#fff" stroke="#14181f" stroke-width="3"/>
+     <rect x="33" y="140" width="164" height="97" fill="#fde5e5"/><text x="115" y="195" font-size="13" font-weight="bold" fill="#c8191e" text-anchor="middle">FIRE RESERVE</text>
+     <rect x="33" y="70" width="164" height="70" fill="#e2f0fa"/><text x="115" y="110" font-size="13" font-weight="bold" fill="#0469a8" text-anchor="middle">DOMESTIC</text>
+     <line x1="200" y1="135" x2="250" y2="135" stroke="#0469a8" stroke-width="5"/><text x="115" y="60" font-size="10" text-anchor="middle" fill="#0469a8">outlet above the reserve line</text>
+     <line x1="200" y1="228" x2="250" y2="228" stroke="#c8191e" stroke-width="5"/>
+     <rect x="250" y="115" width="90" height="40" rx="6" fill="#0469a8"/><text x="295" y="140" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">BOOSTER</text>
+     <rect x="250" y="208" width="90" height="40" rx="6" fill="#c8191e"/><text x="295" y="226" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">FIRE PUMPS</text><text x="295" y="240" font-size="9" fill="#fff" text-anchor="middle">duty · standby · jockey</text>
+     <g stroke-width="4" fill="none"><path d="M340 135h60v-100" stroke="#0469a8"/><path d="M340 228h80v-190" stroke="#c8191e"/></g>
+     <text x="405" y="30" font-size="11" class="sl" fill="#0469a8">to taps</text><text x="430" y="50" font-size="11" class="sl" fill="#c8191e">sprinklers</text><text x="430" y="66" font-size="11" class="sl" fill="#c8191e">hose reels</text>
+     <text x="30" y="270" font-size="12" class="sl">Sump pit + pumps · storm drainage to the public sewer</text>
+     <rect x="30" y="280" width="120" height="26" fill="#6b5a3a"/><text x="90" y="298" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">SUMP TANK</text>
+    </svg>
+    <figcaption>Domestic draw-off sits above the fire reserve, so daily use can never empty it. Schematic.</figcaption>
+   </figure>
+   <div>
+    <ul class="kw">
+     <li class="r"><b>Wet automatic sprinklers</b><span>Corridors, shops, car park, garbage rooms · TCVN 7336:2021</span></li>
+     <li class="r"><b>Addressable fire alarm</b><span>Each detector has an address · fast location · TCVN 5738:2021</span></li>
+     <li class="r"><b>Fire pumps + hose reels</b><span>Duty + standby + jockey · on generator supply</span></li>
+     <li><b>Water tanks + boosters</b><span>Potable storage · pressure zones</span></li>
+     <li><b>Sumps + storm</b><span>Basement sump pits · roof + site rainwater</span></li>
+    </ul>
+    <p class="why">Water quality: QCVN 01-1:2018/BYT <span class="flag">Verify</span>. Detail: <a href="../fire/">Fire protection design</a> · <a href="../m_watersupply/">Water supply</a> · <a href="../M_sewerage/">Sewerage</a>.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 07 TELECOM -->
+<section class="tab" id="telecom" role="tabpanel">
+ <div class="wrap">
+  <h2>Telecom and ELV cabling</h2>
+  <p class="lead">Main cabinet, floor cabinets, two cables into every unit, and never in the same tray as power.</p>
+  <div class="two">
+   <figure class="fig">
+    <svg viewBox="0 0 520 310" role="img" aria-label="Structured cabling: MDF feeds floor IDFs which feed apartment boxes with two cables; data tray separate from power tray">
+     <rect width="520" height="310" fill="#f8fafc" rx="8"/>
+     <rect x="30" y="230" width="110" height="44" rx="6" fill="#5b3fa6"/><text x="85" y="250" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">MDF</text><text x="85" y="265" font-size="9" fill="#fff" text-anchor="middle">building cabinet</text>
+     <line x1="85" y1="230" x2="85" y2="40" stroke="#5b3fa6" stroke-width="5"/>
+     <g font-size="11" font-weight="bold" text-anchor="middle"><rect x="120" y="60" width="70" height="32" rx="5" fill="#a993f0"/><text x="155" y="80">IDF</text><rect x="120" y="140" width="70" height="32" rx="5" fill="#a993f0"/><text x="155" y="160">IDF</text></g>
+     <g stroke="#5b3fa6" stroke-width="3"><line x1="85" y1="76" x2="120" y2="76"/><line x1="85" y1="156" x2="120" y2="156"/></g>
+     <g stroke="#5b3fa6" stroke-width="2"><line x1="190" y1="72" x2="250" y2="72"/><line x1="190" y1="80" x2="250" y2="80"/><line x1="190" y1="152" x2="250" y2="152"/><line x1="190" y1="160" x2="250" y2="160"/></g>
+     <g font-size="10" text-anchor="middle"><rect x="250" y="62" width="60" height="28" fill="#fff" stroke="#5b3fa6" stroke-width="2"/><text x="280" y="80">UNIT BOX</text><rect x="250" y="142" width="60" height="28" fill="#fff" stroke="#5b3fa6" stroke-width="2"/><text x="280" y="160">UNIT BOX</text></g>
+     <text x="220" y="58" font-size="10" text-anchor="middle" fill="#5b3fa6" class="sl">2 cables</text>
+     <text x="345" y="40" class="sl">Tray section</text>
+     <rect x="345" y="55" width="140" height="30" fill="#e0a800"/><text x="415" y="75" font-size="11" font-weight="bold" text-anchor="middle">POWER · tray 1</text>
+     <rect x="345" y="110" width="140" height="30" fill="#5b3fa6"/><text x="415" y="130" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">DATA / TEL · tray 2</text>
+     <line x1="495" y1="85" x2="495" y2="110" stroke="#c8191e" stroke-width="2"/><text x="415" y="101" font-size="10" text-anchor="middle" fill="#c8191e">separation gap</text>
+     <text x="345" y="185" font-size="11" fill="#56606d">Spare rack space in MDF / IDF</text><text x="345" y="201" font-size="11" fill="#56606d">for several carriers (ISPs)</text>
+    </svg>
+    <figcaption>MDF → IDF per floor → unit box with two cables. Power and data in separate trays. Schematic.</figcaption>
+   </figure>
+   <div>
+    <ul class="kw">
+     <li><b>2-cable unit line</b><span>Carrier choice · fibre (FTTH) upgrade without new works</span></li>
+     <li><b>Open access</b><span>Spare rack units in MDF / IDF for several ISPs</span></li>
+     <li><b>Shortest route</b><span>Cabinet to junction box · IDF placed to keep runs short</span></li>
+     <li class="r"><b>Never with power</b><span>Own tray, bridge or conduit · avoids interference (EMI)</span></li>
+     <li><b>Other ELV</b><span>CCTV · access control · PA · intercom · BMS</span></li>
+    </ul>
+    <p class="why">Cabling: TCVN 10251:2013 and ISO/IEC 11801 <span class="flag">Verify</span>.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 08 GARBAGE -->
+<section class="tab" id="garbage" role="tabpanel">
+ <div class="wrap">
+  <h2>Garbage rooms</h2>
+  <p class="lead">One closed, fire-rated, ventilated and sprinklered room per floor, away from the escape route.</p>
+  <div class="two">
+   <figure class="fig">
+    <svg viewBox="0 0 520 300" role="img" aria-label="Plan of a floor garbage room off the corridor with fire-rated walls, vent shaft, detector and sprinkler">
+     <rect width="520" height="300" fill="#f8fafc" rx="8"/>
+     <rect x="30" y="150" width="460" height="60" fill="#fff" stroke="#14181f" stroke-width="2"/><text x="260" y="185" font-size="13" text-anchor="middle" class="sl">CORRIDOR</text>
+     <rect x="60" y="40" width="160" height="110" fill="#fff" stroke="#c8191e" stroke-width="6"/>
+     <text x="120" y="68" font-size="13" font-weight="bold" text-anchor="middle">GARBAGE ROOM</text>
+     <g fill="#6b5a3a"><rect x="80" y="95" width="30" height="40" rx="4"/><rect x="118" y="95" width="30" height="40" rx="4"/></g>
+     <rect x="182" y="100" width="32" height="32" fill="#d5dbe2" stroke="#56606d" stroke-width="2"/><text x="198" y="96" font-size="10" text-anchor="middle">vent</text>
+     <circle cx="165" cy="105" r="7" fill="#fff" stroke="#c8191e" stroke-width="2"/><text x="160" y="128" font-size="10" fill="#c8191e">SD</text>
+     <g stroke="#c8191e" stroke-width="2"><line x1="140" y1="82" x2="140" y2="88"/><path d="M132 88h16"/></g><text x="150" y="88" font-size="10" fill="#c8191e">SPR</text>
+     <rect x="150" y="146" width="36" height="8" fill="#c8191e"/><text x="168" y="226" font-size="10" text-anchor="middle" fill="#c8191e">fire door</text>
+     <rect x="330" y="40" width="130" height="110" fill="#e2f0fa" stroke="#0469a8" stroke-width="2"/><text x="395" y="90" font-size="12" font-weight="bold" text-anchor="middle" fill="#0469a8">ESCAPE STAIR</text><text x="395" y="108" font-size="10" text-anchor="middle" fill="#56606d">kept clear</text>
+     <text x="30" y="260" font-size="12" class="sl">Red: fire-rated walls · SD smoke detector · SPR sprinkler</text>
+     <text x="30" y="280" font-size="12" class="sl" fill="#c8191e">✗ No bins in stairs, lobbies or escape corridors</text>
+    </svg>
+    <figcaption>Garbage room plan. Fire ratings: QCVN 06:2022/BXD <span class="flag">Verify</span>.</figcaption>
+   </figure>
+   <div>
+    <ul class="kw">
+     <li><b>Own room per floor</b><span>Not in escape stairs or rescue corridors</span></li>
+     <li class="r"><b>Fire-rated enclosure</b><span>Rated walls + door · detector + sprinkler</span></li>
+     <li><b>Mechanical vent shaft</b><span>Odour + smoke out</span></li>
+     <li><b>Sealed bins</b><span>Odour-free · leak-proof · no hazardous items</span></li>
+     <li><b>Daily removal</b><span>From residential floors, in daytime</span></li>
+    </ul>
+    <p class="why">The spec cites TCVN 6705:2009 and Decree 59/2007/NĐ-CP; solid waste now falls under the 2020 Law on Environmental Protection and Decree 08/2022/NĐ-CP <span class="flag">Verify</span>.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 09 LIFTS -->
+<section class="tab" id="lifts" role="tabpanel">
+ <div class="wrap">
+  <h2>Lifts and fire lift</h2>
+  <p class="lead">At least two lifts per block for redundancy, one of them a protected fire lift.</p>
+  <div class="two">
+   <figure class="fig">
+    <svg viewBox="0 0 480 280" role="img" aria-label="Lift core plan: two passenger lifts and a fire lift with a protected lobby">
+     <rect width="480" height="280" fill="#f8fafc" rx="8"/>
+     <g stroke="#14181f" stroke-width="2"><rect x="40" y="40" width="90" height="90" fill="#d5dbe2"/><rect x="140" y="40" width="90" height="90" fill="#d5dbe2"/></g>
+     <g stroke="#56606d"><path d="M40 40l90 90M130 40l-90 90M140 40l90 90M230 40l-90 90"/></g>
+     <text x="85" y="150" font-size="12" text-anchor="middle" class="sl">PASSENGER</text><text x="185" y="150" font-size="12" text-anchor="middle" class="sl">PASSENGER</text>
+     <rect x="290" y="40" width="90" height="90" fill="#fde5e5" stroke="#c8191e" stroke-width="5"/><path d="M290 40l90 90M380 40l-90 90" stroke="#c8191e"/>
+     <text x="335" y="150" font-size="12" text-anchor="middle" fill="#c8191e" class="sl">FIRE LIFT</text>
+     <rect x="270" y="165" width="180" height="70" fill="#fff" stroke="#c8191e" stroke-width="4" stroke-dasharray="8 4"/><text x="360" y="198" font-size="12" font-weight="bold" fill="#c8191e" text-anchor="middle">PROTECTED LOBBY</text><text x="360" y="216" font-size="10" text-anchor="middle" fill="#56606d">smoke-protected · pressurised</text>
+     <text x="40" y="200" font-size="12" class="sl">≥ 2 lifts: one can stop</text><text x="40" y="216" font-size="12" class="sl">for service</text>
+     <text x="40" y="262" font-size="11" fill="#56606d">Fire lift: rated shaft · standby power · fire-service control</text>
+    </svg>
+    <figcaption>Two passenger lifts plus a fire lift with its own protected lobby. Schematic.</figcaption>
+   </figure>
+   <div class="scroll"><table class="ct">
+    <thead><tr><th>Item</th><th>Rule</th><th>Why / basis</th></tr></thead>
+    <tbody>
+     <tr><th>Lift count</th><td>≥ 2 per block</td><td>Redundancy during service or breakdown <span class="flag">Verify</span> (QCVN 04:2021/BXD)</td></tr>
+     <tr><th>Fire lift</th><td>≥ 1, rated shaft, protected lobby, standby power</td><td>Fire service access in tall buildings · QCVN 06:2022/BXD <span class="flag">Verify</span> height trigger</td></tr>
+     <tr><th>Traffic sizing</th><td>Waiting time + handling capacity</td><td>Floors, storey height, population, peak cycles</td></tr>
+    </tbody>
+   </table></div>
+  </div>
+  <p class="why">Lift counts and shafts in detail: <a href="../elevator/">Elevator design</a>.</p>
+ </div>
+</section>
+
+<!-- 10 CODES -->
+<section class="tab" id="codes" role="tabpanel">
+ <div class="wrap">
+  <h2>Codes and sources</h2>
+  <p class="lead">The spec's codes, with the current version where one has replaced it.</p>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Discipline</th><th>Spec cites</th><th>Use now</th><th>Status</th></tr></thead>
+   <tbody>
+    <tr><th>Fire safety</th><td>QCVN 06:2020/BXD</td><td>QCVN 06:2022/BXD + Amd. 1:2023</td><td><span class="flag ok">Updated</span></td></tr>
+    <tr><th>Energy efficiency</th><td>QCVN 09:2017/BXD</td><td>QCVN 04-3:2026/BXD</td><td><span class="flag">Verify</span> effective date</td></tr>
+    <tr><th>Ventilation + AC</th><td>TCVN 5687:2010</td><td>TCVN 5687:2024</td><td><span class="flag ok">Updated</span></td></tr>
+    <tr><th>Domestic wastewater</th><td>QCVN 14:2008/BTNMT</td><td>QCVN 14:2025/BTNMT (Circular 05/2025/TT-BTNMT)</td><td><span class="flag ok">Updated</span></td></tr>
+    <tr><th>Drinking water</th><td>QCVN 01:2009/BYT</td><td>QCVN 01-1:2018/BYT</td><td><span class="flag">Verify</span></td></tr>
+    <tr><th>Water network</th><td>TCXDVN 33:2006</td><td>TCVN 13606:2023</td><td><span class="flag">Verify</span></td></tr>
+    <tr><th>Planning (power demand)</th><td>QCVN 01:2019/BXD</td><td>QCVN 01:2021/BXD</td><td><span class="flag">Verify</span></td></tr>
+    <tr><th>Electrical</th><td>TCVN 9206:2012 · QCVN 12:2014/BXD</td><td>same</td><td><span class="flag">Verify</span></td></tr>
+    <tr><th>Internal water + drainage</th><td>TCVN 4513:1988 · TCVN 4474:1987</td><td>same</td><td><span class="flag">Verify</span></td></tr>
+    <tr><th>Telecom cabling</th><td>TCVN 10251:2013 · ISO/IEC 11801</td><td>same</td><td><span class="flag">Verify</span></td></tr>
+    <tr><th>Solid waste</th><td>TCVN 6705:2009 · Decree 59/2007/NĐ-CP</td><td>Law on Environmental Protection 2020 · Decree 08/2022/NĐ-CP</td><td><span class="flag">Verify</span></td></tr>
+    <tr><th>Building safety</th><td>QCXDVN 05:2008</td><td>QCVN 04:2021/BXD (apartments) · QCVN 06:2022/BXD</td><td><span class="flag">Verify</span></td></tr>
+    <tr><th>Public health plumbing</th><td>CIBSE Guide G · Plumbing Code 2010</td><td>reference only</td><td>—</td></tr>
+   </tbody>
+  </table></div>
+  <p class="src">Sources: owner's master MEP &amp; FBP system design specification; <a href="https://thuvienphapluat.vn/van-ban/Tai-nguyen-Moi-truong/Circular-05-2025-TT-BTNMT-promulgating-national-technical-regulation-on-domestic-municipal-wastewater-647847.aspx" target="_blank" rel="noopener noreferrer">Circular 05/2025/TT-BTNMT (QCVN 14:2025/BTNMT)</a>; <a href="https://caselaw.vn/van-ban-phap-luat/462580-tieu-chuan-quoc-gia-tcvn-5687-2024-ve-thong-gio-dieu-hoa-khong-khi-yeu-cau-thiet-ke-nam-2024" target="_blank" rel="noopener noreferrer">TCVN 5687:2024</a>; <a href="https://moc.gov.vn/vn/tin-tuc/1196/96031/ban-hanh-quy-chuan-ky-thuat-quoc-gia-ve-cong-trinh-dan-dung--phan-3-cong-trinh-xay-dung-su-dung-nang-luong-hieu-qua.aspx" target="_blank" rel="noopener noreferrer">QCVN 04-3:2026/BXD</a>. Items marked <span class="flag">Verify</span> are not yet checked against the official text.</p>
+ </div>
+</section>
+
+<!-- 11 QUIZ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="wrap">
+  <h2>Self-test</h2>
+  <p class="lead">Seven quick questions on power, telecom, garbage rooms and lifts.</p>
+  <div class="quiz">
+   <div class="cap" id="qCount">Question 1 of 7</div>
+   <div class="q" id="qText"></div>
+   <div id="qOpts"></div>
+   <div id="qFeedback"></div>
+   <button type="button" id="qNext" hidden>Next question</button>
+  </div>
+ </div>
+</section>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap"><p style="margin:0"><b>Sources.</b> Master MEP &amp; FBP system design specification (owner's brief), QCVN 06:2022/BXD, TCVN 9206:2012, QCVN 12:2014/BXD, TCVN 5687:2024, QCVN 14:2025/BTNMT. Items marked <span class="flag">Verify</span> are not yet checked against the official text.</p></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const stat=(l,v)=>`<div class="st"><small>${l}</small><strong>${v}</strong></div>`;
+
+const NAMES=[...document.querySelectorAll('nav.tabs button')].map(b=>b.dataset.tab);
+function show(id){if(!NAMES.includes(id))id=NAMES[0];document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector('nav.tabs button[data-tab="'+a.dataset.go+'"]');if(t){t.click();const s=$(a.dataset.go);const h=s.querySelector('.apchead')||s;scrollTo({top:h.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})}}));
+const tt=$('toTop');addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+
+/* transformer + generator sizer */
+function size(){const base=+$('cBaseLoad').value,res=+$('cReserve').value,pub=+$('cPublicShare').value;
+ $('oBase').textContent=f0(base)+' kVA';$('oRes').textContent=res+' %';$('oPub').textContent=pub+' %';
+ const tot=base*(1+res/100),gen=tot*pub/100,apt=tot-gen;
+ $('pStats').innerHTML=stat('Transformer',f0(tot)+' kVA')+stat('Generator',f0(gen)+' kVA')+stat('Grid only (apartments)',f0(apt)+' kVA')+stat('Reserve',f0(tot-base)+' kVA');
+ const c=[['ok','Reserve '+res+' % ≥ 5 %']];
+ if(tot>2500)c.push(['wn','Above about 2,500 kVA: usually two or more transformers']);
+ if(pub>=60)c.push(['wn','Large standby share: check generator room size and fuel storage']);
+ c.push(['ok','Round up to the next standard transformer and genset rating']);
+ $('pChecks').innerHTML=c.map(([k,x])=>`<li class="${k}">${k==='ok'?'✓':'!'} ${x}</li>`).join('');
+ const H=220,y0=50,gh=H*pub/100;
+ $('svP').innerHTML=`<rect width="420" height="320" fill="#fbfcfd"/>
+  <rect x="60" y="${y0}" width="110" height="${H}" fill="#e2f0fa" stroke="#14181f" stroke-width="2"/>
+  <rect x="60" y="${y0+H-gh}" width="110" height="${gh}" fill="#c8191e" opacity=".85"/>
+  <rect x="60" y="${y0}" width="110" height="${H*(res/(100+res))}" fill="#f0a53a" opacity=".8"/>
+  <text x="115" y="${y0-12}" font-size="14" font-weight="bold" text-anchor="middle">${f0(tot)} kVA</text>
+  <text x="185" y="${y0+14}" font-size="12" fill="#b45f06">Reserve ${res} %</text>
+  <text x="185" y="${y0+(H-gh)/2+10}" font-size="12" fill="#0469a8">Apartments · grid only</text><text x="185" y="${y0+(H-gh)/2+26}" font-size="12" fill="#0469a8">${f0(apt)} kVA</text>
+  <text x="185" y="${y0+H-gh/2}" font-size="12" fill="#c8191e" font-weight="bold">Public + fire</text><text x="185" y="${y0+H-gh/2+16}" font-size="12" fill="#c8191e">generator ${f0(gen)} kVA</text>
+  <text x="115" y="${y0+H+24}" font-size="12" text-anchor="middle" fill="#56606d">TRANSFORMER</text>`}
+['cBaseLoad','cReserve','cPublicShare'].forEach(i=>$(i).addEventListener('input',size));size();
+
+/* self-test */
+const QA=[
+ {q:'Minimum power reserve for future load growth in the spec?',o:['2 %','5 %','10 %','20 %'],a:1,x:'At least 5 % of the total calculated capacity (TCVN 9206:2012, as cited by the spec).'},
+ {q:'Which loads does the standby generator cover in this spec?',o:['All apartments','Apartment fridges and lights','Public, commercial and fire-fighting loads','Only lifts'],a:2,x:'100 % of public, commercial and fire loads; apartments have no generator backup (a project choice).'},
+ {q:'How many telecom cables go into each apartment technical box?',o:['1','2','4','None, Wi-Fi only'],a:1,x:'Two cables: carrier choice and an easy upgrade to fibre.'},
+ {q:'Telecom cables may share a tray with power cables when…',o:['the tray is wide','they are shielded','never: separate tray, bridge or conduit','the run is short'],a:2,x:'Data and power run in separate trays to avoid interference.'},
+ {q:'Minimum number of lifts per block in the spec?',o:['1','2, one of them a fire lift','4','No minimum'],a:1,x:'At least two lifts, one a fire lift with a protected lobby.'},
+ {q:'Where does a floor garbage room go?',o:['In the lift lobby','Inside the escape stair','In its own fire-rated room with vent, detector and sprinkler','On an open balcony'],a:2,x:'Own fire-rated room, away from escape routes, vented and sprinklered.'},
+ {q:'Which code now covers domestic wastewater discharge?',o:['QCVN 14:2008/BTNMT','QCVN 14:2025/BTNMT','TCVN 4474:1987','QCVN 06:2022/BXD'],a:1,x:'QCVN 14:2025/BTNMT (Circular 05/2025/TT-BTNMT) replaced QCVN 14:2008/BTNMT.'}
+];
+let cur=0,score=0;
+function renderQ(){const q=QA[cur];$('qCount').textContent=`Question ${cur+1} of ${QA.length}`;$('qText').textContent=q.q;$('qFeedback').innerHTML='';$('qNext').hidden=true;
+ $('qOpts').innerHTML=q.o.map((t,i)=>`<button type="button" class="opt" data-i="${i}">${t}</button>`).join('')}
+$('qOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.i,q=QA[cur];
+ $('qOpts').querySelectorAll('button').forEach((x,j)=>{x.disabled=true;if(j===q.a)x.classList.add('right')});
+ if(i!==q.a)b.classList.add('wrong');else score++;
+ $('qFeedback').innerHTML=`<div class="fb"><b>${i===q.a?'Correct.':'Not quite.'}</b> ${q.x}</div>`;
+ $('qNext').textContent=cur<QA.length-1?'Next question':'See score';$('qNext').hidden=false});
+$('qNext').addEventListener('click',()=>{if(cur===-1){cur=0;score=0;renderQ();return}
+ if(cur<QA.length-1){cur++;renderQ();return}
+ $('qCount').textContent='Done';$('qText').textContent=`Score: ${score} / ${QA.length}`;$('qOpts').innerHTML='';$('qFeedback').innerHTML='<div class="fb">Review the tabs above, then try again.</div>';$('qNext').textContent='Restart';cur=-1});
+renderQ();
+
+show(location.hash.slice(1)||NAMES[0]);
+}
+</script>
+<script>function SWR(){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}})}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).catch(()=>{});SWR()</script>
+<script>/* open the first (most general) tab when no section is named in the link */
+(function(){var b=document.querySelector('nav.tabs button');if(b&&!window.__apcH0&&b.getAttribute('aria-selected')!=='true')b.click();if(!window.__apcH0&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}})()</script>
+<script src="../apc-nav.js"></script>
+</body>
+</html>
