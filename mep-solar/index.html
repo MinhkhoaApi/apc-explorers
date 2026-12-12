@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solar energy systems: PV arrays, inverters, batteries</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* One page, 11 short tabs, general to detailed. Same base styles as civil-engineering/ and flat-slab/. */
+:root{color-scheme:light;--bg:#ffffff;--paper:#f6f8fa;--ink:#14181f;--mute:#56606d;--line:#d5dbe2;--red:#c8191e;--blue:#0469a8;--bluebg:#e2f0fa}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{display:flex;flex-wrap:wrap}nav.tabs button{cursor:pointer}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+section.tab h2{margin-bottom:6px}
+.lead{max-width:80ch;color:var(--mute)}
+iframe.doc{display:block;width:100%;height:80vh;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#f8f9fa}
+p.src{font-size:.7em;font-style:italic;color:var(--mute);margin-top:10px}
+.flag{display:inline-block;font-size:14px;font-weight:bold;background:#fdf0dc;color:#b45f06;border-radius:4px;padding:0 6px;margin-left:4px}
+footer{border-top:1px solid var(--line);background:var(--paper);padding:20px 0;font-size:17px;color:var(--mute)}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+@media(max-width:600px){body{font-size:19px}h2{font-size:26px}}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:6px 0 8px}
+.k{border:2px solid var(--line);border-top:6px solid var(--red);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.k b{display:block;font-size:30px;line-height:1.1}.k span{display:block;font-size:17px}.k i{display:block;font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:14px}
+.fig{margin:0;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fbfcfd}.fig svg{width:100%;height:auto;display:block}
+.sl{font:600 14px Arial,sans-serif;fill:#14181f}
+figcaption,p.cap{font-size:.7em;font-style:italic;color:var(--mute);margin-top:6px}
+.pflow{list-style:none;counter-reset:f;margin:0;padding:0;display:grid;gap:10px}
+.pflow li{counter-increment:f;display:grid;grid-template-columns:44px 1fr auto;column-gap:12px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:17px;color:var(--mute);background:var(--bg)}
+.pflow li::before{content:counter(f,decimal-leading-zero);grid-row:span 2;width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;font:800 16px Arial;display:flex;align-items:center;justify-content:center}
+.pflow li b{color:var(--ink);font-size:19px;grid-column:2}.pflow li span{grid-column:2}.pflow li a{grid-column:3;grid-row:1/span 2;white-space:nowrap}.pflow li a{cursor:pointer;font-weight:700;margin-left:6px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px;background:var(--paper)}
+.box label{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:17px}
+.box input[type=range]{width:100%;accent-color:var(--blue)}.box select{font:inherit;font-size:17px;width:100%;padding:6px;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+button.chip{cursor:pointer;font:700 15px Arial,sans-serif;color:var(--ink)}button.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}button.chip.sm{font-size:13px;padding:2px 10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.st{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}.st small{display:block;font-size:14px;color:var(--mute)}.st strong{font-size:24px;color:var(--blue)}
+ul.checks{list-style:none;padding:0;margin:12px 0 0;font-size:17px}ul.checks li{padding:7px 10px;border-radius:8px;margin-bottom:6px}
+ul.checks li.ok{background:#e1f3e8;color:#1d6b3f}ul.checks li.bad{background:#fde5e5;color:#c8191e}ul.checks li.wn{background:#fdf0dc;color:#b45f06}
+@media(max-width:800px){.two{grid-template-columns:1fr}.k b{font-size:24px}}
+section.tab{padding-left:clamp(12px,3vw,48px);padding-right:clamp(12px,3vw,48px)}section.tab .wrap{padding:0}
+.fig.wide svg{max-width:760px;margin:0 auto}
+@media(max-width:600px){.k{padding:8px 10px}.k b{font-size:20px}.k span{font-size:14px}.pflow li{padding:8px 10px;font-size:15px}.pflow li b{font-size:16px}.pflow li::before{width:34px;height:34px;font-size:13px}.pflow li{grid-template-columns:34px 1fr auto}.box label{font-size:15px}.st strong{font-size:19px}}
+.scroll{overflow-x:auto;margin:12px 0}
+table.ct{width:100%;border-collapse:collapse;font-size:17px;background:var(--bg);text-align:left}
+table.ct th,table.ct td{border:1px solid var(--line);padding:8px 10px;vertical-align:top}
+table.ct th{background:var(--paper)}
+table.ct tbody th{background:var(--bg);white-space:nowrap}
+.kw{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.kw li{border-left:5px solid var(--blue);background:var(--bg);border-radius:0 8px 8px 0;padding:6px 10px;font-size:17px}
+.kw li b{display:block;color:var(--ink)}.kw li span{color:var(--mute)}
+.kw li.r{border-left-color:var(--red)}
+.flag.ok{background:#e1f3e8;color:#1d6b3f}
+p.why{margin-top:8px}
+@media(max-width:600px){table.ct{font-size:14px}.kw li{font-size:15px}}
+</style>
+<style id="apc-tabs">
+/* Site-wide menu: all tabs visible at once, uppercase, bold, numbered, easy to tap */
+nav.tabs{position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;overflow:visible;padding:14px clamp(12px,3vw,48px);border-bottom:2px solid var(--line);counter-reset:tb;background:var(--paper,var(--bg))}
+nav.tabs button{counter-increment:tb;display:flex;align-items:center;gap:8px;text-align:left;font:800 15px/1.25 Arial,Helvetica,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-left:6px solid var(--blue,#2f6f8f);border-radius:10px;padding:12px 12px;min-height:54px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06);transition:background .15s,transform .1s}
+nav.tabs button::before{content:counter(tb,decimal-leading-zero);flex:none;font-size:13px;font-weight:800;color:var(--mute);min-width:22px}
+nav.tabs button:hover{background:var(--bluebg,#e2f0fa);transform:translateY(-1px)}
+nav.tabs button[aria-selected=true]{background:var(--red,#c0392b);border-color:var(--red,#c0392b);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+nav.tabs button[aria-selected=true]::before{color:#fff}
+nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
+@media(max-width:600px){nav.tabs{grid-template-columns:1fr 1fr;gap:6px;padding:10px 10px}nav.tabs button{font-size:13px;padding:10px 8px;min-height:52px;border-left-width:5px}nav.tabs button::before{font-size:11px;min-width:18px}}
+<style>
+/* M&E page extras (same as mep-services/) */
+:root{--amber:#b45f06;--amberbg:#fdf0dc;--ok:#1d6b3f;--okbg:#e1f3e8;--redbg:#fde5e5}
+.sysg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin-top:12px}
+.sys{display:flex;flex-direction:column;gap:6px;border:2px solid var(--line);border-top:6px solid var(--c,var(--blue));border-radius:10px;padding:12px 14px;background:var(--bg)}
+.sys h3{font-size:19px;margin:0;text-transform:uppercase;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.sys h3 svg{width:30px;height:30px;flex:none}
+.sys span{font-size:16px;color:var(--mute)}
+.sys .pg{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.sys .pg a{font:700 14px Arial,sans-serif;padding:6px 10px;border-radius:8px;background:var(--paper);border:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:36px;display:inline-flex;align-items:center}
+.sys .pg a:hover{border-color:var(--c,var(--blue));color:var(--c,var(--blue))}
+.rule{border-left:6px solid var(--red);background:var(--redbg);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:18px}
+.rule.a{border-left-color:var(--amber);background:var(--amberbg)}.rule.b{border-left-color:var(--blue);background:var(--bluebg)}
+.calc{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:12px}
+@media(max-width:900px){.calc{grid-template-columns:1fr}}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.seg button{flex:1 1 auto;font:700 15px Arial,sans-serif;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:bold;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.mid{background:var(--amberbg);color:var(--amber)}.pill.bad{background:var(--redbg);color:var(--red)}
+.pipe{display:inline-block;width:34px;height:10px;border-radius:5px;vertical-align:middle;margin-right:6px}
+.quiz{max-width:850px}
+.q{font-size:22px;font-weight:bold;margin:6px 0 12px}
+.opt{display:block;width:100%;text-align:left;font:18px Arial,sans-serif;padding:12px 16px;margin:8px 0;min-height:48px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.fb{margin-top:10px;padding:12px;border-radius:8px;background:var(--paper);font-size:17px}
+#qNext{font:700 17px Arial,sans-serif;min-height:48px;padding:8px 18px;border:0;border-radius:8px;background:var(--ink);color:#fff;cursor:pointer;margin-top:12px}
+@media(max-width:600px){.fig.wide{overflow-x:auto}.fig.wide svg{min-width:640px;max-width:none}.sys h3{font-size:16px}.sys span{font-size:14px}.rule{font-size:15px}.q{font-size:18px}.opt{font-size:16px}}
+</style>
+<script>window.__apcH0=location.hash</script>
+<link rel="stylesheet" href="../apc.css">
+<style>.eq{font:700 18px/1.5 "Courier New",monospace;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0;overflow-x:auto}@media(max-width:600px){.eq{font-size:15px}}</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Solar energy systems: PV arrays, inverters, batteries</h1>
+  <p>Rooftop solar for buildings: how PV and solar thermal work, the four main parts, series and parallel wiring, array and yield sizing, roof layout, and the current Vietnamese rules for self-consumed rooftop power.</p>
+  <div class="chips"><span class="chip">Series adds V · parallel adds A</span><span class="chip">32 V × 9.4 A = 300 W</span><span class="chip">VN yield 3.5–5 kWh/kWp/day</span><span class="chip">Tilt 10–15° facing south</span><span class="chip">Decree 58/2025</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Overview: <a href="../mep-services/" target="_blank" rel="noopener noreferrer">M&amp;E building services</a>. Sister pages: <a href="../mep-electrical/" target="_blank" rel="noopener noreferrer">Electrical systems</a>, <a href="../mep-fbp-system/#power" target="_blank" rel="noopener noreferrer">MEP &amp; FBP master spec</a>, <a href="../m_substation/" target="_blank" rel="noopener noreferrer">Substation</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="overview" aria-selected="true">Overview and key numbers</button>
+ <button role="tab" data-tab="process" aria-selected="false">Design procedure</button>
+ <button role="tab" data-tab="principles" aria-selected="false">PV vs solar thermal</button>
+ <button role="tab" data-tab="components" aria-selected="false">Four main parts</button>
+ <button role="tab" data-tab="topology" aria-selected="false">On-grid, hybrid, off-grid</button>
+ <button role="tab" data-tab="wiring" aria-selected="false">Series and parallel</button>
+ <button role="tab" data-tab="sizer" aria-selected="false">Array and yield sizer</button>
+ <button role="tab" data-tab="roof" aria-selected="false">Roof layout and safety</button>
+ <button role="tab" data-tab="apps" aria-selected="false">Applications</button>
+ <button role="tab" data-tab="codes" aria-selected="false">Codes and rules</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<!-- 01 OVERVIEW -->
+<section class="tab on" id="overview" role="tabpanel">
+ <div class="wrap">
+  <h2>Solar at a glance</h2>
+  <p class="lead">Panels make DC, the inverter makes AC, the building uses it first, the battery or grid takes the rest.</p>
+  <div class="kgrid">
+   <div class="k"><b>300 W</b><span>Benchmark panel</span><i>32 V × 9.4 A at max power</i></div>
+   <div class="k"><b>96 V</b><span>String of 3</span><i>Series: voltages add</i></div>
+   <div class="k"><b>18.8 A</b><span>2 strings</span><i>Parallel: currents add</i></div>
+   <div class="k"><b>3.5–5</b><span>kWh per kWp per day</span><i>North → South Vietnam</i></div>
+   <div class="k"><b>10–15°</b><span>Roof tilt</span><i>Facing south, self-cleaning</i></div>
+   <div class="k"><b>≈ 0.8</b><span>Performance ratio</span><i>Heat, dust, cable, inverter losses</i></div>
+   <div class="k"><b>&gt; 70 %</b><span>Solar thermal</span><i>Sun → hot water efficiency</i></div>
+   <div class="k"><b>≈ 6 m²</b><span>Roof per kWp</span><i>Modern 20 % modules + gaps</i></div>
+  </div>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 300" role="img" aria-label="Rooftop PV system: panels, combiner, inverter, main switchboard, loads, battery and bidirectional meter to the grid">
+    <rect width="760" height="300" fill="#f8fafc" rx="8"/>
+    <path d="M40 150 L170 70 L300 150 Z" fill="#fff" stroke="#14181f" stroke-width="2.5"/><rect x="60" y="150" width="220" height="110" fill="#fff" stroke="#14181f" stroke-width="2.5"/>
+    <g fill="#1f4e79" stroke="#fff"><path d="M78 128 l40 -25 l18 11 l-40 25z"/><path d="M122 101 l40 -25 l18 11 l-40 25z"/><path d="M100 142 l40 -25 l18 11 l-40 25z"/></g>
+    <circle cx="60" cy="40" r="20" fill="#f2b705"/><g stroke="#f2b705" stroke-width="3"><line x1="86" y1="52" x2="108" y2="78"/><line x1="70" y1="64" x2="84" y2="94"/></g>
+    <g stroke-width="4" fill="none"><path d="M170 120 V180 H330" stroke="#c8191e"/><path d="M400 180 H470" stroke="#2f6f8f"/><path d="M540 180 H600" stroke="#2f6f8f"/><path d="M640 180 H720" stroke="#2f6f8f"/><path d="M365 200 V240" stroke="#c8191e"/><path d="M505 200 V240 H200" stroke="#2f6f8f"/></g>
+    <rect x="330" y="160" width="70" height="40" rx="6" fill="#fdf0dc" stroke="#b45f06" stroke-width="2"/><text x="365" y="185" font-size="12" font-weight="bold" text-anchor="middle">Inverter</text>
+    <rect x="335" y="240" width="60" height="34" rx="4" fill="#e1f3e8" stroke="#1d6b3f" stroke-width="2"/><text x="365" y="262" font-size="12" font-weight="bold" text-anchor="middle">Battery</text>
+    <rect x="470" y="160" width="70" height="40" rx="6" fill="#e2f0fa" stroke="#2f6f8f" stroke-width="2"/><text x="505" y="185" font-size="12" font-weight="bold" text-anchor="middle">MSB</text>
+    <circle cx="620" cy="180" r="22" fill="#fff" stroke="#14181f" stroke-width="2"/><text x="620" y="184" font-size="11" font-weight="bold" text-anchor="middle">kWh</text>
+    <g stroke="#56606d" stroke-width="2"><line x1="720" y1="120" x2="720" y2="240"/><line x1="700" y1="130" x2="740" y2="130"/><line x1="705" y1="150" x2="735" y2="150"/></g>
+    <g font-size="13" class="sl"><text x="190" y="40">① PV array (DC)</text><text x="300" y="148">② DC → AC</text><text x="446" y="148">③ Switchboard</text><text x="580" y="148">④ 2-way meter</text><text x="696" y="268">⑤ Grid</text><text x="210" y="232">loads</text><text x="410" y="290">⑥ storage (option)</text></g>
+    <g font-size="11" fill="#56606d"><text x="176" y="176">DC</text><text x="420" y="174">AC</text></g>
+   </svg>
+   <figcaption>A grid-tied rooftop system with optional battery. Red = DC, blue = AC. Schematic.</figcaption>
+  </figure>
+  <p class="why">Source: owner's solar energy system specification, plus current Vietnamese rules (tab 10). Yield and area figures are typical values <span class="flag">Verify</span> per site.</p>
+ </div>
+</section>
+
+<!-- 02 PROCESS -->
+<section class="tab" id="process" role="tabpanel">
+ <div class="wrap">
+  <h2>Design procedure</h2>
+  <p class="lead">Load first, roof second, wiring last.</p>
+  <ol class="pflow">
+   <li><b>Load profile</b><span>Daytime kWh · peak kW · day / night split</span><a data-go="sizer" href="#sizer">07 ›</a></li>
+   <li><b>System type</b><span>On-grid, hybrid (battery) or off-grid</span><a data-go="topology" href="#topology">05 ›</a></li>
+   <li><b>Roof survey</b><span>Area, orientation, shading, structure load</span><a data-go="roof" href="#roof">08 ›</a></li>
+   <li><b>Array size</b><span>kWp = daily kWh ÷ (PSH × PR)</span><a data-go="sizer" href="#sizer">07 ›</a></li>
+   <li><b>Strings</b><span>Panels per string inside the MPPT window · string count</span><a data-go="wiring" href="#wiring">06 ›</a></li>
+   <li><b>Inverter + battery</b><span>DC/AC ratio 1.1–1.3 · battery kWh for night loads</span><a data-go="components" href="#components">04 ›</a></li>
+   <li><b>Protection</b><span>DC isolator, string fuses, SPD, earthing, rapid shutdown</span><a data-go="roof" href="#roof">08 ›</a></li>
+   <li><b>Permit + notice</b><span>Register under Decree 58/2025 · fire safety review</span><a data-go="codes" href="#codes">10 ›</a></li>
+   <li><b>Maintain</b><span>Wash panels · thermal scan for hot spots · torque check</span><a data-go="roof" href="#roof">08 ›</a></li>
+  </ol>
+ </div>
+</section>
+
+<!-- 03 PRINCIPLES -->
+<section class="tab" id="principles" role="tabpanel">
+ <div class="wrap">
+  <h2>Two ways to use the sun</h2>
+  <p class="lead">PV turns light into electricity. Solar thermal turns it into heat.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 280" role="img" aria-label="Left: PV cell, photons free electrons across the PN junction, DC to a lamp. Right: thermal collector heats water stored in a tank.">
+    <rect width="760" height="280" fill="#f8fafc" rx="8"/>
+    <text x="190" y="28" font-size="15" font-weight="bold" text-anchor="middle">① Photovoltaic (PV)</text>
+    <rect x="70" y="90" width="240" height="40" fill="#2f6f8f"/><rect x="70" y="130" width="240" height="40" fill="#8bb8d0"/>
+    <text x="190" y="115" font-size="12" fill="#fff" text-anchor="middle">n-type silicon</text><text x="190" y="155" font-size="12" text-anchor="middle">p-type silicon</text>
+    <g stroke="#f2b705" stroke-width="3"><line x1="100" y1="40" x2="130" y2="88"/><line x1="160" y1="40" x2="190" y2="88"/><line x1="220" y1="40" x2="250" y2="88"/></g>
+    <path d="M310 110 H340 V230 H40 V150 H70" fill="none" stroke="#c8191e" stroke-width="3"/>
+    <circle cx="190" cy="230" r="14" fill="#fff8d6" stroke="#14181f" stroke-width="2"/><text x="190" y="262" font-size="12" text-anchor="middle" class="sl">DC load</text>
+    <g fill="#c8191e"><circle cx="330" cy="170" r="4"/><circle cx="330" cy="190" r="4"/></g><text x="322" y="210" font-size="11" text-anchor="end" fill="#c8191e">e⁻ flow</text>
+    <line x1="380" y1="20" x2="380" y2="270" stroke="#d5dbe2" stroke-width="2"/>
+    <text x="570" y="28" font-size="15" font-weight="bold" text-anchor="middle">② Solar thermal</text>
+    <path d="M420 190 L560 90 L580 104 L440 204 Z" fill="#14181f"/><g stroke="#e05a2a" stroke-width="2"><line x1="440" y1="190" x2="565" y2="101"/><line x1="450" y1="196" x2="572" y2="108"/></g>
+    <g stroke="#f2b705" stroke-width="3"><line x1="450" y1="44" x2="480" y2="120"/><line x1="510" y1="40" x2="530" y2="90"/></g>
+    <rect x="620" y="70" width="60" height="120" rx="20" fill="#fde5e5" stroke="#c8191e" stroke-width="2"/><text x="650" y="135" font-size="12" text-anchor="middle">tank</text>
+    <path d="M575 100 H620 M440 200 V230 H650 V190" fill="none" stroke="#2f6f8f" stroke-width="3"/>
+    <text x="570" y="262" font-size="12" text-anchor="middle" class="sl">hot water to taps · pool · floor heating</text>
+   </svg>
+   <figcaption>Left: photons free electrons at the PN junction (DC). Right: a collector heats fluid stored in a tank.</figcaption>
+  </figure>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th></th><th>PV</th><th>Solar thermal</th></tr></thead>
+   <tbody>
+    <tr><th>Output</th><td>DC electricity</td><td>Heat (water, glycol, oil)</td></tr>
+    <tr><th>Efficiency</th><td>≈ 20–23 % (mono PERC / TOPCon)</td><td>&gt; 70 % to heat</td></tr>
+    <tr><th>Uses</th><td>Lighting, AC, pumps, export to grid</td><td>Domestic hot water, pools, radiant floors</td></tr>
+    <tr><th>Key parts</th><td>Panels, inverter, battery, controller</td><td>Collector, tank, pump or thermosiphon</td></tr>
+   </tbody>
+  </table></div>
+  <ul class="kw"><li>Orientation: south, no shade 9 am–3 pm</li><li>Load: match kWp to daytime use</li><li>Maintenance: wash dust, check hot spots</li></ul>
+ </div>
+</section>
+
+<!-- 04 COMPONENTS -->
+<section class="tab" id="components" role="tabpanel">
+ <div class="wrap">
+  <h2>The four main parts</h2>
+  <p class="lead">Panels, inverter, battery and charge controller, plus the protection around them.</p>
+  <div class="sysg">
+   <div class="sys" style="--c:#1f4e79"><h3><svg viewBox="0 0 30 30"><path d="M3 24 L9 6 H27 L21 24Z" fill="#1f4e79"/><path d="M6 15 H24 M15 6 L12 24" stroke="#fff"/></svg>1 · PV panels</h3><span>Light → DC · rated Wp, Vmp/Imp, Voc/Isc · mono 400–600 Wp today</span></div>
+   <div class="sys" style="--c:#b45f06"><h3><svg viewBox="0 0 30 30"><rect x="4" y="5" width="22" height="20" rx="3" fill="#fdf0dc" stroke="#b45f06" stroke-width="2"/><path d="M8 18 q3 -8 7 0 t7 0" stroke="#b45f06" fill="none" stroke-width="2"/></svg>2 · Inverter</h3><span>DC → 220/380 V 50 Hz AC · MPPT inputs · string, hybrid or micro</span></div>
+   <div class="sys" style="--c:#1d6b3f"><h3><svg viewBox="0 0 30 30"><rect x="6" y="7" width="18" height="18" rx="2" fill="#e1f3e8" stroke="#1d6b3f" stroke-width="2"/><rect x="11" y="3" width="8" height="4" fill="#1d6b3f"/><path d="M15 11 v10 M10 16 h10" stroke="#1d6b3f" stroke-width="2"/></svg>3 · Battery</h3><span>LiFePO₄ (6,000+ cycles) or AGM/gel · stores daytime surplus for night or outages</span></div>
+   <div class="sys" style="--c:#2f6f8f"><h3><svg viewBox="0 0 30 30"><rect x="4" y="6" width="22" height="18" rx="3" fill="#e2f0fa" stroke="#2f6f8f" stroke-width="2"/><path d="M9 20 L14 12 L17 16 L21 10" stroke="#2f6f8f" fill="none" stroke-width="2"/></svg>4 · Charge controller</h3><span>PWM or MPPT · stops overcharge and deep discharge · built into hybrid inverters</span></div>
+  </div>
+  <h3>Protection (balance of system)</h3>
+  <ul class="checks">
+   <li class="ok">✓ DC isolator at the array and at the inverter</li>
+   <li class="ok">✓ String fuses when 3 or more strings run in parallel</li>
+   <li class="ok">✓ Surge protection (SPD) DC and AC side · bond the frames to earth</li>
+   <li class="ok">✓ UV-resistant solar cable (H1Z2Z2-K, 4–6 mm²) · MC4 connectors of one brand</li>
+   <li class="wn">! Rapid shutdown / module-level cut-off so firefighters face no live DC <span class="flag">Verify</span> local requirement</li>
+  </ul>
+  <div class="rule b"><b>Sizing rules of thumb:</b> inverter AC kW ≈ array kWp ÷ 1.1–1.3 · battery kWh ≈ night kWh ÷ (DoD 0.9 × 0.95).</div>
+ </div>
+</section>
+
+<!-- 05 TOPOLOGY -->
+<section class="tab" id="topology" role="tabpanel">
+ <div class="wrap">
+  <h2>On-grid, hybrid, off-grid</h2>
+  <p class="lead">Pick by grid availability, outage risk and whether surplus may be exported.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 250" role="img" aria-label="Three system types side by side: on-grid without battery, hybrid with battery and grid, off-grid with battery only">
+    <rect width="760" height="250" fill="#f8fafc" rx="8"/>
+    <g id="tp"></g>
+   </svg>
+   <figcaption>Red = DC, blue = AC. Grey grid symbol = utility connection.</figcaption>
+  </figure>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Type</th><th>Battery</th><th>Works in a blackout</th><th>Best for</th></tr></thead>
+   <tbody>
+    <tr><th>On-grid</th><td>No</td><td><span class="pill bad">No</span> anti-islanding cuts out</td><td>Offices, factories, daytime loads</td></tr>
+    <tr><th>Hybrid</th><td>Yes</td><td><span class="pill ok">Yes</span> for backed-up circuits</td><td>Houses, villas, critical loads</td></tr>
+    <tr><th>Off-grid</th><td>Yes, large</td><td><span class="pill ok">Always</span></td><td>Islands, telecom towers, farms</td></tr>
+   </tbody>
+  </table></div>
+  <div class="rule a"><b>Vietnam:</b> self-consumed rooftop systems may sell only a capped share of surplus to EVN (see tab 10). A <b>zero-export</b> limiter is common when no sale contract is signed.</div>
+ </div>
+</section>
+
+<!-- 06 WIRING -->
+<section class="tab" id="wiring" role="tabpanel">
+ <div class="wrap">
+  <h2>Series and parallel</h2>
+  <p class="lead">Series raises voltage. Parallel raises current. Power = V × I.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 250" role="img" aria-label="Two strings of three 300 W panels in series, joined in parallel at a combiner box feeding the inverter">
+    <rect width="760" height="250" fill="#f8fafc" rx="8"/>
+    <g id="wr"></g>
+   </svg>
+   <figcaption>2 strings × 3 panels: 96 V × 18.8 A ≈ 1.8 kW. The benchmark example from the spec.</figcaption>
+  </figure>
+  <div class="eq">Series: V = V₁ + V₂ + V₃ · I constant<br>Parallel: I = I₁ + I₂ · V constant<br>P = V × I</div>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Layout</th><th>V</th><th>A</th><th>W</th><th>Why</th></tr></thead>
+   <tbody>
+    <tr><th>1 panel</th><td>32</td><td>9.4</td><td>300</td><td>Building block</td></tr>
+    <tr><th>3 in series</th><td>96</td><td>9.4</td><td>900</td><td>Higher V → lower I²R cable loss</td></tr>
+    <tr><th>2 × 3</th><td>96</td><td>18.8</td><td>1,800</td><td>Match the inverter rating</td></tr>
+    <tr><th>3 × 3</th><td>96</td><td>28.2</td><td>2,700</td><td>Bigger roof · fuse each string</td></tr>
+   </tbody>
+  </table></div>
+  <ul class="checks">
+   <li class="wn">! String Voc on the coldest morning must stay below the inverter's max DC voltage</li>
+   <li class="wn">! String Vmp on the hottest afternoon must stay above the MPPT minimum</li>
+   <li class="ok">✓ Same panel model, count and orientation on each MPPT input</li>
+  </ul>
+ </div>
+</section>
+
+<!-- 07 SIZER -->
+<section class="tab" id="sizer" role="tabpanel">
+ <div class="wrap">
+  <h2>Array and yield sizer</h2>
+  <p class="lead">Move the sliders: array power, string voltage check and daily energy.</p>
+  <div class="calc">
+   <figure class="fig" style="margin:0"><svg id="svA" viewBox="0 0 420 300" role="img" aria-label="Array layout: strings and panels"></svg><figcaption>Each row is one string. Red line = DC bus to the inverter.</figcaption></figure>
+   <div>
+    <div class="box"><label for="cSer">Panels in series per string <output id="oSer">3</output></label><input type="range" id="cSer" min="1" max="24" step="1" value="3"></div>
+    <div class="box"><label for="cPar">Parallel strings <output id="oPar">2</output></label><input type="range" id="cPar" min="1" max="8" step="1" value="2"></div>
+    <div class="box"><label for="cVmp">Panel Vmp <output id="oVmp">32 V</output></label><input type="range" id="cVmp" min="18" max="50" step="0.5" value="32"></div>
+    <div class="box"><label for="cImp">Panel Imp <output id="oImp">9.4 A</output></label><input type="range" id="cImp" min="5" max="18" step="0.1" value="9.4"></div>
+    <div class="box"><label>Region (peak sun hours)</label><div class="seg" id="cPsh"><button data-v="3.5" aria-pressed="false">North 3.5</button><button data-v="4.3" aria-pressed="false">Central 4.3</button><button data-v="4.8" aria-pressed="true">South 4.8</button></div></div>
+    <div class="stats" id="aStats"></div>
+    <ul class="checks" id="aChecks"></ul>
+   </div>
+  </div>
+  <p class="why">Voc is taken as Vmp × 1.2 and raised 10 % for a cold morning; MPPT window 150–1,000 V (typical string inverter). Yield = kWp × PSH × 0.8. Peak sun hours are regional averages <span class="flag">Verify</span> with site irradiance data.</p>
+ </div>
+</section>
+
+<!-- 08 ROOF -->
+<section class="tab" id="roof" role="tabpanel">
+ <div class="wrap">
+  <h2>Roof layout and safety</h2>
+  <p class="lead">Face south, tilt a little, keep clear paths, fix it for typhoons.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 260" role="img" aria-label="Section: tilted panel rows with row spacing to avoid shading, and a plan with access paths and edge setbacks">
+    <rect width="760" height="260" fill="#f8fafc" rx="8"/>
+    <text x="20" y="26" font-size="14" font-weight="bold">Section: tilt + row spacing</text>
+    <line x1="20" y1="200" x2="370" y2="200" stroke="#14181f" stroke-width="3"/>
+    <g fill="#1f4e79"><path d="M40 200 L140 175 L140 180 L45 200Z"/><path d="M170 200 L270 175 L270 180 L175 200Z"/></g>
+    <path d="M140 175 L170 200" stroke="#f2b705" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="60" y="222" font-size="12" class="sl">tilt 10–15°</text><text x="160" y="240" font-size="12" class="sl">gap ≈ 2–3 × row height</text>
+    <text x="320" y="170" font-size="12" text-anchor="end" class="sl">S ←</text>
+    <line x1="390" y1="20" x2="390" y2="250" stroke="#d5dbe2" stroke-width="2"/>
+    <text x="410" y="26" font-size="14" font-weight="bold">Plan: paths + setbacks</text>
+    <rect x="420" y="40" width="320" height="200" fill="#fff" stroke="#14181f" stroke-width="2.5"/>
+    <g fill="#1f4e79"><rect x="440" y="60" width="120" height="70"/><rect x="600" y="60" width="120" height="70"/><rect x="440" y="150" width="120" height="70"/><rect x="600" y="150" width="120" height="70"/></g>
+    <rect x="560" y="40" width="40" height="200" fill="#fde5e5"/><rect x="420" y="130" width="320" height="20" fill="#fde5e5"/>
+    <text x="580" y="100" font-size="11" text-anchor="middle" fill="#c8191e" transform="rotate(-90 580 100)">access path</text>
+    <text x="430" y="254" font-size="11" class="sl">edge setback · walkway to roof hatch · clear of vents and smoke outlets</text>
+   </svg>
+   <figcaption>Schematic. Path widths and setbacks follow the fire authority's guidance <span class="flag">Verify</span>.</figcaption>
+  </figure>
+  <ul class="kw"><li>South-facing, ±45° loses &lt; 10 %</li><li>Tilt 10–15°: rain washes dust</li><li>No shade 9 am–3 pm</li><li>Roof load ≈ 15–20 kg/m² + wind uplift</li><li>Typhoon zones: clamps + through-bolts, check uplift</li><li>Keep 0.5–1 m from roof edges <span class="flag">Verify</span></li></ul>
+  <h3>Fire safety</h3>
+  <ul class="checks">
+   <li class="ok">✓ DC isolator and emergency stop at ground level, labelled</li>
+   <li class="ok">✓ Inverter and battery room ventilated, out of escape routes</li>
+   <li class="ok">✓ Cables in metal trays on the roof, no loose loops</li>
+   <li class="wn">! Battery rooms: fire separation and gas venting per QCVN 06:2022/BXD <span class="flag">Verify</span></li>
+  </ul>
+  <h3>Maintenance</h3>
+  <ol class="pflow">
+   <li><b>Wash</b><span>Every 3–6 months · soft water · early morning</span></li>
+   <li><b>Thermal scan</b><span>Yearly drone IR · bypass diode hot spots</span></li>
+   <li><b>Tighten</b><span>Clamps, MC4 joints, earthing</span></li>
+   <li><b>Monitor</b><span>Daily kWh vs expected · inverter alarms</span></li>
+  </ol>
+ </div>
+</section>
+
+<!-- 09 APPS -->
+<section class="tab" id="apps" role="tabpanel">
+ <div class="wrap">
+  <h2>Where solar is used</h2>
+  <p class="lead">From one house roof to a megawatt farm, and even a delivery scooter.</p>
+  <div class="sysg">
+   <div class="sys" style="--c:#c8191e"><h3>🏠 Houses + villas</h3><span>Bills down 40–80 % · hybrid for outages</span></div>
+   <div class="sys" style="--c:#2f6f8f"><h3>🏢 Offices + factories</h3><span>Big flat roofs · daytime AC and machines · fast payback</span></div>
+   <div class="sys" style="--c:#1d6b3f"><h3>🏝 Off-grid</h3><span>Islands, telecom towers, border posts · battery banks</span></div>
+   <div class="sys" style="--c:#7a8a1a"><h3>🌾 Farms + ponds</h3><span>DC pumps for irrigation · pond aerators · less diesel</span></div>
+   <div class="sys" style="--c:#b45f06"><h3>⚡ Solar farms</h3><span>Ground-mounted MW plants · HV grid feed</span></div>
+   <div class="sys" style="--c:#6b4c9a"><h3>🛵 Solar scooter canopy</h3><span>Thin-film roof on an e-scooter · extends range, powers GPS</span></div>
+  </div>
+  <p class="why">Large commercial roofs and carports also earn green-building credits (LOTUS, EDGE) <span class="flag">Verify</span> scheme points.</p>
+ </div>
+</section>
+
+<!-- 10 CODES -->
+<section class="tab" id="codes" role="tabpanel">
+ <div class="wrap">
+  <h2>Codes and rules</h2>
+  <p class="lead">Rooftop solar rules changed in 2025. Check the latest amendment before you design.</p>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Code</th><th>Covers</th><th>Status</th></tr></thead>
+   <tbody>
+    <tr><th>Electricity Law 2024 (61/2024/QH15)</th><td>Framework for self-generation and renewables</td><td><span class="flag ok">Current</span></td></tr>
+    <tr><th>Decree 58/2025/NĐ-CP</th><td>Self-produced, self-consumed rooftop solar: registration, surplus sale cap</td><td><span class="flag ok">Current</span></td></tr>
+    <tr><th>Decree 243/2025/NĐ-CP</th><td>Amends 58/2025; higher surplus sale share</td><td><span class="flag">Verify</span> the cap (reported 50 %)</td></tr>
+    <tr><th>TCVN 7447-7-712:2019 (IEC 60364-7-712)</th><td>LV installations: PV systems</td><td><span class="flag ok">Current</span></td></tr>
+    <tr><th>TCVN 12232-1:2025 (IEC 61730-1)</th><td>PV module safety: construction</td><td><span class="flag ok">Current</span></td></tr>
+    <tr><th>TCVN 14299-1:2025 (IEC 63092-1)</th><td>Building-integrated PV (BIPV) modules</td><td><span class="flag ok">Current</span></td></tr>
+    <tr><th>QCVN 06:2022/BXD + Amd. 1:2023</th><td>Fire safety of the building</td><td><span class="flag ok">Current</span></td></tr>
+    <tr><th>QCVN 09:2017/BXD</th><td>Energy efficiency of buildings</td><td><span class="flag">Verify</span> for a newer edition</td></tr>
+   </tbody>
+  </table></div>
+  <p class="src">Sources: owner's solar energy system specification; <a href="https://blogs.duanemorris.com/vietnam/2025/08/27/vietnam-decree-58-on-development-of-renewable-energy-power-mechanisms-and-policies-for-self-production-and-self-consumption-rooftop-solar-power-systems/" target="_blank" rel="noopener noreferrer">Decree 58/2025 summary</a>; <a href="https://tuoitre.vn/dien-mat-troi-mai-nha-duoc-ban-toi-da-50-dien-du-100260626212633186.htm" target="_blank" rel="noopener noreferrer">Tuổi Trẻ on the 50 % surplus cap</a>; <a href="https://thuvienphapluat.vn/TCVN/Dien-dien-tu/TCVN-14299-1-2025-IEC-63092-1-2020-Quang-dien-cho-toa-nha-Phan-1-921715.aspx" target="_blank" rel="noopener noreferrer">TCVN 14299-1:2025</a>; <a href="https://thuvienphapluat.vn/TCVN/Dien-dien-tu/TCVN-7447-7-712-2019-IEC-60364-7-712-2017-He-thong-lap-dat-dien-ha-ap-Phan-7-712-918807.aspx" target="_blank" rel="noopener noreferrer">TCVN 7447-7-712:2019</a>. Items marked <span class="flag">Verify</span> are not yet checked against the official text.</p>
+  <p class="why">More: <a href="../mep-electrical/">Electrical systems</a> · <a href="../m_substation/">Substation</a> · <a href="../mep-fbp-system/">MEP &amp; FBP master spec</a>.</p>
+ </div>
+</section>
+
+<!-- 11 QUIZ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="wrap">
+  <h2>Self-test</h2>
+  <p class="lead">Six quick questions on wiring, sizing and rules.</p>
+  <div class="quiz">
+   <div class="cap" id="qCount">Question 1 of 6</div>
+   <div class="q" id="qText"></div>
+   <div id="qOpts"></div>
+   <div id="qFeedback"></div>
+   <button type="button" id="qNext" hidden>Next question</button>
+  </div>
+ </div>
+</section>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap"><p style="margin:0"><b>Sources.</b> Solar energy system specification (owner's brief), Decree 58/2025/NĐ-CP, TCVN 7447-7-712:2019, TCVN 12232-1:2025. Items marked <span class="flag">Verify</span> are not yet checked against the official text.</p></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const stat=(l,v)=>`<div class="st"><small>${l}</small><strong>${v}</strong></div>`;
+const chk=(ul,list)=>{$(ul).innerHTML=list.map(([t,x])=>`<li class="${t}">${t==='ok'?'✓':t==='bad'?'✗':'!'} ${x}</li>`).join('')};
+
+const NAMES=[...document.querySelectorAll('nav.tabs button')].map(b=>b.dataset.tab);
+function show(id){if(!NAMES.includes(id))id=NAMES[0];document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector('nav.tabs button[data-tab="'+a.dataset.go+'"]');if(t){t.click();const s=$(a.dataset.go);const h=s.querySelector('.apchead')||s;scrollTo({top:h.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})}}));
+const tt=$('toTop');addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+
+const panel=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#1f4e79"/><path d="M${x} ${y+h/2}h${w}M${x+w/2} ${y}v${h}" stroke="#4d7fae"/>`;
+/* topologies */
+(function(){let s='';const T=[['On-grid',0,1],['Hybrid',1,1],['Off-grid',1,0]];
+ T.forEach(([n,b,g],i)=>{const x=20+i*250;s+=`<rect x="${x}" y="30" width="230" height="200" fill="#fff" stroke="#d5dbe2" rx="6"/><text x="${x+115}" y="54" font-size="14" font-weight="bold" text-anchor="middle">${i+1} · ${n}</text>`+panel(x+20,70,50,32)+
+  `<path d="M${x+45} 102 V140 H${x+90}" stroke="#c8191e" stroke-width="3" fill="none"/><rect x="${x+90}" y="125" width="50" height="30" rx="4" fill="#fdf0dc" stroke="#b45f06" stroke-width="2"/><text x="${x+115}" y="145" font-size="11" text-anchor="middle">INV</text>`+
+  `<path d="M${x+140} 140 H${x+180}" stroke="#2f6f8f" stroke-width="3"/><rect x="${x+180}" y="128" width="30" height="24" fill="#e2f0fa" stroke="#2f6f8f"/><text x="${x+195}" y="171" font-size="11" text-anchor="middle" class="sl">load</text>`;
+  if(b)s+=`<path d="M${x+115} 155 V180" stroke="#c8191e" stroke-width="3"/><rect x="${x+95}" y="180" width="40" height="24" fill="#e1f3e8" stroke="#1d6b3f" stroke-width="2"/><text x="${x+115}" y="196" font-size="10" text-anchor="middle">BAT</text>`;
+  if(g)s+=`<path d="M${x+140} 135 H${x+160} V90 H${x+190}" stroke="#2f6f8f" stroke-width="3" fill="none"/><g stroke="#56606d" stroke-width="2"><line x1="${x+200}" y1="70" x2="${x+200}" y2="110"/><line x1="${x+190}" y1="76" x2="${x+210}" y2="76"/><line x1="${x+192}" y1="88" x2="${x+208}" y2="88"/></g>`;
+  s+=`<text x="${x+115}" y="222" font-size="11" text-anchor="middle" fill="#56606d">${['no battery · cuts in blackout','battery + grid · backup','battery only · no grid'][i]}</text>`});
+ $('tp').innerHTML=s})();
+/* wiring 2 x 3 */
+(function(){let s='';for(let r=0;r<2;r++){const y=40+r*90;for(let c=0;c<3;c++){const x=40+c*120;s+=panel(x,y,80,50);if(c<2)s+=`<path d="M${x+80} ${y+25} H${x+120}" stroke="#c8191e" stroke-width="2"/>`;s+=`<text x="${x+40}" y="${y+66}" font-size="11" text-anchor="middle" class="sl">32 V · 9.4 A</text>`}
+  s+=`<path d="M360 ${y+25} H470 V${120}" stroke="#c8191e" stroke-width="3" fill="none"/><text x="400" y="${y+18}" font-size="12" font-weight="bold" class="sl">96 V</text>`}
+ s+=`<rect x="450" y="105" width="60" height="40" rx="4" fill="#fff" stroke="#14181f" stroke-width="2"/><text x="480" y="129" font-size="11" text-anchor="middle">combiner</text><path d="M510 125 H590" stroke="#c8191e" stroke-width="4"/><text x="550" y="115" font-size="12" font-weight="bold" text-anchor="middle" class="sl">18.8 A</text>`+
+  `<rect x="590" y="100" width="80" height="50" rx="6" fill="#fdf0dc" stroke="#b45f06" stroke-width="2"/><text x="630" y="129" font-size="12" font-weight="bold" text-anchor="middle">Inverter</text><text x="630" y="175" font-size="13" font-weight="bold" text-anchor="middle">≈ 1,800 W</text>`+
+  `<text x="40" y="232" font-size="12" class="sl">→ series along each row (V adds) · ↓ rows in parallel (A adds)</text>`;
+ $('wr').innerHTML=s})();
+
+/* array sizer */
+let psh=4.8;
+function arr(){const n=+$('cSer').value,m=+$('cPar').value,v=+$('cVmp').value,i=+$('cImp').value;
+ $('oSer').textContent=n;$('oPar').textContent=m;$('oVmp').textContent=v+' V';$('oImp').textContent=i.toFixed(1)+' A';
+ const V=n*v,I=m*i,P=V*I,voc=n*v*1.2*1.1,E=P/1000*psh*0.8;
+ $('aStats').innerHTML=stat('String V',f0(V)+' V')+stat('Array I',I.toFixed(1)+' A')+stat('Array P',(P>=1000?(P/1000).toFixed(2)+' kWp':f0(P)+' W'))+stat('Energy / day',E.toFixed(1)+' kWh')+stat('Energy / year',f0(E*365)+' kWh')+stat('Roof ≈',f0(P/1000*6)+' m²');
+ chk('aChecks',[voc>1000?['bad',`Cold Voc ≈ ${f0(voc)} V &gt; 1,000 V: fewer panels per string`]:['ok',`Cold Voc ≈ ${f0(voc)} V ≤ 1,000 V`],V<150?['wn',`String Vmp ${f0(V)} V below a 150 V MPPT minimum: add panels in series or use a low-voltage / micro inverter`]:['ok','String Vmp inside the MPPT window'],m>=3?['wn','3+ strings in parallel: fuse each string']:['ok','≤ 2 strings: string fuses optional'],['ok',`Inverter ≈ ${(P/1000/1.2).toFixed(1)} kW AC (DC/AC 1.2)`]]);
+ let s='<rect width="420" height="300" fill="#fbfcfd"/>';const pw=Math.min(60,Math.max(10,(330)/n-4)),ph=Math.min(60,Math.max(10,220/m-8));
+ for(let r=0;r<m;r++){const y=30+r*(ph+8);for(let c=0;c<n;c++)s+=panel(20+c*(pw+4),y,pw,ph);s+=`<path d="M${20+n*(pw+4)} ${y+ph/2} H395" stroke="#c8191e" stroke-width="2"/>`}
+ s+=`<line x1="395" y1="30" x2="395" y2="${30+m*(ph+8)}" stroke="#c8191e" stroke-width="4"/><text x="20" y="290" font-size="14" font-weight="bold">${m} × ${n} panels · ${(P/1000).toFixed(2)} kWp</text>`;$('svA').innerHTML=s}
+['cSer','cPar','cVmp','cImp'].forEach(i=>$(i).addEventListener('input',arr));
+$('cPsh').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('cPsh').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));psh=+b.dataset.v;arr()});arr();
+
+/* self-test */
+const QA=[
+ {q:'Three 32 V / 9.4 A panels in series give…',o:['32 V, 28.2 A','96 V, 9.4 A','96 V, 28.2 A','32 V, 9.4 A'],a:1,x:'Series adds voltage; the current stays 9.4 A. 96 × 9.4 ≈ 900 W.'},
+ {q:'Two such strings in parallel give…',o:['192 V, 9.4 A','96 V, 18.8 A','48 V, 18.8 A','96 V, 9.4 A'],a:1,x:'Parallel adds current at the same voltage: 96 V × 18.8 A ≈ 1,800 W.'},
+ {q:'Why put panels in series?',o:['To raise current','To lower cable losses with higher voltage','To make AC','To avoid an inverter'],a:1,x:'Higher voltage means lower current, so less I²R loss in the cables.'},
+ {q:'Which part stops a battery from overcharging?',o:['Inverter only','Charge controller (PWM/MPPT)','Combiner box','Bidirectional meter'],a:1,x:'The charge controller, often built into a hybrid inverter.'},
+ {q:'A 10 kWp array in the south (4.8 PSH, PR 0.8) makes about…',o:['10 kWh/day','24 kWh/day','38 kWh/day','48 kWh/day'],a:2,x:'10 × 4.8 × 0.8 ≈ 38 kWh per day.'},
+ {q:'Which decree governs self-consumed rooftop solar now?',o:['Decree 135/2024 only','Decree 58/2025 (amended)','Decision 13/2020','No rule'],a:1,x:'Decree 58/2025/NĐ-CP, amended in 2025; check the current surplus cap.'}
+];
+let cur=0,score=0;
+function renderQ(){const q=QA[cur];$('qCount').textContent=`Question ${cur+1} of ${QA.length}`;$('qText').textContent=q.q;$('qFeedback').innerHTML='';$('qNext').hidden=true;
+ $('qOpts').innerHTML=q.o.map((t,i)=>`<button type="button" class="opt" data-i="${i}">${t}</button>`).join('')}
+$('qOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.i,q=QA[cur];
+ $('qOpts').querySelectorAll('button').forEach((x,j)=>{x.disabled=true;if(j===q.a)x.classList.add('right')});
+ if(i!==q.a)b.classList.add('wrong');else score++;
+ $('qFeedback').innerHTML=`<div class="fb"><b>${i===q.a?'Correct.':'Not quite.'}</b> ${q.x}</div>`;
+ $('qNext').textContent=cur<QA.length-1?'Next question':'See score';$('qNext').hidden=false});
+$('qNext').addEventListener('click',()=>{if(cur===-1){cur=0;score=0;renderQ();return}
+ if(cur<QA.length-1){cur++;renderQ();return}
+ $('qCount').textContent='Done';$('qText').textContent=`Score: ${score} / ${QA.length}`;$('qOpts').innerHTML='';$('qFeedback').innerHTML='<div class="fb">Review the tabs above, then try again.</div>';$('qNext').textContent='Restart';cur=-1});
+renderQ();
+
+show(location.hash.slice(1)||NAMES[0]);
+}
+</script>
+<script>function SWR(){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}})}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).catch(()=>{});SWR()</script>
+<script>/* open the first (most general) tab when no section is named in the link */
+(function(){var b=document.querySelector('nav.tabs button');if(b&&!window.__apcH0&&b.getAttribute('aria-selected')!=='true')b.click();if(!window.__apcH0&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}})()</script>
+<script src="../apc-nav.js"></script>
+</body>
+</html>
