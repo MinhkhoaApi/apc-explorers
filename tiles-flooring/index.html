@@ -169,6 +169,24 @@ svg text{font-family:Arial,Helvetica,sans-serif}
  body{font-size:16px}.big{font-size:34px}th,td{padding:8px;font-size:14px}
 }
 @media print{nav.tabs,header,footer,.toTop,#estimate .ectl,#estimate .eact,#estimate .eb,section.tab:not(#estimate){display:none!important}section#estimate{display:block!important}}
+
+/* AI PROCEDURAL INSTALLATION VIDEO PLAYER */
+.vid-box{border:1px solid var(--line);border-radius:14px;background:var(--paper);overflow:hidden;margin:16px 0 24px;box-shadow:0 6px 24px rgba(0,0,0,.08)}
+.vid-stage{position:relative;aspect-ratio:16/9;max-height:520px;width:100%;background:#0f172a;overflow:hidden}
+.vid-stage canvas{width:100%;height:100%;display:block;object-fit:contain}
+.vid-badge{position:absolute;top:14px;left:14px;background:rgba(15,23,42,.82);backdrop-filter:blur(8px);color:#fff;font-size:13px;font-weight:bold;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.15);display:flex;align-items:center;gap:8px}
+.vid-badge i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ef4444;animation:pulseRec 1.2s infinite}
+@keyframes pulseRec{0%,100%{opacity:1}50%{opacity:.3}}
+.vid-sub{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.88);color:#f8fafc;padding:8px 18px;border-radius:8px;font-size:15px;text-align:center;max-width:90%;border:1px solid rgba(255,255,255,.14)}
+.vid-ctrl{padding:14px 18px;background:var(--bg);border-top:1px solid var(--line);display:grid;gap:12px}
+.vid-bar{display:flex;align-items:center;gap:12px}
+.vid-prog{flex:1;height:10px;background:var(--ctr);border-radius:999px;cursor:pointer;position:relative;overflow:hidden}
+.vid-prog-fill{height:100%;background:var(--red);width:0%;transition:width .1s linear}
+.vid-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.vid-steps button{text-align:left;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:bold 13px/1.3 Arial,sans-serif;cursor:pointer;transition:all .15s}
+.vid-steps button.active{background:var(--blue);border-color:var(--blue);color:#fff}
+@media(max-width:600px){.vid-sub{font-size:13px;padding:6px 12px;bottom:10px}.vid-steps{grid-template-columns:1fr 1fr}}
+
 </style>
 <!-- Three.js & OrbitControls CDN -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -527,7 +545,33 @@ nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
      TAB 7: PROFESSIONAL DESIGN & INSTALLATION WORKFLOW
      ========================================================= -->
 <section class="tab" id="install" role="tabpanel">
- <h2>Quy trình Thiết kế &amp; Lắp đặt Chuyên nghiệp (6 Bước Chuẩn)</h2>
+ <h2>Video Hướng dẫn Lắp đặt Gạch &amp; Đá Chuẩn Kỹ thuật (AI Motion Guide)</h2>
+ <p class="lead" style="margin-top:6px">Video mô phỏng trực quan quy trình 6 bước thi công lát sàn &amp; ốp tường chuyên nghiệp (từ định vị Setting Point, chống thấm, trét keo 2 mặt Double Buttering, ke cân bằng đến chà ron Epoxy). Nhấn <b>Phát / Tạm dừng</b> hoặc bấm chọn từng bước bên dưới.</p>
+
+ <div class="vid-box">
+  <div class="vid-stage">
+   <canvas id="installVidCv"></canvas>
+   <div class="vid-badge"><i></i> <span id="vidSceneTag">BƯỚC 1 / 6 · KHẢO SÁT &amp; SETTING POINT</span></div>
+   <div class="vid-sub" id="vidCaption">Bật 2 đường mực vuông góc tại tâm phòng (SP-01) và kiểm tra độ phẳng nền ≤ 2 mm.</div>
+  </div>
+  <div class="vid-ctrl">
+   <div class="vid-bar">
+    <button class="btn" id="vidPlayBtn" style="background:var(--red);color:#fff;border-color:var(--red);min-width:118px">⏸ Tạm dừng</button>
+    <div class="vid-prog" id="vidProgBar" title="Nhấp để tua video"><div class="vid-prog-fill" id="vidProgFill"></div></div>
+    <span id="vidTimeLbl" style="font-size:14px;font-weight:bold;color:var(--mute);white-space:nowrap">00:00 / 00:36</span>
+   </div>
+   <div class="vid-steps" id="vidStepBtns">
+    <button data-st="0" class="active">01. Bật mực Setting Point</button>
+    <button data-st="1">02. Quét chống thấm 2 lớp</button>
+    <button data-st="2">03. Trét keo 2 mặt (Bay răng)</button>
+    <button data-st="3">04. Đặt gạch &amp; Ke cân bằng</button>
+    <button data-st="4">05. Chà ron Epoxy &amp; Silicone</button>
+    <button data-st="5">06. Kiểm tra búa &amp; Bảo vệ</button>
+   </div>
+  </div>
+ </div>
+
+ <h2 class="sub">Tóm tắt Kỹ thuật 6 Bước Thi công Chuẩn (ISO 13007 / TCVN 7899)</h2>
  <div class="cols3">
   <div class="card"><h3>1. Khảo sát &amp; Xác định Setting Point</h3><p>Kiểm tra độ phẳng cốt nền (sai số ≤ 2 mm dưới thước 2 m), độ dốc thoát nước 1:64 cho sàn ướt và định vị <b>Setting Point (SP)</b> trên mặt bằng + mặt đứng triển khai.</p></div>
   <div class="card"><h3>2. Chống thấm &amp; Chống thấm Đá (Sealing)</h3><p>Quét chống thấm 2 thành phần cho sàn/tường khu vực ướt (thử nước 24–48 giờ). Với đá tự nhiên (Marble, Limestone), bắt buộc quét dung dịch <b>chống thấm 6 mặt</b> trước khi ốp.</p></div>
@@ -765,6 +809,172 @@ function quiz(){
  box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(qa)return; qa=true; const i=+b.dataset.i; if(i===a)qs++; box.querySelectorAll('.opt').forEach(x=>{x.disabled=true; if(+x.dataset.i===a)x.classList.add('right'); else if(+x.dataset.i===i)x.classList.add('wrong')}); $('qf').innerHTML=`<div class="fb"><b>${i===a?'Chính xác!':'Chưa đúng.'}</b> ${ex}</div><button class="btn" id="qn" style="margin-top:12px">${qi+1<QZ.length?'Câu tiếp theo →':'Xem kết quả'}</button>`; $('qn').onclick=()=>{qi++;quiz()}});
 }
 
+
+/* ==========================================================================
+   AI PROCEDURAL INSTALLATION VIDEO SIMULATOR (36s LOOP · 6 STAGES)
+   ========================================================================== */
+const VID_SCENES=[
+ {tag:'BƯỚC 1 / 6 · KHẢO SÁT & SETTING POINT SP-01',cap:'Kiểm tra độ phẳng cốt nền (≤ 2 mm/2m) và bật 2 trục mực vuông góc xác định viên gạch gốc SP-01.'},
+ {tag:'BƯỚC 2 / 6 · CHỐNG THẤM & SEALING ĐÁ 6 MẶT',cap:'Quét 2 lớp chống thấm (vén chân tường ≥ 300 mm) và phủ chống thấm 6 mặt cho đá tự nhiên.'},
+ {tag:'BƯỚC 3 / 6 · TRÉT KEO DÁN 2 MẶT (DOUBLE BUTTERING)',cap:'Dùng bay răng cưa kéo rãnh keo đều trên nền và trét bổ sung mặt sau viên gạch khổ lớn.'},
+ {tag:'BƯỚC 4 / 6 · ĐẶT GẠCH, GÕ CAO SU & KE CÂN BẰNG',cap:'Đặt gạch khớp trục SP-01, gõ búa cao su và siết ke cân bằng chống lệch mép (ron 1.5–3 mm).'},
+ {tag:'BƯỚC 5 / 6 · CHÀ RON EPOXY & SILICONE GÓC',cap:'Sau 24h vệ sinh mạch, chà keo ron Epoxy chống nấm mốc và bơm Silicone trung tính khe góc.'},
+ {tag:'BƯỚC 6 / 6 · NGHIỆM THU BÚA CAO SU & BẢO VỆ',cap:'Gõ kiểm tra độ đặc chắc 100% (không bộp rỗng) và trải tấm xốp bảo vệ mặt sàn hoàn thiện.'}
+];
+let vidPlaying=true, vidTime=0, vidLastTs=0, vidRaf=null;
+const VID_DUR=36; // 6 seconds per step = 36 seconds total
+
+function drawInstallVideoFrame(t){
+ const cv=$('installVidCv'); if(!cv) return;
+ const ctx=cv.getContext('2d');
+ const W=960, H=540;
+ if(cv.width!==W){cv.width=W; cv.height=H;}
+ const step=Math.min(5, Math.floor(t/6));
+ const localP=(t%6)/6; // 0..1 within current step
+
+ // Sync UI labels
+ $('vidSceneTag').textContent=VID_SCENES[step].tag;
+ $('vidCaption').textContent=VID_SCENES[step].cap;
+ $('vidProgFill').style.width=(t/VID_DUR*100)+'%';
+ const fmtT=s=>'00:'+String(Math.floor(s)).padStart(2,'0');
+ $('vidTimeLbl').textContent=`${fmtT(t)} / 00:36`;
+ document.querySelectorAll('#vidStepBtns button').forEach((b,i)=>b.classList.toggle('active', i===step));
+
+ // Background Studio & Floor Slab Perspective
+ ctx.clearRect(0,0,W,H);
+ const bg=ctx.createLinearGradient(0,0,0,H);
+ bg.addColorStop(0,'#1e293b'); bg.addColorStop(1,'#0f172a');
+ ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+
+ // Isometric Slab Base
+ const drawIsoQuad=(x,y,w,d,col,stroke)=>{
+  ctx.fillStyle=col;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x+w, y-w*0.32);
+  ctx.lineTo(x+w+d, y-w*0.32+d*0.32);
+  ctx.lineTo(x+d, y+d*0.32);
+  ctx.closePath();
+  ctx.fill();
+  if(stroke){ctx.strokeStyle=stroke; ctx.lineWidth=2; ctx.stroke();}
+ };
+
+ // Concrete Subfloor
+ drawIsoQuad(170, 320, 320, 320, '#64748b', '#94a3b8');
+ // Slab thickness edge
+ ctx.fillStyle='#475569';
+ ctx.beginPath(); ctx.moveTo(170,320); ctx.lineTo(490,422); ctx.lineTo(490,452); ctx.lineTo(170,350); ctx.closePath(); ctx.fill();
+ ctx.fillStyle='#334155';
+ ctx.beginPath(); ctx.moveTo(490,422); ctx.lineTo(810,320); ctx.lineTo(810,350); ctx.lineTo(490,452); ctx.closePath(); ctx.fill();
+
+ if(step===0){
+  // STEP 1: Chalk lines & Setting Point SP-01 pulse
+  const p=Math.min(1, localP*1.4);
+  ctx.strokeStyle='#ef4444'; ctx.lineWidth=3.5; ctx.setLineDash([10,6]);
+  ctx.beginPath(); ctx.moveTo(330, 268); ctx.lineTo(330+320*p, 268+102*p); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(330, 371); ctx.lineTo(330+320*p, 371-102*p); ctx.stroke();
+  ctx.setLineDash([]);
+  // Pulsing SP-01 target at center (490, 320)
+  const r=14 + Math.sin(localP*Math.PI*6)*4;
+  ctx.fillStyle='#ffffff'; ctx.beginPath(); ctx.arc(490,320,r,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#ef4444'; ctx.lineWidth=3.5; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(490-r,320); ctx.lineTo(490+r,320); ctx.moveTo(490,320-r); ctx.lineTo(490,320+r); ctx.stroke();
+  ctx.fillStyle='#ef4444'; ctx.fillRect(512, 294, 155, 28);
+  ctx.fillStyle='#fff'; ctx.font='bold 14px Arial'; ctx.fillText('SP-01 (TÂM CHUẨN)', 522, 313);
+ } else if(step===1){
+  // STEP 2: Blue Waterproofing Coat + Roller Brush
+  const cov=Math.min(1, localP*1.25);
+  drawIsoQuad(170, 320, 320*cov, 320, 'rgba(14, 165, 233, 0.72)', '#38bdf8');
+  // Animated Paint Roller
+  const rx=190 + 290*cov, ry=315 - 92*cov + Math.sin(localP*18)*18;
+  ctx.fillStyle='#f8fafc'; ctx.fillRect(rx-28, ry-10, 56, 16);
+  ctx.strokeStyle='#f59e0b'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx-35, ry-45); ctx.stroke();
+ } else if(step===2){
+  // STEP 3: Notched Trowel & Mortar Ridges (Double Buttering)
+  drawIsoQuad(170, 320, 320, 320, 'rgba(14, 165, 233, 0.45)', '#38bdf8');
+  const cov=Math.min(1, localP*1.2);
+  drawIsoQuad(330, 268, 160*cov, 160, '#cbd5e1', '#94a3b8');
+  // Comb ridges
+  ctx.strokeStyle='#64748b'; ctx.lineWidth=2;
+  for(let i=1;i<10*cov;i++){
+   ctx.beginPath(); ctx.moveTo(330+i*15, 268-i*4.8); ctx.lineTo(490+i*15, 319-i*4.8); ctx.stroke();
+  }
+  // Floating Tile with Back-Buttering Adhesive on top
+  const lift=Math.max(0, (1-localP)*45);
+  drawIsoQuad(350, 155-lift, 140, 140, '#f8fafc', '#0284c7');
+  drawIsoQuad(350, 163-lift, 140, 140, 'rgba(148,163,184,0.65)', null);
+  ctx.fillStyle='#38bdf8'; ctx.font='bold 14px Arial'; ctx.fillText('Trét keo mặt sau (Double Buttering)', 530, 155-lift);
+ } else if(step===3){
+  // STEP 4: Laying 4 Tiles around SP-01 + Rubber Mallet & Leveling Clips
+  drawIsoQuad(170, 320, 320, 320, 'rgba(14, 165, 233, 0.35)', '#38bdf8');
+  const tiles=[[330,268],[490,217],[330,371],[490,320]];
+  tiles.forEach(([tx,ty], idx)=>{
+   const tStart=idx*0.2;
+   if(localP>=tStart){
+    const drop=Math.max(0, (1-Math.min(1,(localP-tStart)/0.25))*40);
+    drawIsoQuad(tx, ty-drop, 156, 156, '#f1f5f9', '#0284c7');
+   }
+  });
+  // Leveling Clips (Red wedges) at joints
+  [[490,268],[490,371],[410,345],[570,294]].forEach(([cx,cy])=>{
+   ctx.fillStyle='#ef4444'; ctx.fillRect(cx-6, cy-12, 12, 14);
+  });
+  // Animated Rubber Mallet tapping
+  const tapY=Math.abs(Math.sin(localP*Math.PI*6))*24;
+  ctx.fillStyle='#1e293b'; ctx.fillRect(475, 240-tapY, 34, 22);
+  ctx.fillStyle='#d97706'; ctx.fillRect(489, 195-tapY, 6, 45);
+ } else if(step===4){
+  // STEP 5: Epoxy Grouting & Silicone Perimeter Seal
+  [[330,268],[490,217],[330,371],[490,320]].forEach(([tx,ty])=>{
+   drawIsoQuad(tx, ty, 156, 156, '#f8fafc', '#cbd5e1');
+  });
+  // Grout Float sweeping across joints
+  const gx=350 + localP*240, gy=280 + localP*60;
+  ctx.strokeStyle='#10b981'; ctx.lineWidth=4;
+  ctx.beginPath(); ctx.moveTo(490, 217); ctx.lineTo(490, 422); ctx.moveTo(330, 320); ctx.lineTo(650, 320); ctx.stroke();
+  ctx.fillStyle='#10b981'; ctx.beginPath(); ctx.roundRect(gx-35, gy-12, 70, 22, 4); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.font='bold 13px Arial'; ctx.fillText('Keo ron Epoxy 2 thành phần', gx-35, gy-20);
+ } else {
+  // STEP 6: Soundness Check & Protective Foam Sheet
+  [[330,268],[490,217],[330,371],[490,320]].forEach(([tx,ty])=>{
+   drawIsoQuad(tx, ty, 156, 156, '#f8fafc', '#94a3b8');
+  });
+  // Green checkmarks on tiles
+  ctx.fillStyle='#10b981'; ctx.font='bold 22px Arial';
+  [[485,265],[640,265],[485,365],[640,365]].forEach(([cx,cy])=>ctx.fillText('✓', cx, cy));
+  // Protective foam roll unrolling
+  const roll=Math.min(1, localP*1.2);
+  drawIsoQuad(170, 320, 320*roll, 320, 'rgba(245, 158, 11, 0.35)', '#f59e0b');
+  ctx.fillStyle='#fbbf24'; ctx.font='bold 15px Arial'; ctx.fillText('Nghiệm thu đặc chắc 100% & Trải bạt bảo vệ sàn', 340, 488);
+ }
+}
+
+function tickInstallVideo(ts){
+ if(!vidLastTs) vidLastTs=ts;
+ const dt=(ts-vidLastTs)/1000;
+ vidLastTs=ts;
+ if(vidPlaying && $('install').classList.contains('on')){
+  vidTime=(vidTime+dt)%VID_DUR;
+  drawInstallVideoFrame(vidTime);
+ }
+ vidRaf=requestAnimationFrame(tickInstallVideo);
+}
+vidRaf=requestAnimationFrame(tickInstallVideo);
+
+$('vidPlayBtn').onclick=()=>{
+ vidPlaying=!vidPlaying;
+ $('vidPlayBtn').textContent=vidPlaying?'⏸ Tạm dừng':'▶ Tiếp tục phát';
+};
+$('vidProgBar').onclick=e=>{
+ const r=$('vidProgBar').getBoundingClientRect();
+ vidTime=Math.max(0, Math.min(VID_DUR-0.01, ((e.clientX-r.left)/r.width)*VID_DUR));
+ drawInstallVideoFrame(vidTime);
+};
+document.querySelectorAll('#vidStepBtns button').forEach(b=>b.onclick=()=>{
+ vidTime=(+b.dataset.st)*6 + 0.1;
+ drawInstallVideoFrame(vidTime);
+});
+
 const NAMES=['selector','wallclad','view3d','catalog','estimate','drawings','install','quiz'];
 function show(id){
  if(!NAMES.includes(id)) id='selector';
@@ -774,6 +984,7 @@ function show(id){
  if(id==='selector') updateTile();
  if(id==='wallclad') updateWallClad();
  if(id==='estimate') renderEst();
+ if(id==='install') drawInstallVideoFrame(vidTime);
  if(id==='view3d'){if(!v3dInited) init3D(); else build3DScene(); renderAiStudio();}
 }
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{show(b.dataset.tab); window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})});
