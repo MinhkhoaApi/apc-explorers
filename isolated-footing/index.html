@@ -86,7 +86,7 @@ h3{font-size:22px;margin:14px 0 6px;color:var(--blue)}
 .m i{font-family:"Times New Roman",Georgia,serif;font-style:italic}
 .k b.m i{display:inline;font-size:inherit;color:inherit}
 .kw li a{font-weight:700;white-space:nowrap;margin-left:4px}
-@media(max-width:600px){.eq{font-size:17px}h3{font-size:19px}}
+@media(max-width:600px){.eq{font-size:17px}h3{font-size:19px}.fig.wide{overflow-x:auto}.fig.wide svg{min-width:640px}}
 </style>
 <script>window.__apcH0=location.hash</script>
 <link rel="stylesheet" href="../apc.css">
@@ -104,12 +104,16 @@ h3{font-size:22px;margin:14px 0 6px;color:var(--blue)}
 <nav class="tabs" role="tablist" aria-label="Sections">
  <button role="tab" data-tab="overview" aria-selected="true">Overview and key numbers</button>
  <button role="tab" data-tab="process" aria-selected="false">Design procedure</button>
+ <button role="tab" data-tab="grade" aria-selected="false">Building grade and column loads</button>
  <button role="tab" data-tab="types" aria-selected="false">Flat, stepped and sloped</button>
  <button role="tab" data-tab="pressure" aria-selected="false">Base pressure</button>
  <button role="tab" data-tab="bending" aria-selected="false">Bending and rebar area</button>
  <button role="tab" data-tab="shear" aria-selected="false">One-way shear and punching</button>
  <button role="tab" data-tab="detailing" aria-selected="false">Rebar detailing</button>
  <button role="tab" data-tab="calc" aria-selected="false">Footing design calculator</button>
+ <button role="tab" data-tab="table" aria-selected="false">Quick sizing table</button>
+ <button role="tab" data-tab="qty" aria-selected="false">Quantities and bar schedule</button>
+ <button role="tab" data-tab="build" aria-selected="false">Construction steps</button>
  <button role="tab" data-tab="audit" aria-selected="false">Risks and settlement</button>
  <button role="tab" data-tab="codes" aria-selected="false">Codes and sources</button>
 </nav>
@@ -178,6 +182,48 @@ h3{font-size:22px;margin:14px 0 6px;color:var(--blue)}
    <li><b>Settlement</b><span>Total <i>S</i> and differential Δ<i>S</i>/<i>L</i> within TCVN 9362 limits</span><a data-go="audit">Risks →</a></li>
   </ol>
   <p class="why">Steps 3 to 5 loop: if pressure or shear fails, go back (larger base or deeper footing). <b>Service loads size the base; factored loads check the concrete.</b></p>
+ </div>
+</section>
+
+<!-- GRADE -->
+<section class="tab" id="grade" role="tabpanel">
+ <div class="wrap">
+  <h2>Building grade and column loads</h2>
+  <p class="lead">Isolated footings suit low and medium buildings on firm ground: check the grade, then estimate the column load.</p>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Grade (Circular 34/2026)</th><th>Typical building</th><th>Isolated footing?</th><th>Typical N per column</th></tr></thead>
+   <tbody>
+    <tr><th>IV · 1 storey · ≤ 6 m</th><td>Sheds, kiosks, single-storey houses</td><td>✓ Standard · small pads, often masonry or plain concrete</td><td>50 – 300 kN</td></tr>
+    <tr><th>III · 2 – 7 storeys · ≤ 28 m</th><td>Town houses, villas, schools, small offices</td><td>✓ Common on firm ground · tie beams</td><td>300 – 2,500 kN</td></tr>
+    <tr><th>II · 8 – 24 storeys · ≤ 75 m</th><td>Apartments, offices, hospitals</td><td>! Only on rock / dense gravel · usually raft or piles</td><td>2,500 – 12,000 kN</td></tr>
+    <tr><th>I and Special · ≥ 25 storeys</th><td>Towers</td><td>✗ Piles, barrettes, piled raft</td><td>&gt; 10,000 kN</td></tr>
+   </tbody>
+  </table></div>
+  <p class="why">Grades by Circular 34/2026/TT-BXD, Appendix II (replaces Circular 06/2021/TT-BXD). Loads are typical ranges <span class="flag">Verify</span>. <a href="../foundation/#grade" target="_blank" rel="noopener noreferrer">Grade tool ↗</a></p>
+  <h3>Column load estimate (tributary area)</h3>
+  <div class="eq"><i>N</i> ≈ <i>n</i> · <i>L<sub>x</sub></i> · <i>L<sub>y</sub></i> · <i>q</i><sub>floor</sub> + <i>G</i><sub>column</sub><small>Service load · q<sub>floor</sub> ≈ 10 – 14 kPa for RC frame apartments (dead + live) <span class="flag">Verify</span> · edge column ≈ ½, corner ≈ ¼ of the area</small></div>
+  <div class="two">
+   <div class="box">
+    <label for="tLx"><span>Grid <i>L<sub>x</sub></i></span> <b id="tLxv"></b></label><input type="range" id="tLx" min="3" max="10" step="0.1" value="6">
+    <label for="tLy" style="margin-top:10px"><span>Grid <i>L<sub>y</sub></i></span> <b id="tLyv"></b></label><input type="range" id="tLy" min="3" max="10" step="0.1" value="6">
+    <label for="tN" style="margin-top:10px"><span>Floors carried <i>n</i></span> <b id="tNv"></b></label><input type="range" id="tN" min="1" max="15" step="1" value="5">
+    <label for="tQ" style="margin-top:10px"><span>Floor load <i>q</i></span> <b id="tQv"></b></label><input type="range" id="tQ" min="6" max="18" step="0.5" value="12">
+    <label style="margin-top:10px">Column position</label>
+    <div class="row" id="tPos"><button class="chip" data-v="1">Interior</button><button class="chip" data-v="0.5">Edge</button><button class="chip" data-v="0.25">Corner</button></div>
+   </div>
+   <div>
+    <div class="stats" id="tOut"></div>
+    <p style="margin-top:10px"><button class="chip" id="tUse" type="button">Use this load in the calculator →</button></p>
+    <figure class="fig" style="margin-top:8px"><svg viewBox="0 0 540 260" role="img" aria-label="Tributary areas of interior, edge and corner columns">
+     <rect width="540" height="260" fill="#f8fafc" rx="8"/>
+     <g stroke="#56606d" stroke-dasharray="4 4"><line x1="60" y1="40" x2="60" y2="230"/><line x1="200" y1="40" x2="200" y2="230"/><line x1="340" y1="40" x2="340" y2="230"/><line x1="480" y1="40" x2="480" y2="230"/><line x1="40" y1="60" x2="500" y2="60"/><line x1="40" y1="145" x2="500" y2="145"/><line x1="40" y1="230" x2="500" y2="230"/></g>
+     <rect x="270" y="102" width="140" height="86" fill="#0469a8" opacity=".3"/><rect x="130" y="60" width="140" height="43" fill="#b45f06" opacity=".3"/><rect x="60" y="60" width="70" height="43" fill="#c8191e" opacity=".3"/>
+     <g fill="#14181f"><rect x="54" y="54" width="12" height="12"/><rect x="194" y="54" width="12" height="12"/><rect x="334" y="54" width="12" height="12"/><rect x="474" y="54" width="12" height="12"/><rect x="54" y="139" width="12" height="12"/><rect x="194" y="139" width="12" height="12"/><rect x="334" y="139" width="12" height="12"/><rect x="474" y="139" width="12" height="12"/><rect x="54" y="224" width="12" height="12"/><rect x="194" y="224" width="12" height="12"/><rect x="334" y="224" width="12" height="12"/><rect x="474" y="224" width="12" height="12"/></g>
+     <g font-size="13" font-weight="bold"><text x="340" y="182" fill="#0469a8" text-anchor="middle">interior · 1.0</text><text x="200" y="96" fill="#b45f06" text-anchor="middle">edge · ½</text><text x="70" y="96" fill="#c8191e">¼</text></g>
+     <text x="270" y="28" text-anchor="middle" font-size="12" fill="#56606d">Tributary area: half-way to the next column each way</text>
+    </svg><figcaption>Interior columns carry the most; edge and corner columns carry less but often have moment.</figcaption></figure>
+   </div>
+  </div>
  </div>
 </section>
 
@@ -440,6 +486,98 @@ h3{font-size:22px;margin:14px 0 6px;color:var(--blue)}
  </div>
 </section>
 
+<!-- QUICK TABLE -->
+<section class="tab" id="table" role="tabpanel">
+ <div class="wrap">
+  <h2>Quick sizing table</h2>
+  <p class="lead">Square pads for a range of column loads: size, depth, bars and quantities at a glance for the soil and concrete you pick.</p>
+  <div class="box">
+   <label for="qR"><span>Soil resistance <i>R</i></span> <b id="qRv"></b></label><input type="range" id="qR" min="80" max="400" step="10" value="180">
+   <label for="qDf" style="margin-top:10px"><span>Depth <i>D<sub>f</sub></i></span> <b id="qDfv"></b></label><input type="range" id="qDf" min="0.5" max="3" step="0.1" value="1.5">
+   <label for="qC" style="margin-top:10px"><span>Square column <i>c</i></span> <b id="qCv"></b></label><input type="range" id="qC" min="200" max="600" step="50" value="300">
+   <label style="margin-top:10px">Concrete</label>
+   <div class="row" id="qB"><button class="chip" data-v="0.90">B20</button><button class="chip" data-v="1.05">B25</button><button class="chip" data-v="1.15">B30</button></div>
+  </div>
+  <div class="scroll"><table class="ct" id="qTab"></table></div>
+  <p class="why">Axial load only · H set by punching and one-way shear (no stirrups) · CB400-V bars, R<sub>s</sub> = 350 MPa · min. 0.1 % · steel weight with 10 % laps and waste. Same method as the calculator <span class="flag">Verify</span>. <b>Pre-design only.</b></p>
+ </div>
+</section>
+
+<!-- QUANTITIES -->
+<section class="tab" id="qty" role="tabpanel">
+ <div class="wrap">
+  <h2>Quantities and bar schedule</h2>
+  <p class="lead">Excavation, blinding, concrete, formwork and rebar for one footing: the numbers the site and the cost plan need.</p>
+  <div class="two">
+   <div class="box">
+    <label for="bB"><span>Width <i>B</i></span> <b id="bBv"></b></label><input type="range" id="bB" min="0.8" max="5" step="0.1" value="2.2">
+    <label for="bL" style="margin-top:10px"><span>Length <i>L</i></span> <b id="bLv"></b></label><input type="range" id="bL" min="0.8" max="6" step="0.1" value="2.2">
+    <label for="bH" style="margin-top:10px"><span>Depth <i>H</i></span> <b id="bHv"></b></label><input type="range" id="bH" min="0.3" max="1.5" step="0.05" value="0.5">
+    <label for="bDf" style="margin-top:10px"><span>Base level <i>D<sub>f</sub></i></span> <b id="bDfv"></b></label><input type="range" id="bDf" min="0.5" max="3" step="0.1" value="1.5">
+    <label for="bD" style="margin-top:10px">Bars, both ways</label>
+    <select id="bD"><option value="12">∅12</option><option value="14" selected>∅14</option><option value="16">∅16</option><option value="18">∅18</option><option value="20">∅20</option></select>
+    <label for="bS" style="margin-top:10px"><span>Spacing</span> <b id="bSv"></b></label><input type="range" id="bS" min="100" max="250" step="10" value="150">
+    <label for="bN" style="margin-top:10px"><span>Number of footings</span> <b id="bNv"></b></label><input type="range" id="bN" min="1" max="60" step="1" value="1">
+   </div>
+   <div>
+    <div class="scroll"><table class="ct" id="bTab"></table></div>
+    <figure class="fig" style="margin-top:12px"><svg id="bSvg" viewBox="0 0 540 300" role="img" aria-label="Isometric footing with bottom mesh and excavation outline"></svg><figcaption>Isometric view: bottom mesh, pad and the excavation (0.3 m working space, side slope 1 : 0.5) <span class="flag">Verify</span>.</figcaption></figure>
+   </div>
+  </div>
+  <p class="why">Excavation slope and working space depend on soil and depth: follow the method statement and TCVN 4447:2012 (earthworks) <span class="flag">Verify</span>. Cover 40 mm on blinding; hooks 2 × 10∅ per bar.</p>
+ </div>
+</section>
+
+<!-- BUILD -->
+<section class="tab" id="build" role="tabpanel">
+ <div class="wrap">
+  <h2>Construction steps and hold points</h2>
+  <p class="lead">Six steps from excavation to backfill; each red point is a check before the next step starts.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 260" role="img" aria-label="Isolated footing construction sequence">
+    <rect width="760" height="260" fill="#f8fafc" rx="8"/>
+    <g font-size="12" font-weight="bold" text-anchor="middle"><text x="65" y="24">1. Set out + dig</text><text x="190" y="24">2. Check base</text><text x="315" y="24">3. Blinding</text><text x="440" y="24">4. Rebar + dowels</text><text x="565" y="24">5. Form + pour</text><text x="690" y="24">6. Cure + backfill</text></g>
+    <g stroke="#1d6b3f" stroke-width="2"><line x1="10" y1="80" x2="120" y2="80"/><line x1="135" y1="80" x2="245" y2="80"/><line x1="260" y1="80" x2="370" y2="80"/><line x1="385" y1="80" x2="495" y2="80"/><line x1="510" y1="80" x2="620" y2="80"/><line x1="635" y1="80" x2="750" y2="80"/></g>
+    <g fill="#efe3d0"><path d="M20 80 L40 170 L90 170 L110 80 Z"/><path d="M145 80 L165 170 L215 170 L235 80 Z"/><path d="M270 80 L290 170 L340 170 L360 80 Z"/><path d="M395 80 L415 170 L465 170 L485 80 Z"/><path d="M520 80 L540 170 L590 170 L610 80 Z"/></g>
+    <g stroke="#14181f" fill="none" stroke-width="1.5"><path d="M20 80 L40 170 L90 170 L110 80"/><path d="M145 80 L165 170 L215 170 L235 80"/><path d="M270 80 L290 170 L340 170 L360 80"/><path d="M395 80 L415 170 L465 170 L485 80"/><path d="M520 80 L540 170 L590 170 L610 80"/></g>
+    <text x="65" y="60" text-anchor="middle" font-size="11">pegs + level</text>
+    <circle cx="190" cy="160" r="9" fill="#c8191e"/><text x="190" y="195" text-anchor="middle" font-size="11">geotech checks soil</text>
+    <rect x="292" y="162" width="46" height="8" fill="#9aa5b1"/><text x="315" y="195" text-anchor="middle" font-size="11">100 mm lean conc.</text>
+    <rect x="417" y="162" width="46" height="8" fill="#9aa5b1"/><g stroke="#c8191e" stroke-width="2.5"><line x1="420" y1="156" x2="460" y2="156"/><line x1="434" y1="100" x2="434" y2="156"/><line x1="446" y1="100" x2="446" y2="156"/></g><circle cx="470" cy="120" r="9" fill="#c8191e"/><text x="440" y="195" text-anchor="middle" font-size="11">cover spacers</text>
+    <rect x="542" y="162" width="46" height="8" fill="#9aa5b1"/><rect x="542" y="136" width="46" height="26" fill="#0469a8"/><rect x="559" y="100" width="12" height="36" fill="#9aa5b1"/><text x="565" y="195" text-anchor="middle" font-size="11">vibrate · cubes</text>
+    <path d="M645 80 L665 170 L715 170 L735 80 Z" fill="#d9c7a0"/><rect x="667" y="136" width="46" height="26" fill="#0469a8"/><rect x="684" y="70" width="12" height="66" fill="#9aa5b1"/><text x="690" y="195" text-anchor="middle" font-size="11">layers ≤ 300 mm</text>
+    <text x="380" y="240" text-anchor="middle" font-size="12" fill="#c8191e" font-weight="bold">● Hold point: sign-off before continuing</text>
+   </svg>
+   <figcaption>Construction sequence for one pad footing. Layer thickness and cover typical <span class="flag">Verify</span>.</figcaption>
+  </figure>
+  <ul class="checks">
+   <li class="wn">! Base level and soil approved by the geotechnical engineer (no soft spots, no water)</li>
+   <li class="wn">! Blinding cast the same day the base is opened</li>
+   <li class="wn">! Rebar: bar size, spacing, cover spacers, dowel position and lap length checked</li>
+   <li class="wn">! Concrete: slump, cube samples, continuous pour, vibration</li>
+   <li class="ok">✓ Cure ≥ 7 days moist · backfill in compacted layers once concrete has strength <span class="flag">Verify</span></li>
+  </ul>
+  <figure class="fig wide" style="margin-top:12px">
+   <svg viewBox="0 0 760 240" role="img" aria-label="Tie beams linking footings and an eccentric footing at the boundary">
+    <rect width="760" height="240" fill="#f8fafc" rx="8"/>
+    <text x="190" y="24" text-anchor="middle" font-size="13" font-weight="bold">Tie beams (giằng móng): plan</text>
+    <g fill="#e2f0fa" stroke="#14181f"><rect x="40" y="40" width="50" height="50"/><rect x="165" y="40" width="50" height="50"/><rect x="290" y="40" width="50" height="50"/><rect x="40" y="160" width="50" height="50"/><rect x="165" y="160" width="50" height="50"/><rect x="290" y="160" width="50" height="50"/></g>
+    <g fill="#0469a8"><rect x="90" y="58" width="75" height="14"/><rect x="215" y="58" width="75" height="14"/><rect x="90" y="178" width="75" height="14"/><rect x="215" y="178" width="75" height="14"/><rect x="58" y="90" width="14" height="70"/><rect x="183" y="90" width="14" height="70"/><rect x="308" y="90" width="14" height="70"/></g>
+    <text x="190" y="230" text-anchor="middle" font-size="11" fill="#56606d">Tie both ways · resist differential settlement and seismic spread</text>
+    <text x="570" y="24" text-anchor="middle" font-size="13" font-weight="bold">Column on the boundary: section</text>
+    <line x1="430" y1="40" x2="430" y2="215" stroke="#c8191e" stroke-width="2" stroke-dasharray="6 4"/><text x="436" y="52" font-size="11" fill="#c8191e">boundary</text>
+    <line x1="420" y1="90" x2="740" y2="90" stroke="#1d6b3f" stroke-width="2"/>
+    <rect x="430" y="60" width="26" height="110" fill="#9aa5b1"/><rect x="430" y="170" width="110" height="30" fill="#0469a8"/>
+    <rect x="456" y="140" width="210" height="16" fill="#56606d"/><rect x="640" y="60" width="26" height="110" fill="#9aa5b1"/><rect x="600" y="170" width="106" height="30" fill="#0469a8"/>
+    <polygon points="430,200 540,200 540,214 430,226" fill="#c8191e" opacity=".3"/>
+    <text x="485" y="236" text-anchor="middle" font-size="11" fill="#c8191e">e = B/2 → pressure triangle</text>
+    <text x="561" y="134" text-anchor="middle" font-size="11">strap beam</text>
+   </svg>
+   <figcaption>Left: tie beams between footings. Right: an edge column cannot be centred on its pad, so use a strap to the next footing. <a href="../foundation/#strap" target="_blank" rel="noopener noreferrer">Strap footings ↗</a></figcaption>
+  </figure>
+ </div>
+</section>
+
 <!-- 09 AUDIT -->
 <section class="tab" id="audit" role="tabpanel">
  <div class="wrap">
@@ -477,6 +615,9 @@ h3{font-size:22px;margin:14px 0 6px;color:var(--blue)}
     <tr><th>TCVN 10304:2025</th><td>Pile foundations (pile caps, when footings are not enough) <span class="flag">Verify</span></td><td>01</td></tr>
     <tr><th>IS 456:2000 cl. 31, 34</th><td>Footing edge depth, critical sections, central band, cover 50 mm</td><td>01, 05, 06, 07</td></tr>
     <tr><th>ACI 318-19 ch. 13, 22</th><td>Shallow foundations · two-way shear <i>v<sub>c</sub></i> · cover 75 mm on earth</td><td>06, 07</td></tr>
+       <tr><th>Circular 34/2026/TT-BXD</th><td>Building grade (replaces Circular 06/2021/TT-BXD) <span class="flag">Verify</span></td><td>03</td></tr>
+    <tr><th>TCVN 4447:2012</th><td>Earthworks: excavation, backfill compaction <span class="flag">Verify</span></td><td>11, 12</td></tr>
+    <tr><th>TCVN 1651-2:2018</th><td>Ribbed bars CB400-V · bar weights (d²/162 kg/m)</td><td>10, 11</td></tr>
    </tbody>
   </table></div>
   <p class="why">Source: owner's brief "Isolated Footing Design", plus the codes above. Items marked <span class="flag">Verify</span> are not yet checked against the official text. Overview of all foundation types: <a href="../foundation/" target="_blank" rel="noopener noreferrer">Foundation design ↗</a></p>
@@ -560,6 +701,57 @@ function draw(B,L,c,h0,b1,b2){const W=540,Hh=280,sc=Math.min(380/L,210/B),w=L*sc
 $('cB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Rbt=+b.dataset.v;press('cB',b.dataset.v);calc()});
 $('cS').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;shp=b.dataset.v;press('cS',shp);calc()});
 ['cN','cM','cR','cDf','cC','cH'].forEach(i=>$(i).addEventListener('input',calc));press('cB','1.05');press('cS',shp);calc();
+
+
+/* tributary load */
+let tPos=1;
+function trib(){const Lx=+$('tLx').value,Ly=+$('tLy').value,n=+$('tN').value,q=+$('tQ').value;
+ $('tLxv').textContent=Lx.toFixed(1)+' m';$('tLyv').textContent=Ly.toFixed(1)+' m';$('tNv').textContent=n;$('tQv').textContent=q+' kPa';
+ const A=Lx*Ly*tPos,Nc=n*A*q,Gc=n*3.5*0.09*25,N=Nc+Gc;
+ $('tOut').innerHTML=stat('Tributary area',A.toFixed(1)+' m²')+stat('Floor loads',f0(Nc)+' kN')+stat('Column self-weight',f0(Gc)+' kN')+stat('Service N',f0(N)+' kN');
+ $('tUse').dataset.n=Math.min(3000,Math.max(200,Math.round(N/50)*50))}
+$('tPos').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tPos=+b.dataset.v;press('tPos',b.dataset.v);trib()});
+['tLx','tLy','tN','tQ'].forEach(i=>$(i).addEventListener('input',trib));press('tPos','1');trib();
+$('tUse').addEventListener('click',()=>{$('cN').value=$('tUse').dataset.n;$('cN').dispatchEvent(new Event('input'));document.querySelector('nav.tabs button[data-tab="calc"]').click();const h=$('calc').querySelector('.apchead')||$('calc');scrollTo({top:h.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})});
+
+/* quick sizing table */
+let qRbt=1.05;
+function sizeOne(N,R,Df,c,Rbt){const A=N/(R-20*Df),B=Math.max(0.8,Math.ceil(Math.sqrt(A)*10)/10),Nu=1.15*N,s=Nu/(B*B);let H=300,h0,ok=false;
+ for(;H<=1500;H+=50){h0=(H-50)/1000;const F=Nu-s*Math.pow(c+2*h0,2)*(c+2*h0<B?1:0),u=4*(c+h0),Pc=Rbt*1000*u*h0;const a=(B-c)/2,V=s*B*Math.max(0,a-h0),Vc=0.5*Rbt*1000*B*h0;if(F<=Pc&&V<=Vc){ok=true;break}}
+ const a=(B-c)/2,M=0.5*s*B*a*a,As=Math.max(M/(0.9*350000*h0)*1e6,0.001*B*1000*H);
+ let bar=null;for(const d of [12,14,16,18,20,22,25]){const ab=Math.PI*d*d/4,n=Math.ceil(As/ab),sp=Math.floor((B*1000-100)/(n-1)/10)*10;if(sp>=100){bar=[d,Math.min(200,sp),n];break}}
+ if(!bar)bar=[25,100,Math.ceil(As/491)];const nb=Math.max(bar[2],Math.ceil((B*1000-100)/bar[1])+1);
+ const kg=2*nb*(B-0.08+0.24)*bar[0]*bar[0]/162*1.1,V=B*B*H/1000;return{B,H,s:N/(B*B)+20*Df,bar:[bar[0],bar[1]],As,V,kg,ok}}
+function qtab(){const R=+$('qR').value,Df=+$('qDf').value,c=+$('qC').value/1000;
+ $('qRv').textContent=R+' kPa';$('qDfv').textContent=Df.toFixed(1)+' m';$('qCv').textContent=(c*1000)+' mm';
+ let h='<thead><tr><th>N (kN)</th><th>B × B (m)</th><th>H (mm)</th><th>σ (kPa)</th><th>Bars each way</th><th>Concrete (m³)</th><th>Steel (kg)</th></tr></thead><tbody>';
+ for(const N of [300,400,500,600,800,1000,1200,1500,1800,2000,2500,3000]){const r=sizeOne(N,R,Df,c,qRbt);
+  h+=`<tr><th>${f0(N)}</th><td style="white-space:nowrap">${r.B.toFixed(1)} × ${r.B.toFixed(1)}</td><td>${r.ok?r.H:'&gt; 1500'}</td><td>${f0(r.s)}</td><td style="white-space:nowrap">∅${r.bar[0]} a${r.bar[1]}</td><td>${r.V.toFixed(2)}</td><td>${f0(r.kg)}</td></tr>`}
+ $('qTab').innerHTML=h+'</tbody>'}
+$('qB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;qRbt=+b.dataset.v;press('qB',b.dataset.v);qtab()});
+['qR','qDf','qC'].forEach(i=>$(i).addEventListener('input',qtab));press('qB','1.05');qtab();
+
+/* quantities */
+function qty(){const B=+$('bB').value,L=+$('bL').value,H=+$('bH').value,Df=+$('bDf').value,d=+$('bD').value,sp=+$('bS').value,n=+$('bN').value;
+ $('bBv').textContent=B.toFixed(1)+' m';$('bLv').textContent=L.toFixed(1)+' m';$('bHv').textContent=(H*1000).toFixed(0)+' mm';$('bDfv').textContent=Df.toFixed(1)+' m';$('bSv').textContent=sp+' mm';$('bNv').textContent=n;
+ const w=0.3,m=0.5,dep=Df+0.1,a1=(B+2*w)*(L+2*w),a2=(B+2*w+2*m*dep)*(L+2*w+2*m*dep),exc=dep/6*(a1+a2+4*((B+2*w+m*dep)*(L+2*w+m*dep)));
+ const blind=(B+0.2)*(L+0.2)*0.1,conc=B*L*H,form=2*(B+L)*H,nx=Math.floor((B*1000-80)/sp)+1,ny=Math.floor((L*1000-80)/sp)+1,kgm=d*d/162;
+ const lx=L-0.08+2*10*d/1000,ly=B-0.08+2*10*d/1000,kg=(nx*lx+ny*ly)*kgm,fill=exc-blind-conc-0.09*(Df-H);
+ const rows=[['Excavation',exc,'m³'],['Blinding 100 mm',blind,'m³'],['Concrete pad',conc,'m³'],['Formwork (sides)',form,'m²'],[`Bars ∅${d} along L: ${nx} × ${lx.toFixed(2)} m`,nx*lx*kgm,'kg'],[`Bars ∅${d} along B: ${ny} × ${ly.toFixed(2)} m`,ny*ly*kgm,'kg'],['Rebar total',kg,'kg'],['Rebar ratio',kg/conc,'kg/m³'],['Backfill',Math.max(0,fill),'m³']];
+ $('bTab').innerHTML='<thead><tr><th>Item</th><th>1 footing</th><th>× '+n+'</th></tr></thead><tbody>'+rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1].toFixed(r[2]==='kg'||r[2]==='kg/m³'?0:2)} ${r[2]}</td><td>${r[2]==='kg/m³'?'–':(r[1]*n).toFixed(r[2]==='kg'?0:2)+' '+r[2]}</td></tr>`).join('')+'</tbody>';
+ const k=400/Math.max(B+L+2*(0.3+0.5*(Df+0.1)),3),ox=270,oy=140,iso=(x,y,z)=>[ox+(x-y)*k*0.87,oy+(x+y)*k*0.5-z*k];
+ const P=(pts)=>pts.map(p=>iso(...p).join(',')).join(' ');let s=`<rect width="540" height="300" fill="#fbfcfd"/>`;
+ const X=B/2,Y=L/2,E=X+w+m*dep,F=Y+w+m*dep;
+ s+=`<polygon points="${P([[-E,-F,H+0.3],[E,-F,H+0.3],[E,F,H+0.3],[-E,F,H+0.3]])}" fill="none" stroke="#b45f06" stroke-dasharray="5 4"/>`;
+ s+=`<polygon points="${P([[-X-0.1,-Y-0.1,-0.1],[X+0.1,-Y-0.1,-0.1],[X+0.1,Y+0.1,-0.1],[-X-0.1,Y+0.1,-0.1]])}" fill="#d5dbe2"/>`;
+ s+=`<polygon points="${P([[-X,Y,0],[X,Y,0],[X,Y,H],[-X,Y,H]])}" fill="#9cc3de"/><polygon points="${P([[X,-Y,0],[X,Y,0],[X,Y,H],[X,-Y,H]])}" fill="#7fb0d4"/>`;
+ let bars='';for(let i=0;i<nx;i+=Math.max(1,Math.ceil(nx/12))){const x=-X+0.04+i*sp/1000;bars+=`<polyline points="${P([[x,-Y+0.04,0.05],[x,Y-0.04,0.05]])}" stroke="#c8191e" stroke-width="1.5"/>`}
+ for(let j=0;j<ny;j+=Math.max(1,Math.ceil(ny/12))){const y=-Y+0.04+j*sp/1000;bars+=`<polyline points="${P([[-X+0.04,y,0.07],[X-0.04,y,0.07]])}" stroke="#c8191e" stroke-width="1.5"/>`}
+ s+=`<polygon points="${P([[-X,-Y,H],[X,-Y,H],[X,Y,H],[-X,Y,H]])}" fill="#e2f0fa" opacity=".55" stroke="#14181f"/>`+bars;
+ s+=`<polygon points="${P([[-0.15,-0.15,H],[0.15,-0.15,H],[0.15,0.15,H],[-0.15,0.15,H]])}" fill="#56606d"/><line x1="${iso(0,0,H)[0]}" y1="${iso(0,0,H)[1]}" x2="${iso(0,0,H)[0]}" y2="${iso(0,0,H+0.9)[1]}" stroke="#56606d" stroke-width="${Math.max(8,0.3*k)}"/>`;
+ s+=`<text x="20" y="288" font-size="16" fill="#14181f" font-weight="bold">${B.toFixed(1)} × ${L.toFixed(1)} × ${(H*1000).toFixed(0)} · ∅${d} a${sp} both ways</text>`;
+ $('bSvg').innerHTML=s}
+['bB','bL','bH','bDf','bS','bN'].forEach(i=>$(i).addEventListener('input',qty));$('bD').addEventListener('change',qty);qty();
 
 show(location.hash.slice(1)||NAMES[0]);
 }

@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Structural components: from piles to roof</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* One page, 12 short tabs, general to detailed. Same base styles as foundation/. */
+:root{color-scheme:light;--bg:#ffffff;--paper:#f6f8fa;--ink:#14181f;--mute:#56606d;--line:#d5dbe2;--red:#c8191e;--blue:#0469a8;--bluebg:#e2f0fa}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{display:flex;flex-wrap:wrap}nav.tabs button{cursor:pointer}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+section.tab h2{margin-bottom:6px}
+.lead{max-width:80ch;color:var(--mute)}
+iframe.doc{display:block;width:100%;height:80vh;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#f8f9fa}
+p.src{font-size:.7em;font-style:italic;color:var(--mute);margin-top:10px}
+.flag{display:inline-block;font-size:14px;font-weight:bold;background:#fdf0dc;color:#b45f06;border-radius:4px;padding:0 6px;margin-left:4px}
+footer{border-top:1px solid var(--line);background:var(--paper);padding:20px 0;font-size:17px;color:var(--mute)}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+@media(max-width:600px){body{font-size:19px}h2{font-size:26px}}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:6px 0 8px}
+.k{border:2px solid var(--line);border-top:6px solid var(--red);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.k b{display:block;font-size:30px;line-height:1.1}.k span{display:block;font-size:17px}.k i{display:block;font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:14px}
+.fig{margin:0;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fbfcfd}.fig svg{width:100%;height:auto;display:block}
+.sl{font:600 14px Arial,sans-serif;fill:#14181f}
+figcaption,p.cap{font-size:.7em;font-style:italic;color:var(--mute);margin-top:6px}
+.pflow{list-style:none;counter-reset:f;margin:0;padding:0;display:grid;gap:10px}
+.pflow li{counter-increment:f;display:grid;grid-template-columns:44px 1fr auto;column-gap:12px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:17px;color:var(--mute);background:var(--bg)}
+.pflow li::before{content:counter(f,decimal-leading-zero);grid-row:span 2;width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;font:800 16px Arial;display:flex;align-items:center;justify-content:center}
+.pflow li b{color:var(--ink);font-size:19px;grid-column:2}.pflow li span{grid-column:2}.pflow li a{grid-column:3;grid-row:1/span 2;white-space:nowrap}.pflow li a{cursor:pointer;font-weight:700;margin-left:6px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px;background:var(--paper)}
+.box label{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:17px}
+.box input[type=range]{width:100%;accent-color:var(--blue)}.box select{font:inherit;font-size:17px;width:100%;padding:6px;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+button.chip{cursor:pointer;font:700 15px Arial,sans-serif;color:var(--ink)}button.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}button.chip.sm{font-size:13px;padding:2px 10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.st{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}.st small{display:block;font-size:14px;color:var(--mute)}.st strong{font-size:24px;color:var(--blue)}
+ul.checks{list-style:none;padding:0;margin:12px 0 0;font-size:17px}ul.checks li{padding:7px 10px;border-radius:8px;margin-bottom:6px}
+ul.checks li.ok{background:#e1f3e8;color:#1d6b3f}ul.checks li.bad{background:#fde5e5;color:#c8191e}ul.checks li.wn{background:#fdf0dc;color:#b45f06}
+@media(max-width:800px){.two{grid-template-columns:1fr}.k b{font-size:24px}}
+section.tab{padding-left:clamp(12px,3vw,48px);padding-right:clamp(12px,3vw,48px)}section.tab .wrap{padding:0}
+.fig.wide svg{max-width:760px;margin:0 auto}
+@media(max-width:600px){.k{padding:8px 10px}.k b{font-size:20px}.k span{font-size:14px}.pflow li{padding:8px 10px;font-size:15px}.pflow li b{font-size:16px}.pflow li::before{width:34px;height:34px;font-size:13px}.pflow li{grid-template-columns:34px 1fr auto}.box label{font-size:15px}.st strong{font-size:19px}}
+.scroll{overflow-x:auto;margin:12px 0}
+table.ct{width:100%;border-collapse:collapse;font-size:17px;background:var(--bg);text-align:left}
+table.ct th,table.ct td{border:1px solid var(--line);padding:8px 10px;vertical-align:top}
+table.ct th{background:var(--paper)}
+table.ct tbody th{background:var(--bg);white-space:nowrap}
+.kw{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.kw li{border-left:5px solid var(--blue);background:var(--bg);border-radius:0 8px 8px 0;padding:6px 10px;font-size:17px}
+.kw li b{display:block;color:var(--ink)}.kw li span{color:var(--mute)}
+.kw li.r{border-left-color:var(--red)}
+.flag.ok{background:#e1f3e8;color:#1d6b3f}
+p.why{margin-top:8px}
+@media(max-width:600px){table.ct{font-size:14px}.kw li{font-size:15px}}
+</style>
+<style id="apc-tabs">
+/* Site-wide menu: all tabs visible at once, uppercase, bold, numbered, easy to tap */
+nav.tabs{position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;overflow:visible;padding:14px clamp(12px,3vw,48px);border-bottom:2px solid var(--line);counter-reset:tb;background:var(--paper,var(--bg))}
+nav.tabs button{counter-increment:tb;display:flex;align-items:center;gap:8px;text-align:left;font:800 15px/1.25 Arial,Helvetica,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-left:6px solid var(--blue,#2f6f8f);border-radius:10px;padding:12px 12px;min-height:54px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06);transition:background .15s,transform .1s}
+nav.tabs button::before{content:counter(tb,decimal-leading-zero);flex:none;font-size:13px;font-weight:800;color:var(--mute);min-width:22px}
+nav.tabs button:hover{background:var(--bluebg,#e2f0fa);transform:translateY(-1px)}
+nav.tabs button[aria-selected=true]{background:var(--red,#c0392b);border-color:var(--red,#c0392b);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+nav.tabs button[aria-selected=true]::before{color:#fff}
+nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
+@media(max-width:600px){nav.tabs{grid-template-columns:1fr 1fr;gap:6px;padding:10px 10px}nav.tabs button{font-size:13px;padding:10px 8px;min-height:52px;border-left-width:5px}nav.tabs button::before{font-size:11px;min-width:18px}}
+</style>
+<style>
+/* structure-components extras */
+h3{font-size:22px;margin:14px 0 6px;color:var(--blue)}
+.eq{background:#fff;border:2px solid var(--line);border-left:6px solid var(--blue);border-radius:8px;padding:10px 14px;margin:8px 0;font:700 21px/1.5 "Times New Roman",Georgia,serif;color:var(--ink);overflow-x:auto;white-space:nowrap}
+.eq i{font-style:italic}.eq small{display:block;font:italic 14px Arial,sans-serif;color:var(--mute);white-space:normal}
+.m i{font-family:"Times New Roman",Georgia,serif;font-style:italic}
+.k b.m i{display:inline;font-size:inherit;color:inherit}
+.kw li a{font-weight:700;white-space:nowrap;margin-left:4px}
+@media(max-width:600px){.eq{font-size:17px}h3{font-size:19px}.fig.wide{overflow-x:auto}.fig.wide svg{min-width:640px}}
+</style>
+<script>window.__apcH0=location.hash</script>
+<link rel="stylesheet" href="../apc.css">
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Structural components: from piles to roof</h1>
+  <p>The parts of a building's structure (cấu kiện kết cấu) and the rules for each: grade and system, materials, piles, basement, frame, tanks and canopy, with sizing calculators.</p>
+  <div class="chips"><span class="chip">TCVN 5574:2018 (RC)</span><span class="chip">TCVN 2737:2023 (loads)</span><span class="chip">TCVN 10304:2025 (piles)</span><span class="chip">TCVN 5575:2024 (steel)</span><span class="chip">TCVN 9386 (seismic)</span><span class="chip">Circular 34/2026 (grades)</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Sister pages: <a href="../civil-engineering/" target="_blank" rel="noopener noreferrer">Civil engineering</a>, <a href="../foundation/" target="_blank" rel="noopener noreferrer">Foundation design</a>, <a href="../isolated-footing/" target="_blank" rel="noopener noreferrer">Isolated footing</a>, <a href="../flat-slab/" target="_blank" rel="noopener noreferrer">Flat slab design</a>, <a href="../basement/" target="_blank" rel="noopener noreferrer">Basement design</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="overview" aria-selected="true">Overview and component tree</button>
+ <button role="tab" data-tab="grade" aria-selected="false">Building grade and system</button>
+ <button role="tab" data-tab="process" aria-selected="false">Design brief and procedure</button>
+ <button role="tab" data-tab="materials" aria-selected="false">Concrete and steel tables</button>
+ <button role="tab" data-tab="piles" aria-selected="false">Piles, caps and tie beams</button>
+ <button role="tab" data-tab="basement" aria-selected="false">Diaphragm wall and basement</button>
+ <button role="tab" data-tab="frame" aria-selected="false">Frame: columns, beams, slabs</button>
+ <button role="tab" data-tab="calc" aria-selected="false">Member sizing calculator</button>
+ <button role="tab" data-tab="drift" aria-selected="false">Wind, seismic and drift</button>
+ <button role="tab" data-tab="tanks" aria-selected="false">Tanks, pools and canopy</button>
+ <button role="tab" data-tab="audit" aria-selected="false">Drawings and MEP coordination</button>
+ <button role="tab" data-tab="codes" aria-selected="false">Codes and sources</button>
+</nav>
+
+<!-- 01 OVERVIEW -->
+<section class="tab on" id="overview" role="tabpanel">
+ <div class="wrap">
+  <h2>Structure at a glance</h2>
+  <p class="lead">Four sub-systems carry every load to the ground: superstructure, basement, foundation and the special items around them.</p>
+  <div class="kgrid">
+   <div class="k"><b>≥ B30</b><span>Frame concrete</span><i>Columns, beams, slabs (brief)</i></div>
+   <div class="k"><b>W8 – W10</b><span>Watertightness</span><i>Basement, D-wall, tanks</i></div>
+   <div class="k"><b>CB400 / CB500</b><span>Rebar</span><i>TCVN 1651-2:2018</i></div>
+   <div class="k"><b>2 – 3</b><span>Options compared</span><i>Structure + foundation</i></div>
+   <div class="k"><b class="m"><i>H</i>/500</b><span>Top sway (wind)</span><i>Tower <span class="flag">Verify</span></i></div>
+   <div class="k"><b>Non-fired</b><span>Infill walls</span><i>Block / AAC panels</i></div>
+  </div>
+  <div class="two">
+   <figure class="fig">
+    <svg viewBox="0 0 650 420" role="img" aria-label="Structure component tree">
+     <rect width="650" height="420" fill="#f8fafc" rx="8"/>
+     <rect x="250" y="180" width="150" height="50" rx="8" fill="#14181f"/><text x="325" y="211" text-anchor="middle" fill="#fff" font-weight="bold" font-size="16">STRUCTURE</text>
+     <line x1="325" y1="180" x2="325" y2="120" stroke="#56606d" stroke-width="2.5"/>
+     <rect x="245" y="80" width="160" height="40" rx="6" fill="#fff" stroke="#0469a8" stroke-width="2"/><text x="325" y="105" text-anchor="middle" font-size="14" font-weight="bold" fill="#0469a8">SUPERSTRUCTURE</text>
+     <line x1="325" y1="80" x2="325" y2="55" stroke="#56606d" stroke-width="1.5"/><line x1="42" y1="55" x2="610" y2="55" stroke="#56606d" stroke-width="1.5"/>
+     <g fill="#e2f0fa" stroke="#d5dbe2"><rect x="10" y="15" width="65" height="30" rx="4"/><rect x="85" y="15" width="60" height="30" rx="4"/><rect x="155" y="15" width="60" height="30" rx="4"/><rect x="225" y="15" width="65" height="30" rx="4"/><rect x="300" y="15" width="65" height="30" rx="4"/><rect x="375" y="15" width="65" height="30" rx="4"/><rect x="450" y="15" width="55" height="30" rx="4"/><rect x="515" y="15" width="55" height="30" rx="4"/><rect x="580" y="15" width="60" height="30" rx="4"/></g>
+     <g font-size="11" font-weight="bold" text-anchor="middle"><text x="42" y="34">Frame</text><text x="115" y="34">Beam</text><text x="185" y="34">Slab</text><text x="257" y="34">Fire prot.</text><text x="332" y="34">Roof</text><text x="407" y="34">Int. wall</text><text x="477" y="34">Tanks</text><text x="542" y="34">Pool</text><text x="610" y="34">Canopy</text></g>
+     <line x1="250" y1="205" x2="170" y2="205" stroke="#56606d" stroke-width="2.5"/>
+     <rect x="20" y="185" width="150" height="40" rx="6" fill="#fff" stroke="#1d6b3f" stroke-width="2"/><text x="95" y="210" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d6b3f">FOUNDATION</text>
+     <line x1="95" y1="225" x2="95" y2="290" stroke="#56606d" stroke-width="1.5"/>
+     <g font-size="12"><text x="105" y="248">↳ Soil investigation</text><text x="105" y="270">↳ Piles + caps</text><text x="105" y="292">↳ Retaining wall</text></g>
+     <line x1="325" y1="230" x2="325" y2="290" stroke="#56606d" stroke-width="2.5"/>
+     <rect x="255" y="290" width="140" height="40" rx="6" fill="#fff" stroke="#c8191e" stroke-width="2"/><text x="325" y="315" text-anchor="middle" font-size="14" font-weight="bold" fill="#c8191e">BASEMENT</text>
+     <line x1="325" y1="330" x2="325" y2="365" stroke="#56606d" stroke-width="1.5"/><line x1="235" y1="365" x2="415" y2="365" stroke="#56606d" stroke-width="1.5"/>
+     <rect x="175" y="375" width="120" height="30" rx="4" fill="#fde5e5" stroke="#c8191e"/><text x="235" y="395" text-anchor="middle" font-size="12" font-weight="bold">Diaphragm wall</text>
+     <rect x="355" y="375" width="120" height="30" rx="4" fill="#fde5e5" stroke="#c8191e"/><text x="415" y="395" text-anchor="middle" font-size="12" font-weight="bold">Basement items</text>
+     <line x1="400" y1="205" x2="480" y2="205" stroke="#56606d" stroke-width="2.5"/>
+     <rect x="480" y="185" width="140" height="40" rx="6" fill="#fff" stroke="#b45f06" stroke-width="2"/><text x="550" y="210" text-anchor="middle" font-size="14" font-weight="bold" fill="#b45f06">OTHER</text>
+     <line x1="550" y1="225" x2="550" y2="290" stroke="#56606d" stroke-width="1.5"/>
+     <g font-size="12"><text x="560" y="248">↳ Options</text><text x="560" y="270">↳ Materials</text><text x="560" y="292">↳ Steel</text></g>
+    </svg>
+    <figcaption>Structure component tree, from the owner's brief "Structure Building Components".</figcaption>
+   </figure>
+   <div>
+    <h3>12 key components</h3>
+    <ul class="kw">
+     <li><b>Test and working bored piles</b><span>Static load test · sonic logging <a href="#piles" data-go="piles">Piles →</a></span></li>
+     <li><b>PHC pressed piles</b><span>Prestressed spun piles · TCVN 7888:2014</span></li>
+     <li class="r"><b>Diaphragm wall</b><span>Barrette panels · W8 · tied to basement slabs <a href="#basement" data-go="basement">Basement →</a></span></li>
+     <li><b>Kingposts and shoring</b><span>Semi top-down · deep excavation</span></li>
+     <li><b>Pile caps and tie beams</b><span>Differential settlement · column moment</span></li>
+     <li><b>Basement raft and tanks</b><span>B30 · W8 – W10 · uplift</span></li>
+     <li><b>Beams and slabs</b><span>Beam-slab (L &lt; 8 m) · band beams · PT slabs <a href="#frame" data-go="frame">Frame →</a></span></li>
+     <li><b>Columns, walls, cores</b><span>Continuous grid · step sizes down · fire cover</span></li>
+     <li><b>Pools and canopy</b><span>Waterstops · steel canopy safe from falling objects <a href="#tanks" data-go="tanks">Tanks →</a></span></li>
+    </ul>
+   </div>
+  </div>
+  <figure class="fig wide" style="margin-top:12px">
+   <svg viewBox="0 0 760 300" role="img" aria-label="Load path from slab to beam to column to pile to soil">
+    <rect width="760" height="300" fill="#f8fafc" rx="8"/>
+    <defs><marker id="lp" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c8191e"/></marker></defs>
+    <line x1="20" y1="200" x2="740" y2="200" stroke="#1d6b3f" stroke-width="2"/>
+    <rect x="140" y="40" width="300" height="14" fill="#e2f0fa" stroke="#14181f"/><rect x="140" y="54" width="300" height="22" fill="#0469a8"/>
+    <rect x="140" y="76" width="22" height="124" fill="#56606d"/><rect x="418" y="76" width="22" height="124" fill="#56606d"/>
+    <rect x="115" y="200" width="72" height="26" fill="#9aa5b1"/><rect x="393" y="200" width="72" height="26" fill="#9aa5b1"/>
+    <g fill="#c9d1da"><rect x="125" y="226" width="12" height="60"/><rect x="165" y="226" width="12" height="60"/><rect x="403" y="226" width="12" height="60"/><rect x="443" y="226" width="12" height="60"/></g>
+    <g stroke="#c8191e" stroke-width="2.5" marker-end="url(#lp)"><line x1="290" y1="18" x2="290" y2="38"/><line x1="260" y1="62" x2="175" y2="62"/><line x1="320" y1="62" x2="405" y2="62"/><line x1="151" y1="90" x2="151" y2="185"/><line x1="429" y1="90" x2="429" y2="185"/><line x1="151" y1="230" x2="151" y2="282"/></g>
+    <g font-size="13" font-weight="bold"><text x="300" y="20">1 Slab</text><text x="225" y="96">2 Beam</text><text x="60" y="140">3 Column</text><text x="30" y="216">4 Pile cap</text><text x="60" y="270">5 Piles → soil</text></g>
+    <g font-size="12" fill="#56606d"><text x="520" y="60">Gravity: slab → beam → column</text><text x="520" y="84">Lateral: wind / seismic → floor diaphragm</text><text x="520" y="106">→ walls, cores, frames</text><text x="520" y="150">Foundation: cap → piles → firm layer</text><text x="520" y="174">Every link must be continuous</text></g>
+   </svg>
+   <figcaption>Load path: gravity down through slab, beam, column, cap and piles. A break in the chain (transfer beam, soft storey) needs special design.</figcaption>
+  </figure>
+ </div>
+</section>
+
+<!-- 02 GRADE -->
+<section class="tab" id="grade" role="tabpanel">
+ <div class="wrap">
+  <h2>Building grade and structural system</h2>
+  <p class="lead">The grade sets the level of checks; the height picks the structural system.</p>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Building (by structure)</th><th>Special</th><th>Grade I</th><th>Grade II</th><th>Grade III</th><th>Grade IV</th></tr></thead>
+   <tbody>
+    <tr><th>Height</th><td>&gt; 200 m*</td><td>&gt; 75 m</td><td>&gt; 28 – 75 m</td><td>&gt; 6 – 28 m</td><td>≤ 6 m</td></tr>
+    <tr><th>Storeys</th><td>&gt; 50</td><td>25 – 50</td><td>8 – 24</td><td>2 – 7</td><td>1</td></tr>
+    <tr><th>Total floor area</th><td>–</td><td>&gt; 30,000 m²</td><td>10,000 – 30,000 m²</td><td>1,000 – 10,000 m²</td><td>&lt; 1,000 m²</td></tr>
+    <tr><th>Largest span</th><td>&gt; 200 m</td><td>100 – 200 m</td><td>50 – &lt; 100 m</td><td>15 – &lt; 50 m</td><td>&lt; 15 m</td></tr>
+    <tr><th>Basements</th><td>–</td><td>≥ 18 m · ≥ 5 levels</td><td>6 – 18 m · 2 – 4</td><td>&lt; 6 m · 1</td><td>–</td></tr>
+   </tbody>
+  </table></div>
+  <p class="why">Circular 34/2026/TT-BXD, Appendix II (in force 1 Jul 2026, replaces Circular 06/2021/TT-BXD). Grade = highest grade reached by any criterion. *150 m for some fire-hazard groups (QCVN 06:2022/BXD). Basement row <span class="flag">Verify</span>.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 320" role="img" aria-label="Structural systems by height">
+    <rect width="760" height="320" fill="#f8fafc" rx="8"/>
+    <line x1="20" y1="280" x2="740" y2="280" stroke="#1d6b3f" stroke-width="2"/>
+    <g fill="#dfe7ef" stroke="#14181f" stroke-width="1.5"><rect x="50" y="210" width="90" height="70"/><rect x="200" y="150" width="90" height="130"/><rect x="350" y="100" width="90" height="180"/><rect x="500" y="55" width="90" height="225"/><rect x="640" y="20" width="90" height="260"/></g>
+    <g stroke="#56606d"><line x1="80" y1="210" x2="80" y2="280"/><line x1="110" y1="210" x2="110" y2="280"/><line x1="50" y1="245" x2="140" y2="245"/></g>
+    <g fill="#0469a8"><rect x="236" y="150" width="18" height="130"/><rect x="380" y="100" width="30" height="180"/><rect x="530" y="55" width="30" height="225"/><rect x="670" y="20" width="30" height="260"/></g>
+    <g stroke="#c8191e" stroke-width="3"><line x1="500" y1="120" x2="530" y2="120"/><line x1="560" y1="120" x2="590" y2="120"/><line x1="640" y1="90" x2="670" y2="90"/><line x1="700" y1="90" x2="730" y2="90"/><line x1="640" y1="190" x2="670" y2="190"/><line x1="700" y1="190" x2="730" y2="190"/></g>
+    <g fill="none" stroke="#14181f" stroke-width="2.5"><rect x="640" y="20" width="90" height="260"/></g>
+    <g font-size="12" font-weight="bold" text-anchor="middle"><text x="95" y="200">RC frame</text><text x="245" y="140">Frame + walls</text><text x="395" y="90">Frame + core</text><text x="545" y="45">Core + outriggers</text><text x="685" y="12">Tube</text></g>
+    <g font-size="11" fill="#56606d" text-anchor="middle"><text x="95" y="298">≤ ~ 40 m</text><text x="245" y="298">~ 40 – 75 m</text><text x="395" y="298">~ 60 – 150 m</text><text x="545" y="298">~ 150 – 250 m</text><text x="685" y="298">&gt; ~ 200 m</text></g>
+   </svg>
+   <figcaption>Typical RC systems by height (blue = walls / core, red = outriggers). Ranges are rules of thumb <span class="flag">Verify</span>; seismic zone and wind decide.</figcaption>
+  </figure>
+  <div class="two">
+   <div class="box">
+    <label for="gH"><span>Height</span> <b id="gHv"></b></label><input type="range" id="gH" min="3" max="300" step="1" value="60">
+    <label for="gN" style="margin-top:10px"><span>Storeys</span> <b id="gNv"></b></label><input type="range" id="gN" min="1" max="80" step="1" value="18">
+    <label for="gA" style="margin-top:10px"><span>Total floor area</span> <b id="gAv"></b></label><input type="range" id="gA" min="200" max="150000" step="500" value="25000">
+    <label for="gB" style="margin-top:10px"><span>Basement levels</span> <b id="gBv"></b></label><input type="range" id="gB" min="0" max="6" step="1" value="2">
+   </div>
+   <div><div class="stats" id="gOut"></div><ul class="checks" id="gChk"></ul></div>
+  </div>
+ </div>
+</section>
+
+<!-- 03 PROCESS -->
+<section class="tab" id="process" role="tabpanel">
+ <div class="wrap">
+  <h2>Design brief and 7-step procedure</h2>
+  <p class="lead">What the structural design must cover, in the order it is done and approved.</p>
+  <ol class="pflow">
+   <li><b>Soil investigation brief</b><span>Layers, SPT, vane shear, stable groundwater, ions aggressive to concrete</span></li>
+   <li><b>Loads and natural data</b><span>TCVN 2737:2023 · QCVN 02:2022/BXD · seismic TCVN 9386</span><a data-go="drift">Drift →</a></li>
+   <li><b>2 – 3 structural options</b><span>e.g. bored piles to rock vs PHC piles · beam-slab vs PT slab · owner approves</span></li>
+   <li><b>Materials</b><span>B30+ concrete · CB400-V / CB500-V · W8 – W10 below ground</span><a data-go="materials">Tables →</a></li>
+   <li><b>Preliminary sizes</b><span>Columns, beams, slabs, walls</span><a data-go="calc">Calculate →</a></li>
+   <li><b>Analysis and checks</b><span>Strength · deflection · cracks · drift · settlement</span></li>
+   <li><b>Drawings and coordination</b><span>Calcs = drawings · MEP openings · pile tests</span><a data-go="audit">Audit →</a></li>
+  </ol>
+  <div class="two">
+   <ul class="kw">
+    <li><b>Soil report</b><span>Full properties per layer · SPT · stable water level · chemical attack</span></li>
+    <li><b>Loads</b><span>TCVN 2737:2023 · natural data QCVN 02:2022/BXD · wind, storm, earthquake</span></li>
+    <li class="r"><b>Options compared</b><span>At least 2 – 3 structure and foundation options, technical + cost</span></li>
+   </ul>
+   <ul class="kw">
+    <li><b>Structural concrete</b><span>Cast in place ≥ B30 (≈ M400) · TCVN 5574:2018</span></li>
+    <li><b>Infill walls</b><span>Non-fired block or AAC · ties to columns · RC band if wall &gt; 3 m high</span></li>
+    <li><b>Envelope</b><span>Insulates, keeps out wind-driven rain, lasts as long as the building</span></li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<!-- 04 MATERIALS -->
+<section class="tab" id="materials" role="tabpanel">
+ <div class="wrap">
+  <h2>Concrete and steel design values</h2>
+  <p class="lead">Design strengths used in every sizing check on this page.</p>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Concrete class</th><th>≈ Grade (M)</th><th><i>R<sub>b</sub></i> (MPa)</th><th><i>R<sub>bt</sub></i> (MPa)</th><th><i>E<sub>b</sub></i> (GPa)</th><th>Typical use</th></tr></thead>
+   <tbody>
+    <tr><th>B15</th><td>M200</td><td>8.5</td><td>0.75</td><td>24.0</td><td>Blinding, non-structural</td></tr>
+    <tr><th>B20</th><td>M250</td><td>11.5</td><td>0.90</td><td>27.5</td><td>Low-rise footings, slabs on grade</td></tr>
+    <tr><th>B25</th><td>M350</td><td>14.5</td><td>1.05</td><td>30.0</td><td>Low-rise frames</td></tr>
+    <tr><th>B30</th><td>M400</td><td>17.0</td><td>1.15</td><td>32.5</td><td>High-rise beams, slabs, basement, tanks</td></tr>
+    <tr><th>B35</th><td>M450</td><td>19.5</td><td>1.30</td><td>34.5</td><td>Columns, transfer beams, PT slabs</td></tr>
+    <tr><th>B40</th><td>M500</td><td>22.0</td><td>1.40</td><td>36.0</td><td>Lower columns and cores</td></tr>
+    <tr><th>B45 – B50</th><td>M600</td><td>25.0 – 27.5</td><td>1.50 – 1.60</td><td>37 – 38</td><td>Tower columns, cores</td></tr>
+   </tbody>
+  </table></div>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Rebar (TCVN 1651-2:2018)</th><th><i>R<sub>s</sub></i> (MPa)</th><th>Use</th></tr></thead>
+   <tbody>
+    <tr><th>CB240-T (plain)</th><td>210</td><td>Links, ties in small members</td></tr>
+    <tr><th>CB300-V</th><td>260</td><td>Low-rise main bars, links</td></tr>
+    <tr><th>CB400-V</th><td>350</td><td>Main bars, standard for high-rise</td></tr>
+    <tr><th>CB500-V</th><td>435</td><td>Heavy columns, walls</td></tr>
+   </tbody>
+  </table></div>
+  <p class="why">Values from TCVN 5574:2018 Tables 6, 7, 8 and 13 <span class="flag">Verify</span> E<sub>b</sub> and the M grades (approximate). <b>Column / slab rule:</b> column class ≤ 1.4 × slab class at the joint, otherwise strengthen the joint (brief) <span class="flag">Verify</span>.</p>
+  <div class="two">
+   <figure class="fig">
+    <svg viewBox="0 0 540 260" role="img" aria-label="Bar chart of Rb by concrete class">
+     <rect width="540" height="260" fill="#f8fafc" rx="8"/>
+     <line x1="50" y1="220" x2="520" y2="220" stroke="#14181f"/>
+     <g fill="#0469a8"><rect x="70" y="172" width="40" height="48"/><rect x="130" y="155" width="40" height="65"/><rect x="190" y="138" width="40" height="82"/><rect x="250" y="124" width="40" height="96" fill="#c8191e"/><rect x="310" y="110" width="40" height="110"/><rect x="370" y="96" width="40" height="124"/><rect x="430" y="79" width="40" height="141"/></g>
+     <g font-size="12" text-anchor="middle"><text x="90" y="238">B15</text><text x="150" y="238">B20</text><text x="210" y="238">B25</text><text x="270" y="238" font-weight="bold" fill="#c8191e">B30</text><text x="330" y="238">B35</text><text x="390" y="238">B40</text><text x="450" y="238">B45</text></g>
+     <g font-size="12" text-anchor="middle" font-weight="bold"><text x="90" y="166">8.5</text><text x="150" y="149">11.5</text><text x="210" y="132">14.5</text><text x="270" y="118">17.0</text><text x="330" y="104">19.5</text><text x="390" y="90">22.0</text><text x="450" y="73">25.0</text></g>
+     <text x="20" y="30" font-size="13" font-weight="bold">R<tspan font-size="10" dy="3">b</tspan><tspan dy="-3"> (MPa): compression design strength</tspan></text>
+    </svg>
+    <figcaption>Design compressive strength by class. B30 is the brief's minimum for the frame.</figcaption>
+   </figure>
+   <div>
+    <h3>Cover to bars (minimum)</h3>
+    <div class="scroll"><table class="ct">
+     <thead><tr><th>Member</th><th>Cover</th></tr></thead>
+     <tbody><tr><th>Slabs, walls inside</th><td>15 – 20 mm</td></tr><tr><th>Beams, columns inside</th><td>20 – 25 mm</td></tr><tr><th>Outside, exposed</th><td>30 – 40 mm</td></tr><tr><th>Basement walls, tanks</th><td>30 – 40 mm</td></tr><tr><th>Footings on blinding / on soil</th><td>40 / 70 mm</td></tr></tbody>
+    </table></div>
+    <p class="why">TCVN 5574:2018 §10.3.1 and fire resistance per QCVN 06:2022/BXD may need more <span class="flag">Verify</span>.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 05 PILES -->
+<section class="tab" id="piles" role="tabpanel">
+ <div class="wrap">
+  <h2>Piles, pile caps and tie beams</h2>
+  <p class="lead">Control single-pile capacity, rock socket depth, load tests and the tie beams that stop differential settlement.</p>
+  <div class="two">
+   <figure class="fig">
+    <svg viewBox="0 0 540 360" role="img" aria-label="Bored pile and pile cap detail">
+     <rect width="540" height="360" fill="#f8fafc" rx="8"/>
+     <rect x="235" y="10" width="70" height="60" fill="#56606d"/><text x="270" y="45" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">RC column</text>
+     <rect x="120" y="70" width="300" height="80" fill="#0469a8" stroke="#14181f" stroke-width="2"/><text x="270" y="110" text-anchor="middle" fill="#fff" font-weight="bold" font-size="13">PILE CAP B30 · H ≥ 1000 mm</text>
+     <rect x="20" y="90" width="100" height="45" fill="#dfe7ef" stroke="#14181f" stroke-width="1.5"/><text x="70" y="118" text-anchor="middle" font-size="12" font-weight="bold">Tie beam</text>
+     <rect x="420" y="90" width="100" height="45" fill="#dfe7ef" stroke="#14181f" stroke-width="1.5"/><text x="470" y="118" text-anchor="middle" font-size="12" font-weight="bold">Tie beam</text>
+     <g transform="translate(160,150)"><rect width="45" height="180" fill="#d5dbe2" stroke="#14181f" stroke-width="1.5"/><g stroke="#c8191e" stroke-width="1.5"><line x1="8" y1="0" x2="8" y2="180"/><line x1="37" y1="0" x2="37" y2="180"/></g><text x="22" y="90" text-anchor="middle" font-size="11" transform="rotate(-90 22 90)">D1000 / PHC</text></g>
+     <g transform="translate(335,150)"><rect width="45" height="180" fill="#d5dbe2" stroke="#14181f" stroke-width="1.5"/><g stroke="#c8191e" stroke-width="1.5"><line x1="8" y1="0" x2="8" y2="180"/><line x1="37" y1="0" x2="37" y2="180"/></g><text x="22" y="90" text-anchor="middle" font-size="11" transform="rotate(-90 22 90)">D1000 / PHC</text></g>
+     <text x="270" y="190" text-anchor="middle" font-size="12" fill="#c8191e" font-weight="bold">Pile head into cap ≥ 100 mm</text><text x="270" y="208" text-anchor="middle" font-size="12" fill="#c8191e" font-weight="bold">starter bars anchored ≥ 40d</text>
+     <text x="270" y="240" text-anchor="middle" font-size="11" fill="#c8191e">red lines: sonic logging tubes Φ60</text>
+     <line x1="160" y1="338" x2="380" y2="338" stroke="#1d6b3f" stroke-width="3"/><text x="270" y="354" text-anchor="middle" font-size="12" fill="#1d6b3f" font-weight="bold">Toe ≥ 1D into hard clay / rock</text>
+    </svg>
+    <figcaption>Pile cap with two piles, sonic tubes and tie beams (illustrative). Values from the brief <span class="flag">Verify</span>.</figcaption>
+   </figure>
+   <div>
+    <ul class="kw">
+     <li><b>Bored piles</b><span>Check top and toe levels · base sludge ≤ 5 cm before tremie concrete <span class="flag">Verify</span></span></li>
+     <li><b>Sonic tubes Φ60</b><span>D ≤ 1000 mm: 3 tubes · D &gt; 1000 mm: 4 tubes, symmetric</span></li>
+     <li><b>PHC pressed piles</b><span>TCVN 7888:2014 · jacking force P<sub>min</sub> ≥ 2.0 P<sub>design</sub> <span class="flag">Verify</span> · verticality · joint welds</span></li>
+     <li class="r"><b>Pile cap depth</b><span>Punching by the column and by each corner pile</span></li>
+     <li><b>Tie beams</b><span>Designed for ≈ 10 % of column axial force + accidental moment (brief) <span class="flag">Verify</span></span></li>
+     <li><b>Static load test</b><span>≥ 1 % of piles (brief) · TCVN 9393:2012 <span class="flag">Verify</span> vs TCVN 10304:2025</span></li>
+    </ul>
+    <div class="eq"><i>T</i> ≈ 0.10 · <i>N</i><sub>max</sub> &nbsp;·&nbsp; <i>M</i> = <i>N</i> · <i>e</i><sub>a</sub><small>Tie beam axial force from the larger column load; accidental eccentricity e<sub>a</sub> (brief) <span class="flag">Verify</span></small></div>
+    <p class="why">Pile count and cap size: <a href="../foundation/#pilegroup" target="_blank" rel="noopener noreferrer">pile group calculator ↗</a></p>
+   </div>
+  </div>
+  <figure class="fig wide" style="margin-top:12px">
+   <svg viewBox="0 0 760 220" role="img" aria-label="Sonic logging tube layout in pile cross sections">
+    <rect width="760" height="220" fill="#f8fafc" rx="8"/>
+    <circle cx="150" cy="105" r="70" fill="#d5dbe2" stroke="#14181f" stroke-width="2"/><circle cx="150" cy="105" r="56" fill="none" stroke="#56606d" stroke-dasharray="4 3"/>
+    <g fill="#c8191e"><circle cx="150" cy="49" r="7"/><circle cx="102" cy="133" r="7"/><circle cx="198" cy="133" r="7"/></g>
+    <circle cx="420" cy="105" r="85" fill="#d5dbe2" stroke="#14181f" stroke-width="2"/><circle cx="420" cy="105" r="70" fill="none" stroke="#56606d" stroke-dasharray="4 3"/>
+    <g fill="#c8191e"><circle cx="420" cy="35" r="7"/><circle cx="420" cy="175" r="7"/><circle cx="350" cy="105" r="7"/><circle cx="490" cy="105" r="7"/></g>
+    <g stroke="#0469a8" stroke-width="1.5" stroke-dasharray="5 4"><line x1="150" y1="49" x2="102" y2="133"/><line x1="102" y1="133" x2="198" y2="133"/><line x1="198" y1="133" x2="150" y2="49"/><line x1="420" y1="35" x2="420" y2="175"/><line x1="350" y1="105" x2="490" y2="105"/><line x1="420" y1="35" x2="350" y2="105"/><line x1="420" y1="35" x2="490" y2="105"/><line x1="350" y1="105" x2="420" y2="175"/><line x1="490" y1="105" x2="420" y2="175"/></g>
+    <g font-size="13" font-weight="bold" text-anchor="middle"><text x="150" y="205">D ≤ 1000: 3 tubes</text><text x="420" y="210">D &gt; 1000: 4 tubes</text></g>
+    <g font-size="12" fill="#56606d"><text x="560" y="70">● steel tube Φ60, sealed at the base</text><text x="560" y="94">filled with clean water</text><text x="560" y="118">--- sonic paths tested</text><text x="560" y="142">same for barrette panels</text></g>
+   </svg>
+   <figcaption>Sonic logging (siêu âm cọc) tube layouts: each dashed line is one tested profile.</figcaption>
+  </figure>
+ </div>
+</section>
+
+<!-- 06 BASEMENT -->
+<section class="tab" id="basement" role="tabpanel">
+ <div class="wrap">
+  <h2>Diaphragm wall and basement shoring</h2>
+  <p class="lead">Control earth and water pressure, wall movement, base heave and the link to the ground-floor slab.</p>
+  <div class="two">
+   <figure class="fig">
+    <svg viewBox="0 0 540 360" role="img" aria-label="Deep excavation with diaphragm walls, kingpost and basement slabs">
+     <rect width="540" height="360" fill="#f8fafc" rx="8"/>
+     <rect x="40" y="40" width="30" height="290" fill="#56606d"/><text x="55" y="185" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold" transform="rotate(-90 55 185)">D-WALL W8 · 600 – 800 mm</text>
+     <rect x="470" y="40" width="30" height="290" fill="#56606d"/><text x="485" y="185" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold" transform="rotate(-90 485 185)">D-WALL W8</text>
+     <rect x="260" y="40" width="20" height="200" fill="#14181f"/><text x="270" y="140" text-anchor="middle" fill="#fff" font-size="11" transform="rotate(-90 270 140)">KINGPOST H400</text>
+     <rect x="250" y="240" width="40" height="100" fill="#0469a8" opacity=".7"/><text x="270" y="300" text-anchor="middle" fill="#fff" font-size="10">pile</text>
+     <rect x="70" y="40" width="400" height="18" fill="#0469a8"/><text x="90" y="54" font-size="12" fill="#fff" font-weight="bold">Ground slab (top strut)</text>
+     <rect x="70" y="140" width="400" height="16" fill="#0469a8"/><text x="90" y="153" font-size="12" fill="#fff" font-weight="bold">B1 slab</text>
+     <rect x="70" y="235" width="400" height="25" fill="#0469a8"/><text x="90" y="252" font-size="12" fill="#fff" font-weight="bold">B2 raft ≥ 600 mm · W8</text>
+     <polygon points="10,40 38,40 38,240" fill="#c8191e" opacity=".3"/><text x="8" y="285" font-size="11" fill="#c8191e" font-weight="bold">earth + water</text>
+    </svg>
+    <figcaption>Semi top-down basement: diaphragm walls, steel kingposts on piles, slabs cast as struts.</figcaption>
+   </figure>
+   <ul class="kw">
+    <li class="r"><b>Waterstops at every joint</b><span>Raft–wall, construction joints, pipe sleeves · ribbed PVC or bentonite strip · W8 minimum</span></li>
+    <li><b>Wall deflection</b><span><span class="m"><i>f<sub>h</sub></i></span> ≤ 30 mm during all excavation stages (brief) <span class="flag">Verify</span></span></li>
+    <li><b>Base stability</b><span>Embedment below formation enough against piping (boiling sand) and heave</span></li>
+    <li><b>D-wall thickness</b><span>600 mm for ≤ 2 – 3 basements · 800 mm or more for deeper (calculator) <span class="flag">Verify</span></span></li>
+   </ul>
+  </div>
+  <figure class="fig wide" style="margin-top:12px">
+   <svg viewBox="0 0 760 240" role="img" aria-label="Waterstop at the joint between raft and diaphragm wall">
+    <rect width="760" height="240" fill="#f8fafc" rx="8"/>
+    <rect x="80" y="20" width="60" height="200" fill="#9aa5b1" stroke="#14181f"/><rect x="140" y="140" width="320" height="60" fill="#c9d1da" stroke="#14181f"/>
+    <rect x="140" y="150" width="40" height="6" fill="#c8191e"/><rect x="140" y="176" width="40" height="6" fill="#b45f06"/>
+    <path d="M140 140 L140 200" stroke="#14181f" stroke-width="2" stroke-dasharray="4 3"/>
+    <g stroke="#0469a8" stroke-width="2.5"><line x1="30" y1="60" x2="75" y2="60"/><line x1="30" y1="100" x2="75" y2="100"/><line x1="30" y1="140" x2="75" y2="140"/><line x1="30" y1="180" x2="75" y2="180"/></g><text x="20" y="40" font-size="12" fill="#0469a8" font-weight="bold">water</text>
+    <g font-size="12"><text x="200" y="154" fill="#c8191e" font-weight="bold">PVC waterstop</text><text x="200" y="182" fill="#b45f06" font-weight="bold">swelling bentonite strip</text><text x="240" y="130">raft cast against the wall: roughened, couplers</text><text x="160" y="40" fill="#56606d">D-wall</text></g>
+    <rect x="520" y="60" width="200" height="120" fill="#c9d1da" stroke="#14181f"/><rect x="605" y="40" width="30" height="160" fill="#fff" stroke="#14181f"/><rect x="590" y="110" width="60" height="8" fill="#c8191e"/>
+    <text x="620" y="215" text-anchor="middle" font-size="12" font-weight="bold">Pipe sleeve with puddle flange</text>
+   </svg>
+   <figcaption>Two typical leak paths and their details: raft–wall joint and pipe sleeves.</figcaption>
+  </figure>
+ </div>
+</section>
+
+<!-- 07 FRAME -->
+<section class="tab" id="frame" role="tabpanel">
+ <div class="wrap">
+  <h2>Frame: columns, beams and slabs</h2>
+  <p class="lead">A continuous column grid, sizes stepping down gently with height, and spans matched to the slab system.</p>
+  <div class="two">
+   <ul class="kw">
+    <li><b>Continuous grid</b><span>Columns run from foundation to roof · avoid transfer beams and columns on beams</span></li>
+    <li class="r"><b>No sudden stiffness change</b><span>Reduce columns and cores gradually · avoid soft storeys</span></li>
+    <li><b>Concrete class step</b><span>Columns B40 – B50 with B30 slabs: ratio ≤ 1.4 at the joint <span class="flag">Verify</span></span></li>
+    <li><b>Spans</b><span>L &lt; 8 m: beam-slab · L ≥ 8 m: compare post-tensioned flat slab <a href="../flat-slab/" target="_blank" rel="noopener noreferrer">Flat slab ↗</a></span></li>
+   </ul>
+   <figure class="fig">
+    <svg viewBox="0 0 500 300" role="img" aria-label="Beam and slab with embedded MEP conduits and beam opening">
+     <rect width="500" height="300" fill="#f8fafc" rx="8"/>
+     <rect x="40" y="60" width="420" height="90" fill="#e2f0fa" stroke="#14181f" stroke-width="2"/><text x="50" y="85" font-size="13" fill="#0469a8" font-weight="bold">RC beam B30</text>
+     <rect x="40" y="40" width="420" height="20" fill="#dfe7ef" stroke="#14181f" stroke-width="1.5"/><text x="360" y="32" font-size="12" fill="#56606d">slab 140 mm</text>
+     <line x1="40" y1="50" x2="460" y2="50" stroke="#c8191e" stroke-dasharray="6 3" stroke-width="1.5"/>
+     <circle cx="160" cy="50" r="5" fill="#1d6b3f"/><circle cx="190" cy="50" r="5" fill="#1d6b3f"/><text x="205" y="30" font-size="12" fill="#1d6b3f" font-weight="bold">conduits at mid-depth</text>
+     <rect x="280" y="80" width="60" height="50" rx="4" fill="#fff" stroke="#c8191e" stroke-width="2"/><text x="310" y="104" text-anchor="middle" font-size="11" fill="#c8191e" font-weight="bold">opening</text><text x="310" y="120" text-anchor="middle" font-size="11" fill="#c8191e">d ≤ H/3</text>
+     <rect x="274" y="74" width="72" height="62" fill="none" stroke="#1d6b3f" stroke-dasharray="3 2" stroke-width="1.5"/><text x="310" y="148" text-anchor="middle" font-size="11" fill="#1d6b3f">trimmer links</text>
+     <g transform="translate(60,190)"><rect width="380" height="80" fill="#fff" stroke="#d5dbe2" rx="4"/><text x="190" y="26" text-anchor="middle" font-size="13" font-weight="bold" fill="#0469a8">Wall built straight on the slab (no beam)</text><text x="190" y="52" text-anchor="middle" font-size="12" fill="#b45f06">Add 2Φ14 – 2Φ16 extra bars under the wall</text></g>
+    </svg>
+    <figcaption>Conduits in the slab's mid-depth; beam openings in the middle third with trimmer bars (brief).</figcaption>
+   </figure>
+  </div>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Member</th><th>Rule of thumb</th><th>6 m span</th><th>8 m span</th><th>10 m span</th></tr></thead>
+   <tbody>
+    <tr><th>Main beam depth h</th><td>L/10 – L/12</td><td>500 – 600</td><td>650 – 800</td><td>850 – 1000</td></tr>
+    <tr><th>Secondary beam h</th><td>L/12 – L/16</td><td>400 – 500</td><td>500 – 650</td><td>650 – 850</td></tr>
+    <tr><th>Beam width b</th><td>(0.3 – 0.5) h</td><td>200 – 300</td><td>250 – 400</td><td>300 – 500</td></tr>
+    <tr><th>Two-way slab (with beams)</th><td>L/40 – L/45</td><td>130 – 150</td><td>180 – 200</td><td>PT advised</td></tr>
+    <tr><th>Flat slab / PT slab</th><td>L/30 – L/36 · PT L/40 – L/45</td><td>180 – 200</td><td>220 – 260</td><td>PT 230 – 260</td></tr>
+   </tbody>
+  </table></div>
+  <p class="why">Dimensions in mm, preliminary only <span class="flag">Verify</span> by deflection and crack checks (TCVN 5574:2018).</p>
+ </div>
+</section>
+
+<!-- 08 CALC -->
+<section class="tab" id="calc" role="tabpanel">
+ <div class="wrap">
+  <h2>Member sizing calculator</h2>
+  <p class="lead">Storeys, span and tributary area give first sizes for the ground-floor column, main beam, slab and diaphragm wall.</p>
+  <div class="eq"><i>A</i><sub>c</sub> = <i>k</i> · <i>N</i> / <i>R<sub>b</sub></i> &nbsp;·&nbsp; <i>N</i> = <i>n</i> · <i>A</i><sub>trib</sub> · <i>q</i><small>k ≈ 1.1 – 1.2 interior, 1.2 – 1.5 edge (moment) · q ≈ 13 kPa per floor (brief) <span class="flag">Verify</span></small></div>
+  <div class="two">
+   <div class="box">
+    <label for="cN"><span>Storeys</span> <b id="cNv"></b></label><input type="range" id="cN" min="2" max="60" step="1" value="20">
+    <label for="cL" style="margin-top:10px"><span>Largest span <i>L</i></span> <b id="cLv"></b></label><input type="range" id="cL" min="4" max="12" step="0.1" value="7.2">
+    <label for="cA" style="margin-top:10px"><span>Tributary area</span> <b id="cAv"></b></label><input type="range" id="cA" min="10" max="100" step="1" value="36">
+    <label for="cQ" style="margin-top:10px"><span>Load per floor <i>q</i></span> <b id="cQv"></b></label><input type="range" id="cQ" min="8" max="18" step="0.5" value="13">
+    <label for="cBs" style="margin-top:10px"><span>Basement levels</span> <b id="cBsv"></b></label><input type="range" id="cBs" min="0" max="6" step="1" value="2">
+    <label style="margin-top:10px">Column concrete</label>
+    <div class="row" id="cRb"><button class="chip" data-v="17">B30</button><button class="chip" data-v="19.5">B35</button><button class="chip" data-v="22">B40</button><button class="chip" data-v="25">B45</button></div>
+    <label style="margin-top:10px">Floor system</label>
+    <div class="row" id="cSl"><button class="chip" data-v="rc">Beam and slab</button><button class="chip" data-v="pt">PT flat slab</button></div>
+   </div>
+   <div>
+    <div class="stats" id="cOut"></div><ul class="checks" id="cChk"></ul>
+    <figure class="fig" style="margin-top:12px"><svg id="cSvg" viewBox="0 0 540 260" role="img" aria-label="Column, beam and slab drawn to scale"></svg><figcaption>Section to scale at the ground floor: column, main beam and slab.</figcaption></figure>
+   </div>
+  </div>
+  <h3>Column size by storeys (table)</h3>
+  <div class="scroll"><table class="ct" id="cTab"></table></div>
+  <p class="why">Square column, interior, using the load per floor and tributary area above and k = 1.2 · minimum 400 mm. Pre-design only.</p>
+ </div>
+</section>
+
+<!-- 09 DRIFT -->
+<section class="tab" id="drift" role="tabpanel">
+ <div class="wrap">
+  <h2>Wind, seismic and drift</h2>
+  <p class="lead">Lateral loads sway the building; limits on top sway and storey drift protect walls, lifts and façades.</p>
+  <div class="two">
+   <figure class="fig">
+    <svg viewBox="0 0 540 320" role="img" aria-label="Building sway under wind with top displacement and storey drift">
+     <rect width="540" height="320" fill="#f8fafc" rx="8"/>
+     <line x1="20" y1="290" x2="520" y2="290" stroke="#1d6b3f" stroke-width="2"/>
+     <rect x="150" y="40" width="100" height="250" fill="none" stroke="#9aa5b1" stroke-dasharray="5 4"/>
+     <path d="M150 290 Q155 160 190 40 L290 40 Q255 160 250 290 Z" fill="#e2f0fa" stroke="#0469a8" stroke-width="2"/>
+     <g stroke="#56606d"><line x1="151" y1="240" x2="250" y2="240"/><line x1="153" y1="190" x2="252" y2="190"/><line x1="158" y1="140" x2="258" y2="140"/><line x1="167" y1="90" x2="268" y2="90"/></g>
+     <g stroke="#c8191e" stroke-width="2.5"><line x1="60" y1="70" x2="140" y2="70"/><line x1="60" y1="130" x2="140" y2="130"/><line x1="60" y1="190" x2="140" y2="190"/><line x1="60" y1="250" x2="140" y2="250"/></g>
+     <g fill="#c8191e"><polygon points="140,65 150,70 140,75"/><polygon points="140,125 150,130 140,135"/><polygon points="140,185 150,190 140,195"/><polygon points="140,245 150,250 140,255"/></g>
+     <text x="40" y="40" font-size="13" fill="#c8191e" font-weight="bold">Wind / seismic</text>
+     <line x1="250" y1="28" x2="290" y2="28" stroke="#14181f" stroke-width="2"/><text x="300" y="32" font-size="13" font-weight="bold">Δ top ≤ H/500</text>
+     <text x="300" y="118" font-size="13" font-weight="bold">storey drift Δ<tspan font-size="10" dy="3">i</tspan><tspan dy="-3"> / h</tspan><tspan font-size="10" dy="3">i</tspan></text>
+     <line x1="258" y1="140" x2="268" y2="90" stroke="#c8191e" stroke-width="2"/>
+     <text x="300" y="250" font-size="12" fill="#56606d">H = total height · h<tspan font-size="9" dy="3">i</tspan><tspan dy="-3"> = storey height</tspan></text>
+    </svg>
+    <figcaption>Sway under lateral load: total top displacement and inter-storey drift.</figcaption>
+   </figure>
+   <div>
+    <div class="scroll"><table class="ct">
+     <thead><tr><th>Limit</th><th>Value</th><th>Source</th></tr></thead>
+     <tbody>
+      <tr><th>Top sway, wind (service)</th><td>H / 500</td><td>Brief · TCVN 5574 / 2737 <span class="flag">Verify</span></td></tr>
+      <tr><th>Storey drift, brittle infill</th><td>0.005 h</td><td>TCVN 9386 §4.4.3.2</td></tr>
+      <tr><th>Storey drift, ductile infill</th><td>0.0075 h</td><td>TCVN 9386</td></tr>
+      <tr><th>Storey drift, no infill contact</th><td>0.010 h</td><td>TCVN 9386</td></tr>
+      <tr><th>Crack width long / short term</th><td>0.3 / 0.4 mm · tanks 0.2 mm</td><td>TCVN 5574:2018 <span class="flag">Verify</span></td></tr>
+     </tbody>
+    </table></div>
+    <div class="box" style="margin-top:10px">
+     <label for="dH"><span>Height <i>H</i></span> <b id="dHv"></b></label><input type="range" id="dH" min="10" max="250" step="1" value="70">
+     <label for="dT" style="margin-top:10px"><span>Top displacement (from model)</span> <b id="dTv"></b></label><input type="range" id="dT" min="5" max="600" step="5" value="110">
+     <label for="dI" style="margin-top:10px"><span>Worst storey drift (mm, storey 3.3 m)</span> <b id="dIv"></b></label><input type="range" id="dI" min="1" max="50" step="0.5" value="12">
+    </div>
+    <ul class="checks" id="dChk"></ul>
+   </div>
+  </div>
+  <p class="why">Seismic drift uses d<sub>r</sub>·ν with ν = 0.4 – 0.5 (TCVN 9386); enter the reduced value <span class="flag">Verify</span>. Ground acceleration by location: TCVN 9386 Appendix H.</p>
+ </div>
+</section>
+
+<!-- 10 TANKS -->
+<section class="tab" id="tanks" role="tabpanel">
+ <div class="wrap">
+  <h2>Tanks, pools and canopy</h2>
+  <p class="lead">Watertight concrete against high water pressure, and light steel canopies that stay safe under falling objects.</p>
+  <div class="two">
+   <figure class="fig">
+    <svg viewBox="0 0 540 330" role="img" aria-label="Water and earth pressure on tank walls and uplift on the base">
+     <rect width="540" height="330" fill="#f8fafc" rx="8"/>
+     <rect x="50" y="40" width="24" height="220" fill="#56606d"/><rect x="50" y="260" width="440" height="25" fill="#56606d"/><rect x="466" y="40" width="24" height="220" fill="#56606d"/>
+     <rect x="74" y="70" width="392" height="190" fill="#0469a8" opacity=".25"/><text x="270" y="160" text-anchor="middle" fill="#0469a8" font-weight="bold" font-size="15">WATER γ<tspan font-size="11" dy="3">w</tspan><tspan dy="-3"> = 10 kN/m³</tspan></text>
+     <polygon points="74,70 74,260 144,260" fill="#0469a8" opacity=".4"/><text x="100" y="250" font-size="12" fill="#0469a8" font-weight="bold">p = γ<tspan font-size="9" dy="3">w</tspan><tspan dy="-3">·z</tspan></text>
+     <polygon points="516,40 490,40 490,260" fill="#c8191e" opacity=".3"/><text x="380" y="100" font-size="12" fill="#c8191e" font-weight="bold">earth pressure →</text>
+     <g stroke="#c8191e" stroke-width="2"><line x1="74" y1="305" x2="466" y2="305"/><line x1="120" y1="305" x2="120" y2="288"/><line x1="200" y1="305" x2="200" y2="288"/><line x1="280" y1="305" x2="280" y2="288"/><line x1="360" y1="305" x2="360" y2="288"/></g>
+     <text x="270" y="324" text-anchor="middle" font-size="12" fill="#c8191e" font-weight="bold">uplift when the tank is empty</text>
+    </svg>
+    <figcaption>Load cases: full tank (water inside), empty tank (earth outside + uplift).</figcaption>
+   </figure>
+   <ul class="kw">
+    <li><b>Underground tank</b><span>B30 · W8 – W10 · inside the building: on the main foundation · outside: on its own piles (no pipe shear)</span></li>
+    <li><b>Swimming pool</b><span>Waterstops at every joint in walls and base · puddle flanges at every pipe</span></li>
+    <li class="r"><b>Canopy</b><span>Light steel (TCVN 5575:2024) · laminated safety glass or alu / polycarbonate · resists objects falling from the tower</span></li>
+    <li><b>Steel protection</b><span>Q345B / SS400 · 2 coats anti-rust primer + polyurethane top coat</span></li>
+   </ul>
+  </div>
+  <h3>Tank wall quick check (cantilever wall)</h3>
+  <div class="eq"><i>M</i> = <i>γ<sub>f</sub></i> · <i>γ<sub>w</sub></i> · <i>h</i>³ / 6 &nbsp;·&nbsp; <i>A<sub>s</sub></i> = <i>M</i> / (0.9 · <i>R<sub>s</sub></i> · <i>h</i><sub>0</sub>)<small>Per metre of wall, fixed at the base · γ<sub>f</sub> = 1.1 · crack width ≤ 0.2 mm usually governs, so bar stress is kept low <span class="flag">Verify</span></small></div>
+  <div class="two">
+   <div class="box">
+    <label for="tH"><span>Water depth <i>h</i></span> <b id="tHv"></b></label><input type="range" id="tH" min="1" max="6" step="0.1" value="3">
+    <label for="tT" style="margin-top:10px"><span>Wall thickness <i>t</i></span> <b id="tTv"></b></label><input type="range" id="tT" min="200" max="600" step="25" value="300">
+    <label for="tS" style="margin-top:10px"><span>Allowed bar stress (crack control)</span> <b id="tSv"></b></label><input type="range" id="tS" min="130" max="350" step="10" value="200">
+   </div>
+   <div><div class="stats" id="tOut"></div><ul class="checks" id="tChk"></ul></div>
+  </div>
+ </div>
+</section>
+
+<!-- 11 AUDIT -->
+<section class="tab" id="audit" role="tabpanel">
+ <div class="wrap">
+  <h2>Drawings and MEP coordination audit</h2>
+  <p class="lead">Check that calculations, structural drawings, architecture and MEP all say the same thing.</p>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Item</th><th>What to check</th><th>Requirement</th><th>Tag</th></tr></thead>
+   <tbody>
+    <tr><th>Calcs vs drawings</th><td>Concrete class, steel grade, design loads match</td><td>100 % match of concrete classes and bar sizes</td><td>Check</td></tr>
+    <tr><th>Lift pit and tank lids</th><td>Pit depth, hoist beam in the machine room, roof tank top, underground tank base</td><td>Lift pit ≥ 1400 mm <span class="flag">Verify</span> with lift supplier · W10</td><td>ME–AR</td></tr>
+    <tr><th>MEP openings in beams</th><td>Position and size of pipes through main beams · trimmer links</td><td>Middle third of span · d ≤ H/3</td><td>ST–ME</td></tr>
+    <tr><th>Ground slab and edge beam</th><td>Edge beam with approach slab against settling fill outside</td><td>Approach slab fixed into the edge beam</td><td>Settlement</td></tr>
+    <tr><th>Sonic tubes</th><td>Tubes in bored piles and barrette panels</td><td>Steel tubes sealed at the base, filled with clean water</td><td>Testing</td></tr>
+   </tbody>
+  </table></div>
+  <figure class="fig wide" style="margin-top:12px">
+   <svg viewBox="0 0 760 200" role="img" aria-label="Zones in a beam where openings are allowed">
+    <rect width="760" height="200" fill="#f8fafc" rx="8"/>
+    <rect x="60" y="60" width="640" height="80" fill="#e2f0fa" stroke="#14181f" stroke-width="2"/>
+    <rect x="40" y="40" width="20" height="140" fill="#56606d"/><rect x="700" y="40" width="20" height="140" fill="#56606d"/>
+    <rect x="60" y="60" width="213" height="80" fill="#c8191e" opacity=".18"/><rect x="487" y="60" width="213" height="80" fill="#c8191e" opacity=".18"/>
+    <rect x="273" y="60" width="214" height="80" fill="#1d6b3f" opacity=".18"/>
+    <circle cx="350" cy="100" r="16" fill="#fff" stroke="#1d6b3f" stroke-width="2"/><circle cx="410" cy="100" r="16" fill="#fff" stroke="#1d6b3f" stroke-width="2"/>
+    <line x1="273" y1="80" x2="487" y2="80" stroke="#1d6b3f" stroke-dasharray="4 3"/><line x1="273" y1="120" x2="487" y2="120" stroke="#1d6b3f" stroke-dasharray="4 3"/>
+    <g font-size="13" font-weight="bold" text-anchor="middle"><text x="166" y="35" fill="#c8191e">L/3: no openings (shear)</text><text x="380" y="35" fill="#1d6b3f">middle L/3: openings OK</text><text x="593" y="35" fill="#c8191e">L/3: no openings</text></g>
+    <text x="380" y="170" text-anchor="middle" font-size="12" fill="#56606d">Opening d ≤ H/3 in the middle third of the depth · spacing ≥ 2d · trimmer links each side</text>
+   </svg>
+   <figcaption>Where MEP may pass through a beam. Spacing rule typical <span class="flag">Verify</span>.</figcaption>
+  </figure>
+ </div>
+</section>
+
+<!-- 12 CODES -->
+<section class="tab" id="codes" role="tabpanel">
+ <div class="wrap">
+  <h2>Codes and sources</h2>
+  <p class="lead">The codes behind each tab, with what is checked and what still needs checking.</p>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Code</th><th>Used for</th><th>Tabs</th></tr></thead>
+   <tbody>
+    <tr><th>Circular 34/2026/TT-BXD</th><td>Building grade (replaces Circular 06/2021/TT-BXD) <span class="flag">Verify</span></td><td>02</td></tr>
+    <tr><th>TCVN 5574:2018</th><td>RC design: strengths, deflection, cracks (a<sub>crc</sub> ≤ 0.3 mm long term), cover</td><td>04, 07, 08, 10</td></tr>
+    <tr><th>TCVN 2737:2023 · QCVN 02:2022/BXD</th><td>Loads and actions · natural data (wind, rain, temperature)</td><td>03, 09</td></tr>
+    <tr><th>TCVN 9386:2012 (and 2025 parts)</th><td>Seismic design · behaviour factor q · drift ≤ 0.005 h</td><td>09</td></tr>
+    <tr><th>TCVN 9362:2012 · TCVN 10304:2025 · TCVN 9393:2012</th><td>Soil bases (S ≤ 8 cm, ΔS/L ≤ 0.002) · piles · static load test ≥ 1 % (brief) <span class="flag">Verify</span></td><td>05</td></tr>
+    <tr><th>TCVN 7888:2014 · TCVN 14213-1:2024</th><td>PHC piles · barrette walls</td><td>05, 06</td></tr>
+    <tr><th>TCVN 1651-2:2018</th><td>Ribbed bars CB300-V, CB400-V, CB500-V</td><td>04</td></tr>
+    <tr><th>TCVN 5575:2024</th><td>Steel structures (replaces 5575:2012) <span class="flag">Verify</span> · Q345B / SS400 · coatings</td><td>10</td></tr>
+    <tr><th>QCVN 06:2022/BXD + Amd 1:2023</th><td>Fire resistance (REI) of columns, walls, slabs · cover</td><td>04, 07</td></tr>
+   </tbody>
+  </table></div>
+  <p class="why">Source: owner's brief "Structure Building Components" plus the codes above. Items marked <span class="flag">Verify</span> are not yet checked against the official text.</p>
+ </div>
+</section>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap"><p style="margin:0"><b>Sources.</b> Structure Building Components (owner's brief), TCVN 5574:2018, TCVN 2737:2023, TCVN 9386, TCVN 9362:2012, TCVN 10304:2025, TCVN 5575, QCVN 06:2022/BXD, Circular 34/2026/TT-BXD. Items marked <span class="flag">Verify</span> are not yet checked against the official text.</p></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const stat=(l,v)=>`<div class="st"><small>${l}</small><strong>${v}</strong></div>`;
+const chk=(ul,list)=>{$(ul).innerHTML=list.map(([t,x])=>`<li class="${t}">${t==='ok'?'✓':t==='bad'?'✗':'!'} ${x}</li>`).join('')};
+const press=(c,v)=>$(c).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(v)));
+const NAMES=[...document.querySelectorAll('nav.tabs button')].map(b=>b.dataset.tab);
+const OLD={'tab-overview':'overview','tab-geotech-specs':'process','tab-deep-found':'piles','tab-diaphragm':'basement','tab-superstructure':'frame','tab-hydraulic-roof':'tanks','tab-calculator':'calc','tab-audit':'audit'};
+function show(id){id=OLD[id]||id;if(!NAMES.includes(id))id=NAMES[0];document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector('nav.tabs button[data-tab="'+a.dataset.go+'"]');if(t){t.click();const s=$(a.dataset.go);const h=s.querySelector('.apchead')||s;scrollTo({top:h.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})}}));
+const tt=$('toTop');addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+
+/* grade and system */
+const GR=['IV','III','II','I','Special'];
+function grade(){const H=+$('gH').value,N=+$('gN').value,A=+$('gA').value,Bm=+$('gB').value;
+ $('gHv').textContent=H+' m';$('gNv').textContent=N;$('gAv').textContent=f0(A)+' m²';$('gBv').textContent=Bm;
+ const g=Math.max(H>200?4:H>75?3:H>28?2:H>6?1:0,N>50?4:N>=25?3:N>=8?2:N>=2?1:0,A>30000?3:A>=10000?2:A>=1000?1:0,Bm>=5?3:Bm>=2?2:Bm>=1?1:0);
+ const sys=H<=40?'RC frame (+ stair / lift walls)':H<=75?'Frame + shear walls':H<=150?'Frame + core walls':H<=250?'Core + outriggers':'Tube / mega-frame';
+ const conc=H<=28?'B25 – B30':H<=75?'B30 – B40':'B30 slabs · B45 – B60 columns';
+ $('gOut').innerHTML=stat('Building grade',GR[g])+stat('System',sys)+stat('Concrete',conc)+stat('Top sway limit',f0(H*1000/500)+' mm');
+ chk('gChk',[[g>=3?'wn':'ok',g>=3?'Grade I / Special: independent design review, wind tunnel or dynamic wind check advised':'Standard design checks'],[H>40?'wn':'ok',H>40?'Lateral load governs: check drift and walls/core early <a href="#drift" class="go2">Drift →</a>':'Gravity loads govern most members'],...(Bm>=2?[['wn','2+ basements: diaphragm wall, kingposts, uplift check']]:[])]);
+ document.querySelectorAll('#gChk .go2').forEach(a=>a.onclick=e=>{e.preventDefault();document.querySelector('nav.tabs button[data-tab="drift"]').click()})}
+['gH','gN','gA','gB'].forEach(i=>$(i).addEventListener('input',grade));grade();
+
+/* member sizing */
+let Rb=17,sl='rc';
+const colSize=(n,A,q,R,k)=>Math.max(400,Math.ceil(Math.sqrt(k*n*A*q*1000/R)/50)*50);
+function calc(){const n=+$('cN').value,L=+$('cL').value,A=+$('cA').value,q=+$('cQ').value,bs=+$('cBs').value;
+ $('cNv').textContent=n;$('cLv').textContent=L.toFixed(1)+' m';$('cAv').textContent=A+' m²';$('cQv').textContent=q+' kPa';$('cBsv').textContent=bs;
+ const N=(n+bs)*A*q,c=colSize(n+bs,A,q,Rb,1.2);
+ const hb=sl==='rc'?Math.round(L*1000/11/50)*50:0,bb=sl==='rc'?Math.max(250,Math.round(hb*0.4/50)*50):0;
+ const hs=sl==='rc'?Math.max(120,Math.round(L*1000/42/10)*10):Math.max(200,Math.round(L*1000/42/10)*10);
+ const dw=bs===0?0:bs<=2?600:bs<=4?800:1000;
+ $('cOut').innerHTML=stat('Ground column N',f0(N)+' kN')+stat('Column',`${c} × ${c} mm`)+stat('Main beam',sl==='rc'?`${bb} × ${hb} mm`:'none (flat)')+stat('Slab h<sub>s</sub>',hs+' mm')+stat('D-wall',dw?dw+' mm · W8':'no basement')+stat('Column area / floor',(c*c/1e6/A*100).toFixed(1)+' %');
+ chk('cChk',[[c<=1200?'ok':'wn',c<=1200?`Column ${c} mm fits typical apartment layouts`:`Column ${c} mm is large: higher class (B45+), walls / core, or smaller tributary area`],[L<=8||sl==='pt'?'ok':'wn',L<=8?`Span ${L.toFixed(1)} m suits beam-and-slab`:sl==='pt'?`Span ${L.toFixed(1)} m with PT flat slab: check punching and long-term deflection`:`Span ${L.toFixed(1)} m &gt; 8 m: compare a post-tensioned flat slab`]]);
+ let s='<rect width="540" height="260" fill="#fbfcfd"/>';const k=0.09,cw=Math.min(140,c*k),sh=Math.max(10,hs*k),bh=hb*k,cx=270;
+ s+=`<rect x="${cx-cw/2}" y="10" width="${cw}" height="70" fill="#56606d"/>`;
+ s+=`<rect x="20" y="80" width="500" height="${sh}" fill="#dfe7ef" stroke="#14181f" stroke-width="1.5"/>`;
+ if(bh)s+=`<rect x="20" y="${80+sh}" width="500" height="${bh}" fill="#0469a8" stroke="#14181f" stroke-width="1.5"/><text x="60" y="${80+sh+bh/2+5}" font-size="13" fill="#fff" font-weight="bold">beam ${bb} × ${hb}</text>`;
+ s+=`<rect x="${cx-cw/2}" y="${80+sh+bh}" width="${cw}" height="${250-(80+sh+bh)}" fill="#56606d"/>`;
+ s+=`<text x="${cx+cw/2+10}" y="${80+sh+bh+60}" font-size="14" font-weight="bold" fill="#0469a8">column ${c} × ${c}</text><text x="24" y="74" font-size="14" font-weight="bold" fill="#b45f06">slab ${hs} mm</text>`;
+ $('cSvg').innerHTML=s;
+ let h='<thead><tr><th>Storeys (+ basements)</th>'+['B30','B35','B40','B45'].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>';
+ for(const m of [5,10,15,20,25,30,40,50]){h+=`<tr><th>${m} + ${bs}</th>`+[17,19.5,22,25].map(r=>`<td>${colSize(m+bs,A,q,r,1.2)}</td>`).join('')+'</tr>'}
+ $('cTab').innerHTML=h+'</tbody>'}
+$('cRb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Rb=+b.dataset.v;press('cRb',b.dataset.v);calc()});
+$('cSl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sl=b.dataset.v;press('cSl',sl);calc()});
+['cN','cL','cA','cQ','cBs'].forEach(i=>$(i).addEventListener('input',calc));press('cRb','17');press('cSl','rc');calc();
+
+/* drift */
+function drift(){const H=+$('dH').value,T=+$('dT').value,I=+$('dI').value;$('dHv').textContent=H+' m';$('dTv').textContent=T+' mm';$('dIv').textContent=I+' mm';
+ const lim=H*1000/500,r=I/3300;
+ chk('dChk',[[T<=lim?'ok':'bad',`Top: ${T} mm ${T<=lim?'≤':'&gt;'} H/500 = ${f0(lim)} mm (ratio H/${f0(H*1000/T)})`],[r<=0.005?'ok':r<=0.0075?'wn':'bad',`Storey drift ${I} / 3300 = ${r.toFixed(4)} · limit 0.005 brittle infill, 0.0075 ductile`]])}
+['dH','dT','dI'].forEach(i=>$(i).addEventListener('input',drift));drift();
+
+/* tank wall */
+function tank(){const h=+$('tH').value,t=+$('tT').value,ss=+$('tS').value;$('tHv').textContent=h.toFixed(1)+' m';$('tTv').textContent=t+' mm';$('tSv').textContent=ss+' MPa';
+ const M=1.1*10*h*h*h/6,h0=t-50,As=M*1e6/(0.9*ss*h0),Asmin=0.002*1000*t;const A=Math.max(As,Asmin);
+ let bar='';for(const d of [12,14,16,18,20,22,25]){const sp=Math.floor(Math.PI*d*d/4*1000/A/10)*10;if(sp>=100){bar=`∅${d} a${Math.min(200,sp)}`;if(sp<=200)break}}
+ $('tOut').innerHTML=stat('Base pressure',f0(10*h)+' kPa')+stat('Base moment M',M.toFixed(1)+' kNm/m')+stat('A<sub>s</sub> (inner face)',f0(A)+' mm²/m')+stat('Bars',bar||'thicker wall');
+ chk('tChk',[[t>=Math.max(200,h*1000/12)?'ok':'wn',`Wall ${t} mm vs rule t ≥ h/12 = ${f0(h*1000/12)} mm and ≥ 200 mm`],[ss<=220?'ok':'wn',ss<=220?'Low bar stress: crack width ≈ 0.2 mm likely OK':'High bar stress: check crack width ≤ 0.2 mm'],['wn','Also check: empty tank with earth outside, uplift of the base']])}
+['tH','tT','tS'].forEach(i=>$(i).addEventListener('input',tank));tank();
+
+show(location.hash.slice(1)||NAMES[0]);
+}
+</script>
+<script>function SWR(){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}})}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).catch(()=>{});SWR()</script>
+<script>/* open the first (most general) tab when no section is named in the link */
+(function(){var b=document.querySelector('nav.tabs button');if(b&&!window.__apcH0&&b.getAttribute('aria-selected')!=='true')b.click();if(!window.__apcH0&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}})()</script>
+<script src="../apc-nav.js"></script>
+</body>
+</html>
