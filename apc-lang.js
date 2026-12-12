@@ -108,7 +108,8 @@ function look(k){if(!k||!/[A-Za-z]/.test(k))return null;if(Object.prototype.hasO
   for(var j=0;j<plainD.length;j++)if(plainD[j][0].indexOf(b)===0){var t=plain(plainD[j][1]);return t.length>130?(lang==='zh'?t.slice(0,90):t.slice(0,127).replace(/\s+\S*$/,''))+'…':t}}
  return null}
 function skip(el){for(var e=el;e&&e!==document.body;e=e.parentNode){if(e.nodeType!==1)continue;if(SKIP[e.tagName]||e.classList.contains('apclang')||e.classList.contains('notranslate')||e.getAttribute('translate')==='no')return true}return false}
-function mixed(el){for(var c=el.firstChild;c;c=c.nextSibling)if(c.nodeType===3&&/\S/.test(c.nodeValue))return true;return false}
+/* a sentence with inline markup: some direct text with letters (" · " between links is not a sentence) */
+function mixed(el){for(var c=el.firstChild;c;c=c.nextSibling)if(c.nodeType===3&&/[A-Za-z]/.test(c.nodeValue))return true;return false}
 function simple(el){/* inline-only content, nothing a page script may hold on to */
  return !el.querySelector('[id],input,select,textarea,button,svg,canvas,img,video,iframe,script,style,p,div,ul,ol,li,table,section,h1,h2,h3,h4,h5,h6,figure,details')}
 function tText(n){var v=n.nodeValue,k=norm(v);if(!k)return;var o=origT.get(n);

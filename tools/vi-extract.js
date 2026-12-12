@@ -16,7 +16,7 @@ const srv=http.createServer((q,r)=>{let f=path.join(root,decodeURIComponent(q.ur
  const keys=await p.evaluate(()=>{const L=window.APCLang,norm=L.norm,out=[];const seen=new Set();
   const SKIP={SCRIPT:1,STYLE:1,NOSCRIPT:1,TEXTAREA:1,CODE:1,PRE:1,INPUT:1,TEMPLATE:1};
   const add=k=>{k=norm(k);if(!k||!/[A-Za-z]{2}/.test(k.replace(/<[^>]*>/g,''))||seen.has(k)||(L.common.vi[k]!=null||L.common.zh[k]!=null))return;seen.add(k);out.push(k)};
-  const mixed=el=>[...el.childNodes].some(c=>c.nodeType===3&&/\S/.test(c.nodeValue));const simple=el=>!el.querySelector('[id],input,select,textarea,button,svg,canvas,img,video,iframe,script,style,p,div,ul,ol,li,table,section,h1,h2,h3,h4,h5,h6,figure,details');
+  const mixed=el=>[...el.childNodes].some(c=>c.nodeType===3&&/[A-Za-z]/.test(c.nodeValue));const simple=el=>!el.querySelector('[id],input,select,textarea,button,svg,canvas,img,video,iframe,script,style,p,div,ul,ol,li,table,section,h1,h2,h3,h4,h5,h6,figure,details');
   (function walk(n){if(n.nodeType===3){add(n.nodeValue);return}
    if(n.nodeType===1&&(n.tagName==='INPUT'||n.tagName==='TEXTAREA')){['title','placeholder','aria-label'].forEach(a=>{const v=n.getAttribute(a);if(v)add(v)});return}
    if(n.nodeType!==1||SKIP[n.tagName]||n.classList.contains('apclang')||n.classList.contains('apcnext')||n.classList.contains('apcbar')||n.id==='apcfoot'||n.getAttribute('translate')==='no'||n.classList.contains('notranslate'))return;
