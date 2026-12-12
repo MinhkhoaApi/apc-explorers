@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smoke control of exits: stair and lobby pressurisation</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* One page, 11 short tabs, general to detailed. Same base styles as civil-engineering/ and flat-slab/. */
+:root{color-scheme:light;--bg:#ffffff;--paper:#f6f8fa;--ink:#14181f;--mute:#56606d;--line:#d5dbe2;--red:#c8191e;--blue:#0469a8;--bluebg:#e2f0fa}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{display:flex;flex-wrap:wrap}nav.tabs button{cursor:pointer}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+section.tab h2{margin-bottom:6px}
+.lead{max-width:80ch;color:var(--mute)}
+iframe.doc{display:block;width:100%;height:80vh;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#f8f9fa}
+p.src{font-size:.7em;font-style:italic;color:var(--mute);margin-top:10px}
+.flag{display:inline-block;font-size:14px;font-weight:bold;background:#fdf0dc;color:#b45f06;border-radius:4px;padding:0 6px;margin-left:4px}
+footer{border-top:1px solid var(--line);background:var(--paper);padding:20px 0;font-size:17px;color:var(--mute)}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+@media(max-width:600px){body{font-size:19px}h2{font-size:26px}}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:6px 0 8px}
+.k{border:2px solid var(--line);border-top:6px solid var(--red);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.k b{display:block;font-size:30px;line-height:1.1}.k span{display:block;font-size:17px}.k i{display:block;font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:14px}
+.fig{margin:0;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fbfcfd}.fig svg{width:100%;height:auto;display:block}
+.sl{font:600 14px Arial,sans-serif;fill:#14181f}
+figcaption,p.cap{font-size:.7em;font-style:italic;color:var(--mute);margin-top:6px}
+.pflow{list-style:none;counter-reset:f;margin:0;padding:0;display:grid;gap:10px}
+.pflow li{counter-increment:f;display:grid;grid-template-columns:44px 1fr auto;column-gap:12px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:17px;color:var(--mute);background:var(--bg)}
+.pflow li::before{content:counter(f,decimal-leading-zero);grid-row:span 2;width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;font:800 16px Arial;display:flex;align-items:center;justify-content:center}
+.pflow li b{color:var(--ink);font-size:19px;grid-column:2}.pflow li span{grid-column:2}.pflow li a{grid-column:3;grid-row:1/span 2;white-space:nowrap}.pflow li a{cursor:pointer;font-weight:700;margin-left:6px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px;background:var(--paper)}
+.box label{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:17px}
+.box input[type=range]{width:100%;accent-color:var(--blue)}.box select{font:inherit;font-size:17px;width:100%;padding:6px;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+button.chip{cursor:pointer;font:700 15px Arial,sans-serif;color:var(--ink)}button.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}button.chip.sm{font-size:13px;padding:2px 10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.st{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}.st small{display:block;font-size:14px;color:var(--mute)}.st strong{font-size:24px;color:var(--blue)}
+ul.checks{list-style:none;padding:0;margin:12px 0 0;font-size:17px}ul.checks li{padding:7px 10px;border-radius:8px;margin-bottom:6px}
+ul.checks li.ok{background:#e1f3e8;color:#1d6b3f}ul.checks li.bad{background:#fde5e5;color:#c8191e}ul.checks li.wn{background:#fdf0dc;color:#b45f06}
+@media(max-width:800px){.two{grid-template-columns:1fr}.k b{font-size:24px}}
+section.tab{padding-left:clamp(12px,3vw,48px);padding-right:clamp(12px,3vw,48px)}section.tab .wrap{padding:0}
+.fig.wide svg{max-width:760px;margin:0 auto}
+@media(max-width:600px){.k{padding:8px 10px}.k b{font-size:20px}.k span{font-size:14px}.pflow li{padding:8px 10px;font-size:15px}.pflow li b{font-size:16px}.pflow li::before{width:34px;height:34px;font-size:13px}.pflow li{grid-template-columns:34px 1fr auto}.box label{font-size:15px}.st strong{font-size:19px}}
+.scroll{overflow-x:auto;margin:12px 0}
+table.ct{width:100%;border-collapse:collapse;font-size:17px;background:var(--bg);text-align:left}
+table.ct th,table.ct td{border:1px solid var(--line);padding:8px 10px;vertical-align:top}
+table.ct th{background:var(--paper)}
+table.ct tbody th{background:var(--bg);white-space:nowrap}
+.kw{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.kw li{border-left:5px solid var(--blue);background:var(--bg);border-radius:0 8px 8px 0;padding:6px 10px;font-size:17px}
+.kw li b{display:block;color:var(--ink)}.kw li span{color:var(--mute)}
+.kw li.r{border-left-color:var(--red)}
+.flag.ok{background:#e1f3e8;color:#1d6b3f}
+p.why{margin-top:8px}
+@media(max-width:600px){table.ct{font-size:14px}.kw li{font-size:15px}}
+</style>
+<style id="apc-tabs">
+/* Site-wide menu: all tabs visible at once, uppercase, bold, numbered, easy to tap */
+nav.tabs{position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;overflow:visible;padding:14px clamp(12px,3vw,48px);border-bottom:2px solid var(--line);counter-reset:tb;background:var(--paper,var(--bg))}
+nav.tabs button{counter-increment:tb;display:flex;align-items:center;gap:8px;text-align:left;font:800 15px/1.25 Arial,Helvetica,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-left:6px solid var(--blue,#2f6f8f);border-radius:10px;padding:12px 12px;min-height:54px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06);transition:background .15s,transform .1s}
+nav.tabs button::before{content:counter(tb,decimal-leading-zero);flex:none;font-size:13px;font-weight:800;color:var(--mute);min-width:22px}
+nav.tabs button:hover{background:var(--bluebg,#e2f0fa);transform:translateY(-1px)}
+nav.tabs button[aria-selected=true]{background:var(--red,#c0392b);border-color:var(--red,#c0392b);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+nav.tabs button[aria-selected=true]::before{color:#fff}
+nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
+@media(max-width:600px){nav.tabs{grid-template-columns:1fr 1fr;gap:6px;padding:10px 10px}nav.tabs button{font-size:13px;padding:10px 8px;min-height:52px;border-left-width:5px}nav.tabs button::before{font-size:11px;min-width:18px}}
+<style>
+/* M&E page extras (same as mep-services/) */
+:root{--amber:#b45f06;--amberbg:#fdf0dc;--ok:#1d6b3f;--okbg:#e1f3e8;--redbg:#fde5e5}
+.sysg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin-top:12px}
+.sys{display:flex;flex-direction:column;gap:6px;border:2px solid var(--line);border-top:6px solid var(--c,var(--blue));border-radius:10px;padding:12px 14px;background:var(--bg)}
+.sys h3{font-size:19px;margin:0;text-transform:uppercase;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.sys h3 svg{width:30px;height:30px;flex:none}
+.sys span{font-size:16px;color:var(--mute)}
+.sys .pg{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.sys .pg a{font:700 14px Arial,sans-serif;padding:6px 10px;border-radius:8px;background:var(--paper);border:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:36px;display:inline-flex;align-items:center}
+.sys .pg a:hover{border-color:var(--c,var(--blue));color:var(--c,var(--blue))}
+.rule{border-left:6px solid var(--red);background:var(--redbg);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:18px}
+.rule.a{border-left-color:var(--amber);background:var(--amberbg)}.rule.b{border-left-color:var(--blue);background:var(--bluebg)}
+.calc{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:12px}
+@media(max-width:900px){.calc{grid-template-columns:1fr}}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.seg button{flex:1 1 auto;font:700 15px Arial,sans-serif;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:bold;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.mid{background:var(--amberbg);color:var(--amber)}.pill.bad{background:var(--redbg);color:var(--red)}
+.pipe{display:inline-block;width:34px;height:10px;border-radius:5px;vertical-align:middle;margin-right:6px}
+.quiz{max-width:850px}
+.q{font-size:22px;font-weight:bold;margin:6px 0 12px}
+.opt{display:block;width:100%;text-align:left;font:18px Arial,sans-serif;padding:12px 16px;margin:8px 0;min-height:48px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.fb{margin-top:10px;padding:12px;border-radius:8px;background:var(--paper);font-size:17px}
+#qNext{font:700 17px Arial,sans-serif;min-height:48px;padding:8px 18px;border:0;border-radius:8px;background:var(--ink);color:#fff;cursor:pointer;margin-top:12px}
+@media(max-width:600px){.fig.wide{overflow-x:auto}.fig.wide svg{min-width:640px;max-width:none}.sys h3{font-size:16px}.sys span{font-size:14px}.rule{font-size:15px}.q{font-size:18px}.opt{font-size:16px}}
+</style>
+<style>.fig.sm svg{max-width:560px;display:block;margin:0 auto}.eq{font:700 18px/1.5 "Courier New",monospace;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0;overflow-x:auto}@media(max-width:600px){.eq{font-size:15px}}</style>
+<script>window.__apcH0=location.hash</script>
+<link rel="stylesheet" href="../apc.css">
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Smoke control of exits: stair and lobby pressurisation</h1>
+  <p>Keeping smoke out of escape stairs and lift lobbies: the pressure cascade, multi-point injection in tall buildings, natural vs mechanical venting, how the air conditioning reacts to the fire alarm, and fire-rated ducts and shafts.</p>
+  <div class="chips"><span class="chip">Stair +50 Pa</span><span class="chip">Lobby +25…30 Pa</span><span class="chip">&gt; 30 m: multi-point injection</span><span class="chip">Landing opening ≥ 0.5 m²</span><span class="chip">Intake ≥ 4 m from exhaust</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Overview: <a href="../mep-services/" target="_blank" rel="noopener noreferrer">M&amp;E building services</a>. Sister pages: <a href="../mep-hvac-design/#smoke" target="_blank" rel="noopener noreferrer">HVAC design: stairs and smoke exhaust</a>, <a href="../mep-fbp-system/#fire" target="_blank" rel="noopener noreferrer">MEP &amp; FBP: fire systems</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="overview" aria-selected="true">Overview and key numbers</button>
+ <button role="tab" data-tab="process" aria-selected="false">Design procedure</button>
+ <button role="tab" data-tab="principles" aria-selected="false">How pressurisation works</button>
+ <button role="tab" data-tab="cascade" aria-selected="false">Pressure cascade</button>
+ <button role="tab" data-tab="sizer" aria-selected="false">Pressurisation sizer</button>
+ <button role="tab" data-tab="natural" aria-selected="false">Natural or mechanical</button>
+ <button role="tab" data-tab="sequence" aria-selected="false">Fire alarm sequence</button>
+ <button role="tab" data-tab="ducts" aria-selected="false">Ducts and shafts</button>
+ <button role="tab" data-tab="codes" aria-selected="false">Codes and sources</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<!-- 01 OVERVIEW -->
+<section class="tab on" id="overview" role="tabpanel">
+ <div class="wrap">
+  <h2>Smoke control at a glance</h2>
+  <p class="lead">Push clean air into the escape route so smoke always flows away from it.</p>
+  <div class="kgrid">
+   <div class="k"><b>+50 Pa</b><span>Escape stair</span><i>vs fire floor (spec)</i></div>
+   <div class="k"><b>+25…30 Pa</b><span>Lift lobby</span><i>120-min fire doors</i></div>
+   <div class="k"><b>+50 Pa</b><span>Lift shaft</span><i>Where no lobby</i></div>
+   <div class="k"><b>&gt; 30 m</b><span>Multi-point injection</span><i>Keeps pressure even</i></div>
+   <div class="k"><b>120 min</b><span>Walls + doors</span><i>Stair to unpressurised areas</i></div>
+   <div class="k"><b>≥ 0.5 m²</b><span>Landing opening</span><i>Natural venting option</i></div>
+   <div class="k"><b>≥ 4 m</b><span>Intake ↔ exhaust</span><i>No smoke drawn in</i></div>
+   <div class="k"><b>&gt; 1 basement</b><span>Stair must be pressurised</span><i>No natural option</i></div>
+  </div>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 260" role="img" aria-label="Plan: pressurised stair at +50 Pa, lift lobby at +25 to 30 Pa, corridor and fire floor at 0 Pa, arrows showing air flowing out from stair to lobby to fire floor">
+    <rect width="760" height="260" fill="#f8fafc" rx="8"/>
+    <rect x="40" y="50" width="170" height="160" fill="#c9ead5" stroke="#1d6b3f" stroke-width="3"/><text x="125" y="120" font-size="16" font-weight="bold" text-anchor="middle" fill="#1d6b3f">Stair</text><text x="125" y="145" font-size="20" font-weight="bold" text-anchor="middle" fill="#1d6b3f">+50 Pa</text>
+    <rect x="210" y="50" width="200" height="160" fill="#e1f3e8" stroke="#1d6b3f" stroke-width="2"/><text x="310" y="120" font-size="16" font-weight="bold" text-anchor="middle" fill="#1d6b3f">Lift lobby</text><text x="310" y="145" font-size="20" font-weight="bold" text-anchor="middle" fill="#1d6b3f">+25…30 Pa</text>
+    <rect x="410" y="50" width="310" height="160" fill="#fde5e5" stroke="#c8191e" stroke-width="2"/><text x="565" y="120" font-size="16" font-weight="bold" text-anchor="middle" fill="#c8191e">Fire floor</text><text x="565" y="145" font-size="20" font-weight="bold" text-anchor="middle" fill="#c8191e">0 Pa</text>
+    <g fill="#14181f"><rect x="205" y="110" width="10" height="40"/><rect x="405" y="110" width="10" height="40"/></g>
+    <g stroke="#2f6f8f" stroke-width="4" marker-end="url(#ao)"><line x1="170" y1="185" x2="250" y2="185"/><line x1="370" y1="185" x2="450" y2="185"/><line x1="600" y1="185" x2="690" y2="185"/></g>
+    <defs><marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2f6f8f"/></marker></defs>
+    <g font-size="12" class="sl"><text x="210" y="40" text-anchor="middle">120-min door</text><text x="410" y="40" text-anchor="middle">120-min door</text><text x="645" y="232" text-anchor="middle">smoke exhausted outside</text><text x="125" y="232" text-anchor="middle">fan injects outdoor air</text></g>
+   </svg>
+   <figcaption>The pressure cascade: air always flows from the stair towards the fire. Schematic plan.</figcaption>
+  </figure>
+  <p class="why">From the owner's "Prevent smoke of exits" specification. Vietnamese code QCVN 06:2022/BXD Annex D sets its own ranges (tab 09) <span class="flag">Verify</span> which governs.</p>
+ </div>
+</section>
+
+<!-- 02 PROCESS -->
+<section class="tab" id="process" role="tabpanel">
+ <div class="wrap">
+  <h2>Design procedure</h2>
+  <p class="lead">Decide where clean air goes, then how much and how it switches on.</p>
+  <ol class="pflow">
+   <li><b>Escape routes</b><span>Which stairs, lobbies, firefighting shafts</span><a data-go="cascade" href="#cascade">04 ›</a></li>
+   <li><b>Natural or mechanical</b><span>Landing openings, basements, internal cores</span><a data-go="natural" href="#natural">06 ›</a></li>
+   <li><b>Pressures</b><span>Stair, lobby, lift shaft targets</span><a data-go="cascade" href="#cascade">04 ›</a></li>
+   <li><b>Airflow + injection</b><span>Fan size · multi-point above 30 m</span><a data-go="sizer" href="#sizer">05 ›</a></li>
+   <li><b>Door force</b><span>Door must still open against the pressure</span><a data-go="sizer" href="#sizer">05 ›</a></li>
+   <li><b>Intake position</b><span>≥ 4 m from any exhaust</span><a data-go="principles" href="#principles">03 ›</a></li>
+   <li><b>Ducts + shafts</b><span>Non-combustible, fire-rated, sealed</span><a data-go="ducts" href="#ducts">08 ›</a></li>
+   <li><b>Interlocks</b><span>Fire alarm starts fans, stops recirculation</span><a data-go="sequence" href="#sequence">07 ›</a></li>
+  </ol>
+ </div>
+</section>
+
+<!-- 03 PRINCIPLES -->
+<section class="tab" id="principles" role="tabpanel">
+ <div class="wrap">
+  <h2>How pressurisation works</h2>
+  <p class="lead">Seal the gaps, raise the pressure, let air leak outwards.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 290" role="img" aria-label="Section of a tall stair: with single-point injection pressure falls mid-height; with multi-point injection grilles every few floors pressure stays even; intake on the roof at least 4 m from smoke exhaust">
+    <rect width="760" height="290" fill="#f8fafc" rx="8"/>
+    <text x="180" y="24" font-size="14" font-weight="bold" text-anchor="middle">Single point (≤ 30 m)</text><text x="470" y="24" font-size="14" font-weight="bold" text-anchor="middle">Multi-point (&gt; 30 m)</text>
+    <rect x="120" y="40" width="60" height="230" fill="#e1f3e8" stroke="#1d6b3f" stroke-width="2"/><rect x="500" y="40" width="60" height="230" fill="#c9ead5" stroke="#1d6b3f" stroke-width="2"/>
+    <path d="M200 50 Q250 150 200 260" fill="none" stroke="#c8191e" stroke-width="3"/><text x="260" y="160" font-size="12" fill="#c8191e">pressure drops mid-height</text>
+    <rect x="125" y="30" width="50" height="12" fill="#1d6b3f"/>
+    <line x1="600" y1="30" x2="600" y2="270" stroke="#56606d" stroke-width="10"/><g fill="#1d6b3f"><rect x="560" y="70" width="34" height="8"/><rect x="560" y="130" width="34" height="8"/><rect x="560" y="190" width="34" height="8"/><rect x="560" y="250" width="34" height="8"/></g>
+    <line x1="640" y1="50" x2="640" y2="260" stroke="#1d6b3f" stroke-width="3"/><text x="650" y="160" font-size="12" fill="#1d6b3f">even +50 Pa</text>
+    <rect x="585" y="12" width="30" height="18" fill="#1d6b3f"/><rect x="700" y="12" width="40" height="18" fill="#c8191e"/><g stroke="#56606d"><line x1="615" y1="40" x2="700" y2="40"/><line x1="615" y1="35" x2="615" y2="45"/><line x1="700" y1="35" x2="700" y2="45"/></g><text x="657" y="56" font-size="11" text-anchor="middle" class="sl">≥ 4 m</text>
+    <text x="720" y="285" font-size="11" text-anchor="end" class="sl">green = intake · red = smoke exhaust</text>
+   </svg>
+   <figcaption>Why tall stairs need several injection points. Schematic.</figcaption>
+  </figure>
+  <div class="sysg">
+   <div class="sys" style="--c:#56606d"><h3>1 · Seal</h3><span>Cracks, pipe and cable openings, grilles, door edges</span></div>
+   <div class="sys" style="--c:#1d6b3f"><h3>2 · Pressurise</h3><span>Fan blows outdoor air in · pressure above the fire floor</span></div>
+   <div class="sys" style="--c:#2f6f8f"><h3>3 · Air barrier</h3><span>Open door: air blows out into the fire zone, holding smoke back</span></div>
+   <div class="sys" style="--c:#c8191e"><h3>4 · Separate</h3><span>120-min walls and self-closing doors where pressurised meets unpressurised</span></div>
+  </div>
+ </div>
+</section>
+
+<!-- 04 CASCADE -->
+<section class="tab" id="cascade" role="tabpanel">
+ <div class="wrap">
+  <h2>Pressure cascade</h2>
+  <p class="lead">Highest pressure where people escape, zero where the fire is.</p>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Zone</th><th>Pressure</th><th>Fire separation</th></tr></thead>
+   <tbody>
+    <tr><th>Protected escape stair</th><td>+50 Pa</td><td>120-min wall + door</td></tr>
+    <tr><th>Lift lobby / buffer</th><td>+25…30 Pa</td><td>120-min self-closing doors</td></tr>
+    <tr><th>Lift shaft (no lobby)</th><td>+50 Pa</td><td>Fire-rated shaft</td></tr>
+    <tr><th>Firefighting lobby</th><td>+25…30 Pa unless naturally vented</td><td>Fire-rated</td></tr>
+    <tr><th>Fire floor</th><td>0 Pa (reference)</td><td>Smoke exhausted outside</td></tr>
+   </tbody>
+  </table></div>
+  <figure class="fig sm">
+   <svg viewBox="0 0 520 210" role="img" aria-label="Bar chart of design pressures: stair 50, lift shaft 50, lobby 25 to 30, fire floor 0"><rect width="520" height="210" fill="#f8fafc" rx="8"/><g id="casC"></g></svg>
+   <figcaption>Design pressures, Pa.</figcaption>
+  </figure>
+  <div class="rule a"><b>Lift lobby missing</b> in an air-conditioned or internal building: pressurise the lift shaft itself to +50 Pa, or it acts as a chimney.</div>
+ </div>
+</section>
+
+<!-- 05 SIZER -->
+<section class="tab" id="sizer" role="tabpanel">
+ <div class="wrap">
+  <h2>Pressurisation sizer</h2>
+  <p class="lead">Set the building: get the pressure cascade, injection type, a rough fan airflow and the door opening force.</p>
+  <div class="calc">
+   <figure class="fig" style="margin:0"><svg id="svS" viewBox="0 0 420 300" role="img" aria-label="Stair section with injection points and pressures"></svg><figcaption>Green bars = injection grilles. Height to scale.</figcaption></figure>
+   <div>
+    <div class="box"><label for="cH">Building height <output id="oH">45 m</output></label><input type="range" id="cH" min="9" max="200" step="3" value="45"></div>
+    <div class="box"><label for="cB">Basement levels <output id="oB">2</output></label><input type="range" id="cB" min="0" max="6" step="1" value="2"></div>
+    <div class="box"><label for="cLob">Lobby</label><select id="cLob"><option value="lobby">Enclosed lobby with fire doors</option><option value="none">No lobby (shaft pressurised)</option><option value="open">Unpressurised lobby / corridor</option></select></div>
+    <div class="box"><label for="cDP">Stair pressure <output id="oDP">50 Pa</output></label><input type="range" id="cDP" min="20" max="60" step="5" value="50"></div>
+    <div class="box"><label for="cOpen">Doors open at once <output id="oOpen">2</output></label><input type="range" id="cOpen" min="1" max="4" step="1" value="2"></div>
+    <div class="stats" id="sStats"></div>
+    <ul class="checks" id="sChecks"></ul>
+   </div>
+  </div>
+  <p class="why">Rough figures for early space planning: floor height 3 m; leakage 0.02 m² per closed door, Q = 0.83 · A · √ΔP; open door 0.9 × 2.1 m at 1.3 m/s (BS EN 12101-6 style). Door force = closer 40 N + ΔP · A · W ÷ 2(W − 0.06); limit 100–150 N <span class="flag">Verify</span> code value. A specialist must size the system.</p>
+ </div>
+</section>
+
+<!-- 06 NATURAL -->
+<section class="tab" id="natural" role="tabpanel">
+ <div class="wrap">
+  <h2>Natural or mechanical</h2>
+  <p class="lead">Stairs on an outside wall can vent naturally. Internal or basement stairs need fans.</p>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Case</th><th>Rule</th></tr></thead>
+   <tbody>
+    <tr><th>Stair on an outside wall</th><td>Opening ≥ 0.5 m² at every landing</td></tr>
+    <tr><th>Cross-ventilated stair</th><td>2 × 0.5 m² on opposite / adjacent walls, or across the corridor</td></tr>
+    <tr><th>Stair serving &gt; 1 basement</th><td><span class="pill bad">Fans required</span></td></tr>
+    <tr><th>Internal air-conditioned core</th><td><span class="pill bad">Fans required</span> stair +50 Pa · lobby +25…30 Pa</td></tr>
+    <tr><th>Firefighting lobby</th><td>Pressurised +25…30 Pa unless naturally vented</td></tr>
+   </tbody>
+  </table></div>
+  <ul class="kw"><li>Openings always clear, never blocked by façade fins</li><li>Basement stairs: separate from above-ground stair or lobby at ground floor <span class="flag">Verify</span></li></ul>
+ </div>
+</section>
+
+<!-- 07 SEQUENCE -->
+<section class="tab" id="sequence" role="tabpanel">
+ <div class="wrap">
+  <h2>Fire alarm sequence</h2>
+  <p class="lead">The fire alarm panel (FACP) takes over the air systems.</p>
+  <ol class="pflow">
+   <li><b>Alarm</b><span>Smoke detector or call point signals the FACP</span></li>
+   <li><b>Start fans</b><span>Stair and lobby pressurisation fans start at once</span></li>
+   <li><b>Stop recirculation</b><span>Comfort AC return dampers close</span></li>
+   <li><b>Exhaust outside</b><span>Building exhaust vents straight outdoors, relieving the fire floor</span></li>
+   <li><b>Stop tenant supply</b><span>Fresh air to offices stops; capacity goes to the exits</span></li>
+   <li><b>Keep extracting</b><span>Extract fans run on if ducts are rated for hot gas and air moves away from exits</span></li>
+  </ol>
+  <div class="rule"><b>Direction rule:</b> place smoke extract grilles so air is pulled away from escape doors, never across them.</div>
+ </div>
+</section>
+
+<!-- 08 DUCTS -->
+<section class="tab" id="ducts" role="tabpanel">
+ <div class="wrap">
+  <h2>Ducts and shafts</h2>
+  <p class="lead">The clean-air path itself must survive the fire.</p>
+  <ul class="checks">
+   <li class="ok">✓ Fan to stair: direct, or inside a non-combustible shaft</li>
+   <li class="ok">✓ Shared service shafts: hot gas must never reach the stair, whatever fails</li>
+   <li class="ok">✓ Wall penetrations fire-stopped · motorised fire/smoke dampers linked to the FACP</li>
+   <li class="ok">✓ Fans on essential (generator) supply with fire-rated cables</li>
+   <li class="ok">✓ Pressure relief so doors do not over-pressurise when all are shut</li>
+  </ul>
+  <p class="why">More: <a href="../mep-hvac-design/#smoke">corridor and car park smoke exhaust</a> · <a href="../mep-hvac-terms/#safety">fire and smoke terms</a>.</p>
+ </div>
+</section>
+
+<!-- 09 CODES -->
+<section class="tab" id="codes" role="tabpanel">
+ <div class="wrap">
+  <h2>Codes and sources</h2>
+  <p class="lead">Vietnamese fire code first; foreign standards fill the gaps.</p>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Code</th><th>Covers</th><th>Status</th></tr></thead>
+   <tbody>
+    <tr><th>QCVN 06:2022/BXD + Amd. 1:2023, Annex D</th><td>Smoke protection, stair and lobby pressurisation</td><td><span class="flag ok">Current</span> · check its pressure range vs the spec's 50 Pa <span class="flag">Verify</span></td></tr>
+    <tr><th>TCVN 5687:2024</th><td>Ventilation and AC design, smoke ventilation annex</td><td><span class="flag ok">Current</span></td></tr>
+    <tr><th>QCVN 04:2021/BXD</th><td>Apartment buildings</td><td><span class="flag ok">Current</span></td></tr>
+    <tr><th>BS EN 12101-6 · SS 553 / CP 13</th><td>Pressure differential systems (reference)</td><td>Foreign</td></tr>
+   </tbody>
+  </table></div>
+  <p class="src">Source: owner's "Prevent smoke of exits" specification. Items marked <span class="flag">Verify</span> are not yet checked against the official text.</p>
+ </div>
+</section>
+
+<!-- 10 QUIZ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="wrap">
+  <h2>Self-test</h2>
+  <p class="lead">Six quick questions on exit smoke control.</p>
+  <div class="quiz">
+   <div class="cap" id="qCount">Question 1 of 6</div>
+   <div class="q" id="qText"></div>
+   <div id="qOpts"></div>
+   <div id="qFeedback"></div>
+   <button type="button" id="qNext" hidden>Next question</button>
+  </div>
+ </div>
+</section>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap"><p style="margin:0"><b>Sources.</b> Prevent smoke of exits (owner's specification), QCVN 06:2022/BXD, BS EN 12101-6. Items marked <span class="flag">Verify</span> are not yet checked against the official text.</p></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const stat=(l,v)=>`<div class="st"><small>${l}</small><strong>${v}</strong></div>`;
+const chk=(ul,list)=>{$(ul).innerHTML=list.map(([t,x])=>`<li class="${t}">${t==='ok'?'✓':t==='bad'?'✗':'!'} ${x}</li>`).join('')};
+
+const NAMES=[...document.querySelectorAll('nav.tabs button')].map(b=>b.dataset.tab);
+function show(id){if(!NAMES.includes(id))id=NAMES[0];document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector('nav.tabs button[data-tab="'+a.dataset.go+'"]');if(t){t.click();const s=$(a.dataset.go);const h=s.querySelector('.apchead')||s;scrollTo({top:h.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})}}));
+const tt=$('toTop');addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+
+
+(function(){const D=[['Stair',50,'#1d6b3f'],['Lift shaft (no lobby)',50,'#2f6f8f'],['Lift lobby',28,'#7a8a1a'],['Fire floor',0,'#c8191e']];let s='';
+ D.forEach(([n,v,c],i)=>{const y=20+i*44,w=v*6;s+=`<text x="160" y="${y+20}" font-size="13" text-anchor="end" class="sl">${n}</text><rect x="170" y="${y}" width="${Math.max(3,w)}" height="28" rx="3" fill="${c}"/><text x="${178+Math.max(3,w)}" y="${y+20}" font-size="13" font-weight="bold" class="sl">${v===28?'25–30':v} Pa</text>`});$('casC').innerHTML=s})();
+function sz(){const H=+$('cH').value,B=+$('cB').value,lob=$('cLob').value,dp=+$('cDP').value,no=+$('cOpen').value;
+ $('oH').textContent=H+' m';$('oB').textContent=B;$('oDP').textContent=dp+' Pa';$('oOpen').textContent=no;
+ const fl=Math.round(H/3)+B,multi=H>30,leak=0.83*0.02*Math.sqrt(dp)*fl,open=0.9*2.1*1.3*no,Q=(leak+open)*1.25,W=0.9,F=40+dp*0.9*2.1*W/(2*(W-0.06));
+ $('sStats').innerHTML=stat('Floors served',fl)+stat('Injection',multi?'Multi-point':'Single')+stat('Lobby',lob==='lobby'?'+25…30 Pa':lob==='none'?'shaft +50 Pa':'0 Pa')+stat('Fan ≈',(Q).toFixed(1)+' m³/s')+stat('= m³/h',f0(Q*3600))+stat('Door force',f0(F)+' N');
+ chk('sChecks',[multi?['wn',`Height ${H} m &gt; 30 m: grilles at several levels`]:['ok','≤ 30 m: single-point injection acceptable'],B>1?['bad',`${B} basements: stair must be mechanically pressurised`]:['ok','≤ 1 basement: natural venting may be possible'],lob==='open'?['wn','No protected lobby: stair door opens straight to the floor']:['ok','Protected lobby or pressurised shaft'],F>150?['bad',`Door force ${f0(F)} N &gt; 150 N: add pressure relief`]:F>100?['wn',`Door force ${f0(F)} N: check the code limit`]:['ok',`Door force ${f0(F)} N`],['ok','Intake ≥ 4 m from any exhaust']]);
+ let s='<rect width="420" height="300" fill="#fbfcfd"/>';const sc=250/Math.max(H+B*3,30),top=20,gnd=top+H*sc,bot=gnd+B*3*sc;
+ s+=`<rect x="120" y="${top}" width="70" height="${bot-top}" fill="#c9ead5" stroke="#1d6b3f" stroke-width="2"/><line x1="40" y1="${gnd}" x2="380" y2="${gnd}" stroke="#6b5a3a" stroke-width="2"/>`;
+ if(B)s+=`<rect x="40" y="${gnd}" width="340" height="${bot-gnd}" fill="#efe7da" opacity=".6"/><text x="380" y="${bot-4}" font-size="11" text-anchor="end" class="sl">${B} basement${B>1?'s':''}</text>`;
+ const n=multi?Math.ceil(H/15):1;for(let i=0;i<n;i++){const y=multi?top+10+i*(bot-top-20)/Math.max(1,n-1):top+6;s+=`<rect x="190" y="${y}" width="24" height="6" fill="#1d6b3f"/>`}
+ s+=`<line x1="214" y1="${top}" x2="214" y2="${multi?bot-10:top+10}" stroke="#56606d" stroke-width="6"/><rect x="200" y="${top-14}" width="30" height="12" fill="#1d6b3f"/>`;
+ s+=`<text x="155" y="${(top+bot)/2}" font-size="14" font-weight="bold" text-anchor="middle" fill="#1d6b3f">+${dp}</text><text x="240" y="${top+30}" font-size="12" class="sl">${n} injection point${n>1?'s':''}</text><text x="20" y="${gnd-4}" font-size="11" class="sl">ground</text><text x="20" y="${top+10}" font-size="11" class="sl">${H} m</text>`;
+ $('svS').innerHTML=s}
+['cH','cB','cLob','cDP','cOpen'].forEach(i=>$(i).addEventListener('input',sz));sz();
+const QA=[
+ {q:'Design pressure for a protected escape stair in the spec?',o:['+10 Pa','+25 Pa','+50 Pa','+100 Pa'],a:2,x:'+50 Pa relative to the fire floor (check QCVN 06:2022 Annex D range).'},
+ {q:'Pressure in a protected lift lobby?',o:['0 Pa','+25…30 Pa','+50 Pa','+75 Pa'],a:1,x:'+25…30 Pa, between the stair and the fire floor.'},
+ {q:'Above what height is multi-point injection needed?',o:['10 m','15 m','20 m','30 m'],a:3,x:'Over 30 m, or pressure drops mid-height.'},
+ {q:'Natural venting opening at each landing?',o:['0.2 m²','0.5 m²','1.0 m²','2.0 m²'],a:1,x:'At least 0.5 m² in an outside wall.'},
+ {q:'Intake to exhaust separation?',o:['1 m','2 m','4 m','10 m'],a:2,x:'At least 4 m so smoke is not drawn into the stair.'},
+ {q:'A stair serves 2 basements. Venting?',o:['Natural is fine','Must be mechanically pressurised','Not needed','Only in a fire drill'],a:1,x:'More than one basement: mechanical pressurisation required.'}
+];
+let cur=0,score=0;
+function renderQ(){const q=QA[cur];$('qCount').textContent=`Question ${cur+1} of ${QA.length}`;$('qText').textContent=q.q;$('qFeedback').innerHTML='';$('qNext').hidden=true;
+ $('qOpts').innerHTML=q.o.map((t,i)=>`<button type="button" class="opt" data-i="${i}">${t}</button>`).join('')}
+$('qOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.i,q=QA[cur];
+ $('qOpts').querySelectorAll('button').forEach((x,j)=>{x.disabled=true;if(j===q.a)x.classList.add('right')});
+ if(i!==q.a)b.classList.add('wrong');else score++;
+ $('qFeedback').innerHTML=`<div class="fb"><b>${i===q.a?'Correct.':'Not quite.'}</b> ${q.x}</div>`;
+ $('qNext').textContent=cur<QA.length-1?'Next question':'See score';$('qNext').hidden=false});
+$('qNext').addEventListener('click',()=>{if(cur===-1){cur=0;score=0;renderQ();return}
+ if(cur<QA.length-1){cur++;renderQ();return}
+ $('qCount').textContent='Done';$('qText').textContent=`Score: ${score} / ${QA.length}`;$('qOpts').innerHTML='';$('qFeedback').innerHTML='<div class="fb">Review the tabs above, then try again.</div>';$('qNext').textContent='Restart';cur=-1});
+renderQ();
+
+show(location.hash.slice(1)||NAMES[0]);
+
+}
+</script>
+<script>function SWR(){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}})}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).catch(()=>{});SWR()</script>
+<script>/* open the first (most general) tab when no section is named in the link */
+(function(){var b=document.querySelector('nav.tabs button');if(b&&!window.__apcH0&&b.getAttribute('aria-selected')!=='true')b.click();if(!window.__apcH0&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}})()</script>
+<script src="../apc-nav.js"></script>
+</body>
+</html>
