@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HVAC plant and space planning: chillers, cooling towers, AHU rooms</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* One page, 11 short tabs, general to detailed. Same base styles as civil-engineering/ and flat-slab/. */
+:root{color-scheme:light;--bg:#ffffff;--paper:#f6f8fa;--ink:#14181f;--mute:#56606d;--line:#d5dbe2;--red:#c8191e;--blue:#0469a8;--bluebg:#e2f0fa}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{display:flex;flex-wrap:wrap}nav.tabs button{cursor:pointer}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+section.tab h2{margin-bottom:6px}
+.lead{max-width:80ch;color:var(--mute)}
+iframe.doc{display:block;width:100%;height:80vh;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#f8f9fa}
+p.src{font-size:.7em;font-style:italic;color:var(--mute);margin-top:10px}
+.flag{display:inline-block;font-size:14px;font-weight:bold;background:#fdf0dc;color:#b45f06;border-radius:4px;padding:0 6px;margin-left:4px}
+footer{border-top:1px solid var(--line);background:var(--paper);padding:20px 0;font-size:17px;color:var(--mute)}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+@media(max-width:600px){body{font-size:19px}h2{font-size:26px}}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:6px 0 8px}
+.k{border:2px solid var(--line);border-top:6px solid var(--red);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.k b{display:block;font-size:30px;line-height:1.1}.k span{display:block;font-size:17px}.k i{display:block;font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:14px}
+.fig{margin:0;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fbfcfd}.fig svg{width:100%;height:auto;display:block}
+.sl{font:600 14px Arial,sans-serif;fill:#14181f}
+figcaption,p.cap{font-size:.7em;font-style:italic;color:var(--mute);margin-top:6px}
+.pflow{list-style:none;counter-reset:f;margin:0;padding:0;display:grid;gap:10px}
+.pflow li{counter-increment:f;display:grid;grid-template-columns:44px 1fr auto;column-gap:12px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:17px;color:var(--mute);background:var(--bg)}
+.pflow li::before{content:counter(f,decimal-leading-zero);grid-row:span 2;width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;font:800 16px Arial;display:flex;align-items:center;justify-content:center}
+.pflow li b{color:var(--ink);font-size:19px;grid-column:2}.pflow li span{grid-column:2}.pflow li a{grid-column:3;grid-row:1/span 2;white-space:nowrap}.pflow li a{cursor:pointer;font-weight:700;margin-left:6px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px;background:var(--paper)}
+.box label{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:17px}
+.box input[type=range]{width:100%;accent-color:var(--blue)}.box select{font:inherit;font-size:17px;width:100%;padding:6px;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+button.chip{cursor:pointer;font:700 15px Arial,sans-serif;color:var(--ink)}button.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}button.chip.sm{font-size:13px;padding:2px 10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.st{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}.st small{display:block;font-size:14px;color:var(--mute)}.st strong{font-size:24px;color:var(--blue)}
+ul.checks{list-style:none;padding:0;margin:12px 0 0;font-size:17px}ul.checks li{padding:7px 10px;border-radius:8px;margin-bottom:6px}
+ul.checks li.ok{background:#e1f3e8;color:#1d6b3f}ul.checks li.bad{background:#fde5e5;color:#c8191e}ul.checks li.wn{background:#fdf0dc;color:#b45f06}
+@media(max-width:800px){.two{grid-template-columns:1fr}.k b{font-size:24px}}
+section.tab{padding-left:clamp(12px,3vw,48px);padding-right:clamp(12px,3vw,48px)}section.tab .wrap{padding:0}
+.fig.wide svg{max-width:760px;margin:0 auto}
+@media(max-width:600px){.k{padding:8px 10px}.k b{font-size:20px}.k span{font-size:14px}.pflow li{padding:8px 10px;font-size:15px}.pflow li b{font-size:16px}.pflow li::before{width:34px;height:34px;font-size:13px}.pflow li{grid-template-columns:34px 1fr auto}.box label{font-size:15px}.st strong{font-size:19px}}
+.scroll{overflow-x:auto;margin:12px 0}
+table.ct{width:100%;border-collapse:collapse;font-size:17px;background:var(--bg);text-align:left}
+table.ct th,table.ct td{border:1px solid var(--line);padding:8px 10px;vertical-align:top}
+table.ct th{background:var(--paper)}
+table.ct tbody th{background:var(--bg);white-space:nowrap}
+.kw{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.kw li{border-left:5px solid var(--blue);background:var(--bg);border-radius:0 8px 8px 0;padding:6px 10px;font-size:17px}
+.kw li b{display:block;color:var(--ink)}.kw li span{color:var(--mute)}
+.kw li.r{border-left-color:var(--red)}
+.flag.ok{background:#e1f3e8;color:#1d6b3f}
+p.why{margin-top:8px}
+@media(max-width:600px){table.ct{font-size:14px}.kw li{font-size:15px}}
+</style>
+<style id="apc-tabs">
+/* Site-wide menu: all tabs visible at once, uppercase, bold, numbered, easy to tap */
+nav.tabs{position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;overflow:visible;padding:14px clamp(12px,3vw,48px);border-bottom:2px solid var(--line);counter-reset:tb;background:var(--paper,var(--bg))}
+nav.tabs button{counter-increment:tb;display:flex;align-items:center;gap:8px;text-align:left;font:800 15px/1.25 Arial,Helvetica,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-left:6px solid var(--blue,#2f6f8f);border-radius:10px;padding:12px 12px;min-height:54px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06);transition:background .15s,transform .1s}
+nav.tabs button::before{content:counter(tb,decimal-leading-zero);flex:none;font-size:13px;font-weight:800;color:var(--mute);min-width:22px}
+nav.tabs button:hover{background:var(--bluebg,#e2f0fa);transform:translateY(-1px)}
+nav.tabs button[aria-selected=true]{background:var(--red,#c0392b);border-color:var(--red,#c0392b);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+nav.tabs button[aria-selected=true]::before{color:#fff}
+nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
+@media(max-width:600px){nav.tabs{grid-template-columns:1fr 1fr;gap:6px;padding:10px 10px}nav.tabs button{font-size:13px;padding:10px 8px;min-height:52px;border-left-width:5px}nav.tabs button::before{font-size:11px;min-width:18px}}
+<style>
+/* M&E page extras (same as mep-services/) */
+:root{--amber:#b45f06;--amberbg:#fdf0dc;--ok:#1d6b3f;--okbg:#e1f3e8;--redbg:#fde5e5}
+.sysg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin-top:12px}
+.sys{display:flex;flex-direction:column;gap:6px;border:2px solid var(--line);border-top:6px solid var(--c,var(--blue));border-radius:10px;padding:12px 14px;background:var(--bg)}
+.sys h3{font-size:19px;margin:0;text-transform:uppercase;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.sys h3 svg{width:30px;height:30px;flex:none}
+.sys span{font-size:16px;color:var(--mute)}
+.sys .pg{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.sys .pg a{font:700 14px Arial,sans-serif;padding:6px 10px;border-radius:8px;background:var(--paper);border:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:36px;display:inline-flex;align-items:center}
+.sys .pg a:hover{border-color:var(--c,var(--blue));color:var(--c,var(--blue))}
+.rule{border-left:6px solid var(--red);background:var(--redbg);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:18px}
+.rule.a{border-left-color:var(--amber);background:var(--amberbg)}.rule.b{border-left-color:var(--blue);background:var(--bluebg)}
+.calc{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:12px}
+@media(max-width:900px){.calc{grid-template-columns:1fr}}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.seg button{flex:1 1 auto;font:700 15px Arial,sans-serif;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:bold;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.mid{background:var(--amberbg);color:var(--amber)}.pill.bad{background:var(--redbg);color:var(--red)}
+.pipe{display:inline-block;width:34px;height:10px;border-radius:5px;vertical-align:middle;margin-right:6px}
+.quiz{max-width:850px}
+.q{font-size:22px;font-weight:bold;margin:6px 0 12px}
+.opt{display:block;width:100%;text-align:left;font:18px Arial,sans-serif;padding:12px 16px;margin:8px 0;min-height:48px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.fb{margin-top:10px;padding:12px;border-radius:8px;background:var(--paper);font-size:17px}
+#qNext{font:700 17px Arial,sans-serif;min-height:48px;padding:8px 18px;border:0;border-radius:8px;background:var(--ink);color:#fff;cursor:pointer;margin-top:12px}
+@media(max-width:600px){.fig.wide{overflow-x:auto}.fig.wide svg{min-width:640px;max-width:none}.sys h3{font-size:16px}.sys span{font-size:14px}.rule{font-size:15px}.q{font-size:18px}.opt{font-size:16px}}
+</style>
+<style>.eq{font:700 18px/1.5 "Courier New",monospace;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0;overflow-x:auto}@media(max-width:600px){.eq{font-size:15px}}</style>
+<script>window.__apcH0=location.hash</script>
+<link rel="stylesheet" href="../apc.css">
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>HVAC plant and space planning: chillers, cooling towers, AHU rooms</h1>
+  <p>What architects must reserve for air conditioning: chiller room headroom, cooling tower terrace and water use, AHU rooms and duct routes, thermal storage, water treatment and noise control.</p>
+  <div class="chips"><span class="chip">Chiller room ≥ 4.5 m clear</span><span class="chip">Tower 0.07–0.10 m²/TR</span><span class="chip">Make-up ≈ 1.8 % of flow</span><span class="chip">Intake ↔ exhaust ≥ 8 m</span><span class="chip">TES cuts chillers 20–40 %</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Overview: <a href="../mep-services/" target="_blank" rel="noopener noreferrer">M&amp;E building services</a>. Sister pages: <a href="../hvac_vrv/" target="_blank" rel="noopener noreferrer">VRV systems</a>, <a href="../m_hvac_design/" target="_blank" rel="noopener noreferrer">HVAC design</a>, <a href="../m_hvac_terminology/" target="_blank" rel="noopener noreferrer">HVAC terminology</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="overview" aria-selected="true">Overview and key numbers</button>
+ <button role="tab" data-tab="process" aria-selected="false">Planning procedure</button>
+ <button role="tab" data-tab="chiller" aria-selected="false">Chiller plant room</button>
+ <button role="tab" data-tab="tower" aria-selected="false">Cooling towers</button>
+ <button role="tab" data-tab="sizer" aria-selected="false">Tower terrace and water sizer</button>
+ <button role="tab" data-tab="ahu" aria-selected="false">AHU rooms and ducts</button>
+ <button role="tab" data-tab="tes" aria-selected="false">Thermal energy storage</button>
+ <button role="tab" data-tab="water" aria-selected="false">Cooling water quality</button>
+ <button role="tab" data-tab="noise" aria-selected="false">Noise and vibration</button>
+ <button role="tab" data-tab="codes" aria-selected="false">Codes and sources</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<!-- 01 OVERVIEW -->
+<section class="tab on" id="overview" role="tabpanel">
+ <div class="wrap">
+  <h2>HVAC plant at a glance</h2>
+  <p class="lead">Chillers make cold water, towers throw the heat away, AHUs blow cool air. Each needs room, height, shafts and access.</p>
+  <div class="kgrid">
+   <div class="k"><b>4.5 m</b><span>Chiller room clear height</span><i>Plants ≥ 500 TR (3.6 m smaller)</i></div>
+   <div class="k"><b>0.07–0.10</b><span>m² per TR</span><i>Mechanical-draft tower terrace</i></div>
+   <div class="k"><b>0.15–0.20</b><span>m² per TR</span><i>Natural-draft tower</i></div>
+   <div class="k"><b>≈ 1 %</b><span>Evaporation</span><i>Of circulating water</i></div>
+   <div class="k"><b>&lt; 0.1 %</b><span>Drift</span><i>With drift eliminators</i></div>
+   <div class="k"><b>&lt; 0.8 %</b><span>Blow-down</span><i>Bleed-off to limit scale</i></div>
+   <div class="k"><b>≥ 8 m</b><span>Intake ↔ exhaust</span><i>Louvre separation</i></div>
+   <div class="k"><b>≤ 50 ppm</b><span>Hardness CaCO₃</span><i>Cooling tower make-up</i></div>
+  </div>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 320" role="img" aria-label="Building section: cooling towers on the roof, condenser water riser, chiller plant in the basement, chilled water riser to AHU rooms on each floor">
+    <rect width="760" height="320" fill="#f8fafc" rx="8"/>
+    <rect x="200" y="60" width="360" height="200" fill="#fff" stroke="#14181f" stroke-width="2.5"/>
+    <rect x="200" y="260" width="360" height="45" fill="#efe7da" stroke="#14181f" stroke-width="2.5"/>
+    <g stroke="#d5dbe2"><line x1="200" y1="110" x2="560" y2="110"/><line x1="200" y1="160" x2="560" y2="160"/><line x1="200" y1="210" x2="560" y2="210"/></g>
+    <g fill="#e2f0fa" stroke="#2f6f8f" stroke-width="2"><rect x="250" y="25" width="50" height="35"/><rect x="310" y="25" width="50" height="35"/></g><g fill="#2f6f8f"><ellipse cx="275" cy="25" rx="18" ry="5"/><ellipse cx="335" cy="25" rx="18" ry="5"/></g>
+    <rect x="230" y="270" width="70" height="28" rx="4" fill="#fdf0dc" stroke="#b45f06" stroke-width="2"/><text x="265" y="289" font-size="11" text-anchor="middle">Chiller</text>
+    <path d="M300 280 H390 V60" stroke="#c8191e" stroke-width="4" fill="none"/><path d="M300 290 H400 V60" stroke="#e8a1a1" stroke-width="3" fill="none"/>
+    <path d="M230 284 H215 V70" stroke="#1f4e79" stroke-width="4" fill="none"/>
+    <g fill="#e1f3e8" stroke="#1d6b3f" stroke-width="2"><rect x="440" y="75" width="60" height="28"/><rect x="440" y="125" width="60" height="28"/><rect x="440" y="175" width="60" height="28"/><rect x="440" y="225" width="60" height="28"/></g>
+    <g stroke="#1f4e79" stroke-width="2"><path d="M215 89 H440"/><path d="M215 139 H440"/><path d="M215 189 H440"/><path d="M215 239 H440"/></g>
+    <g font-size="13" class="sl"><text x="20" y="40">① Cooling towers (roof)</text><text x="575" y="90">② AHU room each floor</text><text x="20" y="160">③ Chilled water riser</text><text x="420" y="300">⑤ Condenser riser</text><text x="20" y="300">④ Chiller plant</text></g>
+    <g stroke="#56606d"><line x1="190" y1="36" x2="248" y2="40"/><line x1="573" y1="86" x2="502" y2="88"/><line x1="150" y1="156" x2="213" y2="156"/><line x1="135" y1="296" x2="228" y2="290"/><line x1="418" y1="296" x2="398" y2="270"/></g>
+   </svg>
+   <figcaption>Water-cooled central plant. Blue = chilled water, red = condenser water. Schematic.</figcaption>
+  </figure>
+  <p class="why">From the owner's HVAC design considerations brief. Figures are planning values <span class="flag">Verify</span> with the HVAC engineer and equipment data.</p>
+ </div>
+</section>
+
+<!-- 02 PROCESS -->
+<section class="tab" id="process" role="tabpanel">
+ <div class="wrap">
+  <h2>Planning procedure</h2>
+  <p class="lead">Reserve space early: plant rooms are hard to enlarge later.</p>
+  <ol class="pflow">
+   <li><b>Cooling load</b><span>Rough TR from floor area · ask the HVAC engineer</span><a data-go="sizer" href="#sizer">05 ›</a></li>
+   <li><b>Plant type</b><span>Central chilled water vs VRV · storage or not</span><a data-go="tes" href="#tes">07 ›</a></li>
+   <li><b>Chiller room</b><span>Height, perimeter wall, rigging route, drains</span><a data-go="chiller" href="#chiller">03 ›</a></li>
+   <li><b>Tower terrace</b><span>Area per TR · structure · wind · drift away from windows</span><a data-go="tower" href="#tower">04 ›</a></li>
+   <li><b>Shafts</b><span>Chilled water next to AHU rooms · condenser riser straight to roof</span><a data-go="ahu" href="#ahu">06 ›</a></li>
+   <li><b>AHU rooms</b><span>Louvres 8 m apart · sill · drain · outward door</span><a data-go="ahu" href="#ahu">06 ›</a></li>
+   <li><b>Water</b><span>Make-up tank and treatment, non-potable source</span><a data-go="water" href="#water">08 ›</a></li>
+   <li><b>Noise</b><span>Inertia bases, springs, silencers, absorbent linings</span><a data-go="noise" href="#noise">09 ›</a></li>
+  </ol>
+ </div>
+</section>
+
+<!-- 03 CHILLER -->
+<section class="tab" id="chiller" role="tabpanel">
+ <div class="wrap">
+  <h2>Chiller plant room</h2>
+  <p class="lead">Tall, on an outside wall, easy to get machines in and out.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 280" role="img" aria-label="Section through chiller room: beam soffit, clear headroom 4.5 m, chiller on inertia base with springs, floor drain channel to sump, rigging hatch above">
+    <rect width="760" height="280" fill="#f8fafc" rx="8"/>
+    <rect x="80" y="30" width="600" height="22" fill="#cfd6de" stroke="#14181f"/><rect x="200" y="52" width="40" height="28" fill="#cfd6de" stroke="#14181f"/><rect x="520" y="52" width="40" height="28" fill="#cfd6de" stroke="#14181f"/>
+    <rect x="380" y="30" width="100" height="22" fill="#fff" stroke="#c8191e" stroke-dasharray="5 3" stroke-width="2"/><text x="430" y="22" font-size="12" text-anchor="middle" fill="#c8191e">rigging hatch</text>
+    <line x1="80" y1="240" x2="680" y2="240" stroke="#14181f" stroke-width="3"/>
+    <rect x="250" y="210" width="220" height="16" fill="#9aa5b1"/><g stroke="#14181f" stroke-width="2" fill="none"><path d="M265 226 l5 4 l-5 4 l5 4"/><path d="M455 226 l5 4 l-5 4 l5 4"/></g>
+    <rect x="270" y="130" width="180" height="80" rx="8" fill="#fdf0dc" stroke="#b45f06" stroke-width="2.5"/><text x="360" y="175" font-size="14" font-weight="bold" text-anchor="middle">Chiller</text>
+    <rect x="560" y="236" width="50" height="8" fill="#2f6f8f"/><rect x="620" y="240" width="40" height="30" fill="#e2f0fa" stroke="#2f6f8f"/>
+    <g stroke="#c8191e" stroke-width="2"><line x1="140" y1="80" x2="140" y2="238"/><path d="M134 90 l6 -10 l6 10M134 228 l6 10 l6 -10" fill="none"/></g>
+    <text x="150" y="165" font-size="15" font-weight="bold" fill="#c8191e">≥ 4.5 m</text><text x="150" y="182" font-size="11" class="sl">(3.6 m if &lt; 500 TR)</text>
+    <text x="360" y="262" font-size="12" text-anchor="middle" class="sl">inertia base + springs</text><text x="640" y="230" font-size="11" text-anchor="middle" class="sl">drain → sump</text>
+    <text x="90" y="16" font-size="11" class="sl">clear height measured to the beam soffit</text>
+   </svg>
+   <figcaption>Chiller room section. Schematic, not to scale.</figcaption>
+  </figure>
+  <ul class="checks">
+   <li class="ok">✓ Clear height ≥ 4.5 m under beams (≥ 500 TR) · ≥ 3.6 m smaller plants</li>
+   <li class="ok">✓ On an outside wall: ventilation, relief, future replacement</li>
+   <li class="ok">✓ Basement: removable slab hatch or service ramp for rigging</li>
+   <li class="ok">✓ Concrete plinths with epoxy-coated angle nosing · spring mounts or inertia bases</li>
+   <li class="ok">✓ Pipes supported from the floor; hangers with spring isolators elsewhere</li>
+   <li class="ok">✓ Sloped drain channels to an automatic sump pit · washing water point</li>
+   <li class="ok">✓ Two escape routes · emergency lighting with battery back-up</li>
+  </ul>
+ </div>
+</section>
+
+<!-- 04 TOWER -->
+<section class="tab" id="tower" role="tabpanel">
+ <div class="wrap">
+  <h2>Cooling towers</h2>
+  <p class="lead">Range and approach set the performance. Water losses set the make-up.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 280" role="img" aria-label="Cooling tower with hot water in at the top, cooled water out at the basin, air drawn up by the fan, and arrows for evaporation, drift, blow-down and make-up">
+    <rect width="760" height="280" fill="#f8fafc" rx="8"/>
+    <path d="M280 60 H480 L460 230 H300 Z" fill="#e2f0fa" stroke="#2f6f8f" stroke-width="2.5"/>
+    <ellipse cx="380" cy="55" rx="60" ry="10" fill="#2f6f8f"/><g stroke="#56606d" stroke-width="2"><line x1="350" y1="45" x2="410" y2="65"/><line x1="410" y1="45" x2="350" y2="65"/></g>
+    <rect x="300" y="230" width="160" height="22" fill="#8bb8d0"/>
+    <g stroke="#2f6f8f" stroke-dasharray="3 4"><line x1="320" y1="100" x2="320" y2="225"/><line x1="360" y1="100" x2="360" y2="225"/><line x1="400" y1="100" x2="400" y2="225"/><line x1="440" y1="100" x2="440" y2="225"/></g>
+    <path d="M180 95 H300" stroke="#c8191e" stroke-width="4"/><text x="60" y="90" font-size="13" font-weight="bold" fill="#c8191e">hot water in 37 °C</text>
+    <path d="M460 241 H600" stroke="#1f4e79" stroke-width="4"/><text x="606" y="246" font-size="13" font-weight="bold" fill="#1f4e79">cold out 32 °C</text>
+    <g fill="none" stroke-width="2.5"><path d="M380 40 V10" stroke="#56606d"/><path d="M500 110 q30 -20 60 -10" stroke="#b45f06"/><path d="M240 160 H295" stroke="#56606d"/><path d="M470 160 H520" stroke="#56606d"/><path d="M330 252 V272" stroke="#6b5a3a"/><path d="M180 262 H300" stroke="#1d6b3f"/></g>
+    <g font-size="12" class="sl"><text x="392" y="20">evaporation ≈ 1 %</text><text x="565" y="100">drift &lt; 0.1 %</text><text x="160" y="164">air in</text><text x="340" y="276">blow-down &lt; 0.8 %</text><text x="60" y="266">make-up</text></g>
+   </svg>
+   <figcaption>Water balance: make-up = evaporation + drift + blow-down. Temperatures are typical design values.</figcaption>
+  </figure>
+  <div class="eq">Range = T in − T out (≈ 5 K)<br>Approach = T out − T wet-bulb (smaller = better chiller efficiency)</div>
+  <ul class="kw"><li>Roof terrace: structure for wet weight</li><li>Spring rails under the tower</li><li>Drift blows away from windows and intakes</li><li>Free air on all intake sides</li><li>Access for cleaning, Legionella control</li></ul>
+ </div>
+</section>
+
+<!-- 05 SIZER -->
+<section class="tab" id="sizer" role="tabpanel">
+ <div class="wrap">
+  <h2>Tower terrace and water sizer</h2>
+  <p class="lead">Set the plant size: get the roof area and the daily make-up water.</p>
+  <div class="calc">
+   <figure class="fig" style="margin:0"><svg id="svT" viewBox="0 0 420 300" role="img" aria-label="Terrace area and water balance bars"></svg><figcaption>Terrace drawn as a square at scale; bars show losses per hour.</figcaption></figure>
+   <div>
+    <div class="box"><label for="cTR">Plant capacity <output id="oTR">1,000 TR</output></label><input type="range" id="cTR" min="100" max="5000" step="50" value="1000"></div>
+    <div class="box"><label for="cGpm">Condenser flow <output id="oGpm">3.0 gpm/TR</output></label><input type="range" id="cGpm" min="2.5" max="3.5" step="0.1" value="3"></div>
+    <div class="box"><label for="cHrs">Running hours per day <output id="oHrs">12 h</output></label><input type="range" id="cHrs" min="6" max="24" step="1" value="12"></div>
+    <div class="box"><label>Tower type</label><div class="seg" id="cDraft"><button data-v="0.085" aria-pressed="true">Mechanical</button><button data-v="0.175" aria-pressed="false">Natural</button></div></div>
+    <div class="stats" id="tStats"></div>
+    <ul class="checks" id="tChecks"></ul>
+   </div>
+  </div>
+  <p class="why">1 TR ≈ 3.517 kW. Losses taken as evaporation 1.0 %, drift 0.08 %, blow-down 0.7 % of circulation, at full load for the hours set: a conservative daily figure.</p>
+ </div>
+</section>
+
+<!-- 06 AHU -->
+<section class="tab" id="ahu" role="tabpanel">
+ <div class="wrap">
+  <h2>AHU rooms and ducts</h2>
+  <p class="lead">Fresh air far from exhaust, water kept in the room, ducts never in the escape stair.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 270" role="img" aria-label="Plan of AHU room next to chilled water shaft, intake and exhaust louvres 8 m apart, raised sill at outward door, fire damper where duct crosses a compartment wall, stair enclosure with no ducts">
+    <rect width="760" height="270" fill="#f8fafc" rx="8"/>
+    <rect x="60" y="50" width="640" height="180" fill="#fff" stroke="#14181f" stroke-width="2.5"/>
+    <rect x="80" y="70" width="180" height="140" fill="#e1f3e8" stroke="#1d6b3f" stroke-width="2"/><text x="170" y="145" font-size="13" font-weight="bold" text-anchor="middle">AHU room</text>
+    <rect x="262" y="70" width="40" height="60" fill="#e2f0fa" stroke="#2f6f8f"/><text x="282" y="104" font-size="10" text-anchor="middle">CHW</text><text x="282" y="116" font-size="10" text-anchor="middle">shaft</text>
+    <g stroke="#2f6f8f" stroke-width="5"><line x1="100" y1="50" x2="140" y2="50"/></g><g stroke="#b45f06" stroke-width="5"><line x1="560" y1="50" x2="600" y2="50"/></g>
+    <g stroke="#c8191e" stroke-width="1.5"><line x1="140" y1="32" x2="560" y2="32"/><line x1="140" y1="26" x2="140" y2="38"/><line x1="560" y1="26" x2="560" y2="38"/></g><text x="350" y="26" font-size="13" font-weight="bold" fill="#c8191e" text-anchor="middle">≥ 8 m intake ↔ exhaust</text>
+    <text x="120" y="66" font-size="10" text-anchor="middle" class="sl">intake</text><text x="580" y="66" font-size="10" text-anchor="middle" class="sl">exhaust</text>
+    <rect x="200" y="206" width="40" height="8" fill="#9aa5b1"/><path d="M200 210 a40 40 0 0 1 40 40" fill="none" stroke="#14181f"/><text x="250" y="250" font-size="11" class="sl">outward door + sill</text>
+    <path d="M260 180 H560" stroke="#56606d" stroke-width="14"/><line x1="380" y1="50" x2="380" y2="230" stroke="#14181f" stroke-width="5"/><rect x="372" y="170" width="16" height="20" fill="#c8191e"/><text x="395" y="168" font-size="11" class="sl">fire damper + sealant</text>
+    <rect x="580" y="120" width="100" height="100" fill="#fde5e5" stroke="#c8191e" stroke-width="2"/><text x="630" y="165" font-size="12" text-anchor="middle">Escape</text><text x="630" y="180" font-size="12" text-anchor="middle">stair</text><text x="630" y="210" font-size="11" text-anchor="middle" fill="#c8191e">no ducts ✗</text>
+   </svg>
+   <figcaption>AHU room planning, schematic plan.</figcaption>
+  </figure>
+  <ul class="checks">
+   <li class="ok">✓ Intake and exhaust louvres ≥ 8 m apart · rain louvre, damper, pre-filter, bird screen</li>
+   <li class="ok">✓ Door opens outward, airtight, fire-rated · raised sill against condensate floods</li>
+   <li class="ok">✓ Waterproof floor membrane + floor drain</li>
+   <li class="ok">✓ Ducts hung on their own rods, not from the false ceiling · flexible connector at the AHU</li>
+   <li class="ok">✓ Fire / smoke dampers at compartment walls · gaps sealed with intumescent sealant</li>
+   <li class="bad">✗ No supply or return ducts through escape stairs or exit enclosures</li>
+   <li class="ok">✓ CHW shaft next to the AHU room · condenser riser straight up to the roof</li>
+  </ul>
+ </div>
+</section>
+
+<!-- 07 TES -->
+<section class="tab" id="tes" role="tabpanel">
+ <div class="wrap">
+  <h2>Thermal energy storage</h2>
+  <p class="lead">Make cold at night, use it at the daytime peak.</p>
+  <figure class="fig wide">
+   <svg viewBox="0 0 760 260" role="img" aria-label="24-hour cooling load curve: without storage the chiller follows the peak; with storage a smaller chiller runs flat and the tank covers the peak">
+    <rect width="760" height="260" fill="#f8fafc" rx="8"/><g id="tesC"></g>
+   </svg>
+   <figcaption>Load shifting over one day. Red = building load, blue = smaller chiller running flat, green = charge at night, orange = tank covers the peak.</figcaption>
+  </figure>
+  <div class="sysg">
+   <div class="sys" style="--c:#1d6b3f"><h3>Peak shaving</h3><span>Chillers 20–40 % smaller · lower capital cost</span></div>
+   <div class="sys" style="--c:#2f6f8f"><h3>Night tariff</h3><span>Cheaper off-peak power · cooler night air helps the chiller</span></div>
+   <div class="sys" style="--c:#b45f06"><h3>Where</h3><span>Roof (heavy dead load) · buried (vehicle loads) · basement</span></div>
+  </div>
+  <div class="rule b">Tanks need expansion tanks, diffusers that keep the water stratified, and isolation valves. Plan with the HVAC engineer.</div>
+ </div>
+</section>
+
+<!-- 08 WATER -->
+<section class="tab" id="water" role="tabpanel">
+ <div class="wrap">
+  <h2>Cooling water quality</h2>
+  <p class="lead">Stop scale, corrosion and Legionella.</p>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Parameter</th><th>Target</th><th>Action</th></tr></thead>
+   <tbody>
+    <tr><th>Hardness as CaCO₃</th><td>≤ 50 ppm</td><td>Soften make-up · stops scale on condenser tubes</td></tr>
+    <tr><th>pH</th><td>≥ 5 (treat below)</td><td>Dose chemicals · acid water pits copper</td></tr>
+    <tr><th>Make-up source</th><td>Treated non-potable</td><td>STP effluent or rainwater · separate tank from drinking water</td></tr>
+    <tr><th>Concentration</th><td>Auto bleed-off</td><td>Blow-down &lt; 0.8 % of flow</td></tr>
+    <tr><th>Legionella</th><td>Regular disinfection</td><td>Biocide, cleaning, drift eliminators <span class="flag">Verify</span> plan</td></tr>
+   </tbody>
+  </table></div>
+  <ul class="kw"><li>Separate make-up tank</li><li>Reuse STP / rainwater</li><li>Auto bleed on conductivity</li><li>Drift away from people</li></ul>
+ </div>
+</section>
+
+<!-- 09 NOISE -->
+<section class="tab" id="noise" role="tabpanel">
+ <div class="wrap">
+  <h2>Noise and vibration</h2>
+  <p class="lead">Isolate the machine, absorb the room, smooth the duct.</p>
+  <div class="sysg">
+   <div class="sys" style="--c:#b45f06"><h3>1 · Inertia bases</h3><span>Chillers, pumps, big fans on concrete-filled bases + open springs</span></div>
+   <div class="sys" style="--c:#2f6f8f"><h3>2 · Absorbent linings</h3><span>Mineral wool behind perforated metal on plant room walls and ceiling</span></div>
+   <div class="sys" style="--c:#1d6b3f"><h3>3 · Smooth ducts</h3><span>Radius bends with turning vanes · no sudden transitions · silencers at AHU outlets</span></div>
+   <div class="sys" style="--c:#6b4c9a"><h3>4 · Flexible joints</h3><span>Canvas duct connectors · rubber pipe bellows · spring hangers</span></div>
+  </div>
+  <p class="why">Noise at the boundary must meet QCVN 26:2010/BTNMT <span class="flag">Verify</span> limits for the zone.</p>
+ </div>
+</section>
+
+<!-- 10 CODES -->
+<section class="tab" id="codes" role="tabpanel">
+ <div class="wrap">
+  <h2>Codes and sources</h2>
+  <p class="lead">Vietnamese codes for HVAC design and the rules this page uses.</p>
+  <div class="scroll"><table class="ct">
+   <thead><tr><th>Code</th><th>Covers</th><th>Status</th></tr></thead>
+   <tbody>
+    <tr><th>TCVN 5687:2024</th><td>Ventilation and air conditioning: design</td><td><span class="flag ok">Current</span></td></tr>
+    <tr><th>QCVN 06:2022/BXD + Amd. 1:2023</th><td>Fire safety: dampers, ducts, plant rooms</td><td><span class="flag ok">Current</span></td></tr>
+    <tr><th>QCVN 09:2017/BXD</th><td>Energy efficiency (chiller COP, plant)</td><td><span class="flag">Verify</span> for a newer edition</td></tr>
+    <tr><th>QCVN 26:2010/BTNMT</th><td>Environmental noise</td><td><span class="flag">Verify</span></td></tr>
+    <tr><th>ASHRAE 188 · CTI guidelines</th><td>Legionella, cooling tower practice (reference)</td><td>Foreign</td></tr>
+   </tbody>
+  </table></div>
+  <p class="src">Source: owner's HVAC design considerations brief. Items marked <span class="flag">Verify</span> are not yet checked against the official text.</p>
+  <p class="why">More: <a href="../hvac_vrv/">VRV systems</a> · <a href="../m_hvac_design/">HVAC design</a> · <a href="../m_prevent_smoke/">Smoke control</a> · <a href="../mep-services/">M&amp;E overview</a>.</p>
+ </div>
+</section>
+
+<!-- 11 QUIZ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="wrap">
+  <h2>Self-test</h2>
+  <p class="lead">Six quick questions on plant space and water.</p>
+  <div class="quiz">
+   <div class="cap" id="qCount">Question 1 of 6</div>
+   <div class="q" id="qText"></div>
+   <div id="qOpts"></div>
+   <div id="qFeedback"></div>
+   <button type="button" id="qNext" hidden>Next question</button>
+  </div>
+ </div>
+</section>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap"><p style="margin:0"><b>Sources.</b> HVAC design considerations (owner's brief), TCVN 5687:2024, QCVN 06:2022/BXD. Items marked <span class="flag">Verify</span> are not yet checked against the official text.</p></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const stat=(l,v)=>`<div class="st"><small>${l}</small><strong>${v}</strong></div>`;
+const chk=(ul,list)=>{$(ul).innerHTML=list.map(([t,x])=>`<li class="${t}">${t==='ok'?'✓':t==='bad'?'✗':'!'} ${x}</li>`).join('')};
+
+const NAMES=[...document.querySelectorAll('nav.tabs button')].map(b=>b.dataset.tab);
+function show(id){if(!NAMES.includes(id))id=NAMES[0];document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector('nav.tabs button[data-tab="'+a.dataset.go+'"]');if(t){t.click();const s=$(a.dataset.go);const h=s.querySelector('.apchead')||s;scrollTo({top:h.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})}}));
+const tt=$('toTop');addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+
+
+/* TES curve */
+(function(){const L=[30,28,27,26,26,28,40,55,70,82,90,96,100,100,98,95,90,80,65,55,45,40,35,32];const X=h=>60+h*28,Y=v=>220-v*1.7;let s='';
+ s+=`<line x1="60" y1="220" x2="732" y2="220" stroke="#14181f"/><line x1="60" y1="40" x2="60" y2="220" stroke="#14181f"/>`;
+ const C=70;s+=`<rect x="${X(0)}" y="${Y(C)}" width="${X(7)-X(0)}" height="${220-Y(C)}" fill="#c9ead5"/><rect x="${X(21)}" y="${Y(C)}" width="${X(24)-X(21)}" height="${220-Y(C)}" fill="#c9ead5"/>`;
+ let pk='M'+X(9)+' '+Y(C);for(let h=9;h<=17;h++)pk+=` L${X(h)} ${Y(Math.max(C,L[h]))}`;pk+=` L${X(17)} ${Y(C)}Z`;s+=`<path d="${pk}" fill="#f9d9a8"/>`;
+ s+=`<polyline points="${L.map((v,h)=>X(h)+','+Y(v)).join(' ')}" fill="none" stroke="#c8191e" stroke-width="3"/><line x1="60" y1="${Y(C)}" x2="732" y2="${Y(C)}" stroke="#2f6f8f" stroke-width="3" stroke-dasharray="7 4"/><line x1="60" y1="${Y(100)}" x2="732" y2="${Y(100)}" stroke="#c8191e" stroke-dasharray="2 4"/>`;
+ for(let h=0;h<=24;h+=6)s+=`<text x="${X(h)}" y="238" font-size="11" text-anchor="middle" class="sl">${h}:00</text>`;
+ s+=`<g font-size="12" class="sl"><text x="${X(12)}" y="${Y(100)-8}" text-anchor="middle">peak without storage = 100 %</text><text x="${X(1)}" y="${Y(C)-8}">chiller with storage ≈ 70 %</text><text x="${X(12.6)}" y="${Y(80)}" text-anchor="middle">tank</text><text x="${X(2.5)}" y="${Y(45)}" text-anchor="middle">charge</text></g>`;
+ $('tesC').innerHTML=s})();
+/* tower sizer */
+let fac=0.085;
+function tw(){const tr=+$('cTR').value,g=+$('cGpm').value,hr=+$('cHrs').value;
+ $('oTR').textContent=f0(tr)+' TR';$('oGpm').textContent=g.toFixed(1)+' gpm/TR';$('oHrs').textContent=hr+' h';
+ const m3h=tr*g*0.2271,ev=m3h*0.01,dr=m3h*0.0008,bd=m3h*0.007,mu=ev+dr+bd,A=tr*fac;
+ $('tStats').innerHTML=stat('Terrace',f0(A)+' m²')+stat('Cooling',f0(tr*3.517)+' kW')+stat('Circulation',f0(m3h)+' m³/h')+stat('Make-up',mu.toFixed(1)+' m³/h')+stat('Per day',f0(mu*hr)+' m³')+stat('Tank (1 day)',f0(mu*hr)+' m³');
+ chk('tChecks',[tr>=500?['wn','≥ 500 TR: chiller room clear height ≥ 4.5 m']:['ok','&lt; 500 TR: chiller room clear height ≥ 3.6 m'],['ok',`Roof structure for wet towers over ≈ ${f0(A)} m²`],['ok','Make-up from treated non-potable water (STP / rain)'],fac>0.1?['wn','Natural draft: about twice the area; rare in buildings']:['ok','Mechanical draft: fans + spring rails']]);
+ const side=Math.sqrt(A),sc=Math.min(180/side,6);let s='<rect width="420" height="300" fill="#fbfcfd"/>';
+ s+=`<rect x="20" y="40" width="${side*sc}" height="${side*sc}" fill="#e2f0fa" stroke="#2f6f8f" stroke-width="2"/><text x="20" y="30" font-size="13" font-weight="bold">${f0(A)} m² ≈ ${side.toFixed(0)} × ${side.toFixed(0)} m</text>`;
+ const B=[['Evap.',ev,'#2f6f8f'],['Drift',dr,'#b45f06'],['Blow-down',bd,'#6b5a3a'],['Make-up',mu,'#1d6b3f']],mx=mu;
+ B.forEach(([n,v,c],i)=>{const y=60+i*50,w=Math.max(2,v/mx*110);s+=`<text x="240" y="${y}" font-size="12" class="sl">${n}</text><rect x="240" y="${y+6}" width="${w}" height="18" fill="${c}"/><text x="${246+w}" y="${y+20}" font-size="12" class="sl">${v.toFixed(1)} m³/h</text>`});
+ $('svT').innerHTML=s}
+['cTR','cGpm','cHrs'].forEach(i=>$(i).addEventListener('input',tw));
+$('cDraft').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('cDraft').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));fac=+b.dataset.v;tw()});tw();
+const QA=[
+ {q:'Minimum clear height under beams for a chiller plant of 500 TR or more?',o:['3.0 m','3.6 m','4.0 m','4.5 m'],a:3,x:'4.5 m for ≥ 500 TR; 3.6 m for smaller plants.'},
+ {q:'Separation between outdoor air intake and exhaust louvres?',o:['≥ 3 m','≥ 5 m','≥ 8 m','≥ 12 m'],a:2,x:'At least 8 m so exhaust is not drawn back in.'},
+ {q:'Blow-down should stay below…',o:['0.1 %','0.8 %','1.5 %','3 %'],a:1,x:'Below 0.8 % of circulation; drift below 0.1 %, evaporation about 1 %.'},
+ {q:'Terrace area for a mechanical-draft tower?',o:['0.01–0.03 m²/TR','0.07–0.10 m²/TR','0.3–0.5 m²/TR','1 m²/TR'],a:1,x:'0.07–0.10 m²/TR; natural draft needs 0.15–0.20.'},
+ {q:'Main benefit of thermal energy storage?',o:['No cooling tower needed','Smaller chillers and off-peak power','No fire dampers needed','Ducts may cross stairs'],a:1,x:'It shaves the daytime peak, so chillers can be 20–40 % smaller.'},
+ {q:'Can a supply duct pass through an escape stair?',o:['Yes, with a damper','Yes, if insulated','No, never','Only in basements'],a:2,x:'Ducts serving floors must never run through escape stairs or exit enclosures.'}
+];
+let cur=0,score=0;
+function renderQ(){const q=QA[cur];$('qCount').textContent=`Question ${cur+1} of ${QA.length}`;$('qText').textContent=q.q;$('qFeedback').innerHTML='';$('qNext').hidden=true;
+ $('qOpts').innerHTML=q.o.map((t,i)=>`<button type="button" class="opt" data-i="${i}">${t}</button>`).join('')}
+$('qOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.i,q=QA[cur];
+ $('qOpts').querySelectorAll('button').forEach((x,j)=>{x.disabled=true;if(j===q.a)x.classList.add('right')});
+ if(i!==q.a)b.classList.add('wrong');else score++;
+ $('qFeedback').innerHTML=`<div class="fb"><b>${i===q.a?'Correct.':'Not quite.'}</b> ${q.x}</div>`;
+ $('qNext').textContent=cur<QA.length-1?'Next question':'See score';$('qNext').hidden=false});
+$('qNext').addEventListener('click',()=>{if(cur===-1){cur=0;score=0;renderQ();return}
+ if(cur<QA.length-1){cur++;renderQ();return}
+ $('qCount').textContent='Done';$('qText').textContent=`Score: ${score} / ${QA.length}`;$('qOpts').innerHTML='';$('qFeedback').innerHTML='<div class="fb">Review the tabs above, then try again.</div>';$('qNext').textContent='Restart';cur=-1});
+renderQ();
+
+show(location.hash.slice(1)||NAMES[0]);
+
+}
+</script>
+<script>function SWR(){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}})}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).catch(()=>{});SWR()</script>
+<script>/* open the first (most general) tab when no section is named in the link */
+(function(){var b=document.querySelector('nav.tabs button');if(b&&!window.__apcH0&&b.getAttribute('aria-selected')!=='true')b.click();if(!window.__apcH0&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}})()</script>
+<script src="../apc-nav.js"></script>
+</body>
+</html>
