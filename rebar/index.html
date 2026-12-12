@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rebar detailing in RC frames: stirrups, laps and joints</title>
+<link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#c8191e"><link rel="icon" href="../icon-192.png"><link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+/* One page, 12 short tabs, general to detailed. Same base styles as civil-engineering/ and flat-slab/. */
+:root{color-scheme:light;--bg:#ffffff;--paper:#f6f8fa;--ink:#14181f;--mute:#56606d;--line:#d5dbe2;--red:#c8191e;--blue:#0469a8;--bluebg:#e2f0fa}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;width:100%;background:var(--bg);color:var(--ink);font:23px/1.55 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,3.4vw,51px)}h2{font-size:34px}
+p{margin:0 0 14px}a{color:var(--blue)}
+.wrap{width:100%;padding:0 clamp(16px,3vw,48px)}
+header{border-bottom:6px solid var(--red);padding:28px 0 22px;background:var(--paper)}
+header p{color:var(--mute);margin:10px 0 14px;max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:4px 14px;font-size:18px}
+nav.tabs{display:flex;flex-wrap:wrap}nav.tabs button{cursor:pointer}
+section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
+section.tab h2{margin-bottom:6px}
+.lead{max-width:80ch;color:var(--mute)}
+iframe.doc{display:block;width:100%;height:80vh;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#f8f9fa}
+p.src{font-size:.7em;font-style:italic;color:var(--mute);margin-top:10px}
+.flag{display:inline-block;font-size:14px;font-weight:bold;background:#fdf0dc;color:#b45f06;border-radius:4px;padding:0 6px;margin-left:4px}
+footer{border-top:1px solid var(--line);background:var(--paper);padding:20px 0;font-size:17px;color:var(--mute)}
+.toTop{position:fixed;right:clamp(12px,3vw,32px);bottom:clamp(12px,3vw,32px);z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:bold 16px Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.toTop.on{opacity:1;pointer-events:auto}.toTop b{font-size:28px;line-height:1}
+@media(max-width:600px){body{font-size:19px}h2{font-size:26px}}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:6px 0 8px}
+.k{border:2px solid var(--line);border-top:6px solid var(--red);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.k b{display:block;font-size:30px;line-height:1.1}.k span{display:block;font-size:17px}.k i{display:block;font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:14px}
+.fig{margin:0;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fbfcfd}.fig svg{width:100%;height:auto;display:block}
+.sl{font:600 14px Arial,sans-serif;fill:#14181f}
+figcaption,p.cap{font-size:.7em;font-style:italic;color:var(--mute);margin-top:6px}
+.pflow{list-style:none;counter-reset:f;margin:0;padding:0;display:grid;gap:10px}
+.pflow li{counter-increment:f;display:grid;grid-template-columns:44px 1fr auto;column-gap:12px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:17px;color:var(--mute);background:var(--bg)}
+.pflow li::before{content:counter(f,decimal-leading-zero);grid-row:span 2;width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;font:800 16px Arial;display:flex;align-items:center;justify-content:center}
+.pflow li b{color:var(--ink);font-size:19px;grid-column:2}.pflow li span{grid-column:2}.pflow li a{grid-column:3;grid-row:1/span 2;white-space:nowrap}.pflow li a{cursor:pointer;font-weight:700;margin-left:6px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px;background:var(--paper)}
+.box label{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:700;font-size:17px}
+.box input[type=range]{width:100%;accent-color:var(--blue)}.box select{font:inherit;font-size:17px;width:100%;padding:6px;margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+button.chip{cursor:pointer;font:700 15px Arial,sans-serif;color:var(--ink)}button.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}button.chip.sm{font-size:13px;padding:2px 10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.st{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}.st small{display:block;font-size:14px;color:var(--mute)}.st strong{font-size:24px;color:var(--blue)}
+ul.checks{list-style:none;padding:0;margin:12px 0 0;font-size:17px}ul.checks li{padding:7px 10px;border-radius:8px;margin-bottom:6px}
+ul.checks li.ok{background:#e1f3e8;color:#1d6b3f}ul.checks li.bad{background:#fde5e5;color:#c8191e}ul.checks li.wn{background:#fdf0dc;color:#b45f06}
+@media(max-width:800px){.two{grid-template-columns:1fr}.k b{font-size:24px}}
+section.tab{padding-left:clamp(12px,3vw,48px);padding-right:clamp(12px,3vw,48px)}section.tab .wrap{padding:0}
+.fig.wide svg{max-width:760px;margin:0 auto}
+@media(max-width:600px){.k{padding:8px 10px}.k b{font-size:20px}.k span{font-size:14px}.pflow li{padding:8px 10px;font-size:15px}.pflow li b{font-size:16px}.pflow li::before{width:34px;height:34px;font-size:13px}.pflow li{grid-template-columns:34px 1fr auto}.box label{font-size:15px}.st strong{font-size:19px}}
+.scroll{overflow-x:auto;margin:12px 0}
+table.ct{width:100%;border-collapse:collapse;font-size:17px;background:var(--bg);text-align:left}
+table.ct th,table.ct td{border:1px solid var(--line);padding:8px 10px;vertical-align:top}
+table.ct th{background:var(--paper)}
+table.ct tbody th{background:var(--bg);white-space:nowrap}
+.kw{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}
+.kw li{border-left:5px solid var(--blue);background:var(--bg);border-radius:0 8px 8px 0;padding:6px 10px;font-size:17px}
+.kw li b{display:block;color:var(--ink)}.kw li span{color:var(--mute)}
+.kw li.r{border-left-color:var(--red)}
+.flag.ok{background:#e1f3e8;color:#1d6b3f}
+p.why{margin-top:8px}
+@media(max-width:600px){table.ct{font-size:14px}.kw li{font-size:15px}}
+</style>
+<style id="apc-tabs">
+/* Site-wide menu: all tabs visible at once, uppercase, bold, numbered, easy to tap */
+nav.tabs{position:static;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;overflow:visible;padding:14px clamp(12px,3vw,48px);border-bottom:2px solid var(--line);counter-reset:tb;background:var(--paper,var(--bg))}
+nav.tabs button{counter-increment:tb;display:flex;align-items:center;gap:8px;text-align:left;font:800 15px/1.25 Arial,Helvetica,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-left:6px solid var(--blue,#2f6f8f);border-radius:10px;padding:12px 12px;min-height:54px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06);transition:background .15s,transform .1s}
+nav.tabs button::before{content:counter(tb,decimal-leading-zero);flex:none;font-size:13px;font-weight:800;color:var(--mute);min-width:22px}
+nav.tabs button:hover{background:var(--bluebg,#e2f0fa);transform:translateY(-1px)}
+nav.tabs button[aria-selected=true]{background:var(--red,#c0392b);border-color:var(--red,#c0392b);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+nav.tabs button[aria-selected=true]::before{color:#fff}
+nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
+@media(max-width:600px){nav.tabs{grid-template-columns:1fr 1fr;gap:6px;padding:10px 10px}nav.tabs button{font-size:13px;padding:10px 8px;min-height:52px;border-left-width:5px}nav.tabs button::before{font-size:11px;min-width:18px}}
+<style>
+/* page extras (same as mep-services/) */
+:root{--amber:#b45f06;--amberbg:#fdf0dc;--ok:#1d6b3f;--okbg:#e1f3e8;--redbg:#fde5e5}
+.sysg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin-top:12px}
+.sys{display:flex;flex-direction:column;gap:6px;border:2px solid var(--line);border-top:6px solid var(--c,var(--blue));border-radius:10px;padding:12px 14px;background:var(--bg)}
+.sys h3{font-size:19px;margin:0;text-transform:uppercase;letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.sys h3 svg{width:30px;height:30px;flex:none}
+.sys span{font-size:16px;color:var(--mute)}
+.sys .pg{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.sys .pg a{font:700 14px Arial,sans-serif;padding:6px 10px;border-radius:8px;background:var(--paper);border:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:36px;display:inline-flex;align-items:center}
+.sys .pg a:hover{border-color:var(--c,var(--blue));color:var(--c,var(--blue))}
+.rule{border-left:6px solid var(--red);background:var(--redbg);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0;font-size:18px}
+.rule.a{border-left-color:var(--amber);background:var(--amberbg)}.rule.b{border-left-color:var(--blue);background:var(--bluebg)}
+.calc{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:12px}
+@media(max-width:900px){.calc{grid-template-columns:1fr}}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.seg button{flex:1 1 auto;font:700 15px Arial,sans-serif;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:bold;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.mid{background:var(--amberbg);color:var(--amber)}.pill.bad{background:var(--redbg);color:var(--red)}
+.pipe{display:inline-block;width:34px;height:10px;border-radius:5px;vertical-align:middle;margin-right:6px}
+.quiz{max-width:850px}
+.q{font-size:22px;font-weight:bold;margin:6px 0 12px}
+.opt{display:block;width:100%;text-align:left;font:18px Arial,sans-serif;padding:12px 16px;margin:8px 0;min-height:48px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--redbg)}
+.fb{margin-top:10px;padding:12px;border-radius:8px;background:var(--paper);font-size:17px}
+#qNext{font:700 17px Arial,sans-serif;min-height:48px;padding:8px 18px;border:0;border-radius:8px;background:var(--ink);color:#fff;cursor:pointer;margin-top:12px}
+@media(max-width:600px){.fig.wide{overflow-x:auto}.fig.wide svg{min-width:640px;max-width:none}.sys h3{font-size:16px}.sys span{font-size:14px}.rule{font-size:15px}.q{font-size:18px}.opt{font-size:16px}}
+</style>
+<script>window.__apcH0=location.hash</script>
+<link rel="stylesheet" href="../apc.css">
+<style>
+/* rebar page extras */
+.eq{font:700 18px/1.5 "Courier New",monospace;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0;overflow-x:auto}@media(max-width:600px){.eq{font-size:15px}}
+.svgfoot{font-size:.7em}
+.cmp td:nth-child(2){color:var(--ink)}
+.hl{background:#fff7e0}
+@media(max-width:600px){.fig.wide2{overflow-x:auto}.fig.wide2 svg{min-width:560px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <h1>Rebar detailing in RC frames: stirrups, laps and joints</h1>
+  <p>Where to put dense stirrups, how long laps must be and where they are banned: footings and plinth beams, open ground-storey (stilt) columns, beams, columns and beam-column joints.</p>
+  <div class="chips"><span class="chip">Joint stirrups ≤ 75 mm</span><span class="chip">Lap ≥ 40Φ and ≥ 500 mm</span><span class="chip">No lap within 2h of a column</span><span class="chip">135° hooks · 10Φ tail</span><span class="chip">TCVN 5574:2018 · TCVN 9386:2012</span></div>
+  <p class="sib">Series index: <a href="../guidelines/" target="_blank" rel="noopener noreferrer">Project execution guidelines</a>. Parent page: <a href="../structure-components/" target="_blank" rel="noopener noreferrer">Structural components</a>. Sister pages: <a href="../foundation/" target="_blank" rel="noopener noreferrer">Foundation design</a>, <a href="../isolated-footing/#detailing" target="_blank" rel="noopener noreferrer">Isolated footing · rebar detailing</a>, <a href="../flat-slab/" target="_blank" rel="noopener noreferrer">Flat slab design</a>, <a href="../civil-engineering/" target="_blank" rel="noopener noreferrer">Civil engineering</a>.</p>
+ </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+ <button role="tab" data-tab="overview" aria-selected="true">Overview and key numbers</button>
+ <button role="tab" data-tab="process" aria-selected="false">Detailing procedure</button>
+ <button role="tab" data-tab="footing" aria-selected="false">Footings and plinth beams</button>
+ <button role="tab" data-tab="stilt" aria-selected="false">Stilt columns (open ground storey)</button>
+ <button role="tab" data-tab="beams" aria-selected="false">Beams</button>
+ <button role="tab" data-tab="columns" aria-selected="false">Columns</button>
+ <button role="tab" data-tab="laps" aria-selected="false">Lap splices</button>
+ <button role="tab" data-tab="joints" aria-selected="false">Beam-column joints</button>
+ <button role="tab" data-tab="calc" aria-selected="false">Stirrup and lap calculator</button>
+ <button role="tab" data-tab="inspect" aria-selected="false">Site check before pouring</button>
+ <button role="tab" data-tab="codes" aria-selected="false">Codes and comparison</button>
+ <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
+</nav>
+
+<!-- 01 OVERVIEW -->
+<section class="tab on" id="overview" role="tabpanel">
+ <div class="wrap">
+  <h2>Overview and key numbers</h2>
+  <p class="lead">Stirrups stop shear cracks and hold the concrete core together in an earthquake. Put them dense where forces peak: column ends, joints, laps and stilt columns.</p>
+  <div class="kgrid">
+   <div class="k"><b>≤ 75 mm</b><span>Joint stirrups</span><i>600 mm each side of the joint</i></div>
+   <div class="k"><b>≤ 75 mm</b><span>Stilt column</span><i>full height + 500 mm</i></div>
+   <div class="k"><b>≤ 100 mm</b><span>Column base</span><i>≥ 300 mm into the footing</i></div>
+   <div class="k"><b>≤ 150 mm</b><span>Lap zone</span><i>whole lap length</i></div>
+   <div class="k"><b>≥ 500 mm</b><span>Lap length</span><i>Φ10 · grows with Φ</i></div>
+   <div class="k"><b>≥ 2h</b><span>Lap from column face</span><i>never lap in a joint</i></div>
+  </div>
+  <div class="two">
+   <figure class="fig">
+    <svg viewBox="0 0 540 360" role="img" aria-label="Frame with dense stirrup zones at column base and beam-column joint">
+     <rect width="540" height="360" fill="#f8fafc" rx="8"/>
+     <rect x="20" y="270" width="500" height="80" fill="#e2f0fa" opacity=".6"/>
+     <line x1="20" y1="270" x2="520" y2="270" stroke="#1d6b3f" stroke-width="2"/>
+     <text x="30" y="262" font-size="12" fill="#1d6b3f">Ground level</text>
+     <polygon points="60,340 60,300 100,280 180,280 220,300 220,340" fill="#dfe7ef" stroke="#14181f" stroke-width="1.5"/>
+     <polygon points="320,340 320,300 360,280 440,280 480,300 480,340" fill="#dfe7ef" stroke="#14181f" stroke-width="1.5"/>
+     <rect x="50" y="220" width="440" height="25" fill="#0469a8" stroke="#14181f" stroke-width="2"/>
+     <text x="270" y="237" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">PLINTH BEAM</text>
+     <rect x="120" y="50" width="40" height="230" fill="#fff" stroke="#14181f" stroke-width="1.5"/>
+     <rect x="380" y="50" width="40" height="230" fill="#fff" stroke="#14181f" stroke-width="1.5"/>
+     <rect x="30" y="25" width="480" height="25" fill="#0469a8" stroke="#14181f" stroke-width="2"/>
+     <text x="270" y="42" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">FIRST-FLOOR BEAM AND SLAB</text>
+     <g stroke="#c8191e" stroke-width="1.5"><line x1="120" y1="210" x2="160" y2="210"/><line x1="120" y1="225" x2="160" y2="225"/><line x1="120" y1="240" x2="160" y2="240"/><line x1="120" y1="255" x2="160" y2="255"/><line x1="120" y1="270" x2="160" y2="270"/><line x1="120" y1="285" x2="160" y2="285"/><line x1="120" y1="300" x2="160" y2="300"/><line x1="120" y1="315" x2="160" y2="315"/></g>
+     <text x="168" y="302" font-size="12" fill="#c8191e" font-weight="bold">≤ 100 mm · ≥ 300 mm into footing</text>
+     <g stroke="#c8191e" stroke-width="1.5"><line x1="120" y1="56" x2="160" y2="56"/><line x1="120" y1="66" x2="160" y2="66"/><line x1="120" y1="76" x2="160" y2="76"/><line x1="120" y1="86" x2="160" y2="86"/></g>
+     <text x="168" y="78" font-size="12" fill="#c8191e" font-weight="bold">Joint zone ≤ 75 mm</text>
+    </svg>
+    <figcaption>Red lines: dense stirrup zones. They sit where shear and bending peak.</figcaption>
+   </figure>
+   <div>
+    <h3>Maximum stirrup spacing</h3>
+    <div class="scroll"><table class="ct">
+     <thead><tr><th>Location</th><th>Max spacing</th><th>Note</th></tr></thead>
+     <tbody>
+      <tr><th>Beam, normal zone</th><td><b>300 mm</b></td><td>≤ 2/3 h when h &lt; 450 mm</td></tr>
+      <tr><th>Column, normal zone</th><td><b>200 mm</b></td><td>≤ least side, ≤ 16Φ</td></tr>
+      <tr><th>Lap zone</th><td><b>150 mm</b></td><td>whole lap length</td></tr>
+      <tr><th>Column base</th><td><b>100 mm</b></td><td>≥ 300 mm into footing, ≥ 500 mm above plinth beam</td></tr>
+      <tr><th>Stilt column</th><td><b>75 mm</b></td><td>full height + 500 mm each end</td></tr>
+      <tr><th>Beam-column joint</th><td><b>75 mm</b></td><td>≥ 600 mm from the joint face</td></tr>
+     </tbody>
+    </table></div>
+    <p class="why">Source: owner's brief "Steel Rods in RCC Design" (IS 13920 practice). TCVN 9386:2012 values are in <a href="#codes" data-go="codes">Codes and comparison</a>. <span class="flag">Verify</span> against the project's structural design before use.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 02 PROCESS -->
+<section class="tab" id="process" role="tabpanel">
+ <div class="wrap">
+  <h2>Detailing procedure</h2>
+  <p class="lead">Eight steps from member size to site sign-off. Each step links to its tab.</p>
+  <ol class="pflow">
+   <li><b>Check member size</b><span>beam b ≥ 200 · column side ≥ 200 · long/short ≤ 2.5</span><a data-go="beams" href="#beams">Beams →</a></li>
+   <li><b>Main bars</b><span>beam 2 top + 2 bottom Φ ≥ 10 · column 4 corners Φ ≥ 12</span><a data-go="columns" href="#columns">Columns →</a></li>
+   <li><b>Normal stirrups</b><span>beam ≤ 300 · column ≤ min(a, 16Φ, 200)</span><a data-go="calc" href="#calc">Calculator →</a></li>
+   <li><b>Dense zones</b><span>column base 100 · joints 75 · stilt 75</span><a data-go="joints" href="#joints">Joints →</a></li>
+   <li><b>Plinth beam?</b><span>footing deeper than 1.5 m, or stilt storey → yes</span><a data-go="footing" href="#footing">Footings →</a></li>
+   <li><b>Laps</b><span>≥ 40Φ and ≥ 500 · ≥ 2h from column · 50 % staggered</span><a data-go="laps" href="#laps">Laps →</a></li>
+   <li><b>Anchorage at edge columns</b><span>bend top bars down, bottom bars up, ≥ 500 mm</span><a data-go="joints" href="#joints">Joints →</a></li>
+   <li><b>Site check and sign-off</b><span>cover, hooks, spacing, laps before the pour</span><a data-go="inspect" href="#inspect">Checklist →</a></li>
+  </ol>
+ </div>
+</section>
+
+<!-- 03 FOOTING -->
+<section class="tab" id="footing" role="tabpanel">
+ <div class="wrap">
+  <h2>Footings and plinth beams</h2>
+  <p class="lead">Footing depth decides whether a plinth beam is required. Either way, the column base gets stirrups at 100 mm.</p>
+  <div class="two">
+   <figure class="fig">
+    <svg viewBox="0 0 540 330" role="img" aria-label="Shallow footing without plinth beam and deep footing with plinth beam">
+     <rect width="540" height="330" fill="#f8fafc" rx="8"/>
+     <g transform="translate(10,10)">
+      <text x="120" y="20" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d6b3f">a · Shallow: Df &lt; 1.5 m</text>
+      <rect x="60" y="90" width="120" height="90" fill="#fdf0dc" stroke="#b45f06" stroke-dasharray="2 2"/>
+      <text x="120" y="140" text-anchor="middle" font-size="11" fill="#b45f06">Wall</text>
+      <rect x="35" y="40" width="25" height="180" fill="#fff" stroke="#14181f" stroke-width="1.5"/>
+      <rect x="180" y="40" width="25" height="180" fill="#fff" stroke="#14181f" stroke-width="1.5"/>
+      <rect x="20" y="30" width="200" height="15" fill="#0469a8"/>
+      <polygon points="15,250 15,220 35,210 60,210 80,220 80,250" fill="#dfe7ef" stroke="#14181f"/>
+      <polygon points="160,250 160,220 180,210 205,210 225,220 225,250" fill="#dfe7ef" stroke="#14181f"/>
+      <line x1="20" y1="180" x2="220" y2="180" stroke="#1d6b3f" stroke-width="2"/>
+      <text x="120" y="200" text-anchor="middle" font-size="11" fill="#1d6b3f" font-weight="bold">No plinth beam · beams at 1st floor</text>
+      <text x="120" y="272" text-anchor="middle" font-size="11" fill="#c8191e">Stirrups ≤ 100 mm, ≥ 300 mm into footing</text>
+     </g>
+     <g transform="translate(280,10)">
+      <text x="120" y="20" text-anchor="middle" font-size="13" font-weight="bold" fill="#c8191e">b · Deep: Df ≥ 1.5 m</text>
+      <rect x="35" y="40" width="25" height="230" fill="#fff" stroke="#14181f" stroke-width="1.5"/>
+      <rect x="180" y="40" width="25" height="230" fill="#fff" stroke="#14181f" stroke-width="1.5"/>
+      <rect x="20" y="160" width="200" height="20" fill="#c8191e"/>
+      <text x="120" y="174" text-anchor="middle" font-size="11" fill="#fff" font-weight="bold">PLINTH BEAM REQUIRED</text>
+      <polygon points="15,300 15,270 35,260 60,260 80,270 80,300" fill="#dfe7ef" stroke="#14181f"/>
+      <polygon points="160,300 160,270 180,260 205,260 225,270 225,300" fill="#dfe7ef" stroke="#14181f"/>
+      <text x="120" y="212" text-anchor="middle" font-size="11" fill="#c8191e">100 mm stirrups: ≥ 300 mm into footing</text>
+      <text x="120" y="228" text-anchor="middle" font-size="11" fill="#c8191e">and ≥ 500 mm above plinth beam</text>
+     </g>
+    </svg>
+    <figcaption>Df = footing depth below ground. "Shallow" also means Df below half the ground-storey height.</figcaption>
+   </figure>
+   <div>
+    <ul class="kw">
+     <li><b>Shallow (Df &lt; 1.5 m or &lt; ½ storey height)</b><span>plinth beam optional · main beams at 1st floor · column stirrups ≤ 100 mm from footing to 1st-floor joint</span></li>
+     <li class="r"><b>Deep (Df ≥ 1.5 m)</b><span>plinth beam at ground level required · ties all column bases · stops buckling of the buried column</span></li>
+     <li><b>100 mm zone: down</b><span>≥ 300 mm into the footing from its top face</span></li>
+     <li><b>100 mm zone: up</b><span>≥ 500 mm above the top of the plinth beam</span></li>
+     <li><b>Footing bars and cover</b><span>see <a href="../isolated-footing/#detailing" target="_blank" rel="noopener noreferrer">Isolated footing · rebar detailing ↗</a></span></li>
+    </ul>
+    <p class="why">Source: owner's brief. The 1.5 m limit is practice, not a TCVN clause. <span class="flag">Verify</span></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 04 STILT -->
+<section class="tab" id="stilt" role="tabpanel">
+ <div class="wrap">
+  <h2>Stilt columns (open ground storey)</h2>
+  <p class="lead">A ground floor left open for parking or a lobby is a soft storey: stiff floors above, bare columns below. It is where RC buildings most often collapse in earthquakes.</p>
+  <div class="two">
+   <figure class="fig">
+    <svg viewBox="0 0 540 330" role="img" aria-label="Stilt column with dense stirrups over full height and building with open ground storey">
+     <rect width="540" height="330" fill="#f8fafc" rx="8"/>
+     <g transform="translate(320,30)">
+      <rect x="0" y="0" width="180" height="150" fill="#fdf0dc" stroke="#14181f" stroke-width="2"/>
+      <g fill="#56606d"><rect x="20" y="20" width="20" height="20"/><rect x="60" y="20" width="20" height="20"/><rect x="100" y="20" width="20" height="20"/><rect x="140" y="20" width="20" height="20"/><rect x="20" y="60" width="20" height="20"/><rect x="60" y="60" width="20" height="20"/><rect x="100" y="60" width="20" height="20"/><rect x="140" y="60" width="20" height="20"/></g>
+      <text x="90" y="112" text-anchor="middle" font-size="12" font-weight="bold">Stiff floors with walls</text>
+      <g stroke="#14181f" stroke-width="4"><line x1="20" y1="150" x2="20" y2="200"/><line x1="60" y1="150" x2="60" y2="200"/><line x1="120" y1="150" x2="120" y2="200"/><line x1="160" y1="150" x2="160" y2="200"/></g>
+      <text x="90" y="180" text-anchor="middle" font-size="12" fill="#c8191e" font-weight="bold">Soft storey</text>
+      <line x1="0" y1="200" x2="180" y2="200" stroke="#1d6b3f" stroke-width="2"/>
+     </g>
+     <g transform="translate(30,20)">
+      <rect x="0" y="0" width="240" height="25" fill="#0469a8"/>
+      <rect x="0" y="200" width="240" height="20" fill="#0469a8"/>
+      <text x="120" y="215" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">PLINTH BEAM REQUIRED</text>
+      <rect x="90" y="25" width="50" height="175" fill="#fff" stroke="#14181f" stroke-width="2"/>
+      <g stroke="#c8191e" stroke-width="1.5"><line x1="90" y1="35" x2="140" y2="35"/><line x1="90" y1="48" x2="140" y2="48"/><line x1="90" y1="61" x2="140" y2="61"/><line x1="90" y1="74" x2="140" y2="74"/><line x1="90" y1="87" x2="140" y2="87"/><line x1="90" y1="100" x2="140" y2="100"/><line x1="90" y1="113" x2="140" y2="113"/><line x1="90" y1="126" x2="140" y2="126"/><line x1="90" y1="139" x2="140" y2="139"/><line x1="90" y1="152" x2="140" y2="152"/><line x1="90" y1="165" x2="140" y2="165"/><line x1="90" y1="178" x2="140" y2="178"/><line x1="90" y1="191" x2="140" y2="191"/></g>
+      <text x="148" y="110" font-size="13" fill="#c8191e" font-weight="bold">≤ 75 mm</text>
+      <text x="148" y="126" font-size="11" fill="#c8191e">full height</text>
+      <rect x="90" y="220" width="50" height="60" fill="#fff" stroke="#14181f" stroke-width="1.5"/>
+      <g stroke="#c8191e" stroke-width="1.5"><line x1="90" y1="230" x2="140" y2="230"/><line x1="90" y1="243" x2="140" y2="243"/><line x1="90" y1="256" x2="140" y2="256"/><line x1="90" y1="269" x2="140" y2="269"/></g>
+      <text x="148" y="254" font-size="11" fill="#c8191e" font-weight="bold">+ ≥ 500 mm</text>
+     </g>
+    </svg>
+    <figcaption>Left: stilt column detail. Right: why it is critical.</figcaption>
+   </figure>
+   <div>
+    <h3>Three rules</h3>
+    <ol class="pflow">
+     <li><b>Plinth beam at ground level</b><span>both directions · never leave stilt column bases untied</span></li>
+     <li><b>Stirrups ≤ 75 mm, full clear height</b><span>not only at the ends</span></li>
+     <li><b>Extend the dense zone ≥ 500 mm</b><span>down below the plinth beam and up into the column above</span></li>
+    </ol>
+    <div class="rule">Soft-storey columns fail in shear first. Dense, well-hooked stirrups are the cheapest protection.</div>
+    <p class="why">Source: owner's brief; IS 13920 (columns of open storeys get special confining reinforcement over the full height). TCVN 9386:2012 treats a soft storey as an irregularity and asks for a larger design effect. <span class="flag">Verify</span></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 05 BEAMS -->
+<section class="tab" id="beams" role="tabpanel">
+ <div class="wrap">
+  <h2>Beams</h2>
+  <p class="lead">Five limits for an RC beam: bar count, depth, width and two stirrup limits.</p>
+  <div class="two">
+   <figure class="fig">
+    <svg viewBox="0 0 540 320" role="img" aria-label="Beam cage and cross-section with minimum bars">
+     <rect width="540" height="320" fill="#f8fafc" rx="8"/>
+     <g transform="translate(40,30)">
+      <line x1="20" y1="40" x2="420" y2="40" stroke="#14181f" stroke-width="3"/><line x1="50" y1="20" x2="450" y2="20" stroke="#14181f" stroke-width="3"/>
+      <line x1="20" y1="120" x2="420" y2="120" stroke="#14181f" stroke-width="3"/><line x1="50" y1="100" x2="450" y2="100" stroke="#14181f" stroke-width="3"/>
+      <g stroke="#c8191e" stroke-width="2" fill="none"><polygon points="50,40 70,25 70,85 50,100"/><polygon points="110,40 130,25 130,85 110,100"/><polygon points="170,40 190,25 190,85 170,100"/><polygon points="230,40 250,25 250,85 230,100"/><polygon points="290,40 310,25 310,85 290,100"/><polygon points="350,40 370,25 370,85 350,100"/><polygon points="410,40 430,25 430,85 410,100"/></g>
+      <text x="235" y="148" text-anchor="middle" font-size="13" font-weight="bold" fill="#0469a8">Min. 2 top + 2 bottom bars, Φ ≥ 10 mm, continuous</text>
+     </g>
+     <g transform="translate(200,190)">
+      <rect x="0" y="0" width="120" height="110" fill="#e2f0fa" stroke="#14181f" stroke-width="2"/>
+      <rect x="12" y="12" width="96" height="86" fill="none" stroke="#c8191e" stroke-width="2" rx="4"/>
+      <circle cx="20" cy="20" r="4.5" fill="#14181f"/><circle cx="100" cy="20" r="4.5" fill="#14181f"/><circle cx="20" cy="90" r="4.5" fill="#14181f"/><circle cx="100" cy="90" r="4.5" fill="#14181f"/>
+      <text x="60" y="-8" text-anchor="middle" font-size="12" font-weight="bold">b ≥ 200 mm and ≥ h/3</text>
+      <text x="130" y="50" font-size="12" font-weight="bold" fill="#0469a8">h ≤ L/4</text>
+      <text x="130" y="68" font-size="11" fill="#56606d">L = clear span</text>
+     </g>
+    </svg>
+    <figcaption>Beam cage and section. Red: closed stirrups with 135° hooks.</figcaption>
+   </figure>
+   <div>
+    <ul class="kw">
+     <li><b>Bars: ≥ 2 top + 2 bottom</b><span>ribbed, Φ ≥ 10 mm, continuous over the full length</span></li>
+     <li><b>Depth h ≤ L/4</b><span>e.g. span 4 m → h ≤ 1.0 m (deeper = deep beam, other rules)</span></li>
+     <li><b>Width b ≥ 200 mm and b ≥ h/3</b><span>e.g. h = 900 → b ≥ 300 mm</span></li>
+     <li class="r"><b>Stirrups ≤ 300 mm</b><span>normal zone, anywhere in the span</span></li>
+     <li class="r"><b>Shallow beam (h &lt; 450): s ≤ 2/3 h</b><span>e.g. h = 300 → s ≤ 200 mm</span></li>
+    </ul>
+    <div class="rule b"><b>TCVN 9386:2012 (medium ductility):</b> beam ends over a length h get stirrups at ≤ min(h/4, 24Φ<sub>w</sub>, 225 mm, 8Φ). First stirrup ≤ 50 mm from the column face. <span class="flag">Verify</span></div>
+    <p class="why">Source: owner's brief (IS 13920:1993 practice). TCVN 5574:2018 adds s ≤ 0.5h<sub>0</sub> where stirrups resist shear. <span class="flag">Verify</span></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 06 COLUMNS -->
+<section class="tab" id="columns" role="tabpanel">
+ <div class="wrap">
+  <h2>Columns</h2>
+  <p class="lead">Four corner bars, a minimum side, a shape limit and one formula for the tie spacing.</p>
+  <div class="two">
+   <figure class="fig">
+    <svg viewBox="0 0 540 320" role="img" aria-label="Column section with four corner bars and 135 degree hooks">
+     <rect width="540" height="320" fill="#f8fafc" rx="8"/>
+     <g transform="translate(110,44)">
+      <rect x="0" y="0" width="320" height="180" fill="#dfe7ef" stroke="#14181f" stroke-width="2"/>
+      <rect x="18" y="18" width="284" height="144" fill="none" stroke="#c8191e" stroke-width="3" rx="6"/>
+      <line x1="18" y1="36" x2="40" y2="58" stroke="#c8191e" stroke-width="3"/><line x1="36" y1="18" x2="58" y2="40" stroke="#c8191e" stroke-width="3"/>
+      <circle cx="34" cy="34" r="9" fill="#14181f"/><circle cx="286" cy="34" r="9" fill="#14181f"/><circle cx="34" cy="146" r="9" fill="#14181f"/><circle cx="286" cy="146" r="9" fill="#14181f"/>
+      <text x="160" y="-12" text-anchor="middle" font-size="13" font-weight="bold">Long side b ≤ 2.5a</text>
+      <text x="-14" y="90" text-anchor="middle" font-size="13" font-weight="bold" transform="rotate(-90 -14 90)">a ≥ 200 mm</text>
+      <text x="160" y="100" text-anchor="middle" font-size="13" font-weight="bold" fill="#0469a8">4 corner bars Φ ≥ 12 mm</text>
+      <text x="66" y="72" font-size="12" fill="#c8191e" font-weight="bold">135° hook · tail ≥ 10Φ</text>
+     </g>
+     <text x="270" y="272" text-anchor="middle" font-size="14" font-weight="bold" fill="#1d6b3f">s ≤ min(a, 16Φ, 200 mm)</text>
+     <text x="270" y="292" text-anchor="middle" font-size="12" fill="#56606d">never more than 300 mm</text>
+    </svg>
+    <figcaption>Column section. 135° hooks keep ties closed when the cover spalls.</figcaption>
+   </figure>
+   <div>
+    <ul class="kw">
+     <li><b>Bars: ≥ 4, one in each corner</b><span>ribbed, Φ ≥ 12 mm</span></li>
+     <li><b>Least side a ≥ 200 mm</b><span>≥ 300 mm when height &gt; 4 m or bay &gt; 5 m</span></li>
+     <li><b>Shape: b ≤ 2.5a</b><span>e.g. a = 200 → b ≤ 500 mm · flatter = wall, other rules</span></li>
+     <li class="r"><b>Ties: s ≤ min(a, 16Φ, 200 mm)</b><span>absolute max 300 mm</span></li>
+    </ul>
+    <div class="eq">200×300 column, Φ12: a = 200 · 16×12 = 192 → s = 190 mm</div>
+    <div class="rule b"><b>TCVN 9386:2012 (medium ductility):</b> column ends over max(h<sub>c</sub>, L/6, 450 mm) get ties at ≤ min(b<sub>0</sub>/2, 175 mm, 8Φ). Bar ratio 1 % to 4 %. <span class="flag">Verify</span></div>
+    <p class="why">Source: owner's brief (IS 13920 practice). TCVN 5574:2018: ties ≤ 15Φ and ≤ 500 mm in ordinary columns. <span class="flag">Verify</span></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 07 LAPS -->
+<section class="tab" id="laps" role="tabpanel">
+ <div class="wrap">
+  <h2>Lap splices</h2>
+  <p class="lead">Where laps are banned, how long they must be, how many bars per section and the stirrups over them.</p>
+  <div class="two">
+   <figure class="fig wide2">
+    <svg viewBox="0 0 540 240" role="img" aria-label="Staggered laps outside the no-lap zone near the column">
+     <rect width="540" height="240" fill="#f8fafc" rx="8"/>
+     <rect x="20" y="30" width="50" height="190" fill="#56606d"/>
+     <text x="45" y="125" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold" transform="rotate(-90 45 125)">COLUMN</text>
+     <rect x="70" y="70" width="450" height="120" fill="#e2f0fa" opacity=".5" stroke="#14181f" stroke-width="1.5"/>
+     <rect x="70" y="70" width="100" height="120" fill="#fde5e5" opacity=".8"/>
+     <line x1="170" y1="50" x2="170" y2="200" stroke="#c8191e" stroke-dasharray="4 3" stroke-width="2"/>
+     <text x="120" y="128" text-anchor="middle" font-size="12" fill="#c8191e" font-weight="bold">NO LAP</text>
+     <text x="120" y="145" text-anchor="middle" font-size="11" fill="#c8191e">≥ 2h</text>
+     <line x1="180" y1="95" x2="310" y2="95" stroke="#0469a8" stroke-width="3"/><line x1="230" y1="102" x2="510" y2="102" stroke="#0469a8" stroke-width="3"/>
+     <rect x="230" y="90" width="80" height="16" fill="none" stroke="#c8191e" stroke-width="1.5"/>
+     <text x="270" y="84" text-anchor="middle" font-size="11" fill="#0469a8" font-weight="bold">Lap 1 · ≥ 40Φ, ≥ 500</text>
+     <line x1="180" y1="158" x2="390" y2="158" stroke="#1d6b3f" stroke-width="3"/><line x1="310" y1="165" x2="510" y2="165" stroke="#1d6b3f" stroke-width="3"/>
+     <rect x="310" y="153" width="80" height="16" fill="none" stroke="#c8191e" stroke-width="1.5"/>
+     <text x="350" y="184" text-anchor="middle" font-size="11" fill="#1d6b3f" font-weight="bold">Lap 2 · staggered</text>
+     <g stroke="#c8191e" stroke-width="1.5"><line x1="240" y1="74" x2="240" y2="186"/><line x1="260" y1="74" x2="260" y2="186"/><line x1="280" y1="74" x2="280" y2="186"/><line x1="300" y1="74" x2="300" y2="186"/><line x1="320" y1="74" x2="320" y2="186"/><line x1="340" y1="74" x2="340" y2="186"/><line x1="360" y1="74" x2="360" y2="186"/><line x1="380" y1="74" x2="380" y2="186"/></g>
+     <text x="310" y="214" text-anchor="middle" font-size="12" fill="#c8191e" font-weight="bold">Stirrups over laps ≤ 150 mm</text>
+    </svg>
+    <figcaption>Never more than half of the bars lapped at one section.</figcaption>
+   </figure>
+   <div>
+    <ol class="pflow">
+     <li><b>No lap near the column</b><span>start ≥ 2h from the column face · h = 300 → ≥ 600 mm · never inside the joint</span></li>
+     <li><b>Lap length L<sub>d</sub></b><span>≥ 500 mm for Φ10 · larger bars 35Φ to 45Φ (≈ 40Φ)</span></li>
+     <li><b>Stagger 50 %</b><span>4 bars → lap 2 here, 2 at another section</span></li>
+     <li><b>Stirrups ≤ 150 mm</b><span>over the whole lap length</span></li>
+    </ol>
+    <p class="why">Source: owner's brief. TCVN 5574:2018: lap = α × base anchorage length, ≥ 20Φ and ≥ 250 mm, ≤ 50 % of ribbed tension bars per section. IS 13920:2016 tightens lap stirrups to ≤ min(d/4, 100 mm). <span class="flag">Verify</span></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 08 JOINTS -->
+<section class="tab" id="joints" role="tabpanel">
+ <div class="wrap">
+  <h2>Beam-column joints</h2>
+  <p class="lead">Joints carry the largest shear in the frame. Keep ties going through the joint and anchor edge-beam bars deep into the column.</p>
+  <div class="two">
+   <figure class="fig">
+    <svg viewBox="0 0 540 340" role="img" aria-label="Interior joint with dense ties and exterior joint with bent anchorage">
+     <rect width="540" height="340" fill="#f8fafc" rx="8"/>
+     <g transform="translate(40,20)">
+      <text x="110" y="15" text-anchor="middle" font-size="13" font-weight="bold" fill="#0469a8">a · Interior joint</text>
+      <rect x="80" y="30" width="60" height="260" fill="#fff" stroke="#14181f" stroke-width="1.5"/>
+      <rect x="0" y="120" width="220" height="60" fill="#fff" stroke="#14181f" stroke-width="1.5"/>
+      <g stroke="#c8191e" stroke-width="2"><line x1="80" y1="80" x2="140" y2="80"/><line x1="80" y1="95" x2="140" y2="95"/><line x1="80" y1="110" x2="140" y2="110"/><line x1="80" y1="130" x2="140" y2="130"/><line x1="80" y1="150" x2="140" y2="150"/><line x1="80" y1="170" x2="140" y2="170"/><line x1="80" y1="190" x2="140" y2="190"/><line x1="80" y1="205" x2="140" y2="205"/><line x1="80" y1="220" x2="140" y2="220"/><line x1="45" y1="120" x2="45" y2="180"/><line x1="60" y1="120" x2="60" y2="180"/><line x1="160" y1="120" x2="160" y2="180"/><line x1="175" y1="120" x2="175" y2="180"/></g>
+      <text x="110" y="310" text-anchor="middle" font-size="12" font-weight="bold" fill="#c8191e">≤ 75 mm · ≥ 600 mm each side</text>
+     </g>
+     <g transform="translate(300,20)">
+      <text x="110" y="15" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d6b3f">b · Exterior joint</text>
+      <rect x="0" y="30" width="70" height="260" fill="#fff" stroke="#14181f" stroke-width="1.5"/>
+      <rect x="70" y="120" width="150" height="60" fill="#fff" stroke="#14181f" stroke-width="1.5"/>
+      <path d="M 220 130 L 40 130 L 40 250" fill="none" stroke="#0469a8" stroke-width="3"/>
+      <path d="M 220 170 L 25 170 L 25 50" fill="none" stroke="#1d6b3f" stroke-width="3"/>
+      <text x="80" y="108" font-size="11" fill="#0469a8" font-weight="bold">top bars bend down ≥ 500</text>
+      <text x="80" y="200" font-size="11" fill="#1d6b3f" font-weight="bold">bottom bars bend up ≥ 500</text>
+      <text x="110" y="310" text-anchor="middle" font-size="12" font-weight="bold" fill="#c8191e">Anchor inside the column core</text>
+     </g>
+    </svg>
+    <figcaption>Left: ties through and around an interior joint. Right: 90° bends into an edge column.</figcaption>
+   </figure>
+   <div>
+    <ul class="kw">
+     <li class="r"><b>Interior joint: ties ≤ 75 mm</b><span>in beams and column · ≥ 600 mm from the joint face · longer if beam &gt; 600 mm deep or span &gt; 3.6 m</span></li>
+     <li><b>Exterior joint: bend all beam bars into the column</b><span>top bars bend down · bottom bars bend up</span></li>
+     <li><b>Bend length ≥ 500 mm</b><span>for Φ10 · grows with Φ (anchorage length)</span></li>
+     <li><b>Ties continue through the joint</b><span>do not stop column ties at the beam soffit</span></li>
+    </ul>
+    <p class="why">Source: owner's brief. TCVN 9386:2012: joint ties as in the column critical zone. <span class="flag">Verify</span></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 09 CALC -->
+<section class="tab" id="calc" role="tabpanel">
+ <div class="wrap">
+  <h2>Stirrup and lap calculator</h2>
+  <p class="lead">Pick a location and enter the section: get the stirrup spacing, lap length, no-lap zone and size checks.</p>
+  <div class="calc">
+   <div>
+    <div class="box">
+     <label>Location</label>
+     <div class="seg" id="cType">
+      <button type="button" data-v="col" aria-pressed="true">Column</button>
+      <button type="button" data-v="stilt" aria-pressed="false">Stilt column</button>
+      <button type="button" data-v="base" aria-pressed="false">Column base</button>
+      <button type="button" data-v="beam" aria-pressed="false">Beam</button>
+      <button type="button" data-v="joint" aria-pressed="false">Joint</button>
+      <button type="button" data-v="lap" aria-pressed="false">Lap zone</button>
+     </div>
+    </div>
+    <div class="box"><label for="cDia">Main bar Φ <b id="oDia">16 mm</b></label><input type="range" id="cDia" min="10" max="32" step="2" value="16"></div>
+    <div class="box"><label for="cA">Width b (least side a) <b id="oA">250 mm</b></label><input type="range" id="cA" min="150" max="600" step="25" value="250"></div>
+    <div class="box"><label for="cH">Depth h <b id="oH">400 mm</b></label><input type="range" id="cH" min="200" max="1000" step="50" value="400"></div>
+    <div class="box"><label for="cL">Clear span / clear height L <b id="oL">3.6 m</b></label><input type="range" id="cL" min="2000" max="9000" step="100" value="3600"></div>
+   </div>
+   <div>
+    <div class="stats" id="cStats"></div>
+    <ul class="checks" id="cChecks"></ul>
+   </div>
+  </div>
+  <figure class="fig wide2" style="margin-top:14px">
+   <svg id="cSvg" viewBox="0 0 640 200" role="img" aria-label="Member elevation with stirrup zones to scale"></svg>
+   <figcaption>Elevation to scale: dense zones (red) at both ends, normal spacing (blue) between.</figcaption>
+  </figure>
+  <p class="why">Brief = owner's rules on this page. TCVN 9386 = medium-ductility critical zones. A guide for checking drawings, not a substitute for the structural design. <span class="flag">Verify</span></p>
+ </div>
+</section>
+
+<!-- 10 INSPECT -->
+<section class="tab" id="inspect" role="tabpanel">
+ <div class="wrap">
+  <h2>Site check before pouring</h2>
+  <p class="lead">Tick each item on the cage before concrete. Unticked items are the usual causes of rework.</p>
+  <div class="two">
+   <ul class="checks" id="iList"></ul>
+   <div>
+    <div class="stats" id="iStats"></div>
+    <div class="rule a" style="margin-top:12px">Photograph each cage with a tape in view: dense zones, laps and hooks. Attach to the acceptance record.</div>
+    <p class="why">Acceptance of rebar work: TCVN 4453:1995 (RC structures, execution and acceptance) and the project's specification. <span class="flag">Verify</span> tolerances against the current text.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- 11 CODES -->
+<section class="tab" id="codes" role="tabpanel">
+ <div class="wrap">
+  <h2>Codes and comparison</h2>
+  <p class="lead">The brief's rules next to the Vietnamese codes. Where they differ, the project's structural design governs.</p>
+  <div class="scroll"><table class="ct cmp">
+   <thead><tr><th>Item</th><th>Owner's brief (IS 13920 practice)</th><th>TCVN 9386:2012 · medium ductility</th><th>TCVN 5574:2018</th></tr></thead>
+   <tbody>
+    <tr><th>Beam stirrups, normal</th><td>≤ 300 · ≤ 2/3 h if h &lt; 450</td><td>-</td><td>≤ 0.5h<sub>0</sub>, ≤ 300 <span class="flag">Verify</span></td></tr>
+    <tr><th>Beam ends</th><td>75 at joints, 600 mm</td><td>length h · s ≤ min(h/4, 24Φ<sub>w</sub>, 225, 8Φ) <span class="flag">Verify</span></td><td>-</td></tr>
+    <tr><th>Column ties, normal</th><td>≤ min(a, 16Φ, 200)</td><td>-</td><td>≤ 15Φ, ≤ 500 <span class="flag">Verify</span></td></tr>
+    <tr><th>Column ends</th><td>100 at base · 75 at joints</td><td>length max(h<sub>c</sub>, L/6, 450) · s ≤ min(b<sub>0</sub>/2, 175, 8Φ) <span class="flag">Verify</span></td><td>-</td></tr>
+    <tr><th>Lap length</th><td>≥ 500 · ≈ 40Φ</td><td>avoid in critical zones <span class="flag">Verify</span></td><td>α·l<sub>0,an</sub> · ≥ 20Φ, ≥ 250 <span class="flag">Verify</span></td></tr>
+    <tr><th>Bars lapped per section</th><td>≤ 50 %</td><td>-</td><td>≤ 50 % ribbed bars <span class="flag">Verify</span></td></tr>
+    <tr><th>Hooks</th><td>135°, tail 10Φ</td><td>135°, tail 10Φ<sub>w</sub> <span class="flag">Verify</span></td><td>-</td></tr>
+    <tr><th>Min. column side</th><td>200 (300 if H &gt; 4 m or bay &gt; 5 m)</td><td>-</td><td>by slenderness <span class="flag">Verify</span></td></tr>
+   </tbody>
+  </table></div>
+  <ul class="kw">
+   <li><b>TCVN 5574:2018</b><span>Concrete and RC structures, design standard: detailing, anchorage, laps, cover</span></li>
+   <li><b>TCVN 9386:2012</b><span>Design of structures for earthquake resistance (based on EN 1998-1): ductility classes, critical zones</span></li>
+   <li><b>TCVN 4453:1995</b><span>Monolithic concrete and RC structures, execution and acceptance <span class="flag">Verify</span> current edition</span></li>
+   <li><b>TCVN 1651-2:2018</b><span>Steel for reinforcement of concrete: ribbed bars (CB300-V, CB400-V, CB500-V)</span></li>
+   <li><b>IS 13920:2016 · IS 456:2000 · ACI 318-19</b><span>sources of the brief's ductile detailing rules</span></li>
+  </ul>
+  <p class="why">Source of the brief: "Steel Rods in RCC Design" (owner's document). All values marked <span class="flag">Verify</span> are not yet checked against the official text.</p>
+ </div>
+</section>
+
+<!-- 12 QUIZ -->
+<section class="tab" id="quiz" role="tabpanel">
+ <div class="wrap">
+  <h2>Self-test</h2>
+  <p class="lead">Six quick questions on stirrup zones, laps and joints.</p>
+  <div class="quiz">
+   <div class="cap" id="qCount">Question 1 of 6</div>
+   <div class="q" id="qText"></div>
+   <div id="qOpts"></div>
+   <div id="qFeedback"></div>
+   <button type="button" id="qNext" hidden>Next question</button>
+  </div>
+ </div>
+</section>
+
+<button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
+<footer><div class="wrap"><p style="margin:0"><b>Sources.</b> Steel Rods in RCC Design (owner's brief), TCVN 5574:2018, TCVN 9386:2012, TCVN 4453:1995, IS 13920, IS 456:2000, ACI 318-19. Items marked <span class="flag">Verify</span> are not yet checked against the official text.</p></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const f0=v=>Math.round(v).toLocaleString('en-US');
+const stat=(l,v)=>`<div class="st"><small>${l}</small><strong>${v}</strong></div>`;
+const chk=(ul,list)=>{$(ul).innerHTML=list.map(([t,x])=>`<li class="${t}">${t==='ok'?'✓':t==='bad'?'✗':'!'} ${x}</li>`).join('')};
+
+/* tabs: old links (#tab-calc …) still open the right tab */
+const NAMES=[...document.querySelectorAll('nav.tabs button')].map(b=>b.dataset.tab);
+const OLD={'tab-overview':'overview','tab-found-plinth':'footing','tab-stilt':'stilt','tab-beam-rules':'beams','tab-col-rules':'columns','tab-laps':'laps','tab-junction':'joints','tab-calc':'calc'};
+function show(id){id=OLD[id]||id;if(!NAMES.includes(id))id=NAMES[0];document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id)}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+document.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector('nav.tabs button[data-tab="'+a.dataset.go+'"]');if(t){t.click();const s=$(a.dataset.go);const h=s.querySelector('.apchead')||s;scrollTo({top:h.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})}}));
+const tt=$('toTop');addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});tt.onclick=()=>scrollTo({top:0,behavior:'smooth'});
+
+/* stirrup and lap calculator */
+let typ='col';
+const NAMESC={col:'Column',stilt:'Stilt column',base:'Column base',beam:'Beam',joint:'Joint',lap:'Lap zone'};
+function calc(){const d=+$('cDia').value,a=+$('cA').value,h=+$('cH').value,L=+$('cL').value;
+ $('oDia').textContent=d+' mm';$('oA').textContent=a+' mm';$('oH').textContent=h+' mm';$('oL').textContent=(L/1000).toFixed(1)+' m';
+ const isCol=typ==='col'||typ==='stilt'||typ==='base';
+ /* brief: normal spacing and dense zone spacing */
+ const sCol=Math.min(a,16*d,200),sBeam=h<450?Math.floor(2/3*h/5)*5:300;
+ const sNorm=isCol?sCol:typ==='beam'?sBeam:typ==='joint'?sCol:Math.min(150,sBeam);
+ const sDense={col:75,stilt:75,base:100,beam:75,joint:75,lap:150}[typ];
+ const lap=Math.max(500,Math.ceil(40*d/10)*10);
+ /* TCVN 9386 medium ductility critical zone */
+ const dw=d>=20?10:8,b0=a-2*25-dw;
+ const tCol={len:Math.max(h,L/6,450),s:Math.floor(Math.min(b0/2,175,8*d)/5)*5};
+ const tBeam={len:h,s:Math.floor(Math.min(h/4,24*dw,225,8*d)/5)*5};
+ const t=isCol||typ==='joint'?tCol:tBeam;
+ const zone=typ==='stilt'?'full height':typ==='base'?'≥ 300 into footing':'600 mm';
+ $('cStats').innerHTML=stat('Normal zone (brief)',(typ==='stilt'?75:sNorm)+' mm')+stat('Dense zone (brief)',sDense+' mm · '+zone)+
+  stat('TCVN 9386 end zone',f0(t.len)+' mm @ '+t.s+' mm')+stat('Lap length ≥',f0(lap)+' mm')+stat('No lap within',f0(2*h)+' mm of column')+stat('Stirrup Φ',d>=20?'Φ10':'Φ8');
+ const c=[];
+ c.push(a<200?['bad',`Width ${a} mm &lt; 200 mm minimum`]:['ok',`Width ${a} mm ≥ 200 mm`]);
+ if(isCol){c.push(h/a>2.5?['bad',`Long/short = ${(h/a).toFixed(2)} &gt; 2.5: this is a wall, not a column`]:['ok',`Long/short = ${(h/a).toFixed(2)} ≤ 2.5`]);
+  c.push(d<12?['bad','Column bars Φ &lt; 12 mm']:['ok','Column bars Φ ≥ 12 mm']);
+  if(L>4000&&a<300)c.push(['wn',`Clear height ${(L/1000).toFixed(1)} m &gt; 4 m: least side should be ≥ 300 mm`])}
+ else{c.push(h>L/4?['bad',`h = ${h} &gt; L/4 = ${f0(L/4)} mm: deep beam`]:['ok',`h ≤ L/4 (${f0(L/4)} mm)`]);
+  c.push(a<h/3?['wn',`b = ${a} &lt; h/3 = ${f0(h/3)} mm: widen the beam`]:['ok','b ≥ h/3'])}
+ if(t.s<sDense)c.push(['wn',`TCVN 9386 end-zone spacing ${t.s} mm is tighter than the brief: use ${t.s} mm`]);
+ chk('cChecks',c);
+ /* elevation */
+ const W=600,x0=20,y0=60,H=70,sc=W/L,zl=typ==='stilt'?L:Math.min(L/2,Math.max(t.len,600)),sp=Math.min(sDense,t.s);
+ let s=`<rect width="640" height="200" fill="#fbfcfd"/><rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="#e2f0fa" stroke="#14181f" stroke-width="2"/>`+
+  `<line x1="${x0}" y1="${y0+10}" x2="${x0+W}" y2="${y0+10}" stroke="#14181f" stroke-width="3"/><line x1="${x0}" y1="${y0+H-10}" x2="${x0+W}" y2="${y0+H-10}" stroke="#14181f" stroke-width="3"/>`;
+ const line=(x,col)=>`<line x1="${x.toFixed(1)}" y1="${y0+4}" x2="${x.toFixed(1)}" y2="${y0+H-4}" stroke="${col}" stroke-width="1.6"/>`;
+ for(let m=50;m<=L-50;){const dense=m<=zl||m>=L-zl;s+=line(x0+m*sc,dense?'#c8191e':'#0469a8');m+=dense?sp:(typ==='stilt'?75:sNorm)}
+ if(typ!=='stilt'){s+=`<line x1="${x0}" y1="${y0+H+16}" x2="${x0+zl*sc}" y2="${y0+H+16}" stroke="#c8191e" stroke-width="2"/><text x="${x0+zl*sc/2}" y="${y0+H+34}" font-size="12" text-anchor="middle" fill="#c8191e" font-weight="bold">${f0(zl)} @ ${sp}</text>`;
+  s+=`<text x="${x0+W/2}" y="${y0+H+34}" font-size="12" text-anchor="middle" fill="#0469a8" font-weight="bold">@ ${sNorm}</text>`}
+ else s+=`<text x="${x0+W/2}" y="${y0+H+34}" font-size="12" text-anchor="middle" fill="#c8191e" font-weight="bold">full height @ ${sp}</text>`;
+ s+=`<text x="${x0}" y="${y0-14}" font-size="13" font-weight="bold">${NAMESC[typ]} · L = ${(L/1000).toFixed(1)} m · Φ${d}</text>`;
+ $('cSvg').innerHTML=s}
+$('cType').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('cType').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));typ=b.dataset.v;calc()});
+['cDia','cA','cH','cL'].forEach(i=>$(i).addEventListener('input',calc));calc();
+
+/* site checklist */
+const IL=['Bar sizes and counts match the drawing','Cover blocks fixed: spacing ≤ 1 m, right thickness','Dense stirrup zones at column ends and joints','Column ties continue through the joint','135° hooks with 10Φ tails, all closed','Laps ≥ 2h from column faces, staggered 50 %','Lap lengths ≥ 40Φ and ≥ 500 mm','Edge-beam bars bent into the column ≥ 500 mm','Plinth beam present where required','Cage clean: no rust flakes, oil or mud','Cage tied firmly, will not move during the pour','Photos with tape taken, record signed'];
+function il(){const done=[...$('iList').querySelectorAll('input')].filter(x=>x.checked).length;$('iStats').innerHTML=stat('Ticked',done+' / '+IL.length)+stat('Status',done===IL.length?'Ready to pour':'Not ready')}
+$('iList').innerHTML=IL.map((t,i)=>`<li class="wn"><label style="display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer"><input type="checkbox" style="width:24px;height:24px;flex:none"> <span>${t}</span></label></li>`).join('');
+$('iList').addEventListener('change',e=>{const li=e.target.closest('li');li.className=e.target.checked?'ok':'wn';il()});il();
+
+/* self-test */
+const QA=[
+ {q:'Maximum stirrup spacing in a stilt (open ground storey) column?',o:['200 mm','150 mm','100 mm','75 mm over the full height'],a:3,x:'75 mm over the full clear height, extended ≥ 500 mm at both ends.'},
+ {q:'A beam is 300 mm deep. Where may the first lap start?',o:['At the column face','300 mm from the column','600 mm from the column','Anywhere'],a:2,x:'No lap within 2h of the column face: 2 × 300 = 600 mm.'},
+ {q:'A 200 × 300 column with Φ12 bars: tie spacing?',o:['300 mm','200 mm','About 190 mm','75 mm'],a:2,x:'min(a, 16Φ, 200) = min(200, 192, 200) → about 190 mm.'},
+ {q:'How many bars may be lapped at one section?',o:['All of them','At most 50 %','At most 25 %','Only one'],a:1,x:'Stagger laps: at most half of the bars at one section.'},
+ {q:'When is a plinth beam required?',o:['Never','Footing depth ≥ 1.5 m or a stilt storey','Only for piles','Only on slopes'],a:1,x:'Deep footings and open ground storeys need the plinth beam to tie column bases.'},
+ {q:'At an exterior column, the top beam bars should…',o:['Stop at the column face','Bend down into the column ≥ 500 mm','Bend up into the slab','Be lapped in the joint'],a:1,x:'Top bars bend down, bottom bars bend up, both anchored in the column core.'}
+];
+let cur=0,score=0;
+function renderQ(){const q=QA[cur];$('qCount').textContent=`Question ${cur+1} of ${QA.length}`;$('qText').textContent=q.q;$('qFeedback').innerHTML='';$('qNext').hidden=true;
+ $('qOpts').innerHTML=q.o.map((t,i)=>`<button type="button" class="opt" data-i="${i}">${t}</button>`).join('')}
+$('qOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const i=+b.dataset.i,q=QA[cur];
+ $('qOpts').querySelectorAll('button').forEach((x,j)=>{x.disabled=true;if(j===q.a)x.classList.add('right')});
+ if(i!==q.a)b.classList.add('wrong');else score++;
+ $('qFeedback').innerHTML=`<div class="fb"><b>${i===q.a?'Correct.':'Not quite.'}</b> ${q.x}</div>`;
+ $('qNext').textContent=cur<QA.length-1?'Next question':'See score';$('qNext').hidden=false});
+$('qNext').addEventListener('click',()=>{if(cur===-1){cur=0;score=0;renderQ();return}
+ if(cur<QA.length-1){cur++;renderQ();return}
+ $('qCount').textContent='Done';$('qText').textContent=`Score: ${score} / ${QA.length}`;$('qOpts').innerHTML='';$('qFeedback').innerHTML='<div class="fb">Review the tabs above, then try again.</div>';$('qNext').textContent='Restart';cur=-1});
+renderQ();
+
+show(location.hash.slice(1)||NAMES[0]);
+}
+</script>
+<script>function SWR(){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}})}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).catch(()=>{});SWR()</script>
+<script>/* open the first (most general) tab when no section is named in the link */
+(function(){var b=document.querySelector('nav.tabs button');if(b&&!window.__apcH0&&b.getAttribute('aria-selected')!=='true')b.click();if(!window.__apcH0&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}})()</script>
+<script src="../apc-nav.js"></script>
+</body>
+</html>
