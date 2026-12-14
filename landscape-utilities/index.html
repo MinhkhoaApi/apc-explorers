@@ -530,7 +530,7 @@ function drawPlan(){
  b+=R(80,680,133,8,'','fill:var(--ink)')+R(80+66.5,680,66.5,8,'','fill:var(--bg);stroke:var(--ink)')+T(80,672,'0','ts','middle')+T(213,672,'20 m','ts','middle');
  $('planSvg').innerHTML=sheet(W,H,'1','Utility master plan','Plan, schematic, 1 px ≈ 0.15 m',b);
  $('planSvg').querySelectorAll('g[data-k]').forEach(g=>g.addEventListener('click',()=>{LSEL=g.dataset.k;planUI()}));
- const n=conf.filter(Boolean).length;if($('lyConf').checked){const c=conf.map((h,i)=>h?`tree ${i+1} over ${SK[h.k].n.toLowerCase()} (${f1(h.d)} m, needs ${f1(TDIST[h.k])} m)`:null).filter(Boolean);$('lyInfo').dataset.conf=n?`${n} tree conflict${n>1?'s':''}: ${c.join('; ')}.`:'No tree conflicts with the layers shown.'}else $('lyInfo').dataset.conf='';
+ const n=conf.filter(Boolean).length;if($('lyConf').checked){const c=conf.map((h,i)=>h?`<span>tree ${i+1} over ${esc(SK[h.k].n.toLowerCase())} (${f1(h.d)} m, needs ${f1(TDIST[h.k])} m)</span>`:null).filter(Boolean);$('lyInfo').dataset.conf=n?`<span>${n} tree conflict${n>1?'s':''}:</span> ${c.join('; ')}.`:'<span>No tree conflicts with the layers shown.</span>'}else $('lyInfo').dataset.conf='';
 }
 function planUI(){
  $('layers').innerHTML=SVC.map(s=>`<button type="button" style="--c:var(${s.c})" data-k="${s.k}" aria-pressed="${LY[s.k]}" class="${LSEL===s.k?'sel':''}"><i></i>${esc(s.n)}</button>`).join('');
@@ -538,7 +538,7 @@ function planUI(){
  drawPlan();
  const s=SK[LSEL],cf=$('lyInfo').dataset.conf;
  $('lyInfo').style.setProperty('--c',`var(${s.c})`);
- $('lyInfo').innerHTML=`<h3>${esc(s.n)}</h3><div class="cards" style="margin:6px 0"><div><b>What the guideline includes</b><ul>${s.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><b>Vietnamese rule</b><ul>${s.vn.map(x=>`<li>${x.replace(/&(?!amp;|lt;|gt;)/g,'&amp;')}</li>`).join('')}</ul></div></div><p class="src">Click a layer button once to select it, again to hide it. ${cf?'<b>'+esc(cf)+'</b>':''}</p>`;
+ $('lyInfo').innerHTML=`<h3>${esc(s.n)}</h3><div class="cards" style="margin:6px 0"><div><b>What the guideline includes</b><ul>${s.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div><b>Vietnamese rule</b><ul>${s.vn.map(x=>`<li>${x.replace(/&(?!amp;|lt;|gt;)/g,'&amp;')}</li>`).join('')}</ul></div></div><p class="src">Click a layer button once to select it, again to hide it.</p>${cf?'<p class="src"><b>'+cf+'</b></p>':''}`;
 }
 $('lyAll').addEventListener('click',()=>{SVC.forEach(s=>LY[s.k]=true);planUI()});
 $('lyNone').addEventListener('click',()=>{SVC.forEach(s=>LY[s.k]=false);planUI()});
@@ -588,7 +588,7 @@ function corDraw(){
  if(nearest){const dt=COR.T+(COR.W-nearest.x1);b+=T(990,gy+maxD*s-14,`trunk to ${CS[nearest.k].n.split(' ')[0].toLowerCase()} ${f2(dt)} m`,dt<TDIST[nearest.k]?'tr':'tok','end')}
  $('corSvg').innerHTML=sheet(1020,H,'2','Utility corridor section','Section, scale varies with width',b);
  const ok=lay.w<=COR.W+1e-9,v=lay.viol;
- $('corOut').innerHTML=`<div class="big ${ok&&!v?'ok':'bad'}">${f2(lay.w)} m</div><p>minimum strip width for ${ks.length} services in this order.</p><div class="facts"><div class="fact ${ok?'g':'r'}"><b>Width</b>${ok?`Fits the ${f1(COR.W)} m strip with ${f2(COR.W-lay.w)} m to spare.`:`Over the ${f1(COR.W)} m strip by ${f2(lay.w-COR.W)} m. Widen the strip, drop a line to a second route, or share a trench where allowed.`}</div><div class="fact ${v?'r':'g'}"><b>Tree</b>${v?`${v} line${v>1?'s are':' is'} closer to the trunk than the table distance. Move the tree further away, put the shallow lines (irrigation, lighting) on the tree side, or fit a root barrier.`:'Every line clears the tree by its table distance.'}</div><div class="fact b"><b>Order, building side to tree side</b>${ks.map(k=>esc(CS[k].n)).join(' → ')}</div></div>`;
+ $('corOut').innerHTML=`<div class="big ${ok&&!v?'ok':'bad'}">${f2(lay.w)} m</div><p>minimum strip width for ${ks.length} services in this order.</p><div class="facts"><div class="fact ${ok?'g':'r'}"><b>Width</b>${ok?`Fits the ${f1(COR.W)} m strip with ${f2(COR.W-lay.w)} m to spare.`:`Over the ${f1(COR.W)} m strip by ${f2(lay.w-COR.W)} m. Widen the strip, drop a line to a second route, or share a trench where allowed.`}</div><div class="fact ${v?'r':'g'}"><b>Tree</b>${v?`${v} line${v>1?'s are':' is'} closer to the trunk than the table distance. Move the tree further away, put the shallow lines (irrigation, lighting) on the tree side, or fit a root barrier.`:'Every line clears the tree by its table distance.'}</div><div class="fact b"><b>Order, building side to tree side</b>${ks.map(k=>`<span>${esc(CS[k].n)}</span>`).join(' → ')}</div></div>`;
 }
 function corUI(){
  $('corSvc').innerHTML=CK.map(k=>`<label class="tog"><input type="checkbox" data-k="${k}" ${COR.on[k]?'checked':''}><span style="display:inline-block;width:20px;height:6px;border-radius:3px;background:var(--u${k})"></span>${esc(CS[k].n)}</label>`).join('');
