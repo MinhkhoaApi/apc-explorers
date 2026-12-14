@@ -1280,14 +1280,14 @@ function finder(){
   x.s.forEach((v,j)=>{if(v===5&&j!==5&&bd.length<3)bd.push(`<span class="bd g">${KN[j]}</span>`)});
   if(x.s[4]<=2)bd.push('<span class="bd r">Combustible</span>');if(x.s[3]>=4)bd.push('<span class="bd g">Low carbon</span>');if(F.includes('v'))bd.push('<span class="bd b">Made in Vietnam</span>');
   r.pen.forEach(p=>bd.push(`<span class="bd a">${esc(p)}</span>`));
-  return`<button class="rk${i===0?' top':''}" data-id="${x.id}" aria-pressed="${x.id===fs.sel}"><span class="n">${i+1}</span><span class="nm"><svg class="sw" viewBox="0 0 18 18" aria-hidden="true"><rect width="18" height="18" fill="url(#${x.p})"/></svg>${esc(x.n)}<small>${esc(x.c)}</small></span><span class="sc">${Math.round(r.sc)}<small>/100</small></span><span class="meter"><i style="width:${r.sc}%"></i></span><span class="badges">${bd.join('')}</span></button>`}).join('')+(bad.length?`<p class="why">Removed because they fail this use (water resistance too low): ${bad.map(r=>esc(r.x.n)).join(', ')}.</p>`:'');
+  return`<button class="rk${i===0?' top':''}" data-id="${x.id}" aria-pressed="${x.id===fs.sel}"><span class="n">${i+1}</span><span class="nm"><svg class="sw" viewBox="0 0 18 18" aria-hidden="true"><rect width="18" height="18" fill="url(#${x.p})"/></svg>${esc(x.n)}<small>${esc(x.c)}</small></span><span class="sc">${Math.round(r.sc)}<small>/100</small></span><span class="meter"><i style="width:${r.sc}%"></i></span><span class="badges">${bd.join('')}</span></button>`}).join('')+(bad.length?`<p class="why"><span>Removed because they fail this use (water resistance too low):</span> ${bad.map(r=>`<span>${esc(r.x.n)}</span>`).join(', ')}.</p>`:'');
  const r=ok.find(q=>q.x.id===fs.sel);if(!r)return;const x=r.x;
  $('fBig').textContent=ok[0].x.n;
  $('fVer').innerHTML=`Score <b>${Math.round(ok[0].sc)}</b> of 100 for <b>${esc(AN[fs.app].toLowerCase())}</b>, ${esc(CLIM.find(c=>c.id===fs.clim).d)}${fs.coast?', salt spray':''}. Runner-up: ${esc(ok[1]?.x.n||'none')}.`;
  drawFinder(x);
- const fit=x.a.map(a=>AN[a]).join(', ');
+ const fit=x.a.map(a=>`<span>${esc(AN[a])}</span>`).join(', ');
  $('fDet').innerHTML=`<h3>${esc(x.n)}</h3><div class="dots">${K.map((k,i)=>`<div><span>${KN[i]}</span><b aria-label="${x.s[i]} of 5">${dots(x.s[i])}</b></div>`).join('')}</div>
- <div class="facts"><div class="fact g"><b>Tip.</b> ${esc(x.t)}</div><div class="fact r"><b>Watch out.</b> ${esc(x.w)}</div>${r.pen.length?`<div class="fact a"><b>In this climate.</b> ${esc(r.pen.join('; '))}: score lowered.</div>`:''}<div class="fact b"><b>Also fits:</b> ${esc(fit)}</div></div>`;
+ <div class="facts"><div class="fact g"><b>Tip.</b> ${esc(x.t)}</div><div class="fact r"><b>Watch out.</b> ${esc(x.w)}</div>${r.pen.length?`<div class="fact a"><b>In this climate.</b> ${r.pen.map(p=>`<span>${esc(p)}</span>`).join('; ')}<span>: score lowered.</span></div>`:''}<div class="fact b"><b>Also fits:</b> ${fit}</div></div>`;
 }
 function drawFinder(x){
  const svg=$('svF');const d=layersFor(fs.app,x);$('fLeg').innerHTML='';
@@ -1349,9 +1349,9 @@ function facade(){
  const best=O[2]*0.27*(g0.Ag+Agu*0.45);
  $('sVer').innerHTML=`About <b>${f1(Q/2640)} HP</b> of air-conditioning just to remove the sun through ${f1(Ag)} m² of glass. ${Q>best*1.6?`Low-E double glazing with a screen would cut it to about ${f1(best/1000)} kW.`:'Already close to the best this facade can do.'}`;
  $('sKv').innerHTML=[['Glass area',`${f1(Ag)} m² (${ss.wwr} %)`],['Peak sun on this face',`${O[2]} W/m² (indicative)`],['Glass SHGC · U',`${f2(G[3])} · ${f1(G[4])} W/m²K`],['Screen shading factor',S[0]==='none'?'none':f2(sf)],['Facade weight',`${f0(wt/1000*10)/10} t`],['Embodied carbon, facade',`${f0(co)} kgCO₂e`]].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
- const tasks=[['Clean glass',0.5]];[B,Bd].forEach(c=>tasks.push([c[5]+' ('+c[1].toLowerCase()+')',c[6]]));if(S[0]!=='none')tasks.push([S[5]+' ('+S[1].toLowerCase()+')',S[6]]);tasks.push(['Replace silicone sealants',18]);
+ const tasks=[['Clean glass',0.5]];[B,Bd].forEach(c=>tasks.push([c[5]+' ('+c[1].toLowerCase()+')',c[6],c[5],c[1].toLowerCase()]));if(S[0]!=='none')tasks.push([S[5]+' ('+S[1].toLowerCase()+')',S[6],S[5],S[1].toLowerCase()]);tasks.push(['Replace silicone sealants',18]);
  if(ss.coast)tasks.forEach(t=>{if(t[1]>1)t[1]=Math.max(1,Math.round(t[1]*0.7))});
- const seen={};$('sTl').innerHTML=tasks.filter(t=>!seen[t[0]]&&(seen[t[0]]=1)).sort((a,b)=>a[1]-b[1]).map((t,i)=>`<li class="${i===0?'now':''}"><b>Every ${t[1]<1?'3 to 6 months':t[1]===1?'year':t[1]+' years'}</b><span>${esc(t[0])}</span></li>`).join('');
+ const seen={};$('sTl').innerHTML=tasks.filter(t=>!seen[t[0]]&&(seen[t[0]]=1)).sort((a,b)=>a[1]-b[1]).map((t,i)=>`<li class="${i===0?'now':''}"><b>Every ${t[1]<1?'3 to 6 months':t[1]===1?'year':t[1]+' years'}</b><span>${t[3]?`<span>${esc(t[2])}</span> (<span>${esc(t[3])}</span>)`:esc(t[0])}</span></li>`).join('');
  const wn=[];
  if(ss.coast&&[B,Bd,S].some(c=>c[0]==='cor'||c[7]===2))wn.push(['w','Weathering steel near the sea never forms a stable patina. Choose another material.']);
  if(ss.coast&&[B,Bd,S].some(c=>c[7]===1))wn.push(['a','Salt air: PVDF-coated aluminium, 316 stainless fixings, and wash every 6 months.']);
@@ -1426,7 +1426,7 @@ function compare(){
  K.forEach((k,i)=>{const a=-Math.PI/2+i*2*Math.PI/8;o+=L(cx,cy,cx+Math.cos(a)*rad,cy+Math.sin(a)*rad,'var(--line)');const tx=cx+Math.cos(a)*(rad+22),ty=cy+Math.sin(a)*(rad+22)+6;o+=T(tx,ty,['Affordable','Durable','Low upkeep','Low carbon','Fire safe','Water resistant','Comfort','Natural look'][i],{fs:19,a:Math.abs(Math.cos(a))<0.2?'middle':Math.cos(a)>0?'start':'end',b:1})});
  sel.forEach((x,j)=>{o+=`<polygon points="${x.s.map((v,i)=>{const a=-Math.PI/2+i*2*Math.PI/8;return`${cx+Math.cos(a)*rad*v/5},${cy+Math.sin(a)*rad*v/5}`}).join(' ')}" fill="${col[j]}" fill-opacity=".14" stroke="${col[j]}" stroke-width="3"/>`});
  $('svR').innerHTML=o;
- const rows=[['Group',x=>esc(x.c)],...K.map((k,i)=>[KN[i],x=>`<span style="letter-spacing:2px">${dots(x.s[i])}</span>`]),['Total (equal weights)',x=>`<b>${Math.round(x.s.reduce((a,b)=>a+b,0)/40*100)}</b>/100`],['Best uses',x=>esc(x.a.map(a=>AN[a]).join('; '))],['Tip',x=>esc(x.t)],['Watch out',x=>esc(x.w)]];
+ const rows=[['Group',x=>esc(x.c)],...K.map((k,i)=>[KN[i],x=>`<span style="letter-spacing:2px">${dots(x.s[i])}</span>`]),['Total (equal weights)',x=>`<b>${Math.round(x.s.reduce((a,b)=>a+b,0)/40*100)}</b>/100`],['Best uses',x=>x.a.map(a=>`<span>${esc(AN[a])}</span>`).join('; ')],['Tip',x=>esc(x.t)],['Watch out',x=>esc(x.w)]];
  $('cTb').innerHTML=`<thead><tr><th></th>${sel.map((x,j)=>`<th style="border-top:6px solid ${col[j]}">${esc(x.n)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><th>${r[0]}</th>${sel.map(x=>`<td>${r[1](x)}</td>`).join('')}</tr>`).join('')}</tbody>`;
 }
 
