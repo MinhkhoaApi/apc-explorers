@@ -873,6 +873,7 @@ function drawMassing(){
 
  // Orthographic rotation projection:
  // rx: right on screen, ry: up on screen, rz: depth toward camera (larger rz = closer to viewer)
+ // rz = -ry*sp + dz*cp = -(dx*sy + dy*cy)*sp + dz*cp = (-sy*sp)*dx + (-cy*sp)*dy + (cp)*dz
  const rawProj=(x,y,z)=>{
   const dx=x-midX,dy=y-midY,dz=z-midZ;
   const rx=dx*cy-dy*sy;
@@ -951,10 +952,9 @@ function drawMassing(){
   o+=poly(hull,C.mshad,'none',0,'',1);
  }
 
- // 3. Closed Solid Box Renderer (DoubleSide: renders all 6 faces of the manifold sorted back-to-front by camera depth)
- // View direction in world space derived directly from rawProj depth component:
- // rz = -ry*cp + dz*sp = -(dx*sy + dy*cy)*cp + dz*sp = (-sy*cp)*dx + (-cy*cp)*dy + (sp)*dz
- const viewDir=[-sy*cp,-cy*cp,sp];
+ // 3. Closed Solid Box Renderer (DoubleSide: renders all 6 faces with true camera normal & depth ordering)
+ // Derivative of rz = -(dx*sy + dy*cy)*sp + dz*cp with respect to (dx, dy, dz) is [-sy*sp, -cy*sp, cp]
+ const viewDir=[-sy*sp,-cy*sp,cp];
  const drawClosedSolidBox=(x0,x1,y0,y1,z0,z1,floors,cTop,cLeft,cRight,cFront,cBack,cBot)=>{
   const faces=[
    {name:'bottom',n:[0,0,-1],pts:[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]],fill:cBot},
@@ -964,23 +964,23 @@ function drawMassing(){
    {name:'left',  n:[-1,0,0],pts:[[x0,y1,z0],[x0,y0,z0],[x0,y0,z1],[x0,y1,z1]],fill:cLeft},
    {name:'right', n:[ 1,0,0],pts:[[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],fill:cRight}
   ];
-  // Sort ALL 6 faces strictly back-to-front (smaller depth d first, larger depth d last)
-  // DoubleSide guarantee: back faces are rendered first as a solid sealed interior base,
-  // and front-facing faces paint solidly on top with full opacity (op=1), preventing any missing face or gap.
+  faces.forEach(f=>{
+   f.dot=f.n[0]*viewDir[0]+f.n[1]*viewDir[1]+f.n[2]*viewDir[2];
+   f.depth=f.pts.reduce((acc,p)=>acc+P3(p[0],p[1],p[2]).d,0)/4;
+  });
+  // Draw back-facing faces first (dot <= 0), then front-facing faces (dot > 0), ordered by depth ascending
   faces.sort((a,b)=>{
-   const dotA=a.n[0]*viewDir[0]+a.n[1]*viewDir[1]+a.n[2]*viewDir[2];
-   const dotB=b.n[0]*viewDir[0]+b.n[1]*viewDir[1]+b.n[2]*viewDir[2];
-   const da=a.pts.reduce((acc,p)=>acc+P3(p[0],p[1],p[2]).d,0)/4;
-   const db=b.pts.reduce((acc,p)=>acc+P3(p[0],p[1],p[2]).d,0)/4;
-   if(Math.abs(da-db)>1e-4)return da-db;
-   return dotA-dotB;
+   const aFront=a.dot>0?1:0,bFront=b.dot>0?1:0;
+   if(aFront!==bFront)return aFront-bFront;
+   if(Math.abs(a.depth-b.depth)>1e-4)return a.depth-b.depth;
+   return a.dot-b.dot;
   });
   faces.forEach(f=>{
-   o+=poly(f.pts,f.fill,C.ink,1.6,'',1);
+   o+=poly(f.pts,f.fill,C.ink,1.65,'',1);
    if(f.name!=='top'&&f.name!=='bottom'&&floors>1){
     for(let fl=1;fl<floors;fl++){
      const zf=z0+(z1-z0)*(fl/floors);
-     o+=line3([f.pts[0][0],f.pts[0][1],zf],[f.pts[1][0],f.pts[1][1],zf],C.ink,0.8,'4 3');
+     o+=line3([f.pts[0][0],f.pts[0][1],zf],[f.pts[1][0],f.pts[1][1],zf],C.ink,0.85,'4 3');
     }
    }
   });
@@ -990,10 +990,9 @@ function drawMassing(){
  const drawGate=()=>{
   if(P.g==='n')return;
   const gh=2.1;
-  o+=poly([[g.gx,g.R,0],[g.gx+g.gw,g.R,0],[g.gx+g.gw,g.R,gh],[g.gx,g.R,gh]],'var(--amberbg)',C.amber,1.8,'',0.65);
+  o+=poly([[g.gx,g.R,0],[g.gx+g.gw,g.R,0],[g.gx+g.gw,g.R,gh],[g.gx,g.R,gh]],'var(--amberbg)',C.amber,1.8,'',0.75);
  };
 
- // Determine whether gate (at y = g.R) is behind or in front of building (y in [by0, by1]) along viewDir.y
  const bx0=g.Sd,bx1=g.Sd+g.bw,by0=by,by1=by+g.Bd,mainH=g.fl*g.fh;
  const gateInFront=(g.R-by0)*viewDir[1]>=0;
  if(!gateInFront)drawGate();
