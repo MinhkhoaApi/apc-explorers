@@ -8,15 +8,16 @@
 <style>
 /* VOICE: clear, practical design-office guide; calm, exact, no hype.
    IDEA: a to-scale site plan sheet, where red line, construction line, building, gate, falls and services redraw as the plot changes.
-   PICTURE: live site plan with north arrow, sun and monsoon winds; live fire-access plan; live ramp section and cut-fill grid.
+   PICTURE: live site plan with north arrow, sun and monsoon winds; live 3D massing viewport; live fire-access plan; live ramp section and cut-fill grid.
    COLOUR and TYPE: drawing-sheet white, ink, statutory red, construction blue, access amber, garden green; Arial 20px, same family as the series.
-   LAYOUT: full width; site plan builder + live checks first; tabs for fire access, slopes, stormwater, checklist, permit sheet, cities, area types, source check, documents, quiz. */
+   LAYOUT: full width; site plan builder + 3D massing + live checks first; tabs for fire access, slopes, stormwater, checklist, permit sheet, cities, area types, source check, documents, quiz. */
 
 :root{color-scheme:light dark;
  --bg:light-dark(#ffffff,#10151c);--paper:light-dark(#f6f8fa,#161d26);--ink:light-dark(#14181f,#e8edf3);--mute:light-dark(#56606d,#9aa6b4);
  --line:light-dark(#d5dbe2,#2c3744);--red:light-dark(#c8191e,#ff5a5f);--blue:light-dark(#0469a8,#4fb3f0);--amber:light-dark(#b45f06,#f0a53a);
  --amberbg:light-dark(#fdf0dc,#3a2a12);--redbg:light-dark(#fde5e5,#3a1618);--bluebg:light-dark(#e2f0fa,#12283a);--bldg:light-dark(#d7eaf7,#1c3349);
- --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222)}
+ --soil:light-dark(#b9a88f,#5b5040);--road:light-dark(#4a535e,#7c8794);--ok:light-dark(#1d6b3f,#6fd39b);--okbg:light-dark(#e1f3e8,#133222);
+ --mtop:light-dark(#e7f3fc,#284766);--mleft:light-dark(#bddcf2,#1b334a);--mright:light-dark(#93c2e4,#132436);--mtum:light-dark(#cde5f7,#223d58);--mshad:light-dark(rgba(20,24,31,.16),rgba(0,0,0,.45))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px}
@@ -36,11 +37,29 @@ nav.tabs button:hover{color:var(--ink)}
 button:focus-visible,input:focus-visible,a:focus-visible,td[data-r]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 section.tab{display:none;padding:28px 0 48px}section.tab.on{display:block}
 .lead{max-width:80ch;color:var(--mute)}
-.calc{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 410px;grid-template-areas:'f p' 't p';grid-template-rows:auto 1fr;gap:24px;align-items:start}.fa{grid-area:f}.pa{grid-area:p}.ta{grid-area:t;margin-top:4px!important}
 @media(max-width:1100px){.calc{grid-template-columns:minmax(0,1fr);grid-template-areas:'f' 'p' 't'}}
 @media(max-width:600px){#fig{height:360px}}
 .fig{position:relative;height:clamp(380px,58vh,620px);border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
+
+/* ---- 3D Massing Viewport & Split View ---- */
+.vp-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.vp-bar .seg{flex:0 1 auto}
+.vp-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.vp-grid.split{grid-template-columns:1fr 1fr}
+@media(max-width:820px){.vp-grid.split{grid-template-columns:1fr}}
+.vp-card{position:relative}
+.vp-badge{position:absolute;top:10px;left:12px;z-index:2;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 10px;font-size:14px;font-weight:bold;color:var(--mute);pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.vp-hud{position:absolute;bottom:10px;right:10px;z-index:2;display:flex;flex-wrap:wrap;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.vp-hud button{font:bold 13px Arial,sans-serif;padding:5px 9px;min-height:30px;border:1px solid transparent;border-radius:5px;background:var(--paper);color:var(--ink);cursor:pointer}
+.vp-hud button:hover{border-color:var(--ink)}
+.vp-hud button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.vp-tip{position:absolute;top:10px;right:12px;z-index:2;font-size:13px;color:var(--mute);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 9px;pointer-events:none}
+#massFig{cursor:grab;touch-action:none;user-select:none}
+#massFig:active{cursor:grabbing}
+.vp-grid.split .fig{height:clamp(360px,52vh,540px)}
+
 .legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:18px;color:var(--mute);margin-top:10px}
 .legend i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:6px}
 .legend b{display:inline-block;width:16px;height:14px;vertical-align:middle;margin-right:6px;border-radius:2px}
@@ -163,12 +182,10 @@ td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
 .gfat td,.gfat th{font-size:20px}
 .btn:disabled{opacity:.45;cursor:default}
 
-
 .sib{font-size:20px;margin:14px 0 0}
 #fcA .ctl,#fcX .ctl,#fcM .ctl{margin-bottom:10px}
 #fcA input,#fcX input,#fcM input{height:36px}
 .gauge .bar>span:first-child{font-size:18px}
-
 
 /* ---- this page ---- */
 .chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
@@ -187,9 +204,9 @@ td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
 .card h3{margin-bottom:8px}.card ul{font-size:21px;margin:0}.card p{font-size:21px}
 .card .fix{border-left:4px solid var(--red);padding:6px 10px;background:var(--redbg);font-size:20px;border-radius:4px;margin-top:10px}
 .card .vn{border-left:4px solid var(--blue);padding:6px 10px;background:var(--bluebg);font-size:20px;border-radius:4px;margin-top:10px}
-.cnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:10px 0 16px}
+.cnum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px;margin:10px 0 16px}
 .cn{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper)}
-.cn b{display:block;font-size:clamp(34px,3.4vw,48px);line-height:1.05;color:var(--blue)}.cn span{font-size:17px;color:var(--mute)}
+.cn b{display:block;font-size:clamp(26px,2.5vw,35px);line-height:1.05;color:var(--blue)}.cn span{font-size:17px;color:var(--mute)}
 .cn.acc b{color:var(--red)}
 .hrow td:first-child{text-align:left;font-weight:bold}.hrow td{font-size:20px}.hrow td:nth-child(2){white-space:nowrap;font-weight:bold}.hrow td:nth-child(3),.hrow td:nth-child(4){text-align:left}
 .hrow tr.on td{background:var(--bluebg)}
@@ -202,8 +219,6 @@ td.tab-hit{box-shadow:inset 0 0 0 4px var(--blue)}
 .bar>.bl{font-style:normal;font-size:18px}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:normal}.stack td:empty{display:none}}
 
-.cnum{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
-.cn b{font-size:clamp(28px,2.6vw,37px)}
 #lay button{flex:0 1 auto}
 .chk li span{min-width:0}
 .check .tag{margin-left:4px}
@@ -256,7 +271,7 @@ nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
 <header>
  <div class="wrap">
   <h1>Site plan and site analysis explorer</h1>
-  <p>Draw a plot to scale with its red line, construction line, building, gate, drainage and services; check density, fire truck access, driveway slopes, levelling and stormwater; and see what the site plan sheet in a Vietnamese permit dossier must show. Every figure is the rule in force today in Vietnam, with international building codes (IFC, IBC, UK Approved Document B, Singapore Fire Code) shown beside it for comparison.</p>
+  <p>Draw a plot to scale with its red line, construction line, building, gate, drainage and services; inspect live 3D massing; check density, fire truck access, driveway slopes, levelling and stormwater; and see what the site plan sheet in a Vietnamese permit dossier must show. Every figure is the rule in force today in Vietnam, with international building codes (IFC, IBC, UK Approved Document B, Singapore Fire Code) shown beside it for comparison.</p>
   <div class="chips"><span class="chip">QCVN 01:2026/BXD planning (from 1 Jan 2027; same density values as QCVN 01:2021 until then)</span><span class="chip">QCVN 06:2022/BXD fire safety, consolidated 92/VBHN-BXD (2026)</span><span class="chip">QCVN 02:2022/BXD climate data</span><span class="chip">QCVN 10:2024/BXD accessibility</span><span class="chip">QCVN 13:2018/BXD garages</span><span class="chip">TCVN 7957:2023 drainage</span><span class="chip">Construction Law 135/2025</span><span class="chip">Decree 217/2026/NĐ-CP</span><span class="chip">HCMC Decision 81/2026</span><span class="chip">Hanoi Decision 73/2024</span></div>
   <p class="sib">Sister pages: <a href="../setback/" target="_blank" rel="noopener noreferrer">Setback Explorer</a>, <a href="../density/" target="_blank" rel="noopener noreferrer">Density Explorer</a>, <a href="../far/" target="_blank" rel="noopener noreferrer">Flexible FAR Explorer</a>, <a href="../ventilation/" target="_blank" rel="noopener noreferrer">Ventilation Explorer</a>, <a href="../components/" target="_blank" rel="noopener noreferrer">Building Components Explorer</a>, <a href="../unit-design/" target="_blank" rel="noopener noreferrer">Apartment Unit Design</a>, <a href="../kitchen/" target="_blank" rel="noopener noreferrer">Kitchen Design Explorer</a>, <a href="../lowrise/" target="_blank" rel="noopener noreferrer">Low-rise Building Explorer</a> and <a href="../bathroom/" target="_blank" rel="noopener noreferrer">Bathroom Design Explorer</a>.</p>
  </div>
@@ -264,7 +279,7 @@ nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
 
 <nav class="tabs" role="tablist" aria-label="Sections">
  <button role="tab" data-tab="plan" aria-selected="true">Site plan builder</button>
-<button role="tab" data-tab="drawings" aria-selected="false">Drawings</button>
+ <button role="tab" data-tab="drawings" aria-selected="false">Drawings</button>
  <button role="tab" data-tab="fire" aria-selected="false">Fire truck access</button>
  <button role="tab" data-tab="slope" aria-selected="false">Slopes and levels</button>
  <button role="tab" data-tab="storm" aria-selected="false">Stormwater</button>
@@ -284,8 +299,33 @@ nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
 <section class="tab on" id="plan" role="tabpanel">
  <div class="calc">
   <div class="fa">
-   <div class="fig" id="planFig"><svg id="sp" role="img" aria-label="To-scale site plan with road, red line, construction line, building, gate, drainage and services"></svg></div>
-   <div class="legend"><span><i style="color:var(--red)"></i>Red line (chỉ giới đường đỏ)</span><span><i style="color:var(--blue)"></i>Construction line (chỉ giới xây dựng)</span><span><b style="background:var(--redbg);border:1px solid var(--red)"></b>Land inside the planned road</span><span><b style="background:var(--bldg);border:1px solid var(--ink)"></b>Building footprint</span><span><b style="background:var(--amberbg);border:1px solid var(--amber)"></b>Driveway and paths</span><span><b style="background:var(--okbg);border:1px solid var(--ok)"></b>Garden</span><span><b style="background:var(--blue)"></b>Drain pit to the city drain</span><span>W water meter, E power</span><span>N arrow, sun (AM, noon, PM) and seasonal winds</span></div>
+   <div class="vp-bar">
+    <div class="seg" id="vpMode" aria-label="Viewport mode">
+     <button data-v="split" aria-pressed="true">Split 2D + 3D</button>
+     <button data-v="2d" aria-pressed="false">2D Site Plan</button>
+     <button data-v="3d" aria-pressed="false">3D Massing</button>
+    </div>
+    <span class="why" id="vpSummary"></span>
+   </div>
+   <div class="vp-grid split" id="vpGrid">
+    <div class="vp-card" id="planCard">
+     <span class="vp-badge">2D SITE PLAN · TO SCALE</span>
+     <div class="fig" id="planFig"><svg id="sp" role="img" aria-label="To-scale site plan with road, red line, construction line, building, gate, drainage and services"></svg></div>
+    </div>
+    <div class="vp-card" id="massCard">
+     <span class="vp-badge">3D MASSING · LIVE</span>
+     <span class="vp-tip">Drag to orbit · Scroll to zoom</span>
+     <div class="fig" id="massFig"><svg id="mp" role="img" aria-label="Interactive 3D architectural massing model synchronized with the site plan parameters"></svg></div>
+     <div class="vp-hud" aria-label="3D camera controls">
+      <button type="button" data-cam="iso">Iso</button>
+      <button type="button" data-cam="front">Front</button>
+      <button type="button" data-cam="side">Side</button>
+      <button type="button" data-cam="top">Top</button>
+      <button type="button" id="mShadowBtn" aria-pressed="true">Sun shadow</button>
+     </div>
+    </div>
+   </div>
+   <div class="legend"><span><i style="color:var(--red)"></i>Red line (chỉ giới đường đỏ)</span><span><i style="color:var(--blue)"></i>Construction line (chỉ giới xây dựng)</span><span><b style="background:var(--redbg);border:1px solid var(--red)"></b>Land inside the planned road</span><span><b style="background:var(--bldg);border:1px solid var(--ink)"></b>Building footprint / 3D mass</span><span><b style="background:var(--amberbg);border:1px solid var(--amber)"></b>Driveway and paths</span><span><b style="background:var(--okbg);border:1px solid var(--ok)"></b>Garden</span><span><b style="background:var(--blue)"></b>Drain pit to the city drain</span><span>W water meter, E power</span><span>N arrow, sun (AM, noon, PM) and seasonal winds</span></div>
    <div class="seg" id="lay" style="margin-top:12px" aria-label="Layers"><button data-v="dim" aria-pressed="true">Dimensions</button><button data-v="acc" aria-pressed="true">Access</button><button data-v="drn" aria-pressed="true">Drainage</button><button data-v="ut" aria-pressed="true">Services</button><button data-v="clim" aria-pressed="true">Sun and wind</button></div>
   </div>
   <div class="pa panel">
@@ -300,6 +340,9 @@ nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
    <div class="ctl"><label for="pSd">Side setback, each side <span>m</span></label><div class="row"><input type="range" id="pSd" min="0" max="6" step="0.1"><input type="number" id="pSdN" min="0" max="6" step="0.1" aria-label="Side setback"></div></div>
    <div class="ctl"><label for="pB">Rear setback <span>m</span></label><div class="row"><input type="range" id="pB" min="0" max="10" step="0.1"><input type="number" id="pBN" min="0" max="10" step="0.1" aria-label="Rear setback"></div></div>
    <div class="ctl"><label for="pBd">Building depth <span id="pBdT">m</span></label><div class="row"><input type="range" id="pBd" min="2" max="60" step="0.1"><input type="number" id="pBdN" min="2" max="60" step="0.1" aria-label="Building depth"></div></div>
+   <div class="ctl"><label for="pFl">Number of floors (số tầng) <span id="pFlT">floors</span></label><div class="row"><input type="range" id="pFl" min="1" max="12" step="1"><input type="number" id="pFlN" min="1" max="12" step="1" aria-label="Number of floors"></div></div>
+   <div class="ctl"><label for="pFh">Floor-to-floor height <span>m</span></label><div class="row"><input type="range" id="pFh" min="2.8" max="4.5" step="0.1"><input type="number" id="pFhN" min="2.8" max="4.5" step="0.1" aria-label="Floor to floor height"></div></div>
+   <label class="tog" style="margin-bottom:14px"><input type="checkbox" id="pTum" checked> Rooftop penthouse / tum (≤ 30% roof area)</label>
    <div class="ctl"><label>Gate and driveway</label><div class="seg" id="pGate"><button data-v="l" aria-pressed="false">Left</button><button data-v="c" aria-pressed="true">Centre</button><button data-v="r" aria-pressed="false">Right</button><button data-v="n" aria-pressed="false">No car</button></div></div>
    <div class="ctl"><label for="pFace">The street side faces</label><select class="sel2" id="pFace"><option value="0">North</option><option value="45">North-east</option><option value="90">East</option><option value="135">South-east</option><option value="180" selected>South</option><option value="225">South-west</option><option value="270">West</option><option value="315">North-west</option></select></div>
    <div class="result">
@@ -317,7 +360,7 @@ nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
     <div class="term"><h3>Red line (chỉ giới đường đỏ)</h3><p>The planned edge of the road. Land in front of it is kept for the road, even if it is still inside your title boundary today. Nothing is built past it, footings and gates included.</p></div>
     <div class="term"><h3>Construction line (chỉ giới xây dựng)</h3><p>The line the main building may not cross. It sits on the red line or behind it by the setback that the plan or QCVN 01:2026 Table 7 sets. See the Setback Explorer.</p></div>
     <div class="term"><h3>Net plot (lô đất)</h3><p>Plot area inside the red line. Density and floor area ratio are worked out on this area, not on the area in the land certificate.</p></div>
-    <div class="term"><h3>Location diagram (sơ đồ vị trí)</h3><p>A small key plan that shows the plot in its street block with road names and north. Decree 217/2026 asks for it with the site plan in a house permit dossier.</p></div>
+    <div class="term"><h3>3D Massing &amp; FAR</h3><p>Interactive 3D envelope synchronized with the 2D plan: updates footprint, setbacks, floor count, tum roof, total height, GFA, FAR and solar shadow cast from the chosen street orientation.</p></div>
    </div>
   </div>
  </div>
@@ -342,13 +385,10 @@ nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
 <p class="dwg-intro">A sample permit sheet, plans, sections and diagrams for the site rules on this page. On a phone, swipe a drawing sideways to see all of it.</p>
 <div class="dwg-key"><span><i style="background:var(--dr)"></i>Statutory line or limit</span><span><i style="background:var(--db)"></i>Building, services, water</span><span><i style="background:var(--da)"></i>Zone, clearance or setback</span><span><i style="background:var(--dg)"></i>Compliant, landscape</span><span><i style="background:url(#h-earth)"></i>Earth (cut)</span><span><i style="background:url(#h-conc)"></i>Concrete (cut)</span></div>
 <h3 class="dwg-h">Permit sheet</h3>
-<div class="dwg-grid"><figure class="dwg wide"><div class="sv"><svg viewBox="0 0 1400 980" role="img" aria-label="Sample site plan sheet: townhouse 5 × 20 m" class="za"><rect x="1" y="1" width="1398" height="978" rx="6" class="zb"/><rect x="20" y="20" width="1360" height="870" style="stroke:var(--dk);fill:none;stroke-width:2"/><rect x="156" y="134" width="144" height="432" class="z25"/><text x="228" y="350" text-anchor="middle" class="z6"><tspan x="228" dy="0">Neighbour</tspan><tspan x="228" dy="19">house</tspan></text><rect x="420" y="122" width="144" height="456" class="z25"/><text x="492" y="350" text-anchor="middle" class="z6"><tspan x="492" dy="0">Neighbour</tspan><tspan x="492" dy="19">house</tspan></text><rect x="300" y="110" width="120" height="480" style="stroke:var(--dk);fill:var(--dgl);stroke-width:2.5;stroke-dasharray:18 6 4 6"/><rect x="300" y="158" width="120" height="432" style="stroke:var(--dk);fill:var(--dbl);stroke-width:3.5"/><line x1="300" y1="374" x2="420" y2="374" style="stroke:var(--dk);fill:none;stroke-width:1;stroke-dasharray:6 4;stroke-linecap:round"/><line x1="300" y1="590" x2="420" y2="158" class="z26"/><line x1="420" y1="590" x2="300" y2="158" class="z26"/><text x="360" y="302" text-anchor="middle" class="z27"><tspan x="360" dy="0">HOUSE</tspan><tspan x="360" dy="20">4 floors</tspan><tspan x="360" dy="20">+ tum</tspan></text><rect x="108" y="590" width="504" height="96" class="z1b"/><text x="120" y="644" text-anchor="start" class="z6">Sidewalk</text><rect x="108" y="686" width="504" height="120" style="stroke:none;fill:var(--dk);opacity:0.65"/><text x="360" y="752" text-anchor="middle" style="fill:var(--dw);font-size:20px;font-weight:bold">ROAD, planned width 16 m</text><line x1="108" y1="590" x2="612" y2="590" style="stroke:var(--dr);fill:none;stroke-width:3;stroke-dasharray:14 7 3 7;stroke-linecap:round"/><text x="608" y="660" text-anchor="end" class="hl" style="fill:var(--dr);font-size:16px;font-weight:bold">Red line = construction line (setback 0)</text><line x1="328.8" y1="590" x2="391.2" y2="590" style="stroke:var(--dw);fill:none;stroke-width:6;stroke-linecap:round"/><path d="M328.8,590 A31.200000000000003,31.200000000000003 0 0 1 360.0,558.8" style="stroke:var(--dk);fill:none;stroke-width:1.2;stroke-dasharray:4 3;stroke-linecap:round;stroke-linejoin:round"/><rect x="398.4" y="575.6" width="18" height="18" class="z1c"/><text x="407.4" y="589.6" text-anchor="middle" style="fill:var(--db);font-size:13px;font-weight:bold">W</text><rect x="304.8" y="575.6" width="18" height="18" style="stroke:var(--da);fill:var(--dal);stroke-width:2"/><text x="313.8" y="589.6" text-anchor="middle" style="fill:var(--da);font-size:13px;font-weight:bold">E</text><circle cx="360" cy="609.2" r="9" class="z1c"/><circle cx="369" cy="609.2" r="4" style="stroke:none;fill:var(--db)"/><polyline points="369,609.2 468,662 480,662" style="stroke:var(--db);fill:none;stroke-width:1.3;stroke-linejoin:round"/><text x="484" y="669" text-anchor="start" style="fill:var(--db);font-size:14px">Drain pit to city drain</text><polygon points="219,600 237,600 228,614" class="z28"/><line x1="198" y1="614" x2="258" y2="614" class="z29"/><text x="214" y="610" text-anchor="end" class="z0">±0.00 sidewalk</text><polygon points="327,504 345,504 336,518" class="z28"/><line x1="306" y1="518" x2="366" y2="518" class="z29"/><text x="350" y="514" text-anchor="start" class="z0">+0.50 floor 1</text><line x1="300" y1="106" x2="300" y2="72" class="z1"/><line x1="420" y1="106" x2="420" y2="72" class="z1"/><line x1="292" y1="80" x2="428" y2="80" class="z9"/><line x1="295.1" y1="75.1" x2="304.9" y2="84.9" class="z2"/><line x1="415.1" y1="75.1" x2="424.9" y2="84.9" class="z2"/><text x="360" y="73" text-anchor="middle" class="hl z4">5.00</text><line x1="424" y1="590" x2="478" y2="590" class="z1"/><line x1="424" y1="158" x2="478" y2="158" class="z1"/><line x1="470" y1="598" x2="470" y2="150" class="z9"/><line x1="465.1" y1="594.9" x2="474.9" y2="585.1" class="z2"/><line x1="465.1" y1="162.9" x2="474.9" y2="153.1" class="z2"/><text x="463" y="374" text-anchor="middle" class="hl z4" transform="rotate(-90 463 374)">18.00</text><line x1="424" y1="158" x2="478" y2="158" class="z1"/><line x1="424" y1="110" x2="478" y2="110" class="z1"/><line x1="470" y1="166" x2="470" y2="102" class="z9"/><line x1="465.1" y1="162.9" x2="474.9" y2="153.1" class="z2"/><line x1="465.1" y1="114.9" x2="474.9" y2="105.1" class="z2"/><text x="463" y="134" text-anchor="middle" class="hl z4" transform="rotate(-90 463 134)">2.00</text><line x1="296" y1="590" x2="252" y2="590" class="z1"/><line x1="296" y1="110" x2="252" y2="110" class="z1"/><line x1="260" y1="598" x2="260" y2="102" class="z9"/><line x1="255.1" y1="594.9" x2="264.9" y2="585.1" class="z2"/><line x1="255.1" y1="114.9" x2="264.9" y2="105.1" class="z2"/><text x="253" y="350" text-anchor="middle" class="hl z4" transform="rotate(-90 253 350)">20.00</text><circle cx="132" cy="146" r="24" class="z2a"/><polygon points="132,125 142.8,159.2 132,152 121.2,159.2" class="z2b"/><text x="132" y="116" text-anchor="middle" class="z2c">N</text><rect x="132" y="820.4" width="24" height="8" class="z2d"/><rect x="156" y="820.4" width="24" height="8" style="stroke:var(--dk);fill:var(--dp);stroke-width:1.2"/><rect x="180" y="820.4" width="72" height="8" class="z2d"/><text x="132" y="848.4" text-anchor="middle" class="zc">0</text><text x="156" y="848.4" text-anchor="middle" class="zc">1</text><text x="180" y="848.4" text-anchor="middle" class="zc">2</text><text x="252" y="848.4" text-anchor="middle" class="zc">5</text><text x="262" y="848.4" text-anchor="start" class="zc">m</text><rect x="900" y="60" width="450" height="280" style="stroke:var(--dk);fill:var(--dw);stroke-width:1.5"/><text x="912" y="86" text-anchor="start" class="z15">Location diagram (sơ đồ vị trí)</text><rect x="920" y="210" width="410" height="30" class="z1b"/><text x="1125" y="231" text-anchor="middle" class="z1d">Street A (lộ giới 16 m)</text><rect x="1200" y="100" width="30" height="230" class="z1b"/><text x="1218" y="160" text-anchor="middle" class="z1d" transform="rotate(-90 1218 160)">Street B</text><rect x="940" y="120" width="50" height="80" class="zd"/><rect x="1010" y="120" width="50" height="80" class="zd"/><rect x="1080" y="120" width="50" height="80" class="zd"/><rect x="1140" y="120" width="50" height="80" class="zd"/><rect x="1260" y="120" width="50" height="80" class="zd"/><rect x="1080" y="120" width="12" height="80" class="z1e"/><text x="1086" y="114" text-anchor="middle" style="fill:var(--dr);font-size:14px;font-weight:bold">Plot</text><circle cx="1310" cy="290" r="18" class="z2a"/><polygon points="1310,275 1318.1,299.9 1310,294.5 1301.9,299.9" class="z2b"/><text x="1310" y="266" text-anchor="middle" class="z2c">N</text><text x="900" y="370" text-anchor="start" class="z1f">Area table</text><rect x="900" y="384" width="300" height="34" class="z5"/><rect x="1200" y="384" width="150" height="34" class="z5"/><text x="910" y="407" text-anchor="start" class="z3">Plot area (certificate)</text><text x="1340" y="407" text-anchor="end" class="z3">100.0 m²</text><rect x="900" y="418" width="300" height="34" class="z5"/><rect x="1200" y="418" width="150" height="34" class="z5"/><text x="910" y="441" text-anchor="start" class="z3">Net plot inside red line</text><text x="1340" y="441" text-anchor="end" class="z3">100.0 m²</text><rect x="900" y="452" width="300" height="34" class="z5"/><rect x="1200" y="452" width="150" height="34" class="z5"/><text x="910" y="475" text-anchor="start" class="z3">Building footprint</text><text x="1340" y="475" text-anchor="end" class="z3">90.0 m²</text><rect x="900" y="486" width="300" height="34" class="z5"/><rect x="1200" y="486" width="150" height="34" class="z5"/><text x="910" y="509" text-anchor="start" class="z3">Building density</text><text x="1340" y="509" text-anchor="end" style="fill:var(--db);font-size:15px;font-weight:bold">90%</text><rect x="900" y="520" width="300" height="34" class="z5"/><rect x="1200" y="520" width="150" height="34" class="z5"/><text x="910" y="543" text-anchor="start" class="z3">Floors</text><text x="1340" y="543" text-anchor="end" class="z3">4 + tum</text><rect x="900" y="554" width="300" height="34" class="z5"/><rect x="1200" y="554" width="150" height="34" class="z5"/><text x="910" y="577" text-anchor="start" class="z3">Gross floor area</text><text x="1340" y="577" text-anchor="end" class="z3">see area schedule</text><rect x="900" y="640" width="450" height="230" style="stroke:var(--dk);fill:var(--dp);stroke-width:1.5"/><line x1="900" y1="640" x2="1350" y2="640" class="z16"/><text x="912" y="676" text-anchor="start" class="z6">Owner, address, parcel no.</text><line x1="900" y1="697" x2="1350" y2="697" class="z16"/><text x="912" y="733" text-anchor="start" class="z6">Designer, practising certificate no.</text><line x1="900" y1="754" x2="1350" y2="754" class="z16"/><text x="912" y="790" text-anchor="start" class="z15">Drawing: SITE PLAN (mặt bằng tổng thể)</text><line x1="900" y1="811" x2="1350" y2="811" class="z16"/><text x="912" y="847" text-anchor="start" class="z6">Sheet KT-01   Scale 1:100   Date</text><line x1="16" y1="936" x2="1384" y2="936" class="ze"/><circle cx="44" cy="958" r="17" class="zf"/><line x1="27" y1="958" x2="61" y2="958" class="z10"/><text x="44" y="953" text-anchor="middle" class="z0">1</text><text x="44" y="972" text-anchor="middle" class="z11">FIG</text><text x="74" y="966" class="z12">Sample site plan sheet: townhouse 5 × 20 m</text><text x="1376" y="966" text-anchor="end" class="z13">Scale 1:100 (nominal)</text></svg></div><figcaption><b>Fig. 1.</b> What the first sheet of a house permit set looks like, drawn from the builder's "Townhouse 5 × 20" preset: plot, building outline, red line, levels, gate, meters, drain pit, neighbours, location diagram, area table and title block. A teaching sample, not a form. <span class="src">Source: Permit site plan sheet tab; Decree 217/2026/NĐ-CP (as reported)</span></figcaption></figure></div>
+<div class="dwg-grid"><figure class="dwg wide"><div class="sv"><svg viewBox="0 0 1400 980" role="img" aria-label="Sample site plan sheet: townhouse 5 × 20 m" class="za"><rect x="1" y="1" width="1398" height="978" rx="6" class="zb"/><rect x="20" y="20" width="1360" height="870" style="stroke:var(--dk);fill:none;stroke-width:2"/><rect x="156" y="134" width="144" height="432" class="z25"/><text x="228" y="350" text-anchor="middle" class="z6"><tspan x="228" dy="0">Neighbour</tspan><tspan x="228" dy="19">house</tspan></text><rect x="420" y="122" width="144" height="456" class="z25"/><text x="492" y="350" text-anchor="middle" class="z6"><tspan x="492" dy="0">Neighbour</tspan><tspan x="492" dy="19">house</tspan></text><rect x="300" y="110" width="120" height="480" style="stroke:var(--dk);fill:var(--dgl);stroke-width:2.5;stroke-dasharray:18 6 4 6"/><rect x="300" y="158" width="120" height="432" style="stroke:var(--dk);fill:var(--dbl);stroke-width:3.5"/><line x1="300" y1="374" x2="420" y2="374" style="stroke:var(--dk);fill:none;stroke-width:1;stroke-dasharray:6 4;stroke-linecap:round"/><line x1="300" y1="590" x2="420" y2="158" class="z26"/><line x1="420" y1="590" x2="300" y2="158" class="z26"/><text x="360" y="302" text-anchor="middle" class="z27"><tspan x="360" dy="0">HOUSE</tspan><tspan x="360" dy="20">4 floors</tspan><tspan x="360" dy="20">+ tum</tspan></text><rect x="108" y="590" width="504" height="96" class="z1b"/><text x="120" y="644" text-anchor="start" class="z6">Sidewalk</text><rect x="108" y="686" width="504" height="120" style="stroke:none;fill:var(--dk);opacity:0.65"/><text x="360" y="752" text-anchor="middle" style="fill:var(--dw);font-size:20px;font-weight:bold">ROAD, planned width 16 m</text><line x1="108" y1="590" x2="612" y2="590" style="stroke:var(--dr);fill:none;stroke-width:3;stroke-dasharray:14 7 3 7;stroke-linecap:round"/><text x="608" y="660" text-anchor="end" class="hl" style="fill:var(--dr);font-size:16px;font-weight:bold">Red line = construction line (setback 0)</text><line x1="328.8" y1="590" x2="391.2" y2="590" style="stroke:var(--dw);fill:none;stroke-width:6;stroke-linecap:round"/><path d="M328.8,590 A31.200000000000003,31.200000000000003 0 0 1 360.0,558.8" style="stroke:var(--dk);fill:none;stroke-width:1.2;stroke-dasharray:4 3;stroke-linecap:round;stroke-linejoin:round"/><rect x="398.4" y="575.6" width="18" height="18" class="z1c"/><text x="407.4" y="589.6" text-anchor="middle" style="fill:var(--db);font-size:13px;font-weight:bold">W</text><rect x="304.8" y="575.6" width="18" height="18" style="stroke:var(--da);fill:var(--dal);stroke-width:2"/><text x="313.8" y="589.6" text-anchor="middle" style="fill:var(--da);font-size:13px;font-weight:bold">E</text><circle cx="360" cy="609.2" r="9" class="z1c"/><circle cx="369" cy="609.2" r="4" style="stroke:none;fill:var(--db)"/><polyline points="369,609.2 468,662 480,662" style="stroke:var(--db);fill:none;stroke-width:1.3;stroke-linejoin:round"/><text x="484" y="669" text-anchor="start" style="fill:var(--db);font-size:14px">Drain pit to city drain</text><polygon points="219,600 237,600 228,614" class="z28"/><line x1="198" y1="614" x2="258" y2="614" class="z29"/><text x="214" y="610" text-anchor="end" class="z0">±0.00 sidewalk</text><polygon points="327,504 345,504 336,518" class="z28"/><line x1="306" y1="518" x2="366" y2="518" class="z29"/><text x="350" y="514" text-anchor="start" class="z0">+0.50 floor 1</text><line x1="300" y1="106" x2="300" y2="72" class="z1"/><line x1="420" y1="106" x2="420" y2="72" class="z1"/><line x1="292" y1="80" x2="428" y2="80" class="z9"/><line x1="295.1" y1="75.1" x2="304.9" y2="84.9" class="z2"/><line x1="415.1" y1="75.1" x2="424.9" y2="84.9" class="z2"/><text x="360" y="73" text-anchor="middle" class="hl z4">5.00</text><line x1="424" y1="590" x2="478" y2="590" class="z1"/><line x1="424" y1="158" x2="478" y2="158" class="z1"/><line x1="470" y1="598" x2="470" y2="150" class="z9"/><line x1="465.1" y1="594.9" x2="474.9" y2="585.1" class="z2"/><line x1="465.1" y1="162.9" x2="474.9" y2="153.1" class="z2"/><text x="463" y="374" text-anchor="middle" class="hl z4" transform="rotate(-90 463 374)">18.00</text><line x1="424" y1="158" x2="478" y2="158" class="z1"/><line x1="424" y1="110" x2="478" y2="110" class="z1"/><line x1="470" y1="166" x2="470" y2="102" class="z9"/><line x1="465.1" y1="162.9" x2="474.9" y2="585.1" class="z2"/><line x1="465.1" y1="114.9" x2="474.9" y2="105.1" class="z2"/><text x="463" y="134" text-anchor="middle" class="hl z4" transform="rotate(-90 463 134)">2.00</text><line x1="296" y1="590" x2="252" y2="590" class="z1"/><line x1="296" y1="110" x2="252" y2="110" class="z1"/><line x1="260" y1="598" x2="260" y2="102" class="z9"/><line x1="255.1" y1="594.9" x2="264.9" y2="585.1" class="z2"/><line x1="255.1" y1="114.9" x2="264.9" y2="105.1" class="z2"/><text x="253" y="350" text-anchor="middle" class="hl z4" transform="rotate(-90 253 350)">20.00</text><circle cx="132" cy="146" r="24" class="z2a"/><polygon points="132,125 142.8,159.2 132,152 121.2,159.2" class="z2b"/><text x="132" y="116" text-anchor="middle" class="z2c">N</text><rect x="132" y="820.4" width="24" height="8" class="z2d"/><rect x="156" y="820.4" width="24" height="8" style="stroke:var(--dk);fill:var(--dp);stroke-width:1.2"/><rect x="180" y="820.4" width="72" height="8" class="z2d"/><text x="132" y="848.4" text-anchor="middle" class="zc">0</text><text x="156" y="848.4" text-anchor="middle" class="zc">1</text><text x="180" y="848.4" text-anchor="middle" class="zc">2</text><text x="252" y="848.4" text-anchor="middle" class="zc">5</text><text x="262" y="848.4" text-anchor="start" class="zc">m</text><rect x="900" y="60" width="450" height="280" style="stroke:var(--dk);fill:var(--dw);stroke-width:1.5"/><text x="912" y="86" text-anchor="start" class="z15">Location diagram (sơ đồ vị trí)</text><rect x="920" y="210" width="410" height="30" class="z1b"/><text x="1125" y="231" text-anchor="middle" class="z1d">Street A (lộ giới 16 m)</text><rect x="1200" y="100" width="30" height="230" class="z1b"/><text x="1218" y="160" text-anchor="middle" class="z1d" transform="rotate(-90 1218 160)">Street B</text><rect x="940" y="120" width="50" height="80" class="zd"/><rect x="1010" y="120" width="50" height="80" class="zd"/><rect x="1080" y="120" width="50" height="80" class="zd"/><rect x="1140" y="120" width="50" height="80" class="zd"/><rect x="1260" y="120" width="50" height="80" class="zd"/><rect x="1080" y="120" width="12" height="80" class="z1e"/><text x="1086" y="114" text-anchor="middle" style="fill:var(--dr);font-size:14px;font-weight:bold">Plot</text><circle cx="1310" cy="290" r="18" class="z2a"/><polygon points="1310,275 1318.1,299.9 1310,294.5 1301.9,299.9" class="z2b"/><text x="1310" y="266" text-anchor="middle" class="z2c">N</text><text x="900" y="370" text-anchor="start" class="z1f">Area table</text><rect x="900" y="384" width="300" height="34" class="z5"/><rect x="1200" y="384" width="150" height="34" class="z5"/><text x="910" y="407" text-anchor="start" class="z3">Plot area (certificate)</text><text x="1340" y="407" text-anchor="end" class="z3">100.0 m²</text><rect x="900" y="418" width="300" height="34" class="z5"/><rect x="1200" y="418" width="150" height="34" class="z5"/><text x="910" y="441" text-anchor="start" class="z3">Net plot inside red line</text><text x="1340" y="441" text-anchor="end" class="z3">100.0 m²</text><rect x="900" y="452" width="300" height="34" class="z5"/><rect x="1200" y="452" width="150" height="34" class="z5"/><text x="910" y="475" text-anchor="start" class="z3">Building footprint</text><text x="1340" y="475" text-anchor="end" class="z3">90.0 m²</text><rect x="900" y="486" width="300" height="34" class="z5"/><rect x="1200" y="486" width="150" height="34" class="z5"/><text x="910" y="509" text-anchor="start" class="z3">Building density</text><text x="1340" y="509" text-anchor="end" style="fill:var(--db);font-size:15px;font-weight:bold">90%</text><rect x="900" y="520" width="300" height="34" class="z5"/><rect x="1200" y="520" width="150" height="34" class="z5"/><text x="910" y="543" text-anchor="start" class="z3">Floors</text><text x="1340" y="543" text-anchor="end" class="z3">4 + tum</text><rect x="900" y="554" width="300" height="34" class="z5"/><rect x="1200" y="554" width="150" height="34" class="z5"/><text x="910" y="577" text-anchor="start" class="z3">Gross floor area</text><text x="1340" y="577" text-anchor="end" class="z3">see area schedule</text><rect x="900" y="640" width="450" height="230" style="stroke:var(--dk);fill:var(--dp);stroke-width:1.5"/><line x1="900" y1="640" x2="1350" y2="640" class="z16"/><text x="912" y="676" text-anchor="start" class="z6">Owner, address, parcel no.</text><line x1="900" y1="697" x2="1350" y2="697" class="z16"/><text x="912" y="733" text-anchor="start" class="z6">Designer, practising certificate no.</text><line x1="900" y1="754" x2="1350" y2="754" class="z16"/><text x="912" y="790" text-anchor="start" class="z15">Drawing: SITE PLAN (mặt bằng tổng thể)</text><line x1="900" y1="811" x2="1350" y2="811" class="z16"/><text x="912" y="847" text-anchor="start" class="z6">Sheet KT-01   Scale 1:100   Date</text><line x1="16" y1="936" x2="1384" y2="936" class="ze"/><circle cx="44" cy="958" r="17" class="zf"/><line x1="27" y1="958" x2="61" y2="958" class="z10"/><text x="44" y="953" text-anchor="middle" class="z0">1</text><text x="44" y="972" text-anchor="middle" class="z11">FIG</text><text x="74" y="966" class="z12">Sample site plan sheet: townhouse 5 × 20 m</text><text x="1376" y="966" text-anchor="end" class="z13">Scale 1:100 (nominal)</text></svg></div><figcaption><b>Fig. 1.</b> What the first sheet of a house permit set looks like, drawn from the builder's "Townhouse 5 × 20" preset: plot, building outline, red line, levels, gate, meters, drain pit, neighbours, location diagram, area table and title block. A teaching sample, not a form. <span class="src">Source: Permit site plan sheet tab; Decree 217/2026/NĐ-CP (as reported)</span></figcaption></figure></div>
 <h3 class="dwg-h">Access, slopes and water</h3>
 <div class="dwg-grid"><figure class="dwg wide"><div class="sv"><svg viewBox="0 0 1400 700" role="img" aria-label="Fire truck road and hardstand" class="za"><rect x="1" y="1" width="1398" height="698" rx="6" class="zb"/><rect x="140" y="110" width="540" height="180" style="stroke:var(--dk);fill:var(--dbl);stroke-width:3"/><text x="410" y="206" text-anchor="middle" class="z1f">Building, fire height &gt; 15 m</text><rect x="140" y="290" width="540" height="18" style="stroke:none;fill:url(#h-grass)"/><rect x="140" y="308" width="540" height="72" style="stroke:none;fill:url(#h-amber);opacity:0.7"/><text x="410" y="350" text-anchor="middle" style="fill:var(--da);font-size:17px;font-weight:bold">Hardstand / road in the 2 to 10 m band from the façade</text><rect x="80" y="380" width="675" height="45" class="z20"/><text x="90" y="407" text-anchor="start" class="z15">Fire road ≥ 3.5 m clear</text><line x1="684" y1="290" x2="718" y2="290" class="z1"/><line x1="684" y1="308" x2="718" y2="308" class="z1"/><line x1="710" y1="282" x2="710" y2="316" class="z9"/><line x1="714.9" y1="285.1" x2="705.1" y2="294.9" class="z2"/><line x1="714.9" y1="303.1" x2="705.1" y2="312.9" class="z2"/><text x="703" y="299" text-anchor="middle" class="hl z3" transform="rotate(-90 703 299)">2</text><line x1="724" y1="290" x2="758" y2="290" class="z1"/><line x1="724" y1="380" x2="758" y2="380" class="z1"/><line x1="750" y1="282" x2="750" y2="388" class="z9"/><line x1="754.9" y1="285.1" x2="745.1" y2="294.9" class="z2"/><line x1="754.9" y1="375.1" x2="745.1" y2="384.9" class="z2"/><text x="743" y="335" text-anchor="middle" class="hl z3" transform="rotate(-90 743 335)">10</text><line x1="759" y1="380" x2="793" y2="380" class="z1"/><line x1="759" y1="425" x2="793" y2="425" class="z1"/><line x1="785" y1="372" x2="785" y2="433" class="z9"/><line x1="789.9" y1="375.1" x2="780.1" y2="384.9" class="z2"/><line x1="789.9" y1="420.1" x2="780.1" y2="429.9" class="z2"/><text x="778" y="402.5" text-anchor="middle" class="hl z3" transform="rotate(-90 778 402.5)">3.5</text><rect x="80" y="465" width="468" height="45" class="z20"/><rect x="548" y="429" width="108" height="108" class="z20"/><text x="602" y="492" text-anchor="middle" class="z1d"><tspan x="602" dy="0">Turn-</tspan><tspan x="602" dy="17">around</tspan></text><line x1="80" y1="514" x2="80" y2="548" class="z17"/><line x1="548" y1="514" x2="548" y2="548" class="z17"/><line x1="72" y1="540" x2="556" y2="540" class="z2e"/><line x1="75.1" y1="535.1" x2="84.9" y2="544.9" class="z18"/><line x1="543.1" y1="535.1" x2="552.9" y2="544.9" class="z18"/><text x="314" y="533" text-anchor="middle" class="hl" style="fill:var(--dr);font-size:16px">Dead end &gt; 46 m needs a turnaround</text><rect x="830" y="560" width="520" height="20" style="stroke:none;fill:url(#h-earth)"/><rect x="860" y="557" width="238" height="3" class="z7"/><rect x="870" y="515.8" width="150" height="44.2" rx="6" class="z1e"/><rect x="890" y="451.2" width="68.8" height="64.6" rx="6" class="z1e"/><circle cx="900" cy="554" r="14" class="z2f"/><circle cx="1048" cy="554" r="14" class="z2f"/><rect x="840" y="387" width="278" height="20" style="stroke:var(--dk);fill:url(#h-conc);stroke-width:2"/><text x="979" y="377" text-anchor="middle" class="z4">Gate, bridge or canopy</text><line x1="1114" y1="560" x2="1070" y2="560" class="z17"/><line x1="1114" y1="407" x2="1070" y2="407" class="z17"/><line x1="1078" y1="568" x2="1078" y2="399" class="z2e"/><line x1="1073.1" y1="564.9" x2="1082.9" y2="555.1" class="z18"/><line x1="1073.1" y1="411.9" x2="1082.9" y2="402.1" class="z18"/><text x="1071" y="483.5" text-anchor="middle" class="hl" style="fill:var(--dr);font-size:17px" transform="rotate(-90 1071 483.5)">≥ 4.5 m clear</text><line x1="860" y1="594" x2="860" y2="598" class="z1"/><line x1="1098" y1="594" x2="1098" y2="598" class="z1"/><line x1="852" y1="590" x2="1106" y2="590" class="z9"/><line x1="855.1" y1="585.1" x2="864.9" y2="594.9" class="z2"/><line x1="1093.1" y1="585.1" x2="1102.9" y2="594.9" class="z2"/><text x="979" y="583" text-anchor="middle" class="hl z3">≥ 3.5 m road</text><text x="840" y="140" text-anchor="start" class="z27">Gradients: road ≤ 1:8.3, hardstand ≤ 1:15</text><line x1="16" y1="656" x2="1384" y2="656" class="ze"/><circle cx="44" cy="678" r="17" class="zf"/><line x1="27" y1="678" x2="61" y2="678" class="z10"/><text x="44" y="673" text-anchor="middle" class="z0">2</text><text x="44" y="692" text-anchor="middle" class="z11">FIG</text><text x="74" y="686" class="z12">Fire truck road and hardstand</text><text x="1376" y="686" text-anchor="end" class="z13">Plan 1:500 and section 1:200 (nominal)</text></svg></div><figcaption><b>Fig. 2.</b> The QCVN 06:2022 section 6.2 checks the Fire truck access tab runs, in one plan and one section. The hardstand rule depends on use group and fire safety height; the tab checks your case. <span class="src">Source: QCVN 06:2022/BXD 6.2 (consolidated 92/VBHN-BXD)</span></figcaption></figure><figure class="dwg"><div class="sv"><svg viewBox="0 0 1000 640" role="img" aria-label="Gradient limits on one diagram" class="za"><rect x="1" y="1" width="998" height="638" rx="6" class="zb"/><line x1="120" y1="560" x2="920" y2="560" style="stroke:var(--dk);fill:none;stroke-width:2;stroke-linecap:round"/><line x1="120" y1="560" x2="884.9" y2="407" class="z14"/><line x1="120" y1="560" x2="884.9" y2="407" class="z30"/><line x1="120" y1="560" x2="876.7" y2="370.8" style="stroke:var(--dg);fill:none;stroke-width:2.5;stroke-linecap:round"/><line x1="120" y1="560" x2="867.1" y2="335.9" class="z14"/><line x1="120" y1="560" x2="867.1" y2="335.9" class="z30"/><line x1="120" y1="560" x2="853.6" y2="294.9" class="z14"/><line x1="120" y1="560" x2="846.7" y2="276.6" class="z14"/><line x1="120" y1="560" x2="806.3" y2="189.4" class="z14"/><text x="892.8" y="413" text-anchor="start" class="z8">6.7%</text><text x="884.7" y="376.9" text-anchor="start" class="z31">8.3%</text><text x="875.1" y="341.9" text-anchor="start" class="z8">10.0%</text><text x="861.5" y="300.8" text-anchor="start" class="z8">12.0%</text><text x="854.7" y="282.6" text-anchor="start" class="z8">13.0%</text><text x="814.3" y="195.4" text-anchor="start" class="z8">18.0%</text><text x="120" y="70" text-anchor="start" class="z8">6.7%  Fire hardstand, QCVN 06 (1:15)</text><text x="120" y="96" text-anchor="start" class="z6">6.7%  PDF driveway, Australian (1:15)</text><text x="120" y="122" text-anchor="start" class="z31">8.3%  Accessible ramp, QCVN 10 (1:12)</text><text x="120" y="148" text-anchor="start" class="z8">10.0%  Car ramp open to sky, QCVN 13 (10%)</text><text x="120" y="174" text-anchor="start" class="z6">10.0%  Fire access road, IFC (10%)</text><text x="120" y="200" text-anchor="start" class="z8">12.0%  Fire road, QCVN 06 (1:8.3)</text><text x="120" y="226" text-anchor="start" class="z8">13.0%  Curved car ramp, QCVN 13 (13%)</text><text x="120" y="252" text-anchor="start" class="z8">18.0%  Straight covered car ramp, QCVN 13 (18%)</text><line x1="16" y1="596" x2="984" y2="596" class="ze"/><circle cx="44" cy="618" r="17" class="zf"/><line x1="27" y1="618" x2="61" y2="618" class="z10"/><text x="44" y="613" text-anchor="middle" class="z0">3</text><text x="44" y="632" text-anchor="middle" class="z11">FIG</text><text x="74" y="626" class="z12">Gradient limits on one diagram</text><text x="976" y="626" text-anchor="end" class="z13">Vertical × 3</text></svg></div><figcaption><b>Fig. 3.</b> Every gradient limit from the Slopes and levels tab, steepness exaggerated three times so the lines separate. Blue: Vietnamese rule. Grey dashed: foreign practice. Green: accessible ramp (verify the QCVN 10:2024 figure). <span class="src">Source: Slopes and levels tab</span></figcaption></figure><figure class="dwg"><div class="sv"><svg viewBox="0 0 1000 560" role="img" aria-label="Stormwater: Q = C · i · A" class="za"><rect x="1" y="1" width="998" height="558" rx="6" class="zb"/><rect x="90" y="90" width="288" height="80" style="stroke:var(--dk);fill:var(--dbl);stroke-width:2"/><text x="234" y="136" text-anchor="middle" class="z15">Roof 90 m², C 0.95</text><rect x="378" y="90" width="32" height="80" style="stroke:var(--dk);fill:url(#h-grass);stroke-width:2"/><text x="394" y="192" text-anchor="middle" style="fill:var(--dg);font-size:15px"><tspan x="394" dy="0">Garden 10 m²</tspan><tspan x="394" dy="18">C 0.20</tspan></text><line x1="234" y1="180" x2="234" y2="230" style="stroke:var(--db);fill:none;stroke-width:3;stroke-linecap:round"/><polygon points="234,230 229.3,218.9 238.7,218.9" style="stroke:var(--db);fill:var(--db);stroke-width:1;stroke-linejoin:round"/><rect x="70" y="240" width="420" height="210" rx="8" class="z1c"/><text x="280" y="306" text-anchor="middle" style="fill:var(--dk);font-size:19px"><tspan x="280" dy="0">C·A = 0.95 × 90 + 0.20 × 10</tspan><tspan x="280" dy="23">= 87.5 m²</tspan><tspan x="280" dy="23">i = 100 mm/h = 0.1 m/h</tspan><tspan x="280" dy="23">Q = 87.5 × 0.1 = 8.75 m³/h</tspan><tspan x="280" dy="23">≈ 2.4 L/s</tspan></text><text x="560" y="120" text-anchor="start" class="z1f">Runoff coefficients used</text><rect x="560" y="140" width="285" height="30" style="stroke:none;fill:var(--db);opacity:0.91"/><text x="853" y="162" text-anchor="start" class="z4">0.95  Roof</text><rect x="560" y="190" width="255" height="30" style="stroke:none;fill:var(--db);opacity:0.84"/><text x="823" y="212" text-anchor="start" class="z4">0.85  Concrete or asphalt</text><rect x="560" y="240" width="150" height="30" style="stroke:none;fill:var(--db);opacity:0.6"/><text x="718" y="262" text-anchor="start" class="z4">0.50  Green roof</text><rect x="560" y="290" width="135" height="30" style="stroke:none;fill:var(--db);opacity:0.56"/><text x="703" y="312" text-anchor="start" class="z4">0.45  Permeable paving</text><rect x="560" y="340" width="60" height="30" style="stroke:none;fill:var(--db);opacity:0.39"/><text x="628" y="362" text-anchor="start" class="z4">0.20  Garden, lawn</text><text x="560" y="420" text-anchor="start" class="z4">A green roof on half the roof cuts the</text><text x="560" y="444" text-anchor="start" class="z4">roof part of the runoff by about a quarter.</text><line x1="16" y1="516" x2="984" y2="516" class="ze"/><circle cx="44" cy="538" r="17" class="zf"/><line x1="27" y1="538" x2="61" y2="538" class="z10"/><text x="44" y="533" text-anchor="middle" class="z0">4</text><text x="44" y="552" text-anchor="middle" class="z11">FIG</text><text x="74" y="546" class="z12">Stormwater: Q = C · i · A</text><text x="976" y="546" text-anchor="end" class="z13">Diagram, townhouse plot 5 × 20 m</text></svg></div><figcaption><b>Fig. 4.</b> The rational method the Stormwater tab uses, worked for the townhouse preset with the tab's default 100 mm/h. Use the rain intensity the drainage company gives you. <span class="flag">Verify</span> <span class="src">Source: TCVN 7957:2023 (method); Stormwater tab (coefficients)</span></figcaption></figure><figure class="dwg"><div class="sv"><svg viewBox="0 0 1000 560" role="img" aria-label="Levelling the plot: nine spot levels" class="za"><rect x="1" y="1" width="998" height="558" rx="6" class="zb"/><rect x="120" y="110" width="180" height="180" class="z21"/><text x="210" y="206" text-anchor="middle" class="z22">fill 0.03</text><rect x="300" y="110" width="180" height="180" class="z21"/><text x="390" y="206" text-anchor="middle" class="z22">fill 0.11</text><rect x="120" y="290" width="180" height="180" style="stroke:var(--dk);fill:var(--dgl);stroke-width:1.5"/><text x="210" y="386" text-anchor="middle" style="fill:var(--dg);font-size:18px;font-weight:bold">cut 0.07</text><rect x="300" y="290" width="180" height="180" class="z21"/><text x="390" y="386" text-anchor="middle" class="z22">fill 0.04</text><circle cx="120" cy="110" r="6" class="z7"/><text x="128" y="102" text-anchor="start" class="z0">1.62</text><circle cx="300" cy="110" r="6" class="z7"/><text x="308" y="102" text-anchor="start" class="z0">1.55</text><circle cx="480" cy="110" r="6" class="z7"/><text x="488" y="102" text-anchor="start" class="z0">1.48</text><circle cx="120" cy="290" r="6" class="z7"/><text x="128" y="282" text-anchor="start" class="z0">1.70</text><circle cx="300" cy="290" r="6" class="z7"/><text x="308" y="282" text-anchor="start" class="z0">1.60</text><circle cx="480" cy="290" r="6" class="z7"/><text x="488" y="282" text-anchor="start" class="z0">1.52</text><circle cx="120" cy="470" r="6" class="z7"/><text x="128" y="462" text-anchor="start" class="z0">1.85</text><circle cx="300" cy="470" r="6" class="z7"/><text x="308" y="462" text-anchor="start" class="z0">1.72</text><circle cx="480" cy="470" r="6" class="z7"/><text x="488" y="462" text-anchor="start" class="z0">1.60</text><text x="300" y="80" text-anchor="middle" class="z6">Road side (front row)</text><text x="560" y="130" text-anchor="start" style="fill:var(--db);font-size:20px;font-weight:bold">Design ground level 1.65</text><text x="560" y="170" text-anchor="start" class="z19">Each quarter: average of its four</text><text x="560" y="194" text-anchor="start" class="z19">corners minus the design level,</text><text x="560" y="218" text-anchor="start" class="z19">times the quarter area.</text><text x="560" y="270" text-anchor="start" class="z19">Green = cut, amber = fill.</text><text x="560" y="320" text-anchor="start" class="z6">Levels on the Hòn Dấu national datum</text><text x="560" y="344" text-anchor="start" class="z6">or a site benchmark.</text><line x1="16" y1="516" x2="984" y2="516" class="ze"/><circle cx="44" cy="538" r="17" class="zf"/><line x1="27" y1="538" x2="61" y2="538" class="z10"/><text x="44" y="533" text-anchor="middle" class="z0">5</text><text x="44" y="552" text-anchor="middle" class="z11">FIG</text><text x="74" y="546" class="z12">Levelling the plot: nine spot levels</text><text x="976" y="546" text-anchor="end" class="z13">Plan, schematic</text></svg></div><figcaption><b>Fig. 5.</b> The cut-and-fill check from the Slopes and levels tab with its sample levels. A feasibility check, not a survey. <span class="src">Source: Slopes and levels tab (sample levels)</span></figcaption></figure></div>
 </div></section><!-- /DWG:SEC -->
-
-
-
 
 <!-- ============ FIRE ============ -->
 <section class="tab" id="fire" role="tabpanel">
@@ -570,7 +610,6 @@ nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
    <li><a href="https://hethongphapluat.com/tieu-chuan-quoc-gia-tcvn-9258-2012-ve-chong-nong-cho-nha-o-huong-dan-thiet-ke.html" target="_blank" rel="noopener noreferrer">TCVN 9258:2012, Heat protection for dwellings</a></li>
   </ul></div>
   <div class="lk"><h3>Background and the PDF's sources</h3><ul>
-   
    <li><a href="https://en.wikipedia.org/wiki/Climate_of_Vietnam" target="_blank" rel="noopener noreferrer">Climate of Vietnam</a></li>
   </ul></div>
   <div class="lk"><h3>International codes</h3><ul>
@@ -602,7 +641,7 @@ nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
 <button class="toTop" id="toTop" aria-label="Back to top"><b>↑</b>Top</button>
 <footer><div class="wrap">
  <p><b>Sources.</b> QCVN 01:2026/BXD; QCVN 06:2022/BXD with Amendment 1:2023 (consolidated 92/VBHN-BXD); QCVN 02:2022/BXD; QCVN 10:2024/BXD; QCVN 13:2018/BXD; TCVN 7957:2023; TCVN 13967:2024; Construction Law 135/2025/QH15; Decree 217/2026/NĐ-CP; HCMC Decision 81/2026/QĐ-UBND; Hanoi Decision 73/2024/QĐ-UBND; IFC 2024; IBC 2024; UK Approved Document B; Singapore Fire Code 2023; 2010 ADA Standards. Links in Documents and forms.</p>
- <p style="margin:0">Checked on 5 Dec 2026. This page is a learning aid, not a design calculation. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text. Drawings are to scale from the values you enter.</p>
+ <p style="margin:0">Checked on 5 Dec 2026. This page is a learning aid, not a design calculation. Items marked <span class="flag" style="margin:0">Verify</span> could not be confirmed against an official text. Drawings and 3D massing are to scale from the values you enter.</p>
 </div></footer>
 
 <script>
@@ -626,29 +665,82 @@ async function copy(txt,msg){try{await navigator.clipboard.writeText(txt);$(msg)
 function interp(T,a){if(a<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++){if(a<=T[i][0]){const[x0,y0]=T[i-1],[x1,y1]=T[i];return y0+(y1-y0)*(a-x0)/(x1-x0)}}return T[T.length-1][1]}
 function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
 
-/* ================= SITE PLAN ================= */
+/* ================= SITE PLAN + 3D MASSING ================= */
 const DEN={hcm:[[50,100],[100,90],[200,70],[300,60],[500,50],[1000,40]],nat:[[90,100],[100,90],[200,70],[300,60],[500,50],[1000,40]]};
-const PRE={town:{W:5,D:20,L:16,R:0,S:0,Sd:0,B:2,Bd:18,g:'c'},cut:{W:4.5,D:22,L:20,R:2.5,S:0,Sd:0,B:2,Bd:17.5,g:'c'},villa:{W:12,D:20,L:16,R:0,S:6,Sd:2,B:2,Bd:11,g:'l'},corner:{W:10,D:16,L:12,R:0,S:3,Sd:1.5,B:1.5,Bd:10,g:'r'}};
-const P=Object.assign({city:'hcm',area:'ex',face:180,lay:{dim:1,acc:1,drn:1,ut:1,clim:1}},PRE.town,store.get('spx-plan',{}));
-function readP(){P.W=num('pW');P.D=num('pD');P.L=num('pL');P.R=num('pR');P.S=num('pS');P.Sd=num('pSd');P.B=num('pB');P.Bd=num('pBd');P.face=+$('pFace').value}
-function writeP(){['W','D','L','R','S','Sd','B','Bd'].forEach(k=>setPair('p'+k,P[k]));$('pFace').value=P.face;segSet('pCity',P.city);segSet('pArea',P.area);segSet('pGate',P.g);
- $('lay').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',!!P.lay[b.dataset.v]))}
-function geo(){const R=Math.min(P.R,P.D-3),S=Math.min(P.S,P.D-R-2),Sd=Math.min(P.Sd,(P.W-2)/2),B=Math.min(P.B,P.D-R-S-2);
- const maxBd=Math.max(2,P.D-R-S-B),Bd=Math.min(P.Bd,maxBd),bw=P.W-2*Sd;
+const PRE={
+ town:{W:5,D:20,L:16,R:0,S:0,Sd:0,B:2,Bd:18,g:'c',fl:4,fh:3.4,tum:true},
+ cut:{W:4.5,D:22,L:20,R:2.5,S:0,Sd:0,B:2,Bd:17.5,g:'c',fl:4,fh:3.4,tum:true},
+ villa:{W:12,D:20,L:16,R:0,S:6,Sd:2,B:2,Bd:11,g:'l',fl:3,fh:3.6,tum:false},
+ corner:{W:10,D:16,L:12,R:0,S:3,Sd:1.5,B:1.5,Bd:10,g:'r',fl:5,fh:3.4,tum:true}
+};
+const P=Object.assign({city:'hcm',area:'ex',face:180,fl:4,fh:3.4,tum:true,vp:'split',cam:{yaw:-34,pitch:32,zoom:1,shadow:true},lay:{dim:1,acc:1,drn:1,ut:1,clim:1}},PRE.town,store.get('spx-plan',{}));
+if(!P.cam)P.cam={yaw:-34,pitch:32,zoom:1,shadow:true};
+
+function readP(){
+ P.W=num('pW');P.D=num('pD');P.L=num('pL');P.R=num('pR');
+ P.S=num('pS');P.Sd=num('pSd');P.B=num('pB');P.Bd=num('pBd');
+ P.fl=Math.max(1,Math.round(num('pFl')));P.fh=num('pFh');P.tum=$('pTum').checked;
+ P.face=+$('pFace').value;
+}
+function writeP(){
+ ['W','D','L','R','S','Sd','B','Bd','Fl','Fh'].forEach(k=>{
+  const key=k==='Fl'?'fl':k==='Fh'?'fh':k;
+  setPair('p'+k,P[key]);
+ });
+ $('pTum').checked=!!P.tum;
+ $('pFace').value=P.face;
+ segSet('pCity',P.city);segSet('pArea',P.area);segSet('pGate',P.g);
+ segSet('vpMode',P.vp||'split');
+ $('mShadowBtn').setAttribute('aria-pressed',P.cam.shadow!==false);
+ $('lay').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',!!P.lay[b.dataset.v]));
+ applyVpMode();
+}
+function applyVpMode(){
+ const m=P.vp||'split',grid=$('vpGrid'),pc=$('planCard'),mc=$('massCard');
+ grid.classList.toggle('split',m==='split');
+ pc.hidden=(m==='3d');
+ mc.hidden=(m==='2d');
+}
+
+function geo(){
+ const R=Math.min(P.R,P.D-3),S=Math.min(P.S,P.D-R-2),Sd=Math.min(P.Sd,(P.W-2)/2),B=Math.min(P.B,P.D-R-S-2);
+ const maxBd=Math.max(2,P.D-R-S-B),Bd=Math.min(P.Bd,maxBd),bw=Math.max(1.5,P.W-2*Sd);
  const net=P.W*(P.D-R),foot=bw*Bd,gross=P.W*P.D,gw=P.g==='n'?0:Math.min(3.2,P.W-0.4);
  let gx=P.g==='l'?Math.max(0.2,Sd):P.g==='r'?P.W-Math.max(0.2,Sd)-gw:(P.W-gw)/2;gx=clamp(gx,0,P.W-gw);
  const drive=gw*S,path=P.g==='n'||S===0?1.2*S:Math.max(0,S)*1.0;
- return{R,S,Sd,B,Bd,maxBd,bw,net,foot,gross,gw,gx,drive,path,open:net-foot}}
-function planUI(){readP();const g=geo();$('pBd').max=g.maxBd.toFixed(1);$('pBdN').max=g.maxBd.toFixed(1);if(P.Bd>g.maxBd){setPair('pBd',+g.maxBd.toFixed(1));P.Bd=g.maxBd}
+ const fl=Math.max(1,Math.round(P.fl||4)),fh=P.fh||3.4,tum=!!P.tum;
+ const tumH=tum?2.8:0,tumArea=tum?foot*0.30:0;
+ const totalH=fl*fh+tumH;
+ const gfa=foot*fl+tumArea;
+ const far=net>0?gfa/net:0;
+ return{R,S,Sd,B,Bd,maxBd,bw,net,foot,gross,gw,gx,drive,path,open:net-foot,fl,fh,tum,tumH,tumArea,totalH,gfa,far};
+}
+
+function planUI(){
+ readP();const g=geo();
+ $('pBd').max=g.maxBd.toFixed(1);$('pBdN').max=g.maxBd.toFixed(1);
+ if(P.Bd>g.maxBd){setPair('pBd',+g.maxBd.toFixed(1));P.Bd=g.maxBd}
  $('pBdT').textContent=`m, at most ${f1(g.maxBd)}`;
+ $('pFlT').textContent=`${g.fl}${g.tum?' + tum':''} · ${f1(g.totalH)} m high`;
+ $('vpSummary').textContent=`${f1(g.bw)} × ${f1(g.Bd)} m · ${g.fl}${g.tum?' + tum':''} floors · H = ${f1(g.totalH)} m · FAR ${f2(g.far)}`;
+
  const dens=100*g.foot/g.net,T=P.city==='hcm'?DEN.hcm:DEN.nat,mx=interp(T,g.net);
  const small=P.area==='ex'&&g.net<=100&&P.city!=='hcm';
  const lim=small?100:mx,okD=dens<=lim+0.05;
  $('pBig').textContent=f1(dens)+'%';$('pBig').classList.toggle('zero',okD);
  $('pVer').innerHTML=okD?`Within the ${f1(lim)}% limit for a ${f0(g.net)} m² plot.`:`<b style="color:var(--red)">Over the ${f1(lim)}% limit</b> for a ${f0(g.net)} m² plot. Reduce the building depth to ${f1(lim/100*g.net/g.bw)} m or less.`;
- $('pNums').innerHTML=[['Title plot',f1(g.gross)+' m²'],['Net plot, inside red line',f1(g.net)+' m²',1],['Handed to road',f1(g.gross-g.net)+' m²'],['Footprint',f1(g.foot)+' m²'],['Open space',f1(g.open)+' m²']].map(([a,b,c])=>`<div class="cn${c?' acc':''}"><b>${b}</b><span>${a}</span></div>`).join('');
+ $('pNums').innerHTML=[
+  ['Title plot',f1(g.gross)+' m²'],
+  ['Net plot',f1(g.net)+' m²',1],
+  ['Footprint',f1(g.foot)+' m²'],
+  ['Gross floor area',f0(g.gfa)+' m²'],
+  ['FAR (hệ số SDD)',f2(g.far)],
+  ['Building height',f1(g.totalH)+' m']
+ ].map(([a,b,c])=>`<div class="cn${c?' acc':''}"><b>${b}</b><span>${a}</span></div>`).join('');
+
  const c=[];
  c.push(li(okD?'ok':'bad',`Density ${f1(dens)}% against ${f1(lim)}%`,P.city==='hcm'?'HCMC 81/2026 Table 15-1 (100% to 50 m², 40% at 1,000 m²), interpolated (news summary)':small?'QCVN 01:2026 2.6.6.2: existing area, plot up to 100 m², house up to 25 m: up to 100%':'QCVN 01:2026 Table 8, interpolated'));
+ c.push(li(g.totalH<=25?'ok':'ref',`3D massing: ${g.fl}${g.tum?' + tum':''} floors, total height ${f1(g.totalH)} m, FAR ${f2(g.far)}`,g.totalH>25?'Above 25 m: exits the 100% small-plot density rule (QCVN 01:2026 2.6.6.2) and triggers stricter fire rules':'Within 25 m low-rise height envelope; tum capped at 30% roof area'));
  if(P.city==='hcm')c.push(li(g.net>=36&&P.W>=3&&P.D-g.R>=3?'ok':'bad',`Smallest standard plot: at least 36 m², frontage and depth at least 3 m`,'HCMC 81/2026; smaller plots get a lower height cap'));
  else if(P.city==='hn')c.push(li(g.net>=15?(P.W<3?'ref':'ok'):'bad',g.net<15?'Under 15 m²: no separate building permit':P.W<3?'Side under 3 m: one storey, under 4.5 m high':'Plot size allows a normal permit','Hanoi 73/2024'));
  if(g.R>0)c.push(li('ref',`${f1(g.gross-g.net)} m² of the title plot lies inside the planned road`,'Show it hatched; nothing may be built there, footings and gates included'));
@@ -658,13 +750,31 @@ function planUI(){readP();const g=geo();$('pBd').max=g.maxBd.toFixed(1);$('pBdN'
  c.push(li(hot?'ref':'ok',`Street façade faces ${$('pFace').selectedOptions[0].text.toLowerCase()}`,hot?(west?'Afternoon sun hits the front: deep shading or a buffer zone':'Low afternoon sun on the front; shade it'):'Good or manageable orientation for the front'));
  c.push(li('inf',{ex:'Existing area: check the red line and road widening on the city map',new:'New area: use the plan\'s ground level and floor 1 level',p500:'1/500 plan: lines, floors and floor 1 level are fixed by the plan'}[P.area],'See the New, existing, 1/500 tab'));
  $('pChk').innerHTML=c.join('');
- $('pHint').innerHTML=`<b>Reading the drawing.</b> The road is at the bottom. Scale bar and north arrow are on the drawing; the plot is drawn true to scale for your screen. For the permit sheet, use the scale your permit office asks for (often 1:100 to 1:500 for a house site plan ${V}).`;
- store.set('spx-plan',P);drawPlan();if(typeof stormUI==='function')stormUI();if(typeof lvUI==='function')lvUI();shTable()}
-function areaTxt(){const g=geo(),T=P.city==='hcm'?DEN.hcm:DEN.nat,lim=(P.area==='ex'&&g.net<=100&&P.city!=='hcm')?100:interp(T,g.net);
- return['SITE AREA TABLE',`Title plot area (land certificate): ${f2(g.gross)} m²`,`Area inside the planned road (red line): ${f2(g.gross-g.net)} m²`,`Net plot area: ${f2(g.net)} m²`,`Building footprint: ${f2(g.foot)} m² (${f2(g.bw)} × ${f2(g.Bd)} m)`,`Building density: ${f1(100*g.foot/g.net)}% (maximum ${f1(lim)}%)`,`Planned road width: ${f1(P.L)} m; front setback ${f1(g.S)} m; side setbacks ${f1(g.Sd)} m; rear setback ${f1(g.B)} m`,`Open space: ${f2(g.open)} m²`].join('\n')}
+ $('pHint').innerHTML=`<b>Reading the 2D &amp; 3D viewports.</b> The road is at the front (bottom in 2D). Drag inside the 3D viewport to orbit around the massing model, scroll to zoom, or toggle <b>Sun shadow</b> to inspect solar shading for the selected street orientation.`;
+ store.set('spx-plan',P);
+ drawPlan();drawMassing();
+ if(typeof stormUI==='function')stormUI();if(typeof lvUI==='function')lvUI();shTable();
+}
+
+function areaTxt(){
+ const g=geo(),T=P.city==='hcm'?DEN.hcm:DEN.nat,lim=(P.area==='ex'&&g.net<=100&&P.city!=='hcm')?100:interp(T,g.net);
+ return[
+  'SITE AREA & MASSING TABLE',
+  `Title plot area (land certificate): ${f2(g.gross)} m²`,
+  `Area inside the planned road (red line): ${f2(g.gross-g.net)} m²`,
+  `Net plot area: ${f2(g.net)} m²`,
+  `Building footprint: ${f2(g.foot)} m² (${f2(g.bw)} × ${f2(g.Bd)} m)`,
+  `Building density: ${f1(100*g.foot/g.net)}% (maximum ${f1(lim)}%)`,
+  `Number of floors: ${g.fl}${g.tum?' + tum':''} (total height ${f1(g.totalH)} m)`,
+  `Gross floor area (GFA): ${f2(g.gfa)} m² (FAR ${f2(g.far)})`,
+  `Planned road width: ${f1(P.L)} m; front setback ${f1(g.S)} m; side setbacks ${f1(g.Sd)} m; rear setback ${f1(g.B)} m`,
+  `Open space: ${f2(g.open)} m²`
+ ].join('\n');
+}
 function shTable(){$('shTbl').textContent=areaTxt()}
 
-function drawPlan(){const s=$('sp'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const g=geo(),L=P.lay;
+function drawPlan(){
+ const s=$('sp'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const g=geo(),L=P.lay;
  const half=Math.min(P.L/2,10),cut=P.L/2>10;
  const mL=W<520?34:70,mR=W<520?34:210,mT=34,mB=W<520?44:56;
  const k=Math.min((W-mL-mR)/P.W,(H-mT-mB)/(P.D+half));
@@ -691,7 +801,7 @@ function drawPlan(){const s=$('sp'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)r
  /* building */
  const by=g.R+g.S;
  o+=`<rect x="${X(g.Sd)}" y="${Y(by+g.Bd)}" width="${g.bw*k}" height="${g.Bd*k}" fill="var(--bldg)" stroke="${C.ink}" stroke-width="2.5"/>`;
- {const bxm=X(P.W/2),bym=Y(by+g.Bd/2),rot=g.bw*k<140&&g.Bd*k>g.bw*k;o+=`<text x="${bxm}" y="${bym}" text-anchor="middle" font-size="${W<520?16:20}" font-weight="bold" fill="${C.ink}" class="halo"${rot?` transform="rotate(-90 ${bxm} ${bym})"`:''}>Building ${f1(g.foot)} m²</text>`}
+ {const bxm=X(P.W/2),bym=Y(by+g.Bd/2),rot=g.bw*k<140&&g.Bd*k>g.bw*k;o+=`<text x="${bxm}" y="${bym}" text-anchor="middle" font-size="${W<520?15:18}" font-weight="bold" fill="${C.ink}" class="halo"${rot?` transform="rotate(-90 ${bxm} ${bym})"`:''}>${f1(g.foot)} m² · ${g.fl}F${g.tum?'+T':''}</text>`}
  if(L.acc&&P.g!=='n'&&g.S===0)o+=`<rect x="${X(g.gx)}" y="${Y(by+Math.min(6,g.Bd))}" width="${g.gw*k}" height="${Math.min(6,g.Bd)*k}" fill="none" stroke="${C.amber}" stroke-width="2" stroke-dasharray="6 4"/><text x="${X(g.gx+g.gw/2)}" y="${Y(by+Math.min(6,g.Bd)/2)+22}" text-anchor="middle" font-size="15" fill="${C.amber}" class="halo">garage</text>`;
  /* boundary */
  o+=`<rect x="${X(0)}" y="${Y(P.D)}" width="${P.W*k}" height="${P.D*k}" fill="none" stroke="${C.ink}" stroke-width="2" stroke-dasharray="16 4 3 4"/>`;
@@ -705,15 +815,14 @@ function drawPlan(){const s=$('sp'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)r
  if(P.g!=='n')o+=`<line x1="${X(g.gx)}" x2="${X(g.gx+g.gw)}" y1="${Y(g.R)+0}" y2="${Y(g.R)}" stroke="${C.amber}" stroke-width="6"/>`;
  /* drainage */
  if(L.drn){const dy=g.R+0.4;o+=`<line x1="${X(0.3)}" x2="${X(P.W-0.3)}" y1="${Y(dy)}" y2="${Y(dy)}" stroke="${C.blue}" stroke-width="2" stroke-dasharray="2 4"/>`;
-  const ys=[P.D-0.6,by+g.Bd+0.2];const sx=[Math.min(0.5,g.Sd/2+0.25),P.W-Math.min(0.5,g.Sd/2+0.25)];
+  const sx=[Math.min(0.5,g.Sd/2+0.25),P.W-Math.min(0.5,g.Sd/2+0.25)];
   if(P.D-(by+g.Bd)>1.2)o+=`<line x1="${X(P.W*0.3)}" x2="${X(P.W*0.3)}" y1="${Y(P.D-0.4)}" y2="${Y(by+g.Bd+0.3)}" stroke="${C.blue}" stroke-width="2" marker-end="url(#aw)"/><line x1="${X(P.W*0.7)}" x2="${X(P.W*0.7)}" y1="${Y(P.D-0.4)}" y2="${Y(by+g.Bd+0.3)}" stroke="${C.blue}" stroke-width="2" marker-end="url(#aw)"/>`;
   if(g.Sd>=0.8)sx.forEach(x=>{o+=`<line x1="${X(x)}" x2="${X(x)}" y1="${Y(by+g.Bd)}" y2="${Y(dy+0.4)}" stroke="${C.blue}" stroke-width="2" marker-end="url(#aw)"/>`});
   if(g.S>=1.5)o+=`<line x1="${X(P.W*0.75)}" x2="${X(P.W*0.75)}" y1="${Y(by-0.3)}" y2="${Y(dy+0.3)}" stroke="${C.blue}" stroke-width="2" marker-end="url(#aw)"/>`;
   const px=X(P.W-0.6),py=Y(dy);o+=`<rect x="${px-7}" y="${py-7}" width="14" height="14" fill="${C.blue}"/>`;
   o+=`<text x="${X(P.W*0.3)+6}" y="${Y(P.D-0.4)+16}" font-size="15" fill="${C.blue}" class="halo">fall</text>`}
  /* services */
- if(L.ut){const sy=Y(g.R)+18;[['W','water meter',0.9],['E','power',1.9]].forEach(([t,n,x])=>{if(x<P.W-1){o+=`<circle cx="${X(x)}" cy="${Y(g.R+0.5)}" r="9" fill="var(--bg)" stroke="${C.ink}" stroke-width="1.5"/><text x="${X(x)}" y="${Y(g.R+0.5)+4.5}" text-anchor="middle" font-size="14" font-weight="bold" fill="${C.ink}">${t}</text>`}});
-}
+ if(L.ut){[['W','water meter',0.9],['E','power',1.9]].forEach(([t,n,x])=>{if(x<P.W-1){o+=`<circle cx="${X(x)}" cy="${Y(g.R+0.5)}" r="9" fill="var(--bg)" stroke="${C.ink}" stroke-width="1.5"/><text x="${X(x)}" y="${Y(g.R+0.5)+4.5}" text-anchor="middle" font-size="14" font-weight="bold" fill="${C.ink}">${t}</text>`}})}
  /* dims */
  if(L.dim){const dl=(x1,y1,x2,y2,t,side)=>{const mx=(x1+x2)/2,my=(y1+y2)/2,vert=Math.abs(x1-x2)<1;return`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C.ink}" stroke-width="1" marker-start="url(#ad)" marker-end="url(#ad)"/><text x="${vert?mx+(side||-8):mx}" y="${vert?my+5:my-6}" text-anchor="${vert?(side>0?'start':'end'):'middle'}" font-size="16" fill="${C.ink}" class="halo">${t}</text>`};
   const xl=X(0)-14;o+=dl(X(0),Y(P.D)-14,X(P.W),Y(P.D)-14,f2(P.W)+' m');
@@ -721,7 +830,7 @@ function drawPlan(){const s=$('sp'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)r
   const xr=X(P.W)+12;
   if(g.R>0)o+=dl(xr,Y(0),xr,Y(g.R),f1(g.R),6);
   if(g.S>0)o+=dl(xr,Y(g.R),xr,Y(by),f1(g.S),6);
-  o+=dl(xr+(W>=520?0:0),Y(by),xr,Y(by+g.Bd),f1(g.Bd),6);
+  o+=dl(xr,Y(by),xr,Y(by+g.Bd),f1(g.Bd),6);
   if(g.B>0)o+=dl(xr,Y(by+g.Bd),xr,Y(P.D),f1(g.B),6)}
  /* climate */
  const cx=W-(W<520?30:105),cy=mT+(W<520?24:90),rr=W<520?18:24;
@@ -737,11 +846,231 @@ function drawPlan(){const s=$('sp'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)r
  const sbm=P.W+P.D>40?10:5,sb=sbm*k,sx0=mL,sy0=H-18;
  o+=`<rect x="${sx0}" y="${sy0-6}" width="${sb/2}" height="6" fill="${C.ink}"/><rect x="${sx0+sb/2}" y="${sy0-6}" width="${sb/2}" height="6" fill="none" stroke="${C.ink}"/><text x="${sx0}" y="${sy0+14}" font-size="14" fill="${C.ink}">0</text><text x="${sx0+sb}" y="${sy0+14}" font-size="14" text-anchor="middle" fill="${C.ink}">${sbm} m</text>`;
  const scr=Math.round(1000/(k*0.2646)/10)*10;if(W>=420)o+=`<text x="${sx0+sb+30}" y="${sy0}" font-size="15" fill="${C.mute}">about 1:${f0(scr)} on this screen</text>`;
- s.innerHTML=o}
+ s.innerHTML=o;
+}
 
-['pW','pD','pL','pR','pS','pSd','pB','pBd'].forEach(id=>pair(id,planUI));
+/* ================= 3D MASSING ENGINE ================= */
+function drawMassing(){
+ const s=$('mp'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const g=geo(),L=P.lay;
+ const C={
+  ink:css('--ink'),red:css('--red'),blue:css('--blue'),amber:css('--amber'),
+  ok:css('--ok'),mute:css('--mute'),road:css('--road'),paper:css('--paper'),
+  mtop:css('--mtop'),mleft:css('--mleft'),mright:css('--mright'),mtum:css('--mtum'),mshad:css('--mshad')
+ };
+
+ const yaw=(P.cam.yaw??-34)*Math.PI/180;
+ const pitch=clamp(P.cam.pitch??32,8,88)*Math.PI/180;
+ const zoom=clamp(P.cam.zoom??1,0.45,2.6);
+ const cy=Math.cos(yaw),sy=Math.sin(yaw);
+ const cp=Math.cos(pitch),sp=Math.sin(pitch);
+
+ // Center of scene in world coordinates (x: width, y: depth from front boundary, z: elevation)
+ const roadHalf=Math.min(P.L/2,8);
+ const midX=P.W/2,midY=(P.D-roadHalf)/2,midZ=g.totalH*0.35;
+
+ const rawProj=(x,y,z)=>{
+  const dx=x-midX,dy=y-midY,dz=z-midZ;
+  const rx=dx*cy-dy*sy;
+  const ry=dx*sy+dy*cy;
+  return[rx,-ry*sp+dz*cp,ry*cp+dz*sp];
+ };
+
+ // Auto-fit bounding box
+ const pts=[];
+ [-2,P.W+2].forEach(x=>[-roadHalf,P.D+2].forEach(y=>[0,g.totalH+1.5].forEach(z=>pts.push(rawProj(x,y,z)))));
+ let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+ pts.forEach(([px,py])=>{if(px<minX)minX=px;if(px>maxX)maxX=px;if(py<minY)minY=py;if(py>maxY)maxY=py});
+ const spanX=Math.max(1,maxX-minX),spanY=Math.max(1,maxY-minY);
+ const scale=Math.min((W-56)/spanX,(H-74)/spanY)*zoom;
+ const cx0=W/2-((minX+maxX)/2)*scale;
+ const cy0=H/2-((minY+maxY)/2)*scale+8;
+
+ const P3=(x,y,z)=>{const[rx,ry,rz]=rawProj(x,y,z);return{x:cx0+rx*scale,y:cy0-ry*scale,d:rz}};
+ const poly=(arr,fill,stroke,sw=1.2,dash='',op=1)=>{
+  const p=arr.map(v=>P3(v[0],v[1],v[2]));
+  return`<polygon points="${p.map(q=>`${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' ')}" fill="${fill}" fill-opacity="${op}" stroke="${stroke}" stroke-width="${sw}"${dash?` stroke-dasharray="${dash}"`:''} stroke-linejoin="round"/>`;
+ };
+ const line3=(a,b,stroke,sw=1.5,dash='',mEnd='')=>{
+  const p1=P3(a[0],a[1],a[2]),p2=P3(b[0],b[1],b[2]);
+  return`<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${stroke}" stroke-width="${sw}"${dash?` stroke-dasharray="${dash}"`:''}${mEnd?` marker-end="url(#${mEnd})"`:''}/>`;
+ };
+
+ let o=`<defs>
+  <pattern id="hR3" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="${C.red}" stroke-width="1.5" opacity=".55"/></pattern>
+  <marker id="aw3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${C.blue}"/></marker>
+  <marker id="ad3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${C.red}"/></marker>
+ </defs>`;
+
+ // 1. Ground plane: road, sidewalk, plot
+ const rx0=-2.5,rx1=P.W+2.5;
+ const sw=Math.min(2.5,roadHalf/2);
+ o+=poly([[rx0,-roadHalf,0],[rx1,-roadHalf,0],[rx1,g.R-sw,0],[rx0,g.R-sw,0]],C.road,'none',0,'',0.22);
+ o+=poly([[rx0,g.R-sw,0],[rx1,g.R-sw,0],[rx1,g.R,0],[rx0,g.R,0]],C.mute,'none',0,'',0.14);
+ o+=line3([rx0,-roadHalf/2,0],[rx1,-roadHalf/2,0],C.ink,1,'12 5 3 5');
+
+ // Net plot green + road widening cut zone
+ o+=poly([[0,g.R,0],[P.W,g.R,0],[P.W,P.D,0],[0,P.D,0]],'var(--okbg)',C.ink,1.6,'14 4 3 4',0.85);
+ if(g.R>0){
+  o+=poly([[0,0,0],[P.W,0,0],[P.W,g.R,0],[0,g.R,0]],'url(#hR3)',C.red,1.2,'',1);
+  o+=poly([[0,0,0],[P.W,0,0],[P.W,P.D,0],[0,P.D,0]],'none',C.ink,1.5,'10 4',1);
+ }
+
+ // Driveway & path in 3D
+ const by=g.R+g.S;
+ if(L.acc&&g.S>0&&P.g!=='n'){
+  o+=poly([[g.gx,g.R,0.02],[g.gx+g.gw,g.R,0.02],[g.gx+g.gw,by,0.02],[g.gx,by,0.02]],'var(--amberbg)',C.amber,1,'',0.95);
+ }
+
+ // Red line & Construction line on ground
+ o+=line3([rx0,g.R,0.03],[rx1,g.R,0.03],C.red,2.6,'10 4');
+ if(g.S>0)o+=line3([rx0,by,0.03],[rx1,by,0.03],C.blue,2,'7 4');
+
+ // Gate in 3D
+ if(P.g!=='n'){
+  const gh=2.1;
+  o+=poly([[g.gx,g.R,0],[g.gx+g.gw,g.R,0],[g.gx+g.gw,g.R,gh],[g.gx,g.R,gh]],'var(--amberbg)',C.amber,1.8,'',0.55);
+ }
+
+ // 2. Solar shadow projection on ground based on street orientation (P.face)
+ // Afternoon sun azimuth (15:00 local solar) ~ 255 deg from North
+ if(P.cam.shadow!==false){
+  const sunWorldAz=(255-(P.face+180)+360)%360;
+  const azRad=sunWorldAz*Math.PI/180;
+  const sunAlt=38*Math.PI/180;
+  const sLen=1/Math.tan(sunAlt);
+  const shDx=-Math.sin(azRad)*sLen;
+  const shDy=-Math.cos(azRad)*sLen;
+  const bx0=g.Sd,bx1=g.Sd+g.bw,by0=by,by1=by+g.Bd,hz=g.fl*g.fh;
+  const basePts=[[bx0,by0],[bx1,by0],[bx1,by1],[bx0,by1]];
+  const topProj=basePts.map(([x,y])=>[x+shDx*hz,y+shDy*hz]);
+  // Convex hull of shadow footprint (base + shifted top)
+  const allS=basePts.concat(topProj);
+  allS.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cross=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lo=[],hi=[];
+  for(const p of allS){while(lo.length>=2&&cross(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+  for(let i=allS.length-1;i>=0;i--){const p=allS[i];while(hi.length>=2&&cross(hi[hi.length-2],hi[hi.length-1],p)<=0)hi.pop();hi.push(p)}
+  const hull=lo.slice(0,-1).concat(hi.slice(0,-1)).map(([x,y])=>[x,y,0.02]);
+  o+=poly(hull,C.mshad,'none',0,'',1);
+ }
+
+ // 3. Helper to render an extruded box with depth-sorted faces + floor slab lines
+ const drawBox=(x0,x1,y0,y1,z0,z1,floors,cTop,cLeft,cRight,cFront,cBack)=>{
+  const faces=[
+   {name:'bottom',pts:[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]],fill:cLeft,zIdx:0},
+   {name:'top',pts:[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],fill:cTop,zIdx:1},
+   {name:'front',pts:[[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]],fill:cFront,zIdx:0.5},
+   {name:'back',pts:[[x1,y1,z0],[x0,y1,z0],[x0,y1,z1],[x1,y1,z1]],fill:cBack,zIdx:0.5},
+   {name:'left',pts:[[x0,y1,z0],[x0,y0,z0],[x0,y0,z1],[x0,y1,z1]],fill:cLeft,zIdx:0.5},
+   {name:'right',pts:[[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1]],fill:cRight,zIdx:0.5}
+  ];
+  // Compute camera view vector in world space to cull back-facing polygons
+  // Camera looks from direction (-sin(yaw)*cos(pitch), -cos(yaw)*cos(pitch), sin(pitch))
+  const vx=-sy*cp,vy=-cy*cp,vz=sp;
+  const normals={
+   bottom:[0,0,-1],top:[0,0,1],
+   front:[0,-1,0],back:[0,1,0],
+   left:[-1,0,0],right:[1,0,0]
+  };
+  const vis=faces.filter(f=>{
+   const n=normals[f.name];
+   return(n[0]*vx+n[1]*vy+n[2]*vz)>-0.02;
+  });
+  vis.sort((a,b)=>{
+   const da=a.pts.reduce((s,p)=>s+P3(p[0],p[1],p[2]).d,0)/4;
+   const db=b.pts.reduce((s,p)=>s+P3(p[0],p[1],p[2]).d,0)/4;
+   return da-db;
+  });
+  vis.forEach(f=>{
+   o+=poly(f.pts,f.fill,C.ink,1.6,'',0.96);
+   if(f.name!=='top'&&f.name!=='bottom'&&floors>1){
+    for(let fl=1;fl<floors;fl++){
+     const zf=z0+(z1-z0)*(fl/floors);
+     o+=line3([f.pts[0][0],f.pts[0][1],zf],[f.pts[1][0],f.pts[1][1],zf],C.ink,0.75,'4 3');
+    }
+   }
+  });
+ };
+
+ // Main building massing
+ const bx0=g.Sd,bx1=g.Sd+g.bw,by0=by,by1=by+g.Bd,mainH=g.fl*g.fh;
+ drawBox(bx0,bx1,by0,by1,0,mainH,g.fl,C.mtop,C.mleft,C.mright,C.mtop,C.mright);
+
+ // Rooftop penthouse / tum (30% roof area, recessed from front)
+ if(g.tum){
+  const tDepth=Math.max(1.5,g.Bd*0.30);
+  const tStart=by0+Math.min(g.Bd-tDepth,Math.max(0.8,g.Bd*0.35));
+  drawBox(bx0,bx1,tStart,tStart+tDepth,mainH,mainH+g.tumH,1,C.mtum,C.mleft,C.mright,C.mtum,C.mright);
+ }
+
+ // 4. 3D Dimensions & Height Callout
+ if(L.dim){
+  const pTop=P3(bx1,by0,g.totalH),pBot=P3(bx1,by0,0);
+  o+=`<line x1="${pBot.x+10}" y1="${pBot.y}" x2="${pTop.x+10}" y2="${pTop.y}" stroke="${C.red}" stroke-width="1.4"/>`;
+  o+=`<line x1="${pBot.x+5}" y1="${pBot.y}" x2="${pBot.x+15}" y2="${pBot.y}" stroke="${C.red}" stroke-width="1.4"/>`;
+  o+=`<line x1="${pTop.x+5}" y1="${pTop.y}" x2="${pTop.x+15}" y2="${pTop.y}" stroke="${C.red}" stroke-width="1.4"/>`;
+  o+=`<text x="${pTop.x+16}" y="${(pTop.y+pBot.y)/2+4}" font-size="14" font-weight="bold" fill="${C.red}" class="halo">${f1(g.totalH)} m (${g.fl}F${g.tum?'+T':''})</text>`;
+
+  const pF1=P3(0,0,0),pF2=P3(P.W,0,0);
+  o+=`<text x="${(pF1.x+pF2.x)/2}" y="${(pF1.y+pF2.y)/2+18}" text-anchor="middle" font-size="13" fill="${C.ink}" class="halo">${f1(P.W)} × ${f1(P.D)} m plot</text>`;
+ }
+
+ // 5. 3D North Compass in corner
+ const ncx=42,ncy=H-38,nr=18;
+ const nAng=((0-(P.face+180))%360+360)%360*Math.PI/180;
+ const wx=Math.sin(nAng),wy=Math.cos(nAng);
+ const nx=ncx+(wx*cy-wy*sy)*nr,ny=ncy-(wx*sy+wy*cy)*sp*nr;
+ o+=`<circle cx="${ncx}" cy="${ncy}" r="${nr}" fill="var(--bg)" stroke="${C.ink}" stroke-width="1.2"/>`;
+ o+=`<line x1="${ncx}" y1="${ncy}" x2="${nx}" y2="${ny}" stroke="${C.red}" stroke-width="2.5" marker-end="url(#ad3)"/>`;
+ o+=`<text x="${ncx+(wx*cy-wy*sy)*(nr+11)}" y="${ncy-(wx*sy+wy*cy)*sp*(nr+11)+4}" text-anchor="middle" font-size="13" font-weight="bold" fill="${C.red}">N</text>`;
+
+ s.innerHTML=o;
+}
+
+/* 3D Orbit & Zoom Interactions */
+(()=>{
+ const box=$('massFig');let drag=false,lx=0,ly=0;
+ box.addEventListener('pointerdown',e=>{
+  if(e.target.closest('button'))return;
+  drag=true;lx=e.clientX;ly=e.clientY;box.setPointerCapture(e.pointerId);
+ });
+ box.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;
+  P.cam.yaw=(P.cam.yaw+dx*0.55)%360;
+  P.cam.pitch=clamp(P.cam.pitch+dy*0.45,8,88);
+  drawMassing();
+ });
+ const endDrag=()=>{if(drag){drag=false;store.set('spx-plan',P)}};
+ box.addEventListener('pointerup',endDrag);
+ box.addEventListener('pointercancel',endDrag);
+ box.addEventListener('wheel',e=>{
+  e.preventDefault();
+  P.cam.zoom=clamp((P.cam.zoom||1)*(e.deltaY>0?0.92:1.09),0.45,2.6);
+  drawMassing();store.set('spx-plan',P);
+ },{passive:false});
+
+ document.querySelectorAll('[data-cam]').forEach(b=>b.addEventListener('click',()=>{
+  const v=b.dataset.cam;
+  if(v==='iso')Object.assign(P.cam,{yaw:-34,pitch:32,zoom:1});
+  else if(v==='front')Object.assign(P.cam,{yaw:0,pitch:16,zoom:1.05});
+  else if(v==='side')Object.assign(P.cam,{yaw:-90,pitch:18,zoom:1.05});
+  else if(v==='top')Object.assign(P.cam,{yaw:0,pitch:86,zoom:1});
+  drawMassing();store.set('spx-plan',P);
+ }));
+ $('mShadowBtn').addEventListener('click',()=>{
+  P.cam.shadow=!P.cam.shadow;
+  $('mShadowBtn').setAttribute('aria-pressed',P.cam.shadow);
+  drawMassing();store.set('spx-plan',P);
+ });
+})();
+
+['pW','pD','pL','pR','pS','pSd','pB','pBd','pFl','pFh'].forEach(id=>pair(id,planUI));
+$('pTum').addEventListener('change',planUI);
 $('pFace').addEventListener('change',planUI);
 seg('pCity',v=>{P.city=v;planUI()});seg('pArea',v=>{P.area=v;planUI()});seg('pGate',v=>{P.g=v;planUI()});
+seg('vpMode',v=>{P.vp=v;applyVpMode();store.set('spx-plan',P);requestAnimationFrame(()=>{drawPlan();drawMassing()})});
 $('lay').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);P.lay[b.dataset.v]=on?1:0;planUI()});
 document.querySelectorAll('[data-pre]').forEach(b=>b.addEventListener('click',()=>{Object.assign(P,PRE[b.dataset.pre]);writeP();planUI()}));
 $('pCopy').addEventListener('click',()=>copy(areaTxt(),'pCopied'));
@@ -817,8 +1146,8 @@ function drawSlope(){const s=$('ss'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)
 const LV0=[[1.62,1.55,1.48],[1.70,1.60,1.52],[1.85,1.72,1.60]];
 const LV=store.get('spx-lv',{z:LV0,d:1.65});
 function lvBuild(){$('lvT').querySelector('tbody').innerHTML=['Rear','Middle','Front (road)'].map((r,ri)=>{const i=2-ri;return`<tr><th>${r}</th>${[0,1,2].map(j=>`<td><input type="number" step="0.01" data-i="${i}" data-j="${j}" value="${LV.z[i][j]}" aria-label="${r} level ${j+1}" style="width:90px"></td>`).join('')}</tr>`}).join('')}
-function lvCalc(d){const g=geo(),cw=P.W/2,cd=(P.D)/2;let cut=0,fill=0;const cells=[];for(let i=0;i<2;i++)for(let j=0;j<2;j++){const a=(LV.z[i][j]+LV.z[i][j+1]+LV.z[i+1][j]+LV.z[i+1][j+1])/4,dh=a-d,v=Math.abs(dh)*cw*cd;if(dh>0)cut+=v;else fill+=v;cells.push({i,j,dh})}return{cut,fill,cells,cw,cd}}
-function lvUI(){LV.d=num('lvD');const r=lvCalc(LV.d),all=LV.z.flat(),mn=Math.min(...all),mx=Math.max(...all),avg=all.reduce((a,b)=>a+b,0)/9;
+function lvCalc(d){const cw=P.W/2,cd=(P.D)/2;let cut=0,fill=0;const cells=[];for(let i=0;i<2;i++)for(let j=0;j<2;j++){const a=(LV.z[i][j]+LV.z[i][j+1]+LV.z[i+1][j]+LV.z[i+1][j+1])/4,dh=a-d,v=Math.abs(dh)*cw*cd;if(dh>0)cut+=v;else fill+=v;cells.push({i,j,dh})}return{cut,fill,cells,cw,cd}}
+function lvUI(){LV.d=num('lvD');const r=lvCalc(LV.d),all=LV.z.flat(),mn=Math.min(...all),mx=Math.max(...all);
  const sFB=Math.abs((LV.z[2][1]-LV.z[0][1]))/P.D*100,sLR=Math.abs(LV.z[1][0]-LV.z[1][2])/P.W*100;
  $('lvDims').innerHTML=`<span>Plot <b>${f1(P.W)} × ${f1(P.D)} m</b></span><span>Points every <b>${f1(P.W/2)} m</b> across and <b>${f1(P.D/2)} m</b> deep</span>`;
  $('lvNums').innerHTML=[['Cut',f1(r.cut)+' m³'],['Fill',f1(r.fill)+' m³',1],['Net',(r.cut>=r.fill?'+':'−')+f1(Math.abs(r.cut-r.fill))+' m³'],['Fall front–rear',f1(sFB)+'%'],['Fall across',f1(sLR)+'%'],['Range',f2(mn)+' to '+f2(mx)+' m']].map(([a,b,c])=>`<div class="cn${c?' acc':''}"><b>${b}</b><span>${a}</span></div>`).join('');
@@ -926,19 +1255,18 @@ $('qNext').addEventListener('click',()=>{qi++;if(qi>=QZ.length){$('qP').style.wi
 
 /* ================= TABS ================= */
 const NAMES=['plan','drawings','fire','slope','storm','analysis','sheet','cities','areas','intl','check','docs','quiz'];
-const redraw=()=>{drawPlan();drawFire();drawSlope();drawLv()};
+const redraw=()=>{drawPlan();drawMassing();drawFire();drawSlope();drawLv()};
 function show(id){if(!NAMES.includes(id))id='plan';document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);requestAnimationFrame(redraw)}
 document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.tab);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}));
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 const tt=$('toTop');window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>500),{passive:true});
 tt.addEventListener('click',()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
-const ro=new ResizeObserver(()=>requestAnimationFrame(redraw));['sp','fs','ss','lvs'].forEach(i=>ro.observe($(i)));
+const ro=new ResizeObserver(()=>requestAnimationFrame(redraw));['sp','mp','fs','ss','lvs'].forEach(i=>ro.observe($(i)));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>requestAnimationFrame(redraw));
 new MutationObserver(()=>requestAnimationFrame(redraw)).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 writeP();fireWrite();setPair('sH',SL.h);setPair('sL',SL.l);setPair('stI',ST.i);setPair('stP',ST.p);setPair('stPv',ST.pv);setPair('stK',ST.k);$('stG').checked=ST.g;$('stPp').checked=ST.pp;setPair('lvD',LV.d);
 lvBuild();planUI();fireUI();slopeUI();stormUI();lvUI();anUI();quiz();show(location.hash.slice(1)||'plan');
 }
-
 </script>
 <script>function SWR(){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}})}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).catch(()=>{});SWR()</script>
