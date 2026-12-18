@@ -34,7 +34,7 @@ var ZH_COMMON={
  'Project execution guidelines':'项目实施指南','Architecture design':'建筑设计','Vietnam building setback':'越南建筑退线',
  'Vietnam building density':'越南建筑密度','Vietnam flexible FAR':'越南弹性容积率','Natural ventilation and orientation':'自然通风与朝向',
  'Building components':'建筑构件','Civil engineering':'土木工程','Flat slab design':'无梁楼板设计','Foundation design':'基础设计',
- 'Isolated footing design':'独立基础设计','Rebar detailing':'钢筋构造','Vietnam apartment unit':'越南公寓户型','Kitchen design':'厨房设计','Vietnam low-rise building':'越南低层住宅',
+ 'Isolated footing design':'独立基础设计','Rebar detailing':'钢筋构造','Affordable house design':'经济型住宅设计','Bedroom design':'卧室设计','Gym & yoga room':'健身与瑜伽室','Construction method & QA/QC':'施工方法与 QA/QC','Signage & wayfinding':'标识与导视','Floor finishes':'地面饰面','Tiles & stone cladding':'瓷砖与石材铺贴','Terrazzo & mosaic':'水磨石与马赛克','Curtains & window treatments':'窗帘与窗饰','Vietnam apartment unit':'越南公寓户型','Kitchen design':'厨房设计','Vietnam low-rise building':'越南低层住宅',
  'Toilet and bathroom design':'卫生间与浴室设计','Site plan and site analysis':'总平面与场地分析','Parking design':'停车设计',
  'Urban master planning':'城市总体规划','Basement design':'地下室设计','Fire protection design':'消防设计','Refuge floor and refuge area':'避难层与避难区',
  'Architectural lighting design':'建筑照明设计','Architectural acoustics':'建筑声学','Architectural styles':'建筑风格','High-rise residential':'高层住宅',
