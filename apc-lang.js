@@ -4,6 +4,7 @@
    - A key without "<" matches one text node (whitespace collapsed), or an attribute (title, placeholder, aria-label, alt).
    - A key with "<" matches the inner HTML of one element that holds only inline markup, so word order can change.
    - {0}, {1}… in a key match a number (calculator results), {*0} any text; the value repeats them where Vietnamese needs them.
+   A page written in Vietnamese (<html lang="vi">) has en.json and zh.json instead, keyed by its Vietnamese text; VI then shows it as written.
    Shared words (menu bar, next card, footer, topic names) are in COMMON below. Make or update a page's vi.json / zh.json with tools/vi-extract.js.
    The choice is kept for every page (localStorage) and can be forced in a link or embed: ?lang=vi, ?lang=zh or ?lang=en. */
 (function(){
@@ -84,16 +85,21 @@ var COMMON={vi:{
  'Hospital building design & healthcare architecture':'Thiết kế bệnh viện & kiến trúc y tế','Education & school building design':'Thiết kế trường học & công trình giáo dục',
  'Social housing & high-density residential design':'Nhà ở xã hội & nhà ở mật độ cao','Staircase design and fire exit stairs':'Thiết kế cầu thang và thang thoát hiểm','Elevator design guide':'Hướng dẫn thiết kế thang máy','Structural components':'Cấu kiện kết cấu'
 },
-zh:ZH_COMMON};
+zh:ZH_COMMON,
+ /* English on pages written in Vietnamese: shared words are English already; only the next-card pattern repeats its own page title */
+ en:{'{*0} →':'{*0} →'}};
 var SKIP={SCRIPT:1,STYLE:1,NOSCRIPT:1,TEXTAREA:1,CODE:1,PRE:1,INPUT:1,SELECT:0,TEMPLATE:1};
 var ATTRS=['title','placeholder','aria-label','alt'];
 var me=document.currentScript||[].slice.call(document.scripts).filter(function(s){return /apc-lang\.js/.test(s.src)})[0];
 var base=me&&me.src?me.src.replace(/apc-lang\.js([?#].*)?$/,''):'../';
 var pageDir=location.href.replace(/[?#].*$/,'').replace(/[^\/]*$/,'');
 var LANGS=['en','vi','zh'],NAME={en:'English',vi:'Tiếng Việt',zh:'中文（简体）'},TAG={en:'EN',vi:'VI',zh:'中文'},HTMLLANG={en:'en',vi:'vi',zh:'zh-Hans'};
-var NOTE={vi:'Bản tiếng Việt của trang này đang được biên dịch. Hiện chỉ dịch phần chung.',zh:'本页中文版正在翻译中，目前仅翻译通用部分。'};
+var NOTE={en:'The English version of this page is being translated. Only the shared parts are translated for now.',vi:'Bản tiếng Việt của trang này đang được biên dịch. Hiện chỉ dịch phần chung.',zh:'本页中文版正在翻译中，目前仅翻译通用部分。'};
 function dictUrl(l){return (pageDir===base?base+'hub/':pageDir)+l+'.json'}
 var ST={},D={},P=[],plainD=null,pageDict=false,lang='en',busy=false,obs=null;
+/* the language a page is written in: English, or Vietnamese for pages with <html lang="vi"> (their en.json and zh.json are keyed by the Vietnamese text) */
+var SRC=(document.documentElement.getAttribute('lang')||'en').slice(0,2).toLowerCase();if(LANGS.indexOf(SRC)<0)SRC='en';
+function raw(){return lang==='en'&&SRC==='en'}
 function use(l){if(!ST[l]){ST[l]={D:{},P:[],plainD:null,pageDict:false,loaded:false};D=ST[l].D;P=ST[l].P;plainD=null;addDict(COMMON[l]||{})}
  var s=ST[l];D=s.D;P=s.P;plainD=s.plainD;pageDict=s.pageDict}
 var origT=new Map(),origH=new Map(),origA=new Map();
@@ -134,9 +140,9 @@ function restore(){origH.forEach(function(o,el){if(el.innerHTML===o.set)el.inner
 var titleO=document.title;
 function apply(){busy=true;
  restore();document.title=titleO;
- if(lang!=='en'){walk(document.body);var t=look(norm(titleO));if(t)document.title=t}
- document.documentElement.lang=lang!=='en'&&pageDict?HTMLLANG[lang]:'en';if(obs)obs.takeRecords();busy=false;ui()}
-function watch(on){if(!window.MutationObserver)return;if(!obs)obs=new MutationObserver(function(rs){if(busy||lang==='en')return;busy=true;var seen=new Set();
+ if(!raw()){walk(document.body);var t=look(norm(titleO));if(t)document.title=t}
+ document.documentElement.lang=HTMLLANG[lang===SRC||pageDict?lang:SRC];if(obs)obs.takeRecords();busy=false;ui()}
+function watch(on){if(!window.MutationObserver)return;if(!obs)obs=new MutationObserver(function(rs){if(busy||raw())return;busy=true;var seen=new Set();
  rs.forEach(function(r){if(r.type==='characterData'){if(!skip(r.target.parentNode))tText(r.target)}else if(r.type==='attributes'){var at=r.target,fld=at.tagName==='INPUT'||at.tagName==='TEXTAREA';if(!skip(fld?at.parentNode:at))tAttr(at)}else if(r.addedNodes.length&&!skip(r.target)){/* re-check the parent too: a script that rewrites innerHTML makes a new mixed sentence */if(r.target!==document.body&&!seen.has(r.target)){seen.add(r.target);walk(r.target)}else if(r.target===document.body)[].forEach.call(r.addedNodes,walk)}});obs.takeRecords();busy=false});
  if(on)obs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});else obs.disconnect()}
 /* ---------- switch ---------- */
@@ -167,15 +173,15 @@ var noteT;
 function note(msg){var n=document.querySelector('.apclang-note');if(!n){n=document.createElement('div');n.className='apclang-note';n.setAttribute('translate','no');n.setAttribute('role','status');document.body.appendChild(n)}
  n.textContent=msg;n.style.opacity='1';clearTimeout(noteT);noteT=setTimeout(function(){n.style.opacity='0';setTimeout(function(){n.remove()},400)},4200)}
 function save(l){try{localStorage.setItem(KEY,l)}catch(e){}}
-function load(l,cb){use(l);var s=ST[l];if(s.loaded)return cb();
- fetch(dictUrl(l),{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(o){use(l);var keep=lang;lang=l;addDict(o);lang=keep;s.pageDict=true;if(lang!=='en')use(lang)}).catch(function(){}).then(function(){s.loaded=true;cb()})}
+function load(l,cb){use(l);var s=ST[l];if(l===SRC){s.loaded=s.pageDict=true;pageDict=true}if(s.loaded)return cb();
+ fetch(dictUrl(l),{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(o){use(l);var keep=lang;lang=l;addDict(o);lang=keep;s.pageDict=true;if(!raw())use(lang)}).catch(function(){}).then(function(){s.loaded=true;cb()})}
 var want='en';
 function set(l,user){l=LANGS.indexOf(l)>0?l:'en';want=l;if(user)save(l);
- if(l==='en'){lang='en';watch(false);apply();return}
+ if(l==='en'&&SRC==='en'){lang='en';watch(false);apply();return}
  load(l,function(){if(want!==l)return;watch(false);use(l);lang=l;apply();watch(true);if(user&&!pageDict)note(NOTE[l])})}
 var q=(location.search.match(/[?&]lang=(vi|en|zh)\b/)||[])[1],s=null;try{s=localStorage.getItem(KEY)}catch(e){}
 if(q)save(q);
 ui();
 window.APCLang={set:set,get lang(){return lang},common:COMMON,norm:norm};
-if((q||s)&&(q||s)!=='en')set(q||s);
+var first=q||s||SRC;if(first!=='en'||SRC!=='en')set(first);
 })();
