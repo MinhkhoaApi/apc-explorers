@@ -108,6 +108,7 @@ tbody th{background:var(--paper);font-weight:700}
 td.n,th.n{text-align:right;white-space:nowrap}
 tr:hover td{background:color-mix(in srgb,var(--bluebg) 45%,transparent)}
 
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:16px}.dgrid .fig-box{margin:0}.kw{margin:8px 0 0;padding-left:18px;font-size:14px}.kw li{margin:3px 0}.steps{padding-left:22px;margin:6px 0 0}.steps li{margin:4px 0}.pd{cursor:pointer}.pd:focus{outline:none}.pd.sel circle,.pd:focus circle{stroke:var(--red);stroke-width:3}#mapinfo .btn{text-decoration:none}.fig-box svg text{paint-order:stroke}
 .cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:18px;margin-top:16px}
 .cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:16px}
 .card{border:1px solid var(--line);border-radius:10px;padding:15px 16px;background:var(--bg)}
@@ -186,11 +187,14 @@ nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
 
 <nav class="tabs" role="tablist" aria-label="Sections">
   <button role="tab" data-tab="proj" aria-selected="true">19 projects and product mix</button>
+  <button role="tab" data-tab="map" aria-selected="false">Location map and project links</button>
   <button role="tab" data-tab="amen" aria-selected="false">Zoning, security and utilities</button>
   <button role="tab" data-tab="types" aria-selected="false">7 typology layouts</button>
+  <button role="tab" data-tab="units" aria-selected="false">Corner vs middle units</button>
   <button role="tab" data-tab="std" aria-selected="false">130-model standards</button>
   <button role="tab" data-tab="plan" aria-selected="false">Lot and section calculator</button>
   <button role="tab" data-tab="facade" aria-selected="false">Facades and handover</button>
+  <button role="tab" data-tab="details" aria-selected="false">Typical details</button>
   <button role="tab" data-tab="rules" aria-selected="false">Codes and source check</button>
   <button role="tab" data-tab="quiz" aria-selected="false">Self-test</button>
 </nav>
@@ -258,6 +262,7 @@ nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
           <th class="n">Shophouse</th>
           <th>Style</th>
           <th>Handover</th>
+          <th>Links</th>
         </tr>
       </thead>
       <tbody id="pt"></tbody>
@@ -267,6 +272,39 @@ nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
   <div class="note">
     <b>Master Plan Placement Rule (Page 6):</b> Shophouses MUST sit along main arterial roads, near main gates, and adjacent to public plazas (<b>100%</b>). Single & Semi-detached Villas occupy river/lakefront (<b>89%</b>), park-facing (<b>84%</b>), and golf/marina edges (<b>74%</b>). Townhouses sit behind commercial/shophouse buffers (<b>53%</b>). Amenities anchor the geographic heart of the township/sub-zone (<b>89%</b>). <i>Special flexibility:</i> Corner townhouse lots (e.g., Vinhomes Grand Park) can convert into mini-villa lots.
   </div>
+</section>
+
+<!-- TAB: LOCATION MAP & PROJECT LINKS -->
+<section class="tab" id="map" role="tabpanel">
+  <h2>Location map and project links</h2>
+  <p class="lead">19 projects on one map. Tap a dot: project page, Google Maps.</p>
+  <div class="cols2">
+    <div class="fig-box">
+      <h3>Project locations around HCMC</h3>
+      <div class="legend"><span><b style="background:var(--amber)"></b>Neo-classical</span><span><b style="background:var(--blue)"></b>Modern</span><span>Dot size = units</span><span>Rings = straight-line km from Ben Thanh</span></div>
+      <svg id="pmap" viewBox="0 0 640 520" role="img" aria-label="Map of the 19 surveyed projects around Ho Chi Minh City"></svg>
+    </div>
+    <div>
+      <div class="fig-box" id="mapinfo" aria-live="polite"></div>
+      <div class="fig-box">
+        <h3>Location pattern</h3>
+        <ul class="kw">
+          <li><b>CBD ring (≤ 5 km):</b> small villa clusters, ultra-luxury, riverfront.</li>
+          <li><b>East (Thu Duc):</b> most projects; villas and townhouses near the river.</li>
+          <li><b>South (D7, Nha Be, Binh Chanh):</b> townhouse-led townships.</li>
+          <li><b>Dong Nai (20–24 km):</b> large townships, full product mix, marina and golf.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <h3 style="margin-top:8px">Project pages and maps</h3>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>No.</th><th>Project</th><th>Area</th><th>Project page</th><th>Map</th></tr></thead>
+      <tbody id="plinks"></tbody>
+    </table>
+  </div>
+  <div class="note"><b>Source check:</b> dots are approximate positions; the CBD km in tab 01 is the report's distance. Links go to the developer's page where one was found, otherwise to a listing or news page with photos and plans. <span class="flag">Verify</span></div>
 </section>
 
 <!-- TAB 2: INTERACTIVE LOT PLANNER & ARCHITECTURAL SECTION -->
@@ -347,6 +385,63 @@ nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
   <div class="lays" id="lays"></div>
 </section>
 
+<!-- TAB: CORNER VS MIDDLE UNITS -->
+<section class="tab" id="units" role="tabpanel">
+  <h2>Corner units vs middle units</h2>
+  <p class="lead">Same row, two products. Corner: 2 facades, more light, more cost. Middle: efficient, private, cheaper.</p>
+  <div class="fig-box">
+    <h3>Row block plan: where corner, middle and end units sit</h3>
+    <svg id="u-row" viewBox="0 0 640 330" role="img" aria-label="Row block plan with corner, middle and end units"></svg>
+  </div>
+  <div class="cols2">
+    <div class="fig-box">
+      <h3>Middle unit: 5 × 18 m townhouse</h3>
+      <svg id="u-mid" viewBox="0 0 640 260" role="img" aria-label="Middle townhouse plan"></svg>
+      <ul class="kw"><li>Light from front and rear only → <b>light well / skylight</b> over the stair.</li><li>Party walls both sides: no side windows.</li><li>One gate, one facade: lowest cost per m².</li></ul>
+    </div>
+    <div class="fig-box">
+      <h3>Corner unit: 7 × 18 m townhouse</h3>
+      <svg id="u-cor" viewBox="0 0 640 260" role="img" aria-label="Corner townhouse plan"></svg>
+      <ul class="kw"><li><b>2 street facades</b>: dress both; side windows to every room.</li><li>Side yard ≥ 2 m + <b>corner chamfer</b> for the sight triangle.</li><li>Side entry possible: car gate on the quieter street.</li></ul>
+    </div>
+  </div>
+  <h3>Comparison</h3>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Item</th><th>Middle unit</th><th>Corner unit</th></tr></thead>
+      <tbody>
+        <tr><td><b>Frontage</b></td><td>5–6 m</td><td>6–8 m + side yard</td></tr>
+        <tr><td><b>Street facades</b></td><td>1</td><td>2 (front + side)</td></tr>
+        <tr><td><b>Daylight, ventilation</b></td><td>Front + rear + light well</td><td>3 sides, cross ventilation</td></tr>
+        <tr><td><b>Lot area</b></td><td>Base (e.g. 90 m²)</td><td>+20–40%</td></tr>
+        <tr><td><b>Fence length</b></td><td>Front only</td><td>Front + side + chamfer</td></tr>
+        <tr><td><b>Build cost per m²</b></td><td>Base</td><td>+5–10% (2nd facade, more windows)</td></tr>
+        <tr><td><b>Sales price</b></td><td>Base</td><td>+10–30% <span class="flag">Verify</span></td></tr>
+        <tr><td><b>Shophouse use</b></td><td>1 shopfront</td><td>2 shopfronts, best sign position</td></tr>
+        <tr><td><b>Privacy, noise</b></td><td>Better</td><td>More exposed: screen side windows</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="cols2">
+    <div class="card"><h3>Design steps: corner unit</h3><ol class="steps">
+      <li>Check the <b>corner chamfer</b> and sight triangle in the detailed plan.</li>
+      <li>Pick the <b>main entry</b>: front street or side street.</li>
+      <li>Dress <b>both facades</b>: same cornice, window rhythm, materials.</li>
+      <li>Side windows: <b>sill ≥ 1.5 m</b> or frosted glass where neighbours look in.</li>
+      <li>Hide AC units and pipes on the <b>rear</b>, never on the side facade.</li>
+      <li>Fence: open grille on both streets, solid at the rear.</li>
+    </ol></div>
+    <div class="card"><h3>Design steps: middle unit</h3><ol class="steps">
+      <li>Put the <b>stair + light well</b> mid-depth.</li>
+      <li>Wet rooms against the party wall, stacked floor to floor.</li>
+      <li>Front: car + walk gate (frontage ≥ 6 m for two gates).</li>
+      <li>Parapet ≥ 1.2–1.4 m between neighbouring roofs.</li>
+      <li>Rear yard ≥ 2 m: drying, AC units, water tank access.</li>
+    </ol></div>
+  </div>
+  <div class="note"><b>Mix rule of thumb:</b> one corner unit at each block end; blocks of 6–10 units keep the corner share at 20–30%. Corner and end units sell first in most surveyed projects. <span class="flag">Verify</span></div>
+</section>
+
 <!-- TAB 4: 130-MODEL ARCHITECTURAL STANDARDS -->
 <section class="tab" id="std" role="tabpanel">
   <h2>Detailed Architectural Standards (130 Audited Models, Pages 13–42)</h2>
@@ -391,6 +486,35 @@ nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
     </div>
   </div>
 
+  <div class="fig-box" style="margin-top:16px">
+    <h3>Amenity core: typical township layout</h3>
+    <svg id="amen-hub" viewBox="0 0 640 360" style="max-width:780px;display:block;margin:0 auto" role="img" aria-label="Illustrated amenity core plan">
+      <rect x="10" y="10" width="620" height="340" rx="14" fill="var(--okbg)" stroke="var(--ok)"/>
+      <path d="M60 60 H580 V300 H60 Z" fill="none" stroke="var(--ok)" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/>
+      <rect x="240" y="120" width="160" height="90" rx="8" fill="var(--amberbg)" stroke="var(--amber)" stroke-width="2"/>
+      <rect x="258" y="220" width="124" height="46" rx="20" fill="var(--bluebg)" stroke="var(--blue)" stroke-width="2"/>
+      <circle cx="140" cy="130" r="42" fill="var(--paper)" stroke="var(--ok)" stroke-width="2"/>
+      <rect x="450" y="90" width="100" height="70" rx="6" fill="var(--paper)" stroke="var(--blue)" stroke-width="2"/>
+      <path d="M455 95h90v60h-90z M500 95v60" stroke="var(--blue)" fill="none"/>
+      <rect x="90" y="210" width="100" height="60" rx="6" fill="var(--paper)" stroke="var(--amber)" stroke-width="2"/>
+      <rect x="440" y="200" width="120" height="70" rx="6" fill="var(--paper)" stroke="var(--red)" stroke-width="2"/>
+      <rect x="250" y="20" width="140" height="30" rx="4" fill="var(--paper)" stroke="var(--ink)"/>
+      <rect x="290" y="310" width="60" height="30" rx="4" fill="var(--ink)" fill-opacity=".85"/>
+      <g fill="var(--ok)"><circle cx="90" cy="80" r="9"/><circle cx="200" cy="78" r="9"/><circle cx="420" cy="72" r="9"/><circle cx="560" cy="290" r="9"/><circle cx="220" cy="290" r="9"/><circle cx="410" cy="290" r="9"/></g>
+      <g font-size="12" font-weight="700" fill="var(--ink)" text-anchor="middle">
+        <text x="320" y="160">Clubhouse</text><text x="320" y="176" font-size="10.5" font-weight="400">gym · lounge · café</text>
+        <text x="320" y="248">Pool</text>
+        <text x="140" y="126">Playground</text><text x="140" y="142" font-size="10.5" font-weight="400">soft floor</text>
+        <text x="500" y="182">Sport court</text>
+        <text x="140" y="244">BBQ</text><text x="140" y="258" font-size="10.5" font-weight="400">pavilion</text>
+        <text x="500" y="232">Kindergarten</text><text x="500" y="248" font-size="10.5" font-weight="400">drop-off lane</text>
+        <text x="320" y="40">Shops · convenience store</text>
+        <text x="320" y="330" fill="var(--bg)">Gate</text>
+        <text x="590" y="52" font-size="10.5" font-weight="400" fill="var(--ok)" text-anchor="end">Jogging loop</text>
+      </g>
+    </svg>
+    <ul class="kw"><li>Clubhouse at the centre: ≤ 400 m walk from every home.</li><li>Pool and playground in view of the clubhouse café.</li><li>Shops and kindergarten next to the main road and gate: no through traffic.</li></ul>
+  </div>
   <h3 style="margin-top:16px">Master Plan Spatial Allocation Matrix (Report Page 6)</h3>
   <div class="scroll">
     <table>
@@ -532,6 +656,111 @@ nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
   </div>
 </section>
 
+<!-- TAB: TYPICAL DETAILS -->
+<section class="tab" id="details" role="tabpanel">
+  <h2>Typical details</h2>
+  <p class="lead">7 details that repeat on every low-rise block. Key sizes on the drawing, checks below.</p>
+  <div class="dgrid">
+    <div class="fig-box"><h3>1. Gate and fence</h3>
+      <svg viewBox="0 0 320 230" role="img" aria-label="Gate and fence elevation">
+        <line x1="10" y1="190" x2="310" y2="190" stroke="var(--ink)" stroke-width="2"/>
+        <g fill="var(--ctr)" stroke="var(--wall)" stroke-width="1.5"><rect x="20" y="105" width="14" height="85"/><rect x="74" y="105" width="14" height="85"/><rect x="211" y="105" width="14" height="85"/><rect x="290" y="105" width="14" height="85"/><rect x="225" y="160" width="65" height="30"/></g>
+        <g stroke="var(--blue)" stroke-width="1.5"><rect x="34" y="118" width="40" height="72" fill="var(--bluebg)"/><rect x="88" y="118" width="123" height="72" fill="var(--bluebg)"/></g>
+        <g stroke="var(--blue)"><line x1="44" y1="118" x2="44" y2="190"/><line x1="54" y1="118" x2="54" y2="190"/><line x1="64" y1="118" x2="64" y2="190"/><line x1="108" y1="118" x2="108" y2="190"/><line x1="128" y1="118" x2="128" y2="190"/><line x1="149" y1="118" x2="149" y2="190"/><line x1="170" y1="118" x2="170" y2="190"/><line x1="190" y1="118" x2="190" y2="190"/><line x1="235" y1="118" x2="235" y2="160"/><line x1="250" y1="118" x2="250" y2="160"/><line x1="265" y1="118" x2="265" y2="160"/><line x1="280" y1="118" x2="280" y2="160"/><line x1="225" y1="118" x2="290" y2="118"/></g>
+        <g font-size="11" fill="var(--ink)" text-anchor="middle"><text x="54" y="208">Walk ≥ 1.0 m</text><text x="150" y="208">Car gate ≥ 2.7 m</text><text x="258" y="208">Grille on plinth</text><text x="258" y="176" font-size="10">plinth 0.5 m</text></g>
+        <g stroke="var(--red)" fill="none"><path d="M308 118v72M304 118h8M304 190h8"/></g>
+        <text x="300" y="100" font-size="11" fill="var(--red)" text-anchor="end">H ≥ 1.3 / 1.5 / 2.0 m</text>
+        <text x="20" y="30" font-size="11.5" font-weight="700" fill="var(--mute)">ELEVATION · villa / townhouse</text>
+        <text x="20" y="48" font-size="11" fill="var(--mute)">Pillars 300 × 300 · meter box in pillar</text>
+      </svg>
+      <ul class="kw"><li>Open grille: keeps the street transparent.</li><li>Height: Villa A ≥ 1.3 m · Villa B ≥ 1.5 m · Special ≥ 2.0 m.</li><li>Gates swing inward or slide: never over the pavement.</li></ul></div>
+    <div class="fig-box"><h3>2. Party wall and parapet</h3>
+      <svg viewBox="0 0 320 230" role="img" aria-label="Party wall and parapet section">
+        <rect x="20" y="150" width="280" height="16" fill="var(--ctr)" stroke="var(--wall)"/>
+        <rect x="150" y="70" width="20" height="150" fill="var(--wall)" fill-opacity=".85"/>
+        <rect x="144" y="62" width="32" height="8" fill="var(--ctr)" stroke="var(--wall)"/>
+        <path d="M20 150h130M170 150h130" stroke="var(--blue)" stroke-width="3"/>
+        <path d="M150 150v-30M170 150v-30" stroke="var(--blue)" stroke-width="3"/>
+        <g stroke="var(--red)" fill="none"><path d="M200 62v88M196 62h8M196 150h8"/><path d="M128 120v30M124 120h8M124 150h8"/></g>
+        <text x="208" y="105" font-size="11" fill="var(--red)">≥ 1.2–1.4 m</text>
+        <text x="62" y="138" font-size="11" fill="var(--red)">upturn ≥ 300</text>
+        <text x="160" y="56" font-size="11" text-anchor="middle" fill="var(--ink)">Coping, slope + drip</text>
+        <text x="178" y="214" font-size="11" fill="var(--ink)">Wall 200 · fire separation</text>
+        <text x="40" y="190" font-size="11" fill="var(--mute)">Unit A</text><text x="250" y="186" font-size="11" fill="var(--mute)">Unit B</text>
+        <text x="20" y="30" font-size="11.5" font-weight="700" fill="var(--mute)">SECTION · between two roofs</text>
+      </svg>
+      <ul class="kw"><li>One continuous wall: no gap for water or fire.</li><li>Membrane turned up ≥ 300 mm, tucked under coping.</li><li>Fire rating per QCVN 06 for the party wall. <span class="flag">Verify</span></li></ul></div>
+    <div class="fig-box"><h3>3. Roof terrace waterproofing</h3>
+      <svg viewBox="0 0 320 230" role="img" aria-label="Roof terrace layer build-up">
+        <rect x="270" y="40" width="22" height="150" fill="var(--wall)" fill-opacity=".85"/>
+        <rect x="20" y="150" width="272" height="40" fill="var(--ctr)" stroke="var(--wall)"/>
+        <path d="M20 146h250v-44" stroke="var(--blue)" stroke-width="3" fill="none"/>
+        <polygon points="20,146 270,138 270,146" fill="var(--amberbg)" stroke="var(--amber)"/>
+        <polygon points="20,140 270,128 270,138 20,146" fill="var(--paper)" stroke="var(--mute)"/>
+        <path d="M20 140 L270 128" stroke="var(--ink)" stroke-width="3"/>
+        <rect x="60" y="140" width="16" height="50" fill="var(--bg)" stroke="var(--blue)"/>
+        <g font-size="10.5" fill="var(--ink)"><text x="96" y="122">Tiles</text><text x="150" y="122">Screed, fall ≥ 1–2%</text><text x="96" y="206">RC slab + membrane</text><text x="34" y="222">Drain ∅ 90 + grating</text></g>
+        <g stroke="var(--red)" fill="none"><path d="M282 102v44"/></g>
+        <text x="262" y="96" font-size="10.5" fill="var(--red)" text-anchor="end">upturn ≥ 300</text>
+        <text x="20" y="30" font-size="11.5" font-weight="700" fill="var(--mute)">SECTION · top to bottom</text>
+      </svg>
+      <ul class="kw"><li>Order: tiles → screed with fall → protection → membrane → slab.</li><li>2 drains per terrace + overflow spout.</li><li>Flood test 24–48 h before screed.</li></ul></div>
+    <div class="fig-box"><h3>4. Balcony edge and railing</h3>
+      <svg viewBox="0 0 320 230" role="img" aria-label="Balcony edge section">
+        <rect x="20" y="150" width="230" height="18" fill="var(--ctr)" stroke="var(--wall)"/>
+        <rect x="20" y="146" width="90" height="4" fill="var(--mute)"/>
+        <rect x="110" y="152" width="140" height="0" />
+        <path d="M110 150 L250 154" stroke="var(--blue)" stroke-width="3"/>
+        <rect x="232" y="130" width="18" height="20" fill="var(--ctr)" stroke="var(--wall)"/>
+        <path d="M241 130v-80M228 50h26" stroke="var(--ink)" stroke-width="3"/>
+        <g stroke="var(--ink)"><line x1="241" y1="70" x2="241" y2="130"/></g>
+        <path d="M244 168v6" stroke="var(--red)" stroke-width="3"/>
+        <g stroke="var(--red)" fill="none"><path d="M270 50v100M266 50h8M266 150h8"/></g>
+        <text x="278" y="104" font-size="10.5" fill="var(--red)">≥ 1.1 m</text>
+        <g font-size="10.5" fill="var(--ink)"><text x="24" y="136">Indoor</text><text x="120" y="140">step 50 · fall 1–2%</text><text x="150" y="190">Drip groove under edge</text><text x="130" y="60">Gaps ≤ 100 mm</text><text x="160" y="120">Curb 100</text></g>
+        <text x="20" y="30" font-size="11.5" font-weight="700" fill="var(--mute)">SECTION · balcony / loggia</text>
+      </svg>
+      <ul class="kw"><li>Balcony 50 mm below indoor floor, falls outward.</li><li>No climbable horizontal bars; gaps ≤ 100 mm.</li><li>Drip groove stops stains on the facade below.</li></ul></div>
+    <div class="fig-box"><h3>5. Neo-classical cornice and window</h3>
+      <svg viewBox="0 0 320 230" role="img" aria-label="Cornice and window surround">
+        <rect x="40" y="40" width="20" height="180" fill="var(--wall)" fill-opacity=".85"/>
+        <path d="M60 50h70l-10 10h-40l-8 10h-12z" fill="var(--amberbg)" stroke="var(--amber)" stroke-width="2"/>
+        <path d="M60 46h72" stroke="var(--blue)" stroke-width="3"/>
+        <path d="M60 64 l14 0 l0 6" stroke="var(--ink)" stroke-width="2" fill="none"/>
+        <rect x="160" y="80" width="110" height="120" fill="var(--bluebg)" stroke="var(--amber)" stroke-width="10"/>
+        <path d="M150 210h130l-8 8h-114z" fill="var(--amberbg)" stroke="var(--amber)"/>
+        <g font-size="10.5" fill="var(--ink)"><text x="88" y="96">GRC cornice</text><text x="88" y="110">SS brackets</text><text x="138" y="40">Top slope + flashing</text><text x="165" y="146">Surround 150–200</text><text x="160" y="232" dy="-2">Sill slope + drip</text></g>
+        <text x="20" y="22" font-size="11.5" font-weight="700" fill="var(--mute)">SECTION + ELEVATION</text>
+      </svg>
+      <ul class="kw"><li>GRC or EPS-core mouldings, fixed with stainless steel anchors.</li><li>Every projection: top slope ≥ 10% + drip.</li><li>Same moulding family on front and side (corner units).</li></ul></div>
+    <div class="fig-box"><h3>6. Shopfront, canopy and sign</h3>
+      <svg viewBox="0 0 320 230" role="img" aria-label="Shophouse front section">
+        <line x1="10" y1="200" x2="310" y2="200" stroke="var(--ink)" stroke-width="2"/>
+        <rect x="210" y="30" width="20" height="170" fill="var(--wall)" fill-opacity=".85"/>
+        <rect x="120" y="92" width="110" height="8" fill="var(--ctr)" stroke="var(--wall)"/>
+        <rect x="200" y="62" width="10" height="30" fill="var(--amberbg)" stroke="var(--amber)"/>
+        <rect x="230" y="100" width="70" height="100" fill="var(--bluebg)" stroke="var(--blue)"/>
+        <g stroke="var(--red)" fill="none"><path d="M190 62v30M186 62h8M186 92h8"/><path d="M120 212h90M120 208v8M210 208v8"/><path d="M300 30v170" stroke-dasharray="3 3"/></g>
+        <g font-size="10.5" fill="var(--ink)"><text x="186" y="56" text-anchor="end">Sign ≤ 0.6 m</text><text x="124" y="86">Canopy</text><text x="165" y="226" text-anchor="middle">Corridor ≥ 3.0 m</text><text x="248" y="150">Shop</text><text x="236" y="24">GF ≥ 3.8–4.0 m</text></g>
+        <text x="20" y="22" font-size="11.5" font-weight="700" fill="var(--mute)">SECTION · shophouse front</text>
+      </svg>
+      <ul class="kw"><li>No front fence: open shopping corridor.</li><li>One sign band per block, same height and depth.</li><li>Rear service fence: solid, 2.0–2.5 m.</li></ul></div>
+    <div class="fig-box"><h3>7. Front yard: septic tank and drainage</h3>
+      <svg viewBox="0 0 320 230" role="img" aria-label="Front yard drainage section">
+        <rect x="200" y="40" width="16" height="110" fill="var(--wall)" fill-opacity=".85"/>
+        <path d="M20 112 L200 104" stroke="var(--ink)" stroke-width="3"/>
+        <rect x="90" y="120" width="90" height="56" fill="var(--okbg)" stroke="var(--ok)" stroke-width="1.5"/>
+        <path d="M200 132 H180 M90 150 H30" stroke="var(--amber)" stroke-width="4"/>
+        <rect x="14" y="112" width="20" height="60" fill="var(--paper)" stroke="var(--blue)"/>
+        <rect x="56" y="108" width="14" height="14" fill="var(--bg)" stroke="var(--blue)"/>
+        <g font-size="10.5" fill="var(--ink)"><text x="98" y="152">Septic tank</text><text x="40" y="96">Fall 1–2% to street</text><text x="12" y="192">Street sewer</text><text x="40" y="212">Inspection pit</text><text x="208" y="34">House</text></g>
+        <text x="20" y="22" font-size="11.5" font-weight="700" fill="var(--mute)">SECTION · front yard</text>
+      </svg>
+      <ul class="kw"><li>Tank in the front yard: shortest run to the street sewer.</li><li>Rainwater separate from wastewater.</li><li>Access cover outside the car path, sealed and level.</li></ul></div>
+  </div>
+  <div class="note"><b>Source:</b> sizes from the survey report (gates, fences, parapets, signs, corridor) and common practice (layers, drips, falls). Check against the project specification. <span class="flag">Verify</span></div>
+</section>
+
 <!-- TAB 7: RULES & SOURCE CHECK -->
 <section class="tab" id="rules" role="tabpanel">
   <h2>Statutory Codes, Survey Benchmarks & Source Verification</h2>
@@ -640,6 +869,110 @@ const P=[
   [18,'AQUA CITY','Novaland','OTHER',24,2024,5442,12,12,61,15,'Neo-class','Bare'],
   [19,'ECOVILLAGE SAIGON RIVER','Ecopark','OTHER',21,2025,235,27,34,39,0,'Modern','Custom']
 ];
+/* PROJECT LINKS & LOCATION MAP */
+// [lat, lon, project page, area label]; positions approximate (Verify)
+const LOC={
+ 1:[10.7840,106.7075,'https://residential.cbrevietnam.com/en-US/vinhomes-golden-river-EN','District 1 (Ba Son)'],
+ 2:[10.7735,106.7225,'https://thuviennhadat.vn/du-an-bat-dong-san/saroma-villa-5152.html','Thu Thiem'],
+ 3:[10.7950,106.7220,'https://vinhomes.vn/en/vinhomes-central-park','Binh Thanh'],
+ 4:[10.8350,106.8450,'https://masterisehomes.com/the-rivus/en/','Long Binh, Thu Duc'],
+ 5:[10.8450,106.7150,'https://residential.cbrevietnam.com/en-US/van-phuc-city','Hiep Binh Phuoc, Thu Duc'],
+ 6:[10.7950,106.7480,'https://residential.cbrevietnam.com/en-US/lancaster-eden-EN','An Phu, Thu Duc'],
+ 7:[10.8080,106.7350,'https://residential.cbrevietnam.com/en-US/holm-residences-EN','Thao Dien, Thu Duc'],
+ 8:[10.8000,106.8000,'https://residential.cbrevietnam.com/en-US/verosa-park-1','Phu Huu, Thu Duc'],
+ 9:[10.7920,106.7880,'https://thuviennhadat.vn/du-an-bat-dong-san/lucasta-villa-4454.html','Phu Huu, Thu Duc'],
+ 10:[10.7220,106.7120,'https://prohouse.com.vn/featured-projects/chateau-villa','Phu My Hung, District 7'],
+ 11:[10.7000,106.6720,'https://namlongvn.com/housing-development/valora/','Mizuki Park, Binh Chanh'],
+ 12:[10.7120,106.6600,'https://namlongvn.com/housing-development/valora/','Binh Chanh'],
+ 13:[10.6950,106.7250,'https://thuviennhadat.vn/du-an-bat-dong-san/lavila-kien-a---nha-be-4490.html','Nha Be'],
+ 14:[10.8000,106.6150,'https://vietnam.byggroup.com/studio/gle','Celadon City, Tan Phu'],
+ 15:[10.8500,106.6300,'https://thuviennhadat.vn/du-an-bat-dong-san/senturia-vuon-lai-2986.html','District 12'],
+ 16:[10.7000,106.8700,'https://muaban.net/du-an/dong-nai/khu-do-thi-swan-park-pid7933','Nhon Trach, Dong Nai'],
+ 17:[10.7580,106.8000,'https://cafeland.vn/du-an/khu-do-thi-nghi-duong-swan-bay-1541.html','Dai Phuoc island, Dong Nai'],
+ 18:[10.8600,106.8800,'https://e.vnexpress.net/news/business/aqua-city-a-multi-facility-eco-urban-attraction-4361320.html','Long Hung, Bien Hoa'],
+ 19:[10.7780,106.8110,'https://residential.cbrevietnam.com/en-US/ecovillage-saigon-river-1','Dai Phuoc, Dong Nai']
+};
+const host=u=>u.replace(/^https?:\/\/(www\.)?/,'').split('/')[0];
+const gmap=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p[1].replace(/\s*\(.*\)/,'')+' '+LOC[p[0]][3]);
+const M0={lat:10.7725,lon:106.698},KM=17,OX=235,OY=275;
+const xy=(la,lo)=>[OX+(lo-M0.lon)*Math.cos(la*Math.PI/180)*111.32*KM,OY-(la-M0.lat)*110.57*KM];
+const pl=a=>a.map(([la,lo])=>xy(la,lo).map(v=>v.toFixed(1)).join(',')).join(' ');
+function drawMap(){
+  const s=$('pmap');if(s.dataset.done)return;s.dataset.done=1;
+  const rings=[5,10,15,20].map(r=>`<circle cx="${OX}" cy="${OY}" r="${r*KM}" fill="none" stroke="var(--line)" stroke-dasharray="4 4"/><text x="${OX+r*KM*.707+4}" y="${OY-r*KM*.707-4}" font-size="11" fill="var(--mute)">${r} km</text>`).join('');
+  const sg=[[10.90,106.703],[10.86,106.712],[10.84,106.718],[10.83,106.731],[10.815,106.724],[10.80,106.737],[10.79,106.722],[10.786,106.711],[10.772,106.707],[10.762,106.716],[10.766,106.738],[10.776,106.762],[10.772,106.785]];
+  const dn=[[10.93,106.85],[10.87,106.845],[10.84,106.83],[10.80,106.82],[10.772,106.785],[10.74,106.795],[10.71,106.79],[10.66,106.80]];
+  const ar=[['CBD · D1',10.768,106.690],['Thu Duc',10.862,106.765],['D7 · Phu My Hung',10.728,106.688],['Nha Be',10.680,106.735],['Binh Chanh',10.690,106.640],['Tan Phu',10.786,106.610],['District 12',10.868,106.640],['Nhon Trach',10.718,106.890],['Bien Hoa',10.885,106.885]];
+  const dots=P.map(p=>{const [x,y]=xy(LOC[p[0]][0],LOC[p[0]][1]),r=5+Math.sqrt(p[6])/6,c=p[11]==='Modern'?'var(--blue)':'var(--amber)';
+    return `<g class="pd" data-n="${p[0]}" tabindex="0" role="button" aria-label="${p[1]}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${c}" fill-opacity=".85" stroke="var(--bg)" stroke-width="1.5"/><text x="${(x+r+2).toFixed(1)}" y="${(y+4).toFixed(1)}" font-size="11.5" font-weight="800" fill="var(--ink)">${p[0]}</text></g>`}).join('');
+  s.innerHTML=`<defs><clipPath id="mc"><rect width="640" height="520" rx="10"/></clipPath></defs><g clip-path="url(#mc)"><rect width="640" height="520" fill="var(--paper)"/>
+   <path d="M0 0" />${[...Array(13)].map((_,i)=>`<line x1="${i*50}" y1="0" x2="${i*50}" y2="520" stroke="var(--grid)"/>`).join('')}${[...Array(11)].map((_,i)=>`<line x1="0" y1="${i*50}" x2="640" y2="${i*50}" stroke="var(--grid)"/>`).join('')}
+   <polyline points="${pl(sg)}" fill="none" stroke="var(--blue)" stroke-opacity=".45" stroke-width="7" stroke-linejoin="round"/>
+   <polyline points="${pl(dn)}" fill="none" stroke="var(--blue)" stroke-opacity=".45" stroke-width="10" stroke-linejoin="round"/>
+   ${rings}
+   ${ar.map(([t,la,lo])=>{const [x,y]=xy(la,lo);return `<text x="${x.toFixed(0)}" y="${y.toFixed(0)}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--mute)" letter-spacing=".04em">${t}</text>`}).join('')}
+   <g transform="translate(${OX},${OY})"><path d="M-7 0h14M0-7v14" stroke="var(--red)" stroke-width="2.5"/><text x="8" y="-8" font-size="11" font-weight="800" fill="var(--red)">Ben Thanh</text></g>
+   ${dots}
+   <g transform="translate(600,40)"><path d="M0 -22 L7 0 L0 -5 L-7 0Z" fill="var(--ink)"/><text y="14" text-anchor="middle" font-size="12" font-weight="800" fill="var(--ink)">N</text></g>
+   <g transform="translate(20,500)"><rect width="${5*KM}" height="5" fill="var(--ink)"/><text y="-5" font-size="11" fill="var(--ink)">5 km</text></g>
+   <text x="630" y="510" text-anchor="end" font-size="10.5" fill="var(--mute)">Rivers schematic · positions approximate</text></g>`;
+  s.querySelectorAll('.pd').forEach(g=>{g.onclick=()=>mapInfo(+g.dataset.n);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();mapInfo(+g.dataset.n)}}});
+  mapInfo(18);
+}
+function mapInfo(n){
+  const p=P.find(x=>x[0]===n),L=LOC[n];
+  $('pmap').querySelectorAll('.pd').forEach(g=>g.classList.toggle('sel',+g.dataset.n===n));
+  $('mapinfo').innerHTML=`<h3 style="margin:0 0 4px">${String(n).padStart(2,'0')} · ${p[1]}</h3>
+   <p style="margin:0 0 8px;color:var(--mute)">${p[2]} · ${L[3]} · ${p[4]} km from CBD · ${p[5]}</p>
+   <div class="facts"><div class="fact"><span>Units</span> <b>${fmt(p[6])}</b></div><div class="fact"><span>Style</span> <b>${p[11]}</b></div><div class="fact"><span>Villa / Townhouse / Shophouse</span> <b>${p[7]+p[8]}% / ${p[9]}% / ${p[10]}%</b></div></div>
+   <p style="margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="${L[2]}" target="_blank" rel="noopener">Project page ↗</a><a class="btn" href="${gmap(p)}" target="_blank" rel="noopener">Google Maps ↗</a></p>`;
+}
+function linkTable(){
+  $('plinks').innerHTML=P.map(p=>`<tr><td><b>${String(p[0]).padStart(2,'0')}</b></td><td><b>${p[1]}</b></td><td>${LOC[p[0]][3]}</td><td><a href="${LOC[p[0]][2]}" target="_blank" rel="noopener">${host(LOC[p[0]][2])} ↗</a></td><td><a href="${gmap(p)}" target="_blank" rel="noopener">Map ↗</a></td></tr>`).join('');
+}
+linkTable();
+
+/* CORNER VS MIDDLE UNITS */
+function drawUnits(){
+  const r=$('u-row');if(r.dataset.done)return;r.dataset.done=1;
+  const k=13,y0=46,yS=280,lots=[['Corner',7],['Middle',5],['Middle',5],['Middle',5],['Middle',5],['Middle',5],['End',6]];
+  let x=50,g='';
+  lots.forEach(([t,w],i)=>{const W=w*k,c=t==='Corner',e=t==='End';
+    const hx=x+(c?2*k:0),hw=W-(c?2*k:0)-(e?1*k:0);
+    g+=`<rect x="${x}" y="${y0}" width="${W}" height="${yS-y0}" fill="${c?'var(--amberbg)':e?'var(--okbg)':'var(--paper)'}" stroke="var(--line)"/>
+     <rect x="${hx}" y="${y0+2*k}" width="${hw}" height="${13*k}" fill="var(--ctr)" stroke="var(--wall)" stroke-width="1.5"/>
+     <text x="${x+W/2}" y="${y0+9*k}" text-anchor="middle" font-size="11" font-weight="800" fill="var(--ink)" transform="rotate(-90 ${x+W/2} ${y0+9*k})">${t} · ${w} m</text>`;
+    x+=W});
+  r.innerHTML=`<rect x="0" y="${yS}" width="640" height="50" fill="var(--ctr)"/><rect x="0" y="0" width="44" height="${yS}" fill="var(--ctr)"/>
+   <text x="330" y="${yS+30}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--mute)">MAIN STREET</text>
+   <text x="22" y="150" text-anchor="middle" font-size="12" font-weight="800" fill="var(--mute)" transform="rotate(-90 22 150)">SIDE STREET</text>
+   ${g}
+   <polygon points="50,${yS-39} 50,${yS} 89,${yS}" fill="var(--redbg)" stroke="var(--red)"/>
+   <path d="M50 ${yS-39} L89 ${yS}" stroke="var(--red)" stroke-width="2.5"/>
+   <path d="M50 ${y0+2*k} h26 M50 ${y0+2*k-4}v8 M76 ${y0+2*k-4}v8" stroke="var(--red)"/>
+   <text x="80" y="${y0+2*k-6}" font-size="10.5" fill="var(--red)">side yard ≥ 2 m</text>
+   <text x="96" y="${yS-6}" font-size="10.5" fill="var(--red)">chamfer 3 × 3 m</text>
+   <path d="M${x+8} ${yS-39}v39 M${x+4} ${yS-39}h8 M${x+4} ${yS}h8" stroke="var(--red)"/><text x="${x+14}" y="${yS-16}" font-size="10.5" fill="var(--red)">front 3 m</text>
+   <path d="M${x+8} ${y0}v26 M${x+4} ${y0}h8 M${x+4} ${y0+26}h8" stroke="var(--red)"/><text x="${x+14}" y="${y0+17}" font-size="10.5" fill="var(--red)">rear 2 m</text>
+   <text x="${x+14}" y="150" font-size="11" fill="var(--ink)">Depth 18 m</text>
+   <text x="52" y="38" font-size="11" font-weight="700" fill="var(--blue)">← 2nd facade on side street</text>`;
+  const zone=(x,w,y,h,t,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="var(--wall)" stroke-width="1.2"/><text x="${x+w/2}" y="${y+h/2+4}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">${t}</text>`;
+  const s=30,X=60,Z=[[0,3,'Front yard','var(--okbg)'],[3,5,'Living','var(--paper)'],[8,2.5,'Stair','var(--bluebg)'],[10.5,5.5,'Kitchen · dining','var(--paper)'],[16,2,'Rear yard','var(--okbg)']];
+  const plan=(y,h)=>Z.map(([a,b,t,f])=>zone(X+a*s,b*s,y,h,t,f)).join('');
+  $('u-mid').innerHTML=`<rect x="0" y="0" width="46" height="260" fill="var(--ctr)"/><text x="23" y="130" text-anchor="middle" font-size="11" font-weight="800" fill="var(--mute)" transform="rotate(-90 23 130)">STREET</text>
+   ${plan(55,150)}<path d="M${X} 50H${X+540}M${X} 210H${X+540}" stroke="var(--wall)" stroke-width="6"/>
+   <text x="330" y="42" text-anchor="middle" font-size="10.5" fill="var(--mute)">Party wall · no windows</text><text x="330" y="228" text-anchor="middle" font-size="10.5" fill="var(--mute)">Party wall · no windows</text>
+   <path d="M${X+3*s} 80v100M${X+16*s} 80v100" stroke="var(--blue)" stroke-width="5"/><text x="${X+3*s+6}" y="248" font-size="10.5" fill="var(--blue)">Windows front + rear only</text>
+   <path d="M${X+9.25*s} 90 l-8 -14 h16z" fill="var(--amber)"/><text x="${X+9.25*s}" y="170" text-anchor="middle" font-size="10" fill="var(--blue)">light well</text>
+   <path d="M30 130h26" stroke="var(--ink)" stroke-width="2" marker-end="url(#ua)"/><defs><marker id="ua" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>`;
+  $('u-cor').innerHTML=`<rect x="0" y="0" width="46" height="260" fill="var(--ctr)"/><text x="23" y="130" text-anchor="middle" font-size="11" font-weight="800" fill="var(--mute)" transform="rotate(-90 23 130)">STREET</text>
+   ${plan(20,150)}<rect x="${X}" y="170" width="540" height="60" fill="var(--okbg)" stroke="var(--line)"/><text x="330" y="205" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ok)">Side yard ≥ 2 m · garden · side gate</text>
+   <path d="M${X} 16H${X+540}" stroke="var(--wall)" stroke-width="6"/><text x="330" y="12" text-anchor="middle" font-size="10" fill="var(--mute)" dy="0">Party wall</text>
+   <polygon points="${X},190 ${X},230 ${X+40},230" fill="var(--redbg)" stroke="var(--red)"/>
+   <path d="M${X+4*s} 170h60M${X+11*s} 170h90M${X+17*s-20} 170h20" stroke="var(--blue)" stroke-width="5"/>
+   <text x="${X+40}" y="250" font-size="10.5" fill="var(--red)">chamfer</text><text x="330" y="250" text-anchor="middle" font-size="10.5" fill="var(--blue)" dx="60">Side windows to every room · SIDE STREET ↓</text>`;
+}
+
 
 function projs(){
   const q=$('q').value.toLowerCase(),z=$('zn').value,st=$('stf').value;
@@ -655,6 +988,7 @@ function projs(){
       ${[7,8,9,10].map(i=>`<td class="n">${p[i]?p[i]+'%':'—'}</td>`).join('')}
       <td>${p[11]}</td>
       <td>${p[12]}</td>
+      <td style="white-space:nowrap"><a href="${LOC[p[0]][2]}" target="_blank" rel="noopener">Web ↗</a> · <a href="${gmap(p)}" target="_blank" rel="noopener">Map ↗</a></td>
     </tr>`).join('');
 }
 $('q').oninput=$('zn').onchange=$('stf').onchange=projs;
@@ -1250,13 +1584,15 @@ function quiz(){
 }
 
 /* TAB ROUTER */
-const N=['proj','plan','types','std','amen','facade','rules','quiz'];
+const N=['proj','map','amen','types','units','std','plan','facade','details','rules','quiz'];
 function show(id){
   if(!N.includes(id))id='proj';
   document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));
   document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));
   if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
   if(id==='proj')drawMasterDiagrams();
+  if(id==='map')drawMap();
+  if(id==='units')drawUnits();
   if(id==='plan')plan();
   if(id==='types')lays();
   if(id==='amen')drawSecurityDiagram();
