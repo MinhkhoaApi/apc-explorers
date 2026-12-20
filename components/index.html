@@ -173,6 +173,7 @@ svg text{font-family:Arial,Helvetica,sans-serif}
 .wt dd.cd{font-size:15px;color:var(--mute);font-style:italic}
 .wt-ph{display:block;width:100%;max-height:240px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px}
 .gt-top{display:flex;gap:12px;align-items:center}.gt-ph{flex:none;width:110px;height:110px;object-fit:contain;background:#fbfaf7;border:1px solid var(--line);border-radius:8px}
+.gt-ph.ft-ph{width:140px;height:126px;background:#f7f4ee}
 .wt-empty{padding:30px;text-align:center;border:1px dashed var(--line);border-radius:10px;color:var(--mute)}
 .wt-foot{font-size:15px;color:var(--mute);font-style:italic;margin-top:16px;max-width:90ch}
 </style>
@@ -226,6 +227,7 @@ nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
 <button role="tab" data-tab="drawings" aria-selected="false">Drawings</button>
  <button role="tab" data-tab="walltypes" aria-selected="false">Wall types</button>
  <button role="tab" data-tab="gatetypes" aria-selected="false">Gate types</button>
+ <button role="tab" data-tab="floortypes" aria-selected="false">Floor types</button>
  <button role="tab" data-tab="stairs" aria-selected="false">Stair calculator</button>
  <button role="tab" data-tab="walls" aria-selected="false">Walls and bricks</button>
  <button role="tab" data-tab="levels" aria-selected="false">Slabs and heights</button>
@@ -356,6 +358,38 @@ nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
  <div class="wt-grid" id="gtGrid"></div>
  <p class="wt-empty" id="gtEmpty" hidden>No gate matches. Clear the filter or the search.</p>
  <p class="wt-foot">Illustrations: APC team. Drawings are schematic. Clear widths are common practice; check local planning rules for gate setbacks and opening direction, and QCVN 06:2022/BXD for fire engine access.</p>
+</section>
+
+<!-- 3d FLOOR TYPES -->
+<section class="tab" id="floortypes" role="tabpanel">
+ <h2>Floor types</h2>
+ <p class="lead" style="margin-top:10px">20 floor finishes, each drawn as a build-up from the finish down to the slab, with thickness, finishes, use and codes.</p>
+ <ol class="wt-steps" aria-label="How to choose a floor">
+  <li><b>Room</b><span>dry · wet · outdoor · industrial</span></li>
+  <li><b>Traffic</b><span>home · office · public · vehicles</span></li>
+  <li><b>Level</b><span>finish height vs. door, step, drain</span></li>
+  <li><b>Care</b><span>slip · cleaning · sound · budget</span></li>
+ </ol>
+ <div class="wt-bar">
+  <div class="seg" id="ftCat" role="radiogroup" aria-label="Floor group">
+   <button role="radio" data-v="all" aria-checked="true">All (20)</button>
+   <button role="radio" data-v="w" aria-checked="false">Wood &amp; natural</button>
+   <button role="radio" data-v="s" aria-checked="false">Stone &amp; tile</button>
+   <button role="radio" data-v="y" aria-checked="false">Synthetic &amp; industrial</button>
+  </div>
+  <div class="pick" id="ftNeed" aria-label="Filter by need">
+   <button data-v="wet" aria-pressed="false">Wet areas</button>
+   <button data-v="heavy" aria-pressed="false">Heavy traffic</button>
+   <button data-v="quiet" aria-pressed="false">Soft / quiet</button>
+   <button data-v="out" aria-pressed="false">Outdoor</button>
+  </div>
+  <div class="gfilter" style="margin:6px 0 0"><input id="ftQ" type="search" placeholder="Search: tile, sàn gỗ, epoxy…" aria-label="Search floor types"></div>
+ </div>
+ <p class="wt-count" id="ftCount" aria-live="polite"></p>
+ <div class="wt-key" id="ftKey" aria-label="Hatch key"></div>
+ <div class="wt-grid" id="ftGrid"></div>
+ <p class="wt-empty" id="ftEmpty" hidden>No floor matches. Clear a filter or the search.</p>
+ <p class="wt-foot">Illustrations: APC team. Build-ups are typical sections, not to scale (thin layers drawn thicker). Tiling and screeds: TCVN 9377-1:2012; slab: TCVN 5574:2018; floor loads: TCVN 2737:2023. Check slip resistance and the finished floor level against doors, steps and drains.</p>
 </section>
 
 <!-- 3 STAIRS -->
@@ -1271,6 +1305,118 @@ function filt(){let c=0;D.forEach(d=>{const a=el.querySelector('[data-id="'+d.id
  document.getElementById('gtCount').textContent='Showing '+c+' of '+D.length+' gate types';document.getElementById('gtEmpty').hidden=c>0}
 document.querySelectorAll('#gtCat button').forEach(b=>b.addEventListener('click',()=>{st.g=b.dataset.v;document.querySelectorAll('#gtCat button').forEach(x=>x.setAttribute('aria-checked',x===b));filt()}));
 document.getElementById('gtQ').addEventListener('input',e=>{st.q=norm(e.target.value.trim());filt()});
+filt();
+})();
+</script>
+<script>/* ---------- floor types tab: 20 floors drawn as build-ups, finish down to slab ---------- */
+(function(){
+const el=document.getElementById('ftGrid');if(!el)return;
+/* hatches: the wall tab's patterns (wtp-*) plus a few floor-only ones (ftp-*) */
+const X={
+ screed:['Screed / mortar bed','<rect width="8" height="8" style="fill:var(--paper)"/><path d="M0 8L8 0" style="stroke:var(--mute);stroke-width:.6"/><circle cx="2" cy="2" r=".8" style="fill:var(--mute)"/>'],
+ foam:['Underlay / foam','<rect width="8" height="8" style="fill:var(--bluebg)"/><circle cx="4" cy="4" r="1.6" style="fill:none;stroke:var(--blue);stroke-width:.6"/>'],
+ resin:['Resin / sealer','<rect width="8" height="8" style="fill:var(--ok)"/>'],
+ vinyl:['Vinyl / SPC','<rect width="8" height="8" style="fill:#a9a39a"/><path d="M0 4H8" style="stroke:#6b665f;stroke-width:.8"/>'],
+ carpet:['Carpet pile','<rect width="6" height="6" style="fill:#b7a99a"/><path d="M1 6V1M3 6V2M5 6V1" style="stroke:#6e6052;stroke-width:.8"/>'],
+ rubber:['Rubber','<rect width="8" height="8" style="fill:#2f3a36"/><circle cx="4" cy="4" r="1.5" style="fill:#4f5d57"/>'],
+ terr:['Terrazzo','<rect width="10" height="10" style="fill:var(--bg)"/><circle cx="2.5" cy="3" r="1.3" style="fill:var(--red)"/><circle cx="7" cy="6.5" r="1.6" style="fill:var(--ink)"/><circle cx="3" cy="8" r="1" style="fill:var(--amber)"/>'],
+ lino:['Linoleum / cork','<rect width="8" height="8" style="fill:#c9a46b"/><circle cx="2" cy="5" r=".8" style="fill:#7a5530"/><circle cx="6" cy="2" r=".8" style="fill:#7a5530"/>']};
+const LBL={timber:'Timber / board',tile:'Tile / stone slab',stone:'Natural stone',conc:'Concrete slab',mem:'Membrane / adhesive',gravel:'Gravel / base',paint:'Coating'};
+document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>'+Object.entries(X).map(([k,v])=>{const z=k==='terr'?10:k==='carpet'?6:8;return '<pattern id="ftp-'+k+'" width="'+z+'" height="'+z+'" patternUnits="userSpaceOnUse">'+v[1]+'</pattern>'}).join('')+'</defs></svg>');
+const fill=k=>X[k]?'url(#ftp-'+k+')':'url(#wtp-'+k+')';
+const name=k=>X[k]?X[k][0]:LBL[k];
+/* layers top -> bottom: [name, mm, material] ; g: w wood & natural, s stone & tile, y synthetic & industrial */
+const slab=['RC floor slab',120,'conc'],scr=['Cement screed M100, levelled',40,'screed'];
+const F=[
+{id:'hardwood',en:'Hardwood floor',vi:'Sàn gỗ tự nhiên',g:'w',n:['quiet'],t:'≈ 18–22 mm + screed',
+ L:[['Solid hardwood 18, tongue and groove',18,'timber'],['Foam underlay + vapour barrier',3,'foam'],scr,slab],
+ f:'Factory UV lacquer or hard-wax oil; skirting covers a 10–15 mm edge gap',u:'Living rooms, bedrooms, villas',c:'Slab must be dry before laying <span class="flag">Verify</span> moisture limit with supplier'},
+{id:'laminate',en:'Laminate floor',vi:'Sàn gỗ công nghiệp',g:'w',n:['quiet'],t:'8–12 mm floating',
+ L:[['Laminate HDF board 8–12, click',10,'timber'],['Foam underlay',2,'foam'],['PE vapour barrier 0.2',0.2,'mem'],scr,slab],
+ f:'Melamine wear layer, wood or stone print; AC3 homes, AC4–AC5 offices',u:'Apartments, offices, rentals',c:'Wear class EN 13329 <span class="flag">Verify</span>; not for wet rooms'},
+{id:'vinyl',en:'Vinyl floor (LVT / SPC)',vi:'Sàn nhựa vinyl / SPC',g:'y',n:['wet','quiet'],t:'4–6 mm',
+ L:[['SPC / LVT plank, wear layer 0.3–0.5',5,'vinyl'],['Click joint or adhesive',0.5,'mem'],['Self-levelling compound 3–5',4,'screed'],scr,slab],
+ f:'Wood or stone print, matt or embossed',u:'Apartments, shops, clinics, renovation over old tile',c:'Fire reaction class per QCVN 06:2022 for escape routes <span class="flag">Verify</span>'},
+{id:'tile',en:'Tile floor',vi:'Sàn lát gạch',g:'s',n:['wet','heavy'],t:'≈ 50–60 mm on slab',
+ L:[['Floor tile 600 × 600',10,'tile'],['Tile adhesive or mortar bed',10,'screed'],['Waterproofing (wet rooms)',1.5,'mem'],['Screed to falls 1–2 %',30,'screed'],slab],
+ f:'Grout 2–3 mm, epoxy grout in kitchens; anti-slip R10–R11 in wet areas',u:'Most rooms, corridors, kitchens, WCs',c:'Tiling TCVN 9377-1:2012; WC floor 20–50 mm below room <span class="flag">Verify</span>'},
+{id:'marble',en:'Marble floor',vi:'Sàn đá marble',g:'s',n:['heavy'],t:'≈ 50–70 mm on slab',
+ L:[['Marble slab 20, honed or polished',20,'stone'],['Mortar bed / adhesive',25,'screed'],scr,slab],
+ f:'Polish or hone, penetrating sealer; avoid acids',u:'Lobbies, hotels, villas',c:'Soft and porous: seal and re-polish; not for kitchens'},
+{id:'granite',en:'Granite floor',vi:'Sàn đá granite',g:'s',n:['heavy','out','wet'],t:'≈ 60–80 mm on slab',
+ L:[['Granite 20–30, polished / flamed',25,'stone'],['Mortar bed M75',30,'screed'],scr,slab],
+ f:'Polished indoors; flamed or bush-hammered outdoors for grip',u:'Lobbies, stairs, plazas, steps',c:'Use flamed finish outside and on ramps'},
+{id:'concrete',en:'Concrete floor',vi:'Sàn bê tông mài / bê tông trần',g:'y',n:['heavy','out'],t:'50–100 mm topping',
+ L:[['Densifier + sealer',0.5,'resin'],['Concrete topping, power-floated, ground',80,'conc'],['PE sheet (on ground)',0.2,'mem'],['Ground slab / RC slab',150,'conc']],
+ f:'Grind and polish, densify, seal; saw-cut joints',u:'Garages, warehouses, lofts, cafés',c:'Joint layout and topping by engineer; TCVN 5574:2018'},
+{id:'bamboo',en:'Bamboo floor',vi:'Sàn tre',g:'w',n:['quiet'],t:'≈ 14–18 mm',
+ L:[['Strand-woven bamboo 14, click',14,'timber'],['Foam underlay',2,'foam'],['PE vapour barrier',0.2,'mem'],scr,slab],
+ f:'Factory UV lacquer, carbonised or natural colour',u:'Homes, eco hotels, offices',c:'Keep 10 mm edge gap; check formaldehyde class E0 / E1'},
+{id:'cork',en:'Cork floor',vi:'Sàn bần (li-e)',g:'w',n:['quiet'],t:'6–10 mm',
+ L:[['Cork tile or click plank',8,'lino'],['Contact adhesive',0.5,'mem'],['Self-levelling compound',4,'screed'],scr,slab],
+ f:'Water-based lacquer or wax; warm and soft underfoot',u:'Kids rooms, studios, libraries',c:'Good impact sound; reseal every few years'},
+{id:'carpet',en:'Carpet floor',vi:'Sàn thảm',g:'y',n:['quiet'],t:'8–20 mm',
+ L:[['Carpet tile or broadloom pile',10,'carpet'],['Felt / foam underlay or backing',6,'foam'],['Adhesive / tackifier',0.5,'mem'],scr,slab],
+ f:'Carpet tiles 500 × 500 for offices; broadloom for hotels',u:'Hotel rooms, offices, cinemas, meeting rooms',c:'Fire reaction class for corridors QCVN 06:2022 <span class="flag">Verify</span>'},
+{id:'stone',en:'Stone floor (flagstone)',vi:'Sàn đá tự nhiên (đá chẻ)',g:'s',n:['out','heavy'],t:'≈ 150–250 mm outdoor',
+ L:[['Flagstone / slate 30–50',40,'stone'],['Mortar bed + joints',30,'screed'],['Concrete base 100',100,'conc'],['Compacted gravel 100',100,'gravel']],
+ f:'Natural cleft face, raked joints, sealer',u:'Terraces, paths, courtyards, resorts',c:'Falls ≥ 1–2 % away from building'},
+{id:'terrazzo',en:'Terrazzo floor',vi:'Sàn terrazzo (đá mài)',g:'s',n:['heavy','wet'],t:'≈ 15–20 mm topping',
+ L:[['Terrazzo topping 15, ground + polished',15,'terr'],['Brass / zinc divider strips',0.5,'mem'],['Screed 30',30,'screed'],slab],
+ f:'Ground, polished and sealed; chips of marble, glass, shell',u:'Schools, airports, lobbies, retro homes',c:'See the Terrazzo &amp; mosaic page'},
+{id:'parquet',en:'Parquet floor',vi:'Sàn gỗ parquet (xương cá)',g:'w',n:['quiet'],t:'≈ 25–35 mm',
+ L:[['Hardwood blocks 15, herringbone',15,'timber'],['Elastic parquet adhesive',1,'mem'],['Plywood subfloor 12',12,'timber'],scr,slab],
+ f:'Sand, stain, oil or lacquer on site',u:'Living rooms, classic interiors, hotels',c:'Acclimatise wood on site before laying'},
+{id:'mosaic',en:'Mosaic floor',vi:'Sàn gạch mosaic',g:'s',n:['wet'],t:'≈ 40–50 mm',
+ L:[['Glass / ceramic mosaic 4–6 on mesh',5,'tile'],['Tile adhesive C2',5,'screed'],['Waterproofing membrane',1.5,'mem'],['Screed to falls',30,'screed'],slab],
+ f:'Epoxy grout in pools and showers',u:'Pools, showers, spas, feature floors',c:'Many joints = good grip in wet areas'},
+{id:'ceramic',en:'Ceramic floor',vi:'Sàn gạch ceramic',g:'s',n:['wet'],t:'≈ 45–55 mm',
+ L:[['Ceramic tile 8, glazed',8,'tile'],['Tile adhesive or mortar',8,'screed'],['Screed',30,'screed'],slab],
+ f:'Glazed, matt for floors; grout 2–3 mm',u:'Homes, light traffic rooms, budget projects',c:'Higher water absorption than porcelain: indoor use'},
+{id:'porcelain',en:'Porcelain floor',vi:'Sàn gạch porcelain (granite nhân tạo)',g:'s',n:['wet','heavy','out'],t:'≈ 45–55 mm',
+ L:[['Porcelain tile 10, 600 × 1200',10,'tile'],['Tile adhesive C2, full bed',8,'screed'],['Screed',30,'screed'],slab],
+ f:'Polished, matt or textured R11 outdoors; levelling clips for large format',u:'Lobbies, shops, homes, terraces',c:'Water absorption ≤ 0.5 % (ISO 13006 group BIa) <span class="flag">Verify</span>'},
+{id:'epoxy',en:'Epoxy floor',vi:'Sàn sơn epoxy',g:'y',n:['heavy','wet'],t:'0.5–3 mm coating',
+ L:[['Epoxy topcoat / self-levelling 2',2,'resin'],['Epoxy primer',0.3,'paint'],['Concrete screed, ground',50,'conc'],slab],
+ f:'Self-levelling or roller coat, quartz grit for grip, line marking',u:'Car parks, factories, labs, clean rooms',c:'Concrete dry and shot-blasted before coating'},
+{id:'rubber',en:'Rubber floor',vi:'Sàn cao su',g:'y',n:['quiet','heavy','wet'],t:'3–10 mm',
+ L:[['Rubber sheet / tile, studded',6,'rubber'],['PU adhesive',0.5,'mem'],['Self-levelling compound',4,'screed'],scr,slab],
+ f:'Studded or smooth, welded seams in hospitals',u:'Gyms, hospitals, playgrounds, transport',c:'Impact absorbing; thicker tiles under weights'},
+{id:'linoleum',en:'Linoleum floor',vi:'Sàn linoleum',g:'y',n:['quiet'],t:'2–4 mm',
+ L:[['Linoleum sheet 2.5',2.5,'lino'],['Linoleum adhesive',0.5,'mem'],['Self-levelling compound',4,'screed'],scr,slab],
+ f:'Factory PUR finish, heat-welded seams, coved skirting',u:'Hospitals, schools, offices',c:'Natural (linseed, wood flour, jute); keep dry'},
+{id:'engineered',en:'Engineered wood floor',vi:'Sàn gỗ kỹ thuật',g:'w',n:['quiet'],t:'≈ 14–15 mm',
+ L:[['Hardwood wear layer 3–4',4,'timber'],['Plywood core 10–11',11,'timber'],['Foam underlay',2,'foam'],scr,slab],
+ f:'Oil or UV lacquer; can be sanded 1–2 times',u:'Humid climates, apartments, underfloor heating',c:'More stable than solid wood in humid air'}];
+const G={w:['Wood &amp; natural','var(--amber)'],s:['Stone &amp; tile','var(--blue)'],y:['Synthetic &amp; industrial','var(--ok)']};
+const NEED={wet:'Wet areas',heavy:'Heavy traffic',quiet:'Soft / quiet',out:'Outdoor'};
+const used=[...new Set(F.flatMap(f=>f.L.map(l=>l[2])))];
+document.getElementById('ftKey').innerHTML=used.map(k=>'<span><svg viewBox="0 0 26 16"><rect width="26" height="16" fill="'+fill(k)+'"/></svg>'+name(k)+'</span>').join('');
+function draw(f){const X0=70,X1=240,Y0=16,Y1=146,mn=8,n=f.L.length;
+ const tot=f.L.reduce((a,l)=>a+l[1],0);let hs=f.L.map(l=>Math.max(mn,l[1]/tot*(Y1-Y0)));
+ const big=hs.filter(v=>v>mn).reduce((a,b)=>a+b,0)||1,sc=(Y1-Y0-hs.filter(v=>v===mn).length*mn)/big;hs=hs.map(v=>v===mn?mn:v*sc);
+ let y=Y0,s='';const step=(Y1-Y0)/n;
+ f.L.forEach((l,i)=>{const cy=y+hs[i]/2,ly=Y0+step*(i+.5);
+  s+='<rect x="'+X0+'" y="'+y.toFixed(1)+'" width="'+(X1-X0)+'" height="'+hs[i].toFixed(1)+'" fill="'+fill(l[2])+'" style="stroke:var(--ink);stroke-width:.8"/>';
+  s+='<polyline points="'+(X1+2)+','+cy.toFixed(1)+' '+(X1+12)+','+cy.toFixed(1)+' '+(X1+30)+','+ly.toFixed(1)+' '+(X1+36)+','+ly.toFixed(1)+'" style="stroke:var(--mute);fill:none;stroke-width:.8"/>';
+  s+='<circle cx="'+(X1+46)+'" cy="'+ly.toFixed(1)+'" r="10" style="fill:var(--ink)"/><text x="'+(X1+46)+'" y="'+(ly+4.5).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="bold" style="fill:var(--bg)">'+(i+1)+'</text>';
+  y+=hs[i]});
+ s+='<line x1="52" y1="'+Y0+'" x2="52" y2="'+Y1+'" style="stroke:var(--red);stroke-width:1"/><path d="M47 '+Y0+'h10M47 '+Y1+'h10" style="stroke:var(--red);stroke-width:1"/>';
+ s+='<text x="44" y="'+((Y0+Y1)/2-2)+'" text-anchor="end" font-size="13" font-weight="bold" style="fill:var(--red)">≈ '+Math.round(tot)+'</text><text x="44" y="'+((Y0+Y1)/2+12)+'" text-anchor="end" font-size="11" style="fill:var(--red)">mm</text>';
+ s+='<text x="'+X0+'" y="11" font-size="11" font-weight="bold" style="fill:var(--mute)">FINISH · mặt hoàn thiện</text>';
+ return '<svg class="ws" viewBox="0 0 320 156" role="img" aria-label="Build-up of '+f.en+'">'+s+'</svg>'}
+const fmt=t=>t<1?'':(Math.round(t*10)/10)+' mm';
+el.innerHTML=F.map((f,i)=>'<article class="wt" data-id="'+f.id+'" style="--cc:'+G[f.g][1]+'"><h3><i>'+String(i+1).padStart(2,'0')+'</i>'+f.en+'</h3><p class="vn">'+f.vi+'</p>'
+ +'<div class="gt-top"><img class="gt-ph ft-ph" src="img/floors/'+f.id+'.jpg" alt="'+f.en+' illustration" loading="lazy" decoding="async"><div class="tg"><span class="th">'+f.t+'</span><span>'+G[f.g][0]+'</span>'+f.n.map(k=>'<span>'+NEED[k]+'</span>').join('')+'</div></div>'
+ +draw(f)+'<ol class="ly">'+f.L.map(l=>'<li>'+l[0]+' <em>'+fmt(l[1])+'</em></li>').join('')+'</ol>'
+ +'<details><summary>Finishes, use and codes</summary><dl><dt>Finishes · hoàn thiện</dt><dd class="fin">'+f.f+'</dd><dt>Use · ứng dụng</dt><dd>'+f.u+'</dd><dt>Check</dt><dd class="cd">'+f.c+'</dd></dl></details></article>').join('');
+const st={g:'all',n:new Set(),q:''};const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+function filt(){let c=0;F.forEach(f=>{const a=el.querySelector('[data-id="'+f.id+'"]');
+  const ok=(st.g==='all'||f.g===st.g)&&[...st.n].every(k=>f.n.includes(k))&&(!st.q||norm(f.en+' '+f.vi+' '+f.L.map(l=>l[0]).join(' ')+' '+f.f+' '+f.u).includes(st.q));a.hidden=!ok;if(ok)c++});
+ document.getElementById('ftCount').textContent='Showing '+c+' of '+F.length+' floor types';document.getElementById('ftEmpty').hidden=c>0}
+document.querySelectorAll('#ftCat button').forEach(b=>b.addEventListener('click',()=>{st.g=b.dataset.v;document.querySelectorAll('#ftCat button').forEach(x=>x.setAttribute('aria-checked',x===b));filt()}));
+document.querySelectorAll('#ftNeed button').forEach(b=>b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);on?st.n.add(b.dataset.v):st.n.delete(b.dataset.v);filt()}));
+document.getElementById('ftQ').addEventListener('input',e=>{st.q=norm(e.target.value.trim());filt()});
 filt();
 })();
 </script>
