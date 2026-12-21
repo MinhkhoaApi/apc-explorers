@@ -176,7 +176,27 @@ const CUSTOM_SHORT_TITLES = {
   'mep-hvac-plant': 'Bố trí phòng máy Chiller, tháp giải nhiệt & AHU tòa nhà | Design Hub #Shorts',
   'mep-vrv': 'Thiết kế điều hòa trung tâm VRV / VRF & chọn công suất | Design Hub #Shorts',
   'mep-hvac-design': 'Tính tải lạnh & bội số trao đổi gió HVAC TCVN 5687 | Design Hub #Shorts',
-  'mep-hvac-terms': 'Tra nhanh biểu đồ không khí ẩm & thông số tiện nghi HVAC | Design Hub #Shorts'
+  'mep-hvac-terms': 'Tra nhanh biểu đồ không khí ẩm & thông số tiện nghi HVAC | Design Hub #Shorts',
+  'mep-lamps': 'So sánh các loại đèn LED, huỳnh quang & chỉ số CRI | Design Hub #Shorts',
+  'mep-smoke': 'Thiết kế chống khói lối thoát nạn & tạo áp cầu thang QCVN 06 | Design Hub #Shorts',
+  'mep-substation': 'Bố trí trạm biến áp, máy phát & phòng tủ điện tòa nhà | Design Hub #Shorts',
+  'mep-water': 'Thiết kế cấp nước, bể chứa & thiết bị vệ sinh chuẩn TCVN | Design Hub #Shorts',
+  bathroom: 'Tiêu chuẩn thiết kế phòng tắm & khu vệ sinh chuẩn QCVN | Design Hub #Shorts',
+  'gym-yoga': 'Bố trí phòng gym & yoga: Diện tích, thông gió & âm học | Design Hub #Shorts',
+  siteplan: 'Quy hoạch tổng mặt bằng & phân tích nắng gió hiện trạng | Design Hub #Shorts',
+  lighting: 'Chiếu sáng kiến trúc: Tính độ rọi Lux & ban ngày chuẩn TCVN | Design Hub #Shorts',
+  acoustics: 'Âm học kiến trúc: Cách âm vách, trần & tiêu âm chuẩn QCVN | Design Hub #Shorts',
+  'architecture-styles': 'Nhận diện phong cách kiến trúc & vật liệu mặt đứng phổ biến | Design Hub #Shorts',
+  amenities: 'Thiết kế tiện ích chung cư: Hồ bơi, sảnh & phòng sinh hoạt | Design Hub #Shorts',
+  materials: 'Chọn vật liệu kiến trúc, độ bền & chống cháy theo QCVN 06 | Design Hub #Shorts',
+  'floor-finishes': 'So sánh vật liệu hoàn thiện sàn, chống trượt & hao hụt | Design Hub #Shorts',
+  'tiles-flooring': 'Tính gạch & đá ốp lát: Khổ gạch, ron & tiêu chuẩn thi công | Design Hub #Shorts',
+  'terrazzo-mosaic': 'Thiết kế đá mài terrazzo & gạch mosaic bền đẹp thực tế | Design Hub #Shorts',
+  curtain: 'Chọn rèm cửa & che nắng cửa sổ tiết kiệm điện điều hòa | Design Hub #Shorts',
+  'landscape-utilities': 'Hạ tầng tiện ích cảnh quan: Tưới tự động, thoát nước & chiếu sáng | Design Hub #Shorts',
+  landscape: 'Thiết kế cảnh quan, tỷ lệ cây xanh & lối đi chuẩn QCVN | Design Hub #Shorts',
+  'landscape-elements': 'Chi tiết thành phần cảnh quan: Pergola, ghế & lối dạo bộ | Design Hub #Shorts',
+  'green-roof': 'Thiết kế mái xanh: Cấu tạo chống thấm, tải trọng & thoát nước | Design Hub #Shorts'
 };
 
 function buildRawPage({ slug, group, title, summary, tabs, codes, localVideo, hasViJson, hasZhJson, hasEnJson }) {
