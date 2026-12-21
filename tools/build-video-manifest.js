@@ -1,13 +1,15 @@
 #!/usr/bin/env node
-/* APC explorers: Scan all real explorer tool directories + hub and generate tools/video-manifest.json.
-   Usage (from repo root): node tools/build-video-manifest.js
-   Skips redirect stubs, tools/, docs/, and hidden directories automatically. */
+/* APC explorers: Scan all 82 real pages (Hub + 81 explorers), wire 82-page Circle Link topology,
+   merge tools/youtube-registry.json, and generate tools/video-manifest.json + docs/circle-link-matrix.md.
+   Usage (from repo root): node tools/build-video-manifest.js */
 const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const BASE_URL = 'https://minhkhoaapi.github.io/apc-explorers/';
 const OUT_PATH = path.join(__dirname, 'video-manifest.json');
+const REGISTRY_PATH = path.join(__dirname, 'youtube-registry.json');
+const MATRIX_MD_PATH = path.join(ROOT, 'docs', 'circle-link-matrix.md');
 
 function isRedirectHtml(html) {
   return /http-equiv=["']?refresh/i.test(html) || (html.length < 1500 && /location\.(replace|href)/i.test(html));
@@ -23,11 +25,29 @@ function loadHubData() {
   return bySlug;
 }
 
+function loadNavOrder() {
+  const nav = fs.readFileSync(path.join(ROOT, 'apc-nav.js'), 'utf8');
+  const m = nav.match(/var PAGES=(\[[\s\S]*?\]);/);
+  if (!m) return [];
+  const arr = JSON.parse(m[1]);
+  return arr.map((x) => x[0]);
+}
+
 function loadRelatedTopics() {
   const src = fs.readFileSync(path.join(ROOT, 'apc-related.js'), 'utf8');
   const m = src.match(/var TOPICS=(\{[\s\S]*?\n\});/);
   if (!m) return {};
   return JSON.parse(m[1]);
+}
+
+function loadRegistry() {
+  if (!fs.existsSync(REGISTRY_PATH)) {
+    return {
+      channel: { name: 'Design Hub', handle: '@apcdesignhub', channelId: 'UCYKJquX67nWIs-yGGjQhiig', url: 'https://www.youtube.com/@apcdesignhub' },
+      videos: {}
+    };
+  }
+  return JSON.parse(fs.readFileSync(REGISTRY_PATH, 'utf8'));
 }
 
 function extractCodes(text) {
@@ -41,15 +61,35 @@ function extractCodes(text) {
   return Array.from(hits);
 }
 
+function fitTitle(text, maxLen = 88) {
+  const clean = String(text).replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxLen) return clean;
+  const cut = clean.slice(0, maxLen - 1);
+  const lastSpace = cut.lastIndexOf(' ');
+  return (lastSpace > 40 ? cut.slice(0, lastSpace) : cut).replace(/[·|:,–-]+$/, '').trim();
+}
+
+function findLocalVideo(slug) {
+  const candidates = slug === 'hub'
+    ? ['hub/video/intro-vi.mp4', 'hub/video/short-vi.mp4']
+    : [`${slug}/video/short-vi.mp4`, `${slug}/video/overview-vi.mp4`];
+  for (const rel of candidates) {
+    if (fs.existsSync(path.join(ROOT, rel))) return rel;
+  }
+  return null;
+}
+
 function buildUtmLinks(slug) {
   const pagePath = slug === 'hub' ? '' : `${slug}/`;
   const campaign = slug === 'hub' ? 'apc_hub_showcase' : `apc_video_${slug.replace(/-/g, '_')}`;
   const platforms = [
     ['youtube', 'youtube', 'social_video'],
     ['youtube_shorts', 'youtube_shorts', 'short_video'],
+    ['youtube_pinned', 'youtube_shorts', 'pinned_comment'],
     ['tiktok', 'tiktok', 'short_video'],
     ['instagram_reels', 'instagram_reels', 'short_video'],
-    ['linkedin', 'linkedin', 'social_video']
+    ['linkedin', 'linkedin', 'social_video'],
+    ['web_circle', 'apc_circle', 'web_nav']
   ];
   const out = {};
   for (const lang of ['en', 'vi', 'zh']) {
@@ -75,27 +115,24 @@ const GROUP_LABELS = {
 
 function makeHashtags(slug, group, codes) {
   const tags = new Set([
+    '#DesignHub',
     '#APCExplorers',
-    '#VietnamArchitecture',
-    '#ThietKeKienTruc',
     '#QuyChuanXayDung',
-    '#ArchitectureDesign',
+    '#ThietKeKienTruc',
     '#Shorts'
   ]);
   const gTag = {
-    hub: '#DesignHub',
-    plan: '#UrbanPlanning',
-    types: '#BuildingDesign',
-    spaces: '#InteriorAndStructure',
+    hub: '#KienTrucVietNam',
+    plan: '#QuyHoachDoThi',
+    types: '#ThietKeCongTrinh',
+    spaces: '#ThietKeCanHo',
     fire: '#PCCC',
-    mep: '#MEPEngineering',
-    climate: '#GreenFacade',
-    land: '#LandscapeDesign',
-    green: '#SustainableArchitecture'
+    mep: '#CoDienMEP',
+    climate: '#KienTrucXanh',
+    land: '#ThietKeCanhQuan',
+    green: '#VatLieuXayDung'
   }[group];
   if (gTag) tags.add(gTag);
-  const slugTag = '#' + slug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('');
-  tags.add(slugTag);
   for (const c of codes.slice(0, 2)) {
     const clean = c.match(/(QCVN|TCVN)\s*[0-9-]+/i);
     if (clean) tags.add('#' + clean[0].replace(/[^A-Za-z0-9]/g, '').toUpperCase());
@@ -103,10 +140,20 @@ function makeHashtags(slug, group, codes) {
   return Array.from(tags);
 }
 
-function buildEntry({ slug, group, title, summary, tabs, codes, hasLocalVideo, hasViJson, hasZhJson, hasEnJson }) {
+const CUSTOM_SHORT_TITLES = {
+  hub: 'Design Hub APC: Tra 81 quy chuẩn xây dựng VN trong 60 giây #Shorts',
+  setback: 'Tính khoảng lùi & ban công QCVN 01:2026 trong 30 giây | Design Hub #Shorts',
+  far: 'Cách tính hệ số FAR linh hoạt & thưởng TOD (QCVN 01:2026) | Design Hub #Shorts',
+  fire: 'Tránh lỗi thẩm duyệt PCCC: Tra lối thoát nạn QCVN 06 | Design Hub #Shorts',
+  parking: 'Quy định bãi đỗ xe & chỗ sạc xe điện EV 2026 (QCVN 04) | Design Hub #Shorts',
+  'unit-design': 'Tiêu chuẩn căn hộ chung cư QCVN 04: Diện tích & lô gia | Design Hub #Shorts'
+};
+
+function buildRawPage({ slug, group, title, summary, tabs, codes, localVideo, hasViJson, hasZhJson, hasEnJson }) {
   const pageUrl = slug === 'hub' ? BASE_URL : `${BASE_URL}${slug}/`;
   const primaryCode = codes[0] || 'QCVN / TCVN';
-  const tabListEn = tabs.slice(0, 4).map(t => t[1]);
+  const shortCode = primaryCode.replace(/\/BXD$/i, '');
+  const tabListEn = tabs.slice(0, 4).map((t) => t[1]);
   const primaryTab = tabs[0] ? tabs[0][1] : title.en;
   const secondTab = tabs[1] ? tabs[1][1] : 'Drawings & rules';
   const thirdTab = tabs[2] ? tabs[2][1] : 'Quick calculator';
@@ -115,119 +162,91 @@ function buildEntry({ slug, group, title, summary, tabs, codes, hasLocalVideo, h
   const hashtags = makeHashtags(slug, group, codes);
 
   const hook3s = {
-    en: `Stop digging through PDFs — check ${title.en} (${primaryCode}) live in 30 seconds!`,
-    vi: `Đừng lục PDF nữa — tra nhanh ${title.vi} (${primaryCode}) trực quan trong 30 giây!`,
-    zh: `告别翻找PDF——30秒实时查清「${title.zh}」(${primaryCode})核心指标！`
+    en: `Stop digging through PDFs — check ${title.en} (${shortCode}) live in 30 seconds!`,
+    vi: `Đừng lục PDF nữa — tra nhanh ${title.vi} (${shortCode}) trực quan trong 30 giây!`,
+    zh: `告别翻找PDF——30秒实时查清「${title.zh}」(${shortCode})核心指标！`
   };
 
   const script15to30s = [
     {
       time: '00:00–00:03',
       beat: 'Hook (3s)',
-      scene: `Bright architectural light-mode hero card opens with bold headline and statutory red accent bar for ${title.en}.`,
+      scene: `Bright architectural light-mode hero opens with bold headline and statutory red accent bar for ${title.en}.`,
       uiAction: `Display page header of /${slug === 'hub' ? '' : slug + '/'} with EN/VI/中文 switch visible at top-right.`,
       onScreenText: {
         en: `${title.en.toUpperCase()} IN 30s`,
-        vi: `TRA NHANH ${title.vi.toUpperCase()} TRONG 30 GIÂY`,
+        vi: `TRA NHANH ${title.vi.toUpperCase()}`,
         zh: `30秒速查：${title.zh}`
       },
       voiceover: hook3s
     },
     {
-      time: '00:03–00:10',
-      beat: 'Step 01 — Pick Parameters',
-      scene: `Smooth zoom-in on bright white card controls: sliders, presets, and numbered tab grid ("${primaryTab}").`,
-      uiAction: `Click tab "${primaryTab}" and adjust project inputs (${summary.en}).`,
+      time: '00:03–00:25',
+      beat: 'Self-Check & Live Tool Walkthrough',
+      scene: `Smooth zoom-in on bright white card controls: sliders, live drawings, and numbered tabs ("${primaryTab}").`,
+      uiAction: `Open tab "${primaryTab}", enter project parameters, then inspect "${secondTab}" and "${thirdTab}".`,
       onScreenText: {
-        en: `01 · Pick parameters · ${primaryTab}`,
-        vi: `01 · Chọn thông số · ${summary.vi.split('·')[0].trim()}`,
-        zh: `01 · 输入参数 · ${summary.zh.split('·')[0].trim()}`
+        en: `01 · Pick parameters & verify ${shortCode}`,
+        vi: `01 · Nhập thông số & đối chiếu ${shortCode}`,
+        zh: `01 · 输入参数并核对 ${shortCode}`
       },
       voiceover: {
-        en: `Step 1: open ${title.en}, pick your project values, and explore ${summary.en}.`,
-        vi: `Bước 1: mở trang ${title.vi}, nhập thông số dự án cho ${summary.vi}.`,
-        zh: `第一步：打开「${title.zh}」，输入项目参数并查看${summary.zh}。`
+        en: `Step 1: open ${title.en}, enter your project values, and inspect scaled drawings against ${shortCode}.`,
+        vi: `Bước 1: mở trang ${title.vi}, nhập thông số dự án và đối chiếu ngay bản vẽ đúng tỷ lệ theo ${shortCode}.`,
+        zh: `第一步：打开「${title.zh}」，输入项目参数并对照 ${shortCode} 比例图纸即时校核。`
       }
     },
     {
-      time: '00:10–00:21',
-      beat: 'Step 02 — Verify Vietnam Code & Drawings',
-      scene: `Clean split view: crisp blueprint SVG diagram updates live beside green/red ${primaryCode} compliance pills.`,
-      uiAction: `Switch between "${secondTab}" and "${thirdTab}", hover/tap dimensioned drawing, toggle EN → VI → 中文.`,
+      time: '00:25–00:45',
+      beat: 'Result & Practical Value',
+      scene: `Animated comparison table & metric cards reveal pass/fail thresholds row by row.`,
+      uiAction: `Highlight key QCVN numbers and city differences (HCMC vs Hanoi) to avoid permit rejection.`,
       onScreenText: {
-        en: `02 · Verified to ${primaryCode} · EN / VI / 中文`,
-        vi: `02 · Đối chiếu ${primaryCode} · Đạt / Cảnh báo tức thì`,
-        zh: `02 · 对照 ${primaryCode} 规范 · 实时合规校核`
+        en: `02 · Faster & code-accurate permit checks`,
+        vi: `02 · Nhanh hơn · Chuẩn quy chuẩn · Tránh lỗi thẩm định`,
+        zh: `02 · 高效合规 · 避免报建退件`
       },
       voiceover: {
-        en: `Step 2: verify scaled drawings and live limits directly against ${primaryCode} in English, Vietnamese, or Chinese.`,
-        vi: `Bước 2: đối chiếu ngay bản vẽ đúng tỷ lệ và giới hạn ${primaryCode} bằng tiếng Việt, Anh hoặc Trung.`,
-        zh: `第二步：结合比例图纸与实时指标，直接核对 ${primaryCode} 规范条款，支持中英越三语切换。`
+        en: `You immediately see governing limits and avoid costly permit revisions.`,
+        vi: `Bạn nắm ngay con số kiểm soát cốt lõi, thiết kế nhanh hơn và tránh bị trả hồ sơ thẩm định.`,
+        zh: `立即掌握核心控制指标，提升效率并避免报批返工。`
       }
     },
     {
-      time: '00:21–00:26',
-      beat: 'Step 03 — Copy Link & CTA',
-      scene: `Light end-card shows Copy UTM Link button click ("Copied!") with QR/URL overlay and APC Explorers badge.`,
-      uiAction: `Click "Copy UTM link" in the bottom kit and display short return link ${pageUrl}.`,
+      time: '00:45–00:55',
+      beat: 'CTA & Circle Link',
+      scene: `APC red badge outro card with free tool link + next page in the Circle Link.`,
+      uiAction: `Point to pinned comment / description UTM link and next explorer in series.`,
       onScreenText: {
-        en: `03 · Free interactive tool — Link in bio / description`,
-        vi: `03 · Dùng miễn phí ngay — Link UTM trong mô tả`,
-        zh: `03 · 免费在线工具——点击简介 UTM 链接直达`
+        en: `03 · Free tool in description & pinned comment`,
+        vi: `03 · Dùng miễn phí tại link mô tả & bình luận ghim`,
+        zh: `03 · 点击简介或置顶评论免费使用`
       },
       voiceover: {
-        en: `Step 3: copy the exact section link for your design brief — open the free APC Explorer via the link below.`,
-        vi: `Bước 3: sao chép link đúng mục cho hồ sơ thiết kế — bấm link bên dưới để dùng miễn phí trên APC Explorers.`,
-        zh: `第三步：复制精准章节链接用于团队评审——点击下方链接免费体验 APC Explorers。`
+        en: `Tap the free link in the description or pinned comment to try ${title.en} now.`,
+        vi: `Bấm vào link miễn phí ở mô tả hoặc bình luận ghim để tự kiểm tra cho dự án của bạn ngay hôm nay!`,
+        zh: `点击简介或置顶评论中的免费链接，立即体验「${title.zh}」。`
       }
     }
   ];
 
-  const aiPrompts = {
-    veo: `Clean architectural motion explainer video (24s, bright daylight studio UI aesthetic, crisp white #FFFFFF and soft paper #F6F8FA surfaces, blueprint blue #0469A8 and statutory red #C8191E accents, zero dark-mode glare). Show an interactive web dashboard for "${title.en}" (${summary.en}) in Vietnam building design (${primaryCode}). Beat 1 (0-3s): kinetic typography hook "${title.en} in 30s" sliding smoothly over a light technical CAD cross-section. Beat 2 (3-10s): smooth cursor adjusts interactive parameter sliders while vector architectural lines rescale in real time. Beat 3 (10-20s): highlight compliance badges for ${primaryCode} with clean callout dimensions and language toggle EN/VI/ZH. Beat 4 (20-24s): bright end-card with "APC Explorers" badge and clean URL bar. Ultra-crisp typography, gentle ease-out motion, 60fps UI clarity, no clutter.`,
-    runway: `Bright minimalist architectural UI walkthrough, light paper background (#F6F8FA), clean white cards (#FFFFFF), subtle statutory red (#C8191E) and blueprint blue (#0469A8) highlights. Gentle 5% push-in camera motion across scaled technical line drawings for "${title.en}" (${summary.en}). Animated dimension lines draw smoothly left-to-right, interactive metric pills highlight "${primaryCode}", soft natural drop shadows, sharp readability for mobile vertical 9:16 and desktop 16:9.`,
-    capcut: `Format: 9:16 Shorts/Reels/TikTok (1080x1920, 25s) or 16:9 YouTube (1920x1080). Style: Clean Light Architectural (white background, charcoal #14181F bold Arial/Inter sans-serif, red #C8191E highlight keyword pill). Cut points: 0.0s Hook title pop + subtle whoosh; 3.0s Screen recording of /${slug === 'hub' ? '' : slug + '/'} tab "${primaryTab}" with 115% zoom on input controls; 10.0s Split-screen drawing & ${primaryCode} badge pop + soft click SFX; 21.0s Light CTA card with pinned link sticker & UTM URL. Captions: High-contrast dark ink on frosted white pill, bottom safe-zone > 220px.`,
-    remotion: {
-      compositionId: `ApcExplorer_${slug.replace(/[^a-zA-Z0-9]/g, '_')}`,
-      fps: 30,
-      durationInFrames: 750,
-      formats: ['1920x1080', '1080x1920'],
-      theme: 'apc-light',
-      palette: {
-        bg: '#FFFFFF',
-        paper: '#F6F8FA',
-        ink: '#14181F',
-        mute: '#56606D',
-        red: '#C8191E',
-        blue: '#0469A8',
-        ok: '#1D6B3F'
-      },
-      props: {
-        slug,
-        group,
-        title,
-        summary,
-        primaryCode,
-        tabs: tabListEn,
-        hook3s,
-        ctaUrl: utmLinks.vi.youtube_shorts
-      }
-    }
-  };
+  const titleVi = fitTitle(CUSTOM_SHORT_TITLES[slug] || `${title.vi}: Tra nhanh ${shortCode} trong 30s | Design Hub #Shorts`, 88);
+  const titleEn = fitTitle(`${title.en}: Check ${shortCode} in 30s | Design Hub #Shorts`, 88);
+  const titleZh = fitTitle(`${title.zh}：30秒速查 ${shortCode} | Design Hub #Shorts`, 88);
 
-  const social = {
-    title: {
-      en: `${title.en}: Check ${primaryCode} in 30 Seconds | APC Explorers`,
-      vi: `${title.vi}: Tra nhanh ${primaryCode} trong 30 giây | APC Explorers`,
-      zh: `${title.zh}：30秒速查 ${primaryCode} 越南规范 | APC Explorers`
-    },
-    description: {
-      en: `Interactive visual guide for ${title.en} (${summary.en}). Check scaled drawings, live calculators & ${primaryCode} in EN / VI / 中文.\n\n▶ Try the live tool free: ${utmLinks.en.youtube}\n▶ Shorts / quick access: ${utmLinks.en.youtube_shorts}\n▶ All 81 APC Explorers: ${BASE_URL}?lang=en&utm_source=youtube&utm_medium=social_video&utm_campaign=apc_hub_showcase`,
-      vi: `Hướng dẫn trực quan ${title.vi} (${summary.vi}). Xem bản vẽ đúng tỷ lệ, công cụ tính trực tiếp và đối chiếu ${primaryCode} bằng tiếng Việt / Anh / Trung.\n\n▶ Mở công cụ miễn phí: ${utmLinks.vi.youtube}\n▶ Link nhanh từ Shorts/TikTok: ${utmLinks.vi.youtube_shorts}\n▶ Toàn bộ 81 trang tra cứu APC: ${BASE_URL}?lang=vi&utm_source=youtube&utm_medium=social_video&utm_campaign=apc_hub_showcase`,
-      zh: `「${title.zh}」交互式可视化指南（${summary.zh}）。在线查看比例图纸、实时计算器及 ${primaryCode} 规范条款，支持中/英/越三语。\n\n▶ 立即免费使用：${utmLinks.zh.youtube}\n▶ 短视频直达链接：${utmLinks.zh.youtube_shorts}\n▶ 浏览全部 81 个 APC 专题：${BASE_URL}?lang=zh&utm_source=youtube&utm_medium=social_video&utm_campaign=apc_hub_showcase`
-    },
-    hashtags,
-    utmLinks
+  const aiPrompts = {
+    veo: `Vertical 9:16 architectural light-mode explainer (50s, bright #FFFFFF / #F6F8FA drafting grid, statutory red #C8191E, blueprint blue #0469A8, dark charcoal #14181F typography). Interactive walkthrough of "${title.en}" (${summary.en}) verified to ${primaryCode}. Smooth zoom/pan over live sliders, scaled SVG technical drawings, row-by-row animated metric cards, and APC red square logo outro. Crisp Vietnamese captions inside 9:16 safe zone.`,
+    runway: `Bright minimalist architectural UI motion, light drafting paper background (#F6F8FA), clean white cards (#FFFFFF), smooth ease-out push-in camera across technical drawings for "${title.en}" (${summary.en}) and ${primaryCode} callouts.`,
+    capcut: `Format: 9:16 YouTube Shorts (1080x1920, 50s). Style: APC Light Architectural (#FFFFFF/#F6F8FA, bold dark ink #14181F, red #C8191E accents). Beats: 0-3s Hook; 3-35s Live UI walkthrough + animated table; 35-48s Result & Value; 48-55s APC Outro CTA. Subtitles strictly above 220px bottom & 140px right safe zones.`,
+    remotion: {
+      compositionId: `ApcShort_${slug.replace(/[^a-zA-Z0-9]/g, '_')}`,
+      fps: 24,
+      durationInFrames: 1200,
+      formats: ['1080x1920', '1920x1080'],
+      theme: 'apc-light',
+      palette: { bg: '#FFFFFF', paper: '#F6F8FA', ink: '#14181F', mute: '#56606D', red: '#C8191E', blue: '#0469A8', ok: '#1D6B3F' },
+      props: { slug, group, title, summary, primaryCode, tabs: tabListEn, hook3s, ctaUrl: utmLinks.vi.youtube_shorts }
+    }
   };
 
   return {
@@ -235,7 +254,8 @@ function buildEntry({ slug, group, title, summary, tabs, codes, hasLocalVideo, h
     url: pageUrl,
     group,
     groupLabel,
-    hasLocalVideo,
+    hasLocalVideo: !!localVideo,
+    localVideoFile: localVideo,
     languages: {
       en: true,
       vi: hasViJson || slug === 'affordable-house' || slug === 'hub',
@@ -243,35 +263,159 @@ function buildEntry({ slug, group, title, summary, tabs, codes, hasLocalVideo, h
       sourceLang: hasEnJson ? 'vi' : 'en'
     },
     tabCount: tabs.length,
-    tabs: tabs.slice(0, 6).map(t => ({ id: t[0], label: t[1] })),
+    tabs: tabs.slice(0, 6).map((t) => ({ id: t[0], label: t[1] })),
     codes,
     title,
     summary,
     hook3s,
     script15to30s,
     aiPrompts,
-    social
+    social: {
+      title: { en: titleEn, vi: titleVi, zh: titleZh },
+      description: { en: '', vi: '', zh: '' },
+      pinnedComment: { en: '', vi: '', zh: '' },
+      hashtags,
+      utmLinks
+    }
   };
+}
+
+function wireCircleLinks(entries, registry) {
+  const total = entries.length;
+  const bySlug = Object.create(null);
+  entries.forEach((e) => { bySlug[e.slug] = e; });
+
+  const hubUtm = (lang, med) =>
+    `${BASE_URL}hub/?lang=${lang}&utm_source=youtube_shorts&utm_medium=${med}&utm_campaign=apc_circle_hub`;
+
+  entries.forEach((e, idx) => {
+    const prev = entries[(idx - 1 + total) % total];
+    const next = entries[(idx + 1) % total];
+    const reg = (registry.videos && registry.videos[e.slug]) || null;
+    const nextReg = (registry.videos && registry.videos[next.slug]) || null;
+
+    /* Find next available YouTube video clockwise in the ring so YouTube End Screen / Related Video never dead-ends */
+    let nextVideoSlug = 'hub';
+    let nextVideoId = (registry.videos && registry.videos.hub && registry.videos.hub.videoId) || null;
+    for (let step = 1; step < total; step++) {
+      const cand = entries[(idx + step) % total];
+      const cr = registry.videos && registry.videos[cand.slug];
+      if (cr && cr.videoId) {
+        nextVideoSlug = cand.slug;
+        nextVideoId = cr.videoId;
+        break;
+      }
+    }
+
+    const nextPageUtmVi = `${BASE_URL}${next.slug === 'hub' ? 'hub/' : next.slug + '/'}?lang=vi&utm_source=youtube_shorts&utm_medium=circle_next&utm_campaign=apc_video_${e.slug.replace(/-/g, '_')}`;
+    const nextPageUtmEn = `${BASE_URL}${next.slug === 'hub' ? 'hub/' : next.slug + '/'}?lang=en&utm_source=youtube_shorts&utm_medium=circle_next&utm_campaign=apc_video_${e.slug.replace(/-/g, '_')}`;
+    const nextPageUtmZh = `${BASE_URL}${next.slug === 'hub' ? 'hub/' : next.slug + '/'}?lang=zh&utm_source=youtube_shorts&utm_medium=circle_next&utm_campaign=apc_video_${e.slug.replace(/-/g, '_')}`;
+
+    e.youtube = {
+      videoId: reg ? reg.videoId : null,
+      status: reg ? reg.status : 'unlisted_pending',
+      studioUrl: reg ? reg.studioUrl : null,
+      watchUrl: reg ? reg.watchUrl : null,
+      file: reg ? reg.file : e.localVideoFile
+    };
+
+    e.circleLink = {
+      index: idx + 1,
+      total,
+      prevSlug: prev.slug,
+      prevTitleVi: prev.title.vi,
+      nextSlug: next.slug,
+      nextTitleVi: next.title.vi,
+      nextTitleEn: next.title.en,
+      nextTitleZh: next.title.zh,
+      nextPageUtmVi,
+      hubUrlVi: hubUtm('vi', 'circle_hub'),
+      nextVideoSlug,
+      nextVideoId,
+      nextDirectVideoId: nextReg ? nextReg.videoId : null
+    };
+
+    const primaryCode = e.codes[0] || 'QCVN / TCVN';
+    const nextVideoLineVi = nextVideoId
+      ? `\n▶ Video kế tiếp trong chuỗi (${bySlug[nextVideoSlug].title.vi}): https://www.youtube.com/watch?v=${nextVideoId}`
+      : '';
+
+    e.social.description = {
+      vi: `${e.title.vi} (${e.summary.vi}) — hướng dẫn tự kiểm tra hồ sơ & tra cứu nhanh theo ${primaryCode}.\n\n` +
+        `▶ Mở công cụ miễn phí trong video:\n${e.social.utmLinks.vi.youtube_shorts}\n\n` +
+        `▶ Bước tiếp theo trong chuỗi vòng tròn (${next.title.vi}):\n${nextPageUtmVi}${nextVideoLineVi}\n\n` +
+        `▶ Quay về Trung tâm 81 công cụ Design Hub:\n${hubUtm('vi', 'circle_hub')}\n\n` +
+        `Liên kết khép kín (Circle Link): ${e.title.vi} → ${next.title.vi} → Design Hub.\n` +
+        `${e.social.hashtags.join(' ')}`,
+      en: `${e.title.en} (${e.summary.en}) — interactive self-check guide verified to ${primaryCode}.\n\n` +
+        `▶ Open this free tool:\n${e.social.utmLinks.en.youtube_shorts}\n\n` +
+        `▶ Next in the Circle Link (${next.title.en}):\n${nextPageUtmEn}\n\n` +
+        `▶ All 81 APC Design Hub explorers:\n${hubUtm('en', 'circle_hub')}\n\n` +
+        `${e.social.hashtags.join(' ')}`,
+      zh: `「${e.title.zh}」（${e.summary.zh}）— 对照 ${primaryCode} 的交互式速查工具。\n\n` +
+        `▶ 免费打开本工具：\n${e.social.utmLinks.zh.youtube_shorts}\n\n` +
+        `▶ 闭环下一专题（${next.title.zh}）：\n${nextPageUtmZh}\n\n` +
+        `▶ 返回 APC 全部 81 个专题中心：\n${hubUtm('zh', 'circle_hub')}\n\n` +
+        `${e.social.hashtags.join(' ')}`
+    };
+
+    e.social.pinnedComment = {
+      vi: `📌 Mở miễn phí công cụ ${e.title.vi} trong video (EN / VI / 中文):\n👉 ${e.social.utmLinks.vi.youtube_pinned}\n\n` +
+        `🔁 Trang tiếp theo trong chuỗi (${next.title.vi}):\n👉 ${nextPageUtmVi}\n\n` +
+        `🏠 Trọn bộ 81 công cụ Design Hub: ${hubUtm('vi', 'pinned_comment')}`,
+      en: `📌 Open ${e.title.en} free (EN / VI / 中文):\n👉 ${e.social.utmLinks.en.youtube_pinned}\n\n` +
+        `🔁 Next in series (${next.title.en}):\n👉 ${nextPageUtmEn}\n\n` +
+        `🏠 All 81 Design Hub tools: ${hubUtm('en', 'pinned_comment')}`,
+      zh: `📌 免费打开「${e.title.zh}」（EN / VI / 中文）：\n👉 ${e.social.utmLinks.zh.youtube_pinned}\n\n` +
+        `🔁 下一专题（${next.title.zh}）：\n👉 ${nextPageUtmZh}\n\n` +
+        `🏠 全部 81 个专题中心：${hubUtm('zh', 'pinned_comment')}`
+    };
+  });
+}
+
+function writeCircleMatrixMarkdown(entries, registry) {
+  const lines = [
+    '# Ma trận Liên kết Vòng tròn (Circle Link) — Toàn bộ 82 trang APC Design Hub',
+    '',
+    `Kênh YouTube: **${registry.channel.name}** (\`${registry.channel.handle}\`) · ${registry.channel.url}`,
+    '',
+    'Sơ đồ khép kín toàn hệ thống: `Hub → 01 Guidelines → ... → 81 Signage → Hub` (`Page A → Video A → Page B → Video B → ... → Page A`).',
+    '',
+    '| # | Trang hiện tại (`slug`) | Trang kế tiếp trong vòng tròn | Video ID | Trạng thái | Link UTM chuẩn (Shorts → Web) |',
+    '| ---: | --- | --- | --- | --- | --- |'
+  ];
+  for (const e of entries) {
+    const vid = e.youtube.videoId ? `\`${e.youtube.videoId}\`` : '_(Chưa xuất bản)_';
+    const st = e.youtube.videoId ? e.youtube.status : (e.hasLocalVideo ? 'local-ready' : 'planned');
+    lines.push(
+      `| ${e.circleLink.index} | **${e.title.vi}** (\`${e.slug}\`) | ${e.circleLink.nextTitleVi} (\`${e.circleLink.nextSlug}\`) | ${vid} | ${st} | \`${e.social.utmLinks.vi.youtube_shorts}\` |`
+    );
+  }
+  lines.push('');
+  fs.mkdirSync(path.dirname(MATRIX_MD_PATH), { recursive: true });
+  fs.writeFileSync(MATRIX_MD_PATH, lines.join('\n'), 'utf8');
 }
 
 function main() {
   const hubBySlug = loadHubData();
   const relTopics = loadRelatedTopics();
+  const navOrder = loadNavOrder();
+  const registry = loadRegistry();
 
-  const entries = [];
+  const rawBySlug = Object.create(null);
 
-  /* 0. Root Hub entry */
-  entries.push(buildEntry({
+  /* 0. Root Hub */
+  rawBySlug.hub = buildRawPage({
     slug: 'hub',
     group: 'hub',
     title: {
       en: 'APC Design Knowledge Hub (81 Explorers)',
-      vi: 'Trung tâm kiến thức thiết kế APC (81 trang tra cứu)',
+      vi: 'Trung tâm kiến thức thiết kế APC (81 trang)',
       zh: 'APC 越南建筑设计知识中心（81个专题）'
     },
     summary: {
       en: '81 interactive explorers · 8 design groups · 2026–2027 Vietnam QCVN & TCVN codes',
-      vi: '81 trang tra cứu tương tác · 8 nhóm thiết kế · Quy chuẩn Việt Nam QCVN & TCVN 2026–2027',
+      vi: '81 trang tra cứu tương tác · 8 nhóm thiết kế · Quy chuẩn QCVN & TCVN 2026–2027',
       zh: '81个交互式专题 · 8大设计分组 · 2026–2027 越南 QCVN 与 TCVN 规范'
     },
     tabs: [
@@ -283,20 +427,19 @@ function main() {
       ['mep', 'M&E services']
     ],
     codes: ['QCVN 01:2026/BXD', 'QCVN 04:2021/BXD', 'QCVN 06:2022/BXD', 'QCVN 04-3:2026/BXD'],
-    hasLocalVideo: fs.existsSync(path.join(ROOT, 'hub', 'video', 'intro-en.mp4')),
+    localVideo: findLocalVideo('hub'),
     hasViJson: true,
     hasZhJson: true,
     hasEnJson: false
-  }));
+  });
 
-  /* 1..N Scan every real explorer folder */
+  /* 1..81 Scan real explorer folders */
   const dirs = fs.readdirSync(ROOT, { withFileTypes: true })
-    .filter(d => d.isDirectory() && !d.name.startsWith('.') && d.name !== 'tools' && d.name !== 'docs' && d.name !== 'hub')
-    .map(d => d.name)
+    .filter((d) => d.isDirectory() && !d.name.startsWith('.') && d.name !== 'tools' && d.name !== 'docs' && d.name !== 'hub')
+    .map((d) => d.name)
     .sort();
 
   const skippedRedirects = [];
-
   for (const slug of dirs) {
     const idxPath = path.join(ROOT, slug, 'index.html');
     if (!fs.existsSync(idxPath)) continue;
@@ -308,7 +451,6 @@ function main() {
 
     const hd = hubBySlug[slug];
     const rt = relTopics[slug];
-
     const pageTitle = (html.match(/<title>([^<]+)<\/title>/i) || [])[1] || slug;
     const enTitle = (rt && rt[2] && rt[2][0]) || (hd && hd.t) || pageTitle.trim();
     const enSub = (rt && rt[2] && rt[2][1]) || (hd && hd.k) || pageTitle.trim();
@@ -329,43 +471,59 @@ function main() {
     const codeSource = `${(hd && hd.v) || ''} ${html.slice(0, 12000)}`;
     const codes = extractCodes(codeSource);
 
-    entries.push(buildEntry({
+    rawBySlug[slug] = buildRawPage({
       slug,
       group: (hd && hd.g) || 'spaces',
       title: { en: enTitle, vi: viTitle, zh: zhTitle },
       summary: { en: enSub, vi: viSub, zh: zhSub },
       tabs,
       codes,
-      hasLocalVideo: fs.existsSync(path.join(ROOT, slug, 'video')),
+      localVideo: findLocalVideo(slug),
       hasViJson: fs.existsSync(path.join(ROOT, slug, 'vi.json')),
       hasZhJson: fs.existsSync(path.join(ROOT, slug, 'zh.json')),
       hasEnJson: fs.existsSync(path.join(ROOT, slug, 'en.json'))
-    }));
+    });
   }
 
+  /* Order strictly along canonical Circle Link ring: hub -> apc-nav.js PAGES -> any extra -> back to hub */
+  const orderedSlugs = ['hub'];
+  for (const s of navOrder) {
+    if (rawBySlug[s] && !orderedSlugs.includes(s)) orderedSlugs.push(s);
+  }
+  for (const s of Object.keys(rawBySlug).sort()) {
+    if (!orderedSlugs.includes(s)) orderedSlugs.push(s);
+  }
+
+  const entries = orderedSlugs.map((s) => rawBySlug[s]);
+  wireCircleLinks(entries, registry);
+  writeCircleMatrixMarkdown(entries, registry);
+
   const manifest = {
-    schemaVersion: '1.0.0',
+    schemaVersion: '1.1.0',
     generatedAt: new Date().toISOString().slice(0, 10),
     baseUrl: BASE_URL,
+    channel: registry.channel,
     brandStyle: {
       tone: 'light-architectural',
       palette: { bg: '#FFFFFF', paper: '#F6F8FA', ink: '#14181F', red: '#C8191E', blue: '#0469A8', ok: '#1D6B3F' },
       languages: ['en', 'vi', 'zh'],
-      formats: ['16:9 YouTube', '9:16 Shorts/TikTok/Reels', '1:1 & 16:9 LinkedIn']
+      formats: ['9:16 YouTube Shorts (1080x1920)', '16:9 YouTube (1920x1080)']
     },
     counts: {
       totalPages: entries.length,
       explorers: entries.length - 1,
       hubIncluded: true,
-      withLocalVideo: entries.filter(e => e.hasLocalVideo).length,
+      withLocalVideo: entries.filter((e) => e.hasLocalVideo).length,
+      publishedOrDraftOnYoutube: entries.filter((e) => !!e.youtube.videoId).length,
       skippedRedirectDirs: skippedRedirects.length
     },
+    circleOrder: orderedSlugs,
     skippedRedirectDirs: skippedRedirects,
     pages: entries
   };
 
   fs.writeFileSync(OUT_PATH, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
-  console.log(`video-manifest: generated ${entries.length} pages (1 hub + ${entries.length - 1} explorers, skipped ${skippedRedirects.length} redirects) -> ${path.relative(ROOT, OUT_PATH)}`);
+  console.log(`video-manifest v1.1: ${entries.length} pages wired in Circle Link (local videos: ${manifest.counts.withLocalVideo}, YouTube registered: ${manifest.counts.publishedOrDraftOnYoutube}) -> tools/video-manifest.json & docs/circle-link-matrix.md`);
 }
 
 main();

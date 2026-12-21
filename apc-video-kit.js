@@ -1,7 +1,8 @@
-/* APC explorers: Shared Light Video Guide, 3-Step Visual Explainer & Multi-Platform UTM Traffic Kit.
+/* APC explorers: Shared Light Video Guide, 3-Step Visual Explainer, 82-Page Circle Link & UTM Traffic Kit.
    Standalone module — does not modify apc-nav.js, apc-lang.js, apc.css, or apc-related.js.
    Mounts right before #apcrel (or before <footer> / #apcfoot), supports EN / VI / ZH synced with ?lang=,
-   lazy-loads YouTube (youtube-nocookie.com facade) & local MP4 with IntersectionObserver fallback,
+   lazy-loads YouTube (youtube-nocookie.com facade) & local MP4/Shorts with IntersectionObserver fallback,
+   provides closed-loop Circle Link navigation (Prev -> Current -> Next -> Hub) with UTM parameters,
    respects prefers-reduced-motion + WCAG 2.2.2 pause control, and stays safe inside Google Sites iframes. */
 (function(){
 if(window.APCVideoKit||!document.body)return;
@@ -13,18 +14,27 @@ var BASE_URL='https://minhkhoaapi.github.io/apc-explorers/';
 
 /* Central social channel URLs — update once here to apply across all 81 explorer pages */
 var CHANNELS={
- youtube:'https://www.youtube.com/@apcdesignconsultant',
+ youtube:'https://www.youtube.com/@apcdesignhub',
  tiktok:'https://www.tiktok.com/@apcdesignconsultant',
  reels:'https://www.instagram.com/apcdesignconsultant/',
  linkedin:'https://www.linkedin.com/in/sontran-apc'
 };
 
-/* Optional published YouTube video IDs per slug (supports string ID or {en,vi,zh}).
-   Add an ID here (or set <meta name="apc-youtube" content="VIDEO_ID"> in a page) to enable
-   the zero-cost lazy-load youtube-nocookie.com facade automatically. */
-var YOUTUBE_IDS={};
+/* AUTO:YOUTUBE_IDS:START */
+var YOUTUBE_IDS={"setback":"CJ61xRMGO4A","far":"dv84pNIrNmc","unit-design":"WWfLIXfpWgA","parking":"9N3VTVJol68","fire":"-saHsfKaKPE"};
+var DRAFT_YOUTUBE_IDS={"hub":"eHSnHmlyKog"};
+/* AUTO:YOUTUBE_IDS:END */
 
-/* Pages that ship local multilingual overview MP4 clips in <slug>/video/overview-{en,vi,zh}.mp4 */
+/* AUTO:LOCAL_SHORTS:START */
+var LOCAL_SHORTS={"setback":{"file":"video/short-vi.mp4","poster":"video/short-poster-vi.jpg","hook":["Stop digging through PDFs — check Building setback (QCVN 01:2021) live in 30 seconds!","Đừng lục PDF nữa — tra nhanh Khoảng lùi công trình (QCVN 01:2021) trực quan trong 30 giây!","告别翻找PDF——30秒实时查清「建筑退线」(QCVN 01:2021)核心指标！"]},"far":{"file":"video/short-vi.mp4","poster":"video/short-poster-vi.jpg","hook":["Stop digging through PDFs — check Flexible FAR (QCVN 01:2026) live in 30 seconds!","Đừng lục PDF nữa — tra nhanh Hệ số sử dụng đất (FAR) (QCVN 01:2026) trực quan trong 30 giây!","告别翻找PDF——30秒实时查清「弹性容积率 (FAR)」(QCVN 01:2026)核心指标！"]},"unit-design":{"file":"video/short-vi.mp4","poster":"video/short-poster-vi.jpg","hook":["Stop digging through PDFs — check Apartment unit standard (QCVN 04:2021) live in 30 seconds!","Đừng lục PDF nữa — tra nhanh Tiêu chuẩn căn hộ chung cư (QCVN 04:2021) trực quan trong 30 giây!","告别翻找PDF——30秒实时查清「住宅公寓户型标准」(QCVN 04:2021)核心指标！"]},"parking":{"file":"video/short-vi.mp4","poster":"video/short-poster-vi.jpg","hook":["Stop digging through PDFs — check Parking design (QCVN 13:2018) live in 30 seconds!","Đừng lục PDF nữa — tra nhanh Thiết kế bãi đỗ xe (QCVN 13:2018) trực quan trong 30 giây!","告别翻找PDF——30秒实时查清「停车设计」(QCVN 13:2018)核心指标！"]},"fire":{"file":"video/short-vi.mp4","poster":"video/short-poster-vi.jpg","hook":["Stop digging through PDFs — check Fire protection (QCVN 06:2022) live in 30 seconds!","Đừng lục PDF nữa — tra nhanh Phòng cháy chữa cháy (QCVN 06:2022) trực quan trong 30 giây!","告别翻找PDF——30秒实时查清「消防设计」(QCVN 06:2022)核心指标！"]}};
+/* AUTO:LOCAL_SHORTS:END */
+
+/* AUTO:CIRCLE_LINKS:START */
+var CIRCLE_TOTAL=82;
+var CIRCLE_MAP={"hub":[1,"signage","guidelines","APC Design Knowledge Hub (81 Explorers)","Trung tâm kiến thức thiết kế APC (81 trang)","APC 越南建筑设计知识中心（81个专题）"],"guidelines":[2,"hub","design-checklist","Project execution guidelines","Hướng dẫn triển khai dự án","项目实施指南"],"design-checklist":[3,"guidelines","architecture-design","Design review checklists","Checklist rà soát hồ sơ thiết kế","设计审查清单"],"architecture-design":[4,"design-checklist","setback","Architecture design","Thiết kế kiến trúc","建筑设计"],"setback":[5,"architecture-design","density","Building setback","Khoảng lùi công trình","建筑退线"],"density":[6,"setback","far","Building density","Mật độ xây dựng","建筑密度"],"far":[7,"density","ventilation","Flexible FAR","Hệ số sử dụng đất (FAR)","弹性容积率 (FAR)"],"ventilation":[8,"far","components","Ventilation & orientation","Thông gió & hướng nhà","通风与朝向"],"components":[9,"ventilation","civil-engineering","Building components","Cấu kiện công trình","建筑构件"],"civil-engineering":[10,"components","structure-components","Civil engineering","Kỹ thuật xây dựng","土木工程"],"structure-components":[11,"civil-engineering","flat-slab","Structural components","Cấu kiện kết cấu","结构构件"],"flat-slab":[12,"structure-components","foundation","Flat slab design","Thiết kế sàn phẳng","无梁楼板设计"],"foundation":[13,"flat-slab","isolated-footing","Foundation design","Thiết kế móng","基础设计"],"isolated-footing":[14,"foundation","rebar","Isolated footing design","Thiết kế móng đơn","独立基础设计"],"rebar":[15,"isolated-footing","construction-method","Rebar detailing","Bố trí cốt thép","钢筋构造"],"construction-method":[16,"rebar","mep-services","Construction method & QA/QC","Biện pháp thi công & QA/QC","施工方法与 QA/QC"],"mep-services":[17,"construction-method","mep-fbp-system","M&E building services","Hệ thống cơ điện (M&E) tòa nhà","建筑机电设备 (M&E)"],"mep-fbp-system":[18,"mep-services","mep-electrical","MEP & FBP master spec","Tiêu chí kỹ thuật chung MEP & PCCC","机电与消防总规范"],"mep-electrical":[19,"mep-fbp-system","mep-electrical-fixtures","Electrical & smart building","Điện & tòa nhà thông minh","电气与智能建筑"],"mep-electrical-fixtures":[20,"mep-electrical","mep-sewerage","Electrical fixtures & fittings","Thiết bị và phụ kiện điện","电气器具与配件"],"mep-sewerage":[21,"mep-electrical-fixtures","mep-solar","Sewerage & drainage","Thoát nước thải","污水与排水"],"mep-solar":[22,"mep-sewerage","mep-solar-cells","Solar energy systems","Hệ thống điện mặt trời","太阳能系统"],"mep-solar-cells":[23,"mep-solar","mep-solar-homes","Solar cells & modules","Pin và tấm pin mặt trời","太阳能电池片与组件"],"mep-solar-homes":[24,"mep-solar-cells","mep-hvac-plant","Solar for homes & apartments","Điện mặt trời cho nhà ở và chung cư","住宅与公寓太阳能"],"mep-hvac-plant":[25,"mep-solar-homes","mep-vrv","HVAC plant & space planning","Phòng máy HVAC và bố trí không gian","暖通机房与空间规划"],"mep-vrv":[26,"mep-hvac-plant","mep-hvac-design","VRV / VRF systems","Hệ thống VRV / VRF","VRV / VRF 多联机系统"],"mep-hvac-design":[27,"mep-vrv","mep-hvac-terms","HVAC design guidelines","Hướng dẫn thiết kế HVAC","暖通设计指南"],"mep-hvac-terms":[28,"mep-hvac-design","mep-lamps","HVAC terminology","Thuật ngữ HVAC","暖通术语"],"mep-lamps":[29,"mep-hvac-terms","mep-smoke","Lamp types","Các loại đèn","灯具类型"],"mep-smoke":[30,"mep-lamps","mep-substation","Smoke control of exits","Chống khói lối thoát nạn","疏散通道防烟"],"mep-substation":[31,"mep-smoke","mep-water","Substations & switchrooms","Trạm biến áp và phòng tủ điện","变电站与配电室"],"mep-water":[32,"mep-substation","unit-design","Water supply & plumbing","Cấp nước và thiết bị vệ sinh","给水与卫生设备"],"unit-design":[33,"mep-water","bedroom","Apartment unit standard","Tiêu chuẩn căn hộ chung cư","住宅公寓户型标准"],"bedroom":[34,"unit-design","kitchen","Bedroom design","Thiết kế phòng ngủ","卧室设计"],"kitchen":[35,"bedroom","lowrise","Kitchen design","Thiết kế bếp","厨房设计"],"lowrise":[36,"kitchen","design-research","Low-rise building","Nhà thấp tầng","低层住宅"],"design-research":[37,"lowrise","bathroom","Low-rise design research","Nghiên cứu thiết kế nhà thấp tầng","低层住宅设计研究"],"bathroom":[38,"design-research","gym-yoga","Toilet & bathroom","Vệ sinh & phòng tắm","卫生间与浴室"],"gym-yoga":[39,"bathroom","siteplan","Gym & yoga room","Phòng gym & yoga","健身与瑜伽室"],"siteplan":[40,"gym-yoga","parking","Site plan & site analysis","Tổng mặt bằng & phân tích hiện trạng","总平面与场地分析"],"parking":[41,"siteplan","masterplan","Parking design","Thiết kế bãi đỗ xe","停车设计"],"masterplan":[42,"parking","basement","Urban master planning","Quy hoạch đô thị","城市总体规划"],"basement":[43,"masterplan","fire","Basement design","Thiết kế tầng hầm","地下室设计"],"fire":[44,"basement","refuge-room","Fire protection","Phòng cháy chữa cháy","消防设计"],"refuge-room":[45,"fire","lighting","Refuge floor & area","Tầng & gian lánh nạn","避难层与避难区"],"lighting":[46,"refuge-room","acoustics","Architectural lighting","Chiếu sáng kiến trúc","建筑照明"],"acoustics":[47,"lighting","architecture-styles","Architectural acoustics","Âm học kiến trúc","建筑声学"],"architecture-styles":[48,"acoustics","highrise","Architectural styles","Phong cách kiến trúc","建筑风格"],"highrise":[49,"architecture-styles","amenities","High-rise residential","Nhà ở cao tầng","高层住宅"],"amenities":[50,"highrise","materials","Amenities design","Thiết kế tiện ích","配套设施设计"],"materials":[51,"amenities","floor-finishes","Architectural materials","Vật liệu kiến trúc","建筑材料"],"floor-finishes":[52,"materials","tiles-flooring","Floor finishes","Vật liệu hoàn thiện sàn","地面饰面"],"tiles-flooring":[53,"floor-finishes","terrazzo-mosaic","Tiles & stone cladding","Gạch & đá ốp lát","瓷砖与石材铺贴"],"terrazzo-mosaic":[54,"tiles-flooring","curtain","Terrazzo & mosaic","Đá mài terrazzo & mosaic","水磨石与马赛克"],"curtain":[55,"terrazzo-mosaic","landscape-utilities","Curtains & window treatments","Rèm cửa & che nắng cửa sổ","窗帘与窗饰"],"landscape-utilities":[56,"curtain","landscape","Landscape utilities","Tiện ích cảnh quan","景观市政设施"],"landscape":[57,"landscape-utilities","landscape-elements","Landscape design","Thiết kế cảnh quan","景观设计"],"landscape-elements":[58,"landscape","green-roof","Landscape elements","Thành phần cảnh quan","景观元素"],"green-roof":[59,"landscape-elements","garden","Green roof","Mái xanh","屋顶绿化"],"garden":[60,"green-roof","plants","Garden types","Các loại sân vườn","庭园类型"],"plants":[61,"garden","water-features","Plants & trees","Cây xanh","植物与乔木"],"water-features":[62,"plants","facades","Water features","Mặt nước cảnh quan","水景"],"facades":[63,"water-features","overhang","Facade design","Thiết kế mặt đứng","立面设计"],"overhang":[64,"facades","thermal","Door & window overhang","Ô văng cửa đi & cửa sổ","门窗雨篷"],"thermal":[65,"overhang","heat-transfer","Thermal envelope","Vỏ bao che nhiệt","热工围护结构"],"heat-transfer":[66,"thermal","windows","Heat transfer","Truyền nhiệt","传热"],"windows":[67,"heat-transfer","microclimate","Window design","Thiết kế cửa sổ","窗户设计"],"microclimate":[68,"windows","sustainable","Microclimate design","Thiết kế vi khí hậu","微气候设计"],"sustainable":[69,"microclimate","sustainable-design","Sustainable architecture","Kiến trúc bền vững","可持续建筑"],"sustainable-design":[70,"sustainable","office","Sustainable design","Thiết kế bền vững","可持续设计"],"office":[71,"sustainable-design","podium","Office building design","Thiết kế tòa nhà văn phòng","办公楼设计"],"podium":[72,"office","resort","Podium design","Thiết kế khối đế","裙楼设计"],"resort":[73,"podium","space","Resort design","Thiết kế khu nghỉ dưỡng","度假村设计"],"space":[74,"resort","retail","Architectural space","Không gian kiến trúc","建筑空间"],"retail":[75,"space","hospital","Retail & tenancy fit-out","Bán lẻ & hoàn thiện mặt bằng thuê","零售与租户装修"],"hospital":[76,"retail","education","Hospital & healthcare","Bệnh viện & y tế","医院与医疗"],"education":[77,"hospital","social-housing","Education & schools","Giáo dục & trường học","教育与学校"],"social-housing":[78,"education","affordable-house","Social housing","Nhà ở xã hội","社会住房"],"affordable-house":[79,"social-housing","staircase","Affordable house design","Thiết kế nhà ở giá rẻ","经济型住宅设计"],"staircase":[80,"affordable-house","elevator","Staircase & fire exits","Cầu thang & thang thoát hiểm","楼梯与疏散楼梯"],"elevator":[81,"staircase","signage","Elevator design","Thiết kế thang máy","电梯设计"],"signage":[82,"elevator","hub","Signage & wayfinding","Biển báo & chỉ dẫn","标识与导视"]};
+/* AUTO:CIRCLE_LINKS:END */
+
+/* Pages that ship local 16:9 multilingual overview MP4 clips in <slug>/video/overview-{en,vi,zh}.mp4 */
 var LOCAL_VIDEOS={
  'architecture-design':1,
  'civil-engineering':1,
@@ -35,10 +45,10 @@ var LOCAL_VIDEOS={
 
 var UI={
  en:{
-  aria:'Video guide, quick 3-step workflow and social channels',
+  aria:'Video guide, quick 3-step workflow, Circle Link navigation and social channels',
   eyebrow:'Video guide & quick workflow',
   title:'Use this explorer in 30 seconds',
-  sub:'Follow 3 steps to check Vietnamese codes, watch visual walkthroughs, or share a tracked UTM link.',
+  sub:'Follow 3 steps to check Vietnamese codes, watch visual walkthroughs, or continue along the Circle Link series.',
   pause:'⏸ Pause motion',
   play:'▶ Play motion',
   step1Tag:'Step 01',step1Title:'Pick parameters',step1Desc:'Choose inputs, sliders or topic tabs for your project.',
@@ -51,8 +61,14 @@ var UI={
   vidReady:'1-minute multilingual overview video available on this page',
   vidJump:'Jump to video ↑',
   vidCap:'Muted with captions · switches automatically with EN / VI / 中文.',
-  channelsTitle:'APC media channels',
-  ytSub:'Full walkthroughs',
+  shortBadge:'▶ 57s Shorts walkthrough · Design Hub',
+  shortCap:'Vertical 9:16 video guide with Vietnamese voiceover, live UI walkthrough & safe-zone captions (Design Hub @apcdesignhub).',
+  shortJump:'Jump to 57s video ↑',
+  shortReady:'57-second 9:16 visual guide is ready at the top of Tab 01',
+  shortUtm:'3-step guide & UTM ↓',
+  shortChannel:'Watch on @apcdesignhub ↗',
+  channelsTitle:'Design Hub media channels',
+  ytSub:'@apcdesignhub Shorts',
   ttSub:'30s code hooks',
   igSub:'Visual checklists',
   liSub:'2026–2027 QCVN notes',
@@ -60,13 +76,17 @@ var UI={
   copyUtm:'Copy UTM link',
   copied:'UTM link copied',
   manual:'Select & press Ctrl+C',
-  allHub:'All 81 explorers →'
+  allHub:'All 81 explorers →',
+  circleBadge:'Circle Link series',
+  circlePrev:'Previous in loop',
+  circleNext:'Next page in loop',
+  circleHub:'Design Hub (All 81)'
  },
  vi:{
-  aria:'Hướng dẫn video, quy trình 3 bước và kênh mạng xã hội',
+  aria:'Hướng dẫn video, quy trình 3 bước, điều hướng vòng tròn và kênh mạng xã hội',
   eyebrow:'Video & hướng dẫn nhanh',
   title:'Dùng trang tra cứu này trong 30 giây',
-  sub:'Thực hiện 3 bước để đối chiếu quy chuẩn Việt Nam, xem hướng dẫn trực quan hoặc sao chép link UTM.',
+  sub:'Thực hiện 3 bước để đối chiếu quy chuẩn Việt Nam, xem video hướng dẫn hoặc đi tiếp trong chuỗi liên kết vòng tròn.',
   pause:'⏸ Tạm dừng hiệu ứng',
   play:'▶ Chạy hiệu ứng',
   step1Tag:'Bước 01',step1Title:'Chọn thông số',step1Desc:'Nhập kích thước, kéo thanh trượt hoặc mở tab chủ đề của dự án.',
@@ -79,8 +99,14 @@ var UI={
   vidReady:'Trang này đã có video tổng quan 1 phút đa ngôn ngữ ở phần trên',
   vidJump:'Lên xem video ↑',
   vidCap:'Không tiếng, có phụ đề · tự đổi theo nút EN / VI / 中文.',
-  channelsTitle:'Kênh truyền thông APC',
-  ytSub:'Video hướng dẫn đầy đủ',
+  shortBadge:'▶ Video hướng dẫn 57s · 9:16 Shorts',
+  shortCap:'Video dọc 9:16 quay thao tác thực tế, giọng đọc tiếng Việt chuẩn nhịp & phụ đề vùng an toàn (Design Hub @apcdesignhub).',
+  shortJump:'Lên xem video 57s ↑',
+  shortReady:'Video hướng dẫn 57 giây (9:16) đã gắn sẵn ngay đầu mục 01',
+  shortUtm:'Hướng dẫn 3 bước & UTM ↓',
+  shortChannel:'Xem trên @apcdesignhub ↗',
+  channelsTitle:'Kênh truyền thông Design Hub',
+  ytSub:'Kênh @apcdesignhub',
   ttSub:'Clip 30s tra quy chuẩn',
   igSub:'Sơ đồ & checklist nhanh',
   liSub:'Cập nhật QCVN 2026–2027',
@@ -88,13 +114,17 @@ var UI={
   copyUtm:'Sao chép link UTM',
   copied:'Đã sao chép link UTM',
   manual:'Chọn và nhấn Ctrl+C',
-  allHub:'Tất cả 81 trang →'
+  allHub:'Tất cả 81 trang →',
+  circleBadge:'Chuỗi liên kết vòng tròn',
+  circlePrev:'Trang trước trong chuỗi',
+  circleNext:'Trang tiếp theo trong chuỗi',
+  circleHub:'Về Hub trung tâm (81 trang)'
  },
  zh:{
-  aria:'视频指南、3步速查流程与社媒频道',
+  aria:'视频指南、3步速查流程、闭环导航与社媒频道',
   eyebrow:'视频与快速指南',
   title:'30秒上手本专题工具',
-  sub:'按3步核对越南规范、查看可视化演示，或复制带 UTM 参数的引流链接。',
+  sub:'按3步核对越南规范、观看演示视频，或沿全站闭环继续浏览下一专题。',
   pause:'⏸ 暂停动画',
   play:'▶ 播放动画',
   step1Tag:'第 01 步',step1Title:'输入项目参数',step1Desc:'选择地块、层数、尺寸滑块或对应功能标签页。',
@@ -107,8 +137,14 @@ var UI={
   vidReady:'本页上方已内置 1 分钟多语言概览视频',
   vidJump:'跳转到视频 ↑',
   vidCap:'静音带字幕 · 自动跟随 EN / VI / 中文 切换。',
-  channelsTitle:'APC 多平台视频频道',
-  ytSub:'完整操作演示',
+  shortBadge:'▶ 57秒竖屏短视频指南 · Design Hub',
+  shortCap:'9:16 竖屏实操视频，含真实界面演示与安全区字幕（Design Hub @apcdesignhub）。',
+  shortJump:'返回顶部看 57s 视频 ↑',
+  shortReady:'57秒 9:16 实操导览视频已置顶于第 01 节',
+  shortUtm:'3步指南与 UTM ↓',
+  shortChannel:'前往 @apcdesignhub ↗',
+  channelsTitle:'Design Hub 视频频道',
+  ytSub:'@apcdesignhub 频道',
   ttSub:'30秒规范速览',
   igSub:'图纸与核对清单',
   liSub:'2026–2027 规范动态',
@@ -116,7 +152,11 @@ var UI={
   copyUtm:'复制 UTM 链接',
   copied:'已复制 UTM 链接',
   manual:'选中并按 Ctrl+C 复制',
-  allHub:'全部 81 个专题 →'
+  allHub:'全部 81 个专题 →',
+  circleBadge:'闭环专题导航',
+  circlePrev:'上一专题',
+  circleNext:'下一专题（闭环）',
+  circleHub:'返回 Design Hub 中心'
  }
 };
 
@@ -134,7 +174,7 @@ var st=document.createElement('style');st.id='apcvk-css';st.textContent=
 '#apcvk .vk-sub{margin:0;font:italic 13.5px/1.45 Arial,sans-serif;color:var(--vk-mute)}'+
 '#apcvk .vk-ctl{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:6px 13px;border:1.5px solid var(--vk-line);border-radius:999px;background:var(--vk-bg);color:var(--vk-ink);font:700 12.5px/1 Arial,sans-serif;cursor:pointer;transition:border-color .15s,color .15s,background .15s}'+
 '#apcvk .vk-ctl:hover{border-color:var(--vk-blue);color:var(--vk-blue);background:var(--vk-bluebg)}'+
-'#apcvk .vk-ctl:focus-visible,#apcvk .vk-step:focus-visible,#apcvk .vk-ch:focus-visible,#apcvk .vk-pill:focus-visible,#apcvk .vk-cp:focus-visible,#apcvk .vk-btn:focus-visible{outline:3px solid #e0782a;outline-offset:2px}'+
+'#apcvk .vk-ctl:focus-visible,#apcvk .vk-step:focus-visible,#apcvk .vk-ch:focus-visible,#apcvk .vk-pill:focus-visible,#apcvk .vk-cp:focus-visible,#apcvk .vk-btn:focus-visible,#apcvk .vk-cl-a:focus-visible{outline:3px solid #e0782a;outline-offset:2px}'+
 '#apcvk .vk-media{border:1.5px solid var(--vk-line);border-radius:12px;background:var(--vk-bg);overflow:hidden}'+
 '#apcvk .vk-yt-fac{position:relative;display:grid;place-items:center;gap:10px;padding:24px 16px;min-height:180px;background:linear-gradient(135deg,var(--vk-bg) 0%,var(--vk-bluebg) 100%);text-align:center}'+
 '#apcvk .vk-yt-play{display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:10px 20px;border:0;border-radius:999px;background:var(--vk-red);color:#fff;font:800 14.5px/1 Arial,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(200,25,30,.28);transition:transform .14s}'+
@@ -148,6 +188,12 @@ var st=document.createElement('style');st.id='apcvk-css';st.textContent=
 '#apcvk .vk-vidbox{padding:10px;background:var(--vk-bg)}'+
 '#apcvk .vk-vidbox video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:9px;background:var(--vk-paper)}'+
 '#apcvk .vk-vidbox p{margin:7px 2px 0;font:italic 12.5px/1.4 Arial,sans-serif;color:var(--vk-mute)}'+
+'#apcvk .vk-shortbox{display:grid;gap:10px;padding:12px;background:var(--vk-bg);align-items:center}'+
+'@media(min-width:640px){#apcvk .vk-shortbox{grid-template-columns:220px minmax(0,1fr);gap:14px}}'+
+'#apcvk .vk-shortbox video{display:block;width:100%;max-width:240px;margin:0 auto;height:auto;aspect-ratio:9/16;border-radius:12px;border:1.5px solid var(--vk-line);background:var(--vk-paper);box-shadow:0 4px 14px rgba(20,24,31,.09)}'+
+'#apcvk .vk-short-meta{display:grid;gap:7px}'+
+'#apcvk .vk-short-pill{display:inline-flex;align-items:center;gap:5px;width:fit-content;padding:4px 10px;border-radius:999px;background:var(--vk-redbg);color:var(--vk-red);font:800 11.5px/1.1 Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em}'+
+'#apcvk .vk-short-meta p{margin:0;font:italic 13px/1.45 Arial,sans-serif;color:var(--vk-mute)}'+
 '#apcvk .vk-inline-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1.5px solid var(--vk-line);border-left:4px solid var(--vk-red);border-radius:10px;background:var(--vk-bg)}'+
 '#apcvk .vk-inline-bar span{font:700 13.5px/1.35 Arial,sans-serif;color:var(--vk-ink)}'+
 '#apcvk .vk-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:7px 14px;border:1.5px solid var(--vk-red);border-radius:9px;background:var(--vk-redbg);color:var(--vk-red);font:800 13px/1 Arial,sans-serif;cursor:pointer;text-decoration:none;transition:background .15s,color .15s}'+
@@ -162,6 +208,18 @@ var st=document.createElement('style');st.id='apcvk-css';st.textContent=
 '#apcvk .vk-step small{font:12.5px/1.35 Arial,sans-serif;color:var(--vk-mute)}'+
 '#apcvk .vk-prog{height:5px;border-radius:999px;background:var(--vk-line);overflow:hidden}'+
 '#apcvk .vk-prog i{display:block;height:100%;width:33.333%;background:var(--vk-red);border-radius:999px;transform-origin:left center;transition:transform .28s ease}'+
+'#apcvk .vk-circle{grid-column:1/-1;padding:12px 14px;border:1.5px solid var(--vk-line);border-left:5px solid var(--vk-red);border-radius:12px;background:var(--vk-bg);display:grid;gap:9px}'+
+'#apcvk .vk-cl-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px}'+
+'#apcvk .vk-cl-head b{font:800 13px/1.2 Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--vk-red)}'+
+'#apcvk .vk-cl-head small{font:700 12px/1.2 Arial,sans-serif;color:var(--vk-mute)}'+
+'#apcvk .vk-cl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}'+
+'#apcvk .vk-cl-a{display:flex;flex-direction:column;gap:3px;min-height:52px;padding:9px 11px;border:1.5px solid var(--vk-line);border-radius:10px;background:var(--vk-paper);color:var(--vk-ink);text-decoration:none;transition:border-color .15s,transform .12s,background .15s}'+
+'#apcvk .vk-cl-a:hover{border-color:var(--vk-blue);background:var(--vk-bluebg);transform:translateY(-1px)}'+
+'#apcvk .vk-cl-a.next{border-color:var(--vk-red);background:var(--vk-redbg)}'+
+'#apcvk .vk-cl-a.next:hover{border-color:var(--vk-red);filter:brightness(.98)}'+
+'#apcvk .vk-cl-a span{font:800 11px/1.15 Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--vk-mute)}'+
+'#apcvk .vk-cl-a.next span{color:var(--vk-red)}'+
+'#apcvk .vk-cl-a strong{font:800 13.5px/1.25 Arial,sans-serif;color:var(--vk-ink);overflow-wrap:break-word}'+
 '#apcvk .vk-soc{padding:13px 14px;border:1.5px solid var(--vk-line);border-radius:12px;background:var(--vk-bg);display:grid;gap:10px}'+
 '#apcvk .vk-soc-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}'+
 '#apcvk .vk-soc-h b{font:800 14px/1.2 Arial,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--vk-ink)}'+
@@ -189,8 +247,25 @@ var st=document.createElement('style');st.id='apcvk-css';st.textContent=
 '#apcvk .vk-fb{display:flex;align-items:center;gap:6px}'+
 '#apcvk .vk-fb[hidden]{display:none}'+
 '#apcvk .vk-fb input{width:100%;min-height:42px;padding:6px 10px;border:1.5px solid var(--vk-line);border-radius:8px;background:var(--vk-paper);color:var(--vk-ink);font:14px Arial,sans-serif}'+
-'@media(max-width:760px){#apcvk{padding:14px 12px 16px}#apcvk .vk-in{padding:12px;gap:12px}#apcvk .vk-steps{grid-template-columns:1fr}#apcvk .vk-ch-grid{grid-template-columns:1fr}#apcvk .vk-cp,#apcvk .vk-btn{width:100%;justify-content:center}#apcvk .vk-fb input{font-size:16px}}'+
-'@media print{#apcvk{display:none!important}}';
+'@media(max-width:760px){#apcvk{padding:14px 12px 16px}#apcvk .vk-in{padding:12px;gap:12px}#apcvk .vk-steps,#apcvk .vk-cl-grid{grid-template-columns:1fr}#apcvk .vk-ch-grid{grid-template-columns:1fr}#apcvk .vk-cp,#apcvk .vk-btn{width:100%;justify-content:center}#apcvk .vk-fb input{font-size:16px}}'+
+'#apcvk-top{margin:14px 0 22px;padding:16px 18px;border:1.5px solid var(--line,#d5dde3);border-top:5px solid var(--red,#c8191e);border-radius:16px;background:var(--bg,#ffffff);color:var(--ink,#14181f);box-shadow:0 6px 20px rgba(20,24,31,.06);font-family:Arial,Helvetica,sans-serif;box-sizing:border-box;display:grid;gap:16px;align-items:center}'+
+'#apcvk-top *{box-sizing:border-box;min-width:0}'+
+'#apcvk-top.apcvk-zh *{font-style:normal!important}'+
+'@media(min-width:760px){#apcvk-top{grid-template-columns:224px minmax(0,1fr);gap:22px}}'+
+'#apcvk-top .vkt-v{width:100%;max-width:240px;margin:0 auto}'+
+'#apcvk-top video{display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:12px;border:1.5px solid var(--line,#d5dde3);background:var(--paper,#f6f8fa);box-shadow:0 4px 14px rgba(20,24,31,.1)}'+
+'#apcvk-top .vkt-b{display:grid;gap:10px}'+
+'#apcvk-top .vkt-pill{display:inline-flex;align-items:center;gap:6px;width:fit-content;padding:4px 11px;border-radius:999px;background:var(--redbg,#fde5e5);color:var(--red,#c8191e);font:800 12px/1.15 Arial,sans-serif;text-transform:uppercase;letter-spacing:.06em}'+
+'#apcvk-top h3{margin:0;font:800 clamp(18px,2vw,23px)/1.25 Arial,sans-serif;color:var(--ink,#14181f);text-wrap:balance}'+
+'#apcvk-top p{margin:0;font:italic 14px/1.48 Arial,sans-serif;color:var(--mute,#56606d)}'+
+'#apcvk-top .vkt-acts{display:flex;flex-wrap:wrap;gap:8px;padding-top:2px}'+
+'#apcvk-top .vkt-acts a,#apcvk-top .vkt-acts button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border:1.5px solid var(--line,#d5dde3);border-radius:10px;background:var(--paper,#f6f8fa);color:var(--ink,#14181f);text-decoration:none;font:700 13.5px/1.15 Arial,sans-serif;cursor:pointer;transition:border-color .15s,background .15s,color .15s}'+
+'#apcvk-top .vkt-acts a:hover,#apcvk-top .vkt-acts button:hover{border-color:var(--blue,#0469a8);color:var(--blue,#0469a8);background:var(--bluebg,#e2f0fa)}'+
+'#apcvk-top .vkt-acts a.vkt-pri{background:var(--red,#c8191e);border-color:var(--red,#c8191e);color:#fff}'+
+'#apcvk-top .vkt-acts a.vkt-pri:hover{filter:brightness(1.06);background:var(--red,#c8191e);color:#fff}'+
+'#apcvk-top .vkt-acts a:focus-visible,#apcvk-top .vkt-acts button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}'+
+'@media(max-width:600px){#apcvk-top{padding:12px;gap:12px}#apcvk-top .vkt-acts a,#apcvk-top .vkt-acts button{width:100%;justify-content:center}}'+
+'@media print{#apcvk,#apcvk-top{display:none!important}}';
 document.head.appendChild(st);
 
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
@@ -216,7 +291,7 @@ function getYoutubeId(l){
 }
 
 function existingVideo(){
- return document.querySelector('main video, section.tab video, header video');
+ return document.querySelector('#apcvk-top video, main video, section.tab video, header video');
 }
 
 function utmUrl(net,lang){
@@ -224,6 +299,11 @@ function utmUrl(net,lang){
  var active=document.querySelector('nav.tabs button[aria-selected="true"]');
  var hash=(active&&active.dataset.tab)?'#'+active.dataset.tab:'';
  return BASE_URL+slug+'/?lang='+encodeURIComponent(lang)+'&utm_source='+encodeURIComponent(net)+'&utm_medium='+med+'&utm_campaign=apc_video_'+encodeURIComponent(slug.replace(/-/g,'_'))+hash;
+}
+
+function circleHref(targetSlug,lang,role){
+ var dir=targetSlug==='hub'?'../hub/':'../'+targetSlug+'/';
+ return dir+'?lang='+encodeURIComponent(lang)+'&utm_source=apc_circle&utm_medium=web_'+encodeURIComponent(role)+'&utm_campaign=circle_'+encodeURIComponent(slug.replace(/-/g,'_'));
 }
 
 function channelHref(net){
@@ -262,10 +342,9 @@ box.setAttribute('translate','no');
 box.className='notranslate';
 
 var rmq=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
-var curStep=0,paused=!!rmq.matches,stepTimer=null,utmNet='youtube',ytLoaded=false,cpTimer=null;
+var curStep=0,paused=!!rmq.matches,stepTimer=null,utmNet='youtube_shorts',ytLoaded=false,cpTimer=null;
 
 function attachLazyMediaFallback(root){
- /* Modern Web Guidance fallback: defer poster & preload via IntersectionObserver when native video loading="lazy" is unsupported */
  if(typeof HTMLMediaElement==='undefined'||Object.hasOwn(HTMLMediaElement.prototype,'loading')||!('IntersectionObserver' in window))return;
  var vids=root.querySelectorAll('video[loading="lazy"]');
  if(!vids.length)return;
@@ -300,17 +379,89 @@ function startTimer(){
  if(!paused)stepTimer=setInterval(function(){curStep=(curStep+1)%3;paintStep()},3400);
 }
 
+function renderCircleNav(l,u){
+ var entry=CIRCLE_MAP[slug];
+ if(!entry)return '';
+ var idx=entry[0],prevSlug=entry[1],nextSlug=entry[2];
+ var li=l==='vi'?4:(l==='zh'?5:3);
+ var prevMeta=CIRCLE_MAP[prevSlug],nextMeta=CIRCLE_MAP[nextSlug];
+ var prevTitle=(prevMeta&&prevMeta[li])||prevSlug;
+ var nextTitle=(nextMeta&&nextMeta[li])||nextSlug;
+ return '<nav class="vk-circle" aria-label="'+esc(u.circleBadge)+'">'+
+  '<div class="vk-cl-head"><b>🔁 '+esc(u.circleBadge)+'</b><small>#'+idx+' / '+CIRCLE_TOTAL+'</small></div>'+
+  '<div class="vk-cl-grid">'+
+   '<a class="vk-cl-a" href="'+esc(circleHref(prevSlug,l,'prev'))+'" data-circle="prev"><span>← '+esc(u.circlePrev)+'</span><strong>'+esc(prevTitle)+'</strong></a>'+
+   '<a class="vk-cl-a next" href="'+esc(circleHref(nextSlug,l,'next'))+'" data-circle="next"><span>'+esc(u.circleNext)+' →</span><strong>'+esc(nextTitle)+'</strong></a>'+
+   '<a class="vk-cl-a" href="'+esc(circleHref('hub',l,'hub'))+'" data-circle="hub"><span>⌂ Hub</span><strong>'+esc(u.circleHub)+'</strong></a>'+
+  '</div>'+
+ '</nav>';
+}
+
+var topCard=null;
+function renderTopShort(l,u){
+ var shortMeta=LOCAL_SHORTS[slug]||null;
+ if(!shortMeta)return;
+ var firstSec=document.querySelector('section.tab');
+ if(!firstSec)return;
+ /* Skip if page already authored its own inline <video> outside #apcvk-top */
+ if(document.querySelector('main video:not(#apcvk-top-vid), header video'))return;
+ if(!topCard){
+  topCard=document.createElement('section');
+  topCard.id='apcvk-top';
+  topCard.setAttribute('translate','no');
+  topCard.className='notranslate';
+  var lead=firstSec.querySelector('p.lead')||firstSec.querySelector('.apchead');
+  if(lead&&lead.parentNode)lead.after(topCard);
+  else firstSec.insertBefore(topCard,firstSec.firstChild);
+ }
+ topCard.setAttribute('aria-label',u.shortBadge);
+ topCard.classList.toggle('apcvk-zh',l==='zh');
+ var li=l==='vi'?1:(l==='zh'?2:0);
+ var hook=(shortMeta.hook&&shortMeta.hook[li])||u.title;
+ var entry=CIRCLE_MAP[slug],nextSlug=entry&&entry[2],nextMeta=nextSlug&&CIRCLE_MAP[nextSlug];
+ var cli=l==='vi'?4:(l==='zh'?5:3);
+ var nextTitle=(nextMeta&&nextMeta[cli])||nextSlug||'';
+ var ytPub=getYoutubeId(l);
+ var ytHref=ytPub?'https://www.youtube.com/watch?v='+encodeURIComponent(ytPub):channelHref('youtube');
+ var prevVid=topCard.querySelector('#apcvk-top-vid');
+ if(!prevVid){
+  topCard.innerHTML='<div class="vkt-v"><video id="apcvk-top-vid" controls preload="none" playsinline width="1080" height="1920"'+(shortMeta.poster?' poster="'+esc(shortMeta.poster)+'"':'')+' aria-label="'+esc(hook)+'"><source src="'+esc(shortMeta.file)+'" type="video/mp4"></video></div>'+
+   '<div class="vkt-b">'+
+    '<span class="vkt-pill" id="vkt-pill"></span>'+
+    '<h3 id="vkt-h"></h3>'+
+    '<p id="vkt-p"></p>'+
+    '<div class="vkt-acts">'+
+     '<a class="vkt-pri" id="vkt-next" href="#"></a>'+
+     '<a id="vkt-yt" href="#" target="_blank" rel="noopener noreferrer"></a>'+
+     '<button type="button" id="vkt-down"></button>'+
+    '</div>'+
+   '</div>';
+  var downBtn=topCard.querySelector('#vkt-down');
+  if(downBtn)downBtn.addEventListener('click',function(){try{box.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){box.scrollIntoView()}});
+ }
+ topCard.querySelector('#vkt-pill').textContent=u.shortBadge;
+ topCard.querySelector('#vkt-h').textContent=hook;
+ topCard.querySelector('#vkt-p').textContent=u.shortCap;
+ var nxA=topCard.querySelector('#vkt-next');
+ if(nextSlug){nxA.href=circleHref(nextSlug,l,'top_next');nxA.textContent=u.circleNext+': '+nextTitle+' →';nxA.hidden=false}else nxA.hidden=true;
+ var ytA=topCard.querySelector('#vkt-yt');
+ ytA.href=ytHref;ytA.textContent=u.shortChannel;
+ topCard.querySelector('#vkt-down').textContent=u.shortUtm;
+}
+
 function render(){
  var l=curLang(),u=UI[l]||UI.en;
+ renderTopShort(l,u);
  box.setAttribute('aria-label',u.aria);
  box.classList.toggle('apcvk-zh',l==='zh');
  box.classList.toggle('paused',paused);
 
  var ytId=getYoutubeId(l);
  var hasInline=!!existingVideo();
+ var shortMeta=LOCAL_SHORTS[slug]||null;
  var hasLocal=!hasInline&&!!LOCAL_VIDEOS[slug];
  var inFrame=window.self!==window.top;
- var hubHref='../'+((l==='vi'||l==='zh')?'?lang='+l:'');
+ var hubHref=circleHref('hub',l,'hub');
 
  var mediaHtml='';
  if(ytId){
@@ -325,6 +476,13 @@ function render(){
     '<div class="vk-yt-meta"><a href="https://www.youtube.com/watch?v='+encodeURIComponent(ytId)+'" target="_blank" rel="noopener noreferrer">'+esc(u.ytOpen)+'</a>'+(inFrame?'<span>· '+esc(u.ytIframeHint)+'</span>':'')+'</div>'+
    '</div></div>';
   }
+ }else if(hasInline&&shortMeta){
+  mediaHtml='<div class="vk-inline-bar"><span>▶ '+esc(u.shortReady)+'</span><button type="button" class="vk-btn" id="vk-jump">'+esc(u.shortJump)+'</button></div>';
+ }else if(shortMeta){
+  mediaHtml='<div class="vk-media"><div class="vk-shortbox">'+
+   '<video controls loading="lazy" preload="none" playsinline width="1080" height="1920"'+(shortMeta.poster?' poster="'+esc(shortMeta.poster)+'"':'')+' aria-label="'+esc(u.title)+'"><source src="'+esc(shortMeta.file)+'" type="video/mp4"></video>'+
+   '<div class="vk-short-meta"><span class="vk-short-pill">'+esc(u.shortBadge)+'</span><p>'+esc(u.shortCap)+'</p></div>'+
+  '</div></div>';
  }else if(hasLocal){
   mediaHtml='<div class="vk-media"><div class="vk-vidbox">'+
    '<video controls loading="lazy" preload="none" playsinline muted width="1280" height="720" poster="video/poster-'+l+'.jpg" aria-label="'+esc(u.title)+'"><source src="video/overview-'+l+'.mp4" type="video/mp4"></video>'+
@@ -359,8 +517,8 @@ function render(){
    '<div class="vk-utm">'+
     '<span class="vk-utm-l">'+esc(u.utmLabel)+'</span>'+
     '<div class="vk-pills" role="group" aria-label="UTM platform">'+
-     '<button type="button" class="vk-pill" data-net="youtube" aria-pressed="'+(utmNet==='youtube'?'true':'false')+'">YouTube</button>'+
      '<button type="button" class="vk-pill" data-net="youtube_shorts" aria-pressed="'+(utmNet==='youtube_shorts'?'true':'false')+'">Shorts</button>'+
+     '<button type="button" class="vk-pill" data-net="youtube" aria-pressed="'+(utmNet==='youtube'?'true':'false')+'">YouTube</button>'+
      '<button type="button" class="vk-pill" data-net="tiktok" aria-pressed="'+(utmNet==='tiktok'?'true':'false')+'">TikTok</button>'+
      '<button type="button" class="vk-pill" data-net="instagram_reels" aria-pressed="'+(utmNet==='instagram_reels'?'true':'false')+'">Reels</button>'+
      '<button type="button" class="vk-pill" data-net="linkedin" aria-pressed="'+(utmNet==='linkedin'?'true':'false')+'">LinkedIn</button>'+
@@ -372,6 +530,7 @@ function render(){
     '<div class="vk-fb" id="vk-fb" hidden><input type="text" readonly aria-label="UTM URL"></div>'+
    '</div>'+
   '</div>'+
+  renderCircleNav(l,u)+
  '</div>';
 
  paintStep();
@@ -484,5 +643,5 @@ if(window.MutationObserver){
 setTimeout(syncLang,250);
 setTimeout(syncLang,800);
 
-window.APCVideoKit={version:'1.0.0',slug:slug,channels:CHANNELS,youtubeIds:YOUTUBE_IDS,getUtmUrl:function(net,l){return utmUrl(net||'youtube',l||curLang())}};
+window.APCVideoKit={version:'1.1.0',slug:slug,channels:CHANNELS,youtubeIds:YOUTUBE_IDS,draftYoutubeIds:DRAFT_YOUTUBE_IDS,circleMap:CIRCLE_MAP,getUtmUrl:function(net,l){return utmUrl(net||'youtube_shorts',l||curLang())}};
 })();
