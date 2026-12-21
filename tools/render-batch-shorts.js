@@ -1120,6 +1120,12 @@ window.__renderFrame = function(t) {
 }
 
 function localizeSpecForLang(slug, baseSpec, pageEntry, lang) {
+  /* Hand-authored trilingual spec (tools/shorts-specs/<slug>.json -> { vi, en, zh }) takes priority */
+  const extPath = path.join(__dirname, 'shorts-specs', slug + '.json');
+  if (fs.existsSync(extPath)) {
+    const ext = JSON.parse(fs.readFileSync(extPath, 'utf8'));
+    if (ext[lang]) return ext[lang];
+  }
   if (lang === 'vi' && baseSpec) return baseSpec;
   const title = (pageEntry.title && (pageEntry.title[lang] || pageEntry.title.en)) || slug;
   const hook = (pageEntry.hook3s && (pageEntry.hook3s[lang] || pageEntry.hook3s.en)) || title;
@@ -1266,7 +1272,7 @@ async function renderOneShort({ slug, lang, manifest, cdp, origin, ffmpeg, ttsOp
   const spec = localizeSpecForLang(slug, BATCH_SPECS[slug], pageEntry, lang);
   if (!spec) throw new Error(`No script spec defined for slug: ${slug}`);
 
-  const workDir = path.join(os.tmpdir(), `apc-short-${slug}-${lang}-${Date.now()}`);
+  const workDir = path.join(os.tmpdir(), `apc-short-${slug}-${lang}-${process.pid}-${Date.now()}`);
   fs.mkdirSync(workDir, { recursive: true });
 
   try {
@@ -1362,6 +1368,13 @@ async function renderOneShort({ slug, lang, manifest, cdp, origin, ffmpeg, ttsOp
       ff.on('close', (code) => (code === 0 ? res() : rej(new Error(`ffmpeg exited ${code}: ${ffErr.slice(-800)}`))));
     });
 
+    /* Size guard: Shorts must stay <= 5 MB; re-encode video stream with higher CRF if needed */
+    for (const crf of [30, 33, 36]) {
+      if (fs.statSync(outMp4).size <= 4.9 * 1024 * 1024) break;
+      const tmp = outMp4 + '.tmp.mp4';
+      execFileSync(ffmpeg, ['-y', '-i', outMp4, '-c:v', 'libx264', '-preset', 'fast', '-crf', String(crf), '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', tmp], { stdio: 'ignore' });
+      fs.renameSync(tmp, outMp4);
+    }
     const szMB = (fs.statSync(outMp4).size / (1024 * 1024)).toFixed(2);
     console.log(`[render-batch-shorts] DONE ${slug} -> ${path.relative(ROOT, outMp4)} (${duration.toFixed(1)}s, ${totalFrames} frames, ${szMB} MB) + poster`);
     return { slug, duration, outMp4, outPoster, sizeMB: szMB };
@@ -1393,8 +1406,9 @@ async function main() {
   const ffmpeg = getFfmpegPath();
   const srvObj = await startStaticServer();
   const origin = `http://127.0.0.1:${srvObj.port}`;
-  const dbgPort = 9322 + Math.floor(Math.random() * 400);
-  const userDataDir = path.join(os.tmpdir(), 'apc-render-chrome-' + Date.now());
+  const portArg = process.argv.find((a) => a.startsWith('--port='));
+  const dbgPort = portArg ? Number(portArg.slice(7)) : (9322 + (process.pid % 500) + Math.floor(Math.random() * 200));
+  const userDataDir = path.join(os.tmpdir(), `apc-render-chrome-${process.pid}-${Date.now()}`);
 
   const chrome = spawn(CHROME, [
     '--headless=new',
