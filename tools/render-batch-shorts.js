@@ -7,7 +7,10 @@
    and 9:16 safe-zone synchronized subtitles).
 
    Usage (from repo root):
-     node tools/render-batch-shorts.js --only=setback,far,fire,parking,unit-design */
+     node tools/render-batch-shorts.js --only=setback,far,fire,parking,unit-design --lang=vi
+     node tools/render-batch-shorts.js --only=setback --lang=all --engine=auto
+     node tools/render-batch-shorts.js --only=setback --lang=en --voice="en-US-AndrewMultilingualNeural"
+     node tools/render-batch-shorts.js --only=setback --lang=zh --voice="zh-CN-YunyangNeural" */
 
 const fs = require('fs');
 const path = require('path');
@@ -1069,18 +1072,18 @@ function drawOutro(localT) {
   ctx.lineWidth = 3;
   ctx.stroke();
 
-  ctx.font = '800 24px "Segoe UI", Arial, sans-serif';
+  ctx.font = '800 24px "Segoe UI", "Microsoft YaHei", Arial, sans-serif';
   ctx.fillStyle = '#0469A8';
   ctx.textAlign = 'center';
-  ctx.fillText('🔁 CHUỖI LIÊN KẾT VÒNG TRÒN · TIẾP THEO', 496, 1112);
+  ctx.fillText(P.circleLabel || '🔁 CHUỖI LIÊN KẾT VÒNG TRÒN · TIẾP THEO', 496, 1112);
 
-  ctx.font = '900 34px "Segoe UI", Arial, sans-serif';
+  ctx.font = '900 34px "Segoe UI", "Microsoft YaHei", Arial, sans-serif';
   ctx.fillStyle = '#14181F';
-  ctx.fillText(P.nextTitleVi + ' →', 496, 1168);
+  ctx.fillText((P.nextTitle || P.nextTitleVi) + ' →', 496, 1168);
 
-  ctx.font = '600 24px "Segoe UI", Arial, sans-serif';
+  ctx.font = '600 24px "Segoe UI", "Microsoft YaHei", Arial, sans-serif';
   ctx.fillStyle = '#56606D';
-  ctx.fillText('Link UTM ở phần mô tả & bình luận ghim', 496, 1212);
+  ctx.fillText(P.utmHint || 'Link UTM ở phần mô tả & bình luận ghim', 496, 1212);
   ctx.restore();
 }
 
@@ -1116,7 +1119,118 @@ window.__renderFrame = function(t) {
 </body></html>`;
 }
 
-async function captureRealUiShots(cdp, origin, slug, shots) {
+function localizeSpecForLang(slug, baseSpec, pageEntry, lang) {
+  if (lang === 'vi' && baseSpec) return baseSpec;
+  const title = (pageEntry.title && (pageEntry.title[lang] || pageEntry.title.en)) || slug;
+  const hook = (pageEntry.hook3s && (pageEntry.hook3s[lang] || pageEntry.hook3s.en)) || title;
+  const desc = (pageEntry.summary && (pageEntry.summary[lang] || pageEntry.summary.en)) || '';
+  const codes = (pageEntry.codes && pageEntry.codes.length ? pageEntry.codes.slice(0, 3) : (baseSpec && baseSpec.codes) || ['QCVN / TCVN 2026']);
+  const uiShotsBase = (baseSpec && baseSpec.uiShots) || [
+    { tab: '', badge: '', focus: { sx: 0.0, sy: 0.06, sw: 1.0, sh: 0.62, ex: 0.04, ey: 0.14, ew: 0.90, eh: 0.56 } },
+    { tab: '', badge: '', focus: { sx: 0.0, sy: 0.25, sw: 1.0, sh: 0.62, ex: 0.05, ey: 0.32, ew: 0.88, eh: 0.54 } }
+  ];
+
+  if (lang === 'en') {
+    return {
+      brandHeader: `DESIGN HUB · ${title.toUpperCase().slice(0, 34)}`,
+      hookTag: 'STOP DIGGING THROUGH STATIC PDFs',
+      hookTitle: hook,
+      hookSub: desc || 'Check Vietnam QCVN & TCVN rules live in 30 seconds.',
+      codes,
+      uiShots: uiShotsBase.map((s, i) => ({ ...s, badge: i === 0 ? 'STEP 1 · PICK PROJECT PARAMETERS' : 'STEP 2 · VERIFY DRAWINGS & CODE' })),
+      metricsTitle: 'Key code checks at a glance',
+      metricsCode: codes[0] || 'Vietnam QCVN / TCVN',
+      metrics: (baseSpec && baseSpec.metrics) || [
+        { val: '30 sec', label: 'Instant code check', sub: 'Interactive sliders & tables', color: '#0469a8' },
+        { val: 'EN/VI/ZH', label: '3-language switch', sub: 'Syncs with ?lang= link', color: '#c8191e' },
+        { val: '2026–27', label: 'Updated standards', sub: codes[0] || 'QCVN / TCVN', color: '#1d6b3f' },
+        { val: 'Free', label: 'Open in browser', sub: 'Desktop, mobile & iframe', color: '#b45f06' }
+      ],
+      tableTitle: 'Quick workflow summary',
+      tableRows: [
+        ['1. Input', 'Select dimensions, height & project class'],
+        ['2. Verify', `Compare live numbers with ${codes[0] || 'QCVN'}`],
+        ['3. Drawings', 'Check scaled section & plan diagrams'],
+        ['4. Share', 'Copy exact ?lang= link for your team']
+      ],
+      benefits: [
+        'Check Vietnam building codes 10x faster before CAD drafting',
+        'Reduce permit review errors with live QCVN / TCVN references',
+        'Switch EN / VI / ZH anytime and share links with clients'
+      ],
+      beats: [
+        { id: 'hook', chapter: '01 · Hook', lines: [{ voice: hook, caption: hook }] },
+        { id: 'ui1', chapter: '02 · Live Tool', lines: [
+          { voice: `Open the ${title} explorer on Design Hub — completely free in your browser.`, caption: `Open ${title} on Design Hub (free)` },
+          { voice: 'Step one: adjust the sliders and project inputs to match your exact site and building parameters.', caption: 'Step 1: Adjust live sliders & project inputs' }
+        ]},
+        { id: 'ui2', chapter: '03 · Drawings', lines: [
+          { voice: 'Step two: switch to the scaled diagrams and summary tables to verify every dimension visually.', caption: 'Step 2: Verify scaled drawings & tables' }
+        ]},
+        { id: 'metrics', chapter: '04 · Codes', lines: [
+          { voice: `Every threshold is cross-checked against ${codes.join(', ')}, helping you avoid costly permit revisions.`, caption: `Cross-checked with ${codes[0]}` }
+        ]},
+        { id: 'value', chapter: '05 · Value', lines: [
+          { voice: 'Verify early, align architects and engineers faster, and copy the exact section link straight into your brief.', caption: 'Check 10x faster · Avoid permit errors' }
+        ]},
+        { id: 'cta', chapter: '06 · Try Free', lines: [
+          { voice: 'Tap the free link in the description or pinned comment to try Design Hub right now!', caption: 'Tap the link in description / pinned comment 👇' }
+        ]}
+      ]
+    };
+  }
+
+  /* zh */
+  return {
+    brandHeader: `DESIGN HUB · ${title.slice(0, 20)}`,
+    hookTag: '告别翻找厚重 PDF 规范',
+    hookTitle: hook,
+    hookSub: desc || '30秒实时核对越南 QCVN / TCVN 建筑规范与比例图纸！',
+    codes,
+    uiShots: uiShotsBase.map((s, i) => ({ ...s, badge: i === 0 ? '第 1 步 · 拖动参数滑块' : '第 2 步 · 核对图纸与规范条款' })),
+    metricsTitle: '核心规范指标一览',
+    metricsCode: codes[0] || '越南 QCVN / TCVN',
+    metrics: (baseSpec && baseSpec.metrics) || [
+      { val: '30秒', label: '快速核对指标', sub: '实时交互滑块与表格', color: '#0469a8' },
+      { val: '中/英/越', label: '三语一键切换', sub: '支持 ?lang= 链接分享', color: '#c8191e' },
+      { val: '2026–27', label: '最新越南规范', sub: codes[0] || 'QCVN / TCVN', color: '#1d6b3f' },
+      { val: '免费', label: '浏览器即开即用', sub: '电脑与手机自适应', color: '#b45f06' }
+    ],
+    tableTitle: '三步高效查规范流程',
+    tableRows: [
+      ['1. 选参数', '输入地块宽度、层高与建筑类型'],
+      ['2. 核规范', `对照 ${codes[0] || 'QCVN'} 实时验证`],
+      ['3. 看图纸', '核查比例剖面与平面示意'],
+      ['4. 分享', '复制带 ?lang=zh 链接发给团队']
+    ],
+    benefits: [
+      '画图前 30 秒先核对关键限值，方案定型快 10 倍',
+      '实时对照越南最新 QCVN / TCVN，大幅减少报建退审风险',
+      '支持中文 / 英文 / 越南语无缝切换，方便跨国团队协作'
+    ],
+    beats: [
+      { id: 'hook', chapter: '01 · 痛点', lines: [{ voice: hook, caption: hook }] },
+      { id: 'ui1', chapter: '02 · 实操', lines: [
+        { voice: `马上打开 Design Hub 上的「${title}」免费交互工具，直接在浏览器里使用。`, caption: `打开 Design Hub「${title}」（免费）` },
+        { voice: '第一步，拖动滑块输入项目尺寸和层数，规范数值与比例图会立即同步更新。', caption: '第 1 步：拖动滑块输入项目参数' }
+      ]},
+      { id: 'ui2', chapter: '03 · 图纸', lines: [
+        { voice: '第二步，切换查看比例图纸与对照表，一眼看清合规边界。', caption: '第 2 步：核对比例图纸与规范明细' }
+      ]},
+      { id: 'metrics', chapter: '04 · 规范', lines: [
+        { voice: `所有关键数据均对照 ${codes.join('、')} 核验，帮你提前避开报建常见错误。`, caption: `同步核对 ${codes[0]}` }
+      ]},
+      { id: 'value', chapter: '05 · 价值', lines: [
+        { voice: '画图前先查清规范，不仅效率提升十倍，还能一键复制中文链接发给团队协同确认。', caption: '效率提升 10 倍 · 避开报建退审' }
+      ]},
+      { id: 'cta', chapter: '06 · 免费用', lines: [
+        { voice: '点击简介或置顶评论中的免费链接，马上在 Design Hub 亲自试一试吧！', caption: '点击简介 / 置顶评论链接免费体验 👇' }
+      ]}
+    ]
+  };
+}
+
+async function captureRealUiShots(cdp, origin, slug, shots, lang) {
   const dataUrls = [];
   await cdp.send('Emulation.setEmulatedMedia', {
     features: [{ name: 'prefers-color-scheme', value: 'light' }]
@@ -1125,17 +1239,20 @@ async function captureRealUiShots(cdp, origin, slug, shots) {
     width: 920, height: 1280, deviceScaleFactor: 1.5, mobile: false
   });
   for (const s of shots) {
-    const url = `${origin}/${slug}/?lang=vi#${s.tab}`;
+    const hash = s.tab ? `#${s.tab}` : '';
+    const url = `${origin}/${slug}/?lang=${lang || 'vi'}${hash}`;
     await cdp.send('Page.navigate', { url });
     await sleep(1100);
-    await cdp.send('Runtime.evaluate', {
-      expression: `(() => {
-        const b = document.querySelector('nav.tabs button[data-tab="${s.tab}"]');
-        if (b) b.click();
-        const sec = document.getElementById('${s.tab}');
-        if (sec) sec.scrollIntoView({ behavior: 'auto', block: 'start' });
-      })()`
-    });
+    if (s.tab) {
+      await cdp.send('Runtime.evaluate', {
+        expression: `(() => {
+          const b = document.querySelector('nav.tabs button[data-tab="${s.tab}"]');
+          if (b) b.click();
+          const sec = document.getElementById('${s.tab}');
+          if (sec) sec.scrollIntoView({ behavior: 'auto', block: 'start' });
+        })()`
+      });
+    }
     await sleep(450);
     const shot = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 92 });
     dataUrls.push('data:image/jpeg;base64,' + shot.data);
@@ -1143,36 +1260,49 @@ async function captureRealUiShots(cdp, origin, slug, shots) {
   return dataUrls;
 }
 
-async function renderOneShort({ slug, manifest, cdp, origin, ffmpeg }) {
-  const spec = BATCH_SPECS[slug];
-  if (!spec) throw new Error(`No batch script spec defined for slug: ${slug}`);
+async function renderOneShort({ slug, lang, manifest, cdp, origin, ffmpeg, ttsOpts }) {
   const pageEntry = manifest.pages.find((p) => p.slug === slug);
   if (!pageEntry) throw new Error(`Slug not found in video-manifest.json: ${slug}`);
+  const spec = localizeSpecForLang(slug, BATCH_SPECS[slug], pageEntry, lang);
+  if (!spec) throw new Error(`No script spec defined for slug: ${slug}`);
 
-  const workDir = path.join(os.tmpdir(), `apc-short-${slug}-${Date.now()}`);
+  const workDir = path.join(os.tmpdir(), `apc-short-${slug}-${lang}-${Date.now()}`);
   fs.mkdirSync(workDir, { recursive: true });
 
   try {
-    /* 1. Generate neural Vietnamese TTS + subtle ambient pad + exact beat timestamps */
+    /* 1. Generate trilingual neural TTS + subtle ambient pad + exact beat timestamps */
     const specJson = path.join(workDir, 'tts-spec.json');
     const audioM4a = path.join(workDir, 'master.m4a');
     const metaJson = path.join(workDir, 'timeline.json');
     fs.writeFileSync(specJson, JSON.stringify({ beats: spec.beats }, null, 2), 'utf8');
-    execFileSync('python', [path.join(__dirname, 'tts-helper.py'), specJson, workDir, audioM4a, metaJson], {
+    const ttsArgs = [path.join(__dirname, 'tts-helper.py'), specJson, workDir, audioM4a, metaJson, `--lang=${lang}`];
+    if (ttsOpts && ttsOpts.engine) ttsArgs.push(`--engine=${ttsOpts.engine}`);
+    if (ttsOpts && ttsOpts.voice) ttsArgs.push(`--voice=${ttsOpts.voice}`);
+    if (ttsOpts && ttsOpts.tempo) ttsArgs.push(`--tempo=${ttsOpts.tempo}`);
+    execFileSync('python', ttsArgs, {
       cwd: ROOT, stdio: 'inherit'
     });
     const { duration, timeline } = JSON.parse(fs.readFileSync(metaJson, 'utf8'));
 
-    /* 2. Capture real Vietnamese UI screenshots of the live tool */
-    const shots = await captureRealUiShots(cdp, origin, slug, spec.uiShots);
+    /* 2. Capture real localized UI screenshots of the live tool */
+    const shots = await captureRealUiShots(cdp, origin, slug, spec.uiShots, lang);
 
     /* 3. Load deterministic 1080x1920 Canvas Stage in Chrome */
+    const nextTitle = lang === 'en' ? pageEntry.circleLink.nextTitleEn
+      : (lang === 'zh' ? pageEntry.circleLink.nextTitleZh : pageEntry.circleLink.nextTitleVi);
+    const circleLabel = lang === 'en' ? '🔁 CIRCLE LINK · NEXT IN SERIES'
+      : (lang === 'zh' ? '🔁 闭环专题导航 · 下一站' : '🔁 CHUỖI LIÊN KẾT VÒNG TRÒN · TIẾP THEO');
+    const utmHint = lang === 'en' ? 'Free UTM link in description & pinned comment'
+      : (lang === 'zh' ? '简介与置顶评论附免费 UTM 直达链接' : 'Link UTM ở phần mô tả & bình luận ghim');
     const html = buildCanvasStageHtml({
       slug,
       spec,
       timeline,
       shots,
-      nextTitleVi: pageEntry.circleLink.nextTitleVi
+      nextTitle,
+      nextTitleVi: pageEntry.circleLink.nextTitleVi,
+      circleLabel,
+      utmHint
     });
     const stagePath = path.join(workDir, 'stage.html');
     fs.writeFileSync(stagePath, html, 'utf8');
@@ -1187,8 +1317,8 @@ async function renderOneShort({ slug, manifest, cdp, origin, ffmpeg }) {
     /* 4. Pipe 24fps frames directly into ffmpeg H.264 + AAC */
     const outDir = path.join(ROOT, slug, 'video');
     fs.mkdirSync(outDir, { recursive: true });
-    const outMp4 = path.join(outDir, 'short-vi.mp4');
-    const outPoster = path.join(outDir, 'short-poster-vi.jpg');
+    const outMp4 = path.join(outDir, `short-${lang}.mp4`);
+    const outPoster = path.join(outDir, `short-poster-${lang}.jpg`);
     const fps = 24;
     const totalFrames = Math.ceil(duration * fps);
     const posterFrame = Math.min(totalFrames - 1, Math.round(2.0 * fps));
@@ -1202,7 +1332,7 @@ async function renderOneShort({ slug, manifest, cdp, origin, ffmpeg }) {
       '-i', audioM4a,
       '-c:v', 'libx264',
       '-preset', 'fast',
-      '-crf', '24',
+      '-crf', '27',
       '-pix_fmt', 'yuv420p',
       '-c:a', 'copy',
       '-movflags', '+faststart',
@@ -1242,9 +1372,22 @@ async function renderOneShort({ slug, manifest, cdp, origin, ffmpeg }) {
 
 async function main() {
   const onlyArg = process.argv.find((a) => a.startsWith('--only='));
+  const langArg = process.argv.find((a) => a.startsWith('--lang='));
+  const engineArg = process.argv.find((a) => a.startsWith('--engine='));
+  const voiceArg = process.argv.find((a) => a.startsWith('--voice='));
+  const tempoArg = process.argv.find((a) => a.startsWith('--tempo='));
+  const rawLang = langArg ? langArg.slice(7).trim().toLowerCase() : 'vi';
+  const langs = rawLang === 'all' ? ['vi', 'en', 'zh'] : rawLang.split(',').map((s) => s.trim()).filter((s) => ['vi', 'en', 'zh'].includes(s));
+  if (!langs.length) langs.push('vi');
+  const ttsOpts = {
+    engine: engineArg ? engineArg.slice(9).trim() : 'auto',
+    voice: voiceArg ? voiceArg.slice(8).trim() : '',
+    tempo: tempoArg ? tempoArg.slice(8).trim() : ''
+  };
   const slugs = onlyArg
     ? onlyArg.slice(7).split(',').map((s) => s.trim()).filter(Boolean)
     : ['setback', 'far', 'fire', 'parking', 'unit-design'];
+  console.log(`[render-batch-shorts] langs=${langs.join(',')}, engine=${ttsOpts.engine}${ttsOpts.voice ? `, voice="${ttsOpts.voice}"` : ''}${ttsOpts.tempo ? `, tempo=${ttsOpts.tempo}x` : ''}`);
 
   const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
   const ffmpeg = getFfmpegPath();
@@ -1272,7 +1415,9 @@ async function main() {
 
     const outputs = [];
     for (const slug of slugs) {
-      outputs.push(await renderOneShort({ slug, manifest, cdp, origin, ffmpeg }));
+      for (const lang of langs) {
+        outputs.push(await renderOneShort({ slug, lang, manifest, cdp, origin, ffmpeg, ttsOpts }));
+      }
     }
     cdp.close();
     console.log(`\n=== RENDERED ${outputs.length} SHORTS SUCCESSFULLY ===`);

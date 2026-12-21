@@ -69,12 +69,17 @@ function syncVideoKitFromManifestAndRegistry() {
       if (reg.status === 'public') publicYt[p.slug] = reg.videoId;
       else draftYt[p.slug] = reg.videoId;
     }
-    if (p.slug !== 'hub' && fs.existsSync(path.join(ROOT, p.slug, 'video', 'short-vi.mp4'))) {
-      localShorts[p.slug] = {
-        file: 'video/short-vi.mp4',
-        poster: fs.existsSync(path.join(ROOT, p.slug, 'video', 'short-poster-vi.jpg')) ? 'video/short-poster-vi.jpg' : '',
-        hook: [p.hook3s.en, p.hook3s.vi, p.hook3s.zh]
-      };
+    if (p.slug !== 'hub') {
+      const langs = ['vi', 'en', 'zh'].filter((lg) => fs.existsSync(path.join(ROOT, p.slug, 'video', `short-${lg}.mp4`)));
+      if (langs.length) {
+        const defLg = langs[0];
+        localShorts[p.slug] = {
+          file: `video/short-${defLg}.mp4`,
+          poster: fs.existsSync(path.join(ROOT, p.slug, 'video', `short-poster-${defLg}.jpg`)) ? `video/short-poster-${defLg}.jpg` : '',
+          langs,
+          hook: [p.hook3s.en, p.hook3s.vi, p.hook3s.zh]
+        };
+      }
     }
     circleData[p.slug] = [
       p.circleLink.index,
