@@ -146,7 +146,17 @@ const CUSTOM_SHORT_TITLES = {
   far: 'Cách tính hệ số FAR linh hoạt & thưởng TOD (QCVN 01:2026) | Design Hub #Shorts',
   fire: 'Tránh lỗi thẩm duyệt PCCC: Tra lối thoát nạn QCVN 06 | Design Hub #Shorts',
   parking: 'Quy định bãi đỗ xe & chỗ sạc xe điện EV 2026 (QCVN 04) | Design Hub #Shorts',
-  'unit-design': 'Tiêu chuẩn căn hộ chung cư QCVN 04: Diện tích & lô gia | Design Hub #Shorts'
+  'unit-design': 'Tiêu chuẩn căn hộ chung cư QCVN 04: Diện tích & lô gia | Design Hub #Shorts',
+  density: 'Cách tính mật độ xây dựng thuần & nội suy QCVN 01:2026 | Design Hub #Shorts',
+  staircase: 'Tính bậc cầu thang & bề rộng thoát nạn QCVN 06:2022 | Design Hub #Shorts',
+  elevator: 'Tính số lượng thang máy & thang PCCC theo QCVN 06 | Design Hub #Shorts',
+  'refuge-room': 'Quy định tầng lánh nạn nhà cao tầng 100–150m (QCVN 06) | Design Hub #Shorts',
+  lowrise: 'Thiết kế nhà phố & biệt thự thấp tầng TCVN 13967:2024 | Design Hub #Shorts',
+  ventilation: 'Thông gió tự nhiên & chọn hướng nắng gió nhà ở VN | Design Hub #Shorts',
+  bedroom: 'Tiêu chuẩn diện tích phòng ngủ & bố trí nội thất QCVN 04 | Design Hub #Shorts',
+  kitchen: 'Bố trí tam giác bếp, hút mùi & an toàn điện gas QCVN 04 | Design Hub #Shorts',
+  masterplan: 'Quy hoạch tổng mặt bằng & bán kính phục vụ QCVN 01:2026 | Design Hub #Shorts',
+  basement: 'Thiết kế tầng hầm, dốc ram & thoát nạn PCCC QCVN 06 | Design Hub #Shorts'
 };
 
 function buildRawPage({ slug, group, title, summary, tabs, codes, localVideo, hasViJson, hasZhJson, hasEnJson }) {
