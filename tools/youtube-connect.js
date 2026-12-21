@@ -323,7 +323,7 @@ function assertBrandAccount(channel, expectedHandle) {
 
 function getDraftMetadata(slug) {
   let title = 'APC Design Hub — Tra nhanh quy chuẩn xây dựng Việt Nam #Shorts';
-  let description = 'Hướng dẫn trực quan trên kênh Design Hub (@apcdesignhub).\n\nhttps://minhkhoaapi.github.io/apc-explorers/?lang=vi&utm_source=youtube_shorts&utm_medium=short_video&utm_campaign=apc_hub_showcase';
+  let description = 'Hướng dẫn trực quan trên kênh Design Hub (@apcdesignhub).\n\nhttps://hub.apcproject.com/?lang=vi&utm_source=youtube_shorts&utm_medium=short_video&utm_campaign=apc_hub_showcase';
   let tags = ['DesignHub', 'APCExplorers', 'QuyChuanXayDung', 'QCVN', 'Shorts'];
 
   if (fs.existsSync(MANIFEST_PATH)) {

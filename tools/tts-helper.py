@@ -193,14 +193,20 @@ def synth_line(text: str, raw_base: str, paced_wav: str, lang: str, engine: str,
 
     if engine == "edge":
         import edge_tts
+        import random
+        import time
 
         raw_mp3 = raw_base + ".mp3"
         last_err = None
-        for attempt in range(3):
+        for attempt in range(7):
             try:
+                if attempt > 0:
+                    time.sleep(min(8.0, 1.1 * attempt + random.uniform(0.2, 0.9)))
                 asyncio.run(edge_tts.Communicate(text, voice).save(raw_mp3))
-                pace_to_wav(raw_mp3, paced_wav, tempo)
-                return
+                if os.path.exists(raw_mp3) and os.path.getsize(raw_mp3) > 256:
+                    pace_to_wav(raw_mp3, paced_wav, tempo)
+                    return
+                raise RuntimeError("edge-tts produced empty output")
             except Exception as exc:
                 last_err = exc
         print(f"[tts-helper] WARNING: edge-tts failed after retries ({last_err}); falling back to gTTS", file=sys.stderr)

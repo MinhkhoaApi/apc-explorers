@@ -781,7 +781,7 @@ function drawUiWalkthrough(shotIdx, localT, dur) {
   ctx.font = '700 20px "Segoe UI", Arial, sans-serif';
   ctx.fillStyle = '#56606D';
   ctx.textAlign = 'left';
-  ctx.fillText('minhkhoaapi.github.io/apc-explorers/' + P.slug + '/?lang=vi', cardX + 114, cardY + 35);
+  ctx.fillText('hub.apcproject.com/' + P.slug + '/?lang=' + (P.lang || 'vi'), cardX + 114, cardY + 35);
 
   /* Viewport area with smooth Ken Burns zoom/pan on real live page */
   const vpX = cardX + 6, vpY = cardY + 60, vpW = cardW - 12, vpH = cardH - 66;
@@ -1302,6 +1302,7 @@ async function renderOneShort({ slug, lang, manifest, cdp, origin, ffmpeg, ttsOp
       : (lang === 'zh' ? '简介与置顶评论附免费 UTM 直达链接' : 'Link UTM ở phần mô tả & bình luận ghim');
     const html = buildCanvasStageHtml({
       slug,
+      lang,
       spec,
       timeline,
       shots,

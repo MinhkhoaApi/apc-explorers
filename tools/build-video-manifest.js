@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const BASE_URL = 'https://minhkhoaapi.github.io/apc-explorers/';
+const BASE_URL = 'https://hub.apcproject.com/';
 const OUT_PATH = path.join(__dirname, 'video-manifest.json');
 const REGISTRY_PATH = path.join(__dirname, 'youtube-registry.json');
 const MATRIX_MD_PATH = path.join(ROOT, 'docs', 'circle-link-matrix.md');
@@ -156,7 +156,27 @@ const CUSTOM_SHORT_TITLES = {
   bedroom: 'Tiêu chuẩn diện tích phòng ngủ & bố trí nội thất QCVN 04 | Design Hub #Shorts',
   kitchen: 'Bố trí tam giác bếp, hút mùi & an toàn điện gas QCVN 04 | Design Hub #Shorts',
   masterplan: 'Quy hoạch tổng mặt bằng & bán kính phục vụ QCVN 01:2026 | Design Hub #Shorts',
-  basement: 'Thiết kế tầng hầm, dốc ram & thoát nạn PCCC QCVN 06 | Design Hub #Shorts'
+  basement: 'Thiết kế tầng hầm, dốc ram & thoát nạn PCCC QCVN 06 | Design Hub #Shorts',
+  guidelines: 'Lộ trình triển khai dự án & hồ sơ pháp lý xây dựng VN | Design Hub #Shorts',
+  'design-checklist': 'Checklist rà soát hồ sơ thiết kế kiến trúc, kết cấu, MEP | Design Hub #Shorts',
+  components: 'Giải phẫu cấu kiện công trình từ móng đến mái theo QCVN | Design Hub #Shorts',
+  'structure-components': 'Chọn hệ kết cấu, cấp công trình & mác bê tông chuẩn TCVN | Design Hub #Shorts',
+  'flat-slab': 'Thiết kế sàn phẳng không dầm & kiểm tra chọc thủng TCVN | Design Hub #Shorts',
+  foundation: 'Chọn móng nông hay móng cọc theo địa chất công trình | Design Hub #Shorts',
+  'isolated-footing': 'Tính toán móng đơn dưới cột: Áp lực đáy & chọc thủng | Design Hub #Shorts',
+  rebar: 'Quy tắc bố trí cốt thép, chiều dài neo nối & lớp bảo vệ | Design Hub #Shorts',
+  'construction-method': 'Biện pháp thi công hoàn thiện, ITP & sai số nghiệm thu | Design Hub #Shorts',
+  'mep-services': 'Tổng quan hệ thống cơ điện M&E tòa nhà chuẩn QCVN | Design Hub #Shorts',
+  'mep-electrical': 'Tính độ rọi chiếu sáng, ổ cắm & phụ tải điện QCVN 12 | Design Hub #Shorts',
+  'mep-electrical-fixtures': 'Chọn quạt thông gió, đèn chiếu sáng & thiết bị điện | Design Hub #Shorts',
+  'mep-sewerage': 'Thiết kế thoát nước thải, bẫy nước & ống thông hơi TCVN | Design Hub #Shorts',
+  'mep-solar': 'Thiết kế hệ thống điện mặt trời hòa lưới & lưu trữ | Design Hub #Shorts',
+  'mep-solar-cells': 'So sánh công nghệ tấm pin mặt trời & tính công suất | Design Hub #Shorts',
+  'mep-solar-homes': 'Tính điện mặt trời mái nhà & nước nóng cho nhà ở VN | Design Hub #Shorts',
+  'mep-hvac-plant': 'Bố trí phòng máy Chiller, tháp giải nhiệt & AHU tòa nhà | Design Hub #Shorts',
+  'mep-vrv': 'Thiết kế điều hòa trung tâm VRV / VRF & chọn công suất | Design Hub #Shorts',
+  'mep-hvac-design': 'Tính tải lạnh & bội số trao đổi gió HVAC TCVN 5687 | Design Hub #Shorts',
+  'mep-hvac-terms': 'Tra nhanh biểu đồ không khí ẩm & thông số tiện nghi HVAC | Design Hub #Shorts'
 };
 
 function buildRawPage({ slug, group, title, summary, tabs, codes, localVideo, hasViJson, hasZhJson, hasEnJson }) {
