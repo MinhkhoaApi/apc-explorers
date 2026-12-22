@@ -196,7 +196,28 @@ const CUSTOM_SHORT_TITLES = {
   'landscape-utilities': 'Hạ tầng tiện ích cảnh quan: Tưới tự động, thoát nước & chiếu sáng | Design Hub #Shorts',
   landscape: 'Thiết kế cảnh quan, tỷ lệ cây xanh & lối đi chuẩn QCVN | Design Hub #Shorts',
   'landscape-elements': 'Chi tiết thành phần cảnh quan: Pergola, ghế & lối dạo bộ | Design Hub #Shorts',
-  'green-roof': 'Thiết kế mái xanh: Cấu tạo chống thấm, tải trọng & thoát nước | Design Hub #Shorts'
+  'green-roof': 'Thiết kế mái xanh: Cấu tạo chống thấm, tải trọng & thoát nước | Design Hub #Shorts',
+  garden: 'Các loại sân vườn: Bố cục, phong cách & thoát nước nhà ở | Design Hub #Shorts',
+  plants: 'Chọn cây xanh cảnh quan theo vùng khí hậu & bóng mát VN | Design Hub #Shorts',
+  'water-features': 'Thiết kế mặt nước cảnh quan, hồ bơi & tính bốc hơi bơm | Design Hub #Shorts',
+  facades: 'Thiết kế mặt đứng kiến trúc: Che nắng, thông gió & bảo trì | Design Hub #Shorts',
+  overhang: 'Tính kích thước ô văng cửa đi, cửa sổ che nắng mưa VN | Design Hub #Shorts',
+  thermal: 'Tính hệ số truyền nhiệt U-value vỏ bao che QCVN 09 | Design Hub #Shorts',
+  'heat-transfer': 'Cơ chế truyền nhiệt qua tường mái & cân bằng nhiệt | Design Hub #Shorts',
+  windows: 'Thiết kế cửa sổ: Thông gió, che nắng & chọn kính chuẩn | Design Hub #Shorts',
+  microclimate: 'Thiết kế vi khí hậu đô thị, hẻm gió & giảm đảo nhiệt | Design Hub #Shorts',
+  sustainable: 'Kiến trúc bền vững: Tiết kiệm năng lượng & nước hiệu quả | Design Hub #Shorts',
+  'sustainable-design': 'Công cụ tính điện mặt trời, thu nước mưa & điểm xanh | Design Hub #Shorts',
+  office: 'Thiết kế tòa nhà văn phòng: Mặt bằng sàn, thang máy & QCVN | Design Hub #Shorts',
+  podium: 'Thiết kế khối đế thương mại, dốc hầm & an toàn PCCC | Design Hub #Shorts',
+  resort: 'Thiết kế khu nghỉ dưỡng: Phân khu, khí hậu & địa hình dốc | Design Hub #Shorts',
+  space: 'Tổ chức không gian kiến trúc, tỷ lệ & liên hệ công năng | Design Hub #Shorts',
+  retail: 'Thiết kế bán lẻ & hoàn thiện mặt bằng thuê F&B chuẩn | Design Hub #Shorts',
+  hospital: 'Thiết kế bệnh viện: Phân luồng sạch-bẩn & HVAC y tế | Design Hub #Shorts',
+  education: 'Thiết kế trường học: Quy chuẩn lớp học, sân chơi & PCCC | Design Hub #Shorts',
+  'social-housing': 'Quy chuẩn nhà ở xã hội: Diện tích căn hộ, bãi xe & NFA | Design Hub #Shorts',
+  'affordable-house': 'Thiết kế nhà ở giá rẻ tối ưu chi phí & công năng VN | Design Hub #Shorts',
+  signage: 'Thiết kế biển báo, chỉ dẫn & bảng hiệu chuẩn QCVN | Design Hub #Shorts'
 };
 
 function buildRawPage({ slug, group, title, summary, tabs, codes, localVideo, hasViJson, hasZhJson, hasEnJson }) {
