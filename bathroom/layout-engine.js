@@ -627,7 +627,18 @@ function smallestRoom(types, room, sizes, lim) {
     if (Math.max(W, H) / Math.min(W, H) <= 2.4 && (!best || W * H < best.W * best.H)) best = { W, H };
   }
   if (!best) return null;
-  for (const k of ['W', 'H']) { const t = { ...best, [k]: best[k] - 50 }; if (t[k] >= lim[k][0] && fits(t.W, t.H)) best = t; }
+  // The quick walk can miss compact plans, so look below its area again with the wide search
+  const deep = (W, H) => solveRetry(types, { ...room, W, H, door: { ...room.door, pos: .5, auto: true } }, { sizes, beam: 160, strong: 700 }).length > 0;
+  const floor = types.reduce((a, t) => a + Math.min(...CATALOG[t].variants.map(v => (v.w || 900) * v.d)), 0) + 600 * 600;
+  for (let W = lim.W[0]; W <= lim.W[1]; W += 100) {
+    let miss = 0;
+    for (let H = Math.ceil(best.W * best.H / W / 100) * 100 - 100; H >= lim.H[0] && miss < 5; H -= 100) {
+      if (Math.max(W, H) / Math.min(W, H) > 2.4) { if (H < W) break; continue; }
+      if (W * H < floor) break;
+      if (W * H < best.W * best.H && deep(W, H)) { best = { W, H }; miss = 0; } else miss++;
+    }
+  }
+  for (const k of ['W', 'H']) { const t = { ...best, [k]: best[k] - 50 }; if (t[k] >= lim[k][0] && deep(t.W, t.H)) best = t; }
   return best;
 }
 
