@@ -22,7 +22,7 @@ var CHANNELS={
 
 /* AUTO:YOUTUBE_IDS:START */
 var YOUTUBE_IDS={};
-var DRAFT_YOUTUBE_IDS={"hub":"eHSnHmlyKog","setback":"ATLO79Osnfg","far":"dqKFSYxvnAU","unit-design":"jDu2B3M6Uy0","parking":"6Sg4i0NmD1I"};
+var DRAFT_YOUTUBE_IDS={"hub":"eHSnHmlyKog","setback":"ATLO79Osnfg","far":"dqKFSYxvnAU","mep-lamps":"hMWXKTTPgMA","mep-smoke":"AECehgoVwoY","mep-substation":"hG4m_6ZRj6w","mep-water":"YYeQeuzuCaQ","unit-design":"jDu2B3M6Uy0","bathroom":"nR3kK3cVQ3Y","parking":"6Sg4i0NmD1I"};
 /* AUTO:YOUTUBE_IDS:END */
 
 /* AUTO:LOCAL_SHORTS:START */
