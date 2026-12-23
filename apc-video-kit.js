@@ -21,7 +21,7 @@ var CHANNELS={
 };
 
 /* AUTO:YOUTUBE_IDS:START */
-var YOUTUBE_IDS={};
+var YOUTUBE_IDS={"guidelines":"LgsK86tMnek","design-checklist":"woJHLPeF6To","architecture-design":"uzxUQXhoLcw","density":"xxv0tgBI2OI","ventilation":"CbEPxZqIOeY"};
 var DRAFT_YOUTUBE_IDS={"hub":"eHSnHmlyKog","setback":"ATLO79Osnfg","far":"dqKFSYxvnAU","mep-lamps":"hMWXKTTPgMA","mep-smoke":"AECehgoVwoY","mep-substation":"hG4m_6ZRj6w","mep-water":"YYeQeuzuCaQ","unit-design":"jDu2B3M6Uy0","bathroom":"nR3kK3cVQ3Y","parking":"6Sg4i0NmD1I"};
 /* AUTO:YOUTUBE_IDS:END */
 
