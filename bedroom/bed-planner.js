@@ -251,7 +251,11 @@ function tiles() {
     const e = b.querySelector('.bpS'); e.textContent = !o ? '…' : o.fail ? 'Không vừa' : o.score; e.className = 'bpS ' + (!o ? '' : o.fail || o.score < 70 ? 'bad' : o.score < 90 ? 'mid' : 'ok'); }
 }
 const li = (c, t, s) => `<li class="${c}"><i>${{ ok: '✓', ref: '!', bad: '✕', inf: 'i' }[c]}</i><div>${t}${s ? `<small>${s}</small>` : ''}</div></li>`;
+/* the 2D and 3D tabs follow this room */
+const subs = []; let told = '';
+function tell() { if (S.fail || !P || !P.items.length) return; const k = JSON.stringify([S.cfg, S.who]) + P.items.map(i => [i.t, i.vid, i.cx, i.cy, i.a]).join(); if (k === told) return; told = k; const d = { cfg: copy(S.cfg), who: S.who, R, items: P.items, ways: P.ways, name: LAY[S.cfg.lay].n, no: KEYS.indexOf(S.cfg.lay) + 1 }; for (const f of subs) f(d); }
 function review() {
+  tell();
   live0(); list(); tiles(); const A = S.adv || {}, c = S.cfg, lv = E.LV[c.level], adv = [];
   $('bpScore').textContent = S.fail ? '0' : P.score; $('bpAlt').disabled = !S.alts || S.alts.length < 2;
   const n = P ? P.dropped.length : 0;
@@ -404,10 +408,8 @@ function unpack(t) { try { const x = JSON.parse(atob(String(t).slice(0, 3000).re
   for (const q of (Array.isArray(x.p) ? x.p : []).slice(0, 12)) if (Array.isArray(q) && typeof q[0] === 'string' && own(NAME, q[0]) && q.slice(1, 4).every(Number.isFinite)) pins[q[0]] = { x: q[1], y: q[2], a: q[3], v: typeof q[4] === 'string' ? q[4].slice(0, 12) : undefined }; return { cfg: c, who: h, pins }; } catch (e) { return null; } }
 act('bpLink', async () => { const url = location.origin + location.pathname + '?room=' + pack() + '#layouts', ok = 'Đã chép liên kết. Mở ra đúng phòng này.'; try { await navigator.clipboard.writeText(url); say(ok); } catch (e) { const t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select(); let y = false; try { y = document.execCommand('copy'); } catch (x) { /* blocked */ } t.remove(); say(y ? ok : 'Trình duyệt chặn việc sao chép.'); } });
 { const box = document.querySelector('#layouts .lp'), b = $('bpFull'); if (!document.fullscreenEnabled || !box.requestFullscreen) b.hidden = true; else { b.addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : box.requestFullscreen().catch(() => {})); document.addEventListener('fullscreenchange', () => { b.setAttribute('aria-pressed', String(document.fullscreenElement === box)); view = null; draw(); }); } }
-/* hands the room size, bed and scheme to the page's own 2D and 3D tabs */
-const hand = tab => { const p = window.BedroomPage; if (p) p.open(tab, { lay: S.cfg.lay, bed: S.cfg.bed, W: S.cfg.W, D: S.cfg.D, desk: S.cfg.want.includes('desk'), tv: S.cfg.want.includes('tv'), bench: S.cfg.want.includes('bench') }); };
-act('bpGo2', () => hand('plan')); act('bpGo3', () => hand('view3d'));
+const hand = tab => { const p = window.BedroomPage; if (p) p.show(tab); }; act('bpGo2', () => hand('plan')); act('bpGo3', () => hand('view3d'));
 new ResizeObserver(() => { if (S && svg.clientWidth) { view = null; draw(); } }).observe(svg);
-window.BedPlanner = { state: () => S, plan: () => P, pack, unpack, ui, draw };
+window.BedPlanner = { state: () => S, plan: () => P, pack, unpack, ui, draw, on: f => { subs.push(f); told = ''; if (P && P.items.length && !S.fail) tell(); }, pick: lay => change(c => { c.lay = lay; }, { fresh: true }), names: LAY, kit: { shell, art, place, DEFS, man, rect, solids, MAT, fmt } };
 { const t = new URLSearchParams(location.search).get('room'), z = t && unpack(t); if (z) { S = { cfg: z.cfg, who: z.who, pins: z.pins, alt: 0, alts: [] }; sync(); solve({ fresh: true }); } else start('cen'); }
 })();
