@@ -184,6 +184,204 @@ nav.tabs button[aria-selected=true]::before{color:#fff}
 nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
 @media(max-width:600px){nav.tabs{grid-template-columns:1fr 1fr;gap:6px;padding:10px}nav.tabs button{font-size:12px;padding:9px 8px;min-height:48px;border-left-width:5px}}
 </style>
+<style id="tl-css">
+
+
+.v3d-wrap{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:20px;align-items:start}
+@media(max-width:1100px){.v3d-wrap{grid-template-columns:minmax(0,1fr)}}
+.v3d-stage{position:relative;height:clamp(420px,64vh,720px);border:1px solid var(--line);border-radius:12px;background:#141923;overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,.18);touch-action:none;-webkit-user-select:none;user-select:none}
+.v3d-stage canvas{display:block;width:100%!important;height:100%!important;outline:none;touch-action:none}
+.v3d-hud-top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;gap:8px;flex-wrap:wrap;z-index:2}
+.v3d-badge{background:rgba(16,21,28,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;padding:7px 12px;border-radius:8px;font-size:13px;font-weight:bold;border:1px solid rgba(255,255,255,.15);pointer-events:auto}
+.v3d-panel{max-height:720px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:4px}
+@media(max-width:1100px){.v3d-panel{max-height:none;overflow-y:visible;padding-right:0}}
+
+
+
+
+/* Thẻ 6 bố cục giường: bộ bố trí. Các lớp .lp và .up giống trang unit-design */
+:root{--bldg:light-dark(#d7eaf7,#1c3349)}
+.up .presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.up .verdict{margin:10px 0 14px}
+.up .tag{font-size:13px;font-weight:bold;border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.up .tag.req{background:var(--redbg);color:var(--red)}.up .tag.typ{background:var(--bluebg);color:var(--blue)}
+.up .chk{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.up .chk li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;font-size:17px;padding:8px 10px;border-radius:6px;background:var(--paper);border-left:6px solid var(--line);margin:0}
+.up .chk li i{font-style:normal;font-weight:bold;font-size:20px;line-height:1.2}
+.up .chk li.ok{border-color:var(--ok)}.up .chk li.ok i{color:var(--ok)}
+.up .chk li.bad{border-color:var(--red);background:var(--redbg)}.up .chk li.bad i{color:var(--red)}
+.up .chk li.ref{border-color:var(--amber)}.up .chk li.ref i{color:var(--amber)}
+.up .chk li.inf{border-color:var(--blue)}.up .chk li.inf i{color:var(--blue)}
+.up .chk small{display:block;color:var(--mute);font-size:14px}
+.lp{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:'a c' 'r c' 'k c';grid-template-rows:auto auto 1fr;gap:24px;align-items:start}
+.lpA{grid-area:a}.lpR{grid-area:r}.lpC{grid-area:c}.lpK{grid-area:k}.lpT{margin-top:34px}.lpT h2.sub{margin-top:0}
+.lp h2.sub{margin-top:0}
+.lpBar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}.lpPl{display:flex;flex-wrap:wrap;gap:8px;margin-inline-start:auto}
+.lpBar .btn{font-size:16px;padding:8px 12px}.lp .btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lpStrip{min-height:66px;display:flex;align-items:center;margin:8px 0}.lpStrip p{margin:0;font-size:16px;color:var(--mute)}
+.lpFx,.lpOp,.lpH{touch-action:none}.lpFx{cursor:grab}.lpFx:active{cursor:grabbing}.lpOp{cursor:move}.lpH.x{cursor:ew-resize}.lpH.y{cursor:ns-resize}
+.lpH .k{fill:var(--red);stroke:var(--bg);stroke-width:8}.lpH:hover .k{fill:var(--blue)}
+.lpHead{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;margin-bottom:12px}.lpHead .verdict{flex:1 1 260px;margin:0}
+.lpCard{border:1px solid var(--line);border-left:6px solid var(--line);border-radius:8px;padding:12px 14px;font-size:17px;background:var(--bg)}.lpCard p{margin:4px 0 0;color:var(--mute);font-size:16px}
+.lpCard.add{border-left-color:var(--ok)}.lpCard.out{border-left-color:var(--amber);background:var(--amberbg)}.lpCard.bad{border-left-color:var(--red);background:var(--redbg)}.lpCard.out p{color:var(--ink)}
+.lpBtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.lpBtns .btn{font-size:16px;padding:8px 12px}.lpCard .tag{margin:0}
+.lpRow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 10px;align-items:start;border-top:1px solid var(--line);padding:9px 0;min-height:44px}
+.lpRow input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--red)}.ctl .lpRow label{display:block;font-weight:normal;margin:0;cursor:pointer}.lpRow small{display:block;font-size:14px;color:var(--mute)}
+@media(max-width:1100px){.lp{grid-template-columns:minmax(0,1fr);grid-template-areas:'a' 'r' 'c' 'k';grid-template-rows:none}}
+.upSc{display:flex;align-items:baseline;gap:8px;color:var(--mute)}
+.upFacts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 14px}.upFacts div{border-top:3px solid var(--ink);padding-top:6px}.upFacts span{display:block;font-size:15px;color:var(--mute)}.upFacts b{font-size:22px}
+.upAdv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px;margin-bottom:14px}.upAdv .tag{display:table;margin:0 0 6px;font-size:14px}.lpCard.cut{border-left-color:var(--blue)}
+@media(prefers-reduced-motion:reduce){#bpFig[aria-busy]::after{animation:none;width:100%}}
+.upView{margin:0 0 18px;max-width:760px}.upView button{font-size:17px;padding:10px 14px}
+.up .seg button[aria-pressed=true],.upView button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.up .seg button:hover,.upView button:hover{border-color:var(--ink)}
+.upWhoR{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:12px;font-size:17px}.upWhoR .seg button{flex:0 1 auto;padding:8px 14px}
+.lp .lpStrip{flex-wrap:wrap;gap:8px 14px;min-height:0;margin:10px 0}.lpStrip p{flex:1 1 260px}.lpStrip .btn{font-size:16px;padding:8px 12px}
+.lpA .legend{margin:4px 0 18px}
+.upTabs{margin-bottom:12px}.upTabs i{font-style:normal;display:inline-block;min-width:24px;padding:1px 6px;margin-left:4px;border-radius:999px;text-align:center;font-size:14px}.upTabs i.n{background:var(--amber);color:var(--bg)}.upTabs i.ok{color:var(--ok)}.upTabs button[aria-pressed=true] i.ok{color:inherit}
+.lp .chk.upList{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}.upFengN{margin:10px 0 0}
+.lpH{outline:none}.lpH:focus-visible .k,.lpH:focus-visible .kd{stroke:var(--blue);stroke-width:36}
+.lp:fullscreen{background:var(--bg);padding:16px 20px;overflow:auto;gap:16px 24px}.lp:fullscreen #bpFig{height:calc(100vh - 190px)}
+@media(max-width:600px){.lpA .lpBar{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding:2px 16px 6px;scrollbar-width:none}.lpA .lpBar .btn{flex:none}.upWhoR .seg button{padding:8px 10px}.lp .lpStrip .lpPl{margin:0}}
+.up .legend i:not(.sq):not(.ln){background:currentColor}.up .legend i.ln{width:24px;height:0;border:0;border-top:2px dashed;border-radius:0}.up .legend i.dot{border-top:4px dotted}.up .legend i.sq{border-radius:0}
+.up .seg button,.upView button{font-size:16px;min-height:44px}.up .btn{min-height:44px}.up .btn.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}.up .btn:disabled{opacity:.45;cursor:default}
+.up .sel{min-height:44px}.up input[type=range]{height:44px;accent-color:var(--red)}.up input[type=number]{min-height:44px;width:96px}.up .legend{font-size:16px}.up .ctl>label{font-size:17px}.up .ctl>label span{font-size:16px}
+.why{font-size:16px;color:var(--mute)}.up .big{color:var(--blue)}
+.up .legend i:not(.sq):not(.ln){width:14px;height:14px;border:0;border-radius:50%}.up .ctl .lpRow label{font-size:18px}
+
+/* Thẻ 2D thông minh và phối cảnh 3D */
+.bsHead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:0 0 14px}.bsHead p{margin:0;font-size:18px}
+.bsClock{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 10px;min-height:48px}.bsClock strong{font-size:30px;font-variant-numeric:tabular-nums;min-width:84px;color:var(--blue)}.bsClock>b{font-size:20px;min-width:120px}.bsRule{flex:1 1 320px;font-size:16px;color:var(--mute);display:grid;gap:2px;line-height:1.35;min-height:44px;align-content:center}.bsRule b{color:var(--ink);display:inline-block;min-width:44px}
+.lp #bsFig{height:560px;position:relative}#bsFig svg{width:100%;height:100%;display:block;touch-action:pan-y}.bsDv,.bsDv *{touch-action:none}.bsDv{cursor:grab;outline:none}.bsDv:focus-visible circle:nth-of-type(2){stroke:var(--red)}
+.bsBandW{margin:12px 0 4px}.bsBandW svg{width:100%;height:150px;display:block;border-radius:8px;background:var(--paper);cursor:ew-resize;touch-action:pan-y;overflow:hidden}#v3Band{height:74px}.bsBandW svg:focus-visible{outline:3px solid var(--blue);outline-offset:2px}.bsHours{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-top:4px;font-variant-numeric:tabular-nums}
+.bsChips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.bsChips button{font:bold 16px Arial,sans-serif;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:8px}.bsChips i{width:12px;height:12px;border-radius:50%}.bsChips small{font-weight:normal;font-size:14px;color:var(--mute)}.bsChips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.bsChips button[aria-pressed=true] small{color:inherit}
+.bsFace{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))}.bsFace button{padding:8px 4px!important}.bsMix{display:grid;grid-template-columns:auto minmax(0,1fr) 52px;gap:2px 10px;align-items:center;font-size:16px;margin-bottom:8px}.bsMix b{font-size:15px;text-align:right;font-variant-numeric:tabular-nums}.bsMix label{font-weight:normal}.up .panel input[type=range]{width:100%}
+.up .tog{display:flex;gap:10px;align-items:center;min-height:44px;font-size:17px;cursor:pointer}.up .tog input{width:22px;height:22px;accent-color:var(--red);flex:none}
+.bsTbl{width:100%;border-collapse:collapse;font-size:16px;min-width:760px}.bsTbl th,.bsTbl td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}.bsTbl th:nth-child(n+4),.bsTbl td:nth-child(n+4){text-align:right;font-variant-numeric:tabular-nums}.bsTbl tbody tr{cursor:pointer}.bsTbl tbody tr:hover{background:var(--paper)}.bsFix{margin-top:8px;display:block}.bsSrc{font-size:16px;line-height:1.6;padding-left:20px}.bsSrc a{color:var(--blue)}
+.v3d-stage{height:clamp(420px,70vh,760px);background:#0d1017}.v3Cam{margin-top:12px}.v3Cam .btn[aria-pressed=true],.up .btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.v3Cut{position:absolute;inset:0;pointer-events:none;z-index:2}.v3Cut[hidden]{display:none}.v3Cut i{position:absolute;top:0;bottom:0;left:var(--x,50%);width:4px;margin-left:-2px;background:#fff}.v3Cut i::after{content:"↔";position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:#fff;color:#14181f;font:bold 22px/44px Arial;text-align:center}.v3Cut span{position:absolute;bottom:14px;background:rgba(16,21,28,.85);color:#fff;font-size:15px;font-weight:bold;padding:7px 12px;border-radius:8px}.v3Cut .a{left:12px}.v3Cut .b{right:12px}
+.v3Fail{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:8px;color:#fff;padding:24px;font-size:17px}.v3Fail[hidden]{display:none}
+@media(max-width:600px){.lp #bsFig{height:400px}.bsClock strong{font-size:26px;min-width:74px}.bsBandW svg{height:120px}#v3Band{height:66px}.bsChips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-14px;padding:0 14px 4px}.bsChips button{flex:none}.v3d-stage{height:56vh;min-height:380px}.v3d-hud-top .v3d-badge{font-size:12px}}
+.v3Tags{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}.v3Tags[hidden]{display:none}.v3Tags svg{position:absolute;inset:0}.v3Tags span{position:absolute;background:rgba(16,21,28,.88);color:#fff;font:bold 14px/26px Arial,sans-serif;padding:0 9px;border-radius:13px;white-space:nowrap}@media(max-width:600px){.v3Tags span{font-size:12px;padding:0 7px}}
+.lp .bsBig svg{height:210px}.bsBandW{position:relative}.bsLn{position:absolute;left:8px;font:bold 13px/18px Arial,sans-serif;pointer-events:none;text-shadow:0 0 4px var(--bg)}.bsLn[style*='#fff']{text-shadow:0 0 4px #000}
+@media(max-width:600px){.lp .bsBig svg{height:210px}.bsShows{display:flex;overflow-x:auto;margin-inline:-14px;padding:3px 14px 6px}.bsShows button{flex:0 0 150px}.v3Shows{margin-inline:0;padding-inline:3px}}
+
+/* Thẻ phong cách và thẻ khái toán theo gói */
+#lk .lp{grid-template-areas:'a c';grid-template-rows:none}#lkBand{height:74px!important}.lkW{margin-top:26px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:30px;align-items:start}.lkW>*{grid-area:auto}.lkW h2.sub{margin-top:0}
+@media(max-width:1100px){#lk .lp{display:flex;flex-direction:column;align-items:stretch;gap:14px}#lk .lpA{display:contents}#lk .lpA>*{margin:0}#lk #lkFig{position:sticky;top:64px;z-index:3;flex:none}#lk .lpC{order:-1}#lk #lkFig{order:-2}.lkW{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#lk #lkFig{height:250px!important}.lkTabs{flex-wrap:nowrap!important;overflow-x:auto;margin-inline:-18px;padding-inline:18px}.lkTabs button{flex:none;white-space:nowrap}}
+#lk .lp #lkFig{height:560px;background:#1b2130;touch-action:auto}#lkFig svg,#lkKept svg,.lkSets svg,.ctN svg{display:block;width:100%;height:100%}#lkFig [data-g]{cursor:pointer}#lkFig [data-g]:hover{filter:brightness(1.08)}#lkFig .lkLit{pointer-events:none}
+.lkSets{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px;margin-bottom:26px}.lkSets button{position:relative;font:16px Arial,sans-serif;text-align:left;display:grid;gap:3px;align-content:start;padding:8px 8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);cursor:pointer}.lkSets svg{height:auto;aspect-ratio:3/2;border-radius:6px;margin-bottom:5px;pointer-events:none}.lkSets small{font-size:15px;color:var(--mute)}.lkM{font-size:15px}.lkSets u{position:absolute;top:14px;left:14px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:bold;text-decoration:none;border-radius:6px;padding:4px 8px}.lkSets button:hover{border-color:var(--ink)}.lkSets button[aria-pressed=true]{outline:3px solid var(--red);outline-offset:1px}
+.lkTabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}.lkTabs button{font:16px Arial,sans-serif;min-height:44px;padding:6px 11px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:7px}.lkTabs i{width:16px;height:16px;border-radius:4px;border:1px solid rgba(128,128,128,.5)}.lkTabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lkOpts{display:grid;gap:7px}.lkOpts button{font:16px Arial,sans-serif;text-align:left;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:52px;padding:6px 12px 6px 7px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);cursor:pointer}.lkOpts i{width:40px;height:40px;border-radius:7px;border:1px solid rgba(128,128,128,.4)}.lkOpts small{display:block;font-size:14px;color:var(--mute)}.lkOpts em{font-style:normal;font-size:15px;color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}.lkOpts button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.lkOpts button[aria-pressed=true] em{color:var(--ink);font-weight:bold}
+.lkMix{display:flex;height:44px;border-radius:8px;overflow:hidden;border:1px solid var(--line);margin-bottom:14px}.lkMix i{font:bold 14px/44px Arial,sans-serif;text-align:center;min-width:3px;overflow:hidden}.lkCap{margin:0 0 6px;font-weight:bold;font-size:17px}.lkCost{margin:12px 0 0;font-size:17px}.lkDot{display:inline-block;width:20px;height:20px;border-radius:5px;vertical-align:-4px;margin-right:8px;border:1px solid rgba(128,128,128,.5)}
+.lkPair{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px;align-items:center;border-top:1px solid var(--line);padding-top:16px;margin-top:16px}.lkPair[hidden]{display:none}.lkPair p{margin:0 0 6px}#lkKept svg{height:auto;aspect-ratio:3/2;border-radius:8px}#lkTbl th:nth-child(4),#lkTbl td:nth-child(4),#lkTbl th:nth-child(6),#lkTbl td:nth-child(6){text-align:right}#lkTbl th:nth-child(5),#lkTbl td:nth-child(5){text-align:left}#lkTbl tbody tr{cursor:default}#lk .lpC{max-height:none}
+@media(max-width:600px){.lkSets{display:flex;overflow-x:auto;margin-inline:-14px;padding:3px 14px 8px}.lkSets button{flex:0 0 210px}.lkPair{grid-template-columns:minmax(0,1fr)}}
+.ctTop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,430px);gap:26px;align-items:center}.ctSet .ctl:last-child{margin:0}.ctSum small{display:block;font-size:17px;color:var(--mute)}.ctSum strong{display:block;font-size:clamp(38px,6vw,64px);line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.ctSum span{font-size:18px;color:var(--mute)}.ctBig dl{display:flex;flex-wrap:wrap;gap:14px 34px;margin:20px 0 0}.ctBig dt{font-size:16px;color:var(--mute)}.ctBig dd{margin:0;font-size:20px;font-weight:bold;font-variant-numeric:tabular-nums}
+.ctFit .row{flex-wrap:wrap}.ctFit input{flex:1 1 110px;width:auto!important}.ctSay{min-height:28px;margin:12px 0 8px;font-size:17px;font-weight:bold}
+.ctBar{display:flex;height:52px;border-radius:10px;overflow:hidden;gap:2px}.ctBar button{border:0;color:#fff;font:bold 15px Arial,sans-serif;cursor:pointer;min-width:4px;padding:0;overflow:hidden}.ctBar button:hover{filter:brightness(1.15)}.ctBar button:focus-visible{outline-offset:-4px;outline-color:#fff}
+.ctPacks{border-top:1px solid var(--line)}.ctP{border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 18px;align-items:center;scroll-margin-top:70px}.ctH{font:17px Arial,sans-serif;color:var(--ink);background:none;border:0;cursor:pointer;text-align:left;display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;min-height:76px}.ctH i{font:bold 16px/46px Arial,sans-serif;width:46px;height:46px;border-radius:9px;background:var(--c);color:#fff;text-align:center}.ctH b{font-size:19px}.ctH small{display:block;font-size:16px;color:var(--mute)}.ctH em{font-style:normal;font-weight:bold;font-size:20px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.ctH em small{font-weight:normal;font-size:15px}.ctH:hover b{text-decoration:underline;text-underline-offset:3px}.ctH[aria-expanded=true] b::after{content:" −"}.ctH[aria-expanded=false] b::after{content:" +"}
+.ctT{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:520px}.ctT .seg{flex-wrap:nowrap}.ctT .seg button{white-space:nowrap}.ctT .sel{width:auto}.ctJ{flex:0 0 100%;text-align:right;font-size:15px}.ctJ.ref,.ctQ td.ref{color:var(--red)}.ctJ.ok,.ctQ td.ok{color:var(--ok)}.ctP.later .ctH,.ctP.have .ctH{opacity:.6}
+.ctB{grid-column:1/-1;padding:4px 0 24px}.ctB table{width:100%;min-width:980px;border-collapse:collapse;font-size:16px}.ctB th,.ctB td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.ctB thead th{font-size:15px;vertical-align:bottom}.ctB .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.ctB td>small,.ctCk small{display:block;font-size:14px;color:var(--mute);white-space:normal}.ctCk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;cursor:pointer;min-width:260px}.ctCk input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--red)}.ctB input[type=number]{width:112px;padding:7px 8px;min-height:44px}.ctB td:nth-child(3) input{width:88px}.ctB input[type=text]{font:16px Arial,sans-serif;width:100%;min-height:44px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}.ctB input.ed{border-color:var(--amber);background:var(--amberbg)}.ctB tr.off td{opacity:.45}.ctB .scroll{margin-bottom:12px}
+.ctN{display:grid;grid-template-columns:1fr 1fr 300px;gap:24px;margin-top:20px;align-items:start}.ctN h4{margin:0 0 8px;font-size:17px}.ctN ul{margin:0;padding:0;list-style:none;font-size:16px;display:grid;gap:7px}.ctN li{padding-left:28px;position:relative}.ctN li::before{position:absolute;left:0;font-weight:bold}.ctOk li::before{content:"✓";color:var(--ok)}.ctAsk li::before{content:"?";color:var(--blue);left:4px}.ctN figure{margin:0}.ctN svg{height:auto;aspect-ratio:3/2;border-radius:8px}.ctN figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.ctEnd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,430px);gap:26px;margin-top:26px;align-items:start}.ctFoot{width:100%;border-collapse:collapse;font-size:18px}.ctFoot th{text-align:left;font-weight:normal;background:none}.ctFoot th,.ctFoot td{padding:11px 0;border:0;border-bottom:1px solid var(--line)}.ctFoot td{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.ctFoot .all th,.ctFoot .all td{font-weight:bold;font-size:22px;border:0;border-top:3px solid var(--ink)}.ctPct .ctl{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.ctPct .ctl>label{margin:0}.ctAct{margin-top:22px}
+.ctG{min-width:760px;padding-top:30px;position:relative}.ctG .ax{position:absolute;left:260px;right:70px;top:0;bottom:0}.ctG .ax span{position:absolute;top:0;bottom:0;border-left:1px solid var(--line);padding-left:6px;font-size:14px;color:var(--mute);white-space:nowrap}.ctG .r{display:grid;grid-template-columns:260px minmax(0,1fr);padding-right:70px;align-items:center;min-height:36px;position:relative}.ctG .r b{font-weight:normal;font-size:16px}.ctG .r>div{position:relative;height:24px}.ctG .r i{position:absolute;top:0;bottom:0;border-radius:5px;min-width:6px}.ctG .r i.soft{opacity:.55}.ctG .r em{position:absolute;font-style:normal;font-size:14px;line-height:24px;padding-left:7px;white-space:nowrap;background:linear-gradient(var(--bg),var(--bg)) content-box}
+.ctPay{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}.ctPay li{border-top:5px solid var(--blue);padding:12px 16px 0 0;display:grid;gap:2px;align-content:start}.ctPay li:nth-child(n+4){border-color:var(--ok)}.ctPay b{color:var(--mute);font-size:16px}.ctPay strong{font-size:22px;font-variant-numeric:tabular-nums}.ctPay span{font-size:17px}.ctPay small{font-size:15px;color:var(--mute)}
+.ctQ{min-width:640px!important}.ctQ th:nth-child(2),.ctQ td:nth-child(2),.ctQ th:nth-child(3),.ctQ td:nth-child(3){text-align:right}.ctQ th:nth-child(4),.ctQ td:nth-child(4){text-align:left!important}.ctQ tbody tr{cursor:default!important}.ctSrc{columns:3 220px;font-size:16px;line-height:1.8;padding-left:20px}.ctSrc a,.ctB a{color:var(--blue)}#estimate .scroll,#aiconcept .scroll{overflow-x:auto}
+@media(max-width:1000px){.ctTop,.ctEnd{grid-template-columns:minmax(0,1fr)}.ctP{grid-template-columns:minmax(0,1fr)}.ctT{justify-content:flex-start;max-width:none;padding:0 0 14px 60px}.ctJ{text-align:left}.ctN{grid-template-columns:1fr 1fr}.ctPay{grid-template-columns:minmax(0,1fr);gap:16px}.ctPay li{border-top:0;border-left:5px solid var(--blue);padding:0 0 0 14px}}
+@media(max-width:600px){.ctT{padding-left:0}.ctT .seg{width:100%}.ctT .sel{width:100%}.ctH{grid-template-columns:40px minmax(0,1fr) auto;gap:10px}.ctH i{width:40px;height:40px;line-height:40px}.ctH b{font-size:18px}.ctH small{font-size:15px}.ctH em{font-size:18px}.ctN{grid-template-columns:minmax(0,1fr)}.ctG .r{grid-template-columns:190px minmax(0,1fr)}.ctG .ax{left:190px}.ctG{min-width:660px}}
+@media print{nav.tabs,header,footer,.toTop,.apc-bar,section.tab:not(#estimate),#estimate .ctSet,#estimate .ctT,#estimate .ctAct,#estimate .bsHead button,#estimate .ctPct,#estimate .ctB button,#estimate .ctN figure,#ctQ,#ctQs{display:none!important}section#estimate{display:block!important}.ctP{break-inside:avoid-page;display:block}.ctB table{min-width:0;font-size:11px}.ctB input{border:0!important;background:none!important;padding:0!important;min-height:0!important;font-size:11px!important}#estimate .scroll{overflow:visible}}
+@media(max-width:600px){#lk .bsShows{padding-inline:3px}}
+/* Danh sách cửa và các thẻ rèm */
+.cwBar{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:16px 0 14px;border-bottom:1px solid var(--line)}.cwBar[hidden]{display:none}.cwTabs{display:flex;gap:8px;flex-wrap:wrap}.cwTabs button{font:16px Arial,sans-serif;display:flex;gap:10px;align-items:center;text-align:left;min-height:58px;padding:5px 14px 5px 5px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);cursor:pointer}.cwTabs svg{width:54px;height:48px;border-radius:6px;flex:none;pointer-events:none}.cwTabs small{display:block;color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}.cwTabs button:hover{border-color:var(--ink)}.cwTabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.cwTabs button[aria-pressed=true] small{color:inherit}.cwTabs .add{padding:5px 16px;border-style:dashed;background:none}
+.cwAct{margin:0!important;align-items:center}.cwAct input{font:16px Arial,sans-serif;min-height:44px;width:200px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.lp #cwFig{height:clamp(400px,62vh,620px);touch-action:auto}#cwSvg{touch-action:pan-y}#cwSvg .lpH{cursor:ew-resize;touch-action:none;outline:none}#cwSvg .lpH.y{cursor:ns-resize}.cwK{fill:var(--red);stroke:var(--bg);stroke-width:3}.lpH:hover .cwK,.lpH:focus-visible .cwK{fill:var(--blue);r:13px}
+.cwOpen{margin:14px 0 6px;max-width:620px}.cwOpen input{width:100%}.cwFacts{margin:12px 0 0}.cwFacts b{font-variant-numeric:tabular-nums}#cw .lpC,#lk .lpC{max-height:none}
+.cwDuo{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px 40px;align-items:start;margin-top:30px}.cwDuo svg{display:block;width:100%;height:auto}.cwDuo h2.sub{margin-top:0}
+.csGrid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!important;margin-top:18px}.csGrid svg{aspect-ratio:1.3}#csF{flex-wrap:wrap}
+#cwBand{height:150px!important}#v3A .v3d-panel{padding-right:18px}.lkCost+.lpBtns{margin-top:10px}.v3d-panel{max-height:none!important}.bsNow{grid-template-columns:repeat(5,minmax(0,1fr))!important;margin-top:14px}
+.cwPlan{list-style:none;margin:0;padding:0;font-size:17px}.cwPlan li{display:grid;grid-template-columns:70px minmax(0,1fr);padding:10px 0;border-bottom:1px solid var(--line)}.cwPlan b{font-variant-numeric:tabular-nums;color:var(--blue)}
+.cwHeat{display:grid;grid-template-columns:auto minmax(60px,1fr) auto;gap:12px 14px;align-items:center;font-size:17px}.cwHeat i{height:30px;background:var(--paper);border-radius:6px;overflow:hidden}.cwHeat em{display:block;height:100%}.cwHeat b{font-variant-numeric:tabular-nums}.cwSave{margin:16px 0 0;font-size:18px}
+.lkMix{display:none}.cwN{grid-template-columns:1fr 1fr!important}#ctWin td:nth-child(4),#ctWin th:nth-child(4),#ctWin td:nth-child(5),#ctWin th:nth-child(5){text-align:right}#ctWin th label{font-weight:bold}
+.cwSteps strong{font-size:19px!important}.cwSteps b{color:var(--blue)!important}
+.dsWrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start;margin-bottom:12px}.dsWrap svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg)}.dsWrap table th{width:38%}
+@media(max-width:1000px){.cwDuo,.dsWrap{grid-template-columns:minmax(0,1fr)}.bsNow{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:600px){.cwBar{gap:10px}.cwTabs{flex-wrap:nowrap;overflow-x:auto;margin-inline:-14px;padding:0 14px 4px;max-width:none;width:calc(100% + 28px)}.cwTabs button{flex:none}.cwAct input{flex:1 1 100%;width:auto}.lp #cwFig{height:360px}.csGrid{flex-wrap:nowrap}.csGrid button{flex:0 0 240px!important}#csF button{flex:1 1 40%}.cwN{grid-template-columns:minmax(0,1fr)!important}#cwBand{height:110px!important}.cwHeat{grid-template-columns:minmax(0,1fr) auto}.cwHeat i{grid-column:1/-1;grid-row:auto;order:0}.cwHeat span{grid-column:1/-1}.cwHeat i{grid-column:1}}
+@media print{.cwBar{display:none!important}}
+
+@media(max-width:560px){.cwFacts,#v3Now,#hwFacts{grid-template-columns:1fr 1fr!important}}
+
+/* Danh sách phòng và các thẻ sàn */
+.cwTabs img{width:54px;height:48px;border-radius:6px;flex:none;object-fit:contain;background:var(--bg)}.lkSets img{display:block;width:100%;height:auto;border-radius:6px;margin-bottom:5px}
+.lp #fwFig{height:clamp(420px,66vh,660px);touch-action:auto}#fwFig canvas,#lkFig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#fwSvg{touch-action:pan-y}#fwSvg .lpH{cursor:ew-resize;touch-action:none;outline:none}#fwSvg .lpH.y{cursor:ns-resize}#fwSvg .lpH.xy{cursor:move}#lkFig canvas{cursor:pointer}
+.lpA .fwBar{align-items:center;margin:10px 0;padding:0;flex-wrap:wrap}.fwTwo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.upFacts b small{display:block;font-size:14px;font-weight:normal;color:var(--mute)}#fw .lpC{max-height:none}
+.fwPats{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))!important}.fwPatW{margin-top:30px}.fwPats img{background:var(--bg)}
+.fwCut{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:18px}.fwCut li{margin:0;font-size:16px}.fwCut svg{display:block;width:96px;height:96px;margin-bottom:6px}.fwCut b,.fwCut span{display:block}.fwCut span{color:var(--mute);font-variant-numeric:tabular-nums}
+#csGrid .cwB i{height:9px;background:var(--line);border-radius:5px;overflow:hidden;align-self:center}#csGrid .cwB em{display:block;height:100%;background:var(--blue)}#csGrid .cwB b{text-align:right}#csGrid .cwB{gap:10px;display:grid;grid-template-columns:100px minmax(0,1fr) 66px;font-size:15px;margin:2px 0}#csGrid{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))!important}
+.fwCol{flex-direction:column}.fwCol button{text-align:left}
+.fwRk{display:grid;grid-template-columns:160px minmax(60px,1fr) 74px 130px;gap:12px;align-items:center;font-size:16px;padding:6px 8px;border-radius:6px}.fwRk i{height:16px;background:var(--line);border-radius:8px;overflow:hidden}.fwRk em{display:block;height:100%}.fwRk b{text-align:right;font-variant-numeric:tabular-nums}.fwRk small{font-size:15px;color:var(--mute)}.fwRk.on{background:var(--paper);box-shadow:inset 4px 0 0 var(--red)}.fwRk.on span{font-weight:bold}
+#dsPlan svg,#dsSec svg{border:1px solid var(--line);border-radius:8px;background:var(--bg);display:block;width:100%;height:auto}#dsSec{overflow-x:auto}#dsSec svg{min-width:760px;max-width:1000px}#dsTbl{margin:0}.fwNb{max-width:420px;margin-top:14px}#dsLv td:nth-child(3),#dsLv th:nth-child(3){text-align:right}
+#inG{overflow-x:auto}#inG svg{display:block;width:100%;min-width:860px;height:auto}.inSet{display:flex;flex-wrap:wrap;gap:10px 40px;align-items:end;margin-bottom:16px}.inSet .ctl{margin:0;min-width:220px}.inSet input[type=date]{font:16px Arial,sans-serif;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}#inEnd{font-size:20px;margin:0}
+.inSteps{list-style:none;margin:0 0 20px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:22px 18px}.inSteps li{border-top:5px solid var(--blue);padding-top:10px;margin:0;display:grid;gap:2px;align-content:start}.inSteps b{color:var(--blue);font-variant-numeric:tabular-nums}.inSteps small{font-size:16px;color:var(--mute)}
+@media(max-width:600px){.lp #fwFig{height:400px}#csGrid button{flex:0 0 280px!important}.fwPats button{flex:0 0 180px!important}.fwRk{grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px}.fwRk i{grid-column:1/-1;grid-row:2}}
+@media(max-width:560px){#v3Now,#inUse,#fwFacts{grid-template-columns:1fr 1fr!important}}
+
+/* Terrazzo, mosaic */
+.tzW{font-style:normal;font-size:14px;color:var(--mute);display:block}.tzTm{font-size:22px;font-variant-numeric:tabular-nums;min-width:66px}
+#fwSvg .lpH.x{cursor:ew-resize}.csGrid img,.lkSets img{background:var(--line)}.lkSets img{aspect-ratio:3/2;object-fit:cover}
+.lkOpts img{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none}#lkWet[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.mxG{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,470px);gap:26px;align-items:start}#mxCv{display:block;width:100%;max-width:640px;aspect-ratio:1;border-radius:10px;touch-action:pan-y;cursor:grab}#mxZoom{margin-top:10px;max-width:640px}.mxGr{margin-top:14px;max-width:640px}.mxG input[type=range],.ctl>input[type=range]{width:100%;height:44px}
+.mxSw{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}.mxSw button{border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:4px;cursor:pointer;font:14px/1.2 Arial,sans-serif;min-height:62px}.mxSw i{display:block;height:28px;border-radius:5px;background:var(--c);margin-bottom:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}.mxSw button[aria-pressed=true]{outline:3px solid var(--red);outline-offset:-1px}
+.mxOwn{display:flex!important;justify-content:flex-start!important;gap:10px;margin-top:10px;font-weight:normal!important}.mxOwn input{width:64px;height:44px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.mxR{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(0,1fr) auto;gap:6px 8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.mxR i{width:40px;height:40px;border-radius:50% 42% 48% 40%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}.mxR input{grid-column:1/4}.mxR b{text-align:right;min-width:50px;font-variant-numeric:tabular-nums}.mxR .btn{grid-column:4;grid-row:1}.mxR .sel{padding:8px 6px;min-height:44px}
+.mxAct input,#moTx{font:16px Arial,sans-serif;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);flex:1 1 220px;max-width:460px;width:100%}.mxAct{margin:0 0 12px}
+.mxRecs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px;margin:0 0 18px}.mxRecs>.why{grid-column:1/-1}.mxRecs>div{display:grid;gap:6px}.mxRecs [data-u]{border:0;background:none;padding:0;text-align:left;color:var(--ink);font:16px Arial,sans-serif;cursor:pointer}.mxRecs img{width:100%;height:auto;border-radius:8px;display:block;margin-bottom:5px}
+#moFig{background:var(--paper);border-radius:8px}#moCv{display:block;margin:0 auto;max-width:100%}.moTool{margin-top:12px;display:flex!important;flex-wrap:wrap}.moCol{margin:12px 0 8px;grid-template-columns:repeat(auto-fill,minmax(66px,1fr))}.moCol button{min-height:58px}.moUp{display:flex!important;align-items:center;justify-content:center!important;width:100%;position:relative;min-height:48px;font-size:16px!important;cursor:pointer}.moUp input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}.moUp:focus-within{outline:3px solid #e0782a}
+#moFarW{height:210px;display:grid;place-items:center;overflow:hidden;background:var(--paper);border-radius:8px}.moIn img{width:100%;height:auto;border-radius:10px;display:block}
+.tzBand #cwBand{height:74px}.v3d-panel .chk{margin-bottom:0}
+#dsSec svg{min-width:720px}
+.inGr{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}.inGr li{margin:0}.inGr img{display:block;width:100%;height:auto;border-radius:8px;margin-bottom:6px}.inGr b,.inGr small{display:block}.inGr small{font-size:16px;color:var(--mute)}
+.drPick{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-bottom:22px}.drPick button{border:2px solid transparent;border-radius:10px;background:none;color:var(--ink);padding:4px;text-align:left;font:16px/1.3 Arial,sans-serif;cursor:pointer}.drPick button[aria-pressed=true]{border-color:var(--red);background:var(--paper)}.drI{position:relative;display:block;margin-bottom:6px;aspect-ratio:120/74;overflow:hidden;border-radius:7px}.drI img{width:100%;height:100%;object-fit:cover;display:block}.drI svg{position:absolute;inset:0;width:100%;height:100%}
+.drG{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:28px;align-items:start}.drG .tog{font-size:16px;min-height:44px;align-items:center}#drHint{margin:12px 0 0;font-weight:bold}.drOut article{border-top:1px solid var(--line);padding:16px 0}.drOut .top{border-top:5px solid var(--red)}.drOut h3{font-size:20px;display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-between}.drOut h3 em{font-style:normal;font-size:16px;color:var(--mute);font-weight:normal}.drOut dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px 22px;margin:10px 0 0}.drOut dt{color:var(--mute);font-size:15px}.drOut dd{margin:2px 0 0}
+#lcG{overflow-x:auto}#lcG svg{display:block;width:100%;min-width:640px;height:auto}.lcD{grid-template-columns:minmax(0,2fr) minmax(0,1fr)!important}.lcPick{margin-bottom:16px}
+.rcG{display:flex;min-height:84px;border-radius:10px;overflow:hidden;margin-bottom:12px}.rcG div{padding:10px 8px;overflow:hidden;min-width:54px}.rcG b,.rcG span{display:block}.rcG span{font-size:15px;line-height:1.25}
+.guide-tabs button,.filter-bar button{font-size:16px!important;min-height:44px!important}.pat-body p,.card p,.card li{font-size:16px!important}
+@media(max-width:900px){.mxG,.drG,.lcD{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:600px){.drPick{grid-template-columns:1fr 1fr}.inGr{grid-template-columns:1fr 1fr}.rcG{flex-direction:column}.rcG div{flex:none!important}#moFarW{height:180px}#mxFacts,#moFacts{grid-template-columns:1fr 1fr!important}}
+.up [hidden],.up[hidden]{display:none!important}.up .seg:not(.bsFace){display:flex;flex-wrap:wrap}.up .seg:not(.bsFace) button{flex:1 1 auto}.up .upView{max-width:none}.up .upView button{flex:0 0 auto!important;padding:8px 16px}
+#mxT,#moT{min-width:0!important}#mxT .n,#moT .n,#ctWin .n{text-align:right!important}#ctWin td:nth-child(4),#ctWin th:nth-child(4){text-align:left!important}
+.tzBand svg#cwBand{height:74px!important}.drPick button{display:flex;flex-direction:column;justify-content:flex-start}.lcPick{margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important;flex-wrap:wrap!important;overflow:visible!important}
+@media(max-width:600px){#mxT th,#mxT td,#moT th,#moT td{padding:8px 6px;white-space:normal}}
+
+/* Gym, yoga */
+.gyM{display:block;background:var(--bg);border-radius:6px;padding:2px;width:54px;height:48px;flex:none}.gyM svg{width:100%;height:100%;display:block}.gyM,.gyP{color:var(--ink);font-style:normal}.gyP{display:block;aspect-ratio:230/190;margin-bottom:6px}.gyP svg{display:block;width:100%;height:100%}
+.lp #fwFig{height:clamp(460px,76vh,780px)}#fwSvg{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-select:none;touch-action:pan-y}#fwSvg .gyI{cursor:move;outline:none;touch-action:none}#fwSvg .gyI:focus-visible rect:last-child{stroke:#e0782a;stroke-width:3;vector-effect:non-scaling-stroke}
+#fwSelN{font-size:17px;margin-right:6px}.gyPal{max-height:430px;overflow:auto;margin:6px 0 10px;padding-right:4px}.gyPal h3{font-size:16px;margin:12px 0 6px;color:var(--mute)}.gyPal button{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;width:100%;min-height:58px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:16px/1.25 Arial,sans-serif;text-align:left;cursor:pointer;padding:3px 4px}.gyPal button:hover{background:var(--paper)}.gyPal svg{width:52px;height:52px}
+.gyGo{grid-template-columns:repeat(auto-fill,minmax(215px,1fr))!important}.gyGo button{align-content:start}
+.gyC{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr);gap:28px;align-items:start}.gyC .ctl{margin-bottom:10px}
+#cdFig,#maFig{height:clamp(420px,70vh,720px)}#cdFig svg,#cdFig canvas,#maFig svg{position:absolute;inset:0;width:100%;height:100%}#cdFig canvas{pointer-events:none}.bsBandW #cdB{display:block;width:100%;height:78px;border-radius:8px;cursor:ew-resize;touch-action:none}.gySp{font-size:16px;display:flex;align-items:center;gap:8px;margin-left:auto}.gySp .sel{width:auto;min-height:44px}
+.gyF2{grid-template-columns:1fr 1fr!important}.gyU{display:grid;grid-template-columns:210px minmax(60px,1fr) 74px 120px;gap:12px;align-items:center;padding:6px 0;font-size:16px}.gyU i{height:16px;background:var(--line);border-radius:8px;overflow:hidden}.gyU em{display:block;height:100%}.gyU b{text-align:right;font-variant-numeric:tabular-nums}.gyU small{font-size:15px;color:var(--mute)}
+.gyBig{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))!important}.gySc{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}.gySc figure,.gyPair figure{margin:0}.gySc img,.gyPair img{display:block;width:100%;height:auto;aspect-ratio:3/2;border-radius:8px;background:var(--line)}.gySc b,.gySc small{display:block}.gySc small{font-size:16px;color:var(--mute)}.gySc figcaption{margin-top:6px}.gyPair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0 8px}
+.gyL{display:grid;gap:10px}.gyL button{border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);text-align:left;padding:12px 14px;cursor:pointer;font:16px/1.35 Arial,sans-serif;display:grid;gap:5px}.gyL button[aria-pressed=true]{border-color:var(--red);background:var(--paper)}.gyL small{color:var(--mute);font-size:15px}.noBar{position:relative;height:14px;background:var(--line);border-radius:7px;display:block}.noBar em{display:block;height:100%;border-radius:7px}.noBar s{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}
+#noBu svg,#dsBu svg,#dsMir svg{display:block;width:100%;max-width:820px;height:auto}#noP svg{display:block;width:100%;height:auto}.upFacts em{font-style:normal}.gyG{color:var(--ok)}.gyR{color:var(--red)}#aiG svg,#bzG svg{display:block;width:100%;height:auto}
+.gyCare{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px 28px}.gyCare>div{border-top:4px solid var(--blue);padding-top:10px}.gyCare h3{font-size:18px}
+#dsTbl{min-width:0!important}.dsWrap .scroll{max-height:760px;overflow:auto;margin:0}#dsTbl .n,#ctWin .n{text-align:right!important}#dsTbl td:nth-child(3){text-align:right}.up .chk small{line-height:1.45}
+@media(max-width:900px){.gyC{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.lp #fwFig,#cdFig,#maFig{height:470px}.gyGo button{flex:0 0 215px!important}.gyBig button{flex:0 0 270px!important}.gyU{grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px}.gyU i{grid-column:1/-1;grid-row:2}.gyPal{max-height:330px}.gySc{grid-template-columns:1fr}#dsTbl th,#dsTbl td{padding:8px 5px}.gySp{margin-left:0}#aiG,#bzG{overflow-x:auto}#aiG svg,#bzG svg{min-width:620px}#aiF,#bzF,#v3Now,#dsF{grid-template-columns:1fr 1fr!important}}
+
+/* Tiles and stone */
+#fwCv{position:absolute;inset:0;width:100%;height:100%}#fwSvg{position:absolute;inset:0}#fwSvg .tlO{cursor:move;outline:none;touch-action:none}#fwSvg .tlO:focus-visible rect:last-child{stroke:#e0782a;stroke-width:3}#fwSvg .tlSp{cursor:grab;touch-action:none;outline:none}#fwSvg .tlSp:focus-visible circle:nth-of-type(2){stroke:var(--blue)}
+#fwSel label{display:flex;align-items:center;gap:6px;font-size:16px}#fwSel input{width:86px}#fwAdd .btn::before{content:"+ "}
+.tlGo{grid-template-columns:repeat(4,minmax(0,1fr))!important}.lkSets img{display:block;width:100%;height:auto;border-radius:6px;margin-bottom:6px;background:var(--line);object-fit:contain}.tlGo img{aspect-ratio:4/3;background:var(--bg)}.gyBig img{aspect-ratio:3/2}
+.up>h2:not(.sub),.gyC h2:not(.sub){margin-bottom:16px}.cwTabs img{object-fit:contain}
+.tlWall{display:block;width:100%;height:auto;max-height:640px;object-fit:contain;border-radius:8px}.tlPickW canvas{display:block;width:100%;max-width:330px;cursor:grab;touch-action:none;border-radius:8px}.tlSeeds{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}.tlSeeds button{padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:pointer;background:none;min-height:44px}.tlSeeds img{display:block;width:100%;aspect-ratio:5/8;object-fit:cover}.tlSeeds button[aria-pressed=true]{outline:3px solid var(--red);outline-offset:1px}
+#slF{margin-top:20px}.tlPlay{align-items:center}.tlPlay input{flex:1 1 200px}.tlPlay b{min-width:190px;font-size:17px}
+.tlFx{grid-template-columns:repeat(3,minmax(0,1fr))}.tlFx b{font-size:18px}.tlFx .gyG,.tlFx .gyR{font-weight:bold}#fxS svg,#dsSec svg,#fxP svg,#stP svg,#lfG svg,#dsPlan svg{display:block;width:100%;height:auto}#fxS svg,#dsSec svg{max-width:900px}#fxB{display:block;width:100%;border-radius:8px}.tlCov{font-size:18px}.tlCov strong{display:block;font-size:44px;line-height:1.1}
+.tlCut{display:flex;flex-wrap:wrap;gap:18px 22px;align-items:flex-end}.tlCut figure{margin:0}.tlCut figcaption{font-size:16px;margin-top:4px}.tlQ{display:flex;flex-wrap:wrap;gap:10px}.tlQ input{width:104px}.lfI{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;max-width:760px}#dsTbl i{display:inline-block;width:18px;height:18px;border-radius:4px;vertical-align:-3px;margin-right:8px}
+@media(max-width:900px){.tlGo{grid-template-columns:1fr 1fr!important}.tlFx{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.tlGo button{flex:0 0 230px!important}.tlFx{grid-template-columns:minmax(0,1fr)}.tlSeeds{grid-template-columns:repeat(4,1fr)}.lfI{grid-template-columns:1fr}#fxS,#dsSec,#lfG{overflow-x:auto}#fxS svg,#dsSec svg,#lfG svg{min-width:640px}#slF,#fxF,#qaF,#stF{grid-template-columns:1fr 1fr!important}.tlPlay{flex-wrap:wrap!important}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>window.__apcH0=location.hash</script>
 <link rel="stylesheet" href="../apc.css">
 </head>
@@ -192,124 +390,69 @@ nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
 <header>
  <div class="wrap">
   <h1>Tiles &amp; Stone Cladding Explorer</h1>
-  <p>Công cụ thiết kế, tra cứu mẫu gạch/đá, định vị điểm mốc Setting Point, quy trình sản xuất – cấu tạo – vận chuyển – lưu kho – lắp đặt – bảo trì, bản vẽ kỹ thuật và khái toán (hỗ trợ quy đổi <b>m²</b> &amp; <b>cm²</b>): phân loại gạch nội thất (Indoor), gạch ngoài trời chịu thời tiết &amp; hồ bơi (Outdoor R11), ốp tường phòng đặc biệt (WC, Bếp, Sảnh, Mặt tiền) cùng tiêu chuẩn ISO 13007 / TCVN 7899.</p>
+  <p>Chia gạch sàn và tường, ghép vân đá, tính móc và keo, xem 3D, rồi lấy bản cắt DXF, lịch thi công và khái toán.</p>
   <div class="chips">
-   <span class="chip">Đơn vị m² &amp; cm² (1 m² = 10,000 cm²)</span>
-   <span class="chip">Sản xuất · Cấu tạo · Vận chuyển · Lưu kho</span>
-   <span class="chip">Lắp đặt &amp; Bảo trì Bảo dưỡng</span>
-   <span class="chip">Mẫu Gạch Nội thất, Sân vườn, Hồ bơi &amp; Đá</span>
-   <span class="chip">Khái toán Sàn &amp; Ốp tường 2026</span>
+   <span class="chip">12 vật liệu, 20 bộ phối</span>
+   <span class="chip">Tự chọn điểm bắt đầu</span>
+   <span class="chip">Bookmatch trên phiến đá</span>
+   <span class="chip">Bản cắt DXF</span>
+   <span class="chip">Chi phí 30 năm</span>
   </div>
  </div>
 </header>
 
 <nav class="tabs" role="tablist" aria-label="Các phân mục thiết kế gạch và ốp đá">
- <button role="tab" data-tab="selector" aria-selected="true">Mặt bằng &amp; Setting Point</button>
- <button role="tab" data-tab="wallclad" aria-selected="false">Ốp tường Phòng đặc biệt</button>
- <button role="tab" data-tab="gallery" aria-selected="false">Mẫu Gạch &amp; Đá Ốp lát</button>
- <button role="tab" data-tab="lifecycle" aria-selected="false">SX · Cấu tạo · Lưu kho · Bảo trì</button>
- <button role="tab" data-tab="install" aria-selected="false">Thi công &amp; Lắp đặt</button>
- <button role="tab" data-tab="drawings" aria-selected="false">Sơ đồ &amp; Bản vẽ CAD</button>
- <button role="tab" data-tab="estimate" aria-selected="false">Khái toán (m² / cm²)</button>
- <button role="tab" data-tab="catalog" aria-selected="false">Bảng Thông số &amp; Quiz</button>
+ <button role="tab" data-tab="selector" aria-selected="true">Chia gạch sàn</button>
+ <button role="tab" data-tab="wallclad" aria-selected="false">Chia gạch tường, mặt tiền</button>
+ <button role="tab" data-tab="slab" aria-selected="false">Ghép vân đá, bookmatch</button>
+ <button role="tab" data-tab="gallery" aria-selected="false">Bộ sưu tập trên mảng của bạn</button>
+ <button role="tab" data-tab="view3d" aria-selected="false">3D, xem ốp dần</button>
+ <button role="tab" data-tab="fixing" aria-selected="false">Keo, móc hay khung treo</button>
+ <button role="tab" data-tab="drawings" aria-selected="false">Bản cắt, bản định vị</button>
+ <button role="tab" data-tab="install" aria-selected="false">Lịch và các bước thi công</button>
+ <button role="tab" data-tab="lifecycle" aria-selected="false">Nhận hàng, lưu kho, bảo trì</button>
+ <button role="tab" data-tab="doctor" aria-selected="false">Chẩn đoán bong, ố, nứt</button>
+ <button role="tab" data-tab="estimate" aria-selected="false">Khái toán, chi phí 30 năm</button>
+ <button role="tab" data-tab="catalog" aria-selected="false">Bảng thông số, trắc nghiệm</button>
 </nav>
 
 <main class="wrap">
-<!-- TAB 1: FLOOR & SETTING POINT PLANNER -->
+<div class="up cwBar" id="cwBar"><div class="cwTabs" id="cwTabs" role="group" aria-label="Các mảng ốp lát"></div><div class="lpBtns cwAct"><input type="text" id="cwName" maxlength="40" aria-label="Tên mảng đang chọn"><button type="button" class="btn" id="cwCopy">Nhân đôi</button><button type="button" class="btn" id="cwDel">Xóa mảng</button></div></div>
 <section class="tab on" id="selector" role="tabpanel">
- <div class="calc">
-  <div class="fa">
-   <div class="fig" id="tileFig"><svg id="tileSvg" role="img" aria-label="Mặt bằng chia gạch, điểm mốc Setting Point SP-01, trục chuẩn và gạch cắt biên"></svg></div>
-   <div class="legend">
-    <span><b style="background:var(--red)"></b>Điểm mốc định vị lát gạch (Setting Point SP-01 — Bắt đầu viên nguyên)</span>
-    <span><b style="background:var(--bluebg);border:1px solid var(--blue)"></b>Viên gạch nguyên (Full Tile)</span>
-    <span><b style="background:var(--amberbg);border:1px solid var(--amber)"></b>Gạch cắt biên sát tường (Kiểm soát ≥ 1/2 viên)</span>
-    <span><b style="background:var(--line)"></b>Đường ron (Grout 1.5–3 mm) &amp; Trục mực vuông góc</span>
-   </div>
-   <p class="lead" style="font-size:14px;margin-top:8px">Lựa chọn không gian, vị trí <b>Setting Point</b>, dòng vật liệu và khổ gạch để xem mặt bằng chia gạch, số lượng viên nguyên/cắt biên và quy đổi diện tích theo <b>m²</b> và <b>cm²</b>.</p>
+ <p class="lead">Kéo điểm bắt đầu, trang chia lại cả sàn và báo ngay miếng vụn, độ trơn, độ dốc, số viên phải mua.</p>
+ <div id="hostF"><div class="up" id="fw">
+ <div class="lp">
+  <div class="lpA">
+   <div class="fig" id="fwFig"><canvas id="fwCv" aria-hidden="true"></canvas><svg id="fwSvg" role="group" aria-label="Bản chia viên, kéo được điểm bắt đầu, cửa, hốc"></svg></div>
+   <div class="lpBar fwBar" id="fwSel" hidden><strong id="fwSelN"></strong><label>Rộng <input type="number" id="fwOw" step="10" min="40"></label><label>Cao <input type="number" id="fwOh" step="10" min="40"></label><button type="button" class="btn" id="fwRm">Bỏ</button></div>
+   <div class="lpBar fwBar" id="fwAdd" role="group" aria-label="Thêm vào mảng"></div>
+   <div class="legend"><span><b style="background:var(--red)"></b>SP: nơi đặt viên đầu tiên, kéo được</span><span><b style="background:var(--blue)"></b>Khe co giãn, dốc nước</span></div>
+   <div class="upFacts cwFacts" id="fwFacts"></div>
   </div>
-
-  <aside class="panel" aria-label="Thông số thiết kế lát sàn và setting point">
-   <div class="ctl"><label id="areaL">Môi trường &amp; Khu vực ứng dụng</label>
-    <div class="seg" id="spaceZone" role="radiogroup" aria-labelledby="areaL">
-     <button data-v="indoor_dry" role="radio">Trong nhà (Khô)</button>
-     <button data-v="indoor_wet" role="radio">Phòng tắm / Bếp (Ẩm)</button>
-     <button data-v="outdoor" role="radio" style="grid-column:1/-1">Ngoài trời (Sân vườn / Ban công / Hồ bơi)</button>
-    </div>
-   </div>
-
-   <div class="ctl"><label for="spMode">Vị trí Điểm mốc (Setting Point Symbol)</label>
-    <select class="sel" id="spMode">
-     <option value="center" selected>SP-01: Tâm phòng (Giao điểm 2 trục vuông góc — Cân đối 4 cạnh)</option>
-     <option value="door">SP-02: Trục cửa chính (Ưu tiên viên nguyên ngay lối vào)</option>
-     <option value="corner">SP-03: Góc chuẩn vuông góc (Giảm hao hụt cắt gạch)</option>
-    </select>
-   </div>
-
-   <div class="ctl"><label for="tileCat">Dòng vật liệu Gạch &amp; Đá (Trong nhà / Ngoài nhà)</label>
-    <select class="sel" id="tileCat">
-     <optgroup label="Gạch Nội thất (Indoor Flooring &amp; Wall)">
-      <option value="porcelain" selected>1. Porcelain Sứ đặc chắc (Hút nước &lt; 0.5% — Phòng khách, Sảnh)</option>
-      <option value="nonporcelain">2. Ceramic Men nội thất (Non-Porcelain — Phòng ngủ, Tường khô)</option>
-      <option value="wood_tile">3. Gạch giả gỗ / Gỗ kỹ thuật (Porcelain Wood / Engineered)</option>
-      <option value="lvt_laminate">4. Vinyl LVT / Laminate HPL (Êm chân, chống trầy xước)</option>
-      <option value="cork">5. Gạch Gỗ bần Cork (Cách âm, cách nhiệt sinh thái)</option>
-     </optgroup>
-     <optgroup label="Gạch Ngoài trời &amp; Chịu thời tiết (Outdoor &amp; Wet)">
-      <option value="outdoor_porc">6. Porcelain Nhám R11 dày 20mm (Sân vườn, Ban công, Lối đi)</option>
-      <option value="slate_granite">7. Đá Granite khò lửa / Đá Slate tự nhiên (Chống trượt ngoài trời)</option>
-      <option value="terracotta">8. Gạch Đất nung Terracotta / Gạch tàu (Sân thượng, Hiên nhà)</option>
-      <option value="pebble_mosaic">9. Sỏi tự nhiên &amp; Mosaic Thủy tinh (Hồ bơi, Sàn tắm đứng)</option>
-     </optgroup>
-     <optgroup label="Ốp Đá Cao cấp (Natural &amp; Engineered Stone Cladding)">
-      <option value="marble_stone">10. Đá Marble tự nhiên / Đá nung kết (Sảnh, Vách TV, Phòng tắm Master)</option>
-      <option value="travertine_lime">11. Đá Travertine / Limestone / Đá ong xám (Ốp tường điểm nhấn)</option>
-     </optgroup>
-    </select>
-   </div>
-
-   <div class="ctl"><label for="tileSize">Kích thước viên gạch / tấm đá tiêu chuẩn (mm / cm²)</label>
-    <select class="sel" id="tileSize">
-     <option value="300">300 × 300 mm (900 cm² — Phòng tắm, Sân vườn chống trượt)</option>
-     <option value="600" selected>600 × 600 mm (3,600 cm² — Tiêu chuẩn nhà ở &amp; văn phòng)</option>
-     <option value="800">800 × 800 mm (6,400 cm² — Khổ lớn mở rộng không gian)</option>
-     <option value="1200">600 × 1,200 mm (7,200 cm² — Tấm lớn lát sàn &amp; ốp vách cao)</option>
-    </select>
-   </div>
-
-   <div class="ctl">
-    <label>
-     <span>Kích thước mặt bằng (Rộng × Dài)</span>
-     <span class="unit-pill" role="group" aria-label="Đơn vị hiển thị diện tích">
-      <button type="button" id="uM2" class="on">m²</button>
-      <button type="button" id="uCm2">cm²</button>
-     </span>
-    </label>
-    <div class="row" style="margin-bottom:6px"><span style="font-size:13px;width:54px;color:var(--mute)">Rộng:</span><input type="range" id="rmW" min="1800" max="10000" step="100"><input type="number" id="rmWN" min="1800" max="10000" step="100"></div>
-    <div class="row"><span style="font-size:13px;width:54px;color:var(--mute)">Dài:</span><input type="range" id="rmL" min="1800" max="12000" step="100"><input type="number" id="rmLN" min="1800" max="12000" step="100"></div>
-    <div id="areaConvNote" style="font-size:13px;color:var(--mute);margin-top:5px"></div>
-   </div>
-
-   <label class="tog"><input type="checkbox" id="hasMatte" checked> Bề mặt nhám mờ chống trượt (Matte R10–R11 cho khu vực ẩm/ngoài trời)</label>
-   <label class="tog"><input type="checkbox" id="hasLightGrout" checked> Màu ron đồng tông sáng (Tạo bề mặt liền mạch, giấu mạch)</label>
-   <label class="tog"><input type="checkbox" id="hasSpMark" checked> Hiển thị ký hiệu Setting Point (SP), Trục mực &amp; Viên gạch cắt biên</label>
-
-   <div style="margin:10px 0 4px;display:flex;gap:8px;flex-wrap:wrap">
-    <button class="btn" id="resetTl">Đặt lại</button>
-    <button class="btn pri" id="goProcBtn">Quy trình &amp; Bảo trì →</button>
-    <button class="btn ok" id="goEstBtn">Khái toán →</button>
-   </div>
-
-   <div class="result" aria-live="polite">
-    <div style="font-size:13px;color:var(--mute)">Khối lượng đặt hàng (Đã gồm 5–8% hao hụt)</div>
-    <div class="big" id="outBig">0 m²</div>
-    <p class="verdict" id="outText"></p>
-    <div class="facts" id="outFacts"></div>
-    <div class="hint" id="outHint"></div>
-   </div>
-  </aside>
+  <div class="lpR"><h2 class="sub">Mảng này đã ổn chưa?</h2><div class="lpHead"><div class="upSc"><span class="big" id="fwScore"></span><span>/ 100</span></div><div class="verdict" id="fwVerd" aria-live="polite"></div></div><button type="button" class="btn dark" id="fwFixAll">Sửa giúp tất cả</button></div>
+  <div class="lpK"><ul class="chk upList" id="fwChk"></ul></div>
+  <div class="lpC panel">
+   <div class="ctl"><label for="fwPl">Chỗ ốp lát</label><select class="sel" id="fwPl"></select></div>
+   <div id="fwSlide"></div>
+   <div class="ctl"><label for="fwMat">Vật liệu</label><select class="sel" id="fwMat"></select></div>
+   <div class="ctl"><label>Màu, vân</label><div class="mxSw" id="fwTn"></div></div>
+   <div class="ctl"><label for="fwSz">Cỡ viên (mm)</label><select class="sel" id="fwSz"></select></div>
+   <div class="ctl"><label>Hướng viên</label><div class="seg" id="fwOri"></div></div>
+   <div class="ctl"><label>Kiểu xếp</label><div class="seg" id="fwPat"></div></div>
+   <div class="ctl"><label>Màu ron</label><div class="mxSw" id="fwGc"></div></div>
+   <div class="ctl"><label>Bề mặt</label><div class="seg" id="fwFin"></div></div>
+   <div class="fwTwo"><div class="ctl"><label for="fwSub">Nền bên dưới</label><select class="sel" id="fwSub"></select></div><div class="ctl"><label for="fwFx">Cách gắn</label><select class="sel" id="fwFx"></select></div></div>
+   <div class="ctl" id="fwDrnW"><label for="fwDrn">Thoát nước</label><select class="sel" id="fwDrn"></select></div>
+   <div class="ctl" id="fwLgtW"><label for="fwLgt">Đèn chiếu mảng</label><select class="sel" id="fwLgt"></select></div>
+   <label class="tog"><input type="checkbox" id="fwWp"> Có lớp chống thấm</label><label class="tog"><input type="checkbox" id="fwMj"> Có khe co giãn</label>
+   <div class="lpBtns"><button type="button" class="btn dark" id="fwGo3">Xem 3D</button><button type="button" class="btn" id="fwGoD">Lấy bản cắt gạch</button><button type="button" class="btn" id="fwReset">Đặt lại</button></div>
+  </div>
  </div>
-
+ <h2 class="sub">Bắt đầu từ đâu thì lợi?</h2>
+ <div class="csGrid lkSets tlGo" id="fwGoals" role="group" aria-label="Các cách chọn điểm bắt đầu"></div>
+ <h2 class="sub">Nguồn của các mốc kiểm tra</h2>
+ <ul class="bsSrc"><li>So le tối đa 33 %, keo phủ 80 % chỗ khô và 95 % chỗ ướt, ngoài trời: <a href="https://www.stoneworld.com/articles/95175-do-you-know-the-ansi-standards-for-tile-coverage-offset-and-acceptable-lippage" target="_blank" rel="noopener">ANSI A108, Stone World</a></li><li>Khoảng cách khe co giãn: <a href="https://www.tileletter.com/?p=40978" target="_blank" rel="noopener">TCNA EJ171, TileLetter</a></li><li>Móc cơ khí trên 3 m: <a href="https://tiles.org.uk/wp-content/uploads/2019/04/TTA-Presentation-on-Recent-Changes-to-BS-5385-Part-1-2018-Reduced-File-Size.pdf" target="_blank" rel="noopener">BS 5385-1:2018, TTA</a></li><li>Tải của tường thạch cao: <a href="https://www.toppstiles.co.uk/knowledge-base/tiling-background-weight-limits" target="_blank" rel="noopener">Topps Tiles</a></li><li>Gạch cắt biên từ nửa viên, R11 cho chỗ ướt, chống thấm vén 300 và 1,800: tài liệu Tiles Flooring của trang</li><li>Ron tối thiểu theo loại, tải của gạch cũ và tấm xi măng, mức chấm điểm: trị số thực hành <span class="tag typ">Cần kiểm tra</span></li></ul>
+ </div></div>
  <h2 class="sub">Bảng quy đổi nhanh m² — cm² &amp; Định mức viên gạch chuẩn</h2>
  <div class="scroll">
   <table>
@@ -333,61 +476,37 @@ nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
  </div>
 </section>
 
-<!-- TAB 2: SPECIAL ROOM WALL CLADDING -->
 <section class="tab" id="wallclad" role="tabpanel">
- <div class="calc">
-  <div class="fa">
-   <div class="fig" id="wallFig"><svg id="wallSvg" role="img" aria-label="Mặt đứng triển khai ốp gạch và ốp đá tường phòng đặc biệt có ký hiệu Setting Point"></svg></div>
-   <div class="legend">
-    <span><b style="background:var(--red)"></b>Setting Point Tường (SP-W1: Cao độ chuẩn / Trục tâm thiết bị)</span>
-    <span><b style="background:var(--bluebg);border:1px solid var(--blue)"></b>Mảng ốp Gạch / Đá điểm nhấn (Feature Wall Cladding)</span>
-    <span><b style="background:var(--amberbg);border:1px solid var(--amber)"></b>Nẹp góc Inox / Nhôm (Edge Trim) &amp; Khe co giãn tường</span>
-   </div>
-   <p class="lead" style="font-size:14px;margin-top:8px">Triển khai mặt đứng ốp tường cho <b>4 không gian đặc biệt</b>: (1) Phòng tắm Master &amp; Buồng tắm đứng, (2) Khu vực Bếp Backsplash, (3) Vách Sảnh / Vách TV ốp đá đối vân Bookmatch, và (4) Mặt tiền ngoại thất.</p>
-  </div>
+ <p class="lead">Kéo cửa, hốc, vòi sen trên mặt đứng, ron tự bắt vào mép. Phù hợp phòng tắm, bếp, vách sảnh và mặt tiền.</p>
+ <div id="hostW"></div>
+</section>
 
-  <aside class="panel" aria-label="Thông số ốp tường phòng đặc biệt">
-   <div class="ctl"><label id="spRoomL">Chọn Phòng đặc biệt cần ốp tường</label>
-    <div class="seg" id="spRoomMode" role="radiogroup" aria-labelledby="spRoomL">
-     <button data-v="bath" role="radio">1. Phòng tắm Master</button>
-     <button data-v="kitchen" role="radio">2. Bếp Backsplash</button>
-     <button data-v="lobby" role="radio">3. Vách Sảnh / TV Đá</button>
-     <button data-v="facade" role="radio">4. Mặt tiền Ngoài nhà</button>
-    </div>
-   </div>
-
-   <div class="ctl"><label for="wallMat">Vật liệu Ốp tường chuyên dụng</label>
-    <select class="sel" id="wallMat">
-     <option value="porc_large" selected>Gạch Porcelain khổ lớn 600×1,200 mm (Ít đường ron, chống thấm)</option>
-     <option value="marble_book">Đá Marble / Đá nung kết đối vân (Bookmatch Slabs)</option>
-     <option value="mosaic_sub">Gạch Thẻ Subway / Mosaic Thủy tinh nghệ thuật</option>
-     <option value="stone_split">Đá tự nhiên bóc lồi / Đá Slate / Đá ong xám ngoại thất</option>
-    </select>
-   </div>
-
-   <div class="ctl"><label for="wallW">Chiều rộng bức tường (Wall Width) <span>mm</span></label>
-    <div class="row"><input type="range" id="wallW" min="1800" max="8000" step="100"><input type="number" id="wallWN" min="1800" max="8000" step="100"></div></div>
-   <div class="ctl"><label for="wallH">Chiều cao ốp tường (Cladding Height) <span>mm</span></label>
-    <div class="row"><input type="range" id="wallH" min="600" max="4200" step="100"><input type="number" id="wallHN" min="600" max="4200" step="100"></div></div>
-
-   <label class="tog"><input type="checkbox" id="wTrim" checked> Nẹp góc dương Inox 304 / Mài vát cạnh 45° (Mitred Edge)</label>
-   <label class="tog"><input type="checkbox" id="wAnchor" checked> Bát neo Inox chịu lực &amp; Keo epoxy (Bắt buộc khi ốp cao &gt; 3.0 m)</label>
-
-   <div class="result" aria-live="polite">
-    <div style="font-size:13px;color:var(--mute)">Diện tích ốp tường (m² &amp; cm²) &amp; Quy chuẩn Setting Point</div>
-    <div class="big" id="wallBig">0 m²</div>
-    <p class="verdict" id="wallText"></p>
-    <div class="facts" id="wallFacts"></div>
-   </div>
-  </aside>
+<section class="tab" id="slab" role="tabpanel">
+ <p class="lead">Chọn đoạn vân trên phiến đá, ghép đối xứng như mở sách, rồi xem cần mấy phiến và tấm có vào lọt nhà không.</p>
+ <div class="up">
+ <div class="lpCard" id="slNo" hidden><b>Mảng này đang dùng vật liệu không có vân để ghép.</b><p>Thử bằng marble hoặc travertine, hoặc chọn mảng khác ở thanh trên.</p><div class="lpBtns"><button type="button" class="btn dark" id="slTry">Thử đá vân trên mảng này</button></div></div>
+ <div id="slW">
+ <div class="gyC"><div><canvas id="slCv" class="tlWall" role="img" aria-label="Mảng đá sau khi ghép vân"></canvas><div class="seg" id="slVm" style="margin-top:12px"></div></div>
+  <div class="tlPickW"><h2 class="sub" style="margin-top:0">Kéo khung chọn vân</h2><canvas id="slPick" tabindex="0" role="img" aria-label="Phiến đá, kéo khung để chọn đoạn vân"></canvas><p class="why" id="slHow"></p></div></div>
+ <h2 class="sub">Đổi phiến khác cùng loại</h2><div class="tlSeeds" id="slSeeds"></div>
+ <div class="upFacts" id="slF"></div>
+ </div>
+ <h2 class="sub">Tấm này có vào lọt nhà không?</h2>
+ <div class="gyC"><div id="slR"></div><ul class="chk upList" id="slC"></ul></div>
+ <p class="why">Phiến trên màn hình là hình mô phỏng. Đá thật phải chọn tại kho, chụp từng phiến và ghi số thứ tự lên bản vẽ. Hai phiến liền nhau trong khối mới ghép đối xứng được.</p>
  </div>
 </section>
 
-<!-- TAB 3: TILE & STONE VISUAL GALLERY -->
 <section class="tab" id="gallery" role="tabpanel">
- <h2>Thư viện Hình mẫu Minh họa Gạch &amp; Đá Ốp lát Thực tế</h2>
- <p class="lead">Lọc theo từng không gian sử dụng để đối chiếu bề mặt, đặc tính kỹ thuật và chuyển nhanh sang hướng dẫn thi công tương ứng.</p>
-
+ <p class="lead">Gần hai mươi bộ gạch và đá dựng ngay trên mảng của bạn. Bấm để dùng, giữ lại một bản để so.</p>
+ <div class="up">
+ <div class="seg" id="lkF" style="margin-bottom:14px"></div>
+ <div class="lkSets gyBig" id="lkSets" role="group" aria-label="Bộ vật liệu"></div>
+ <div class="lpBtns"><button type="button" class="btn" id="lkKeep">Giữ bản đang dùng để so</button></div>
+ <div id="lkPair" hidden><div class="gyPair"><figure id="lkKept"></figure><figure id="lkNow"></figure></div><p id="lkDiff"></p><div class="lpBtns"><button type="button" class="btn" id="lkBack">Đổi qua bản đã giữ</button><button type="button" class="btn" id="lkDrop">Bỏ so sánh</button></div></div>
+ <div class="lkW"><div class="lpR"><h2 class="sub">Màu gạch và ron có hợp?</h2><div class="lpHead"><div class="upSc"><span class="big" id="lkScore"></span><span>/ 100</span></div><div class="verdict" id="lkVerd" aria-live="polite"></div></div></div><div class="lpK"><ul class="chk upList" id="lkChk"></ul></div></div>
+ </div>
+ <h2 class="sub">Tám nhóm vật liệu trong tài liệu</h2>
  <div class="filter-bar" id="galFilter" role="tablist" aria-label="Lọc mẫu gạch đá theo không gian">
   <button data-f="all" class="active">Tất cả mẫu (8)</button>
   <button data-f="indoor">Trong nhà (Phòng khách, Bếp)</button>
@@ -530,111 +649,51 @@ nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
  </div>
 </section>
 
-<!-- TAB 4: LIFECYCLE PROCESS (PRODUCTION, STRUCTURE, TRANSPORT, STORAGE, INSTALL, MAINTENANCE) -->
-<section class="tab" id="lifecycle" role="tabpanel">
- <h2>Quy trình Sản xuất, Cấu tạo, Khai thác, Vận chuyển, Lưu kho &amp; Bảo trì</h2>
- <p class="lead">Nhấp vào từng chặng dưới đây để xem chi tiết kỹ thuật, hình vẽ cấu tạo và bảng checklist ứng dụng thực tế tại nhà máy, kho bãi và công trường.</p>
-
- <div class="proc-chain" id="procChain">
-  <div class="proc-node active" data-p="prod"><b>01 · KHAI THÁC &amp; SX</b><strong>Sản xuất Gạch &amp; Đá</strong><small>Nung ~1,200°C hoặc xẻ Block</small></div>
-  <div class="proc-node" data-p="struct"><b>02 · CẤU TẠO</b><strong>Lớp Gạch &amp; Ốp Đá</strong><small>Mặt cắt &amp; liên kết chịu lực</small></div>
-  <div class="proc-node" data-p="storage"><b>03 · KHO &amp; VẬN CHUYỂN</b><strong>Xếp kiện &amp; Lưu kho</strong><small>Chống sứt mẻ &amp; đồng lô</small></div>
-  <div class="proc-node" data-p="install"><b>04 · THI CÔNG</b><strong>Lắp đặt &amp; Setting Point</strong><small>Keo 2 mặt, ron &amp; khe co giãn</small></div>
-  <div class="proc-node" data-p="maint"><b>05 · VẬN HÀNH</b><strong>Bảo trì &amp; Bảo dưỡng</strong><small>pH trung tính &amp; tái phủ sealer</small></div>
+<section class="tab" id="view3d" role="tabpanel">
+ <p class="lead">Đứng trước mảng ốp thật cỡ, xem thợ ốp dần từ viên đầu tiên, rồi rọi đèn sát để soi độ phẳng.</p>
+ <div class="up" id="v3A">
+ <div class="v3d-wrap">
+  <div>
+   <div class="v3d-stage" id="v3dStage"><div class="v3d-hud-top"><div class="v3d-badge" id="v3Info"></div><div class="v3d-badge" id="v3Tip"></div></div><div id="v3Fail" class="v3Fail" hidden><b>Chưa tải được phần 3D</b><span>Kiểm tra mạng rồi mở lại trang. Các thẻ khác vẫn dùng được.</span></div></div>
+   <div class="lpBar v3Cam" id="v3Cam" role="group" aria-label="Chỗ đứng nhìn"><button type="button" class="btn" data-c="eye">Tầm mắt</button><button type="button" class="btn" data-c="iso">Từ góc</button><button type="button" class="btn" data-c="top">Nhìn thẳng</button><button type="button" class="btn" data-c="near">Soi ron</button><button type="button" class="btn" data-c="low">Nhìn xiên</button><button type="button" class="btn" id="v3Shot">Lưu ảnh</button></div>
+   <h2 class="sub">Xem ốp dần</h2><div class="lpBar tlPlay"><button type="button" class="btn dark" id="v3Play">Chạy từ đầu</button><input type="range" id="v3Prog" min="0" max="1" step=".005" aria-label="Tiến độ ốp"><b id="v3Stage"></b></div>
+  </div>
+  <aside class="panel v3d-panel" aria-label="Ánh sáng và vật liệu">
+   <div class="ctl"><label>Thời điểm</label><div class="seg" id="v3Sc"></div></div>
+   <label class="tog" id="v3GrW"><input type="checkbox" id="v3Gr"> Đèn rọi sát tường</label><label class="tog"><input type="checkbox" id="v3Pp"> Có người để so cỡ</label>
+   <div class="ctl"><label for="v3Lk">Đổi nhanh bộ vật liệu</label><select class="sel" id="v3Lk"></select></div>
+   <div class="ctl"><label>Màu, vân</label><div class="mxSw" id="v3Tn"></div></div>
+   <div class="ctl"><label for="v3Sz">Cỡ viên</label><select class="sel" id="v3Sz"></select></div>
+   <div class="ctl"><label>Kiểu xếp</label><div class="seg" id="v3Pat"></div></div>
+   <div class="ctl"><label>Màu ron</label><div class="mxSw" id="v3Gc"></div></div>
+  </aside>
  </div>
-
- <div class="proc-nav" id="procTabs" role="tablist">
-  <button data-p="prod" class="active">1. Khai thác &amp; Sản xuất</button>
-  <button data-p="struct">2. Cấu tạo Chi tiết</button>
-  <button data-p="storage">3. Vận chuyển &amp; Lưu kho</button>
-  <button data-p="install">4. Thi công Lắp đặt</button>
-  <button data-p="maint">5. Bảo trì Bảo dưỡng</button>
- </div>
-
- <div id="procDetail"></div>
-
- <h2 class="sub">Bảng Tổng hợp Nhanh: Vận chuyển, Lưu kho &amp; Bảo trì Định kỳ</h2>
- <div class="scroll">
-  <table>
-   <thead>
-    <tr>
-     <th>Giai đoạn / Hạng mục</th>
-     <th>Nên làm (Chuẩn kỹ thuật)</th>
-     <th>Tránh làm (Lỗi hay gặp)</th>
-     <th>Tần suất / Lưu ý</th>
-    </tr>
-   </thead>
-   <tbody>
-    <tr>
-     <th>Vận chuyển</th>
-     <td>Chèn lót xốp/bìa cứng giữa các kiện/tấm đá; ràng buộc chắc trên xe tải sàn phẳng.</td>
-     <td>Xếp chồng cao quá tải trọng cho phép hoặc để cạnh đá/gạch va đập trực tiếp vào thành thùng xe.</td>
-     <td>Kiểm tra sứt góc ngay khi hạ hàng tại công trường.</td>
-    </tr>
-    <tr>
-     <th>Lưu kho tại công trình</th>
-     <td>Kê trên pallet gỗ cách ẩm nền ≥ 10–15 cm; đặt trong kho khô thoáng, có mái che; giữ nguyên nhãn lô (lot/caliber).</td>
-     <td>Để ngoài trời mưa nắng trực tiếp, kê sát tường ẩm hoặc trộn lẫn nhiều lô gạch khác màu/khác kích thước.</td>
-     <td>Dùng hết theo từng lô (lot) cho từng phòng/khu vực.</td>
-    </tr>
-    <tr>
-     <th>Thi công lắp đặt</th>
-     <td>Bật mực Setting Point SP, quét chống thấm/sealing đá, trét keo 2 mặt cho gạch lớn/đá ốp tường, chừa ron &amp; khe co giãn.</td>
-     <td>Dùng hồ dầu xi măng mỏng cho đá/Porcelain lớn, lát không ke cân bằng hoặc bỏ qua chống thấm phòng tắm/sân.</td>
-     <td>Nghiệm thu độ phẳng, độ bám (gõ búa) &amp; độ dốc thoát nước.</td>
-    </tr>
-    <tr>
-     <th>Bảo trì &amp; Bảo dưỡng</th>
-     <td>Lau chùi bằng nước sạch hoặc dung dịch pH trung tính; dùng bàn chải lông mềm; kiểm tra đường ron &amp; silicone định kỳ.</td>
-     <td>Dùng axit mạnh (HCl) tẩy rửa, vật nhọn/bàn chải sắt cào mạnh làm xước men, trầy đá tự nhiên hoặc mục keo ron.</td>
-     <td>Vệ sinh hằng ngày; kiểm tra ron/sealer 1–2 năm/lần.</td>
-    </tr>
-   </tbody>
-  </table>
  </div>
 </section>
 
-<!-- TAB 5: INSTALLATION VIDEO & CONSTRUCTION GUIDE -->
-<section class="tab" id="install" role="tabpanel">
- <h2>Video Hướng dẫn Lắp đặt Gạch &amp; Đá Chuẩn Kỹ thuật (AI Motion Guide)</h2>
- <p class="lead" style="margin-top:6px">Video mô phỏng quy trình 6 bước chuẩn kỹ thuật (ISO 13007 / TCVN 7899) kết hợp hướng dẫn chi tiết theo từng hạng mục: lát sàn trong nhà, ốp tường/đá, sân vườn và hồ bơi.</p>
-
- <div class="vid-box">
-  <div class="vid-stage">
-   <canvas id="installVidCv"></canvas>
-   <div class="vid-badge"><i></i> <span id="vidSceneTag">BƯỚC 1 / 6 · KHẢO SÁT &amp; SETTING POINT SP-01</span></div>
-   <div class="vid-sub" id="vidCaption">Bật 2 đường mực vuông góc tại tâm phòng (SP-01) và kiểm tra độ phẳng nền ≤ 2 mm.</div>
-  </div>
-  <div class="vid-ctrl">
-   <div class="vid-bar">
-    <button class="btn" id="vidPlayBtn" style="background:var(--red);color:#fff;border-color:var(--red);min-width:118px">⏸ Tạm dừng</button>
-    <div class="vid-prog" id="vidProgBar" title="Nhấp để tua video"><div class="vid-prog-fill" id="vidProgFill"></div></div>
-    <span id="vidTimeLbl" style="font-size:14px;font-weight:bold;color:var(--mute);white-space:nowrap">00:00 / 00:36</span>
-   </div>
-   <div class="vid-steps" id="vidStepBtns">
-    <button data-st="0" class="active">01. Bật mực Setting Point</button>
-    <button data-st="1">02. Quét chống thấm 2 lớp</button>
-    <button data-st="2">03. Trét keo 2 mặt (Bay răng)</button>
-    <button data-st="3">04. Đặt gạch &amp; Ke cân bằng</button>
-    <button data-st="4">05. Chà ron Epoxy &amp; Silicone</button>
-    <button data-st="5">06. Kiểm tra búa &amp; Bảo vệ</button>
-   </div>
-  </div>
+<section class="tab" id="fixing" role="tabpanel">
+ <p class="lead">Dán keo, thêm móc hay treo khung? Trang cân tấm, tính gió và cho biết cách nào giữ được mảng này.</p>
+ <div class="up">
+ <h2>Sáu cách gắn, từ yếu tới chắc</h2>
+ <div class="gyL tlFx" id="fxL" role="group" aria-label="Cách gắn"></div>
+ <h2 class="sub">Các lớp của mảng này</h2><div id="fxS"></div>
+ <h2 class="sub">Mỗi tấm phải chịu gì?</h2>
+ <div class="gyC"><div><div id="fxP"></div><div class="upFacts gyF2" id="fxF"></div></div><div class="panel"><div id="fxI"></div><div class="ctl"><label for="fxW">Vùng áp lực gió</label><select class="sel" id="fxW"></select></div><ul class="chk upList" id="fxC"></ul></div></div>
+ <h2 class="sub">Keo đã phủ kín lưng viên chưa?</h2>
+ <div class="gyC"><div><canvas id="fxB" role="img" aria-label="Lưng viên khi nhấc lên"></canvas></div><div class="panel"><div class="ctl"><label>Răng bay</label><div class="seg" id="fxN"></div></div><div id="fxU"></div><label class="tog"><input type="checkbox" id="fxStr"> Kéo răng một chiều, thẳng</label><label class="tog"><input type="checkbox" id="fxBb"> Trét thêm lên lưng viên</label><p class="tlCov" id="fxCov" aria-live="polite"></p></div></div>
+ <p class="why">Tính gió theo cách rút gọn để đặt câu hỏi, hệ số khí động lấy 1.8 ở mép nhà, áp lực W0 theo vùng <span class="tag typ">Cần kiểm tra</span> với QCVN 02:2022/BXD và TCVN 2737:2023. Sức chịu của móc phải lấy từ phiếu thử kéo trên đúng bức tường. Mặt tiền cần kỹ sư kết cấu ký. Số móc tối thiểu theo Natural Stone Institute: <a href="https://www.constructionspecifier.com/?p=68930" target="_blank" rel="noopener">Construction Specifier</a>. Độ phủ keo là mô hình ước tính.</p>
  </div>
-
- <div class="guide-tabs" id="guideTabs" role="tablist">
-  <button data-g="floor" class="active">1. Lát sàn Trong nhà (Porcelain / Gỗ)</button>
-  <button data-g="wall">2. Ốp Tường &amp; Đá Cao (Bát neo Inox)</button>
-  <button data-g="outdoor">3. Sân vườn &amp; Lối đi Ngoài trời</button>
-  <button data-g="wet">4. Phòng tắm &amp; Hồ bơi Chống thấm</button>
- </div>
- <div id="guideContent"></div>
 </section>
 
-<!-- TAB 6: TECHNICAL CAD DRAWINGS -->
 <section class="tab dwgs" id="drawings" role="tabpanel">
- <h2>Bản vẽ Kỹ thuật Định vị Setting Point, Vòng đời &amp; Chi tiết Ốp Đá Tường (mm)</h2>
- <p class="lead">Hệ thống ký hiệu điểm mốc lát gạch (Setting Point SP-01), sơ đồ chuỗi vòng đời vật liệu và mặt cắt cấu tạo ốp đá tường, chống thấm chân tường.</p>
+ <p class="lead">Mỗi viên cắt có mã, có kích thước và cách cắt ít bỏ nhất. Tải thẳng vào AutoCAD.</p>
+<div class="up"><h2>Bản định vị và mã viên cắt (mm)</h2>
+ <div class="dsWrap"><div id="dsPlan"></div><div class="scroll"><table class="bsTbl" id="dsTbl"></table></div></div>
+ <div class="legend"><span><b style="background:var(--bluebg);border:1px solid var(--blue)"></b>Viên nguyên</span><span><b style="background:var(--amberbg);border:1px solid var(--amber)"></b>Viên cắt, có mã</span><span><b style="background:var(--red)"></b>SP và trục mực</span></div>
+ <div class="lpBtns"><button type="button" class="btn dark" id="dsDxf">Tải DXF cho AutoCAD</button><button type="button" class="btn" id="dsSave">Tải bản định vị (SVG)</button><button type="button" class="btn" id="dsCsv">Tải bảng cắt (CSV)</button></div>
+ <h2 class="sub">Cắt mỗi viên thế nào để ít bỏ nhất</h2><p id="dsCutT"></p><div class="tlCut" id="dsCut"></div>
+ <h2 class="sub">Mặt cắt các lớp</h2><div id="dsSec"></div></div>
+ <h2 class="sub">Ba hình trong tài liệu</h2>
  <div class="dwg-grid">
   <figure class="dwg wide">
    <div class="sv">
@@ -734,23 +793,170 @@ nav.tabs button:focus-visible{outline:3px solid #e0782a;outline-offset:2px}
  </div>
 </section>
 
-<!-- TAB 7: COST ESTIMATOR (m2 & cm2) -->
-<section class="tab" id="estimate" role="tabpanel"></section>
+<section class="tab" id="install" role="tabpanel">
+ <p class="lead">Ngày nào làm gì, chờ khô bao lâu, rồi xem từng bước bằng hình động.</p>
+<div class="up"><h2>Lịch thi công các mảng</h2>
+ <div class="inSet"><div class="ctl"><label for="inStart">Ngày bắt đầu</label><input type="date" id="inStart"></div><div class="ctl"><label for="inCrew">Số thợ <span id="inCrewT"></span></label><input type="range" id="inCrew" min="1" max="12" step="1"></div><p id="inEnd" aria-live="polite"></p></div>
+ <div id="inG"></div><div class="legend" id="inKey"></div>
+ <h2 class="sub" id="inT"></h2><ol class="inSteps" id="inSteps"></ol>
+ <p class="why">Năng suất và thời gian chờ khô là mức thực hành <span class="tag typ">Cần kiểm tra</span>. Thời gian chờ của keo, chống thấm theo bao bì của hãng.</p></div>
+ <h2 class="sub">Sáu bước bằng hình động</h2>
+ <div class="vid-box">
+  <div class="vid-stage">
+   <canvas id="installVidCv"></canvas>
+   <div class="vid-badge"><i></i> <span id="vidSceneTag">BƯỚC 1 / 6 · KHẢO SÁT &amp; SETTING POINT SP-01</span></div>
+   <div class="vid-sub" id="vidCaption">Bật 2 đường mực vuông góc tại tâm phòng (SP-01) và kiểm tra độ phẳng nền ≤ 2 mm.</div>
+  </div>
+  <div class="vid-ctrl">
+   <div class="vid-bar">
+    <button class="btn" id="vidPlayBtn" style="background:var(--red);color:#fff;border-color:var(--red);min-width:118px">⏸ Tạm dừng</button>
+    <div class="vid-prog" id="vidProgBar" title="Nhấp để tua video"><div class="vid-prog-fill" id="vidProgFill"></div></div>
+    <span id="vidTimeLbl" style="font-size:14px;font-weight:bold;color:var(--mute);white-space:nowrap">00:00 / 00:36</span>
+   </div>
+   <div class="vid-steps" id="vidStepBtns">
+    <button data-st="0" class="active">01. Bật mực Setting Point</button>
+    <button data-st="1">02. Quét chống thấm 2 lớp</button>
+    <button data-st="2">03. Trét keo 2 mặt (Bay răng)</button>
+    <button data-st="3">04. Đặt gạch &amp; Ke cân bằng</button>
+    <button data-st="4">05. Chà ron Epoxy &amp; Silicone</button>
+    <button data-st="5">06. Kiểm tra búa &amp; Bảo vệ</button>
+   </div>
+  </div>
+ </div>
 
-<!-- TAB 8: TECHNICAL CATALOG TABLE & QUIZ -->
+ <div class="guide-tabs" id="guideTabs" role="tablist">
+  <button data-g="floor" class="active">1. Lát sàn Trong nhà (Porcelain / Gỗ)</button>
+  <button data-g="wall">2. Ốp Tường &amp; Đá Cao (Bát neo Inox)</button>
+  <button data-g="outdoor">3. Sân vườn &amp; Lối đi Ngoài trời</button>
+  <button data-g="wet">4. Phòng tắm &amp; Hồ bơi Chống thấm</button>
+ </div>
+ <div id="guideContent"></div>
+</section>
+
+<section class="tab" id="lifecycle" role="tabpanel">
+ <p class="lead">Đo năm viên là biết nên nhận hay trả lô gạch, xếp đâu cho sàn khỏi quá tải, và khi nào cần phủ lại đá.</p>
+<div class="up"><h2>Hàng về: nhận hay trả?</h2>
+ <div class="gyC"><div><p>Đo cạnh dài của 5 viên lấy từ 5 thùng khác nhau (mm).</p><div class="tlQ" id="qaIn"></div><div class="upFacts gyF2" id="qaF"></div></div><ul class="chk upList" id="qaC"></ul></div>
+ <h2 class="sub">Xếp hàng ở đâu cho khỏi võng sàn?</h2>
+ <div class="gyC"><div><div id="stP"></div></div><div class="panel"><div id="stI"></div><div class="upFacts gyF2" id="stF"></div></div></div>
+ <h2 class="sub">Lịch chăm mảng này</h2><div class="gyCare" id="caL"></div>
+ <div class="lpBtns"><button type="button" class="btn dark" id="caIcs">Thêm lịch nhắc vào điện thoại (.ics)</button></div>
+ <p class="why">Ron tối thiểu bằng ba lần chênh cỡ viên là cách tính quen dùng trong ngành <span class="tag typ">Cần kiểm tra</span>. Tải sàn cho phép phải hỏi kỹ sư hoặc ban quản lý tòa nhà.</p></div>
+ <h2 class="sub">Năm chặng trong tài liệu</h2>
+ <div class="proc-chain" id="procChain">
+  <div class="proc-node active" data-p="prod"><b>01 · KHAI THÁC &amp; SX</b><strong>Sản xuất Gạch &amp; Đá</strong><small>Nung ~1,200°C hoặc xẻ Block</small></div>
+  <div class="proc-node" data-p="struct"><b>02 · CẤU TẠO</b><strong>Lớp Gạch &amp; Ốp Đá</strong><small>Mặt cắt &amp; liên kết chịu lực</small></div>
+  <div class="proc-node" data-p="storage"><b>03 · KHO &amp; VẬN CHUYỂN</b><strong>Xếp kiện &amp; Lưu kho</strong><small>Chống sứt mẻ &amp; đồng lô</small></div>
+  <div class="proc-node" data-p="install"><b>04 · THI CÔNG</b><strong>Lắp đặt &amp; Setting Point</strong><small>Keo 2 mặt, ron &amp; khe co giãn</small></div>
+  <div class="proc-node" data-p="maint"><b>05 · VẬN HÀNH</b><strong>Bảo trì &amp; Bảo dưỡng</strong><small>pH trung tính &amp; tái phủ sealer</small></div>
+ </div>
+
+ <div class="proc-nav" id="procTabs" role="tablist">
+  <button data-p="prod" class="active">1. Khai thác &amp; Sản xuất</button>
+  <button data-p="struct">2. Cấu tạo Chi tiết</button>
+  <button data-p="storage">3. Vận chuyển &amp; Lưu kho</button>
+  <button data-p="install">4. Thi công Lắp đặt</button>
+  <button data-p="maint">5. Bảo trì Bảo dưỡng</button>
+ </div>
+
+ <div id="procDetail"></div>
+
+ <h2 class="sub">Bảng Tổng hợp Nhanh: Vận chuyển, Lưu kho &amp; Bảo trì Định kỳ</h2>
+ <div class="scroll">
+  <table>
+   <thead>
+    <tr>
+     <th>Giai đoạn / Hạng mục</th>
+     <th>Nên làm (Chuẩn kỹ thuật)</th>
+     <th>Tránh làm (Lỗi hay gặp)</th>
+     <th>Tần suất / Lưu ý</th>
+    </tr>
+   </thead>
+   <tbody>
+    <tr>
+     <th>Vận chuyển</th>
+     <td>Chèn lót xốp/bìa cứng giữa các kiện/tấm đá; ràng buộc chắc trên xe tải sàn phẳng.</td>
+     <td>Xếp chồng cao quá tải trọng cho phép hoặc để cạnh đá/gạch va đập trực tiếp vào thành thùng xe.</td>
+     <td>Kiểm tra sứt góc ngay khi hạ hàng tại công trường.</td>
+    </tr>
+    <tr>
+     <th>Lưu kho tại công trình</th>
+     <td>Kê trên pallet gỗ cách ẩm nền ≥ 10–15 cm; đặt trong kho khô thoáng, có mái che; giữ nguyên nhãn lô (lot/caliber).</td>
+     <td>Để ngoài trời mưa nắng trực tiếp, kê sát tường ẩm hoặc trộn lẫn nhiều lô gạch khác màu/khác kích thước.</td>
+     <td>Dùng hết theo từng lô (lot) cho từng phòng/khu vực.</td>
+    </tr>
+    <tr>
+     <th>Thi công lắp đặt</th>
+     <td>Bật mực Setting Point SP, quét chống thấm/sealing đá, trét keo 2 mặt cho gạch lớn/đá ốp tường, chừa ron &amp; khe co giãn.</td>
+     <td>Dùng hồ dầu xi măng mỏng cho đá/Porcelain lớn, lát không ke cân bằng hoặc bỏ qua chống thấm phòng tắm/sân.</td>
+     <td>Nghiệm thu độ phẳng, độ bám (gõ búa) &amp; độ dốc thoát nước.</td>
+    </tr>
+    <tr>
+     <th>Bảo trì &amp; Bảo dưỡng</th>
+     <td>Lau chùi bằng nước sạch hoặc dung dịch pH trung tính; dùng bàn chải lông mềm; kiểm tra đường ron &amp; silicone định kỳ.</td>
+     <td>Dùng axit mạnh (HCl) tẩy rửa, vật nhọn/bàn chải sắt cào mạnh làm xước men, trầy đá tự nhiên hoặc mục keo ron.</td>
+     <td>Vệ sinh hằng ngày; kiểm tra ron/sealer 1–2 năm/lần.</td>
+    </tr>
+   </tbody>
+  </table>
+ </div>
+</section>
+
+<section class="tab" id="doctor" role="tabpanel">
+ <p class="lead">Gạch bộp, đá ố, ron đen? Chọn hình giống nhất, tích dấu hiệu bạn thấy, trang xếp nguyên nhân kèm phép thử và cách sửa.</p>
+ <div class="up">
+ <div class="drPick" id="drPick" role="group" aria-label="Loại hư hỏng"></div>
+ <div class="drG"><div class="panel"><h2 class="sub" style="margin-top:0">Dấu hiệu bạn thấy</h2><div id="drSign"></div><p id="drHint" aria-live="polite"></p></div><div class="drOut" id="drOut"></div></div>
+ <p class="why">Thứ hạng chỉ dựa trên dấu hiệu bạn tích, trọng số là giả định <span class="tag typ">Cần kiểm tra</span>. Tấm ốp trên cao lung lay: rào khu bên dưới và gọi đội có giàn giáo ngay, không tự gỡ.</p>
+ </div>
+</section>
+
+
+
+
+
+<section class="tab" id="estimate" role="tabpanel">
+ <p class="lead">Khái toán mọi mảng theo 6 gói việc. Số viên, keo, ron, móc lấy thẳng từ bản chia.</p>
+ <div class="up" id="ct">
+ <div class="ctTop"><div id="ctBig" class="ctBig" aria-live="polite"></div>
+  <div class="panel ctSet">
+   <div class="ctl"><label>Mức vật tư</label><div class="seg" id="ctAll"><button type="button" data-t="0">Tiết kiệm</button><button type="button" data-t="1">Tiêu chuẩn</button><button type="button" data-t="2">Cao cấp</button></div></div>
+   <form class="ctl ctFit" id="ctFit"><label for="ctBud">Ngân sách (triệu đồng)</label><div class="row"><input type="number" id="ctBud" inputmode="numeric" min="0" step="any" placeholder="150"><button type="submit" class="btn dark">Xếp vừa ngân sách</button></div></form>
+  </div></div>
+ <p class="ctSay" id="ctSay" role="status"></p>
+ <div class="ctBar" id="ctBar"></div><div class="legend" id="ctKey"></div>
+ <h2 class="sub">Từng mảng</h2>
+ <div class="scroll"><table class="bsTbl" id="ctWin"></table></div>
+ <div class="bsHead" style="margin-top:30px"><h2 class="sub" style="margin:0">Từng gói việc</h2><button type="button" class="btn" id="ctOpen">Mở hết các gói</button></div>
+ <div class="ctPacks" id="ctPacks"></div>
+ <div class="ctEnd"><table class="ctFoot" id="ctFoot"></table><div class="panel ctPct"><div class="ctl"><label for="ctCont">Dự phòng (%)</label><input type="number" id="ctCont" min="0" max="40" step="1"></div><div class="ctl"><label class="tog"><input type="checkbox" id="ctVatOn"> Tính VAT (%)</label><input type="number" id="ctVat" min="0" max="20" step="1" aria-label="VAT phần trăm"></div></div></div>
+ <div class="lpBtns ctAct"><button type="button" class="btn dark" id="ctRfq">Tải phiếu mời báo giá</button><button type="button" class="btn" id="ctCsv">Tải bảng khái toán (CSV)</button><button type="button" class="btn" id="ctPrint">In hoặc lưu PDF</button><button type="button" class="btn" id="ctReset">Xóa mọi chỉnh sửa</button></div>
+ <h2 class="sub">So với báo giá của nhà thầu</h2>
+ <p id="ctQs"></p>
+ <div class="scroll"><table class="bsTbl ctQ" id="ctQ"></table></div>
+ <h2 class="sub">Đơn giá lấy từ đâu</h2>
+ <ul class="ctSrc" id="ctSrc"></ul>
+ <p class="why">Đơn giá tham khảo tháng 12/2026, làm tròn từ các bảng giá trên; dòng ghi "Trị số giả định" chưa có nguồn, <span class="tag typ">Cần kiểm tra</span>. Khái toán để định ngân sách, không thay cho báo giá của nhà thầu.</p>
+ <h2 class="sub">Rẻ lúc mua hay rẻ lâu dài?</h2>
+ <p id="lfT"></p><div class="lfI" id="lfI"></div><div id="lfG"></div>
+ <div class="scroll"><table class="bsTbl" id="lfB"></table></div>
+ <p class="why">So trên mảng đang chọn. Chu kỳ phủ đá, làm lại ron, sơn lại và tuổi thọ là trị số giả định <span class="tag typ">Cần kiểm tra</span>. Quy về giá hôm nay để so các khoản tiền chi ở những năm khác nhau.</p>
+ </div>
+</section>
+
 <section class="tab" id="catalog" role="tabpanel">
  <h2>Bảng Đối chiếu Thông số Kỹ thuật Gạch Trong nhà, Ngoài nhà &amp; Đá</h2>
  <p class="lead" style="margin-top:8px">Thông số độ hút nước, cấp chống trượt (R-rating), đơn giá tham chiếu 2026 và yêu cầu keo dán/bảo dưỡng.</p>
  <div class="scroll">
   <table>
-   <thead><tr><th>Nhóm &amp; Tên vật liệu</th><th>Độ hút nước &amp; Chống trượt</th><th>Đơn giá 2026 (đ/m²)</th><th>Khu vực ứng dụng &amp; Bảo dưỡng</th></tr></thead>
+   <thead><tr><th>Nhóm &amp; Tên vật liệu</th><th>Độ hút nước &amp; Chống trượt</th><th>Đơn giá 2026 (đ/m²) <span class="tag typ">Cần kiểm tra</span></th><th>Khu vực ứng dụng &amp; Bảo dưỡng</th></tr></thead>
    <tbody id="catTbl"></tbody>
   </table>
  </div>
 
  <div class="quiz" style="margin-top:34px">
   <h2>Trắc nghiệm Kỹ thuật Lát Sàn, Ốp Tường &amp; Vòng đời</h2>
-  <p class="lead" style="margin-top:8px">6 câu hỏi kiểm tra kiến thức về Setting Point, cấu tạo, lưu kho, bảo trì và thi công chuyên nghiệp.</p>
+  <p class="lead" style="margin-top:8px">10 câu, có 4 tình huống thật ở công trường.</p>
   <div id="quizBox"></div>
  </div>
 </section>
@@ -777,122 +983,6 @@ const CATS={
  marble_stone:{name:'Đá Marble tự nhiên / Đá nung kết',zone:'stone',slip:'R9–R10',absorb:'0.2%–0.8%',matRate:1450000,labRate:520000,note:'Sang trọng bậc nhất cho sảnh, vách TV Bookmatch, phòng tắm Master; bắt buộc chống thấm 6 mặt.'},
  travertine_lime:{name:'Đá Travertine / Limestone / Đá ong xám',zone:'stone',slip:'R10–R11',absorb:'1%–4%',matRate:920000,labRate:420000,note:'Vân đá tự nhiên có lỗ rỗng đặc trưng, rất được ưa chuộng ốp tường điểm nhấn nội ngoại thất.'}
 };
-
-const S={zone:'indoor_dry',sp:'center',cat:'porcelain',size:600,w:4200,l:5400,unit:'m2',
- matte:true,lightGrout:true,showSp:true,spRoom:'bath',wallMat:'porc_large',wallW:3200,wallH:2700,
- wTrim:true,wAnchor:true,customFloorMat:null,customWallMat:null,wastePct:8};
-try{Object.assign(S,JSON.parse(localStorage.getItem('tileV4State')||'{}'))}catch(e){}
-if(!CATS[S.cat])S.cat='porcelain';
-const save=()=>{try{localStorage.setItem('tileV4State',JSON.stringify(S))}catch(e){}};
-
-function updateTile(){
- const isCm2=S.unit==='cm2';
- $('uM2').classList.toggle('on',!isCm2);
- $('uCm2').classList.toggle('on',isCm2);
-
- const item=CATS[S.cat], areaM2=(S.w*S.l)/1e6, areaCm2=areaM2*M2_TO_CM2;
- const waste=S.sp==='corner'?1.05:1.08;
- const orderM2=areaM2*waste, orderCm2=orderM2*M2_TO_CM2;
- const tileAreaCm2=(S.size/10)*(S.size===1200?60:S.size/10);
- const estTiles=Math.ceil(orderCm2/tileAreaCm2);
-
- $('areaConvNote').textContent=`Diện tích mặt bằng: ${fmt(areaM2,2)} m² = ${vn(areaCm2)} cm² · Ước tính ~${estTiles} viên gạch`;
-
- const outOk=!(S.zone==='outdoor'&&item.zone==='indoor');
- const slipOk=!(S.zone!=='indoor_dry'&&!S.matte);
-
- const Wp=$('tileSvg').clientWidth, Hp=$('tileSvg').clientHeight;
- if(Wp&&Hp){
-  const pad=46, k=Math.min((Wp-2*pad)/S.w, (Hp-2*pad)/S.l);
-  const ox=(Wp-S.w*k)/2, oy=(Hp-S.l*k)/2;
-  let spX=S.w/2, spY=S.l/2;
-  if(S.sp==='door'){spX=S.w*0.25; spY=S.l;}
-  else if(S.sp==='corner'){spX=0; spY=0;}
-
-  const startX=(spX%S.size)===0?0:(spX%S.size)-S.size;
-  const startY=(spY%S.size)===0?0:(spY%S.size)-S.size;
-
-  let h=`<rect x="${ox}" y="${oy}" width="${S.w*k}" height="${S.l*k}" fill="var(--bg)" stroke="var(--wall)" stroke-width="3.5"/>`;
-  for(let x=startX; x<S.w; x+=S.size){
-   for(let y=startY; y<S.l; y+=S.size){
-    const x0=Math.max(0,x), y0=Math.max(0,y);
-    const x1=Math.min(S.w, x+S.size), y1=Math.min(S.l, y+S.size);
-    if(x1<=x0 || y1<=y0) continue;
-    const isCut=(x1-x0)<S.size*0.95 || (y1-y0)<S.size*0.95;
-    h+=`<rect x="${ox+x0*k}" y="${oy+y0*k}" width="${(x1-x0)*k}" height="${(y1-y0)*k}" fill="${isCut?'var(--amberbg)':'var(--bluebg)'}" stroke="${S.lightGrout?'var(--line)':'var(--ink)'}" stroke-width="1"/>`;
-   }
-  }
-  if(S.showSp){
-   const sx=ox+spX*k, sy=oy+spY*k;
-   h+=`<line x1="${ox}" y1="${sy}" x2="${ox+S.w*k}" y2="${sy}" stroke="var(--red)" stroke-width="2" stroke-dasharray="8 5"/>`;
-   h+=`<line x1="${sx}" y1="${oy}" x2="${sx}" y2="${oy+S.l*k}" stroke="var(--red)" stroke-width="2" stroke-dasharray="8 5"/>`;
-   h+=`<circle cx="${sx}" cy="${sy}" r="11" fill="var(--bg)" stroke="var(--red)" stroke-width="2.5"/>`;
-   h+=`<path d="M${sx},${sy-11} L${sx},${sy+11} M${sx-11},${sy} L${sx+11},${sy}" stroke="var(--red)" stroke-width="2"/>`;
-   h+=`<rect x="${Math.min(ox+S.w*k-74, sx+14)}" y="${Math.max(oy+6, sy-26)}" width="68" height="22" rx="4" fill="var(--red)"/>`;
-   h+=`<text x="${Math.min(ox+S.w*k-40, sx+48)}" y="${Math.max(oy+21, sy-11)}" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">SP-01</text>`;
-  }
-  $('tileSvg').innerHTML=h;
- }
-
- $('outBig').textContent=isCm2?`${vn(orderCm2)} cm²`:`${fmt(orderM2,2)} m²`;
- $('outBig').className='big '+(outOk&&slipOk?'okc':'bad');
- $('outText').innerHTML=`<b>${item.name}</b> · <b>${fmt(orderM2,2)} m²</b> (<i>${vn(orderCm2)} cm²</i>) · ~<b>${estTiles} viên</b>.`;
- $('outFacts').innerHTML=[
-  [outOk, outOk?'Phù hợp điều kiện môi trường (Trong nhà / Ngoài trời)':'Cảnh báo: Không dùng gạch nội thất cho khu vực ngoài trời', item.note],
-  [slipOk, slipOk?'Đạt tiêu chuẩn bề mặt chống trượt an toàn':'Cảnh báo: Cần chọn bề mặt nhám mờ R10–R11 cho khu vực ẩm/ngoài trời', 'Khu vực ẩm ướt và sân vườn bắt buộc dùng gạch có độ ma sát cao.']
- ].map(([ok,t,w])=>`<div class="fact ${ok?'g':'r'}"><b>${ok?'✓':'✕'} ${t}</b><br><span style="color:var(--mute)">${w}</span></div>`).join('');
- $('outHint').innerHTML=`<b>Setting Point (${S.sp.toUpperCase()}):</b> ${S.sp==='center'?'Bắt đầu từ giao điểm trục tâm phòng giúp gạch cắt hai bên tường cân đối.':(S.sp==='door'?'Ưu tiên viên nguyên ngay trục cửa ra vào chính.':'Xuất phát từ góc vuông chuẩn giúp giảm tối đa lượng gạch cắt hao hụt.')}`;
- if(window.calcEstimate) window.calcEstimate();
-}
-
-function updateWallClad(){
- const wAreaM2=(S.wallW*S.wallH)/1e6*1.08;
- const wAreaCm2=wAreaM2*M2_TO_CM2;
- const titles={bath:'Phòng tắm Master & Buồng tắm đứng',kitchen:'Khu vực Bếp (Backsplash)',lobby:'Vách Sảnh / Vách TV Ốp Đá Bookmatch',facade:'Mặt tiền Ngoại thất Ốp Đá/Gạch'};
- const spNotes={
-  bath:'SP-W1 đặt tại trục tim sen tắm / lavabo và cao độ 900 mm để viên nguyên trọn vẹn ngang tầm mắt.',
-  kitchen:'SP-W2 đặt tại mép trên mặt bàn bếp (cao 850 mm) và thẳng trục tâm bếp từ / máy hút mùi.',
-  lobby:'SP-W3 đặt tại trục đối xứng chính giữa bức vách để ghép đối vân đá (Bookmatch) cân xứng hai bên.',
-  facade:'SP-W4 đặt tại cao độ lanh-tô cửa chính và trục tim mặt đứng, chia khe co giãn nhiệt mỗi 3–4 m.'
- };
- const Wp=$('wallSvg').clientWidth, Hp=$('wallSvg').clientHeight;
- if(Wp&&Hp){
-  const pad=48, k=Math.min((Wp-2*pad)/S.wallW, (Hp-2*pad)/S.wallH);
-  const ox=(Wp-S.wallW*k)/2, oy=(Hp-S.wallH*k)/2;
-  let h=`<rect x="${ox}" y="${oy}" width="${S.wallW*k}" height="${S.wallH*k}" fill="var(--bluebg)" fill-opacity=".45" stroke="var(--blue)" stroke-width="3"/>`;
-  const stepX=600*k, stepY=1200*k;
-  for(let x=ox; x<ox+S.wallW*k; x+=stepX) h+=`<line x1="${x}" y1="${oy}" x2="${x}" y2="${oy+S.wallH*k}" stroke="var(--blue)" stroke-width="1" stroke-opacity=".5"/>`;
-  for(let y=oy; y<oy+S.wallH*k; y+=stepY) h+=`<line x1="${ox}" y1="${y}" x2="${ox+S.wallW*k}" y2="${y}" stroke="var(--blue)" stroke-width="1" stroke-opacity=".5"/>`;
-  const sx=ox+S.wallW*k/2, sy=oy+S.wallH*k*0.65;
-  h+=`<circle cx="${sx}" cy="${sy}" r="14" fill="var(--bg)" stroke="var(--red)" stroke-width="3"/>`;
-  h+=`<path d="M${sx},${sy-14} L${sx},${sy+14} M${sx-14},${sy} L${sx+14},${sy}" stroke="var(--red)" stroke-width="2.5"/>`;
-  h+=`<rect x="${sx+18}" y="${sy-14}" width="84" height="24" rx="4" fill="var(--red)"/><text x="${sx+60}" y="${sy+3}" text-anchor="middle" font-size="12" font-weight="bold" fill="#fff">SP-W1</text>`;
-  $('wallSvg').innerHTML=h;
- }
- $('wallBig').textContent=`${fmt(wAreaM2,2)} m² (${vn(wAreaCm2)} cm²)`;
- $('wallBig').className='big okc';
- $('wallText').innerHTML=`<b>${titles[S.spRoom]}</b> (${fmt(S.wallW)} × ${fmt(S.wallH)} mm).`;
- $('wallFacts').innerHTML=[
-  ['Định vị Setting Point Tường', spNotes[S.spRoom]],
-  ['Liên kết & Chống thấm', (S.wallH>3000||S.wAnchor)?'Sử dụng keo dán đá C2TE S1 kết hợp bát neo Inox 304 chịu lực.':'Dán keo chuyên dụng toàn diện mặt sau (Double buttering) + nẹp góc Inox.']
- ].map(([t,w])=>`<div class="fact g"><b>✓ ${t}</b><br><span style="color:var(--mute)">${w}</span></div>`).join('');
- if(window.calcEstimate) window.calcEstimate();
-}
-
-const elZ=$('spaceZone'); elZ.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.zone=b.dataset.v;elZ.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x.dataset.v===S.zone));updateTile();save()});
-elZ.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x.dataset.v===S.zone));
-$('spMode').value=S.sp; $('spMode').onchange=()=>{S.sp=$('spMode').value;updateTile();save()};
-$('tileCat').value=S.cat; $('tileCat').onchange=()=>{S.cat=$('tileCat').value;S.customFloorMat=null;updateTile();save()};
-$('tileSize').value=S.size; $('tileSize').onchange=()=>{S.size=+$('tileSize').value;updateTile();save()};
-$('uM2').onclick=()=>{S.unit='m2';updateTile();save()};
-$('uCm2').onclick=()=>{S.unit='cm2';updateTile();save()};
-
-const pair=(r,n,k,cb)=>{const a=$(r),b=$(n);a.value=b.value=S[k];a.oninput=()=>{S[k]=+a.value;b.value=a.value;cb()};b.onchange=()=>{S[k]=Math.max(+b.min,Math.min(+b.max,+b.value||S[k]));a.value=b.value=S[k];cb();save()}};
-pair('rmW','rmWN','w',updateTile); pair('rmL','rmLN','l',updateTile);
-['hasMatte','hasLightGrout','hasSpMark'].forEach((k,i)=>{const sk=['matte','lightGrout','showSp'][i]; $(k).checked=S[sk]; $(k).onchange=()=>{S[sk]=$(k).checked;updateTile();save()}});
-$('resetTl').onclick=()=>{Object.assign(S,{zone:'indoor_dry',sp:'center',cat:'porcelain',size:600,w:4200,l:5400,unit:'m2',matte:true,lightGrout:true,showSp:true});$('rmW').value=$('rmWN').value=4200;$('rmL').value=$('rmLN').value=5400;updateTile();save()};
-$('goProcBtn').onclick=()=>{show('lifecycle');window.scrollTo({top:0})};
-$('goEstBtn').onclick=()=>{show('estimate');window.scrollTo({top:0})};
 
 /* GALLERY FILTER */
 document.querySelectorAll('#galFilter button').forEach(b=>b.onclick=()=>{
@@ -1129,66 +1219,17 @@ renderGuide('floor');
 
 $('catTbl').innerHTML=Object.values(CATS).map(c=>`<tr><th>${c.name}</th><td>Hút nước: <b>${c.absorb}</b><br>Chống trượt: <b>${c.slip}</b></td><td class="n"><b>${vn(c.matRate+c.labRate)} đ/m²</b><br><small>(VT: ${vn(c.matRate)} + NC: ${vn(c.labRate)})</small></td><td>${c.note}</td></tr>`).join('');
 
-function renderEst(){
- const item=CATS[S.cat];
- const fBaseM2=(S.w*S.l)/1e6, wBaseM2=(S.wallW*S.wallH)/1e6;
- const mult=1+S.wastePct/100;
- const fAreaM2=fBaseM2*mult, wAreaM2=wBaseM2*mult;
- const fRate=S.customFloorMat!==null?S.customFloorMat:(item.matRate+item.labRate);
- const wRate=S.customWallMat!==null?S.customWallMat:980000;
- const fSub=fAreaM2*fRate, wSub=wAreaM2*wRate;
- const anchorSub=(S.wAnchor||S.wallH>3000)?wAreaM2*140000:0;
- const tot=fSub+wSub+anchorSub;
- const totM2=fAreaM2+wAreaM2;
-
- $('estimate').innerHTML=`
-  <h2>Khái toán Gạch Lát Sàn &amp; Ốp Tường (m² &amp; cm² — Mặt bằng giá 2026)</h2>
-  <p class="lead">Tự động bóc tách khối lượng theo <b>m²</b> và <b>cm²</b> (đã gồm ${S.wastePct}% hao hụt cắt gạch). Bạn có thể điều chỉnh trực tiếp đơn giá trọn gói theo báo giá thực tế.</p>
-
-  <div class="panel" style="margin:14px 0 18px;background:var(--paper)">
-   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px">
-    <div><label style="font-size:13px;font-weight:bold;color:var(--mute);display:block;margin-bottom:4px">Đơn giá Lát sàn trọn gói (đ/m²)</label><input type="number" id="eFlrIn" step="10000" value="${fRate}" style="width:100%"></div>
-    <div><label style="font-size:13px;font-weight:bold;color:var(--mute);display:block;margin-bottom:4px">Đơn giá Ốp tường trọn gói (đ/m²)</label><input type="number" id="eWalIn" step="10000" value="${wRate}" style="width:100%"></div>
-    <div><label style="font-size:13px;font-weight:bold;color:var(--mute);display:block;margin-bottom:4px">Hao hụt cắt gạch (%)</label><input type="number" id="eWstIn" min="0" max="25" step="1" value="${S.wastePct}" style="width:100%"></div>
-    <div style="display:flex;align-items:flex-end"><button class="btn" id="eRstBtn" style="width:100%">Khôi phục giá chuẩn</button></div>
-   </div>
-  </div>
-
-  <div class="est-grid">
-   <div class="est-kpi"><small>Lát sàn (${item.name})</small><strong>${fAreaM2.toFixed(2)} m²</strong><div style="font-size:12.5px;color:var(--mute)">${vn(fAreaM2*M2_TO_CM2)} cm² · ${(fSub/1e6).toFixed(2)} tr</div></div>
-   <div class="est-kpi"><small>Ốp tường phòng đặc biệt</small><strong>${wAreaM2.toFixed(2)} m²</strong><div style="font-size:12.5px;color:var(--mute)">${vn(wAreaM2*M2_TO_CM2)} cm² · ${(wSub/1e6).toFixed(2)} tr</div></div>
-   <div class="est-kpi highlight"><small>Tổng dự toán vật tư &amp; thi công</small><strong>${(tot/1e6).toFixed(2)} triệu VNĐ</strong><div style="font-size:12.5px;color:var(--mute)">Tổng ${totM2.toFixed(2)} m² (${vn(totM2*M2_TO_CM2)} cm²)</div></div>
-  </div>
-
-  <div class="scroll">
-   <table>
-    <thead><tr><th>Hạng mục</th><th>Khối lượng (m² &amp; cm²)</th><th class="n">Đơn giá (đ/m²)</th><th class="n">Thành tiền (VNĐ)</th></tr></thead>
-    <tbody>
-     <tr><th>1. Lát sàn (${item.name})</th><td>${fAreaM2.toFixed(2)} m² (${vn(fAreaM2*M2_TO_CM2)} cm²)</td><td class="n">${vn(fRate)}</td><td class="n">${vn(fSub)}</td></tr>
-     <tr><th>2. Ốp tường phòng đặc biệt</th><td>${wAreaM2.toFixed(2)} m² (${vn(wAreaM2*M2_TO_CM2)} cm²)</td><td class="n">${vn(wRate)}</td><td class="n">${vn(wSub)}</td></tr>
-     <tr><th>3. Bát neo Inox 304 &amp; Keo Epoxy tường</th><td>${anchorSub>0?wAreaM2.toFixed(2)+' m² ('+vn(wAreaM2*M2_TO_CM2)+' cm²)':'Không áp dụng'}</td><td class="n">${anchorSub>0?'140,000':'0'}</td><td class="n">${vn(anchorSub)}</td></tr>
-     <tr><td colspan="3"><b>TỔNG CỘNG DỰ TOÁN (CHƯA VAT)</b></td><td class="n"><b>${vn(tot)}</b></td></tr>
-    </tbody>
-   </table>
-  </div>
-  <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
-   <button class="btn pri" onclick="window.print()">In / Xuất PDF Bảng Khái toán</button>
-  </div>`;
-
- $('eFlrIn').onchange=()=>{S.customFloorMat=Math.max(0,+$('eFlrIn').value||0);save();renderEst()};
- $('eWalIn').onchange=()=>{S.customWallMat=Math.max(0,+$('eWalIn').value||0);save();renderEst()};
- $('eWstIn').onchange=()=>{S.wastePct=Math.max(0,Math.min(25,+$('eWstIn').value||0));save();renderEst()};
- $('eRstBtn').onclick=()=>{S.customFloorMat=null;S.customWallMat=null;S.wastePct=8;save();renderEst()};
-}
-window.calcEstimate=()=>{if($('estimate').classList.contains('on')) renderEst()};
-
 const QZ=[
  ['Ký hiệu Setting Point (SP) trên bản vẽ thi công lát gạch và ốp tường có ý nghĩa gì?',['Vị trí đặt thùng rác công trình','Điểm mốc tọa độ đặt viên gạch nguyên đầu tiên để định vị trục lát và khống chế gạch cắt biên','Vị trí lắp đèn trần','Chiều dày lớp vữa lót'],1,'Setting Point (SP) xác định tọa độ viên gạch nguyên xuất phát và trục mực chuẩn để đảm bảo thẩm mỹ và gạch cắt ≥ 1/2 viên.'],
  ['Khi lưu kho gạch và đá tại công trình, nguyên tắc nào cần tuân thủ?',['Đặt trực tiếp trên nền ẩm và xếp chồng thật cao','Kê trên pallet cách ẩm, kho khô thoáng, giữ đúng lô màu/cỡ viên và tránh va đập','Tháo hết bao bì rồi xếp chồng đứng tự do','Phơi nắng trực tiếp suốt quá trình lưu kho'],1,'Kê cao cách ẩm, giữ khô thoáng, bảo vệ góc cạnh và giữ đúng mã lô (lot/caliber) giúp hạn chế vỡ mẻ và lệch màu.'],
  ['Khi ốp đá tự nhiên (Marble, Limestone) lên tường, bước xử lý bắt buộc trước khi thi công là gì?',['Ngâm đá trong axit mạnh','Quét dung dịch chống thấm 6 mặt (Sealing) để ngăn ố vàng và thấm ngược','Phơi nắng trực tiếp 7 ngày','Dán trực tiếp bằng xi măng thường'],1,'Đá tự nhiên có độ rỗng mao dẫn nên cần chống thấm 6 mặt trước khi ốp và dùng keo dán đá chuyên dụng.'],
  ['Trong bảo trì và vệ sinh sàn/tường gạch và đá, nên dùng loại dung dịch nào?',['Axit mạnh để tẩy nhanh mọi vết bẩn','Nước sạch hoặc dung dịch pH trung tính kết hợp bàn chải lông mềm','Bàn chải sắt chà mạnh bề mặt','Vật nhọn cạo vết bám'],1,'Dung dịch pH trung tính và dụng cụ mềm giúp làm sạch an toàn mà không làm ăn mòn đá/men hoặc xước bề mặt.'],
  ['Mục đích của việc vén lớp chống thấm chân tường phòng tắm lên cao tối thiểu 300 mm (và 1,800 mm tại buồng tắm đứng) là gì?',['Để trang trí cho đẹp','Ngăn nước thấm mao dẫn qua khe tiếp giáp giữa sàn và tường sang phòng bên cạnh','Để tiết kiệm keo dán gạch','Để làm phẳng tường'],1,'Vén chống thấm chân tường ≥ 300 mm (và 1,800 mm khu vực vòi sen) đảm bảo ngăn thấm tuyệt đối cho khu vực ướt.'],
- ['1 m² sàn tương đương bao nhiêu cm², và 1 viên gạch 600 × 600 mm có diện tích bao nhiêu cm²?',['1,000 cm² và 360 cm²','10,000 cm² và 3,600 cm²','100,000 cm² và 36,000 cm²','10,000 cm² và 600 cm²'],1,'1 m² = 100 cm × 100 cm = 10,000 cm²; viên gạch 60 × 60 cm có diện tích 3,600 cm² (0.36 m²).']
+ ['1 m² sàn tương đương bao nhiêu cm², và 1 viên gạch 600 × 600 mm có diện tích bao nhiêu cm²?',['1,000 cm² và 360 cm²','10,000 cm² và 3,600 cm²','100,000 cm² và 36,000 cm²','10,000 cm² và 600 cm²'],1,'1 m² = 100 cm × 100 cm = 10,000 cm²; viên gạch 60 × 60 cm có diện tích 3,600 cm² (0.36 m²).'],
+ ['Thợ muốn lát gạch 600 × 1,200 so le nửa viên cho đẹp. Bạn nên nói gì?',['Đồng ý, so le nửa viên chắc hơn','Chỉ so le tối đa 1/3, vì viên dài cong giữa sẽ gồ mép','Đổi sang ron 1 mm','Bỏ ke cân bằng'],1,'ANSI A108.02: cạnh dài trên 450 mm chỉ nên so le tối đa 33 %, muốn hơn phải duyệt mẫu.'],
+ ['Mặt tiền ốp granite 600 × 600, cao 7 m, thầu báo giá chỉ dán keo. Rủi ro chính là gì?',['Đá phai màu','Keo hỏng thì tấm rơi, vì không có móc cơ khí giữ lại','Ron quá to','Không có rủi ro nếu keo tốt'],1,'BS 5385-1:2018: viên trên 0.1 m² ở cao hơn 3 m phải có móc cơ khí.'],
+ ['Nhấc thử một viên trong buồng tắm, lưng viên chỉ có keo khoảng 70 %. Làm gì?',['Bình thường, cứ làm tiếp','Dừng lại, đổi bay răng lớn hơn và trét thêm lưng viên','Chà ron dày hơn để bù','Đợi khô rồi gõ kiểm'],1,'Chỗ ướt và ngoài trời cần keo phủ từ 95 %, chỗ khô từ 80 %.'],
+ ['Sàn 10 m có nắng chiếu, lát kín ron, sát tường không hở. Mùa nóng dễ gặp gì nhất?',['Gạch phồng lên như mái nhà','Gạch đổi màu','Ron mềm ra','Không sao'],0,'Gạch nở mà không có khe co giãn thì đội nhau lên. Chỗ có nắng cần khe mỗi 2.4–3.7 m và hở quanh tường.']
 ];
 let qi=0, qs=0, qa=false;
 function quiz(){
@@ -1342,22 +1383,19 @@ document.querySelectorAll('#vidStepBtns button').forEach(b=>b.onclick=()=>{
  drawInstallVideoFrame(vidTime);
 });
 
-const NAMES=['selector','wallclad','gallery','lifecycle','install','drawings','estimate','catalog'];
+const NAMES=['selector','wallclad','slab','gallery','view3d','fixing','drawings','install','lifecycle','doctor','estimate','catalog'];
+window.TlPage={show(id){show(id);window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})}};
 function show(id){
  if(!NAMES.includes(id)) id='selector';
  document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected', b.dataset.tab===id));
  document.querySelectorAll('section.tab').forEach(s=>s.classList.toggle('on', s.id===id));
  if(location.hash!=='#'+id) history.replaceState(null,'','#'+id);
- if(id==='selector') updateTile();
- if(id==='wallclad') updateWallClad();
- if(id==='estimate') renderEst();
+ if(window.TL) window.TL.open(id);
  if(id==='install') drawInstallVideoFrame(vidTime);
 }
 document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{show(b.dataset.tab); window.scrollTo({top:Math.min(scrollY,document.querySelector('nav.tabs').offsetTop)})});
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 const tt=$('toTop'); window.addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>450),{passive:true}); tt.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
-new ResizeObserver(()=>updateTile()).observe($('tileSvg'));
-new ResizeObserver(()=>updateWallClad()).observe($('wallSvg'));
 quiz(); show(location.hash.slice(1)||'selector');
 }
 </script>
@@ -1370,6 +1408,10 @@ quiz(); show(location.hash.slice(1)||'selector');
  </div>
 </footer>
 
+<script src="tl-engine.js"></script>
+<script src="tl-draw.js"></script>
+<script src="tl-ui.js"></script>
+<script src="tl-3d.js"></script>
 <script>function SWR(){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}})}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../',updateViaCache:'none'}).catch(()=>{});SWR()</script>
 <script>(function(){var b=document.querySelector('nav.tabs button');if(b&&!window.__apcH0&&b.getAttribute('aria-selected')!=='true')b.click();if(!window.__apcH0&&location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}})()</script>
