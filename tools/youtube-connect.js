@@ -45,6 +45,7 @@ function parseArgs(argv) {
     file: path.join(ROOT, 'hub', 'video', 'intro-vi.mp4'),
     slug: 'hub',
     expectedHandle: EXPECTED_HANDLE,
+    publishAt: '',
     jsonOut: false
   };
   for (const a of argv) {
@@ -59,6 +60,7 @@ function parseArgs(argv) {
     else if (a.startsWith('--file=')) opts.file = path.resolve(ROOT, a.slice(7));
     else if (a.startsWith('--slug=')) opts.slug = a.slice(7).trim();
     else if (a.startsWith('--expected-handle=')) opts.expectedHandle = a.slice(18).trim();
+    else if (a.startsWith('--publish-at=')) opts.publishAt = a.slice(13).trim();
   }
   return opts;
 }
@@ -347,14 +349,20 @@ function getDraftMetadata(slug) {
   return { title, description, tags };
 }
 
-async function uploadPrivateDraft(accessToken, filePath, slug) {
+async function uploadPrivateDraft(accessToken, filePath, slug, publishAt) {
   if (!fs.existsSync(filePath)) {
     throw new Error(`Khong tim thay file video: ${filePath}`);
   }
   const videoBytes = fs.readFileSync(filePath);
   const meta = getDraftMetadata(slug);
 
-  /* Resumable upload protocol (YouTube Data API v3) — always privacyStatus: 'private' */
+  const statusObj = {
+    privacyStatus: 'private',
+    selfDeclaredMadeForKids: false
+  };
+  if (publishAt) statusObj.publishAt = publishAt;
+
+  /* Resumable upload protocol (YouTube Data API v3) — private or scheduled (private + publishAt) */
   const initRes = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', {
     method: 'POST',
     headers: {
@@ -371,10 +379,7 @@ async function uploadPrivateDraft(accessToken, filePath, slug) {
         categoryId: '27', /* Education */
         defaultLanguage: 'vi'
       },
-      status: {
-        privacyStatus: 'private',
-        selfDeclaredMadeForKids: false
-      }
+      status: statusObj
     })
   });
 
@@ -422,22 +427,25 @@ async function main() {
   console.log(`  Token saved : .secrets/youtube-token.json (gitignored)`);
 
   if (opts.mode === 'upload-draft') {
-    console.log(`\nDang tai len video nhap (che do PRIVATE / Rieng tu): ${path.relative(ROOT, opts.file)} ...`);
-    const uploaded = await uploadPrivateDraft(tok.access_token, opts.file, opts.slug);
+    const modeLabel = opts.publishAt ? `SCHEDULED (${opts.publishAt})` : 'PRIVATE / Rieng tu';
+    console.log(`\nDang tai len video (${modeLabel}): ${path.relative(ROOT, opts.file)} ...`);
+    const uploaded = await uploadPrivateDraft(tok.access_token, opts.file, opts.slug, opts.publishAt);
     if (opts.jsonOut) {
       console.log('JSON_RESULT:' + JSON.stringify({
         slug: opts.slug,
         videoId: uploaded.id,
-        status: uploaded.status?.privacyStatus || 'private',
+        status: opts.publishAt ? 'scheduled' : (uploaded.status?.privacyStatus || 'private'),
+        publishAt: opts.publishAt || null,
         title: uploaded.snippet?.title || '',
         studioUrl: `https://studio.youtube.com/video/${uploaded.id}/edit`,
         watchUrl: `https://www.youtube.com/watch?v=${uploaded.id}`,
         file: path.relative(ROOT, opts.file).replace(/\\/g, '/')
       }));
     } else {
-      console.log('\n=== DANG VIDEO NHAP THANH CONG (PRIVATE) ===');
+      console.log(`\n=== DANG VIDEO THANH CONG (${opts.publishAt ? 'SCHEDULED' : 'PRIVATE'}) ===`);
       console.log(`  Video ID    : ${uploaded.id}`);
-      console.log(`  Che do      : ${uploaded.status?.privacyStatus}`);
+      console.log(`  Che do      : ${opts.publishAt ? 'scheduled' : uploaded.status?.privacyStatus}`);
+      if (opts.publishAt) console.log(`  Publish At  : ${opts.publishAt}`);
       console.log(`  Tieu de     : ${uploaded.snippet?.title}`);
       console.log(`  Studio URL  : https://studio.youtube.com/video/${uploaded.id}/edit`);
     }

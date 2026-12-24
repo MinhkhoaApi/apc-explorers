@@ -359,24 +359,68 @@ function wireCircleLinks(entries, registry) {
   const hubUtm = (lang, med) =>
     `${BASE_URL}hub/?lang=${lang}&utm_source=youtube_shorts&utm_medium=${med}&utm_campaign=apc_circle_hub`;
 
+  /* Topic clusters so Related Videos NEVER cross-link unrelated subjects (e.g. structure -> mep-lamps) */
+  const TOPIC_CLUSTERS = {
+    planning: ['setback', 'far', 'density', 'masterplan', 'siteplan', 'guidelines', 'design-checklist', 'architecture-design', 'social-housing', 'affordable-house', 'lowrise', 'podium', 'office', 'resort', 'retail', 'hospital', 'education', 'amenities', 'hub'],
+    structure: ['flat-slab', 'foundation', 'structure-components', 'components', 'civil-engineering', 'isolated-footing', 'rebar', 'construction-method'],
+    interior: ['unit-design', 'kitchen', 'bathroom', 'bedroom', 'curtain', 'gym-yoga', 'space', 'parking'],
+    materials: ['tiles-flooring', 'floor-finishes', 'terrazzo-mosaic', 'materials', 'signage'],
+    fire: ['fire', 'mep-smoke', 'staircase', 'elevator', 'refuge-room', 'basement'],
+    mep: ['mep-services', 'mep-lamps', 'mep-substation', 'mep-water', 'mep-electrical', 'mep-electrical-fixtures', 'mep-sewerage', 'mep-hvac-plant', 'mep-vrv', 'mep-hvac-design', 'mep-hvac-terms', 'mep-solar', 'mep-solar-cells', 'mep-solar-homes'],
+    climate: ['ventilation', 'facades', 'overhang', 'thermal', 'heat-transfer', 'windows', 'microclimate', 'lighting', 'acoustics', 'sustainable', 'sustainable-design', 'architecture-styles'],
+    landscape: ['landscape', 'landscape-elements', 'landscape-utilities', 'green-roof', 'garden', 'plants', 'water-features']
+  };
+  const CLUSTER_FALLBACK = {
+    planning: ['interior', 'fire', 'structure'],
+    structure: ['planning', 'fire'],
+    interior: ['planning', 'materials'],
+    materials: ['interior', 'planning'],
+    fire: ['planning', 'structure'],
+    mep: ['fire', 'planning'],
+    climate: ['planning', 'interior'],
+    landscape: ['climate', 'planning']
+  };
+  const clusterOf = (slug) => {
+    for (const [k, list] of Object.entries(TOPIC_CLUSTERS)) {
+      if (list.includes(slug)) return k;
+    }
+    return 'planning';
+  };
+  const pickRelatedInCluster = (slug) => {
+    const cName = clusterOf(slug);
+    const searchClusters = [cName, ...(CLUSTER_FALLBACK[cName] || []), 'planning'];
+    for (const cname of searchClusters) {
+      const members = TOPIC_CLUSTERS[cname] || [];
+      const selfIdx = members.indexOf(slug);
+      const ordered = selfIdx >= 0
+        ? [...members.slice(selfIdx + 1), ...members.slice(0, selfIdx)]
+        : members;
+      for (const cand of ordered) {
+        if (cand === slug) continue;
+        const cr = registry.videos && registry.videos[cand];
+        if (cr && cr.videoId && bySlug[cand]) {
+          return { cluster: cName, slug: cand, videoId: cr.videoId, crossCluster: cname !== cName };
+        }
+      }
+    }
+    const hubId = (registry.videos && registry.videos.hub && registry.videos.hub.videoId) || null;
+    return { cluster: cName, slug: 'hub', videoId: hubId, crossCluster: true };
+  };
+  const slugHash = (s) => {
+    let h = 0;
+    for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+    return Math.abs(h);
+  };
+
   entries.forEach((e, idx) => {
     const prev = entries[(idx - 1 + total) % total];
     const next = entries[(idx + 1) % total];
     const reg = (registry.videos && registry.videos[e.slug]) || null;
     const nextReg = (registry.videos && registry.videos[next.slug]) || null;
 
-    /* Find next available YouTube video clockwise in the ring so YouTube End Screen / Related Video never dead-ends */
-    let nextVideoSlug = 'hub';
-    let nextVideoId = (registry.videos && registry.videos.hub && registry.videos.hub.videoId) || null;
-    for (let step = 1; step < total; step++) {
-      const cand = entries[(idx + step) % total];
-      const cr = registry.videos && registry.videos[cand.slug];
-      if (cr && cr.videoId) {
-        nextVideoSlug = cand.slug;
-        nextVideoId = cr.videoId;
-        break;
-      }
-    }
+    const rel = pickRelatedInCluster(e.slug);
+    const nextVideoSlug = rel.slug;
+    const nextVideoId = rel.videoId;
 
     const nextPageUtmVi = `${BASE_URL}${next.slug === 'hub' ? 'hub/' : next.slug + '/'}?lang=vi&utm_source=youtube_shorts&utm_medium=circle_next&utm_campaign=apc_video_${e.slug.replace(/-/g, '_')}`;
     const nextPageUtmEn = `${BASE_URL}${next.slug === 'hub' ? 'hub/' : next.slug + '/'}?lang=en&utm_source=youtube_shorts&utm_medium=circle_next&utm_campaign=apc_video_${e.slug.replace(/-/g, '_')}`;
@@ -387,12 +431,14 @@ function wireCircleLinks(entries, registry) {
       status: reg ? reg.status : 'unlisted_pending',
       studioUrl: reg ? reg.studioUrl : null,
       watchUrl: reg ? reg.watchUrl : null,
+      publishAt: reg ? (reg.publishAt || null) : null,
       file: reg ? reg.file : e.localVideoFile
     };
 
     e.circleLink = {
       index: idx + 1,
       total,
+      cluster: rel.cluster,
       prevSlug: prev.slug,
       prevTitleVi: prev.title.vi,
       nextSlug: next.slug,
@@ -407,27 +453,28 @@ function wireCircleLinks(entries, registry) {
     };
 
     const primaryCode = e.codes[0] || 'QCVN / TCVN';
-    const nextVideoLineVi = nextVideoId
-      ? `\n▶ Video kế tiếp trong chuỗi (${bySlug[nextVideoSlug].title.vi}): https://www.youtube.com/watch?v=${nextVideoId}`
+    const relTitleVi = bySlug[nextVideoSlug] ? bySlug[nextVideoSlug].title.vi : 'Design Hub';
+    const relLine = nextVideoId
+      ? `\n\nXem thêm cùng chủ đề (${relTitleVi}): https://www.youtube.com/watch?v=${nextVideoId}`
       : '';
+    const vIdx = slugHash(e.slug) % 4;
+    const viTemplates = [
+      `${e.title.vi}: tóm tắt nhanh điểm cần lưu ý theo ${primaryCode}.\nDùng thử bản tương tác: ${e.social.utmLinks.vi.youtube_shorts}${relLine}\n\n${e.social.hashtags.slice(0, 6).join(' ')}`,
+      `Kiểm tra ${e.title.vi} trực quan trong vài chục giây — đối chiếu ${primaryCode}.\nMở công cụ: ${e.social.utmLinks.vi.youtube_shorts}${relLine}\n\nTrọn bộ 81 trang: ${hubUtm('vi', 'circle_hub')}\n${e.social.hashtags.slice(0, 6).join(' ')}`,
+      `Tránh sai sót khi áp dụng ${primaryCode} cho phần ${e.title.vi} (${e.summary.vi}).\nThực hành ngay: ${e.social.utmLinks.vi.youtube_shorts}${relLine}\n\n${e.social.hashtags.slice(0, 6).join(' ')}`,
+      `Ghi chú nhanh ${e.title.vi} (${primaryCode}) dành cho KTS & kỹ sư.\nLink mở công cụ: ${e.social.utmLinks.vi.youtube_shorts}${relLine}\n\n${e.social.hashtags.slice(0, 6).join(' ')}`
+    ];
 
     e.social.description = {
-      vi: `${e.title.vi} (${e.summary.vi}) — hướng dẫn tự kiểm tra hồ sơ & tra cứu nhanh theo ${primaryCode}.\n\n` +
-        `▶ Mở công cụ miễn phí trong video:\n${e.social.utmLinks.vi.youtube_shorts}\n\n` +
-        `▶ Bước tiếp theo trong chuỗi vòng tròn (${next.title.vi}):\n${nextPageUtmVi}${nextVideoLineVi}\n\n` +
-        `▶ Quay về Trung tâm 81 công cụ Design Hub:\n${hubUtm('vi', 'circle_hub')}\n\n` +
-        `Liên kết khép kín (Circle Link): ${e.title.vi} → ${next.title.vi} → Design Hub.\n` +
-        `${e.social.hashtags.join(' ')}`,
-      en: `${e.title.en} (${e.summary.en}) — interactive self-check guide verified to ${primaryCode}.\n\n` +
-        `▶ Open this free tool:\n${e.social.utmLinks.en.youtube_shorts}\n\n` +
-        `▶ Next in the Circle Link (${next.title.en}):\n${nextPageUtmEn}\n\n` +
-        `▶ All 81 APC Design Hub explorers:\n${hubUtm('en', 'circle_hub')}\n\n` +
-        `${e.social.hashtags.join(' ')}`,
+      vi: viTemplates[vIdx],
+      en: `${e.title.en} (${e.summary.en}) — interactive check verified to ${primaryCode}.\n\n` +
+        `Open tool: ${e.social.utmLinks.en.youtube_shorts}\n` +
+        `All 81 APC Design Hub explorers: ${hubUtm('en', 'circle_hub')}\n\n` +
+        `${e.social.hashtags.slice(0, 6).join(' ')}`,
       zh: `「${e.title.zh}」（${e.summary.zh}）— 对照 ${primaryCode} 的交互式速查工具。\n\n` +
-        `▶ 免费打开本工具：\n${e.social.utmLinks.zh.youtube_shorts}\n\n` +
-        `▶ 闭环下一专题（${next.title.zh}）：\n${nextPageUtmZh}\n\n` +
-        `▶ 返回 APC 全部 81 个专题中心：\n${hubUtm('zh', 'circle_hub')}\n\n` +
-        `${e.social.hashtags.join(' ')}`
+        `打开工具：${e.social.utmLinks.zh.youtube_shorts}\n` +
+        `全部 81 个专题：${hubUtm('zh', 'circle_hub')}\n\n` +
+        `${e.social.hashtags.slice(0, 6).join(' ')}`
     };
 
     e.social.pinnedComment = {

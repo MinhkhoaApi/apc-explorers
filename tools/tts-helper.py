@@ -315,7 +315,7 @@ def build_audio(spec_path: str, work_dir: str, out_m4a: str, out_meta: str, lang
         })
 
     # Ensure full outro hold (never clip beat 6!) and respect max_dur (e.g. 58.0s for YouTube Shorts)
-    total_dur = max(46.0, round(cur_t + 1.4, 2))
+    total_dur = max(22.0, round(cur_t + 0.8, 2))
     if total_dur > 58.5:
         scale = 57.5 / total_dur
         print(f"[tts-helper] Compressing timeline slightly ({total_dur:.2f}s -> 57.50s) to fit Shorts <= 60s")

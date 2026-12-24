@@ -629,108 +629,116 @@ function drawSafeSubtitle(t) {
 }
 
 function drawHook(localT, dur) {
-  const e1 = easeOutCubic(localT / 0.55);
-  const e2 = easeOutCubic((localT - 0.35) / 0.6);
-  const e3 = easeOutCubic((localT - 0.8) / 0.6);
+  const prog = clamp(localT / Math.max(0.1, dur));
+  const zoom = 1.24 + 0.16 * easeInOutQuad(prog);
+  const punch = 1 + 0.06 * easeOutCubic(1 - clamp(localT / 0.25));
 
-  /* Alert tag pill */
-  ctx.save();
-  ctx.globalAlpha = e1;
-  ctx.translate(0, (1 - e1) * 32);
-  ctx.font = '900 26px "Segoe UI", Arial, sans-serif';
-  const tagTxt = '!  ' + P.spec.hookTag;
-  const tw = ctx.measureText(tagTxt).width + 52;
-  rr(56, 290, tw, 58, 29);
-  ctx.fillStyle = '#FDE5E5';
-  ctx.fill();
-  ctx.strokeStyle = '#C8191E';
-  ctx.lineWidth = 3;
-  ctx.stroke();
-  ctx.fillStyle = '#C8191E';
-  ctx.textAlign = 'left';
-  ctx.fillText(tagTxt, 82, 329);
-  ctx.restore();
-
-  /* Big Bold Hook Headline */
-  ctx.save();
-  ctx.globalAlpha = e2;
-  ctx.translate(0, (1 - e2) * 44);
-  const hFont = '900 68px "Segoe UI", Arial, sans-serif';
-  const hLines = wrapLines(P.spec.hookTitle, 900, hFont);
-  ctx.font = hFont;
-  ctx.fillStyle = '#14181F';
-  ctx.textAlign = 'left';
-  hLines.forEach((ln, i) => ctx.fillText(ln, 56, 445 + i * 86));
-
-  const barY = 445 + hLines.length * 86 - 24;
-  rr(56, barY, 160 * e2, 10, 5);
-  ctx.fillStyle = '#C8191E';
-  ctx.fill();
-
-  /* Sub-hook */
-  const sFont = '600 34px "Segoe UI", Arial, sans-serif';
-  const sLines = wrapLines(P.spec.hookSub, 890, sFont);
-  ctx.font = sFont;
-  ctx.fillStyle = '#56606D';
-  sLines.forEach((ln, i) => ctx.fillText(ln, 56, barY + 62 + i * 48));
-  ctx.restore();
-
-  /* QCVN Code Pills staggered (matching architecture-design/video/overview-vi.mp4) */
-  let px = 56, py = 870;
-  P.spec.codes.forEach((code, idx) => {
-    const pe = easeOutCubic((localT - 0.7 - idx * 0.22) / 0.45);
-    if (pe <= 0) return;
-    ctx.save();
-    ctx.globalAlpha = pe;
-    ctx.translate(0, (1 - pe) * 24);
-    ctx.font = '800 28px "Segoe UI", Arial, sans-serif';
-    const bw = ctx.measureText(code).width + 48;
-    if (px + bw > 940) { px = 56; py += 76; }
-    rr(px, py, bw, 58, 29);
-    ctx.fillStyle = '#E2F0FA';
-    ctx.fill();
-    ctx.strokeStyle = '#0469A8';
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-    ctx.fillStyle = '#0469A8';
-    ctx.textAlign = 'left';
-    ctx.fillText(code, px + 24, py + 39);
-    px += bw + 18;
-    ctx.restore();
-  });
-
-  /* Preview Card teaser at bottom-mid */
+  /* 1. FULL-BLEED ZOOMED VISUAL HOOK (no plain white background!) */
   const im = IMGS[0];
-  if (im && e3 > 0) {
-    ctx.save();
-    ctx.globalAlpha = e3;
-    ctx.translate(0, (1 - e3) * 50);
-    ctx.shadowColor = 'rgba(20,24,31,0.14)';
-    ctx.shadowBlur = 30;
-    ctx.shadowOffsetY = 12;
-    rr(56, 1060, 884, 390, 22);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fill();
-    ctx.restore();
+  if (im) {
+    const f = (P.spec.uiShots && P.spec.uiShots[0] && P.spec.uiShots[0].focus) || { sx: 0.0, sy: 0.06, sw: 1.0, sh: 0.62 };
+    const cx = f.sx + f.sw * 0.5;
+    const cy = f.sy + f.sh * 0.48;
+    const cropW = im.width * clamp(f.sw / zoom, 0.42, 1.0);
+    const cropH = im.height * clamp(f.sh / zoom, 0.35, 1.0);
+    const sx = clamp(cx * im.width - cropW * 0.5, 0, Math.max(0, im.width - cropW));
+    const sy = clamp(cy * im.height - cropH * 0.5, 0, Math.max(0, im.height - cropH));
+    const scaleCover = Math.max(1080 / cropW, 1920 / cropH);
+    const dw = cropW * scaleCover;
+    const dh = cropH * scaleCover;
+    ctx.drawImage(im, sx, sy, cropW, cropH, (1080 - dw) * 0.5, (1920 - dh) * 0.5, dw, dh);
+  } else {
+    ctx.fillStyle = '#14181F';
+    ctx.fillRect(0, 0, 1080, 1920);
+  }
 
-    ctx.save();
-    ctx.globalAlpha = e3;
-    ctx.translate(0, (1 - e3) * 50);
-    rr(56, 1060, 884, 390, 22);
-    ctx.clip();
-    const scale = 884 / im.width;
-    ctx.drawImage(im, 56, 1060 - 15 * (localT / Math.max(1, dur)), 884, im.height * scale);
-    ctx.restore();
+  /* High-contrast dark vignette overlay for instant thumb-stopping readability */
+  const grad = ctx.createLinearGradient(0, 0, 0, 1920);
+  grad.addColorStop(0.0, 'rgba(15,20,28,0.62)');
+  grad.addColorStop(0.30, 'rgba(15,20,28,0.72)');
+  grad.addColorStop(0.55, 'rgba(15,20,28,0.82)');
+  grad.addColorStop(1.0, 'rgba(15,20,28,0.78)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 1080, 1920);
 
+  /* Crisp red corner frame accent */
+  ctx.strokeStyle = '#E11D48';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(28, 172, 1024, 1520);
+
+  /* 2. Instant high-contrast alert badge (visible right at frame 0) */
+  ctx.save();
+  ctx.translate(540, 620);
+  ctx.scale(punch, punch);
+  ctx.font = '900 30px "Segoe UI", Arial, sans-serif';
+  const tagTxt = '⚠  ' + P.spec.hookTag;
+  const tw = Math.min(920, ctx.measureText(tagTxt).width + 64);
+  rr(-tw * 0.5, -38, tw, 72, 36);
+  ctx.fillStyle = '#C8191E';
+  ctx.fill();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.textAlign = 'center';
+  ctx.fillText(tagTxt, 0, 9);
+  ctx.restore();
+
+  /* 3. Highlighted focal metric number right above headline */
+  const heroMetric = P.spec.metrics && P.spec.metrics[0];
+  if (heroMetric) {
     ctx.save();
-    ctx.globalAlpha = e3;
-    ctx.translate(0, (1 - e3) * 50);
-    rr(56, 1060, 884, 390, 22);
-    ctx.strokeStyle = '#0469A8';
-    ctx.lineWidth = 3;
-    ctx.stroke();
+    ctx.font = '900 84px "Segoe UI", Arial, sans-serif';
+    ctx.fillStyle = '#FACC15';
+    ctx.textAlign = 'center';
+    ctx.shadowColor = 'rgba(0,0,0,0.65)';
+    ctx.shadowBlur = 18;
+    ctx.fillText(heroMetric.val, 540, 765);
     ctx.restore();
   }
+
+  /* 4. Center Big Bold Hook Headline (frame 0 visible, zero slow fade!) */
+  ctx.save();
+  const hFont = '900 72px "Segoe UI", Arial, sans-serif';
+  const hLines = wrapLines(P.spec.hookTitle, 900, hFont).slice(0, 3);
+  ctx.font = hFont;
+  ctx.textAlign = 'center';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 10;
+  ctx.strokeStyle = 'rgba(10,14,20,0.92)';
+  ctx.fillStyle = '#FFFFFF';
+  const startY = heroMetric ? 865 : 815;
+  hLines.forEach((ln, i) => {
+    const yy = startY + i * 92;
+    ctx.strokeText(ln, 540, yy);
+    ctx.fillText(ln, 540, yy);
+  });
+
+  const barY = startY + hLines.length * 92 - 20;
+  rr(430, barY, 220, 10, 5);
+  ctx.fillStyle = '#E11D48';
+  ctx.fill();
+
+  /* Short high-contrast sub-hook */
+  const sFont = '700 34px "Segoe UI", Arial, sans-serif';
+  const sLines = wrapLines(P.spec.hookSub, 860, sFont).slice(0, 2);
+  ctx.font = sFont;
+  ctx.fillStyle = '#E2E8F0';
+  sLines.forEach((ln, i) => ctx.fillText(ln, 540, barY + 62 + i * 48));
+  ctx.restore();
+
+  /* Compact code pill row at lower-mid */
+  const primaryCode = (P.spec.codes && P.spec.codes[0]) || 'QCVN / TCVN';
+  ctx.save();
+  ctx.font = '800 26px "Segoe UI", Arial, sans-serif';
+  const cw = Math.min(720, ctx.measureText(primaryCode).width + 54);
+  rr(540 - cw * 0.5, 1280, cw, 54, 27);
+  ctx.fillStyle = 'rgba(255,255,255,0.16)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.textAlign = 'center';
+  ctx.fillText(primaryCode, 540, 1316);
+  ctx.restore();
 }
 
 function drawUiWalkthrough(shotIdx, localT, dur) {
@@ -783,17 +791,27 @@ function drawUiWalkthrough(shotIdx, localT, dur) {
   ctx.textAlign = 'left';
   ctx.fillText('hub.apcproject.com/' + P.slug + '/?lang=' + (P.lang || 'vi'), cardX + 114, cardY + 35);
 
-  /* Viewport area with smooth Ken Burns zoom/pan on real live page */
+  /* Viewport area with punchy 3.0s cut/angle zoom switches (avoids static frames) */
   const vpX = cardX + 6, vpY = cardY + 60, vpW = cardW - 12, vpH = cardH - 66;
   ctx.save();
   rr(vpX, vpY, vpW, vpH, 18);
   ctx.clip();
   if (im) {
     const f = shot.focus;
-    const fx = f.sx + (f.ex - f.sx) * pan;
-    const fy = f.sy + (f.ey - f.sy) * pan;
-    const fw = f.sw + (f.ew - f.sw) * pan;
-    const fh = f.sh + (f.eh - f.sh) * pan;
+    const cutLen = 3.0;
+    const cutIdx = Math.floor(localT / cutLen);
+    const cutT = (localT % cutLen) / cutLen;
+    const cutModes = [
+      { z: 1.04, ox: 0.00, oy: 0.00 },
+      { z: 1.24, ox: 0.05, oy: 0.08 },
+      { z: 1.16, ox: -0.04, oy: 0.14 }
+    ];
+    const mode = cutModes[cutIdx % cutModes.length];
+    const fx = clamp(f.sx + (f.ex - f.sx) * pan + mode.ox, 0, 0.5);
+    const fy = clamp(f.sy + (f.ey - f.sy) * pan + mode.oy, 0, 0.55);
+    const dynamicZoom = mode.z + 0.06 * easeInOutQuad(cutT);
+    const fw = clamp((f.sw + (f.ew - f.sw) * pan) / dynamicZoom, 0.42, 1.0);
+    const fh = clamp((f.sh + (f.eh - f.sh) * pan) / dynamicZoom, 0.36, 1.0);
     const srcX = im.width * fx;
     const srcY = im.height * fy;
     const srcW = Math.min(im.width - srcX, im.width * fw);
@@ -802,10 +820,13 @@ function drawUiWalkthrough(shotIdx, localT, dur) {
     const drawH = (srcH / srcW) * vpW;
     ctx.drawImage(im, srcX, srcY, srcW, srcH, vpX, vpY, vpW, Math.max(vpH, drawH));
   }
-  /* Subtle animated interactive focus ring moving across active controls */
-  const rx = vpX + vpW * (0.28 + 0.42 * pan);
-  const ry = vpY + vpH * (0.34 + 0.18 * Math.sin(pan * Math.PI));
-  const pulse = 1 + 0.18 * Math.sin(localT * 6);
+  /* Dynamic animated focus ring jumping per 3s cut */
+  const cutIdxR = Math.floor(localT / 3.0);
+  const ringTargets = [[0.32, 0.34], [0.64, 0.44], [0.46, 0.56]];
+  const rt = ringTargets[cutIdxR % ringTargets.length];
+  const rx = vpX + vpW * (rt[0] + 0.08 * Math.sin(localT * 1.6));
+  const ry = vpY + vpH * (rt[1] + 0.05 * Math.cos(localT * 1.3));
+  const pulse = 1 + 0.20 * Math.sin(localT * 7.5);
   ctx.beginPath();
   ctx.arc(rx, ry, 34 * pulse, 0, Math.PI * 2);
   ctx.strokeStyle = 'rgba(200,25,30,0.85)';

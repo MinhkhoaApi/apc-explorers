@@ -28,17 +28,27 @@ function parseArgs(argv) {
   const opts = {
     dryRun: true,
     publishPrivate: false,
+    publishScheduled: false,
+    plan7Days: false,
     syncKitOnly: false,
     activateEmbed: false,
-    max: 5,
+    max: 2,
+    perDay: 2,
+    days: 7,
+    startDate: '',
     only: null
   };
   for (const a of argv) {
     if (a === '--publish-private') { opts.publishPrivate = true; opts.dryRun = false; }
+    else if (a === '--publish-scheduled') { opts.publishScheduled = true; opts.dryRun = false; }
+    else if (a === '--plan-7days') { opts.plan7Days = true; opts.dryRun = true; }
     else if (a === '--sync-kit-only') { opts.syncKitOnly = true; opts.dryRun = false; }
     else if (a === '--activate-embed') { opts.activateEmbed = true; opts.dryRun = false; }
-    else if (a === '--dry-run') { opts.dryRun = true; opts.publishPrivate = false; }
-    else if (a.startsWith('--max=')) opts.max = Math.max(1, Math.min(5, Number(a.slice(6)) || 5));
+    else if (a === '--dry-run') { opts.dryRun = true; opts.publishPrivate = false; opts.publishScheduled = false; }
+    else if (a.startsWith('--max=')) opts.max = Math.max(1, Math.min(5, Number(a.slice(6)) || 2));
+    else if (a.startsWith('--per-day=')) opts.perDay = Math.max(1, Math.min(2, Number(a.slice(10)) || 2));
+    else if (a.startsWith('--days=')) opts.days = Math.max(1, Math.min(30, Number(a.slice(7)) || 7));
+    else if (a.startsWith('--start-date=')) opts.startDate = a.slice(13).trim();
     else if (a.startsWith('--only=')) opts.only = new Set(a.slice(7).split(',').map((s) => s.trim()).filter(Boolean));
   }
   return opts;
@@ -141,42 +151,103 @@ function main() {
     return;
   }
 
+  /* Topic priority: winning Quy hoạch / Kiến trúc / QCVN 01-04 topics first, then interleave niche MEP/materials */
+  const PRIORITY_ORDER = [
+    'social-housing', 'masterplan', 'siteplan', 'lowrise', 'affordable-house',
+    'kitchen', 'bedroom', 'fire', 'staircase', 'elevator', 'refuge-room', 'basement',
+    'tiles-flooring', 'floor-finishes', 'terrazzo-mosaic', 'curtain', 'gym-yoga',
+    'office', 'podium', 'resort', 'retail', 'hospital', 'education', 'amenities', 'space'
+  ];
+  const prioRank = (slug) => {
+    const i = PRIORITY_ORDER.indexOf(slug);
+    if (i >= 0) return i;
+    if (slug.startsWith('mep-')) return 200;
+    return 100;
+  };
+  const GOLDEN_SLOTS_VN = ['11:45', '20:00']; /* GMT+7 — 8h15m spacing */
+  const buildSlots = (count, perDay, startDateStr) => {
+    const nowVn = new Date(Date.now() + 7 * 3600 * 1000);
+    const base = startDateStr
+      ? new Date(`${startDateStr}T00:00:00Z`)
+      : new Date(Date.UTC(nowVn.getUTCFullYear(), nowVn.getUTCMonth(), nowVn.getUTCDate() + 1));
+    const slots = [];
+    let dayOff = 0;
+    while (slots.length < count) {
+      const d = new Date(base.getTime() + dayOff * 86400000);
+      const ymd = d.toISOString().slice(0, 10);
+      for (let s = 0; s < Math.min(perDay, GOLDEN_SLOTS_VN.length) && slots.length < count; s++) {
+        const hhmm = GOLDEN_SLOTS_VN[s];
+        const utcIso = new Date(`${ymd}T${hhmm}:00+07:00`).toISOString();
+        slots.push({ localDate: ymd, localTime: `${hhmm} GMT+7`, publishAt: utcIso });
+      }
+      dayOff++;
+    }
+    return slots;
+  };
+
   /* Find pages that have a local video file but are not yet in tools/youtube-registry.json */
-  const candidates = manifest.pages.filter((p) => {
-    if (opts.only && !opts.only.has(p.slug)) return false;
-    if (!p.localVideoFile) return false;
-    if (registry.videos[p.slug] && registry.videos[p.slug].videoId) return false;
-    return fs.existsSync(path.join(ROOT, p.localVideoFile));
-  });
+  const candidates = manifest.pages
+    .filter((p) => {
+      if (opts.only && !opts.only.has(p.slug)) return false;
+      if (!p.localVideoFile) return false;
+      if (registry.videos[p.slug] && registry.videos[p.slug].videoId) return false;
+      return fs.existsSync(path.join(ROOT, p.localVideoFile));
+    })
+    .sort((a, b) => {
+      const ra = prioRank(a.slug);
+      const rb = prioRank(b.slug);
+      if (ra !== rb) return ra - rb;
+      return a.circleLink.index - b.circleLink.index;
+    });
+
+  if (opts.plan7Days) {
+    const totalSlots = opts.days * opts.perDay;
+    const planBatch = candidates.slice(0, totalSlots);
+    const slots = buildSlots(planBatch.length, opts.perDay, opts.startDate);
+    console.log(`[sync-youtube-videos] 7-DAY SCHEDULED PLAN (${opts.perDay} Shorts/day · ${GOLDEN_SLOTS_VN.join(' & ')} GMT+7)`);
+    console.log('| Ngày | Giờ đăng (GMT+7) | Slug | Cụm chủ đề | Video liên quan (cùng cụm) |');
+    console.log('| --- | --- | --- | --- | --- |');
+    planBatch.forEach((p, idx) => {
+      const sl = slots[idx];
+      const relStr = p.circleLink.nextVideoId
+        ? `${p.circleLink.nextVideoSlug} (${p.circleLink.nextVideoId})`
+        : p.circleLink.nextVideoSlug;
+      console.log(`| ${sl.localDate} | ${sl.localTime} | \`${p.slug}\` | ${p.circleLink.cluster} | ${relStr} |`);
+    });
+    return;
+  }
 
   const batch = candidates.slice(0, opts.max);
-  console.log(`[sync-youtube-videos] mode=${opts.dryRun ? 'DRY-RUN' : 'PUBLISH-PRIVATE'} | eligibleUnpublished=${candidates.length} | batchQuotaCap=${opts.max} | queued=${batch.length}`);
-  for (const p of batch) {
-    console.log(`  - ${p.slug} (${p.localVideoFile}) -> "${p.social.title.vi}" (${p.social.title.vi.length} chars) | Next: ${p.circleLink.nextSlug}`);
-  }
+  const modeStr = opts.dryRun ? 'DRY-RUN' : (opts.publishScheduled ? 'PUBLISH-SCHEDULED' : 'PUBLISH-PRIVATE');
+  const slots = opts.publishScheduled ? buildSlots(batch.length, opts.perDay, opts.startDate) : [];
+  console.log(`[sync-youtube-videos] mode=${modeStr} | eligibleUnpublished=${candidates.length} | batchQuotaCap=${opts.max} | queued=${batch.length}`);
+  batch.forEach((p, i) => {
+    const schedInfo = slots[i] ? ` | Slot: ${slots[i].localDate} ${slots[i].localTime}` : '';
+    console.log(`  - ${p.slug} (${p.localVideoFile}) [${p.circleLink.cluster}] -> "${p.social.title.vi}" (${p.social.title.vi.length} chars) | Related: ${p.circleLink.nextVideoSlug} (${p.circleLink.nextVideoId || 'none'})${schedInfo}`);
+  });
 
   if (opts.dryRun) return;
 
   const uploadedSummary = [];
-  for (const p of batch) {
-    console.log(`\n[sync-youtube-videos] Uploading PRIVATE draft for "${p.slug}" ...`);
-    const stdout = execFileSync(
-      process.execPath,
-      [
-        path.join(__dirname, 'youtube-connect.js'),
-        '--upload-draft',
-        '--json',
-        `--file=${p.localVideoFile}`,
-        `--slug=${p.slug}`
-      ],
-      { cwd: ROOT, encoding: 'utf8' }
-    );
+  for (let i = 0; i < batch.length; i++) {
+    const p = batch[i];
+    const slot = slots[i] || null;
+    const args = [
+      path.join(__dirname, 'youtube-connect.js'),
+      '--upload-draft',
+      '--json',
+      `--file=${p.localVideoFile}`,
+      `--slug=${p.slug}`
+    ];
+    if (slot) args.push(`--publish-at=${slot.publishAt}`);
+    console.log(`\n[sync-youtube-videos] Uploading ${slot ? `SCHEDULED (${slot.localDate} ${slot.localTime})` : 'PRIVATE draft'} for "${p.slug}" ...`);
+    const stdout = execFileSync(process.execPath, args, { cwd: ROOT, encoding: 'utf8' });
     const line = stdout.split(/\r?\n/).find((l) => l.startsWith('JSON_RESULT:'));
     if (!line) throw new Error(`No JSON_RESULT returned for ${p.slug}:\n${stdout}`);
     const res = JSON.parse(line.slice('JSON_RESULT:'.length));
-    registry.videos[p.slug] = {
+    const entry = {
       videoId: res.videoId,
-      status: 'private',
+      status: slot ? 'scheduled' : 'private',
       format: p.localVideoFile.includes('short-') ? '9:16' : '16:9',
       file: res.file,
       title: res.title,
@@ -184,9 +255,11 @@ function main() {
       watchUrl: res.watchUrl,
       uploadedAt: new Date().toISOString().slice(0, 10)
     };
+    if (slot) entry.publishAt = slot.publishAt;
+    registry.videos[p.slug] = entry;
     fs.writeFileSync(REGISTRY_PATH, JSON.stringify(registry, null, 2) + '\n', 'utf8');
     uploadedSummary.push(res);
-    console.log(`  OK: ${p.slug} -> Video ID ${res.videoId} (${res.status}) | ${res.studioUrl}`);
+    console.log(`  OK: ${p.slug} -> Video ID ${res.videoId} (${entry.status}${slot ? ` @ ${slot.localDate} ${slot.localTime}` : ''}) | ${res.studioUrl}`);
   }
 
   /* Rebuild manifest & Circle Link matrix now that all new Video IDs exist, then sync apc-video-kit.js */
