@@ -358,8 +358,10 @@ function grabBars(f) {
   const ln = (a, v0, v1, dash) => { const p = hz ? [a, y(v0), a, y(v1)] : [y(v0), a, y(v1), a]; return `<line x1="${p[0]}" y1="${p[1]}" x2="${p[2]}" y2="${p[3]}" stroke="var(--red)" stroke-width="26" stroke-linecap="round"${dash ? ' stroke-dasharray="4 44"' : ''}/>`; };
   return `<g pointer-events="none">${ln(edge + near * 50, 200, 950)}${ln(c + near * 380, 80, 800, true)}</g>`;
 }
+let tellT = 0;
+const tell = () => { clearTimeout(tellT); tellT = setTimeout(() => { if (typeof subs !== 'undefined') subs.forEach(f => f()); }, 60); };
 function settle(jump) {
-  ui.ghost = null;
+  ui.ghost = null; tell();
   audit = auditLayout(S.fx, room());
   sync();
   cancelAnimationFrame(anim);
@@ -626,8 +628,8 @@ seg('pClr', v => { S.level = v; }, true);
 seg('pSw', v => { S.door.swing = v; }, true);
 seg('lpDoorW', v => { S.door.wall = v; S.door.pos = .5; if (S.win && S.win.wall === v) S.win = null; }, true);
 seg('lpWin', v => { S.win = v ? { wall: v, pos: v === S.door.wall ? (S.door.pos < .5 ? .85 : .15) : .5, width: v === S.door.wall ? 500 : 700 } : null; }, true);
-seg('pBld', v => { S.bld = v; }, false);
-$('pH').addEventListener('input', () => { S.ceil = +$('pH').value; sync(); });
+seg('pBld', v => { S.bld = v; tell(); }, false);
+$('pH').addEventListener('input', () => { S.ceil = +$('pH').value; sync(); tell(); });
 $('pDw').addEventListener('input', () => { $('pDwT').textContent = $('pDw').value + ' mm'; });
 $('pDw').addEventListener('change', () => { remember(); S.door.width = +$('pDw').value; settle(true); if (S.auto) arrange({ moveDoor: true }); else advise(); });
 $('lpAuto').addEventListener('change', () => { S.auto = $('lpAuto').checked; if (S.auto) { remember(); arrange(); } });
@@ -693,7 +695,24 @@ $('lpRooms').innerHTML = ROOMS.map((r, i) => {
 $('lpRooms').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; const r = ROOMS[+b.dataset.i]; start({ ...r, bld: S.bld === 'pub' ? 'apt' : S.bld }); fig.scrollIntoView({ block: 'center', behavior: still.matches ? 'auto' : 'smooth' }); });
 
 new ResizeObserver(() => { if (!drag) draw(); }).observe(svg);
+/* saved rooms: the other tabs read, store and swap the state of the planner */
+const KEEP = ['type', 'wall', 'x', 'y', 'w', 'h', 'vid', 'style', 'end'], slim = () => ({ ...JSON.parse(JSON.stringify(S)), fx: S.fx.map(f => Object.fromEntries(KEEP.map(k => [k, f[k]]))) });
+function load(z) {
+  try {
+    const num = (v, a, b, d) => isFinite(v) ? clamp(+v, a, b) : d, okT = t => TYPES.includes(t), d = z.door || {}, W = num(z.W, ...LIM.W, 1500), H = num(z.H, ...LIM.H, 2400);
+    S = { W, H, level: z.level === 'comfort' ? 'comfort' : 'min', auto: z.auto !== false, acc: !!z.acc, ceil: num(z.ceil, 2000, 3200, 2400), bld: ['apt', 'house', 'pub'].includes(z.bld) ? z.bld : 'apt',
+      door: { wall: WALLS.includes(d.wall) ? d.wall : 'bottom', pos: num(d.pos, 0, 1, .5), width: num(d.width, 600, 1000, 700), swing: d.swing === 'in' ? 'in' : 'out', auto: !!d.auto },
+      win: z.win && WALLS.includes(z.win.wall) ? { wall: z.win.wall, pos: num(z.win.pos, 0, 1, .5), width: num(z.win.width, 300, 2000, 700) } : null,
+      wanted: [...new Set((z.wanted || []).filter(okT))], dropped: (z.dropped || []).filter(okT), swapped: z.swapped || null, pins: z.pins || {}, sizes: z.sizes || {},
+      fx: (z.fx || []).filter(f => okT(f.type) && WALLS.includes(f.wall) && KEEP.slice(2, 6).every(k => isFinite(f[k]))).map(f => refreshFixture({ ...f })) };
+    solveNo++; undo.length = 0; $('lpUndo').disabled = true; $('planFig').removeAttribute('aria-busy'); ui.sel = null; ui.plans = []; ui.ghost = null; ui.small = null; shown = [];
+    if (!S.fx.length && S.wanted.length) { audit = auditLayout([], room()); arrange({ fresh: true, moveDoor: true }); } else { settle(true); advise(); }
+    return true;
+  } catch (e) { return false; }
+}
+const subs = [];
 start(PROG.shower, true);
 /* for the other tabs */
-window.BathPlanner = { draw: () => draw(), room: () => ({ W: S.W, D: S.H, H: S.ceil, pub: S.acc || S.bld === 'pub' }) };
+window.BathPlanner = { state: slim, load, PROG, start: (k, o) => start({ ...PROG[k], acc: k === 'acc', ...o }), on: f => subs.push(f), audit: () => audit, sizeOf,
+  draw: () => draw(), room: () => ({ W: S.W, D: S.H, H: S.ceil, pub: S.acc || S.bld === 'pub' }) };
 })();
