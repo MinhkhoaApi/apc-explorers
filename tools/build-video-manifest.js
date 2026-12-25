@@ -79,6 +79,26 @@ function findLocalVideo(slug) {
   return null;
 }
 
+function scanLocalAssets(slug) {
+  const out = { '9:16': {}, '16:9': {} };
+  for (const lg of ['vi', 'en', 'zh']) {
+    const sMp4 = `${slug}/video/short-${lg}.mp4`;
+    const sPost = `${slug}/video/short-poster-${lg}.jpg`;
+    if (fs.existsSync(path.join(ROOT, sMp4))) {
+      out['9:16'][lg] = { file: sMp4, poster: fs.existsSync(path.join(ROOT, sPost)) ? sPost : null };
+    }
+    const wMp4 = `${slug}/video/wide-${lg}.mp4`;
+    const wPost = `${slug}/video/wide-poster-${lg}.jpg`;
+    const ovMp4 = `${slug}/video/overview-${lg}.mp4`;
+    if (fs.existsSync(path.join(ROOT, wMp4))) {
+      out['16:9'][lg] = { file: wMp4, poster: fs.existsSync(path.join(ROOT, wPost)) ? wPost : null };
+    } else if (fs.existsSync(path.join(ROOT, ovMp4))) {
+      out['16:9'][lg] = { file: ovMp4, poster: null };
+    }
+  }
+  return out;
+}
+
 function buildUtmLinks(slug) {
   const pagePath = slug === 'hub' ? '' : `${slug}/`;
   const campaign = slug === 'hub' ? 'apc_hub_showcase' : `apc_video_${slug.replace(/-/g, '_')}`;
@@ -327,6 +347,7 @@ function buildRawPage({ slug, group, title, summary, tabs, codes, localVideo, ha
     groupLabel,
     hasLocalVideo: !!localVideo,
     localVideoFile: localVideo,
+    localAssets: scanLocalAssets(slug),
     languages: {
       en: true,
       vi: hasViJson || slug === 'affordable-house' || slug === 'hub',
