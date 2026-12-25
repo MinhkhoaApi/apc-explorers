@@ -392,10 +392,10 @@ function wireCircleLinks(entries, registry) {
     landscape: ['landscape', 'landscape-elements', 'landscape-utilities', 'green-roof', 'garden', 'plants', 'water-features']
   };
   const CLUSTER_FALLBACK = {
-    planning: ['interior', 'fire', 'structure'],
+    planning: ['climate', 'fire', 'structure'],
     structure: ['planning', 'fire'],
-    interior: ['planning', 'materials'],
-    materials: ['interior', 'planning'],
+    interior: ['climate', 'planning', 'materials'],
+    materials: ['structure', 'interior', 'planning'],
     fire: ['planning', 'structure'],
     mep: ['fire', 'planning'],
     climate: ['planning', 'interior'],
@@ -410,22 +410,24 @@ function wireCircleLinks(entries, registry) {
   const pickRelatedInCluster = (slug) => {
     const cName = clusterOf(slug);
     const searchClusters = [cName, ...(CLUSTER_FALLBACK[cName] || []), 'planning'];
-    for (const cname of searchClusters) {
-      const members = TOPIC_CLUSTERS[cname] || [];
-      const selfIdx = members.indexOf(slug);
-      const ordered = selfIdx >= 0
-        ? [...members.slice(selfIdx + 1), ...members.slice(0, selfIdx)]
-        : members;
-      for (const cand of ordered) {
-        if (cand === slug) continue;
-        const cr = registry.videos && registry.videos[cand];
-        if (cr && cr.videoId && bySlug[cand]) {
-          return { cluster: cName, slug: cand, videoId: cr.videoId, crossCluster: cname !== cName };
+    const passes = [
+      (cr) => cr && cr.videoId && cr.status === 'public',
+      (cr) => cr && cr.videoId && cr.status === 'scheduled',
+      (cr) => cr && cr.videoId
+    ];
+    for (const accept of passes) {
+      for (const cname of searchClusters) {
+        const members = TOPIC_CLUSTERS[cname] || [];
+        const pool = members.filter((cand) => cand !== slug && accept(registry.videos && registry.videos[cand]) && bySlug[cand]);
+        if (pool.length) {
+          const picked = pool[slugHash(slug) % pool.length];
+          const cr = registry.videos[picked];
+          return { cluster: cName, slug: picked, videoId: cr.videoId, status: cr.status, crossCluster: cname !== cName };
         }
       }
     }
     const hubId = (registry.videos && registry.videos.hub && registry.videos.hub.videoId) || null;
-    return { cluster: cName, slug: 'hub', videoId: hubId, crossCluster: true };
+    return { cluster: cName, slug: 'hub', videoId: hubId, status: 'private', crossCluster: true };
   };
   const slugHash = (s) => {
     let h = 0;

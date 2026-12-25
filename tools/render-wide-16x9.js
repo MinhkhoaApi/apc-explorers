@@ -235,7 +235,7 @@ function header(idx,prog,chap){
   ctx.fillStyle='#C8191E';ctx.fillRect(0,72,1920*pAll,4);
 }
 function sub(t){
-  let active='';for(const b of P.timeline){for(const l of b.lines||[]){if(t>=l.start&&t<=l.end)active=l.caption;}}
+  let active='';for(const b of P.timeline){for(const l of (b.subtitles||b.lines||[])){if(t>=l.start&&t<=l.end)active=l.caption;}}
   if(!active)return;
   const f='700 28px "Segoe UI","Microsoft YaHei",Arial,sans-serif';
   const ls=wrap(active,1520,f).slice(0,2);
@@ -256,25 +256,26 @@ function drawHook(lt,dur){
   const sf='600 32px "Segoe UI","Microsoft YaHei",Arial,sans-serif';const sl=wrap(P.spec.hookSub,1280,sf).slice(0,2);
   ctx.font=sf;ctx.fillStyle='#CBD5E1';sl.forEach((s,i)=>ctx.fillText(s,960,490+hl.length*84+i*44));
 }
-function drawWideShot(idx,lt,dur){
+function drawWideShot(idx,lt,dur,activeLineIdx){
   const shot=P.spec.uiShots[idx]||P.spec.uiShots[0];const im=IMGS[idx]||IMGS[0];
-  /* Left wide browser window (1260x800) showing full desktop page/3D/table */
+  /* Left wide browser window (1260x800) anchored to active spoken line */
   const bx=44,by=114,bw=1260,bh=800;
   ctx.save();ctx.shadowColor='rgba(15,23,42,0.14)';ctx.shadowBlur=28;ctx.shadowOffsetY=10;rr(bx,by,bw,bh,20);ctx.fillStyle='#fff';ctx.fill();ctx.restore();
   rr(bx,by,bw,48,20);ctx.fillStyle='#E8EEF4';ctx.fill();ctx.fillRect(bx,by+28,bw,20);
   ['#C8191E','#E0A400','#1D6B3F'].forEach((col,i)=>{ctx.beginPath();ctx.arc(bx+26+i*22,by+24,6,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();});
-  ctx.font='700 18px "Segoe UI",Arial,sans-serif';ctx.fillStyle='#475569';ctx.textAlign='left';ctx.fillText('hub.apcproject.com/'+P.slug+'/?lang='+P.lang,bx+102,by+30);
+  ctx.font='700 18px "Segoe UI",Arial,sans-serif';ctx.fillStyle='#475569';ctx.textAlign='left';ctx.fillText('hub.apcproject.com/'+P.slug+'/?lang='+P.lang+(shot.tab?'#'+shot.tab:''),bx+102,by+30);
   ctx.save();rr(bx+4,by+52,bw-8,bh-56,14);ctx.clip();
-  if(im){const pan=clamp(lt/Math.max(0.1,dur));const scale=(bw-8)/im.width;const dh=im.height*scale;const maxOff=Math.max(0,dh-(bh-56));ctx.drawImage(im,bx+4,by+52-maxOff*pan*0.45,bw-8,dh);}
+  if(im){const pan=clamp(lt/Math.max(0.1,dur));const scale=(bw-8)/im.width;const dh=im.height*scale;const maxOff=Math.max(0,dh-(bh-56));const liOff=(typeof activeLineIdx==='number'?activeLineIdx:0)*0.22;ctx.drawImage(im,bx+4,by+52-maxOff*clamp(pan*0.35+liOff),bw-8,dh);}
   ctx.restore();
   rr(bx,by,bw,bh,20);ctx.strokeStyle='#CBD5E1';ctx.lineWidth=2;ctx.stroke();
 
-  /* Right summary panel (540x800) */
+  /* Right summary panel (540x800) highlights the metric matching activeLineIdx */
   const px=1336,py=114,pw=540;
   ctx.font='900 21px "Segoe UI","Microsoft YaHei",Arial,sans-serif';const bd=shot.badge||'LIVE TOOL';const badgeW=Math.min(pw,ctx.measureText(bd).width+42);
   rr(px,py,badgeW,48,24);ctx.fillStyle=idx===0?'#0469A8':'#1D6B3F';ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='left';ctx.fillText(bd,px+21,py+31);
   (P.spec.metrics||[]).slice(idx*2,idx*2+2).forEach((m,i)=>{
-    const my=py+76+i*172;rr(px,my,pw,150,18);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#D5DBE2';ctx.lineWidth=2;ctx.stroke();
+    const my=py+76+i*172;const isActive=(typeof activeLineIdx==='number'&&(activeLineIdx%2)===i);
+    rr(px,my,pw,150,18);ctx.fillStyle=isActive?'#F8FBFF':'#fff';ctx.fill();ctx.strokeStyle=isActive?m.color:'#D5DBE2';ctx.lineWidth=isActive?4:2;ctx.stroke();
     rr(px,my,pw,8,4);ctx.fillStyle=m.color;ctx.fill();
     ctx.font='900 46px "Segoe UI",Arial,sans-serif';ctx.fillStyle=m.color;ctx.fillText(m.val,px+26,my+66);
     ctx.font='800 24px "Segoe UI","Microsoft YaHei",Arial,sans-serif';ctx.fillStyle='#14181F';ctx.fillText(m.label,px+26,my+102);
@@ -287,12 +288,13 @@ function drawWideShot(idx,lt,dur){
     ctx.font='600 22px "Segoe UI","Microsoft YaHei",Arial,sans-serif';ctx.fillStyle='#14181F';ls.forEach((s,j)=>ctx.fillText(s,px+26,py+532+i*88+j*30));
   });
 }
-function drawMetrics(lt){
+function drawMetrics(lt,activeLineIdx){
   ctx.font='900 44px "Segoe UI","Microsoft YaHei",Arial,sans-serif';ctx.fillStyle='#14181F';ctx.textAlign='left';ctx.fillText(P.spec.metricsTitle,56,158);
   ctx.font='800 24px "Segoe UI",Arial,sans-serif';ctx.fillStyle='#0469A8';ctx.fillText(P.spec.metricsCode,56,198);
   (P.spec.metrics||[]).slice(0,4).forEach((m,i)=>{
     const col=i%2,row=Math.floor(i/2),x=56+col*438,y=240+row*280;
-    rr(x,y,414,248,20);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#D5DBE2';ctx.lineWidth=2;ctx.stroke();
+    const active=(typeof activeLineIdx==='number'&&(i===activeLineIdx||i===activeLineIdx+1));
+    rr(x,y,414,248,20);ctx.fillStyle=active?'#F8FBFF':'#fff';ctx.fill();ctx.strokeStyle=active?m.color:'#D5DBE2';ctx.lineWidth=active?4:2;ctx.stroke();
     rr(x,y,414,10,5);ctx.fillStyle=m.color;ctx.fill();
     ctx.font='900 54px "Segoe UI",Arial,sans-serif';ctx.fillStyle=m.color;ctx.fillText(m.val,x+28,y+92);
     ctx.font='800 26px "Segoe UI","Microsoft YaHei",Arial,sans-serif';ctx.fillStyle='#14181F';ctx.fillText(m.label,x+28,y+144);
@@ -300,7 +302,8 @@ function drawMetrics(lt){
   });
   ctx.font='800 32px "Segoe UI","Microsoft YaHei",Arial,sans-serif';ctx.fillStyle='#14181F';ctx.fillText(P.spec.tableTitle,972,198);
   (P.spec.tableRows||[]).slice(0,4).forEach((r,i)=>{
-    const y=240+i*140;rr(972,y,892,118,16);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#D5DBE2';ctx.lineWidth=2;ctx.stroke();
+    const y=240+i*140;const hi=(typeof activeLineIdx==='number'&&(i%3)===(activeLineIdx%3));
+    rr(972,y,892,118,16);ctx.fillStyle=hi?'#F8FBFF':'#fff';ctx.fill();ctx.strokeStyle=hi?'#0469A8':'#D5DBE2';ctx.lineWidth=hi?3:2;ctx.stroke();
     rr(972,y,10,118,5);ctx.fillStyle=i%2===0?'#0469A8':'#C8191E';ctx.fill();
     ctx.font='800 25px "Segoe UI","Microsoft YaHei",Arial,sans-serif';ctx.fillStyle='#14181F';ctx.fillText(r[0],1004,y+46);
     ctx.font='600 23px "Segoe UI","Microsoft YaHei",Arial,sans-serif';ctx.fillStyle='#56606D';ctx.fillText(r[1],1004,y+86);
@@ -329,10 +332,11 @@ function drawOutro(){
 window.__renderFrame=function(t){
   bg();let bi=P.timeline.length-1;for(let i=0;i<P.timeline.length;i++){if(t>=P.timeline[i].start&&t<P.timeline[i].end){bi=i;break;}}
   const b=P.timeline[bi],lt=Math.max(0,t-b.start),dur=Math.max(0.1,b.end-b.start),prog=lt/dur;
+  let ali=0;const bLines=b.subtitles||b.lines||[];if(bLines.length){for(let li=0;li<bLines.length;li++){if(t>=bLines[li].start&&t<=bLines[li].end){ali=li;break;}if(t>bLines[li].end)ali=li;}}
   if(b.id==='hook')drawHook(lt,dur);
-  else if(b.id==='ui1')drawWideShot(0,lt,dur);
-  else if(b.id==='ui2')drawWideShot(1,lt,dur);
-  else if(b.id==='metrics')drawMetrics(lt);
+  else if(b.id==='ui1')drawWideShot(0,lt,dur,ali);
+  else if(b.id==='ui2')drawWideShot(1,lt,dur,ali);
+  else if(b.id==='metrics')drawMetrics(lt,ali);
   else if(b.id==='value')drawValue();
   else drawOutro();
   if(b.id!=='hook')header(bi,prog,b.chapter);
@@ -397,6 +401,23 @@ async function renderOneWide({ slug, lang, manifest, cdp, origin, ffmpeg, ttsOpt
     fs.mkdirSync(outDir, { recursive: true });
     const outMp4 = path.join(outDir, `wide-${lang}.mp4`);
     const outPoster = path.join(outDir, `wide-poster-${lang}.jpg`);
+    const auditRows = [];
+    for (const tb of timeline) {
+      const spBeat = spec.beats.find((x) => x.id === tb.id) || {};
+      (tb.subtitles || tb.lines || []).forEach((ln, li) => {
+        const anchor = tb.id === 'hook' ? `Hook crop (${spec.uiShots[0]?.tab || 'default'})`
+          : tb.id === 'ui1' ? `Wide tab "${spec.uiShots[0]?.tab}" · metric card #${(li % 2) + 1} highlight`
+          : tb.id === 'ui2' ? `Wide tab "${spec.uiShots[1]?.tab}" · metric card #${(li % 2) + 1} highlight`
+          : tb.id === 'metrics' ? `Highlight metric/row #${li + 1} (${spec.metricsCode})`
+          : tb.id === 'value' ? 'Benefits cards'
+          : 'Outro CTA & next topic';
+        auditRows.push({
+          beat: tb.id, chapter: tb.chapter, lineIndex: li, start: ln.start, end: ln.end,
+          caption: ln.caption, voice: spBeat.lines && spBeat.lines[li] ? spBeat.lines[li].voice : ln.caption, visualAnchor: anchor
+        });
+      });
+    }
+    fs.writeFileSync(path.join(outDir, `sync-audit-16x9-${lang}.json`), JSON.stringify({ slug, format: '16:9', lang, duration, anchors: auditRows }, null, 2) + '\n', 'utf8');
     const fps = 24;
     const totalFrames = Math.ceil(duration * fps);
     const posterFrame = Math.min(totalFrames - 1, Math.round(1.0 * fps));
