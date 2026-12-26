@@ -93,3 +93,6 @@ var s=document.createElement('script');s.src=(me&&me.src?me.src.replace(/apc-nav
 /* English / Vietnamese / Chinese switch at the top of the page: apc-lang.js, next to this file */
 (function(){if(window.APCLang||document.querySelector('script[src*="apc-lang.js"]'))return;var me=[].slice.call(document.scripts).filter(function(s){return /apc-nav\.js/.test(s.src)})[0];
 var s=document.createElement('script');s.src=(me&&me.src?me.src.replace(/apc-nav\.js([?#].*)?$/,''):'../')+'apc-lang.js';document.body.appendChild(s)})();
+/* Dedicated "Mẹo cải tiến (3)" Design Tips tab across all 81 explorer pages: apc-tips.js, next to this file */
+(function(){if(document.getElementById('apc-tips-tab-btn')||document.querySelector('script[src*="apc-tips.js"]'))return;var me=[].slice.call(document.scripts).filter(function(s){return /apc-nav\.js/.test(s.src)})[0];
+var s=document.createElement('script');s.src=(me&&me.src?me.src.replace(/apc-nav\.js([?#].*)?$/,''):'../')+'apc-tips.js';document.body.appendChild(s)})();
