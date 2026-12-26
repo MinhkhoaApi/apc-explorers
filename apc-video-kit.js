@@ -22,7 +22,7 @@ var CHANNELS={
 
 /* AUTO:YOUTUBE_IDS:START */
 var YOUTUBE_IDS={"guidelines":"LgsK86tMnek","design-checklist":"woJHLPeF6To","architecture-design":"uzxUQXhoLcw","density":"xxv0tgBI2OI","ventilation":"CbEPxZqIOeY","components":"dB3Tm4nhcoY","civil-engineering":"_bCwDfslx4o","structure-components":"Mo-lvwuaIuM","flat-slab":"rCmP_iZCl1Y","foundation":"jl4fqA0qi2g"};
-var DRAFT_YOUTUBE_IDS={"hub":"eHSnHmlyKog","setback":"ATLO79Osnfg","far":"dqKFSYxvnAU","mep-hvac-plant":"bxqiWEyQLH0","mep-vrv":"DcHh8X0Z-lU","mep-lamps":"hMWXKTTPgMA","mep-smoke":"AECehgoVwoY","mep-substation":"F72NdQj1k8s","mep-water":"YYeQeuzuCaQ","unit-design":"jDu2B3M6Uy0","bedroom":"DNzPGI8lV8Y","kitchen":"Ji3T76Jn5ME","bathroom":"nR3kK3cVQ3Y","parking":"6Sg4i0NmD1I","masterplan":"dC0pi5XRnWk","curtain":"7ZzVZsFtUEM","garden":"iw_esx2i9cU","hospital":"puOaptocuBI","education":"6qFux5wpG78","social-housing":"2ZctL-Kotn4","affordable-house":"SU0glLB6h9E"};
+var DRAFT_YOUTUBE_IDS={"hub":"eHSnHmlyKog","setback":"ATLO79Osnfg","far":"dqKFSYxvnAU","mep-hvac-plant":"bxqiWEyQLH0","mep-vrv":"DcHh8X0Z-lU","mep-lamps":"hMWXKTTPgMA","mep-smoke":"AECehgoVwoY","mep-substation":"F72NdQj1k8s","mep-water":"YYeQeuzuCaQ","unit-design":"jDu2B3M6Uy0","bedroom":"DNzPGI8lV8Y","kitchen":"Ji3T76Jn5ME","bathroom":"nR3kK3cVQ3Y","parking":"6Sg4i0NmD1I","masterplan":"dC0pi5XRnWk","curtain":"7ZzVZsFtUEM","garden":"iw_esx2i9cU","microclimate":"CDjvyvP4p2A","hospital":"puOaptocuBI","education":"6qFux5wpG78","social-housing":"2ZctL-Kotn4","affordable-house":"SU0glLB6h9E"};
 /* AUTO:YOUTUBE_IDS:END */
 
 /* AUTO:LOCAL_SHORTS:START */
