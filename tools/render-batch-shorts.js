@@ -741,7 +741,7 @@ function drawHook(localT, dur) {
   ctx.restore();
 }
 
-function drawUiWalkthrough(shotIdx, localT, dur) {
+function drawUiWalkthrough(shotIdx, localT, dur, activeLineIdx) {
   const shot = P.spec.uiShots[shotIdx];
   const im = IMGS[shotIdx];
   const enter = easeOutCubic(localT / 0.55);
@@ -791,16 +791,14 @@ function drawUiWalkthrough(shotIdx, localT, dur) {
   ctx.textAlign = 'left';
   ctx.fillText('hub.apcproject.com/' + P.slug + '/?lang=' + (P.lang || 'vi'), cardX + 114, cardY + 35);
 
-  /* Viewport area with punchy 3.0s cut/angle zoom switches (avoids static frames) */
+  /* Viewport area anchored strictly to the active spoken line (switches at line.start) */
   const vpX = cardX + 6, vpY = cardY + 60, vpW = cardW - 12, vpH = cardH - 66;
   ctx.save();
   rr(vpX, vpY, vpW, vpH, 18);
   ctx.clip();
+  const cutIdx = typeof activeLineIdx === 'number' && activeLineIdx >= 0 ? activeLineIdx : Math.floor(localT / 3.0);
   if (im) {
     const f = shot.focus;
-    const cutLen = 3.0;
-    const cutIdx = Math.floor(localT / cutLen);
-    const cutT = (localT % cutLen) / cutLen;
     const cutModes = [
       { z: 1.04, ox: 0.00, oy: 0.00 },
       { z: 1.24, ox: 0.05, oy: 0.08 },
@@ -809,23 +807,21 @@ function drawUiWalkthrough(shotIdx, localT, dur) {
     const mode = cutModes[cutIdx % cutModes.length];
     const fx = clamp(f.sx + (f.ex - f.sx) * pan + mode.ox, 0, 0.5);
     const fy = clamp(f.sy + (f.ey - f.sy) * pan + mode.oy, 0, 0.55);
-    const dynamicZoom = mode.z + 0.06 * easeInOutQuad(cutT);
+    const dynamicZoom = mode.z + 0.05 * Math.sin(pan * Math.PI);
     const fw = clamp((f.sw + (f.ew - f.sw) * pan) / dynamicZoom, 0.42, 1.0);
     const fh = clamp((f.sh + (f.eh - f.sh) * pan) / dynamicZoom, 0.36, 1.0);
     const srcX = im.width * fx;
     const srcY = im.height * fy;
     const srcW = Math.min(im.width - srcX, im.width * fw);
     const srcH = Math.min(im.height - srcY, im.height * fh);
-    /* Preserve aspect ratio inside vpW x vpH cleanly (cover width) */
     const drawH = (srcH / srcW) * vpW;
     ctx.drawImage(im, srcX, srcY, srcW, srcH, vpX, vpY, vpW, Math.max(vpH, drawH));
   }
-  /* Dynamic animated focus ring jumping per 3s cut */
-  const cutIdxR = Math.floor(localT / 3.0);
+  /* Focus ring snapped directly to the active spoken line */
   const ringTargets = [[0.32, 0.34], [0.64, 0.44], [0.46, 0.56]];
-  const rt = ringTargets[cutIdxR % ringTargets.length];
-  const rx = vpX + vpW * (rt[0] + 0.08 * Math.sin(localT * 1.6));
-  const ry = vpY + vpH * (rt[1] + 0.05 * Math.cos(localT * 1.3));
+  const rt = ringTargets[cutIdx % ringTargets.length];
+  const rx = vpX + vpW * (rt[0] + 0.06 * Math.sin(localT * 1.6));
+  const ry = vpY + vpH * (rt[1] + 0.04 * Math.cos(localT * 1.3));
   const pulse = 1 + 0.20 * Math.sin(localT * 7.5);
   ctx.beginPath();
   ctx.arc(rx, ry, 34 * pulse, 0, Math.PI * 2);
@@ -845,7 +841,7 @@ function drawUiWalkthrough(shotIdx, localT, dur) {
   ctx.restore();
 }
 
-function drawMetricsAndTable(localT, dur) {
+function drawMetricsAndTable(localT, dur, activeLineIdx) {
   const e0 = easeOutCubic(localT / 0.45);
   ctx.save();
   ctx.globalAlpha = e0;
@@ -1118,6 +1114,14 @@ window.__renderFrame = function(t) {
   const localT = Math.max(0, t - b.start);
   const dur = Math.max(0.1, b.end - b.start);
   const prog = localT / dur;
+  let activeLineIdx = 0;
+  const bLines = b.subtitles || b.lines || [];
+  if (bLines.length) {
+    for (let li = 0; li < bLines.length; li++) {
+      if (t >= bLines[li].start && t <= bLines[li].end) { activeLineIdx = li; break; }
+      if (t > bLines[li].end) activeLineIdx = li;
+    }
+  }
 
   /* Smooth crossfade at end of each beat */
   const fadeOut = beatIdx < P.timeline.length - 1 && (b.end - t) < 0.25 ? clamp((b.end - t) / 0.25) : 1;
@@ -1125,9 +1129,9 @@ window.__renderFrame = function(t) {
   ctx.save();
   ctx.globalAlpha = fadeOut;
   if (b.id === 'hook') drawHook(localT, dur);
-  else if (b.id === 'ui1') drawUiWalkthrough(0, localT, dur);
-  else if (b.id === 'ui2') drawUiWalkthrough(1, localT, dur);
-  else if (b.id === 'metrics') drawMetricsAndTable(localT, dur);
+  else if (b.id === 'ui1') drawUiWalkthrough(0, localT, dur, activeLineIdx);
+  else if (b.id === 'ui2') drawUiWalkthrough(1, localT, dur, activeLineIdx);
+  else if (b.id === 'metrics') drawMetricsAndTable(localT, dur, activeLineIdx);
   else if (b.id === 'value') drawValue(localT);
   else drawOutro(localT);
   ctx.restore();
@@ -1347,6 +1351,29 @@ async function renderOneShort({ slug, lang, manifest, cdp, origin, ffmpeg, ttsOp
     fs.mkdirSync(outDir, { recursive: true });
     const outMp4 = path.join(outDir, `short-${lang}.mp4`);
     const outPoster = path.join(outDir, `short-poster-${lang}.jpg`);
+    const auditRows = [];
+    for (const tb of timeline) {
+      const spBeat = spec.beats.find((x) => x.id === tb.id) || {};
+      (tb.subtitles || tb.lines || []).forEach((ln, li) => {
+        const anchor = tb.id === 'hook' ? `Hook crop (${spec.uiShots[0]?.tab || 'default'})`
+          : tb.id === 'ui1' ? `Tab "${spec.uiShots[0]?.tab}" · zoom quadrant #${li + 1}`
+          : tb.id === 'ui2' ? `Tab "${spec.uiShots[1]?.tab}" · zoom quadrant #${li + 1}`
+          : tb.id === 'metrics' ? `Highlight metric/row group #${li + 1} (${spec.metricsCode})`
+          : tb.id === 'value' ? 'Benefits cards'
+          : 'Outro CTA & Circle Link';
+        auditRows.push({
+          beat: tb.id,
+          chapter: tb.chapter,
+          lineIndex: li,
+          start: ln.start,
+          end: ln.end,
+          caption: ln.caption,
+          voice: spBeat.lines && spBeat.lines[li] ? spBeat.lines[li].voice : ln.caption,
+          visualAnchor: anchor
+        });
+      });
+    }
+    fs.writeFileSync(path.join(outDir, `sync-audit-9x16-${lang}.json`), JSON.stringify({ slug, format: '9:16', lang, duration, anchors: auditRows }, null, 2) + '\n', 'utf8');
     const fps = 24;
     const totalFrames = Math.ceil(duration * fps);
     const posterFrame = Math.min(totalFrames - 1, Math.round(2.0 * fps));

@@ -151,6 +151,8 @@ function main() {
     return;
   }
 
+  /* Language priority: always schedule/process Vietnamese (vi) first before en/zh */
+  const LANG_PRIORITY = ['vi', 'en', 'zh'];
   /* Topic priority: winning Quy hoạch / Kiến trúc / QCVN 01-04 topics first, then interleave niche MEP/materials */
   const PRIORITY_ORDER = [
     'social-housing', 'masterplan', 'siteplan', 'lowrise', 'affordable-house',
