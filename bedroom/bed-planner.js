@@ -282,7 +282,7 @@ function checks(lv) {
   if (head) A.push(li(head >= 2400 ? 'ok' : 'ref', `Tường đầu giường ${fmt(head)} mm (nên từ 2,400)`, guide));
   if (c.lay !== 'dia') A.push(li(P.nights >= pp ? 'ok' : 'ref', `Tab đầu giường: ${P.nights} cho ${pp} người`, ''));
   A.push(li(w >= pp * 750 ? 'ok' : 'ref', `Tủ áo ${fmt(w)} mm cho ${pp} người (từ ${fmt(pp * 750)})`, 'Mỗi người 750 mm, sâu 600 mm. Trị số thực hành.'));
-  A.push(li('ok', `Cửa sổ rộng ${fmt(R.win.w)} mm: phòng có sáng và gió tự nhiên`, 'QCVN 04:2021/BXD, 2.2.4.3.'));
+  A.push(li('ok', `Cửa sổ rộng ${fmt(R.win.w)} mm: phòng có sáng và gió tự nhiên`, 'QCVN 04:2021/BXD, 2.2.4.4.'));
   B.push(li(f.axis ? 'ref' : 'ok', f.axis ? 'Cuối giường thẳng trục cửa' : 'Giường lệch trục cửa', f.axis ? 'Kéo cửa hoặc giường sang bên.' : ''));
   B.push(li(f.sees ? 'ok' : 'ref', f.sees ? 'Nằm trên giường nhìn thấy cửa' : 'Nằm trên giường khó thấy cửa', c.lay === 'door' ? 'Đặc điểm của bố cục cùng tường cửa.' : ''));
   B.push(li(f.win ? 'ref' : f.solid ? 'ok' : 'inf', f.win ? 'Đầu giường dưới cửa sổ: cần đầu giường cao, rèm dày' : f.solid ? 'Đầu giường tựa tường đặc' : c.lay === 'isl' ? 'Đầu giường tựa vách lửng' : 'Đầu giường tựa góc phòng'));
