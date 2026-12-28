@@ -26,9 +26,9 @@ function geom(lay,c){
  if(lay==='U'){top();g.ctr.push([0,d,d,D-d],[W-d,d,d,D-d]);g.runs.push(R(0,d,0,1,D-d,d,1,0),R(W,d,0,1,D-d,d,-1,0));g.walls=['T','L','R'];g.aisles.push({x1:d,y1:D-250,x2:W-d,y2:D-250,v:W-2*d,k:'work',t:'Between the arms',u:1});g.free=[d,d,W-d,D]}
  if(lay==='G'){const Lp=Math.max(600,W-d-914);top();g.ctr.push([0,d,d,D-2*d],[W-d,d,d,D-d],[0,D-d,Lp,d]);g.runs.push(R(0,d,0,1,D-2*d,d,1,0),R(W,d,0,1,D-d,d,-1,0),R(0,D,1,0,Lp,d,0,-1));g.walls=['T','L','R'];g.obs.push([0,D-d,Lp,d]);
   g.aisles.push({x1:d,y1:D-d-200,x2:W-d,y2:D-d-200,v:W-2*d,k:'work',t:'Between the arms',u:1},{x1:d+200,y1:d,x2:d+200,y2:D-d,v:D-2*d,k:'work',t:'To the peninsula'},{x1:Lp,y1:D-300,x2:W-d,y2:D-300,v:W-d-Lp,k:'walk',t:'Entry beside the peninsula'});g.free=[d,d,W-d,D-d]}
- if(lay==='I'){const ic=c.ic,iw=c.iw,ix=d+ic,iy=d+ic;top();g.ctr.push([0,d,d,D-d],[ix,iy,iw,900]);g.runs.push(R(0,d,0,1,D-d,d,1,0),R(ix,iy+450,1,0,iw,450,0,-1));g.walls=['T','L'];g.obs.push([ix,iy,iw,900]);
-  g.aisles.push({x1:ix+iw-200,y1:d,x2:ix+iw-200,y2:iy,v:ic,k:'work',t:'Counter to island'},{x1:d,y1:iy+700,x2:ix,y2:iy+700,v:ic,k:'work',t:'Side counter to island'},{x1:ix+iw,y1:iy+450,x2:W,y2:iy+450,v:W-ix-iw,k:'walk',t:'Island to room edge'},{x1:ix+200,y1:iy+900,x2:ix+200,y2:D,v:D-iy-900,k:'walk',t:'Island to room edge'});
-  g.free=[d,iy+900,W,D]}
+ if(lay==='I'){/* arm 0: one wall and an island facing it, no side counter */const arm=c.arm!==0,ic=c.ic,iw=c.iw,ix=arm?d+ic:Math.max(0,Math.round((W-iw)/2)),iy=d+ic;top();if(arm)g.ctr.push([0,d,d,D-d]);g.ctr.push([ix,iy,iw,900]);g.runs.push(R(0,d,0,1,arm?D-d:0,d,1,0),R(ix,iy+450,1,0,iw,450,0,-1));g.walls=['T','L'];g.obs.push([ix,iy,iw,900]);
+  g.aisles.push({x1:ix+iw-200,y1:d,x2:ix+iw-200,y2:iy,v:ic,k:'work',t:'Counter to island'},{x1:arm?d:0,y1:iy+700,x2:ix,y2:iy+700,v:arm?ic:ix,k:arm?'work':'walk',t:arm?'Side counter to island':'Island to room edge'},{x1:ix+iw,y1:iy+450,x2:W,y2:iy+450,v:W-ix-iw,k:'walk',t:'Island to room edge'},{x1:ix+200,y1:iy+900,x2:ix+200,y2:D,v:D-iy-900,k:'walk',t:'Island to room edge'});
+  g.free=[arm?d:0,iy+900,W,D]}
  return g;
 }
 function place(g,pt,k){
@@ -42,24 +42,27 @@ function clipLen(x1,y1,x2,y2,[rx,ry,rw,rh]){ /* length of segment inside rectang
  for(let i=0;i<4;i++){if(P[i]===0){if(Q[i]<0)return 0}else{const t=Q[i]/P[i];if(P[i]<0){if(t>t1)return 0;if(t>t0)t0=t}else{if(t<t0)return 0;if(t<t1)t1=t}}}
  return Math.hypot(dx,dy)*(t1-t0);
 }
+/* counter needed beside each centre; a kitchen with little frontage uses the small set. [small side, big side] */
+const LAND={big:{S:[457,610],H:[305,381],F:[0,381]},small:{S:[300,450],H:[200,300],F:[0,300]}},landOf=g=>g.runs.reduce((s,r)=>s+r.len,0)<(g.runs.filter(r=>r.len>1).length>1?4700:4000)?LAND.small:LAND.big;
 function analyse(lay,c,opt){
  const g=geom(lay,c),P={};for(const k of 'FSH')P[k]=place(g,c.p[k],k);
  const L=(a,b)=>Math.hypot(P[a].vx-P[b].vx,P[a].vy-P[b].vy);
  const legs=[['Fridge to sink','F','S'],['Sink to hob','S','H'],['Hob to fridge','H','F']].map(([n,a,b])=>({n,a,b,v:L(a,b)}));
  const tot=legs.reduce((s,l)=>s+l.v,0),checks=[];
- legs.forEach(l=>{const ok=l.v>=1200&&l.v<=2700;checks.push({ok,t:`${l.n} ${fmt(l.v/1000,2)} m`,why:ok?'Inside 1.2 to 2.7 m.':(l.v<1200?'Shorter than 1.2 m: the two centres crowd each other.':'Longer than 2.7 m: too many steps.')})});
- checks.push({ok:tot<=7925,t:`Triangle total ${fmt(tot/1000,2)} m`,why:tot<=7925?'Within the 7.9 m limit.':'Over 7.9 m: move the three centres closer.'});
- legs.forEach(l=>g.obs.forEach(o=>{const x=clipLen(P[l.a].vx,P[l.a].vy,P[l.b].vx,P[l.b].vy,o);if(x>0)checks.push({ok:x<=305,t:`${l.n} crosses the ${lay==='I'?'island':'peninsula'} by ${fmt(x)} mm`,why:x<=305?'Within the 305 mm allowance.':'More than 305 mm: the leg cuts through the counter. Move one end.'})}));
+ legs.forEach(l=>{const ok=l.v>=1200&&l.v<=2700;checks.push({ok,adv:1,t:`${l.n} ${fmt(l.v/1000,2)} m`,why:ok?'Inside 1.2 to 2.7 m.':(l.v<1200?'Shorter than 1.2 m: the two centres crowd each other.':'Longer than 2.7 m: too many steps.')})});
+ checks.push({ok:tot<=7925,adv:1,t:`Triangle total ${fmt(tot/1000,2)} m`,why:tot<=7925?'Within the 7.9 m limit.':'Over 7.9 m: move the three centres closer.'});
+ legs.forEach(l=>g.obs.forEach(o=>{const x=clipLen(P[l.a].vx,P[l.a].vy,P[l.b].vx,P[l.b].vy,o);if(x>0)checks.push({ok:x<=305,adv:1,t:`${l.n} crosses the ${lay==='I'?'island':'peninsula'} by ${fmt(x)} mm`,why:x<=305?'Within the 305 mm allowance.':'More than 305 mm: the leg cuts through the counter. Move one end.'})}));
  const need=k=>k==='walk'?(opt.acc?1067:914):Math.max(opt.cooks==='2'?1219:1067,opt.acc?1524:0);
  g.aisles.forEach(a=>{const n=need(a.k);a.need=n;a.ok=a.v>=n;checks.push({ok:a.ok,t:`${a.t} ${fmt(a.v)} mm`,why:a.ok?`At least ${fmt(n)} mm needed.`:`Below ${fmt(n)} mm ${a.k==='walk'?'for a walkway':opt.cooks==='2'?'for two cooks':'for one cook'}${opt.acc&&a.k!=='walk'?' or a wheelchair':''}.`})});
  /* landing areas */
+ const N=landOf(g),sm=N===LAND.small?' A small kitchen: less than usual, still workable.':'';
  g.runs.forEach((r,ri)=>{const it=Object.entries(P).filter(([k,p])=>p.r===ri).sort((a,b)=>a[1].s-b[1].s);
   it.forEach(([k,p],i)=>{const pv=it[i-1],nx=it[i+1];const lo=p.s-p.w/2-(pv?pv[1].s+pv[1].w/2:0),hi=(nx?nx[1].s-nx[1].w/2:r.len)-(p.s+p.w/2);
    if(nx&&hi<0)checks.push({ok:false,t:`${AP[k].name} overlaps the ${AP[nx[0]].name.toLowerCase()}`,why:'Two appliances share the same counter space. Slide one along.'});
    const a=Math.max(lo,hi,0),b=Math.max(Math.min(lo,hi),0);
-   if(k==='S')checks.push({ok:a>=610&&b>=457,t:`Sink landing ${fmt(b)} and ${fmt(a)} mm`,why:'Needs 610 on one side and 457 on the other.'});
-   if(k==='H')checks.push({ok:a>=381&&b>=305,t:`Hob landing ${fmt(b)} and ${fmt(a)} mm`,why:'Needs 305 on one side and 381 on the other.'});
-   if(k==='F')checks.push({ok:a>=381,t:`Fridge landing ${fmt(a)} mm`,why:'Needs 381 on the handle side, or a counter within 1,219 across.'});
+   if(k==='S')checks.push({ok:a>=N.S[1]&&b>=N.S[0],t:`Sink landing ${fmt(b)} and ${fmt(a)} mm`,why:sm?'Needs 450 on one side and 300 on the other.'+sm:'Needs 610 on one side and 457 on the other.'});
+   if(k==='H')checks.push({ok:a>=N.H[1]&&b>=N.H[0],t:`Hob landing ${fmt(b)} and ${fmt(a)} mm`,why:sm?'Needs 200 on one side and 300 on the other.'+sm:'Needs 305 on one side and 381 on the other.'});
+   if(k==='F')checks.push({ok:a>=N.F[1],t:`Fridge landing ${fmt(a)} mm`,why:sm?'Needs 300 on the handle side.'+sm:'Needs 381 on the handle side, or a counter within 1,219 across.'});
   })});
  corners(lay,c).forEach((z,i)=>z.forEach(q=>{for(const k in P)if(P[k].r===i&&Math.min(q[1],P[k].s+P[k].w/2)-Math.max(q[0],P[k].s-P[k].w/2)>20)checks.push({ok:false,t:`${AP[k].name} is stuck in the corner`,why:'The next run blocks its front. Slide it out of the corner.'})}));
  let wc=null;if(opt.acc&&g.free){const[x1,y1,x2,y2]=g.free;wc={x:(x1+x2)/2,y:(y1+y2)/2,ok:Math.min(x2-x1,y2-y1)>=1525};checks.push({ok:wc.ok,t:`Turning circle ${wc.ok?'fits':'does not fit'}`,why:`Free floor ${fmt(x2-x1)} × ${fmt(y2-y1)} mm; a 1,525 mm circle is needed.`})}
@@ -68,7 +71,7 @@ function analyse(lay,c,opt){
 
 /* ---------- corners, cabinets, best places, walking ---------- */
 /* parts of a run whose front is hidden by the next run */
-function corners(lay,c){const W=c.W,d=DC;if(lay==='L'||lay==='I')return[[[0,d]],[]].concat(lay==='I'?[[]]:[]);if(lay==='U')return[[[0,d],[W-d,W]],[],[]];if(lay==='G')return[[[0,d],[W-d,W]],[],[],[[0,d]]];return[[],[],[]]}
+function corners(lay,c){const W=c.W,d=DC;if(lay==='I'&&c.arm===0)return[[],[],[]];if(lay==='L'||lay==='I')return[[[0,d]],[]].concat(lay==='I'?[[]]:[]);if(lay==='U')return[[[0,d],[W-d,W]],[],[]];if(lay==='G')return[[[0,d],[W-d,W]],[],[],[[0,d]]];return[[],[],[]]}
 const cut=(a,b,L)=>L.reduce((G,[x,y])=>G.flatMap(([p,q])=>y<=p||x>=q?[[p,q]]:[[p,x],[y,q]].filter(s=>s[1]-s[0]>1)),[[a,b]]);
 /* base, tall and wall cabinets from the plan; o: {dw,oven,tall,win,ut} */
 function units(lay,c,o={}){
@@ -76,10 +79,10 @@ function units(lay,c,o={}){
  let dw=o.dw?1:0,ov=o.oven?1:0,ta=o.tall?1:0;
  g.runs.forEach((r,ri)=>{const z=Z[ri]||[],ap=Object.entries(P).filter(q=>q[1].r===ri).map(([k,p])=>[k,p.s-p.w/2,p.s+p.w/2]).sort((a,b)=>a[1]-b[1]);
   ap.forEach(([k,a,b])=>U.push({r:ri,a,b,k:{F:'fridge',S:'sink',H:'hob'}[k],dep:r.dep}));z.forEach(([a,b])=>{cut(a,b,ap.map(q=>[q[1],q[2]])).forEach(q=>U.push({r:ri,a:q[0],b:q[1],k:'corner',dep:r.dep}))});
-  let G=cut(0,r.len,[...ap.map(q=>[q[1],q[2]]),...z]);const take=(w,near,k)=>{let best=null;for(const q of G){if(q[1]-q[0]<w-1)continue;for(const s of [q[0],q[1]-w]){const d=near.length?Math.min(...near.map(n=>Math.min(Math.abs(s-n[1]),Math.abs(s+w-n[0])))):0;if(!best||d<best.d)best={d,s}}}if(!best)return false;U.push({r:ri,a:best.s,b:best.s+w,k,dep:r.dep});G=G.flatMap(q=>best.s>=q[0]-1&&best.s+w<=q[1]+1?[[q[0],best.s],[best.s+w,q[1]]].filter(s=>s[1]-s[0]>1):[q]);return true};
+  let G=cut(0,r.len,[...ap.map(q=>[q[1],q[2]]),...z]);const take=(w,near,k,tight)=>{let best=null;for(const q of G){if(q[1]-q[0]<w-1)continue;for(const s of [q[0],q[1]-w]){const d=near.length?Math.min(...near.map(n=>Math.min(Math.abs(s-n[1]),Math.abs(s+w-n[0])))):0;const e=tight?q[1]-q[0]:0;if(!best||d<best.d-1||tight&&d<best.d+1&&e<best.e)best={d,s,e}}}if(!best)return false;U.push({r:ri,a:best.s,b:best.s+w,k,dep:r.dep});G=G.flatMap(q=>best.s>=q[0]-1&&best.s+w<=q[1]+1?[[q[0],best.s],[best.s+w,q[1]]].filter(s=>s[1]-s[0]>1):[q]);return true};
   const nr=k=>ap.filter(q=>q[0]===k).map(q=>[q[1],q[2]]);if(dw&&nr('S').length){if(take(600,nr('S'),'dish')||take(450,nr('S'),'dish'))dw=0}
-  if(ta&&wallRun(ri)&&nr('F').length&&G.reduce((s,q)=>s+q[1]-q[0],0)>1199&&take(600,nr('F'),'tall'))ta=0;
-  for(const q of G){let a=q[0],L=q[1]-q[0];if(L<120){U.push({r:ri,a,b:q[1],k:'fill',dep:r.dep});continue}const byHob=nr('H').some(n=>Math.abs(n[1]-a)<2||Math.abs(n[0]-q[1])<2);let sp=0;if(byHob&&L>=750){sp=200;const right=nr('H').some(n=>Math.abs(n[0]-q[1])<2);U.push(right?{r:ri,a:q[1]-200,b:q[1],k:'spice',dep:r.dep}:{r:ri,a,b:a+200,k:'spice',dep:r.dep});if(!right)a+=200;L-=200}
+  if(ta&&wallRun(ri)&&nr('F').length&&G.reduce((s,q)=>s+q[1]-q[0],0)>1199&&take(600,nr('F'),'tall',1))ta=0;
+  for(const q of G){let a=q[0],L=q[1]-q[0];if(L<1)continue;if(L<120){U.push({r:ri,a,b:q[1],k:'fill',dep:r.dep});continue}const byHob=nr('H').some(n=>Math.abs(n[1]-a)<2||Math.abs(n[0]-q[1])<2);let sp=0;if(byHob&&L>=750){sp=200;const right=nr('H').some(n=>Math.abs(n[0]-q[1])<2);U.push(right?{r:ri,a:q[1]-200,b:q[1],k:'spice',dep:r.dep}:{r:ri,a,b:a+200,k:'spice',dep:r.dep});if(!right)a+=200;L-=200}
    const n=Math.max(1,Math.ceil((L-1)/900)),w=Math.floor(L/n/50)*50||L;for(let i=0;i<n;i++)U.push({r:ri,a:a+i*w,b:a+(i+1)*w,k:'base',dep:r.dep});if(L-n*w>1)U.push({r:ri,a:a+n*w,b:a+L,k:'fill',dep:r.dep})}});
  U.sort((a,b)=>a.r-b.r||a.a-b.a);U.forEach((u,i)=>{u.id=u.r+'_'+Math.round(u.a/50);u.w=u.b-u.a;u.st=u.k==='base'?((o.ut||{})[u.id]||'draw'):'';if(u.k==='hob')u.oven=ov&&!(o.tall&&!ta);u.wall=wallRun(u.r)&&u.k!=='tall'&&u.k!=='corner'&&!(u.k==='sink'&&o.win)&&u.w>=150});
  /* wall cupboard over a blind corner belongs to the top run */
@@ -98,6 +101,6 @@ function best(lay,c0,opt,o,seq){const c=clone(c0),q0=c,g=geom(lay,c),n=g.runs.le
  const Q=[];for(let a=0;a<n;a++)for(let b=0;b<n;b++)for(let e=0;e<n;e++){const L=i=>g.runs[i].len,m=a===b&&b===e?[[.1,.45,.85],[.9,.5,.12],[500,1750,3175].map(x=>x/L(a)),[500,1750,3175].map(x=>1-x/L(a))]:[.15,.5,.85].map(f=>[a===b?(f<.5?.95:.05):.5,f,e===b?(f<.5?.7:.3):a===e?.7:.5]);for(const q of m){const p={F:[a,L(a)*q[0]],S:[b,L(b)*q[1]],H:[e,L(e)*q[2]]},v=val(p);if(v<1e9)Q.push({p,v})}}
  Q.sort((x,y)=>x.v-y.v);if(c0.p&&c0.p.F){const v=val(c0.p);if(v<1e9)Q.unshift({p:clone(c0.p),v})}const seen=new Set();let B=null,num=0;for(const s of Q){const k=[s.p.F[0],s.p.S[0],s.p.H[0]].join(),kk=k+num;if(seen.has(k)&&num>4)continue;seen.add(k);if(num++>9)break;let {p,v}=s;for(const st of [400,150,50])for(let it=0,go=true;go&&it<9;it++){go=false;for(const k of 'FSH')for(const d of [-st,st]){const r=g.runs[p[k][0]],w=AP[k].w,x=Math.max(w/2,Math.min(r.len-w/2,p[k][1]+d)),q={...p,[k]:[p[k][0],x]},u=val(q);if(u<v-.01){p=q;v=u;go=true}}}if(!B||v<B.v)B={v,p}}
  if(!B)return null;{const f=B.p.F,r=g.runs[f[0]],h=AP.F.w/2,z=corners(lay,c0)[f[0]]||[];for(const e of [h,r.len-h])if(Math.abs(f[1]-e)<360&&Math.abs(f[1]-e)>1&&!z.some(q=>e>q[0]&&e<q[1])){const q={...B.p,F:[f[0],e]};if(val(q)<=B.v+130)B.p=q}}for(const k of 'FSH')B.p[k][1]=Math.round(B.p[k][1]/25)*25;return B.p}
-root.KitEngine={DC,AP,LAY,DEF,clone,geom,place,clipLen,analyse,corners,units,litres,prep,hop,plen,stand,walk,best};
+root.KitEngine={landOf,DC,AP,LAY,DEF,clone,geom,place,clipLen,analyse,corners,units,litres,prep,hop,plen,stand,walk,best};
 if(typeof module!=='undefined')module.exports=root.KitEngine;
 })(typeof self!=='undefined'?self:globalThis);
