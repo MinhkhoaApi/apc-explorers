@@ -1,13 +1,14 @@
-/* Bộ render dò tia cho phòng ngủ: chạy trên card đồ họa của người xem (WebGL2), không tải thêm thư viện, không gửi dữ liệu đi.
+/* Bộ render dò tia dùng chung cho trang phòng ngủ và trang bếp: chạy trên card đồ họa của người xem (WebGL2), không tải thêm thư viện, không gửi dữ liệu đi.
    mesh → cây BVH → dò tia có đèn, trời, nắng → lọc hạt → tông màu phim. Đơn vị: mét, trục y hướng lên. */
 (() => {
 'use strict';
 /* ---------- mesh ---------- */
 class Mesh {
   constructor() { this.P = []; this.N = []; this.K = []; this.f = null; this.seed = 1; }
-  frame(o, a) { const c = Math.cos(a), s = Math.sin(a); this.f = { o, c, s }; this.seed = (this.seed * 7.31 + 1.7) % 97; return this; }   // x' = o + R(a)·(x, z)
-  pt(p) { const f = this.f; return f ? [f.o[0] + p[0] * f.c - p[2] * f.s, p[1] + (f.o[2] || 0), f.o[1] + p[0] * f.s + p[2] * f.c] : p; }
-  dir(n) { const f = this.f; return f ? [n[0] * f.c - n[2] * f.s, n[1], n[0] * f.s + n[2] * f.c] : n; }
+  frame(o, a) { const c = Math.cos(a), s = Math.sin(a); this.f = { o, u: [c, s], n: [-s, c] }; this.seed = (this.seed * 7.31 + 1.7) % 97; return this; }   // x' = o + R(a)·(x, z)
+  axes(o, u, n) { this.f = { o, u, n }; this.seed = (this.seed * 7.31 + 1.7) % 97; return this; }   // u, n: directions of local x and z on the floor
+  pt(p) { const f = this.f; return f ? [f.o[0] + p[0] * f.u[0] + p[2] * f.n[0], p[1] + (f.o[2] || 0), f.o[1] + p[0] * f.u[1] + p[2] * f.n[1]] : p; }
+  dir(n) { const f = this.f; return f ? [n[0] * f.u[0] + n[2] * f.n[0], n[1], n[0] * f.u[1] + n[2] * f.n[1]] : n; }
   tri(a, b, c, na, nb, nc, m) { this.P.push(...this.pt(a), ...this.pt(b), ...this.pt(c)); this.N.push(...this.dir(na), ...this.dir(nb), ...this.dir(nc)); this.K.push(m, this.seed); }
   grid(nu, nv, fn, m) { // smooth surface from fn(u, v)
     const V = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) V.push(fn(i / nu, j / nv)); const at = (i, j) => V[Math.max(0, Math.min(nv, j)) * (nu + 1) + Math.max(0, Math.min(nu, i))];
@@ -67,6 +68,7 @@ Hit trace(vec3 ro,vec3 rd,float t0,float tm,bool sh,out vec3 pass){
   if(x>1e8&&y>1e8){if(sp==0)break;n=st[--sp];}else if(x<=y){if(y<1e8&&sp<28)st[sp++]=a+1;n=a;}else{if(x<1e8&&sp<28)st[sp++]=a;n=a+1;}
  }return H;}
 vec3 sky(vec3 d){float y=d.y;vec3 c=y>0.?mix(skyH,skyT,pow(min(1.,y*1.6),.6)):mix(skyH,skyG,min(1.,-y*7.));
+ if(cityK<0.&&y<.16&&y>-.6){float g=fb(d*vec3(5.,8.,5.)+3.),h=.02+.13*vn(vec3(d.x*4.,2.,d.z*4.));c=mix(c,mix(vec3(.55,.95,.32),vec3(1.7,2.2,.95),smoothstep(.35,.65,g))*-cityK,smoothstep(h+.03,h-.05,y)*.85);}
  if(cityK>0.&&y<.10&&y>-.35){vec2 q=vec2(atan(d.x,-d.z)*26.,y*30.),i=floor(q),f=fract(q)-.5;float r=h1(vec3(i,3.));c+=cityK*step(.72,r)*smoothstep(.42,.12,length(f))*mix(vec3(1.,.55,.22),vec3(1.,.85,.6),h1(vec3(i,9.)));}return c;}
 mat3 bas(vec3 n){float s=n.z>=0.?1.:-1.,a=-1./(s+n.z),b=n.x*n.y*a;return mat3(vec3(1.+s*n.x*n.x*a,s*b,-s*n.x),vec3(b,s+n.y*n.y*a,-n.y),n);}
 vec3 cosd(vec3 n){float u=R(),v=R()*6.2831853,r=sqrt(u);return normalize(bas(n)*vec3(r*cos(v),r*sin(v),sqrt(max(0.,1.-u))));}
@@ -88,11 +90,20 @@ float tex(int k,vec3 p,vec3 n,float ax,float sc,float sd,inout vec3 c,inout floa
  if(k==3||k==6||k==7||k==8){vec3 a=abs(n);vec2 q=a.y>a.x&&a.y>a.z?p.xz:a.x>a.z?p.zy:p.xy;float m=vn(p*4.+sd)*.5+vn(p*11.)*.5;c*=.90+.18*m;if(k==3){float w=weave(q*sc);c*=.86+.16*w;return w*.10/sc+vn(p*26.)*.0009;}if(k==6){float b=.5+.5*sin(q.y*150.+vn(vec3(q*9.,1.))*2.),z=vn(vec3(q*vec2(260.,300.),2.));c*=.76+.17*b+.2*z;return b*.0016+z*.0016;}if(k==7){float w=weave(q*75.);c*=(.66+.40*w)*(.88+.24*h1(vec3(floor(q*75.),4.)));return w*.0022;}float z=vn(vec3(q*330.,2.))*.6+vn(vec3(q*90.,5.))*.4;c*=.72+.5*z;return z*.0022;}
  if(k==4){float g=fb(p*3.1);c*=.965+.07*g;return vn(p*42.)*.00018+g*.0008;}
  if(k==5){vec2 q=n.y>.5?p.xz:p.zy,f=fract(q/.8)*.8;float j=min(min(f.x,.8-f.x),min(f.y,.8-f.y)),e=smoothstep(.0006,.0018,j),t=h1(vec3(floor(q/.8),1.));vec3 z=p*1.5+t*17.;float v=abs(fb(z+fb(z*1.3)*1.6)-.5);c*=.95+.05*t;c=mix(c*.80,c,smoothstep(.0,.045,v));c*=.97+.05*fb(p*5.);c*=mix(.72,1.,e);r=mix(.8,r,e);return e*.0008;}
+ if(k==10){ // terrazzo and granite: chips of a second colour
+  vec3 q=p*sc,i=floor(q),f=fract(q);float d=9.,id=0.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){vec3 o=vec3(x,y,z),h=vec3(h1(i+o),h1(i+o+17.),h1(i+o+31.));vec3 e=o+h-f;float l=dot(e,e)/(.35+h.x);if(l<d){d=l;id=h1(i+o+47.);}}
+  float s=smoothstep(.34,.22,d);vec3 a=mix(c2,c*.62,step(.62,id));a=mix(a,c*1.18,step(.84,id));c=mix(c,a,s*.8);c*=.95+.1*vn(p*300.);return 0.;}
+ if(k==11){vec3 z=p*sc+sd*2.7;float w=fb(z*1.4)*2.2,v=abs(fb(z+w)-.5),v2=abs(fb(z*2.7+w*1.3+9.)-.5);c*=.95+.09*fb(z*2.);c=mix(c,c2,smoothstep(.030,.0,v)*.75+smoothstep(.014,.0,v2)*.35);return 0.;}
+ if(k==12||k==13){ // tiles: sc = width/5 mm + 1000·height/5 mm, ax = share of the shift per row, c2 = joint (12) or vein (13)
+  vec2 q=n.y*n.y>.5?p.xz:n.x*n.x>.5?p.zy:p.xy;vec2 z=vec2(mod(sc,1000.),floor(sc/1000.))*.005;float ro=floor(q.y/z.y);q.x+=ax*z.x*ro;vec2 i=vec2(floor(q.x/z.x),ro),f=fract(q/z)*z;float j=min(min(f.x,z.x-f.x),min(f.y,z.y-f.y)),e=smoothstep(.0007,.0019,j),t=h1(vec3(i,1.));
+  if(k==13){vec3 y=p*1.6+t*vec3(13.,7.,19.);float w=fb(y*1.4)*2.,v=abs(fb(y+w)-.5);c*=.95+.08*fb(y*2.);c=mix(c,c2,smoothstep(.022,.0,v)*.55*smoothstep(.38,.62,vn(y*1.7)));c*=mix(.84,1.,e);}else{c*=.965+.07*t;c*=.97+.06*fb(p*4.+t*9.);c=mix(c2,c,e);}
+  r=mix(.75,r,e);return e*.0007+(z.y<.16?.0011*vn(vec3(q*23.,t*7.)):0.);}
+ if(k==14){vec3 s=ax<.5?p.xyz:ax<1.5?p.yxz:p.zxy;float g=vn(vec3(s.x*3.,s.y*420.,s.z*420.));c*=.94+.1*g;r+=.10*(g-.5);return 0.;}
  if(k==9){float g=vn(p*60.);c*=.75+.5*g;return 0.;}
  return 0.;}
 Mt mat(Hit h,vec3 p,vec3 rd,out vec3 ng,out float fl){vec4 P=texelFetch(tT,ix(h.i*3),0);vec3 E=texelFetch(tT,ix(h.i*3+1),0).xyz,F=texelFetch(tT,ix(h.i*3+2),0).xyz;vec4 A=texelFetch(tR,ix(h.i*3),0);vec3 B=texelFetch(tR,ix(h.i*3+1),0).xyz,C=texelFetch(tR,ix(h.i*3+2),0).xyz;ng=normalize(cross(E,F));if(dot(ng,rd)>0.)ng=-ng;vec3 n=normalize(A.xyz*(1.-h.b.x-h.b.y)+B*h.b.x+C*h.b.y);if(dot(n,ng)<0.)n=-n;
  int m=int(P.w);vec4 a=texelFetch(tM,ivec2(m*4,0),0),b=texelFetch(tM,ivec2(m*4+1,0),0),c=texelFetch(tM,ivec2(m*4+2,0),0),d=texelFetch(tM,ivec2(m*4+3,0),0);Mt q;q.c=a.rgb;q.r=a.w;q.e=b.rgb;q.k=int(b.w);q.f=c.x;q.m=c.z;fl=c.y;
- if(q.k>0){vec3 c0=q.c,cd=q.c;float r0=q.r,rr=q.r;float hh=tex(q.k,p,ng,c.w,d.w,A.w,q.c,q.r,d.rgb);if(h.t<7.&&q.k!=9){mat3 T=bas(n);float ep=q.k==1||q.k==5?.0010:q.k==4?.012:.0011;float hx=tex(q.k,p+T[0]*ep,ng,c.w,d.w,A.w,cd,rr,d.rgb),hy=tex(q.k,p+T[1]*ep,ng,c.w,d.w,A.w,cd,rr,d.rgb);float g=q.k==2||q.k==1?.35:.55;vec3 bn=normalize(n-(T[0]*(hx-hh)+T[1]*(hy-hh))/ep*g);if(dot(bn,rd)<-.02)n=bn;}}
+ if(q.k>0){vec3 c0=q.c,cd=q.c;float r0=q.r,rr=q.r;float hh=tex(q.k,p,ng,c.w,d.w,A.w,q.c,q.r,d.rgb);if(h.t<7.&&q.k!=9&&q.k!=10&&q.k!=11&&q.k!=14){mat3 T=bas(n);float ep=q.k==1||q.k==5||q.k>11?.0010:q.k==4?.012:.0011;float hx=tex(q.k,p+T[0]*ep,ng,c.w,d.w,A.w,cd,rr,d.rgb),hy=tex(q.k,p+T[1]*ep,ng,c.w,d.w,A.w,cd,rr,d.rgb);float g=q.k==2||q.k==1?.35:.55;vec3 bn=normalize(n-(T[0]*(hx-hh)+T[1]*(hy-hh))/ep*g);if(dot(bn,rd)<-.02)n=bn;}}
  q.r=clamp(q.r,.03,1.);q.n=n;return q;}
 void main(){
  ivec2 px=ivec2(gl_FragCoord.xy);S=uint(px.x)*1973u+uint(px.y)*9277u+uint(smp)*26699u+7u;pcg();pcg();
@@ -102,6 +113,7 @@ void main(){
   if(h.i<0){vec3 s=sky(rd);if(sp)L+=T*(first?min(s,vec3(7.)):min(s,vec3(12.)));break;}
   vec3 p=ro+rd*h.t,ng;float fl;Mt m=mat(h,p,rd,ng,fl);
   if(fl>.5&&fl<1.5&&pas<5&&R()<.34){ro=p+rd*.0008;pas++;b--;continue;}
+  if(fl>2.5&&pas<9){float c=abs(dot(m.n,rd)),F=.05+.95*pow(1.-c,5.);if(R()<F){rd=reflect(rd,ng);ro=p+ng*.001;sp=true;}else{T*=m.c;ro=p+rd*.0008;}pas++;b--;continue;}
   if(first){first=false;fn=m.n;dp=h.t;al=max(m.e.x+m.e.y+m.e.z>0.?vec3(1):m.c,vec3(.09));}
   if(sp)L+=T*m.e*(b==0?1.:.7);if(m.e.x>.9)break;
   bool sheer=fl>.5&&fl<1.5;vec3 n=m.n;if(sheer&&R()<.5){n=-n;ng=-ng;}
@@ -154,7 +166,7 @@ class Tracer {
     const { gl } = this, W = 2048, { O, id } = bvh(mesh.P), pad = n => { const h = Math.max(1, Math.ceil(n / W)); return [new Float32Array(W * h * 4), h]; }, [N, hn] = pad(O.length * 2), [T, ht] = pad(id.length * 3), [R, hr] = pad(id.length * 3), P = mesh.P, Q = mesh.N, K = mesh.K;
     O.forEach((o, i) => { const j = i * 8, e = 1e-4; N[j] = o[0][0] - e; N[j + 1] = o[0][1] - e; N[j + 2] = o[0][2] - e; N[j + 3] = o[1]; N[j + 4] = o[2][0] + e; N[j + 5] = o[2][1] + e; N[j + 6] = o[2][2] + e; N[j + 7] = o[3]; });
     for (let i = 0; i < id.length; i++) { const s = id[i] * 9, d = i * 12, m = K[id[i] * 2]; for (let k = 0; k < 3; k++) { T[d + k] = P[s + k]; T[d + 4 + k] = P[s + 3 + k] - P[s + k]; T[d + 8 + k] = P[s + 6 + k] - P[s + k]; R[d + k] = Q[s + k]; R[d + 4 + k] = Q[s + 3 + k]; R[d + 8 + k] = Q[s + 6 + k]; } T[d + 3] = m; T[d + 7] = mats[m].flag || 0; R[d + 3] = K[id[i] * 2 + 1]; }
-    const n = Math.max(mats.length, lights.length, 1) * 4, D = new Float32Array(n * 2 * 4); mats.forEach((m, i) => D.set([...m.c, m.r, ...(m.e || [0, 0, 0]), m.k || 0, m.f == null ? 1 : m.f, m.flag || 0, m.m || 0, m.ax || 0, 0, 0, 0, m.s || 420], i * 16)); lights.forEach((l, i) => D.set([...l.p, l.k, ...(l.u || [0, 0, 0]), l.uw || 0, ...(l.v || [0, 0, 0]), l.r || 0, ...l.c, 0], (n + i * 4) * 4));
+    const n = Math.max(mats.length, lights.length, 1) * 4, D = new Float32Array(n * 2 * 4); mats.forEach((m, i) => D.set([...m.c, m.r, ...(m.e || [0, 0, 0]), m.k || 0, m.f == null ? 1 : m.f, m.flag || 0, m.m || 0, m.ax || 0, ...(m.c2 || [0, 0, 0]), m.s || 420], i * 16)); lights.forEach((l, i) => D.set([...l.p, l.k, ...(l.u || [0, 0, 0]), l.uw || 0, ...(l.v || [0, 0, 0]), l.r || 0, ...l.c, 0], (n + i * 4) * 4));
     for (const k of ['tN', 'tT', 'tR', 'tM']) if (this.tx[k]) gl.deleteTexture(this.tx[k]); this.tx = { tN: this.texture(W, hn, N), tT: this.texture(W, ht, T), tR: this.texture(W, hr, R), tM: this.texture(n, 2, D) }; this.nl = lights.length; this.tris = id.length; this.reset();
   }
   size(w, h) { w = Math.round(w); h = Math.round(h); if (this.w === w && this.h === h) return; const { gl } = this; for (const q of this.fb) { q.t.forEach(t => gl.deleteTexture(t)); gl.deleteFramebuffer(q.f); } this.w = w; this.h = h; this.cv.width = w; this.cv.height = h; const s = [Math.max(8, Math.round(w / 6)), Math.max(8, Math.round(h / 6))]; this.A = this.target(w, h, 3); this.B = this.target(w, h, 3); this.f1 = this.target(w, h); this.f2 = this.target(w, h); this.s1 = this.target(...s); this.s2 = this.target(...s); this.fb = [this.A, this.B, this.f1, this.f2, this.s1, this.s2]; this.reset(); }
@@ -167,7 +179,7 @@ class Tracer {
   show(clean = true, key = .2, warm = 1) { const { gl, w, h, A } = this, n = Math.max(1, this.n); this.use('COPY', { n }, { c: A.t[0], al: A.t[1] }); this.draw(this.f1.f, w, h); let a = this.f1, b = this.f2;
     if (clean) for (let i = 0; i < 5; i++) { this.use('FILTER', { n, stp: 1 << i, fst: +(i === 0), k: 6 }, { c: a.t[0], g: A.t[2], raw: A.t[0], al: A.t[1] }); this.draw(b.f, w, h); [a, b] = [b, a]; }
     const { s1, s2 } = this; this.use('SMALL', { n, os: [s1.w, s1.h] }, { c: a.t[0], al: A.t[1] }); this.draw(s1.f, s1.w, s1.h);
-    if (this.ex0 || this.n === 4 || this.n === 16 || this.n === 48) { const d = new Float32Array(s1.w * s1.h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, s1.f); gl.readPixels(0, 0, s1.w, s1.h, gl.RGBA, gl.FLOAT, d); let s = 0, c = 0; for (let i = 0; i < d.length; i += 4) { const l = d[i] * .2126 + d[i + 1] * .7152 + d[i + 2] * .0722, q = Math.min(l, 3), y = (i / 4 / s1.w | 0) / s1.h, x = (i / 4 % s1.w) / s1.w, w = 1.2 - Math.abs(x - .5) - Math.abs(y - .45); s += w * Math.log(q + .02 * key); c += w; } this.ex = key / Math.exp(s / c); this.ex0 = false; }
+    if (this.ex0 || this.n === 4 || this.n === 16 || this.n === 48) { const d = new Float32Array(s1.w * s1.h * 4); gl.bindFramebuffer(gl.FRAMEBUFFER, s1.f); gl.readPixels(0, 0, s1.w, s1.h, gl.RGBA, gl.FLOAT, d); let s = 0, c = 0, av = 0; for (let i = 0; i < d.length; i += 4) { const l = d[i] * .2126 + d[i + 1] * .7152 + d[i + 2] * .0722, q = Math.min(l, 3), y = (i / 4 / s1.w | 0) / s1.h, x = (i / 4 % s1.w) / s1.w, w = 1.2 - Math.abs(x - .5) - Math.abs(y - .45); s += w * Math.log(q + .02 * key); c += w; av += w * q; } this.ex = Math.min(key / Math.exp(s / c), 1.6 * key / (av / c)); this.ex0 = false; }
     this.use('BLUR', { d: [1, 0], cut: .9 / this.ex }, { c: s1.t[0] }); this.draw(s2.f, s1.w, s1.h); this.use('BLUR', { d: [0, 1], cut: 0 }, { c: s2.t[0] }); this.draw(s1.f, s1.w, s1.h);
     this.use('SHOW', { n, ex: this.ex, warm, res: [w, h] }, { c: a.t[0], al: A.t[1], bl: s1.t[0] }); this.draw(null, w, h); }
 }

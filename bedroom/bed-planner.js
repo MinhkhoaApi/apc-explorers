@@ -252,8 +252,9 @@ function tiles() {
 }
 const li = (c, t, s) => `<li class="${c}"><i>${{ ok: '✓', ref: '!', bad: '✕', inf: 'i' }[c]}</i><div>${t}${s ? `<small>${s}</small>` : ''}</div></li>`;
 /* the 2D and 3D tabs follow this room */
-const subs = []; let told = '';
-function tell() { if (S.fail || !P || !P.items.length) return; const k = JSON.stringify([S.cfg, S.who]) + P.items.map(i => [i.t, i.vid, i.cx, i.cy, i.a]).join(); if (k === told) return; told = k; const d = { cfg: copy(S.cfg), who: S.who, R, items: P.items, ways: P.ways, name: LAY[S.cfg.lay].n, no: KEYS.indexOf(S.cfg.lay) + 1 }; for (const f of subs) f(d); }
+const subs = []; let told = '', ready = false;
+const store = () => { try { localStorage.setItem('bedroomPlan', JSON.stringify({ t: pack(), k: Object.keys(S.pins) })); } catch (e) { /* storage may be closed */ } };
+function tell() { if (S.fail || !P || !P.items.length) return; const k = JSON.stringify([S.cfg, S.who]) + P.items.map(i => [i.t, i.vid, i.cx, i.cy, i.a]).join(); if (k === told) return; told = k; const d = { cfg: copy(S.cfg), who: S.who, R, items: P.items, ways: P.ways, name: LAY[S.cfg.lay].n, no: KEYS.indexOf(S.cfg.lay) + 1 }; for (const f of subs) f(d); if (ready) store(); }
 function review() {
   tell();
   live0(); list(); tiles(); const A = S.adv || {}, c = S.cfg, lv = E.LV[c.level], adv = [];
@@ -411,5 +412,7 @@ act('bpLink', async () => { const url = location.origin + location.pathname + '?
 const hand = tab => { const p = window.BedroomPage; if (p) p.show(tab); }; act('bpGo2', () => hand('plan')); act('bpGo3', () => hand('view3d'));
 new ResizeObserver(() => { if (S && svg.clientWidth) { view = null; draw(); } }).observe(svg);
 window.BedPlanner = { state: () => S, plan: () => P, pack, unpack, ui, draw, on: f => { subs.push(f); told = ''; if (P && P.items.length && !S.fail) tell(); }, pick: lay => change(c => { c.lay = lay; }, { fresh: true }), names: LAY, kit: { shell, art, place, DEFS, man, rect, solids, MAT, fmt } };
-{ const t = new URLSearchParams(location.search).get('room'), z = t && unpack(t); if (z) { S = { cfg: z.cfg, who: z.who, pins: z.pins, alt: 0, alts: [] }; sync(); solve({ fresh: true }); } else start('cen'); }
+/* a link opens its own room; otherwise the room left last time comes back, with only the pieces placed by hand held in place */
+(async () => { const t = new URLSearchParams(location.search).get('room'); let z = t && unpack(t), k = null; if (!z) try { const q = JSON.parse(localStorage.getItem('bedroomPlan') || 'null'); if (q && (z = unpack(q.t))) k = Array.isArray(q.k) ? q.k : []; } catch (e) { /* same */ }
+  if (z) { S = { cfg: z.cfg, who: z.who, pins: z.pins, alt: 0, alts: [] }; sync(); await solve({ fresh: true }); if (k) for (const n of Object.keys(S.pins)) if (!k.includes(n)) delete S.pins[n]; } else await start('cen'); ready = true; store(); })();
 })();
