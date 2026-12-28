@@ -2,7 +2,7 @@
    The layout rules live in layout-engine.js. Texts are English; vi.json and zh.json hold the translations. */
 (function () {
 'use strict';
-const E = window.BathEngine, { STANDARDS, CATALOG, WALLS, clamp, isH, wallRect, mkFixture, refreshFixture, castDepth, doorGeom, auditLayout, snapshotPrev } = E;
+const E = window.BathEngine, SC = window.BathSchemes, ART = window.BathArt, { STANDARDS, CATALOG, WALLS, clamp, isH, wallRect, mkFixture, refreshFixture, castDepth, doorGeom, auditLayout, snapshotPrev } = E;
 const $ = id => document.getElementById(id);
 const fmt = v => Math.round(v).toLocaleString('en-US');
 const LIM = { W: [800, 4000], H: [900, 4200] }, T = 110;
@@ -15,22 +15,19 @@ const PROG = {
   family: { set: ['shower', 'sink', 'toilet', 'washer'], W: 2200, H: 2400, dw: 750 },
   acc: { set: ['toilet', 'sink'], W: 2000, H: 2200, dw: 900 },
 };
-/* ten starting rooms; `t` = the plan the engine finds, for the thumbnail: [type, x, y, w, h] */
+/* starting rooms: the nine drawn plans first (`plan` = the one to keep), then rooms with a bath or a washer */
+const TOI = ['sink', 'toilet'], SHW = ['sink', 'toilet', 'shower'];
 const ROOMS = [
-  {"W":1500,"H":1720,"door":"bottom","pos":0.62,"dw":650,"win":null,"set":["bathtub","sink","toilet"],"t":[["shower",700,0,800,800],["toilet",0,260,700,380],["sink",0,1045,450,550]]},
-  {"W":2100,"H":1720,"door":"bottom","pos":0.56,"dw":650,"win":null,"set":["bathtub","sink","washer"],"t":[["bathtub",0,0,700,1600],["washer",1500,0,600,600],["sink",700,0,800,480]]},
-  {"W":2500,"H":1450,"door":"bottom","pos":0.52,"dw":650,"win":null,"set":["bathtub","washer","sink"],"t":[["bathtub",0,0,700,1400],["washer",1900,0,600,600],["sink",900,0,800,480]]},
-  {"W":1700,"H":2400,"door":"right","pos":0.52,"dw":650,"win":{"wall":"left","pos":0.52,"width":700},"set":["bathtub","toilet","sink"],"t":[["bathtub",0,0,750,1700],["toilet",1010,0,380,700],["sink",850,1920,800,480]]},
-  {"W":2100,"H":2400,"door":"right","pos":0.52,"dw":650,"win":{"wall":"left","pos":0.52,"width":700},"set":["bathtub","toilet","sink","washer"],"t":[["bathtub",0,700,750,1700],["toilet",860,0,380,700],["washer",1500,0,600,600],["sink",1250,1920,800,480]]},
-  {"W":2100,"H":1720,"door":"bottom","pos":0.56,"dw":650,"win":null,"set":["bathtub","sink","toilet"],"t":[["bathtub",400,0,1700,750],["toilet",0,1010,700,380],["sink",1620,900,480,800]]},
-  {"W":3000,"H":2300,"door":"bottom","pos":0.31,"dw":680,"win":{"wall":"top","pos":0.56,"width":850},"set":["shower","washer","toilet","sink","cabinet","bathtub"],"t":[["bathtub",1200,0,1800,800],["shower",0,0,1200,900],["toilet",2300,1060,700,380],["washer",2400,1700,600,600],["cabinet",0,1700,350,600],["sink",0,900,480,800]]},
-  {"W":2050,"H":1650,"door":"bottom","pos":0.56,"dw":650,"win":null,"set":["shower","sink","toilet"],"t":[["shower",1250,0,800,800],["toilet",0,1010,700,380],["sink",1600,975,450,550]]},
-  {"W":2250,"H":1500,"door":"bottom","pos":0.54,"dw":650,"win":null,"set":["toilet","sink","shower"],"t":[["shower",0,0,800,1500],["toilet",1660,0,380,700],["sink",975,0,450,360]]},
-  {"W":2500,"H":1500,"door":"bottom","pos":0.56,"dw":650,"win":{"wall":"top","pos":0.54,"width":820},"set":["shower","washer","toilet","sink"],"t":[["shower",0,0,900,900],["toilet",1800,210,700,380],["washer",0,900,600,600],["sink",2140,825,360,450]]},
+  { W: 1500, H: 1200, door: 'bottom', pos: .78, dw: 650, set: TOI, plan: 'row' }, { W: 1600, H: 1200, door: 'bottom', pos: .78, dw: 650, set: TOI, plan: 'counter' },
+  { W: 2200, H: 1200, door: 'bottom', pos: .83, dw: 650, set: SHW, plan: 'wet' }, { W: 2200, H: 1300, door: 'bottom', pos: .82, dw: 650, set: ['sink', 'toilet', 'urinal'], plan: 'row' },
+  { W: 2500, H: 1400, door: 'bottom', pos: .54, dw: 650, set: SHW, plan: 'ends' }, { W: 2600, H: 1500, door: 'left', pos: .74, dw: 650, set: SHW, plan: 'row' },
+  { W: 2600, H: 1500, door: 'bottom', pos: .15, dw: 650, set: SHW, plan: 'row' }, { W: 2600, H: 1500, door: 'bottom', pos: .15, dw: 650, set: SHW, plan: 'split' },
+  { W: 1600, H: 2500, door: 'bottom', pos: .6, dw: 700, set: SHW, plan: 'corner', sty: 'moss', out: 1 }, { W: 1700, H: 1900, door: 'bottom', pos: .5, dw: 650, set: SHW, plan: 'facing', out: 1 },
+  { W: 1700, H: 2500, door: 'bottom', pos: .7, dw: 700, set: ['bathtub', 'sink', 'toilet'], plan: 'row', out: 1 }, { W: 3000, H: 1700, door: 'left', pos: .75, dw: 700, set: ['sink', 'washer', 'toilet', 'shower'], plan: 'row', out: 1 },
 ];
 
 let S = null, audit = null, view = null, shown = [], drag = null, anim = 0;
-const ui = { sel: null, zones: true, dims: true, pipes: false, elec: false, ghost: null, shift: [0, 0], frozen: false, plans: [], plan: 0, advice: null, small: null };
+const ui = { sel: null, zones: false, dims: true, real: true, pipes: false, elec: false, ghost: null, shift: [0, 0], frozen: false, plans: [], plan: 0, advice: null, small: null };
 const undo = [], still = matchMedia('(prefers-reduced-motion:reduce)');
 
 /* ---------- engine in a worker, newest job first ---------- */
@@ -60,7 +57,7 @@ const engine = (() => {
   });
 })();
 
-const room = o => ({ W: S.W, H: S.H, door: S.door, win: S.win, level: S.level, acc: S.acc, ...o });
+const room = o => ({ W: S.W, H: S.H, door: S.door, win: S.win, level: S.level, acc: S.acc, part: S.part || null, ...o });
 const remember = () => { undo.push(JSON.stringify(S)); if (undo.length > 60) undo.shift(); $('lpUndo').disabled = false; };
 const same = (a, b) => a.length === b.length && a.every(t => b.includes(t));
 
@@ -70,9 +67,10 @@ function start(o, quiet) {
   S = {
     W: o.W, H: o.H, level: S ? S.level : 'min', auto: S ? S.auto : true, acc: !!o.acc,
     ceil: S ? S.ceil : 2400, bld: o.bld || (S ? S.bld : 'apt'),
-    door: { wall: o.door || 'bottom', pos: o.pos == null ? .5 : o.pos, width: o.dw, swing: S && !o.acc ? S.door.swing : 'out', auto: o.pos == null },
-    win: o.win || null, wanted: [...o.set], fx: [], dropped: [], swapped: null, pins: {}, sizes: {},
+    door: { wall: o.door || 'bottom', pos: o.pos == null ? .5 : o.pos, width: o.dw, swing: o.plan ? (o.out ? 'out' : 'in') : S && !o.acc ? S.door.swing : 'out', auto: o.pos == null || !!o.plan },
+    win: o.win || null, wanted: [...o.set], fx: [], dropped: [], swapped: null, pins: {}, sizes: {}, part: null, plan: o.plan || '', sym: '',
   };
+  if (o.plan) S.auto = true;
   ui.sel = null; ui.plans = []; ui.ghost = null;
   cancelAnimationFrame(anim); audit = auditLayout([], room()); shown = [];
   return arrange({ fresh: true, moveDoor: true });
@@ -84,26 +82,36 @@ function pinSpec(f) {
   const L = isH(f.wall) ? S.W : S.H, a = isH(f.wall) ? f.x : f.y, w = isH(f.wall) ? f.w : f.h, end = L - a - w < a;
   return { wall: f.wall, w: f.w, h: f.h, vid: f.vid, style: f.style, end: f.end, anchor: end ? 'end' : 'start', off: Math.round(end ? L - a - w : a) };
 }
+/* the drawn plans answer at once, so they can follow the hand; the search below is for rooms and sets they do not cover */
+function drawn({ live = false, fresh = false, near = null, types = S.wanted } = {}) {
+  if (!SC || S.acc || Object.keys(S.pins).length) return false;
+  const r = SC.best(types, room({ part: null }), { sizes: S.sizes, lock: S.plan, sym: fresh ? '' : S.sym, free: S.door.auto, near, alts: live || near ? 1 : 3 });
+  if (!r.length) return false;
+  solveNo++; $('planFig').removeAttribute('aria-busy'); S.swapped = types === S.wanted ? null : S.swapped; if (types === S.wanted) S.dropped = []; ui.plans = near ? [] : r; if (near) ui.plans = r; applyPlan(0, live); if (near) ui.plans = []; return true;
+}
 async function arrange({ fresh = false, live = false, moveDoor = false } = {}) {
+  if (drawn({ live, fresh })) { if (!live) advise(); return; }
   const no = ++solveNo;
   $('planFig').setAttribute('aria-busy', 'true');
   const r = await engine(true, 'program', S.wanted, room({ door: { ...S.door, auto: moveDoor && S.door.auto } }),
     { prev: fresh ? null : snapshotPrev(S.fx, S.W, S.H), pin: S.pins, sizes: S.sizes, beam: live ? 60 : 160, strong: live ? 260 : 700, stick: live ? 1 : .5, alts: live ? 1 : 3 });
   if (!r || no !== solveNo) return;
   $('planFig').removeAttribute('aria-busy');
-  S.dropped = r.dropped; S.swapped = r.swapped;
-  ui.plans = r.plans;
-  applyPlan(0);
+  S.dropped = r.dropped; S.swapped = r.swapped; S.sym = '';
+  /* something had to go: the drawn plans may suit what is left; otherwise close the leftover corners */
+  const left = S.wanted.filter(t => !r.dropped.includes(t)).concat(r.swapped ? [r.swapped.to] : []);
+  if (!(r.dropped.length && left.length && drawn({ live, types: left }))) { for (const p of r.plans) if (p.fixtures.length === 1 && p.fixtures[0].type === 'toilet') { const f = { ...p.fixtures[0] }, h = isH(f.wall); h ? f.x = (S.W - f.w) / 2 : f.y = (S.H - f.h) / 2; refreshFixture(f); if (!auditLayout([f], room({ door: p.door, part: null })).issues.some(i => i.level === 'error')) p.fixtures = [f]; }
+    ui.plans = SC && !S.acc && !Object.keys(S.sizes).length && !Object.keys(S.pins).length ? r.plans.map(p => ({ ...p, fixtures: SC.fit(p.fixtures, room({ door: p.door, part: null })).fixtures })) : r.plans; applyPlan(0, live); }
   if (!live) advise();
 }
-function applyPlan(i) {
+function applyPlan(i, live) {
   const p = ui.plans[i];
   if (!p) return;
   ui.plan = i;
   S.fx = p.fixtures.map(refreshFixture);
-  S.door = { ...S.door, pos: p.door.pos };
+  S.door = { ...S.door, pos: p.door.pos }; S.part = p.part || null; if (p.plan) { ui.last = p.plan; S.sym = p.sym; if (i) S.plan = p.plan; }
   if (ui.sel && !S.fx.some(f => f.type === ui.sel)) ui.sel = null;
-  settle();
+  settle(live);
 }
 /* while the engine works, fixtures stay with their wall */
 function followWalls(W0, H0) {
@@ -119,7 +127,8 @@ function resize(W, H, live) {
   const W0 = S.W, H0 = S.H;
   S.W = clamp(Math.round(W / 10) * 10, ...LIM.W); S.H = clamp(Math.round(H / 10) * 10, ...LIM.H);
   if (S.W === W0 && S.H === H0 && live) return;
-  followWalls(W0, H0);
+  if (S.auto && drawn({ live })) { if (!live) advise(); return; }
+  S.part = null; followWalls(W0, H0);
   settle(true);
   if (S.auto) arrange({ live }); else if (!live) advise();
 }
@@ -279,21 +288,32 @@ function dimLine(wall, pts, off, bold) {
   }
   return `<path d="${g}" fill="none" stroke="var(--mute)" stroke-width="${((bold ? 1.3 : .9) * u).toFixed(1)}"/>${t}`;
 }
-function opening(wall, a, w) {
+function opening(wall, a, w, p) {
+  if (p) return `<path d="M${at(wall, a, -2)}L${at(wall, a + w, -2)}L${at(wall, a + w, T + 4)}L${at(wall, a, T + 4)}Z" fill="${p.boards ? ART.dk(p.floor, .12) : ART.dk(p.floor, .08)}"/><path d="M${at(wall, a, 0)}L${at(wall, a, T)}M${at(wall, a + w, 0)}L${at(wall, a + w, T)}" stroke="${p.metal}" stroke-width="16"/>`;
   return `<path d="M${at(wall, a, -8)}L${at(wall, a + w, -8)}L${at(wall, a + w, T + 8)}L${at(wall, a, T + 8)}Z" fill="var(--bg)"/><path d="M${at(wall, a, -6)}L${at(wall, a, T + 6)}M${at(wall, a + w, -6)}L${at(wall, a + w, T + 6)}" stroke="var(--ink)" stroke-width="12"/>`;
 }
-function doorArt(bad) {
-  const { a, w, L } = audit.dg, wall = S.door.wall, out = S.door.swing === 'out', col = bad ? 'var(--red)' : 'var(--blue)';
+function doorArt(bad, p) {
+  const { a, w, L } = audit.dg, wall = S.door.wall, out = S.door.swing === 'out', col = bad ? '#ff5a4a' : p ? '#fff4e0' : 'var(--blue)';
   const start = a + w / 2 <= L / 2, hg = start ? a : a + w, fr = start ? a + w : a, s = start ? 1 : -1, b0 = out ? T : 0, bd = out ? 1 : -1;
   const c = wp(wall, hg, b0), p0 = wp(wall, hg, b0 + bd * w), p1 = wp(wall, fr, b0);
   const sweep = (p0[0] - c[0]) * (p1[1] - c[1]) - (p0[1] - c[1]) * (p1[0] - c[0]) > 0 ? 1 : 0;
-  return `<g class="lpOp" data-op="door"><title>Door</title>${opening(wall, a, w)}<path d="M${at(wall, hg, b0 + bd * w)}A${w} ${w} 0 0 ${sweep} ${at(wall, fr, b0)}" fill="none" stroke="${col}" stroke-width="7" stroke-dasharray="26 16"/><path d="M${at(wall, hg, b0)}L${at(wall, hg, b0 + bd * w)}L${at(wall, hg + s * 42, b0 + bd * w)}L${at(wall, hg + s * 42, b0)}Z" fill="var(--bg)" stroke="${col}" stroke-width="11"/></g>`;
+  return `<g class="lpOp" data-op="door"><title>Door</title>${opening(wall, a, w, p)}<path d="M${at(wall, hg, b0 + bd * w)}A${w} ${w} 0 0 ${sweep} ${at(wall, fr, b0)}" fill="none" stroke="${col}" stroke-width="7" stroke-dasharray="26 16"/><path d="M${at(wall, hg, b0)}L${at(wall, hg, b0 + bd * w)}L${at(wall, hg + s * 42, b0 + bd * w)}L${at(wall, hg + s * 42, b0)}Z" fill="${p ? p.wood : 'var(--bg)'}" stroke="${p && !bad ? '#2b2019' : col}" stroke-width="${p ? 7 : 11}"/></g>`;
 }
-function windowArt() {
+/* the look of the room in the chosen style */
+function palette() {
+  const G = window.BathStudio, M = window.BathModel, r = G && G.r; if (!r || !M || !G.kit) return ART.WOOD; return palOf(r.sty, r.opt);
+}
+function palOf(k, opt) {
+  const G = window.BathStudio, M = window.BathModel; if (!G || !G.kit || !M.STY[k]) return ART.WOOD; const st = M.STY[k], FN = M.FIN[k], fl = st[3], z = [...fl.sz].sort((a, b) => b - a), wall = FN.wc || G.kit.tcol(st[2], 'bathw'), floor = FN.fc || G.kit.tcol(fl, 'bathf'), wet = FN.wet || (FN.sh ? FN.sh[0] : ART.mix(wall, floor, .5));
+  return { floor, joint: fl.mat === 'wood' ? ART.dk(floor, .35) : ART.dk(fl.gc || floor, .12), boards: fl.mat === 'wood', tile: z[0] < 80 ? [100, 100] : z, wall: '#c2bdb3', wood: st[4], top: FN.woodtop ? st[4] : st[5], metal: FN.tap || st[6], wet: ART.mix(wet, '#8d8377', .18), wetj: ART.dk(wet, .3), pan: FN.pan || '#f7f4ee', round: (opt || FN.opt).bas === 'top' };
+}
+function shell(p, W, H, id) { const c = p.wall; return `<g filter="url(#${id}o)"><path d="M${-T} ${-T}H${W + T}V${H + T}H${-T}Z" fill="${c}"/></g><path d="M${-T} ${-T}H${W + T}L${W} 0H0Z" fill="${ART.lt(c, .12)}"/><path d="M${-T} ${-T}L0 0V${H}L${-T} ${H + T}Z" fill="${ART.lt(c, .04)}"/><path d="M${W + T} ${-T}L${W} 0V${H}L${W + T} ${H + T}Z" fill="${ART.dk(c, .08)}"/><path d="M${-T} ${H + T}L0 ${H}H${W}L${W + T} ${H + T}Z" fill="${ART.dk(c, .13)}"/><rect x="${-T}" y="${-T}" width="${W + 2 * T}" height="${H + 2 * T}" fill="none" stroke="${ART.dk(c, .35)}" stroke-width="8"/><rect width="${W}" height="${H}" fill="url(#${id}f)" stroke="${ART.dk(c, .5)}" stroke-width="10"/>`; }
+function partArt(q, p) { return p ? `<g filter="url(#lmd)"><rect x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}" fill="${p.wall}" stroke="${ART.dk(p.wall, .45)}" stroke-width="7"/></g>` : `<rect x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}" fill="var(--ink)"/>`; }
+function windowArt(p) {
   const g = audit.wg;
   if (!g) return '';
   const l = b => `M${at(g.wall, g.a, b)}L${at(g.wall, g.a + g.w, b)}`;
-  return `<g class="lpOp" data-op="win"><title>Window</title>${opening(g.wall, g.a, g.w)}<path d="${l(0)}${l(T)}" stroke="var(--ink)" stroke-width="8"/><path d="${l(T * .36)}${l(T * .64)}" stroke="var(--blue)" stroke-width="11"/></g>${[['winL', g.a], ['winR', g.a + g.w]].map(([k, a]) => { const c = at(g.wall, a, T / 2).split(/[ ,]/); return `<g class="lpOp lpWe" data-op="${k}"><title>Window width</title><circle cx="${c[0]}" cy="${c[1]}" r="95" fill="transparent"/><circle cx="${c[0]}" cy="${c[1]}" r="40" fill="var(--blue)" stroke="var(--bg)" stroke-width="14"/></g>`; }).join('')}`;
+  return `<g class="lpOp" data-op="win"><title>Window</title>${opening(g.wall, g.a, g.w, p)}${p ? `<path d="${l(T / 2)}" stroke="${p.metal}" stroke-width="62"/><path d="${l(T / 2)}" stroke="#cfe6ee" stroke-width="30"/>` : `<path d="${l(0)}${l(T)}" stroke="var(--ink)" stroke-width="8"/><path d="${l(T * .36)}${l(T * .64)}" stroke="var(--blue)" stroke-width="11"/>`}</g>${[['winL', g.a], ['winR', g.a + g.w]].map(([k, a]) => { const c = at(g.wall, a, T / 2).split(/[ ,]/); return `<g class="lpOp lpWe" data-op="${k}"><title>Window width</title><circle cx="${c[0]}" cy="${c[1]}" r="95" fill="transparent"/><circle cx="${c[0]}" cy="${c[1]}" r="40" fill="var(--blue)" stroke="var(--bg)" stroke-width="14"/></g>`; }).join('')}`;
 }
 function zoneArt(f, it) {
   const u = view.u, a = f.acc.reduce((m, z) => { const d = castDepth(z, S.fx, f, S.W, S.H); return d > m.d ? { z, d } : m; }, { z: f.acc[0], d: -1 }).z, n = it.frontMin;
@@ -312,21 +332,26 @@ function draw(clean) {
   if (!ui.frozen || !view) view = computeView();
   const u = view.u, bodies = ui.ghost && !clean ? ui.ghost.plan.fixtures : shown;
   svg.setAttribute('viewBox', [view.x, view.y, view.w, view.h].map(v => v.toFixed(1)).join(' '));
-  let s = `<defs><pattern id="lpTile" width="300" height="300" patternUnits="userSpaceOnUse"><path d="M300 0H0V300" fill="none" stroke="var(--line)" stroke-width="5"/></pattern><pattern id="lpWet" width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V60" stroke="var(--blue)" stroke-width="5" opacity=".38"/></pattern><clipPath id="lpRoom"><rect width="${W}" height="${H}"/></clipPath></defs>`;
-  s += `<g${ui.shift[0] || ui.shift[1] ? ` transform="translate(${ui.shift})"` : ''}><path d="M${-T} ${-T}H${W + T}V${H + T}H${-T}Z" fill="var(--ink)"/><rect width="${W}" height="${H}" fill="var(--bg)"/><rect width="${W}" height="${H}" fill="url(#lpTile)"/>`;
+  const real = ui.real && ART, pal = real ? palette() : null; fig.classList.toggle('mat', !!real);
+  let s = `<defs>${real ? ART.defs(pal, 'lm') : ''}<pattern id="lpTile" width="300" height="300" patternUnits="userSpaceOnUse"><path d="M300 0H0V300" fill="none" stroke="var(--line)" stroke-width="5"/></pattern><pattern id="lpWet" width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V60" stroke="var(--blue)" stroke-width="5" opacity=".38"/></pattern><pattern id="lpDead" width="50" height="50" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V50" stroke="var(--red)" stroke-width="9" opacity=".6"/></pattern><clipPath id="lpRoom"><rect width="${W}" height="${H}"/></clipPath></defs>`;
+  s += `<g${ui.shift[0] || ui.shift[1] ? ` transform="translate(${ui.shift})"` : ''}>${real ? shell(pal, W, H, 'lm') : `<path d="M${-T} ${-T}H${W + T}V${H + T}H${-T}Z" fill="var(--ink)"/><rect width="${W}" height="${H}" fill="var(--bg)"/><rect width="${W}" height="${H}" fill="url(#lpTile)"/>`}`;
   if (ui.elec) for (const f of bodies) if (f.type === 'shower' || f.type === 'bathtub') s += `<g clip-path="url(#lpRoom)"><rect x="${f.x - 600}" y="${f.y - 600}" width="${f.w + 1200}" height="${f.h + 1200}" rx="600" fill="var(--amber)" fill-opacity=".14" stroke="var(--amber)" stroke-width="${1.6 * u}" stroke-dasharray="${8 * u} ${3 * u}"/></g>`;
   if (ui.zones && !ui.ghost) for (const it of audit.items) s += zoneArt(S.fx.find(f => f.type === it.type), it);
   if (S.acc && audit.square && !ui.ghost) { const q = audit.square; s += `<rect x="${q[0]}" y="${q[1]}" width="1400" height="1400" fill="var(--red)" fill-opacity=".05" stroke="var(--red)" stroke-width="${2 * u}" stroke-dasharray="${9 * u} ${5 * u}"/><circle cx="${q[0] + 700}" cy="${q[1] + 700}" r="700" fill="none" stroke="var(--red)" stroke-opacity=".4" stroke-width="${u}" stroke-dasharray="${3 * u} ${5 * u}"/>`; }
   if (ui.pipes) for (const w of audit.wetWalls) s += `<path d="M${at(w, 0, T / 2)}L${at(w, wallLen(w), T / 2)}" stroke="var(--blue)" stroke-width="${T * .5}"/>`;
-  s += windowArt() + doorArt(audit.issues.some(i => i.code === 'swing' || i.code === 'entry' || i.code === 'narrow'));
+  if (real) { const [shade, glow] = ART.edges(W, H, bodies, 'lm'); s += (ui.zones ? '' : ART.rug(W, H, bodies, S.door.swing === 'in' ? audit.dg.keep : null)) + `<g pointer-events="none">${shade}</g>`; ui.glow = glow; }
+  s += windowArt(real && pal) + doorArt(audit.issues.some(i => i.code === 'swing' || i.code === 'entry' || i.code === 'narrow'), real && pal);
+  if (!ui.ghost && !drag) for (const q of (audit.dead || { list: [] }).list) s += `<rect x="${q.r[0]}" y="${q.r[1]}" width="${q.r[2] - q.r[0]}" height="${q.r[3] - q.r[1]}" fill="url(#lpDead)" stroke="var(--red)" stroke-width="${1.5 * u}"/>`;
+  if (real) s += `<g pointer-events="none">${ui.glow}</g>`;
   for (const f of bodies) s += ledge(f);
   for (const f of bodies) {
     const sel = !clean && ui.sel === f.type && !ui.ghost, bad = !clean && !ui.ghost && audit.items.some(i => i.type === f.type && !i.ok), neu = ui.ghost && !clean && f.type === ui.ghost.type;
-    s += `<g class="lpFx" data-t="${f.type}"${f.op != null ? ` opacity="${f.op.toFixed(2)}"` : ui.ghost && !clean && !neu ? ' opacity=".5"' : ''}><title>${CATALOG[f.type].label}</title><g transform="${place(f)}">${symbol(f)}</g>`;
+    s += `<g class="lpFx" data-t="${f.type}"${f.op != null ? ` opacity="${f.op.toFixed(2)}"` : ui.ghost && !clean && !neu ? ' opacity=".5"' : ''}><title>${CATALOG[f.type].label}</title><g transform="${place(f)}">${real ? ART.piece(f, ...ART.local(f), pal, 'lm') : symbol(f)}</g>`;
     if (sel || bad || neu) s += `<rect x="${f.x - 4 * u}" y="${f.y - 4 * u}" width="${f.w + 8 * u}" height="${f.h + 8 * u}" rx="${4 * u}" fill="none" stroke="${bad && !sel ? 'var(--red)' : 'var(--blue)'}" stroke-width="${2.5 * u}"${neu ? ` stroke-dasharray="${7 * u} ${5 * u}"` : ''} pointer-events="none"/>`;
     if (S.pins[f.type] && !clean) s += `<g transform="translate(${f.x + f.w - 13 * u} ${f.y + 13 * u}) scale(${u})" pointer-events="none"><circle r="11" fill="var(--ink)"/><path d="M-4.5 -.8h9v6h-9zM-2.6 -.8v-2.2a2.6 2.6 0 0 1 5.2 0v2.2" fill="none" stroke="var(--bg)" stroke-width="1.7"/></g>`;
     s += '</g>';
   }
+  if (S.part && !ui.ghost) s += partArt(S.part, real && pal);
   if (S.acc && !ui.ghost) { const f = S.fx.find(k => k.type === 'toilet'); if (f) s += grabBars(f); }
   /* area in the middle of the largest open floor */
   if (!ui.ghost || clean) {
@@ -362,7 +387,7 @@ let tellT = 0;
 const tell = () => { clearTimeout(tellT); tellT = setTimeout(() => { if (typeof subs !== 'undefined') subs.forEach(f => f()); }, 60); };
 function settle(jump) {
   ui.ghost = null; tell();
-  audit = auditLayout(S.fx, room());
+  audit = auditLayout(S.fx, room()); audit.dead = SC ? SC.dead(S.fx, room()) : { list: [], area: 0 };
   sync();
   cancelAnimationFrame(anim);
   if (jump || still.matches || !shown.length || !svg.clientWidth) { shown = S.fx.map(f => ({ ...f })); draw(); return; }
@@ -394,7 +419,7 @@ function sync() {
   $('lpAuto').checked = S.auto; $('lpDoorAuto').checked = S.door.auto;
   press('pClr', S.level); press('pSw', S.door.swing); press('lpDoorW', S.door.wall); press('lpWin', S.win ? S.win.wall : ''); press('pBld', S.bld);
   $('pType').value = S.acc ? 'acc' : (Object.keys(PROG).find(k => k !== 'acc' && same(PROG[k].set, S.wanted)) || 'own');
-  put($('lpPlans'), ui.plans.length > 1 ? ui.plans.map((p, i) => `<button type="button" class="btn" data-p="${i}" aria-pressed="${i === ui.plan}">Plan ${'ABC'[i]}</button>`).join('') : '');
+  put($('lpPlans'), ui.plans.length > 1 ? ui.plans.map((p, i) => `<button type="button" class="btn" data-p="${i}" aria-pressed="${i === ui.plan}"${p.name ? ` title="${p.name}"` : ''}>Plan ${'ABC'[i]}</button>`).join('') : '');
   const id = act && act.id;
   put($('lpFx'), TYPES.map(t => {
     const f = S.fx.find(k => k.type === t), it = audit.items.find(k => k.type === t), out = S.dropped.includes(t);
@@ -467,6 +492,7 @@ function checks(errs) {
     if (has('toilet')) warn('view').length ? add('ref', 'The WC is in direct view from the open door', 'Move it to the side wall, or hang the door on the other side.') : add('ok', 'The WC is out of direct view from the door');
     const w = audit.wetWalls.length;
     if (w) add(w < 3 ? 'ok' : 'ref', `Walls with pipes: ${w}`, w < 3 ? 'Short pipe runs, one riser.' : 'Group the fixtures to save pipework and floor chasing.');
+    { const z = audit.dead || { area: 0 }; z.area ? add('ref', `Dead corner: ${z.area.toFixed(2)} m²`, 'Floor nobody can stand on or mop, hatched on the plan. Tap Best layout to close it.') : add('ok', 'No dead corners', 'Every bit of floor can be stood on and mopped.'); }
     warn('window').forEach(i => add('ref', `In front of the window: ${NAME(i.types[0])}`, 'Use a high sill (1500 mm or more) or move the window.'));
     if (warn('wet').length) add('ref', 'Open shower without a screen', 'Slope the floor to the drain and use slip-resistant tiles.');
     add(audit.clear >= 900 ? 'ok' : 'inf', `Largest open floor: ${fmt(audit.clear)} × ${fmt(audit.clear)} mm`);
@@ -547,8 +573,11 @@ function endDrag() {
   if (!d.moved) { draw(); return; }
   undo.push(d.was); $('lpUndo').disabled = false;
   if (d.k === 'door') S.door.auto = false;
+  if (d.k === 'fx' && S.auto) { const f = S.fx.find(k => k.type === d.t), was = JSON.parse(d.was), plan = S.plan; S.plan = ''; if (f && drawn({ near: { type: d.t, x: f.cx, y: f.cy, wall: f.wall } })) { S.plan = ui.last || plan; advise(); return; } S.plan = plan; S.sym = ''; }
   if (d.k === 'fx') { ui.plans = []; if (S.pins[d.t]) S.pins[d.t] = pinSpec(S.fx.find(f => f.type === d.t)); }
   settle(true);
+  /* no room for it there: back to a layout that works, instead of leaving a plan with faults */
+  if (d.k === 'fx' && S.auto && !S.pins[d.t] && audit.issues.some(i => i.level === 'error') && !(JSON.parse(d.was).pins || {})[d.t]) { S.sym = JSON.parse(d.was).sym || ''; if (!drawn({})) { arrange(); } else advise(); { const o = $('plSay'), t = 'No room for it there. The layout went back to one that works.'; if (o) { o.textContent = t; setTimeout(() => { if (o.textContent === t) o.textContent = ''; }, 5000); } } return; }
   if (S.auto && d.k !== 'fx') arrange(); else advise();
 }
 svg.addEventListener('pointerup', endDrag); svg.addEventListener('pointercancel', endDrag);
@@ -558,12 +587,12 @@ function moveFixture(f, cx, cy) {
   let wall = f.wall;
   for (const w of WALLS) if (len <= wallLen(w) && dist[w] < dist[wall] - 90) wall = w;
   const hz = isH(wall), L = wallLen(wall), marks = [0, L - len], tol = f.type === 'bathtub' ? 160 : 60;
-  let a = Math.round(clamp((hz ? cx : cy) - len / 2, 0, Math.max(0, L - len)) / 10) * 10;
+  let a = Math.round(clamp((hz ? cx : cy) - (f.bx > 0 && f.type === 'sink' ? f.bx : len / 2), 0, Math.max(0, L - len)) / 10) * 10;
   for (const g of S.fx) if (g !== f && g.wall === wall) { const s = hz ? g.x : g.y; marks.push(s + (hz ? g.w : g.h), s - len); }
   if (f.type === 'shower') a = a + len / 2 < L / 2 ? 0 : L - len;
   else { const k = marks.find(v => v >= 0 && v <= L - len && Math.abs(a - v) < tol); if (k != null) a = k; }
   const r = wallRect(wall, a, len, dep, S.W, S.H);
-  if (f.style === 'alcove' && len < L - 1) f.style = 'rect';
+  if (f.style === 'alcove' && len < L - 1) f.style = 'rect'; if (f.type === 'shower') delete f.bx;
   Object.assign(f, { wall, x: r[0], y: r[1], w: r[2] - r[0], h: r[3] - r[1], end: f.style === 'alcove' ? 'both' : a + len / 2 < L / 2 ? 'start' : 'end' });
   refreshFixture(f);
   settle(true);
@@ -650,7 +679,7 @@ async function addLoose(t) {
   else { S.auto = true; addFixture(t); }
 }
 $('lpPlans').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { remember(); applyPlan(+b.dataset.p); advise(); } });
-$('lpBest').addEventListener('click', () => { remember(); arrange({ fresh: true, moveDoor: true }); });
+$('lpBest').addEventListener('click', () => { remember(); S.pins = {}; S.plan = ''; S.auto = true; arrange({ fresh: true, moveDoor: true }); });
 $('lpUndo').addEventListener('click', goBack);
 $('lpTurn').addEventListener('click', () => turn(ui.sel));
 $('lpDel').addEventListener('click', () => removeFixture(ui.sel));
@@ -666,10 +695,10 @@ $('lpSize').addEventListener('change', () => {
   Object.assign(f, { x: r[0], y: r[1], w: r[2] - r[0], h: r[3] - r[1], vid: v, style: d.style || '', end: d.style === 'alcove' ? 'both' : f.end === 'both' ? 'start' : f.end });
   refreshFixture(f); settle(); advise();
 });
-for (const [id, k] of [['lpLz', 'zones'], ['lpLd', 'dims'], ['lpLp', 'pipes'], ['lpLe', 'elec']]) $(id).addEventListener('click', () => { ui[k] = !ui[k]; $(id).setAttribute('aria-pressed', String(ui[k])); draw(); });
+for (const [id, k] of [['lpLz', 'zones'], ['lpLd', 'dims'], ['lpLp', 'pipes'], ['lpLe', 'elec'], ['lpLr', 'real']]) $(id).addEventListener('click', () => { ui[k] = !ui[k]; $(id).setAttribute('aria-pressed', String(ui[k])); draw(); });
 
 /* ---------- downloads: always on white, colours written out ---------- */
-const INK = { bg: '#ffffff', paper: '#f6f8fa', ink: '#14181f', mute: '#56606d', line: '#d5dbe2', red: '#c8191e', blue: '#0469a8', amber: '#b45f06', bluebg: '#e2f0fa', bldg: '#d7eaf7' };
+const INKR = { bg: '#33271e', ink: '#ffffff', mute: '#e6d9c6', red: '#ff6b5c', blue: '#7cc4ee', amber: '#ffc15e', line: '#6a5848', bluebg: '#33505f', bldg: '#4b3a2d' }, INK = { bg: '#ffffff', paper: '#f6f8fa', ink: '#14181f', mute: '#56606d', line: '#d5dbe2', red: '#c8191e', blue: '#0469a8', amber: '#b45f06', bluebg: '#e2f0fa', bldg: '#d7eaf7' };
 function sheet() {
   cancelAnimationFrame(anim); shown = S.fx.map(f => ({ ...f }));
   draw(true);
@@ -677,7 +706,7 @@ function sheet() {
   draw();
   ['id', 'style', 'class', 'tabindex'].forEach(a => c.removeAttribute(a));
   c.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); c.setAttribute('width', Math.round(v.w / 2)); c.setAttribute('height', Math.round(v.h / 2)); c.setAttribute('font-family', 'Arial, Helvetica, sans-serif');
-  const txt = new XMLSerializer().serializeToString(c).replace(/var\(--(\w+)\)/g, (_, k) => INK[k] || '#000').replace('</defs>', `</defs><rect x="${v.x}" y="${v.y}" width="${v.w}" height="${v.h}" fill="#ffffff"/>`);
+  const txt = new XMLSerializer().serializeToString(c).replace(/var\(--(\w+)\)/g, (_, k) => (ui.real ? INKR : INK)[k] || '#000').replace('</defs>', `</defs><rect x="${v.x}" y="${v.y}" width="${v.w}" height="${v.h}" fill="${ui.real ? '#4a392d' : '#ffffff'}"/>`);
   return { txt, w: v.w, h: v.h };
 }
 function save(blob, ext) {
@@ -691,24 +720,27 @@ $('lpPng').addEventListener('click', () => {
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(x.txt);
 });
 
-/* ---------- ten starting rooms ---------- */
-$('lpRooms').innerHTML = ROOMS.map((r, i) => {
-  const m = Math.max(r.W, r.H) + 300, col = t => t === 'shower' || t === 'bathtub' ? 'var(--blue)' : 'var(--ink)';
-  return `<button type="button" class="lpRoom" data-i="${i}"><svg viewBox="${(r.W - m) / 2} ${(r.H - m) / 2} ${m} ${m}" aria-hidden="true"><rect x="-55" y="-55" width="${r.W + 110}" height="${r.H + 110}" fill="var(--bg)" stroke="var(--ink)" stroke-width="110"/>${r.t.map(f => `<rect x="${f[1] + 18}" y="${f[2] + 18}" width="${f[3] - 36}" height="${f[4] - 36}" rx="50" fill="${f[0] === 'shower' || f[0] === 'bathtub' ? 'var(--bluebg)' : 'var(--bldg)'}" stroke="${col(f[0])}" stroke-width="26"/>`).join('')}</svg><b>${(r.W * r.H / 1e6).toFixed(1)} m²</b><span>${fmt(r.W)} × ${fmt(r.H)}</span></button>`;
-}).join('');
-$('lpRooms').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; const r = ROOMS[+b.dataset.i]; start({ ...r, bld: S.bld === 'pub' ? 'apt' : S.bld }); fig.scrollIntoView({ block: 'center', behavior: still.matches ? 'auto' : 'smooth' }); });
+/* ---------- starting rooms: the real plan, drawn small ---------- */
+function card(r, i) {
+  const rm = { W: r.W, H: r.H, door: { wall: r.door, pos: r.pos, width: r.dw, swing: r.out ? 'out' : 'in' }, win: null, level: 'min', acc: false }, q = SC.best(r.set, rm, { lock: r.plan, free: true, alts: 1 })[0]; if (!q) return '';
+  const p = palOf(r.sty || 'wood'), id = 'c' + i, keep = [S, audit]; S = { W: r.W, H: r.H, door: q.door, part: q.part }; audit = { dg: doorGeom(q.door, r.W, r.H) }; const o = r.out ? r.dw + 20 : 170, x0 = r.door === 'left' ? -o : -170, y0 = -170, w = r.W + 170 - x0 + (r.door === 'right' ? o - 170 : 0), h = r.H + 170 + (r.door === 'bottom' ? o : 200), [shade, glow] = ART.edges(r.W, r.H, q.fixtures, id);
+  const g = `<svg viewBox="${x0} ${y0} ${w} ${h}" aria-hidden="true"><defs>${ART.defs(p, id)}</defs>${shell(p, r.W, r.H, id)}${ART.rug(r.W, r.H, q.fixtures, r.out ? null : audit.dg.keep)}${shade}${doorArt(false, p)}${glow}${q.fixtures.map(f => `<g transform="${place(f)}">${ART.piece(f, ...ART.local(f), p, id)}</g>`).join('')}${q.part ? `<rect x="${q.part.x}" y="${q.part.y}" width="${q.part.w}" height="${q.part.h}" fill="${p.wall}" stroke="${ART.dk(p.wall, .45)}" stroke-width="7"/>` : ''}</svg>`;
+  [S, audit] = keep; return `<button type="button" class="lpRoom" data-i="${i}">${g}<b>${fmt(r.W)} × ${fmt(r.H)} mm</b><span>${SC.PLANS[q.plan].n}</span></button>`;
+}
+const cards = () => { $('lpRooms').innerHTML = ROOMS.map(card).join(''); };
+$('lpRooms').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b) return; const r = ROOMS[+b.dataset.i], G = window.BathStudio; if (G && ['calm', 'wood', 'moss'].includes(G.r.sty) && G.r.sty !== (r.sty || 'wood')) G.dress(G.r, r.sty || 'wood'); start({ ...r, bld: S.bld === 'pub' ? 'apt' : S.bld }); fig.scrollIntoView({ block: 'center', behavior: still.matches ? 'auto' : 'smooth' }); });
 
 new ResizeObserver(() => { if (!drag) draw(); }).observe(svg);
 /* saved rooms: the other tabs read, store and swap the state of the planner */
-const KEEP = ['type', 'wall', 'x', 'y', 'w', 'h', 'vid', 'style', 'end'], slim = () => ({ ...JSON.parse(JSON.stringify(S)), fx: S.fx.map(f => Object.fromEntries(KEEP.map(k => [k, f[k]]))) });
+const KEEP = ['type', 'wall', 'x', 'y', 'w', 'h', 'vid', 'style', 'end'], slim = () => ({ ...JSON.parse(JSON.stringify(S)), fx: S.fx.map(f => ({ ...Object.fromEntries(KEEP.map(k => [k, f[k]])), ...(f.bx > 0 ? { bx: f.bx } : {}) })) });
 function load(z) {
   try {
     const num = (v, a, b, d) => isFinite(v) ? clamp(+v, a, b) : d, okT = t => TYPES.includes(t), d = z.door || {}, W = num(z.W, ...LIM.W, 1500), H = num(z.H, ...LIM.H, 2400);
     S = { W, H, level: z.level === 'comfort' ? 'comfort' : 'min', auto: z.auto !== false, acc: !!z.acc, ceil: num(z.ceil, 2000, 3200, 2400), bld: ['apt', 'house', 'pub'].includes(z.bld) ? z.bld : 'apt',
       door: { wall: WALLS.includes(d.wall) ? d.wall : 'bottom', pos: num(d.pos, 0, 1, .5), width: num(d.width, 600, 1000, 700), swing: d.swing === 'in' ? 'in' : 'out', auto: !!d.auto },
       win: z.win && WALLS.includes(z.win.wall) ? { wall: z.win.wall, pos: num(z.win.pos, 0, 1, .5), width: num(z.win.width, 300, 2000, 700) } : null,
-      wanted: [...new Set((z.wanted || []).filter(okT))], dropped: (z.dropped || []).filter(okT), swapped: z.swapped || null, pins: z.pins || {}, sizes: z.sizes || {},
-      fx: (z.fx || []).filter(f => okT(f.type) && WALLS.includes(f.wall) && KEEP.slice(2, 6).every(k => isFinite(f[k]))).map(f => refreshFixture({ ...f })) };
+      wanted: [...new Set((z.wanted || []).filter(okT))], dropped: (z.dropped || []).filter(okT), swapped: z.swapped || null, pins: z.pins || {}, sizes: z.sizes || {}, part: z.part && ['x', 'y', 'w', 'h'].every(k => isFinite(z.part[k])) ? { x: +z.part.x, y: +z.part.y, w: +z.part.w, h: +z.part.h } : null, plan: SC && SC.PLANS[z.plan] ? z.plan : '', sym: String(z.sym || '').slice(0, 24),
+      fx: (z.fx || []).filter(f => okT(f.type) && WALLS.includes(f.wall) && KEEP.slice(2, 6).every(k => isFinite(f[k]))).map(f => refreshFixture({ ...f, bx: isFinite(f.bx) && f.bx > 0 ? +f.bx : undefined })) };
     solveNo++; undo.length = 0; $('lpUndo').disabled = true; $('planFig').removeAttribute('aria-busy'); ui.sel = null; ui.plans = []; ui.ghost = null; ui.small = null; shown = [];
     if (!S.fx.length && S.wanted.length) { audit = auditLayout([], room()); arrange({ fresh: true, moveDoor: true }); } else { settle(true); advise(); }
     return true;
@@ -717,6 +749,6 @@ function load(z) {
 const subs = [];
 start(PROG.shower, true);
 /* for the other tabs */
-window.BathPlanner = { state: slim, load, PROG, start: (k, o) => start({ ...PROG[k], acc: k === 'acc', ...o }), on: f => subs.push(f), audit: () => audit, sizeOf,
+window.BathPlanner = { cards, state: slim, load, PROG, start: (k, o) => start({ ...PROG[k], acc: k === 'acc', ...o }), on: f => subs.push(f), audit: () => audit, sizeOf,
   draw: () => draw(), room: () => ({ W: S.W, D: S.H, H: S.ceil, pub: S.acc || S.bld === 'pub' }) };
 })();
