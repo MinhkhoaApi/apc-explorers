@@ -46,7 +46,7 @@ precision highp float;precision highp int;precision highp sampler2D;
 `;
 const TRACE = HEAD + `
 layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;layout(location=2) out vec4 o2;
-uniform sampler2D tN,tT,tR,tM,a0,a1,a2;uniform vec2 res;uniform vec3 eye,cx,cy,cz;uniform float lens,near;uniform int smp,nl,bounces;uniform vec4 sunD;uniform vec3 skyT,skyH,skyG;uniform float cityK;
+uniform sampler2D tN,tT,tR,tM,tU,a0,a1,a2;uniform highp sampler2DArray tA;uniform vec2 res;uniform vec3 eye,cx,cy,cz;uniform float lens,near;uniform int smp,nl,bounces;uniform vec4 sunD;uniform vec3 skyT,skyH,skyG;uniform float cityK;
 #define W 2048
 ivec2 ix(int i){return ivec2(i%W,i/W);}
 uint S;uint pcg(){S=S*747796405u+2891336453u;uint w=((S>>((S>>28u)+4u))^S)*277803737u;return (w>>22u)^w;}float R(){return float(pcg())*2.3283064365386963e-10;}
@@ -55,13 +55,15 @@ float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h
 float fb(vec3 p){return vn(p)*.5+vn(p*2.03+7.1)*.27+vn(p*4.1+3.7)*.15+vn(p*8.3+1.3)*.08;}
 float bx(vec3 a,vec3 b,vec3 ro,vec3 iv,float t){vec3 u=(a-ro)*iv,v=(b-ro)*iv,l=min(u,v),h=max(u,v);float n=max(max(l.x,l.y),max(l.z,0.)),f=min(min(h.x,h.y),min(h.z,t));return n<=f?n:1e9;}
 struct Hit{float t;int i;vec2 b;};
+// picture on a surface: corner coordinates in tU, one layer of tA per picture
+vec4 pict(int i,vec2 b,float lod){vec4 A=texelFetch(tU,ix(i*2),0),B=texelFetch(tU,ix(i*2+1),0);vec2 q=A.xy*(1.-b.x-b.y)+A.zw*b.x+B.xy*b.y;return textureLod(tA,vec3(q,B.z),lod);}
 // kind: tM texel 2 .y = flag: 1 sheer, 2 casts no shadow
 Hit trace(vec3 ro,vec3 rd,float t0,float tm,bool sh,out vec3 pass){
  Hit H=Hit(tm,-1,vec2(0));pass=vec3(1);vec3 iv=1./(rd+vec3(equal(rd,vec3(0)))*1e-9);int st[28];int sp=0,n=0;
  for(int g=0;g<420;g++){
   vec4 A=texelFetch(tN,ix(n*2),0),B=texelFetch(tN,ix(n*2+1),0);int a=int(A.w),c=int(B.w);
-  if(c>0){for(int k=a;k<a+c;k++){vec4 P=texelFetch(tT,ix(k*3),0),E=texelFetch(tT,ix(k*3+1),0),F=texelFetch(tT,ix(k*3+2),0);vec3 q=cross(rd,F.xyz);float d=dot(E.xyz,q);if(abs(d)<1e-10)continue;float v=1./d;vec3 s=ro-P.xyz;float u=dot(s,q)*v;if(u<0.||u>1.)continue;vec3 r=cross(s,E.xyz);float w=dot(rd,r)*v;if(w<0.||u+w>1.)continue;float t=dot(F.xyz,r)*v;if(t<=t0||t>=H.t)continue;
-    if(sh){if(E.w>1.5)continue;if(E.w>.5){pass*=.62;continue;}H.i=k;pass=vec3(0);return H;}
+  if(c>0){for(int k=a;k<a+c;k++){vec4 P=texelFetch(tT,ix(k*3),0),E=texelFetch(tT,ix(k*3+1),0),F=texelFetch(tT,ix(k*3+2),0);vec3 q=cross(rd,F.xyz);float d=dot(E.xyz,q);if(abs(d)<1e-10)continue;float v=1./d;vec3 s=ro-P.xyz;float u=dot(s,q)*v;if(u<0.||u>1.)continue;vec3 r=cross(s,E.xyz);float w=dot(rd,r)*v;if(w<0.||u+w>1.)continue;float t=dot(F.xyz,r)*v;if(t<=t0||t>=H.t)continue;if(E.w>4.5&&pict(k,vec2(u,w),1.).a<.45)continue;
+    if(sh){if(E.w>1.5&&E.w<3.5)continue;if(E.w>.5){pass*=.62;continue;}H.i=k;pass=vec3(0);return H;}
     H=Hit(t,k,vec2(u,w));}
    if(sp==0)break;n=st[--sp];continue;}
   vec4 a0_=texelFetch(tN,ix(a*2),0),a1_=texelFetch(tN,ix(a*2+1),0),b0=texelFetch(tN,ix(a*2+2),0),b1=texelFetch(tN,ix(a*2+3),0);float x=bx(a0_.xyz,a1_.xyz,ro,iv,H.t),y=bx(b0.xyz,b1.xyz,ro,iv,H.t);
@@ -78,6 +80,7 @@ void light(int i,vec3 p,out vec3 wi,out float dist,out vec3 E){vec4 A=texelFetch
   float lu=length(U.xyz);vec3 u=U.xyz/lu;vec3 b=A.xyz+V.xyz*(R()*2.-1.);float x=dot(p-b,u),D=max(length(p-b-u*x),.012),a=atan(-lu-x,D),e=atan(lu-x,D),q=mix(a,e,R()),t=D*tan(q);vec3 l=b+u*(x+t)-p;float d2=dot(l,l);dist=sqrt(d2);wi=l/dist;vec3 n=normalize(cross(u,V.xyz));if(U.w<0.)n=-n;float c=-dot(n,wi);if(c<=0.)return;float ipdf=(e-a)*(D*D+t*t)/D*2.*length(V.xyz);E=(k==3?sky(wi):C.rgb)*c/max(d2,.0009)*ipdf;}
  else if(k==1){ // bulb or downlight, U.xyz axis, U.w tightness (0 = every way)
   vec3 l=A.xyz+(vec3(R(),R(),R())*2.-1.)*V.w*.6-p;float d2=max(dot(l,l),.0025);dist=sqrt(d2);wi=l/dist;float s=U.w>0.?pow(max(0.,-dot(wi,U.xyz)),U.w):U.w<0.?.35+1.3*wi.y*wi.y:1.;E=C.rgb*s/d2;dist-=V.w*1.2;}
+ else if(k==4){float z=R(),f=R()*6.2831853,r=sqrt(1.-z*z);wi=vec3(r*cos(f),z,r*sin(f));dist=70.;E=sky(wi)*6.2831853;} // the whole sky, for outdoor scenes
  else{vec3 w=normalize(A.xyz);float r=sqrt(R())*U.w,f=R()*6.2831853;wi=normalize(bas(w)*vec3(r*cos(f),r*sin(f),1.));dist=60.;E=C.rgb;}}
 vec3 direct(vec3 p,vec3 n,vec3 ng){ // one of all lights, picked by what it would give
  float sw=0.,ch=0.;vec3 bw,bE;float bd=0.;for(int i=0;i<nl;i++){vec3 wi,E;float d;light(i,p,wi,d,E);float c=dot(n,wi);if(c<=0.||dot(ng,wi)<=0.)continue;E*=c;float w=dot(E,vec3(.3,.6,.1));if(w<=0.)continue;sw+=w;if(R()*sw<w){ch=w;bw=wi;bE=E;bd=d;}}
@@ -103,7 +106,8 @@ float tex(int k,vec3 p,vec3 n,float ax,float sc,float sd,inout vec3 c,inout floa
  return 0.;}
 Mt mat(Hit h,vec3 p,vec3 rd,out vec3 ng,out float fl){vec4 P=texelFetch(tT,ix(h.i*3),0);vec3 E=texelFetch(tT,ix(h.i*3+1),0).xyz,F=texelFetch(tT,ix(h.i*3+2),0).xyz;vec4 A=texelFetch(tR,ix(h.i*3),0);vec3 B=texelFetch(tR,ix(h.i*3+1),0).xyz,C=texelFetch(tR,ix(h.i*3+2),0).xyz;ng=normalize(cross(E,F));if(dot(ng,rd)>0.)ng=-ng;vec3 n=normalize(A.xyz*(1.-h.b.x-h.b.y)+B*h.b.x+C*h.b.y);if(dot(n,ng)<0.)n=-n;
  int m=int(P.w);vec4 a=texelFetch(tM,ivec2(m*4,0),0),b=texelFetch(tM,ivec2(m*4+1,0),0),c=texelFetch(tM,ivec2(m*4+2,0),0),d=texelFetch(tM,ivec2(m*4+3,0),0);Mt q;q.c=a.rgb;q.r=a.w;q.e=b.rgb;q.k=int(b.w);q.f=c.x;q.m=c.z;fl=c.y;
- if(q.k>0){vec3 c0=q.c,cd=q.c;float r0=q.r,rr=q.r;float hh=tex(q.k,p,ng,c.w,d.w,A.w,q.c,q.r,d.rgb);if(h.t<7.&&q.k!=9&&q.k!=10&&q.k!=11&&q.k!=14){mat3 T=bas(n);float ep=q.k==1||q.k==5||q.k>11?.0010:q.k==4?.012:.0011;float hx=tex(q.k,p+T[0]*ep,ng,c.w,d.w,A.w,cd,rr,d.rgb),hy=tex(q.k,p+T[1]*ep,ng,c.w,d.w,A.w,cd,rr,d.rgb);float g=q.k==2||q.k==1?.35:.55;vec3 bn=normalize(n-(T[0]*(hx-hh)+T[1]*(hy-hh))/ep*g);if(dot(bn,rd)<-.02)n=bn;}}
+ if(q.k==20){vec3 t=pict(h.i,h.b,clamp(log2(h.t*.35+.3),0.,5.)).rgb;q.c*=t*t*(.3+.7*t);}
+ else if(q.k>0){vec3 c0=q.c,cd=q.c;float r0=q.r,rr=q.r;float hh=tex(q.k,p,ng,c.w,d.w,A.w,q.c,q.r,d.rgb);if(h.t<7.&&q.k!=9&&q.k!=10&&q.k!=11&&q.k!=14){mat3 T=bas(n);float ep=q.k==1||q.k==5||q.k>11?.0010:q.k==4?.012:.0011;float hx=tex(q.k,p+T[0]*ep,ng,c.w,d.w,A.w,cd,rr,d.rgb),hy=tex(q.k,p+T[1]*ep,ng,c.w,d.w,A.w,cd,rr,d.rgb);float g=q.k==2||q.k==1?.35:.55;vec3 bn=normalize(n-(T[0]*(hx-hh)+T[1]*(hy-hh))/ep*g);if(dot(bn,rd)<-.02)n=bn;}}
  q.r=clamp(q.r,.03,1.);q.n=n;return q;}
 void main(){
  ivec2 px=ivec2(gl_FragCoord.xy);S=uint(px.x)*1973u+uint(px.y)*9277u+uint(smp)*26699u+7u;pcg();pcg();
@@ -113,7 +117,8 @@ void main(){
   if(h.i<0){vec3 s=sky(rd);if(sp)L+=T*(first?min(s,vec3(7.)):min(s,vec3(12.)));break;}
   vec3 p=ro+rd*h.t,ng;float fl;Mt m=mat(h,p,rd,ng,fl);
   if(fl>.5&&fl<1.5&&pas<5&&R()<.34){ro=p+rd*.0008;pas++;b--;continue;}
-  if(fl>2.5&&pas<9){float c=abs(dot(m.n,rd)),F=.05+.95*pow(1.-c,5.);if(R()<F){rd=reflect(rd,ng);ro=p+ng*.001;sp=true;}else{T*=m.c;ro=p+rd*.0008;}pas++;b--;continue;}
+  if(fl>3.5&&fl<4.5&&first&&pas<9){ro=p+rd*.0008;pas++;b--;continue;}
+  if(fl>2.5&&fl<3.5&&pas<9){float c=abs(dot(m.n,rd)),F=.05+.95*pow(1.-c,5.);if(R()<F){rd=reflect(rd,ng);ro=p+ng*.001;sp=true;}else{T*=m.c;ro=p+rd*.0008;}pas++;b--;continue;}
   if(first){first=false;fn=m.n;dp=h.t;al=max(m.e.x+m.e.y+m.e.z>0.?vec3(1):m.c,vec3(.09));}
   if(sp)L+=T*m.e*(b==0?1.:.7);if(m.e.x>.9)break;
   bool sheer=fl>.5&&fl<1.5;vec3 n=m.n;if(sheer&&R()<.5){n=-n;ng=-ng;}
@@ -158,17 +163,20 @@ class Tracer {
   ready() { const { gl, par } = this; if (this.ok) return true; if (par && !Object.values(this.pr).every(q => gl.getProgramParameter(q.p, par.COMPLETION_STATUS_KHR))) return false; for (const [k, q] of Object.entries(this.pr)) if (!gl.getProgramParameter(q.p, gl.LINK_STATUS)) throw Error(k + ': ' + (gl.getProgramInfoLog(q.p) || '') + q.sh.map(s => gl.getShaderInfoLog(s) || '').join(' ')); return this.ok = true; }
   use(k, o, tex) { const { gl } = this, q = this.pr[k]; gl.useProgram(q.p); if (!q.u) { q.u = {}; const n = gl.getProgramParameter(q.p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(q.p, i); q.u[a.name] = [gl.getUniformLocation(q.p, a.name), a.type]; } }
     for (const n in o) { const u = q.u[n]; if (!u) continue; const v = o[n]; u[1] === gl.INT ? gl.uniform1i(u[0], v) : u[1] === gl.FLOAT ? gl.uniform1f(u[0], v) : u[1] === gl.INT_VEC2 ? gl.uniform2iv(u[0], v) : gl['uniform' + v.length + 'fv'](u[0], v); }
-    let i = 0; for (const n in tex) { const u = q.u[n]; if (!u) continue; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[n]); gl.uniform1i(u[0], i++); } }
+    let i = 0; for (const n in tex) { const u = q.u[n]; if (!u) continue; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(u[1] === gl.SAMPLER_2D_ARRAY ? gl.TEXTURE_2D_ARRAY : gl.TEXTURE_2D, tex[n]); gl.uniform1i(u[0], i++); } }
   texture(w, h, data) { const { gl } = this, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, w, h, 0, gl.RGBA, gl.FLOAT, data || null); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; }
   target(w, h, n = 1) { const { gl } = this, f = gl.createFramebuffer(), t = []; gl.bindFramebuffer(gl.FRAMEBUFFER, f); for (let i = 0; i < n; i++) { t.push(this.texture(w, h)); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t[i], 0); } gl.drawBuffers(t.map((_, i) => gl.COLOR_ATTACHMENT0 + i)); return { f, t, w, h }; }
   /* mesh, materials [{c,r,k,…}], lights */
-  scene(mesh, mats, lights) {
+  scene(mesh, mats, lights, maps = []) {
     const { gl } = this, W = 2048, { O, id } = bvh(mesh.P), pad = n => { const h = Math.max(1, Math.ceil(n / W)); return [new Float32Array(W * h * 4), h]; }, [N, hn] = pad(O.length * 2), [T, ht] = pad(id.length * 3), [R, hr] = pad(id.length * 3), P = mesh.P, Q = mesh.N, K = mesh.K;
     O.forEach((o, i) => { const j = i * 8, e = 1e-4; N[j] = o[0][0] - e; N[j + 1] = o[0][1] - e; N[j + 2] = o[0][2] - e; N[j + 3] = o[1]; N[j + 4] = o[2][0] + e; N[j + 5] = o[2][1] + e; N[j + 6] = o[2][2] + e; N[j + 7] = o[3]; });
     for (let i = 0; i < id.length; i++) { const s = id[i] * 9, d = i * 12, m = K[id[i] * 2]; for (let k = 0; k < 3; k++) { T[d + k] = P[s + k]; T[d + 4 + k] = P[s + 3 + k] - P[s + k]; T[d + 8 + k] = P[s + 6 + k] - P[s + k]; R[d + k] = Q[s + k]; R[d + 4 + k] = Q[s + 3 + k]; R[d + 8 + k] = Q[s + 6 + k]; } T[d + 3] = m; T[d + 7] = mats[m].flag || 0; R[d + 3] = K[id[i] * 2 + 1]; }
     const n = Math.max(mats.length, lights.length, 1) * 4, D = new Float32Array(n * 2 * 4); mats.forEach((m, i) => D.set([...m.c, m.r, ...(m.e || [0, 0, 0]), m.k || 0, m.f == null ? 1 : m.f, m.flag || 0, m.m || 0, m.ax || 0, ...(m.c2 || [0, 0, 0]), m.s || 420], i * 16)); lights.forEach((l, i) => D.set([...l.p, l.k, ...(l.u || [0, 0, 0]), l.uw || 0, ...(l.v || [0, 0, 0]), l.r || 0, ...l.c, 0], (n + i * 4) * 4));
-    for (const k of ['tN', 'tT', 'tR', 'tM']) if (this.tx[k]) gl.deleteTexture(this.tx[k]); this.tx = { tN: this.texture(W, hn, N), tT: this.texture(W, ht, T), tR: this.texture(W, hr, R), tM: this.texture(n, 2, D) }; this.nl = lights.length; this.tris = id.length; this.reset();
+    for (const k of ['tN', 'tT', 'tR', 'tM', 'tU', 'tA']) if (this.tx[k]) gl.deleteTexture(this.tx[k]); this.tx = { tN: this.texture(W, hn, N), tT: this.texture(W, ht, T), tR: this.texture(W, hr, R), tM: this.texture(n, 2, D), tU: this.uv(mesh, mats, id, W), tA: this.atlas(maps) }; this.nl = lights.length; this.tris = id.length; this.reset();
   }
+  /* pictures laid on surfaces: mesh.U holds 6 numbers per triangle, mats[m].map the number of the picture */
+  uv(mesh, mats, id, W) { if (!mesh.U || !mesh.U.length) return this.texture(1, 1); const h = Math.max(1, Math.ceil(id.length * 2 / W)), D = new Float32Array(W * h * 4); for (let i = 0; i < id.length; i++) { const s = id[i] * 6, d = i * 8; for (let k = 0; k < 6; k++) D[d + k] = mesh.U[s + k] || 0; D[d + 6] = mats[mesh.K[id[i] * 2]].map || 0; } return this.texture(W, h, D); }
+  atlas(maps) { const { gl } = this, z = maps.length ? 512 : 1, t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, t); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, maps.length ? 8 : 1, gl.RGBA8, z, z, Math.max(1, maps.length)); if (maps.length) { const c = document.createElement('canvas'); c.width = c.height = z; const x = c.getContext('2d', { willReadFrequently: true }); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); maps.forEach((m, i) => { x.clearRect(0, 0, z, z); x.drawImage(m, 0, 0, z, z); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, z, z, 1, gl.RGBA, gl.UNSIGNED_BYTE, c); }); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); } gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, maps.length ? gl.LINEAR_MIPMAP_LINEAR : gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, maps.length ? gl.LINEAR : gl.NEAREST); gl.bindTexture(gl.TEXTURE_2D_ARRAY, null); return t; }
   size(w, h) { w = Math.round(w); h = Math.round(h); if (this.w === w && this.h === h) return; const { gl } = this; for (const q of this.fb) { q.t.forEach(t => gl.deleteTexture(t)); gl.deleteFramebuffer(q.f); } this.w = w; this.h = h; this.cv.width = w; this.cv.height = h; const s = [Math.max(8, Math.round(w / 6)), Math.max(8, Math.round(h / 6))]; this.A = this.target(w, h, 3); this.B = this.target(w, h, 3); this.f1 = this.target(w, h); this.f2 = this.target(w, h); this.s1 = this.target(...s); this.s2 = this.target(...s); this.fb = [this.A, this.B, this.f1, this.f2, this.s1, this.s2]; this.reset(); }
   camera(eye, to, vfov, near = .05) { const z = norm(sub(to, eye)), up = Math.abs(z[1]) > .995 ? [0, 0, -1] : [0, 1, 0], x = norm(cross(z, up)); this.cam = { eye, cx: x, cy: cross(x, z), cz: z, lens: Math.tan(vfov * Math.PI / 360), near }; this.reset(); }
   sky(o) { this.sk = o; this.reset(); }

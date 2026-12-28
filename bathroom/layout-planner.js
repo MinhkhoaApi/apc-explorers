@@ -293,7 +293,7 @@ function windowArt() {
   const g = audit.wg;
   if (!g) return '';
   const l = b => `M${at(g.wall, g.a, b)}L${at(g.wall, g.a + g.w, b)}`;
-  return `<g class="lpOp" data-op="win"><title>Window</title>${opening(g.wall, g.a, g.w)}<path d="${l(0)}${l(T)}" stroke="var(--ink)" stroke-width="8"/><path d="${l(T * .36)}${l(T * .64)}" stroke="var(--blue)" stroke-width="11"/></g>`;
+  return `<g class="lpOp" data-op="win"><title>Window</title>${opening(g.wall, g.a, g.w)}<path d="${l(0)}${l(T)}" stroke="var(--ink)" stroke-width="8"/><path d="${l(T * .36)}${l(T * .64)}" stroke="var(--blue)" stroke-width="11"/></g>${[['winL', g.a], ['winR', g.a + g.w]].map(([k, a]) => { const c = at(g.wall, a, T / 2).split(/[ ,]/); return `<g class="lpOp lpWe" data-op="${k}"><title>Window width</title><circle cx="${c[0]}" cy="${c[1]}" r="95" fill="transparent"/><circle cx="${c[0]}" cy="${c[1]}" r="40" fill="var(--blue)" stroke="var(--bg)" stroke-width="14"/></g>`; }).join('')}`;
 }
 function zoneArt(f, it) {
   const u = view.u, a = f.acc.reduce((m, z) => { const d = castDepth(z, S.fx, f, S.W, S.H); return d > m.d ? { z, d } : m; }, { z: f.acc[0], d: -1 }).z, n = it.frontMin;
@@ -515,7 +515,7 @@ svg.addEventListener('pointerdown', e => {
     ui.sel = t; drag = { k: 'fx', t, m, p, dx: p[0] - q.cx, dy: p[1] - q.cy, was: JSON.stringify(S) };
     sync(); draw(); return;
   }
-  if (o) { const k = o.dataset.op; drag = { k, m, p, pos: S[k].pos, was: JSON.stringify(S) }; ui.frozen = true; return; }
+  if (o) { const k = o.dataset.op.slice(0, 3) === 'win' ? 'win' : 'door', edge = o.dataset.op.slice(3); drag = { k, edge, m, p, pos: S[k].pos, wid: S[k].width, was: JSON.stringify(S) }; ui.frozen = true; return; }
   if (ui.sel) { ui.sel = null; sync(); draw(); }
 });
 svg.addEventListener('pointermove', e => {
@@ -530,7 +530,11 @@ svg.addEventListener('pointermove', e => {
     ui.shift = [w === 'left' ? drag.W - W : 0, w === 'top' ? drag.H - H : 0];
     resize(W, H, true);
   } else if (drag.k === 'fx') moveFixture(S.fx.find(k => k.type === drag.t), p[0] - drag.dx, p[1] - drag.dy);
-  else {
+  else if (drag.edge) { /* one end of the window follows the hand, the other stays */
+    const o = S.win, L = wallLen(o.wall), d = isH(o.wall) ? dx : dy, c = drag.pos * L, a0 = c - drag.wid / 2, b0 = c + drag.wid / 2, r50 = v => Math.round(v / 50) * 50; let a = a0, b = b0;
+    if (drag.edge === 'L') a = clamp(r50(a0 + d), Math.max(100, b0 - 2000), b0 - 300); else b = clamp(r50(b0 + d), a0 + 300, Math.min(L - 100, a0 + 2000));
+    if (b - a < 300) return; o.width = Math.round(b - a); o.pos = (a + b) / 2 / L; settle(true);
+  } else {
     const o = S[drag.k], hz = isH(o.wall), L = wallLen(o.wall), half = Math.min(o.width, L - 100) / 2 + 50;
     o.pos = clamp(Math.round((drag.pos * L + (hz ? dx : dy)) / 10) * 10, half, L - half) / L;
     settle(true);
