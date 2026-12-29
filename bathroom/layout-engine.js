@@ -77,7 +77,7 @@ function refreshFixture(f) {
   const horiz = isH(wall);
   const a0 = horiz ? x : y, len = horiz ? w : h, a1 = a0 + len;
   const front = wall === 'top' ? y + h : wall === 'bottom' ? y : wall === 'left' ? x + w : x;
-  const mid = a0 + len / 2;
+  const mid = a0 + ((type === 'sink' || type === 'shower' && f.end === 'both') && f.bx > 0 && f.bx < len ? f.bx : len / 2);
   const acc = [];
   const add = (dirWall, o, s0, s1) => acc.push({ dir: dirWall, o, s0, s1 });
   if (type === 'bathtub') {
@@ -88,7 +88,7 @@ function refreshFixture(f) {
   } else if (type === 'shower') {
     const z = 600;
     if (f.style === 'alcove') {
-      add(wall, front, a0, a0 + z); add(wall, front, a1 - z, a1);
+      if (f.end !== 'end') add(wall, front, a1 - z, a1); if (f.end !== 'start') add(wall, front, a0, a0 + z); if (f.end === 'both') add(wall, front, mid - z / 2, mid + z / 2);
     } else {
       // Front: opening at the end away from the corner; side entry only for curved and open showers
       if (f.end === 'start') add(wall, front, a1 - z, a1); else add(wall, front, a0, a0 + z);
@@ -105,7 +105,7 @@ function refreshFixture(f) {
     add(wall, front, mid - zz / 2, mid + zz / 2);
   }
   f.acc = acc;
-  f.cx = x + w / 2; f.cy = y + h / 2;
+  f.cx = type === 'sink' && horiz ? mid : x + w / 2; f.cy = type === 'sink' && !horiz ? mid : y + h / 2;
   return f;
 }
 
@@ -573,7 +573,9 @@ function auditLayout(fixtures, room) {
   const { W, H, door, win } = room;
   const std = stdOf(room), cf = STANDARDS.comfort;
   const dg = doorGeom(door, W, H), wg = windowGeom(win, W, H);
-  const circ = circulation(fixtures, dg, door.wall, W, H, std.passage);
+  /* a short dividing wall stands in the way like a fixture */
+  const pt = room.part, wall_ = pt ? [...fixtures, { type: 'part', style: '', wall: '', r: [pt.x, pt.y, pt.x + pt.w, pt.y + pt.h] }] : fixtures;
+  const circ = circulation(wall_, dg, door.wall, W, H, std.passage);
   const items = [], issues = [], hurt = {};
   let pts = 100;
   const bad = (code, types, cost, a, b) => {
@@ -588,12 +590,12 @@ function auditLayout(fixtures, room) {
     if (ox > 5 && oy > 5) bad('overlap', [a.type, b.type], 25);
   }
   for (const f of fixtures) {
-    const it = { type: f.type, ok: true, comfy: true, front: Math.round(frontDepth(f, fixtures, W, H)), frontMin: std.front[f.type], side: null, sideMin: std.side[f.type] || null };
+    const it = { type: f.type, ok: true, comfy: true, front: Math.round(frontDepth(f, wall_, W, H)), frontMin: std.front[f.type], side: null, sideMin: std.side[f.type] || null };
     if (hit(f.r, dg.keep) && !(f.style === 'wet' && door.swing === 'out')) { it.ok = false; bad(door.swing === 'in' ? 'swing' : 'entry', [f.type], 20); }
     if (it.front < it.frontMin - 1) { it.ok = false; bad('front', [f.type], 14, it.front, it.frontMin); }
     else if (it.front < cf.front[f.type] - 1) it.comfy = false;
     if (it.sideMin) {
-      it.side = Math.round(Math.min(...sideDist(f, fixtures, W, H)));
+      it.side = Math.round(Math.min(...sideDist(f, wall_, W, H)));
       if (it.side < it.sideMin - 1) { it.ok = false; bad('side', [f.type], 10, it.side, it.sideMin); }
       else if (it.side < cf.side[f.type] - 1) it.comfy = false;
     }
@@ -607,7 +609,8 @@ function auditLayout(fixtures, room) {
     if (f.style === 'wet') warn('wet', [f.type]);
     items.push(it);
   }
-  if (!circ.entry && fixtures.length) bad('narrow', [], 14, std.passage);
+  if (pt && hit([pt.x, pt.y, pt.x + pt.w, pt.y + pt.h], dg.keep)) bad('narrow', [], 14, std.passage);
+  else if (!circ.entry && fixtures.length) bad('narrow', [], 14, std.passage);
   const wc = fixtures.find(f => f.type === 'toilet');
   const square = room.acc && wc ? accSquare(wc, fixtures, W, H, door.swing === 'in' ? dg.keep : null) : null;
   if (room.acc && wc && !square) bad('square', ['toilet'], 25);
@@ -643,7 +646,7 @@ function smallestRoom(types, room, sizes, lim) {
 }
 
 const OPS = { program: solveProgram, solve: solveRetry, grow: growthFor, smallest: smallestRoom };
-root.BathEngine = { STANDARDS, ACC, CATALOG, WALLS, OPS, clamp, isH, hit, wallRect, mkFixture, refreshFixture, castDepth, doorGeom, windowGeom, auditLayout, snapshotPrev, wetWalls };
+root.BathEngine = { stdOf, STANDARDS, ACC, CATALOG, WALLS, OPS, clamp, isH, hit, wallRect, mkFixture, refreshFixture, castDepth, doorGeom, windowGeom, auditLayout, snapshotPrev, wetWalls };
 if (typeof document === 'undefined' && typeof root.postMessage === 'function') root.onmessage = e => {
   const m = e.data;
   try { root.postMessage({ id: m.id, out: OPS[m.op](...m.args) }); } catch (x) { root.postMessage({ id: m.id, err: String(x) }); }

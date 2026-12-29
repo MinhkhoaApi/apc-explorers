@@ -721,7 +721,7 @@ function renderTopShort(l,u){
  var firstSec=(firstBtn&&firstBtn.dataset&&firstBtn.dataset.tab&&document.getElementById(firstBtn.dataset.tab))||document.querySelector('section.tab.on')||document.querySelector('section.tab');
  if(!firstSec)return;
  /* Skip if page already authored its own inline <video> outside #apcvk-top */
- if(document.querySelector('main video:not(#apcvk-top-vid), header video'))return;
+ if(document.querySelector('main video:not(#apcvk-top-vid):not([data-film]), header video'))return;
  var media=resolveShortMedia(shortMeta,l);
  if(!topCard){
   topWrap=document.createElement('div');

@@ -252,8 +252,9 @@ function tiles() {
 }
 const li = (c, t, s) => `<li class="${c}"><i>${{ ok: '✓', ref: '!', bad: '✕', inf: 'i' }[c]}</i><div>${t}${s ? `<small>${s}</small>` : ''}</div></li>`;
 /* the 2D and 3D tabs follow this room */
-const subs = []; let told = '';
-function tell() { if (S.fail || !P || !P.items.length) return; const k = JSON.stringify([S.cfg, S.who]) + P.items.map(i => [i.t, i.vid, i.cx, i.cy, i.a]).join(); if (k === told) return; told = k; const d = { cfg: copy(S.cfg), who: S.who, R, items: P.items, ways: P.ways, name: LAY[S.cfg.lay].n, no: KEYS.indexOf(S.cfg.lay) + 1 }; for (const f of subs) f(d); }
+const subs = []; let told = '', ready = false;
+const store = () => { try { localStorage.setItem('bedroomPlan', JSON.stringify({ t: pack(), k: Object.keys(S.pins) })); } catch (e) { /* storage may be closed */ } };
+function tell() { if (S.fail || !P || !P.items.length) return; const k = JSON.stringify([S.cfg, S.who]) + P.items.map(i => [i.t, i.vid, i.cx, i.cy, i.a]).join(); if (k === told) return; told = k; const d = { cfg: copy(S.cfg), who: S.who, R, items: P.items, ways: P.ways, name: LAY[S.cfg.lay].n, no: KEYS.indexOf(S.cfg.lay) + 1 }; for (const f of subs) f(d); if (ready) store(); }
 function review() {
   tell();
   live0(); list(); tiles(); const A = S.adv || {}, c = S.cfg, lv = E.LV[c.level], adv = [];
@@ -282,7 +283,7 @@ function checks(lv) {
   if (head) A.push(li(head >= 2400 ? 'ok' : 'ref', `Tường đầu giường ${fmt(head)} mm (nên từ 2,400)`, guide));
   if (c.lay !== 'dia') A.push(li(P.nights >= pp ? 'ok' : 'ref', `Tab đầu giường: ${P.nights} cho ${pp} người`, ''));
   A.push(li(w >= pp * 750 ? 'ok' : 'ref', `Tủ áo ${fmt(w)} mm cho ${pp} người (từ ${fmt(pp * 750)})`, 'Mỗi người 750 mm, sâu 600 mm. Trị số thực hành.'));
-  A.push(li('ok', `Cửa sổ rộng ${fmt(R.win.w)} mm: phòng có sáng và gió tự nhiên`, 'QCVN 04:2021/BXD, 2.2.4.3.'));
+  A.push(li('ok', `Cửa sổ rộng ${fmt(R.win.w)} mm: phòng có sáng và gió tự nhiên`, 'QCVN 04:2021/BXD, 2.2.4.4.'));
   B.push(li(f.axis ? 'ref' : 'ok', f.axis ? 'Cuối giường thẳng trục cửa' : 'Giường lệch trục cửa', f.axis ? 'Kéo cửa hoặc giường sang bên.' : ''));
   B.push(li(f.sees ? 'ok' : 'ref', f.sees ? 'Nằm trên giường nhìn thấy cửa' : 'Nằm trên giường khó thấy cửa', c.lay === 'door' ? 'Đặc điểm của bố cục cùng tường cửa.' : ''));
   B.push(li(f.win ? 'ref' : f.solid ? 'ok' : 'inf', f.win ? 'Đầu giường dưới cửa sổ: cần đầu giường cao, rèm dày' : f.solid ? 'Đầu giường tựa tường đặc' : c.lay === 'isl' ? 'Đầu giường tựa vách lửng' : 'Đầu giường tựa góc phòng'));
@@ -402,7 +403,7 @@ function sheet() { cancelAnimationFrame(anim); off = {}; ui.ghost = null; draw(t
 const save = (b, x) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `phong-ngu-${S.cfg.lay}-${S.cfg.W}x${S.cfg.D}.${x}`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
 act('bpSvg', () => save(new Blob([sheet().txt], { type: 'image/svg+xml' }), 'svg'));
 act('bpPng', () => { const x = sheet(), i = new Image(), k = 2400 / Math.max(x.w, x.h); i.onload = () => { const c = document.createElement('canvas'); c.width = x.w * k; c.height = x.h * k; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); c.toBlob(b => save(b, 'png')); }; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(x.txt); });
-function pack() { const c = S.cfg, moved = Object.keys(S.pins).length || S.alt, x = { l: c.lay, s: [c.W, c.D], d: [c.door.wall, c.door.c], n: [c.win.c, c.win.w], m: c.suite ? 1 : 0, b: c.bed, v: c.level, w: c.want, h: S.who, p: moved && !S.fail ? P.items.map(i => [i.t, Math.round(i.cx), Math.round(i.cy), i.a, i.vid]) : [] }; return btoa(JSON.stringify(x)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function pack() { const c = S.cfg, x = { l: c.lay, s: [c.W, c.D], d: [c.door.wall, c.door.c], n: [c.win.c, c.win.w], m: c.suite ? 1 : 0, b: c.bed, v: c.level, w: c.want, h: S.who, p: !S.fail && P ? P.items.map(i => [i.t, Math.round(i.cx), Math.round(i.cy), i.a, i.vid]) : [] }; return btoa(JSON.stringify(x)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function unpack(t) { try { const x = JSON.parse(atob(String(t).slice(0, 3000).replace(/-/g, '+').replace(/_/g, '/'))), own = (o, k) => Object.prototype.hasOwnProperty.call(o, k), N = (v, d) => Number.isFinite(v) ? clamp(v, 0, 9000) : d; if (!KEYS.includes(x.l) || !Array.isArray(x.s)) return null; const h = typeof x.h === 'string' && own(WHO, x.h) ? x.h : 'couple', d = Array.isArray(x.d) ? x.d : [], n = Array.isArray(x.n) ? x.n : [];
   const c = E.fix({ lay: x.l, W: N(x.s[0], 3600), D: N(x.s[1], 3800), door: { wall: ['bottom', 'left', 'right'].includes(d[0]) ? d[0] : 'bottom', c: N(d[1], 3000) }, win: { c: N(n[0], 1800), w: N(n[1], 1800) }, suite: !!x.m, bed: typeof x.b === 'string' && own(BEDS, x.b) ? x.b : 'queen', level: x.v === 'comfort' ? 'comfort' : 'min', want: [...new Set(Array.isArray(x.w) ? x.w : [])].filter(t => typeof t === 'string' && t !== 'bed' && own(NAME, t)) }), pins = {};
   for (const q of (Array.isArray(x.p) ? x.p : []).slice(0, 12)) if (Array.isArray(q) && typeof q[0] === 'string' && own(NAME, q[0]) && q.slice(1, 4).every(Number.isFinite)) pins[q[0]] = { x: q[1], y: q[2], a: q[3], v: typeof q[4] === 'string' ? q[4].slice(0, 12) : undefined }; return { cfg: c, who: h, pins }; } catch (e) { return null; } }
@@ -411,5 +412,7 @@ act('bpLink', async () => { const url = location.origin + location.pathname + '?
 const hand = tab => { const p = window.BedroomPage; if (p) p.show(tab); }; act('bpGo2', () => hand('plan')); act('bpGo3', () => hand('view3d'));
 new ResizeObserver(() => { if (S && svg.clientWidth) { view = null; draw(); } }).observe(svg);
 window.BedPlanner = { state: () => S, plan: () => P, pack, unpack, ui, draw, on: f => { subs.push(f); told = ''; if (P && P.items.length && !S.fail) tell(); }, pick: lay => change(c => { c.lay = lay; }, { fresh: true }), names: LAY, kit: { shell, art, place, DEFS, man, rect, solids, MAT, fmt } };
-{ const t = new URLSearchParams(location.search).get('room'), z = t && unpack(t); if (z) { S = { cfg: z.cfg, who: z.who, pins: z.pins, alt: 0, alts: [] }; sync(); solve({ fresh: true }); } else start('cen'); }
+/* a link opens its own room; otherwise the room left last time comes back, with only the pieces placed by hand held in place */
+(async () => { const t = new URLSearchParams(location.search).get('room'); let z = t && unpack(t), k = null; if (!z) try { const q = JSON.parse(localStorage.getItem('bedroomPlan') || 'null'); if (q && (z = unpack(q.t))) k = Array.isArray(q.k) ? q.k : []; } catch (e) { /* same */ }
+  if (z) { S = { cfg: z.cfg, who: z.who, pins: z.pins, alt: 0, alts: [] }; sync(); await solve({ fresh: true }); if (k) for (const n of Object.keys(S.pins)) if (!k.includes(n)) delete S.pins[n]; } else await start('cen'); ready = true; store(); })();
 })();
