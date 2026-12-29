@@ -87,6 +87,29 @@ h3{font-size:22px;margin:14px 0 6px;color:var(--blue)}
 .k b.m i{display:inline;font-size:inherit;color:inherit}
 .kw li a{font-weight:700;white-space:nowrap;margin-left:4px}
 @media(max-width:600px){.eq{font-size:17px}h3{font-size:19px}.fig.wide{overflow-x:auto}.fig.wide svg{min-width:640px}}
+/* upgraded interactive visuals */
+.ifPresets{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.utilGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0}
+.utilItem{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg)}
+.utilHead{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:14px;font-weight:700;margin-bottom:5px}
+.utilHead b{font-variant-numeric:tabular-nums}
+.utilBar{height:8px;border-radius:999px;background:#e5e9ef;overflow:hidden}
+.utilFill{height:100%;border-radius:999px;transition:width .2s ease}
+.utilFill.ok{background:#1d6b3f}.utilFill.wn{background:#d97706}.utilFill.bad{background:#c8191e}
+.ifAct{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.ifAct .btnAct{cursor:pointer;font:700 15px Arial,sans-serif;border:2px solid var(--blue);background:var(--blue);color:#fff;border-radius:8px;padding:8px 14px;min-height:42px}
+.ifAct .btnAct.alt{background:var(--bg);color:var(--blue)}
+.ifAct .btnAct:hover{filter:brightness(1.06)}
+.ifMsg{font-size:14px;color:#1d6b3f;font-weight:700}
+.hpBar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 8px}
+.hpBadge{background:var(--bluebg);color:var(--blue);font:800 15px Arial,sans-serif;border-radius:999px;padding:4px 12px}
+.hpBadge.done{background:#e1f3e8;color:#1d6b3f}
+.hpList{display:grid;gap:6px;margin:0}
+.hpRow{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--bg);font-size:16px;cursor:pointer}
+.hpRow input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:#1d6b3f}
+.hpRow.checked{background:#e1f3e8;border-color:#9ed4b4}
+.hpRow b{color:var(--ink)}
+@media(max-width:600px){.utilGrid{grid-template-columns:1fr}.ifAct .btnAct{flex:1 1 auto;font-size:14px;padding:8px 10px}}
 </style>
 <script>window.__apcH0=location.hash</script>
 <link rel="stylesheet" href="../apc.css">
@@ -463,6 +486,12 @@ h3{font-size:22px;margin:14px 0 6px;color:var(--blue)}
  <div class="wrap">
   <h2>Footing design calculator</h2>
   <p class="lead">Enter column load, soil pressure and footing depth: get the base size, pressure, punching and one-way shear checks and bottom bars.</p>
+  <div class="ifPresets" id="cPre" role="group" aria-label="Quick design presets">
+   <button class="chip sm" data-p="400,0,150,1.2,250,400,0.90,sq,flat">Small villa · 400 kN</button>
+   <button class="chip sm" data-p="800,0,180,1.5,350,500,1.05,sq,flat">Townhouse 3F · 800 kN</button>
+   <button class="chip sm" data-p="1600,60,220,2.0,450,700,1.05,sq,step">Mid-rise · 1,600 kN</button>
+   <button class="chip sm" data-p="1200,180,180,1.8,400,600,1.05,re,slope">Eccentric · 1,200 kN + 180 kNm</button>
+  </div>
   <div class="two">
    <div class="box">
     <label for="cN"><span>Service axial load <i>N</i></span> <b id="cNv">800 kN</b></label><input type="range" id="cN" min="200" max="3000" step="50" value="800">
@@ -475,11 +504,20 @@ h3{font-size:22px;margin:14px 0 6px;color:var(--blue)}
     <div class="row" id="cB"><button class="chip" data-v="0.90">B20</button><button class="chip" data-v="1.05">B25</button><button class="chip" data-v="1.15">B30</button></div>
     <label style="margin-top:10px">Plan shape</label>
     <div class="row" id="cS"><button class="chip" data-v="sq">Square</button><button class="chip" data-v="re">Rectangle L = 1.3B</button></div>
+    <label style="margin-top:10px">Footing profile</label>
+    <div class="row" id="cT"><button class="chip" data-v="flat">Flat pad</button><button class="chip" data-v="step">Stepped</button><button class="chip" data-v="slope">Sloped</button></div>
+    <div class="ifAct">
+     <button type="button" class="btnAct" id="cSend">Send to Quantities →</button>
+     <button type="button" class="btnAct alt" id="cCopy">Copy summary</button>
+     <span class="ifMsg" id="cMsg" role="status"></span>
+    </div>
    </div>
    <div>
     <div class="stats" id="cOut"></div>
+    <div class="utilGrid" id="cUtil"></div>
     <ul class="checks" id="cChk"></ul>
     <figure class="fig" style="margin-top:12px"><svg id="cSvg" viewBox="0 0 540 280" role="img" aria-label="Footing plan to scale with punching perimeter and bars"></svg><figcaption>Plan to scale: punching perimeter at <i>h</i><sub>0</sub>/2 (red), one-way section at <i>h</i><sub>0</sub> (blue), bottom bars.</figcaption></figure>
+    <figure class="fig" style="margin-top:12px"><svg id="cSecSvg" viewBox="0 0 540 270" role="img" aria-label="Interactive cross-section with soil pressure diagram, punching cone, and rebar"></svg><figcaption id="cSecCap">Live cross-section: ground level, concrete profile, bottom mesh with hooks, 45° punching plane and base pressure trapezoid.</figcaption></figure>
    </div>
   </div>
   <p class="why">Assumptions: γ<sub>tb</sub> = 20 kN/m³ · load factor 1.15 for strength <span class="flag">Verify</span> · CB400-V, <i>R<sub>s</sub></i> = 350 MPa · <i>a</i><sub>0</sub> = 50 mm · one-way shear lower bound 0.5<i>R<sub>bt</sub>Bh</i><sub>0</sub>. <b>Pre-design only: design to TCVN 5574:2018 and TCVN 9362:2012.</b> Soil side: <a href="../foundation/#calc" target="_blank" rel="noopener noreferrer">bearing capacity calculator ↗</a></p>
@@ -557,7 +595,16 @@ h3{font-size:22px;margin:14px 0 6px;color:var(--blue)}
    <li class="wn">! Concrete: slump, cube samples, continuous pour, vibration</li>
    <li class="ok">✓ Cure ≥ 7 days moist · backfill in compacted layers once concrete has strength <span class="flag">Verify</span></li>
   </ul>
-  <figure class="fig wide" style="margin-top:12px">
+  <div class="hpBar"><h3>Interactive hold-point sign-off</h3><span class="hpBadge" id="hpBadge">0 / 6 signed off</span></div>
+  <div class="hpList" id="hpList">
+   <label class="hpRow"><input type="checkbox" data-hp="1"><span><b>1. Excavation &amp; set-out:</b> axes, base elevation, trench slope &amp; dewatering checked.</span></label>
+   <label class="hpRow"><input type="checkbox" data-hp="2"><span><b>2. Soil approval:</b> geotechnical engineer signed off base strata (no soft spots or water).</span></label>
+   <label class="hpRow"><input type="checkbox" data-hp="3"><span><b>3. Lean concrete blinding:</b> 100 mm blinding cast the same day the base is opened.</span></label>
+   <label class="hpRow"><input type="checkbox" data-hp="4"><span><b>4. Rebar &amp; dowels:</b> bar diameter, spacing, cover spacers, anchorage and dowel plumbness checked.</span></label>
+   <label class="hpRow"><input type="checkbox" data-hp="5"><span><b>5. Concrete pour:</b> slump test, cube samples taken, continuous pour and full vibration.</span></label>
+   <label class="hpRow"><input type="checkbox" data-hp="6"><span><b>6. Cure &amp; backfill:</b> moist cure ≥ 7 days, backfill compacted in layers ≤ 300 mm.</span></label>
+  </div>
+  <figure class="fig wide" style="margin-top:14px">
    <svg viewBox="0 0 760 240" role="img" aria-label="Tie beams linking footings and an eccentric footing at the boundary">
     <rect width="760" height="240" fill="#f8fafc" rx="8"/>
     <text x="190" y="24" text-anchor="middle" font-size="13" font-weight="bold">Tie beams (giằng móng): plan</text>
@@ -659,14 +706,60 @@ function ecc(){const e=+$('ecc').value;$('eccv').textContent=e.toFixed(2);
 $('ecc').addEventListener('input',ecc);ecc();
 
 /* footing calculator */
-let Rbt=1.05,shp='sq';const GT=20,LF=1.15,RS=350,A0=50;
+let Rbt=1.05,shp='sq',prof='flat',lastCalc=null;const GT=20,LF=1.15,RS=350,A0=50;
 function sizes(N,M,R,Df){let B,L;const ar=shp==='sq'?1:1.3;
  const A=N/Math.max(R-GT*Df,10);B=Math.ceil(Math.sqrt(A/ar)*10)/10;
  for(let i=0;i<80;i++){L=Math.round(ar*B*10)/10;const Ab=B*L,Nt=N+GT*Ab*Df,e=M/Nt,sa=Nt/Ab,smax=e<=L/6?sa*(1+6*e/L):2*Nt/(3*B*(L/2-e));if(sa<=R&&smax<=1.2*R&&e<=L/6)break;B=Math.round((B+0.1)*10)/10}
  return{B,L}}
+function utilBar(label,ratio,note){const pct=Math.max(0,Math.round(ratio*100)),cls=ratio<=0.85?'ok':ratio<=1.0?'wn':'bad',w=Math.min(100,pct);
+ return `<div class="utilItem"><div class="utilHead"><span>${label}</span><b>${pct}%${note?' · '+note:''}</b></div><div class="utilBar"><div class="utilFill ${cls}" style="width:${w}%"></div></div></div>`}
+function drawSec(B,L,c,H,h0,Df,sa,smax,smin,e,gap){const W=540,Hh=270,yBase=168,yGround=62,scX=Math.min(340/L,135),wL=L*scX,x0=(W-wL)/2,cx=W/2,wC=Math.max(26,c*scX);
+ const hPx=Math.min(72,Math.max(34,(H/1000)*scX*0.95)),yTop=yBase-hPx,he=Math.max(150,Math.round(H*0.42)),hePx=Math.max(16,hPx*(he/H));
+ const stepW=Math.max(wC+28,wL*0.52),stepH=hPx*0.48,pedW=wC+24;
+ let s=`<rect width="${W}" height="${Hh}" fill="#fbfcfd"/>`;
+ /* soil background below ground */
+ s+=`<rect x="18" y="${yGround}" width="${W-36}" height="${yBase-yGround+12}" fill="#f3ede3" opacity=".55"/>`;
+ s+=`<line x1="18" y1="${yGround}" x2="${W-18}" y2="${yGround}" stroke="#1d6b3f" stroke-width="2.5"/>`;
+ s+=`<text x="26" y="${yGround-8}" font-size="12" font-weight="bold" fill="#1d6b3f">GL ±0.00</text>`;
+ /* Df dimension */
+ s+=`<line x1="${x0-28}" y1="${yGround}" x2="${x0-28}" y2="${yBase}" stroke="#56606d" stroke-width="1.3" stroke-dasharray="3 2"/><text x="${x0-34}" y="${(yGround+yBase)/2+4}" text-anchor="end" font-size="11" font-weight="bold" fill="#56606d">Df=${Df.toFixed(1)}m</text>`;
+ /* 100 mm blinding */
+ s+=`<rect x="${x0-10}" y="${yBase}" width="${wL+20}" height="9" fill="#9aa5b1" stroke="#56606d" stroke-width="1"/>`;
+ /* footing concrete profile */
+ if(prof==='step'){
+  s+=`<path d="M${x0},${yBase} L${x0+wL},${yBase} L${x0+wL},${yBase-hePx} L${cx+stepW/2},${yBase-hePx} L${cx+stepW/2},${yTop} L${cx-stepW/2},${yTop} L${cx-stepW/2},${yBase-hePx} L${x0},${yBase-hePx} Z" fill="#cfe4f5" stroke="#14181f" stroke-width="2"/>`;
+ }else if(prof==='slope'){
+  s+=`<path d="M${x0},${yBase} L${x0+wL},${yBase} L${x0+wL},${yBase-hePx} L${cx+pedW/2},${yTop} L${cx-pedW/2},${yTop} L${x0},${yBase-hePx} Z" fill="#cfe4f5" stroke="#14181f" stroke-width="2"/>`;
+ }else{
+  s+=`<rect x="${x0}" y="${yTop}" width="${wL}" height="${hPx}" fill="#cfe4f5" stroke="#14181f" stroke-width="2"/>`;
+ }
+ /* column stub */
+ s+=`<rect x="${cx-wC/2}" y="${yGround-28}" width="${wC}" height="${yTop-(yGround-28)}" fill="#9aa5b1" stroke="#14181f" stroke-width="1.5"/>`;
+ /* 45-degree punching cone */
+ const pOff=Math.min(wL/2,hPx);
+ s+=`<line x1="${cx-wC/2}" y1="${yTop}" x2="${cx-wC/2-pOff}" y2="${yBase}" stroke="#c8191e" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+ s+=`<line x1="${cx+wC/2}" y1="${yTop}" x2="${cx+wC/2+pOff}" y2="${yBase}" stroke="#c8191e" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+ /* bottom rebar with hooks + dowels */
+ const yBar=yBase-7;
+ s+=`<path d="M${x0+8},${yBar-10} L${x0+8},${yBar} L${x0+wL-8},${yBar} L${x0+wL-8},${yBar-10}" fill="none" stroke="#c8191e" stroke-width="2.4"/>`;
+ s+=`<path d="M${cx-wC/2+6},${yGround-20} L${cx-wC/2+6},${yBar-2} L${cx-wC/2-12},${yBar-2}" fill="none" stroke="#0469a8" stroke-width="2.2"/>`;
+ s+=`<path d="M${cx+wC/2-6},${yGround-20} L${cx+wC/2-6},${yBar-2} L${cx+wC/2+12},${yBar-2}" fill="none" stroke="#0469a8" stroke-width="2.2"/>`;
+ /* axial load arrow */
+ s+=`<line x1="${cx}" y1="10" x2="${cx}" y2="${yGround-31}" stroke="#c8191e" stroke-width="3"/><polygon points="${cx-5},${yGround-37} ${cx+5},${yGround-37} ${cx},${yGround-28}" fill="#c8191e"/><text x="${cx+8}" y="22" font-size="11" font-weight="bold" fill="#c8191e">N, M</text>`;
+ /* soil pressure trapezoid below blinding */
+ const pTop=yBase+14,maxP=Math.max(smax,1),pScale=42/Math.max(maxP,100),xStart=x0+gap*wL;
+ const yMax=pTop+smax*pScale,yMin=pTop+Math.max(0,smin)*pScale;
+ s+=`<polygon points="${xStart},${pTop} ${x0+wL},${pTop} ${x0+wL},${yMax} ${xStart},${yMin}" fill="${gap>0?'#fde5e5':'#e2f0fa'}" stroke="${gap>0?'#c8191e':'#0469a8'}" stroke-width="1.8"/>`;
+ if(gap>0){s+=`<line x1="${x0}" y1="${pTop}" x2="${xStart}" y2="${pTop}" stroke="#c8191e" stroke-width="3"/><text x="${x0}" y="${pTop+18}" font-size="11" font-weight="bold" fill="#c8191e">lift-off ${Math.round(gap*100)}%</text>`}
+ else{s+=`<text x="${x0}" y="${yMin+14}" font-size="11" fill="#0469a8">σmin ${f0(smin)}</text>`}
+ s+=`<text x="${x0+wL}" y="${yMax+14}" text-anchor="end" font-size="11" font-weight="bold" fill="${gap>0?'#c8191e':'#0469a8'}">σmax ${f0(smax)} kPa</text>`;
+ /* H dimension on right */
+ s+=`<line x1="${x0+wL+16}" y1="${yTop}" x2="${x0+wL+16}" y2="${yBase}" stroke="#14181f" stroke-width="1.2"/><text x="${x0+wL+22}" y="${(yTop+yBase)/2+4}" font-size="11" font-weight="bold" fill="#14181f">H=${H}</text>`;
+ s+=`<text x="${cx}" y="262" text-anchor="middle" font-size="12" font-weight="bold" fill="#14181f">L = ${L.toFixed(1)} m · ${prof==='flat'?'Flat pad':prof==='step'?'Stepped footing':'Sloped footing'} · Blinding 100 mm</text>`;
+ $('cSecSvg').innerHTML=s}
 function calc(){const N=+$('cN').value,M=+$('cM').value,R=+$('cR').value,Df=+$('cDf').value,c=+$('cC').value/1000,H=+$('cH').value;
  $('cNv').textContent=N+' kN';$('cMv').textContent=M+' kNm';$('cRv').textContent=R+' kPa';$('cDfv').textContent=Df.toFixed(1)+' m';$('cCv').textContent=Math.round(c*1000)+' mm';$('cHv').textContent=H+' mm';
- const {B,L}=sizes(N,M,R,Df),A=B*L,Nt=N+GT*A*Df,e=M/Nt,sa=Nt/A,smax=e<=L/6?sa*(1+6*e/L):2*Nt/(3*B*(L/2-e)),smin=e<=L/6?sa*(1-6*e/L):0;
+ const {B,L}=sizes(N,M,R,Df),A=B*L,Nt=N+GT*A*Df,e=M/Nt,sa=Nt/A,smax=e<=L/6?sa*(1+6*e/L):2*Nt/(3*B*(L/2-e)),smin=e<=L/6?sa*(1-6*e/L):0,gap=e>L/6?Math.max(0,1-3*(0.5-e/L)):0;
  const h0=(H-A0)/1000,Nu=LF*N,Mu=LF*M,p=Nu/A,pmax=p+6*Mu/(B*L*L);
  /* punching */
  const u=4*(c+h0),F=Math.max(0,Nu-p*Math.pow(c+2*h0,2)),Fb=Rbt*1000*u*h0;
@@ -675,16 +768,20 @@ function calc(){const N=+$('cN').value,M=+$('cM').value,R=+$('cR').value,Df=+$('
  /* bending */
  const aB=(B-c)/2,M1=0.5*pmax*B*aL*aL,M2=0.5*p*L*aB*aB;
  const As1=Math.max(M1*1e6/(0.9*RS*h0*1000),0.001*B*1000*h0*1000)/100,As2=Math.max(M2*1e6/(0.9*RS*(h0*1000-14)),0.001*L*1000*h0*1000)/100;
- const bars=(As,w)=>{for(const d of [12,14,16,18,20,22,25]){const a=Math.PI*d*d/400,n=Math.max(Math.ceil(As/a),Math.ceil((w*1000-100)/200)+1),sp=(w*1000-100)/(n-1);if(sp>=100)return{n,t:`${n} ∅${d} @ ${Math.floor(sp/10)*10}`}}return{n:18,t:'over ∅25 @ 100: deepen H'}};
+ const bars=(As,w)=>{for(const d of [12,14,16,18,20,22,25]){const a=Math.PI*d*d/400,n=Math.max(Math.ceil(As/a),Math.ceil((w*1000-100)/200)+1),sp=(w*1000-100)/(n-1);if(sp>=100)return{n,d,sp:Math.floor(sp/10)*10,t:`${n} ∅${d} @ ${Math.floor(sp/10)*10}`}}return{n:18,d:25,sp:100,t:'over ∅25 @ 100: deepen H'}};
  const b1=bars(As1,B),b2=bars(As2,L);
- $('cOut').innerHTML=stat('Base <i>B</i> × <i>L</i>',`${B.toFixed(1)} × ${L.toFixed(1)} m`)+stat('<i>σ</i><sub>avg</sub> / <i>σ</i><sub>max</sub>',`${f0(sa)} / ${f0(smax)} kPa`)+stat('<i>h</i><sub>0</sub>',f0(h0*1000)+' mm')+stat('Punching <i>F</i> / <i>F<sub>b</sub></i>',`${f0(F)} / ${f0(Fb)} kN`)+stat('Shear <i>Q</i> / <i>Q<sub>b</sub></i>',x>0?`${f0(Q)} / ${f0(Qb)} kN`:'outside')+stat('Moment <i>M</i><sub>I</sub>',f0(M1)+' kNm')+stat('Bars along <i>L</i>',`${As1.toFixed(1)} cm² · ${b1.t}`)+stat('Bars along <i>B</i>',`${As2.toFixed(1)} cm² · ${b2.t}`);
+ const vFlat=B*L*(H/1000),he=Math.max(0.15,H/1000*0.42),vProf=prof==='flat'?vFlat:prof==='step'?(B*L*he+0.52*B*0.52*L*(H/1000-he)):(B*L*he+(H/1000-he)/3*(B*L+(c+0.2)*(c+0.2)+Math.sqrt(B*L*(c+0.2)*(c+0.2))));
+ const savePct=prof==='flat'?0:Math.max(0,Math.round((1-vProf/vFlat)*100));
+ lastCalc={N,M,R,Df,c,H,B,L,sa,smax,smin,F,Fb,Q,Qb,M1,b1,b2,prof,vProf,savePct};
+ $('cOut').innerHTML=stat('Base <i>B</i> × <i>L</i>',`${B.toFixed(1)} × ${L.toFixed(1)} m`)+stat('<i>σ</i><sub>avg</sub> / <i>σ</i><sub>max</sub>',`${f0(sa)} / ${f0(smax)} kPa`)+stat('<i>h</i><sub>0</sub>',f0(h0*1000)+' mm')+stat('Punching <i>F</i> / <i>F<sub>b</sub></i>',`${f0(F)} / ${f0(Fb)} kN`)+stat('Shear <i>Q</i> / <i>Q<sub>b</sub></i>',x>0?`${f0(Q)} / ${f0(Qb)} kN`:'outside')+stat('Moment <i>M</i><sub>I</sub>',f0(M1)+' kNm')+stat('Bars along <i>L</i>',`${As1.toFixed(1)} cm² · ${b1.t}`)+stat('Bars along <i>B</i>',`${As2.toFixed(1)} cm² · ${b2.t}`)+stat('Concrete est.',`${vProf.toFixed(2)} m³${savePct?` (-${savePct}%)`:''}`);
+ $('cUtil').innerHTML=utilBar('σavg / R',sa/R,`${f0(sa)}/${R}`)+utilBar('σmax / 1.2R',smax/(1.2*R),`${f0(smax)}/${f0(1.2*R)}`)+utilBar('Punching F / Fb',Fb>0?F/Fb:1,`${f0(F)}/${f0(Fb)}`)+utilBar('Shear Q / Qb',x>0&&Qb>0?Q/Qb:0,x>0?`${f0(Q)}/${f0(Qb)}`:'n/a');
  chk('cChk',[[sa<=R?'ok':'bad',`σ<sub>avg</sub> = ${f0(sa)} kPa ${sa<=R?'≤':'&gt;'} R = ${R} kPa`],
   [smax<=1.2*R?'ok':'bad',`σ<sub>max</sub> = ${f0(smax)} kPa ${smax<=1.2*R?'≤':'&gt;'} 1.2R = ${f0(1.2*R)} kPa`],
   [smin>=0&&e<=L/6?'ok':'bad',`σ<sub>min</sub> = ${f0(smin)} kPa · e = ${(e*1000).toFixed(0)} mm ${e<=L/6?'≤':'&gt;'} L/6`],
   [F<=Fb?'ok':'bad',F<=Fb?`Punching OK: F = ${f0(F)} kN ≤ R<sub>bt</sub>·u·h<sub>0</sub> = ${f0(Fb)} kN`:`Punching fails: F = ${f0(F)} kN &gt; ${f0(Fb)} kN · increase H or use a pedestal`],
   [Q<=Qb?'ok':'wn',x<=0?'One-way shear section falls outside the footing: no check needed':Q<=Qb?`One-way shear OK: Q = ${f0(Q)} kN ≤ ${f0(Qb)} kN`:`One-way shear: Q = ${f0(Q)} kN &gt; ${f0(Qb)} kN lower bound · check full TCVN 5574 formula or increase H`],
   [aL<=2.5*H/1000?'ok':'wn',aL<=2.5*H/1000?`Stiff enough: cantilever a = ${aL.toFixed(2)} m ≤ 2.5H`:`Slender footing: a = ${aL.toFixed(2)} m &gt; 2.5H · pressure less uniform <span class="flag">Verify</span>`]]);
- draw(B,L,c,h0,b1,b2)}
+ draw(B,L,c,h0,b1,b2);drawSec(B,L,c,H,h0,Df,sa,smax,smin,e,gap)}
 function draw(B,L,c,h0,b1,b2){const W=540,Hh=280,sc=Math.min(380/L,210/B),w=L*sc,h=B*sc,x0=(W-w)/2+10,y0=(Hh-h)/2+6,cx=x0+w/2,cy=y0+h/2;
  let s=`<rect width="${W}" height="${Hh}" fill="#fbfcfd"/><rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#e2f0fa" stroke="#14181f" stroke-width="2" rx="3"/>`;
  const n1=Math.min(Math.max(b1.n,4),18),n2=Math.min(Math.max(b2.n,4),18);
@@ -700,7 +797,17 @@ function draw(B,L,c,h0,b1,b2){const W=540,Hh=280,sc=Math.min(380/L,210/B),w=L*sc
  $('cSvg').innerHTML=s}
 $('cB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Rbt=+b.dataset.v;press('cB',b.dataset.v);calc()});
 $('cS').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;shp=b.dataset.v;press('cS',shp);calc()});
-['cN','cM','cR','cDf','cC','cH'].forEach(i=>$(i).addEventListener('input',calc));press('cB','1.05');press('cS',shp);calc();
+$('cT').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;prof=b.dataset.v;press('cT',prof);calc()});
+$('cPre').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;const [N,M,R,Df,c,H,rbt,sh,pf]=b.dataset.p.split(',');$('cN').value=N;$('cM').value=M;$('cR').value=R;$('cDf').value=Df;$('cC').value=c;$('cH').value=H;Rbt=+rbt;shp=sh;prof=pf;press('cB',rbt);press('cS',sh);press('cT',pf);calc()});
+$('cSend').addEventListener('click',()=>{if(!lastCalc)return;$('bB').value=Math.min(5,Math.max(0.8,lastCalc.B)).toFixed(1);$('bL').value=Math.min(6,Math.max(0.8,lastCalc.L)).toFixed(1);$('bH').value=Math.min(1.5,Math.max(0.3,lastCalc.H/1000)).toFixed(2);$('bDf').value=Math.min(3,Math.max(0.5,lastCalc.Df)).toFixed(1);$('bD').value=String(Math.min(20,Math.max(12,lastCalc.b1.d)));$('bS').value=String(Math.min(250,Math.max(100,lastCalc.b1.sp)));qty();show('qty');const h=$('qty').querySelector('.apchead')||$('qty');scrollTo({top:h.getBoundingClientRect().top+scrollY-70,behavior:'smooth'})});
+$('cCopy').addEventListener('click',()=>{if(!lastCalc)return;const c=lastCalc,txt=`Isolated Footing Summary\nLoad: N=${c.N} kN, M=${c.M} kNm | Soil R=${c.R} kPa, Df=${c.Df.toFixed(1)} m\nColumn: ${Math.round(c.c*1000)}×${Math.round(c.c*1000)} mm | Profile: ${c.prof}\nBase: ${c.B.toFixed(1)}×${c.L.toFixed(1)} m, H=${c.H} mm (Concrete ~${c.vProf.toFixed(2)} m³)\nPressure: σavg=${f0(c.sa)} kPa, σmax=${f0(c.smax)} kPa\nPunching: ${f0(c.F)}/${f0(c.Fb)} kN | Rebar: ${c.b1.t} (L), ${c.b2.t} (B)`;const msg=$('cMsg');if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(()=>{msg.textContent='Copied!';setTimeout(()=>{msg.textContent=''},2500)}).catch(()=>{msg.textContent='Copy failed'})}else{msg.textContent='Select text manually'}});
+['cN','cM','cR','cDf','cC','cH'].forEach(i=>$(i).addEventListener('input',calc));press('cB','1.05');press('cS',shp);press('cT',prof);calc();
+
+/* interactive hold-point checklist */
+{const HK='apc-if-hp';let saved=[];try{saved=JSON.parse(localStorage.getItem(HK)||'[]');if(!Array.isArray(saved))saved=[]}catch(e){}
+const hps=[...document.querySelectorAll('#hpList input[data-hp]')];
+const updHp=()=>{const done=hps.filter(x=>x.checked).map(x=>x.dataset.hp);hps.forEach(x=>x.closest('.hpRow').classList.toggle('checked',x.checked));const b=$('hpBadge');b.textContent=`${done.length} / ${hps.length} signed off`;b.classList.toggle('done',done.length===hps.length);try{localStorage.setItem(HK,JSON.stringify(done))}catch(e){}};
+hps.forEach(x=>{x.checked=saved.includes(x.dataset.hp);x.addEventListener('change',updHp)});updHp();}
 
 
 /* tributary load */
