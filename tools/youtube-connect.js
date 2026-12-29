@@ -7,6 +7,7 @@
      node tools/youtube-connect.js --check --open           # Also open Google consent page in default browser
      node tools/youtube-connect.js --upload-draft           # Upload hub/video/intro-vi.mp4 as PRIVATE draft
      node tools/youtube-connect.js --upload-draft --file=architecture-design/video/overview-vi.mp4 --slug=architecture-design
+     node tools/youtube-connect.js --upload-draft --slug=elevator --file=elevator/video/fire-lift-vi.mp4 --meta=tools/youtube-meta/elevator-fire-lift.json
      node tools/youtube-connect.js --reauth                 # Clear saved token and re-select Brand Account
      node tools/youtube-connect.js --help
 
@@ -46,6 +47,7 @@ function parseArgs(argv) {
     slug: 'hub',
     expectedHandle: EXPECTED_HANDLE,
     publishAt: '',
+    meta: '',
     jsonOut: false
   };
   for (const a of argv) {
@@ -60,6 +62,7 @@ function parseArgs(argv) {
     else if (a.startsWith('--file=')) opts.file = path.resolve(ROOT, a.slice(7));
     else if (a.startsWith('--slug=')) opts.slug = a.slice(7).trim();
     else if (a.startsWith('--expected-handle=')) opts.expectedHandle = a.slice(18).trim();
+    else if (a.startsWith('--meta=')) opts.meta = path.resolve(ROOT, a.slice(7));
     else if (a.startsWith('--publish-at=')) opts.publishAt = a.slice(13).trim();
   }
   return opts;
@@ -349,12 +352,13 @@ function getDraftMetadata(slug) {
   return { title, description, tags };
 }
 
-async function uploadPrivateDraft(accessToken, filePath, slug, publishAt) {
+async function uploadPrivateDraft(accessToken, filePath, slug, publishAt, metaFile) {
   if (!fs.existsSync(filePath)) {
     throw new Error(`Khong tim thay file video: ${filePath}`);
   }
   const videoBytes = fs.readFileSync(filePath);
-  const meta = getDraftMetadata(slug);
+  /* --meta=file.json {title, description, tags}: own text for an extra clip of a page */
+  const meta = metaFile ? JSON.parse(fs.readFileSync(metaFile, 'utf8')) : getDraftMetadata(slug);
 
   const statusObj = {
     privacyStatus: 'private',
@@ -429,7 +433,7 @@ async function main() {
   if (opts.mode === 'upload-draft') {
     const modeLabel = opts.publishAt ? `SCHEDULED (${opts.publishAt})` : 'PRIVATE / Rieng tu';
     console.log(`\nDang tai len video (${modeLabel}): ${path.relative(ROOT, opts.file)} ...`);
-    const uploaded = await uploadPrivateDraft(tok.access_token, opts.file, opts.slug, opts.publishAt);
+    const uploaded = await uploadPrivateDraft(tok.access_token, opts.file, opts.slug, opts.publishAt, opts.meta);
     if (opts.jsonOut) {
       console.log('JSON_RESULT:' + JSON.stringify({
         slug: opts.slug,
